@@ -210,7 +210,11 @@ def main():
     @passo('leitor de QR: abre a câmera, muda de jeito sozinho e volta')
     def _():
         toca('Ler QR Code do celular')
-        espera('Encaixe o QR')
+        fim = time.time() + 20
+        while not acha('Encaixe o QR'):
+            if acha('Não encontrei a câmera'):
+                return 'este emulador veio sem câmera: o app explicou e ofereceu os outros jeitos'
+            assert time.time() < fim, textos()[:14]
         time.sleep(2)
         foto('qr')
         espera('Ainda não li', 25)
