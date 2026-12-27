@@ -361,10 +361,11 @@ final class Hall implements Library.Heard, Grid.Taps {
     if (state != null) {
       StringBuilder s = new StringBuilder();
       for (Library.Root r : lib.used())
-        if (!r.state.isEmpty()) s.append(s.length() == 0 ? "" : "\n").append(lib.used().size() > 1 && r.mega() ? r.name + ": " : "").append(r.state);
+        if (!r.state.isEmpty() && !(Account.over && r.mine())) s.append(s.length() == 0 ? "" : "\n").append(lib.used().size() > 1 && r.mega() ? r.name + ": " : "").append(r.state);
       if (!lib.loaded) s.append("Abrindo a biblioteca…");
-      if (Account.over && s.length() > 0) s.append(" Toque aqui.");
+      if (Account.over) s.append(s.length() == 0 ? "" : "\n").append("O MEGA encerrou a entrada deste tablet. Toque aqui para entrar de novo.");
       state.setText(s);
+      state.setTextColor(Account.over ? Ink.WARM : Ink.DIM);
       state.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
       if (Account.over) k.act(state, a.links.mine::enter);
       else {

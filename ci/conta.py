@@ -2,6 +2,17 @@
 from mao import *
 
 SENHA = 'senha-do-mega'
+visto = [0]
+
+
+def anotado():
+    return open(f'{OUT}/logcat.txt', errors='replace').read()
+
+
+def sem_queda():
+    log = anotado()[visto[0]:]
+    i = log.find('FATAL EXCEPTION')
+    assert i < 0, log[i:i + 1500]
 
 
 def mostra():
@@ -29,6 +40,8 @@ def quantas():
 
 
 def passos(passo):
+    visto[0] = len(anotado())
+
     @passo('entrar no MEGA: senha errada, duas etapas, e as pastas da conta', 'mega')
     def _():
         biblioteca()
@@ -86,7 +99,7 @@ def passos(passo):
         ponto(300, 900, 1.5)
         foto('mega-lendo')
         n, total = pagina()
-        assert n == 1 and total == 6, (n, total)
+        assert (n, total) == (1, '6'), (n, total)
         tecla(4)
         # A senha não está em arquivo nenhum do app, nem no que o Android anota.
         achou = sh(f'grep -rl {SENHA} /data/data/{PKG} 2>&1; echo fim').split()
@@ -129,9 +142,9 @@ def passos(passo):
         assert any(x.startswith('Especial Dois') for x in t) and not any(x.startswith('Especial 1') for x in t), t
         toca('Pasta Lidas')
         espera('Especial 1')
-        r = [x for x in mesa(get=1)['log'] if '/cs' in x or '/sc' in x]
-        assert not any('n=' in x and 'sid' in x for x in r), r
-        return f'{len(r)} pedidos ao MEGA'
+        r = mesa(get=1)['log']
+        assert not [x for x in r if '/cs' in x and '&n=' in x and 'sid=' in x], r
+        return f"{len([x for x in r if '/cs' in x or '/sc' in x])} pedidos ao MEGA"
 
     @passo('sem internet, as HQs da conta continuam na lista', 'mega')
     def _():
@@ -184,6 +197,28 @@ def passos(passo):
         assert mesa(get=1)['sessoes'] == 0
         biblioteca()
         foto('mega-saiu')
+        sem_queda()
+
+    @passo('desistir no meio da entrada não deixa a conta aberta', 'mega')
+    def _():
+        mesa(clear=1, conta={'codigo': None}, set={'delay': 2500})
+        toca('Adicionar quadrinhos')
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('leitor@example.com')
+        tecla(66, .5)
+        escreve(SENHA)
+        tecla(66, .5)
+        espera('Entrando…')
+        toca('Fechar', exato=True)
+        fim = time.time() + 40
+        while not [x for x in mesa(get=1)['log'] if x.startswith('POST /cs') and 'sid=' in x] or mesa(get=1)['sessoes']:
+            assert time.time() < fim, mesa(get=1)['log'][-6:]
+            time.sleep(1)
+        mesa(conta={'codigo': '123456'}, set={'delay': 60})
+        toca('Adicionar quadrinhos')
+        assert acha('Entrar no MEGA', exato=True), textos()[:12]
+        tecla(4)
         sem_queda()
 
 

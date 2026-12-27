@@ -251,6 +251,7 @@ final class Cloud implements ArchiveIndex.Source {
         c.setRequestMethod("POST");
         c.setRequestProperty("Content-Type", "application/json");
         if (taker == null) c.setRequestProperty("Accept-Encoding", "identity");
+        else c.setReadTimeout(120000); // MEGA puts the whole list together before the first word.
         if (sum != null) c.setRequestProperty("X-Hashcash", sum);
         c.setFixedLengthStreamingMode(body.length);
         try (OutputStream s = c.getOutputStream()) {

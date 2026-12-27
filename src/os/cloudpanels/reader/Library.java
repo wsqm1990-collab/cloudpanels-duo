@@ -145,6 +145,7 @@ final class Library {
   void load(final Runnable then) {
     line.execute(
         () -> {
+          Account.email(); // Opens the vault here, and not on the main thread.
           List<Root> kept = new ArrayList<>();
           for (String key : a.shelves.keys()) {
             Root r = new Root(key, a.shelves.access.getString("title-" + key, "MEGA"));

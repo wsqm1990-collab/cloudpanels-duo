@@ -11,6 +11,7 @@ import os.cloudpanels.cloude.Kit;
 
 /** His own MEGA in the library: entering with the e-mail and the password, choosing a folder, leaving. */
 final class Mine {
+  private static final int MOST = 300;
   private final Home a;
   private final Kit k;
 
@@ -40,6 +41,7 @@ final class Mine {
     final EditText pass = k.secret("Senha do MEGA"), code = k.field("Código de 6 números", "", InputType.TYPE_CLASS_NUMBER, 6);
     for (EditText v : new EditText[] {mail, code}) {
       v.setSingleLine();
+      v.setMinimumHeight(k.dp(50));
       v.setSaveEnabled(false);
     }
     k.put(s.body, mail);
@@ -118,6 +120,7 @@ final class Mine {
     });
     k.enter(code, ok);
     go[0] = s.stay("Entrar", null, Kit.MAIN, ok);
+    k.gap(s.body, 5);
     s.say("A senha serve só para esta entrada, direto com o MEGA, e não fica guardada no tablet. O app só lê: nada muda no seu MEGA.");
     s.show();
     k.keyboard(before == null ? mail : pass);
@@ -268,10 +271,12 @@ final class Mine {
     List<Account.Folder> up = new ArrayList<>(way);
     up.add(here);
     // The ones with comics first: the others are the photos and the papers of his life.
+    int rows = 0;
     for (int pass = 0; pass < 2; pass++)
       for (Account.Folder f : here.inside)
-        if (f.comics > 0 == (pass == 0))
+        if (f.comics > 0 == (pass == 0) && rows++ < MOST)
           k.line(s.body, "folder", f.name, f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics), () -> show(s, f.id, up, false));
+    if (rows > MOST) s.say("Aqui há " + rows + " pastas, e esta lista mostra as primeiras " + MOST + ".");
     if (!top) {
       Account.Folder above = way.get(way.size() - 1);
       s.stay("Voltar", "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
