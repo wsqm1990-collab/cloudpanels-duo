@@ -169,8 +169,10 @@ public final class Desk extends Activity {
     go("os.cloudpanels.reader.Home", where);
   }
 
-  private void toDraw(String where) {
-    go("os.cloudpanels.studio.Easel", where);
+  /** art: the drawing to go on with. Null: all of them. */
+  private void toDraw(File art) {
+    startActivity(new Intent().setClassName(this, art == null ? "os.cloudpanels.brisa.Gallery" : "os.cloudpanels.brisa.Atelier").putExtra("arquivo", art == null ? null : art.getName()));
+    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
   }
 
   // ---- The first screen ----------------------------------------------------------------
@@ -395,7 +397,7 @@ public final class Desk extends Activity {
       k.gap(copy, 3);
       what = k.put(copy, k.one(k.text("", 15, 0xffe3dfe6)));
       k.add(foot, copy, 0, -2, 1);
-      TextView all = k.button("Galeria", "grid", Kit.SECOND, () -> toDraw("galeria"));
+      TextView all = k.button("Galeria", "grid", Kit.SECOND, () -> toDraw(null));
       all.setBackground(Ink.touch(k.density, 0xcc1b1420, 11, 0x40ffffff));
       k.add(foot, all, -2, 46);
       addView(foot, new LayoutParams(-1, -2, Gravity.BOTTOM));
@@ -414,7 +416,7 @@ public final class Desk extends Activity {
     }
 
     private void open() {
-      toDraw(art() != null ? "continuar" : "galeria");
+      toDraw(Health.calm() ? null : art());
     }
 
     void fill() {
@@ -470,7 +472,7 @@ public final class Desk extends Activity {
     boolean home = Care.home(this);
     if (home) k.line(c, "home", "Voltar ao início da Samsung", "O CLOUDE OS deixa de abrir sozinho.", () -> Care.leave(k));
     else k.line(c, "home", "Usar como sistema do tablet", "Liga já no CLOUDE OS, e o botão de início volta para cá.", () -> Care.settle(k));
-    if (Updater.possible()) k.line(c, "sync", Care.fresh != null ? "Atualizar o CLOUDE OS" : "Procurar versão nova", Care.fresh != null ? "Versão " + Care.fresh.name + " pronta para baixar." : "Você está na " + Care.version(this) + ".", () -> Care.renew(k));
+    if (Updater.possible()) k.line(c, "sync", "Atualizar o CLOUDE OS", Care.fresh != null ? "Versão " + Care.fresh.name + " pronta para baixar." : "Você está na " + Care.version(this) + ".", () -> Care.renew(k));
     rooms(c);
     k.line(c, "calendar", "Data e hora", null, () -> Quick.system(k, Settings.ACTION_DATE_SETTINGS));
     k.line(c, "play", "Ver o tutorial", null, this::tour);

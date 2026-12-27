@@ -1,28 +1,27 @@
-**Novo na 0.4.1: ligar já no Duo**
-- Com o Duo como tela inicial, o tablet liga e mostra Ler e Desenhar. Um toque em Ler volta à página.
-- Se a HQ está no cartão e ele ainda não respondeu, o Ler espera e abre sozinho.
-- A leitura do iPad e a lista do MEGA se atualizam assim que o Wi-Fi conecta.
-- Mudar o bloqueio de tela com o app aberto não apaga mais o acesso à pasta e à conta. Se ele estava fechado, o app explica e pede o link de novo.
+**CLOUDE OS 0.5.0: o tablet inteiro, e a leitura com a cara do CloudPanels**
 
-**Desde a 0.4.0**
+O app mudou de nome. Ele atualiza o que já está no tablet: suas pastas, páginas e desenhos continuam.
 
-O **Duo Lite** é para o Galaxy Tab 3 (Android 4.4). Instala ao lado do Duo atual, sem apagar nada.
+**O tablet**
+- Tela inicial cheia, com hora, bateria, Wi-Fi e as suas duas portas: a HQ que você está lendo e o seu desenho.
+- Wi-Fi, brilho, luz quente para ler à noite, som, Bluetooth e giro da tela sem sair do app. A tecla Menu abre o painel rápido de qualquer lugar.
+- Escolhido como sistema do tablet, ele liga direto aqui, e o botão de início volta para cá. Dá para desfazer nos Ajustes.
 
-**Leitura**
-- CBR de 400 MB ou mais abre pelo MEGA, uma página por vez.
-- A próxima página já está pronta quando você vira, e a HQ reabre na hora, até sem internet.
-- Capas na biblioteca, zoom com letras nítidas e aviso claro quando algo dá errado.
-- HQs e pastas inteiras salvas no cartão, para ler sem internet.
-- Leitura junto com o iPad, na mesma página, com a conta de sincronização do CloudPanels. As coleções e ordens de leitura do iPad também aparecem aqui.
-- Leitor de QR refeito para a câmera do Tab 3, que não tem foco.
+**Leitura, como no CloudPanels do iPad**
+- As cinco partes: Biblioteca, Leitura, Coleções, Assistente e Ajustes.
+- Pastas, filtros, ordem, grupos, seleção de várias, detalhes, favoritos, Ler depois, e a vista de Estante.
+- Balões ampliados com um toque, e o modo Balão por balão: o avançar mostra a próxima fala antes de virar a página, ou ele segue sozinho.
+- Leitura por quadro, cortar margens, menu rápido com dois dedos, três animações de página e a força do dedo para virar.
+- Marcadores com anotação, navegação por miniaturas e a próxima da coleção no fim de cada HQ.
+- Leitura offline automática: guarda no cartão a HQ que você lê e as duas próximas, e apaga as que você terminar.
+- Suas coleções feitas aqui, as do iPad, a ordem de leitura e as dicas de cada volume.
+- Roleta da sorte, para quando a dúvida é o que ler.
+- Assistente: indica, monta coleções, traduz e lê a página em voz alta. Usa a sua chave da IA, cobrada por uso pela Anthropic, e fica desligado até você colocar a chave.
 
-**Desenho**
-- A mão apoiada na tela não corta nem risca o traço.
-- O botão Desenhar mostra o seu último desenho.
+**O que ficou de fora, por causa do aparelho**
+- As vozes naturais do iPad: aqui fala a voz do próprio Android.
+- Converter para CBZ dentro do MEGA, porque aqui a pasta entra por link, sem a sua senha.
+- CB7, RAR com senha e RAR dividido em partes.
+- O app fala só português.
 
-**Geral**
-- Tutorial ilustrado na primeira vez.
-- As próximas versões chegam pelo próprio app, sem Bluetooth.
-- Se o app fechar sozinho, ele guarda onde foi, sem títulos nem links. Depois de duas vezes seguidas, abre num modo calmo.
-
-Para instalar: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link da pasta do MEGA em QR Code.
+Para instalar pela primeira vez: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link do MEGA, ou a chave da IA, em QR Code.

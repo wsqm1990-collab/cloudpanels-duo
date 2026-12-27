@@ -58,7 +58,6 @@ final class Tile extends View implements Covers.Frame {
       name = big = new String[0];
     }
     refresh();
-    setContentDescription(b.title + ". " + note);
     if (pic == null) {
       Bitmap hit = a.covers.get(b, this);
       if (hit != null) cover(hit);
@@ -75,6 +74,7 @@ final class Tile extends View implements Covers.Frame {
     later = p.later;
     read = p.part();
     where = p.started() ? "Página " + (p.page + 1) + (p.total > 0 ? " / " + p.total : "") : "";
+    setContentDescription(book.title + ". " + (where.isEmpty() ? note : where));
     String node = book.remote != null ? book.remote.node : null;
     saved = node == null || Saver.has(a, node);
     int before = percent;

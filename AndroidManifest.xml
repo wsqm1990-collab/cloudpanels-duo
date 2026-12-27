@@ -28,7 +28,8 @@
     <activity-alias android:name=".Inicio" android:targetActivity="os.cloudpanels.cloude.Desk" android:enabled="false" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity-alias>
-    <activity android:name="os.cloudpanels.studio.Easel" android:exported="false" android:theme="@style/Studio" android:hardwareAccelerated="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.brisa.Gallery" android:exported="false" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.brisa.Atelier" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.reader.Home" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.reader.QRScan" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize"/>
     <service android:name="os.cloudpanels.reader.Saver" android:exported="false" android:foregroundServiceType="dataSync"/>
