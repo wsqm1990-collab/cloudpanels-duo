@@ -5,7 +5,7 @@ Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao 
 - A próxima página já está pronta quando você vira, e a HQ reabre na hora, até sem internet.
 - Capas na biblioteca, zoom com letras nítidas e aviso claro quando algo dá errado.
 - HQs e pastas inteiras salvas no cartão, para ler sem internet.
-- Leitura junto com o iPad, na mesma página, com a conta de sincronização do CloudPanels.
+- Leitura junto com o iPad, na mesma página, com a conta de sincronização do CloudPanels. As coleções e ordens de leitura do iPad também aparecem aqui.
 
 **Desenho**
 - A mão apoiada na tela não corta nem risca o traço.
@@ -15,4 +15,4 @@ Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao 
 - Tutorial ilustrado na primeira vez.
 - As próximas versões chegam pelo próprio app, sem Bluetooth.
 
-Para instalar: baixe `CloudPanels_Duo_Lite.apk` no celular, mande por Bluetooth para o tablet e abra. `CloudPanels_QR.html` fica no celular e transforma o link da pasta do MEGA em QR Code.
+Para instalar: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link da pasta do MEGA em QR Code.

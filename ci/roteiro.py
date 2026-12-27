@@ -427,7 +427,10 @@ def main():
         espera('Faltam nesta pasta 2')
         time.sleep(3)
         foto('ordem-de-leitura')
-        assert acha('1º'), textos()[:20]
+        # O primeiro da ordem falta nesta pasta: os outros guardam o número que têm no iPad.
+        t = ' | '.join(textos())
+        assert t.index('Avulsa pequena. 2º') < t.index('Saga Omnibus 2. 3º') < t.index('Zine. 4º'), t
+        assert 'A PRÓXIMA DA ORDEM' in t, t
         segura('Avulsa pequena. ')
         tecla(4)
         segura('Saga Omnibus 2. ')
@@ -590,6 +593,14 @@ def main():
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
         return t
+
+    @passo('procurar versão nova no GitHub, num Android 4.4', 'rede')
+    def _():
+        tecla(4)
+        segura('CloudPanels. Mantenha')
+        toca('Procurar versão nova')
+        espera('já está na versão mais nova', 40)
+        foto('atualizar')
 
     print(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}')
     open(f'{OUT}/roteiro.txt', 'a').write(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}\n')

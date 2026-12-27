@@ -123,6 +123,8 @@ final class Cloud implements ArchiveIndex.Source {
   static String normalize(String value) throws IOException {
     String uri = value.trim().replace("\ufeff", "");
     if (uri.length() > 540) throw new IOException("link");
+    // Copied while looking at something inside the shared folder: the folder itself is what opens.
+    uri = uri.replaceFirst("(/folder/[A-Za-z0-9_-]{8}#[A-Za-z0-9_-]{22})/(?:folder|file)/[A-Za-z0-9_-]{8}$", "$1");
     Matcher old =
         Pattern.compile(
                 "^https://(?:www[.])?mega[.](?:nz|co[.]nz)/#(F?)!([A-Za-z0-9_-]{8})!([A-Za-z0-9_-]{22}|[A-Za-z0-9_-]{43})$")
@@ -384,6 +386,7 @@ final class Cloud implements ArchiveIndex.Source {
             });
       } catch (IOException e) {
         if (mine != drops) throw new InterruptedIOException();
+        if ("wifi".equals(e.getMessage())) throw e;
         transfer = null;
         if (at[0] > before) failures = 0;
         if (++failures > 3 || e instanceof SSLException || !Net.offline(e) && failures > 1) throw e;

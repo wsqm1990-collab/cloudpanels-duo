@@ -159,7 +159,7 @@ final class Covers {
       if (!a.frame.wants(a.book.id)) continue;
       Book own = a.book.own();
       boolean here = own.local != null || Saver.saved(app, own.remote.node) != null || stash.hasPage(own.id, 0);
-      if (!here && !fetch) continue;
+      if (!here && !(fetch && Net.free(app))) continue;
       synchronized (this) {
         if (paused) continue;
         making = own;

@@ -124,7 +124,8 @@ jobs:
         run: |
           V=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
           cp celular/CloudPanels_QR.html apk/
-          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "Duo Lite $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
+          (cd apk && zip -q CloudPanels_Duo_Lite_Bluetooth.zip CloudPanels_Duo_Lite.apk)
+          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "Duo Lite $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
   relatar:
     needs: [montar, testar, publicar]
     if: always()

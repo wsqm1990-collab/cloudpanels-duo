@@ -6,9 +6,9 @@ O pacote é `os.cloudpanels.duo.lite`. Ele fica ao lado do Duo 0.3.0 (`os.cloudp
 
 ## Instalar
 
-1. No celular, baixe `CloudPanels_Duo_Lite.apk` em [Releases](../../releases/latest).
-2. Mande para o tablet por Bluetooth: segure o arquivo, **Compartilhar → Bluetooth**, escolha o tablet e aceite nele.
-3. No tablet, abra o arquivo recebido e toque em **Instalar**. Se o Android pedir, permita fontes desconhecidas.
+1. No celular, baixe `CloudPanels_Duo_Lite_Bluetooth.zip` em [Releases](../../releases/latest).
+2. Mande para o tablet: segure o arquivo, **Compartilhar → Bluetooth**, escolha o tablet e aceite nele.
+3. No tablet, em **Meus Arquivos → Bluetooth**, abra o ZIP, toque no APK e em **Instalar**. Se o Android pedir, permita fontes desconhecidas.
 
 As versões seguintes o próprio app busca: segure o logotipo no alto da tela e toque em **Procurar versão nova do Duo Lite**.
 

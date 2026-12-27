@@ -925,7 +925,7 @@ final class MegaDesk {
       count.setText("‹  Coleções   ·   " + files.size() + (files.size() == 1 ? " HQ" : " HQs"));
       if (next != null) {
         final Book go = next;
-        a.put(head, a.resume(go, () -> a.start(go)));
+        a.put(head, a.resume(go, order.ordered ? "A PRÓXIMA DA ORDEM" : "PARA LER AGORA", () -> a.start(go)));
         a.space(head, 14);
       }
       if (missing > 0)

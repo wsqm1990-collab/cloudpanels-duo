@@ -510,6 +510,11 @@ public final class Home extends Activity {
 
   /** The comic being read, to go back to. */
   View resume(Book last, Runnable open) {
+    return resume(last, t("START HERE", "COMECE POR AQUI", "EMPIEZA AQUÍ"), open);
+  }
+
+  /** fresh: what to call it when it was never opened. */
+  View resume(Book last, String fresh, Runnable open) {
     LinearLayout hero = row();
     hero.setBackground(shape(PANEL, 18, LINE));
     pad(hero, 14, 14);
@@ -522,7 +527,7 @@ public final class Home extends Activity {
         tx(
             active(last)
                 ? t("CONTINUE READING", "CONTINUAR LENDO", "SEGUIR LEYENDO")
-                : t("TRY THE READER", "TESTE O LEITOR", "PRUEBA EL LECTOR"),
+                : fresh,
             12,
             LIME,
             true));
@@ -1005,6 +1010,7 @@ public final class Home extends Activity {
       space(d, 8);
       put(d, r);
     }
+    option(d, "wifi", "Salvar só pelo Wi-Fi", true, this::jobs);
     if (failed)
       btn(
           d,
@@ -1951,6 +1957,7 @@ public final class Home extends Activity {
             + " MEGA",
         false,
         this::mega);
+    option(body, "wifi", "Salvar HQs só pelo Wi-Fi", true, this::rerender);
     option(
         body, "hide", t("Hide sample", "Ocultar amostra", "Ocultar ejemplo"), false, this::refresh);
     btn(

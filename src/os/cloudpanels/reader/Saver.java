@@ -363,12 +363,13 @@ public final class Saver extends Service {
         wifi.acquire();
         j.why = "";
         j.file.ready();
+        if (!allowed()) throw new java.net.SocketException(WIFI);
         save(j);
         waits = 0;
       } catch (Throwable e) {
         boolean dropped = e instanceof InterruptedIOException && !(e instanceof SocketTimeoutException);
         if (!dropped && Trouble.passes(e)) {
-          j.why = "Esperando a internet…";
+          j.why = WIFI.equals(e.getMessage()) ? "Esperando o Wi-Fi…" : "Esperando a internet…";
           tell(true);
           awake.release();
           wifi.release();
@@ -388,6 +389,18 @@ public final class Saver extends Service {
     stopForeground(true);
     stopSelf();
     changed();
+  }
+
+  private static final String WIFI = "wifi";
+  private long looked;
+
+  /** Whole comics only come over Wi-Fi, unless he says otherwise. */
+  private boolean allowed() {
+    return !onlyWifi(this) || Net.free(this);
+  }
+
+  static boolean onlyWifi(Context c) {
+    return c.getSharedPreferences("independent", MODE_PRIVATE).getBoolean("wifi", true);
   }
 
   private static boolean wanted(Job j) {
@@ -421,6 +434,11 @@ public final class Saver extends Service {
           from,
           (b, n) -> {
             if (!wanted(j)) throw new InterruptedIOException();
+            long now = SystemClock.elapsedRealtime();
+            if (now - looked > 3000) {
+              looked = now;
+              if (!allowed()) throw new java.net.SocketException(WIFI);
+            }
             out.write(b, 0, n);
             j.done += n;
             tell(false);

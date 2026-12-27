@@ -10,5 +10,6 @@ public class Ensaio { static String sha(byte[] b) throws Exception { StringBuild
       case "all": while(rar.step()); ByteArrayOutputStream o=new ByteArrayOutputStream(); rar.save(new DataOutputStream(o)); kept=o.toByteArray(); r=rar.count()+"\t"+kept.length; break;
       case "copy": { final java.security.MessageDigest d=java.security.MessageDigest.getInstance("SHA-256"); final long[] n={0}; Cloud x=c.twin(); long from=Long.parseLong(q[1]); x.copy(from,(buf,k)->{ d.update(buf,0,k); n[0]+=k; }); StringBuilder s=new StringBuilder(); for(byte y:d.digest()) s.append(String.format("%02x",y)); r=n[0]+"\t"+s; break; }
       case "drop": { Cloud x=c.twin(); Thread w=new Thread(()->{ try{ Thread.sleep(300);}catch(InterruptedException e){} x.drop(); }); w.start(); try{ x.copy(0,(buf,k)->{}); r="terminou"; }catch(InterruptedIOException e){ r="parou"; } break; }
+      case "link": r=Cloud.normalize(q[1]); break;
       case "solve": r=Hashcash.solve(q[1],null); break;
       case "quit": return; default: r="?"; } }catch(Throwable e){ r="ERRO\t"+e.getClass().getSimpleName()+" "+e.getMessage(); } out.println(r+"\t@"+(System.nanoTime()-t)/1000000); } } }

@@ -1,5 +1,8 @@
 package os.cloudpanels.reader;
 
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Build;
 import java.io.IOException;
 import java.net.*;
@@ -48,6 +51,13 @@ final class Net {
 
   static SocketFactory sockets() throws Exception {
     return SecureNet.get();
+  }
+
+  /** Wi-Fi, not the phone company's data: this tablet also takes a chip. */
+  static boolean free(Context c) {
+    ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+    NetworkInfo n = m.getActiveNetworkInfo();
+    return n == null || !n.isConnected() || n.getType() != ConnectivityManager.TYPE_MOBILE;
   }
 
   /** Whether what went wrong is the connection, so that trying again later makes sense. */
