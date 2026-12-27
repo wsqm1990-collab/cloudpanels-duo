@@ -4,6 +4,7 @@ import mao
 from mao import *
 import antes
 import brisa
+import caneta
 import capas
 import conta
 import escrita
@@ -40,6 +41,8 @@ if 'escrita' in quais:
     escrita.passos(mao.passo)
 if 'conta' in quais:
     conta.passos(mao.passo)
+if 'caneta' in quais:
+    caneta.passos(mao.passo)
 if 'capas' in quais:
     capas.passos(mao.passo)
 if 'peso' in quais:

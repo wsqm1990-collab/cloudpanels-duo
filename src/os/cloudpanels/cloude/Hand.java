@@ -98,13 +98,17 @@ public final class Hand {
     dp = density;
   }
 
-  public boolean drawing() {
-    return state == DRAW;
+  public static final int PEN = 0, FINGER = 1, PALM = 2;
+
+  /** What the contact with this number looks like by now. */
+  public int looks(int id) {
+    int k = id & MOST - 1;
+    return fine(k) ? PEN : broad(k) ? PALM : FINGER;
   }
 
-  /** How far the one that draws has been from where it came. */
-  public float travel() {
-    return one < 0 ? 0 : far[one];
+  /** The widest it has been. */
+  public float wide(int id) {
+    return wide[id & MOST - 1];
   }
 
   /** Whatever it was doing stops, and nothing more happens until the hand is up. */
@@ -559,7 +563,7 @@ public final class Hand {
         for (int n = 0; n < e.getPointerCount(); n++) if (broad(id(e, n))) tapped = -1; // The hand came and went.
       }
       if (last && tapped > 0 && now - tapAt < 420) {
-        say(tapped + " dedos juntos");
+        say(tapped == 3 ? "Três dedos juntos" : tapped + " dedos juntos");
         sheet.tap(tapped);
       }
     }

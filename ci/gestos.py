@@ -36,7 +36,8 @@ def passos(passo):
         toca('Novo', exato=True)
         toca('Tablet em pé', exato=True, depois=2)
         if acha('As três ferramentas'):
-            toca('Pular', exato=True)
+            toca('Pular', exato=True, depois=1)
+        dispensa()
         espera('Camadas', exato=True)
         time.sleep(.6)
         for i in range(5):
@@ -44,6 +45,39 @@ def passos(passo):
         time.sleep(1)
         f = foto('cinco-tracos')
         assert all(tem(f, 220 + 60 * i) for i in range(5)), 'a caneta sozinha não desenhou os cinco traços'
+
+    @passo('gestos: o treino reconhece cada um, do primeiro ao último', 'gestos')
+    def _():
+        toca('Ações', exato=True, depois=1)
+        toca('Ajustes', depois=1)
+        toca_rolando('Treino dos gestos', depois=2)
+        espera('Faça três riscos com a caneta')
+        foto('treino-1')
+        # O de cima fica na folha de treino, entre a barra e o cartão de baixo.
+        for i in range(3):
+            mexe(caneta(150, 470 + 40 * i, 420, 460 + 40 * i))
+        espera('Isso! Já conheço a sua caneta', 6)
+        foto('treino-certo')
+        espera('Toque com dois dedos juntos', 8)
+        toca('Números', exato=True)
+        toque(2, y=440)
+        espera('Agora, com três dedos juntos', 8)
+        foto('treino-numeros')
+        toca('Números', exato=True)
+        toque(3, y=440)
+        espera('Aproxime com dois dedos', 8)
+        mexe((0, 620, POLEGAR, parado(220, 480)), (70, 640, DEDO, vai(330, 400, 220, -160, 80)))
+        espera('Gire com dois dedos', 8)
+        foto('treino-girar')
+        mexe((0, 640, POLEGAR, lambda t: (300 + 110 * math.cos(math.radians(160 + 50 * t / 640)), 420 + 110 * math.sin(math.radians(160 + 50 * t / 640)))), (50, 650, DEDO, lambda t: (300 + 110 * math.cos(math.radians(-20 + 50 * t / 600)), 420 + 110 * math.sin(math.radians(-20 + 50 * t / 600)))))
+        espera('Belisque bem depressa', 8)
+        mexe((0, 190, DEDO, vai(130, 440, 900, -80, 20)), (20, 200, DEDO, vai(470, 400, -900, 80, 10)))
+        espera('Apoie a mão e risque', 8)
+        mexe((0, 1300, MAO, parado(450, 640)), (60, 1290, MAO * .6, parado(520, 560)), caneta(140, 330, 390, 330, 420, 520))
+        espera('Os gestos estão funcionando', 8)
+        foto('treino-pronto')
+        toca('Começar a desenhar', exato=True, depois=1.2)
+        espera('Camadas', exato=True)
 
     @passo('gestos: um toque com dois dedos desfaz, com três refaz, dez vezes', 'gestos')
     def _():

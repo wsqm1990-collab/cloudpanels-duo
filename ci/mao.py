@@ -138,6 +138,12 @@ def gira(n):
     time.sleep(2.5)
 
 
+def dispensa():
+    """O convite para treinar os gestos, que aparece uma vez no estúdio."""
+    if acha('Treine os gestos com os dedos'):
+        toca('Depois', exato=True, depois=.8)
+
+
 def frente():
     return sh('dumpsys window windows | grep mCurrentFocus').strip()
 
@@ -308,3 +314,40 @@ def toca_rolando(alvo, vezes=5, exato=False, depois=.6):
     sh(f'input tap {p[0]} {p[1]}')
     time.sleep(depois)
     return p
+
+
+_alfabeto = {}
+
+
+def letras(texto, x, y, alto=30):
+    """Os traços de uma linha escrita à mão, letra de forma, um pouco tremida. y: a linha em que se escreve."""
+    import random
+    if not _alfabeto:
+        _alfabeto.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alfabeto.json'), encoding='utf-8')))
+    r, sorte = [], random.Random(len(texto) * 7 + int(y))
+    for l in texto:
+        if l == ' ':
+            x += alto * .75
+            continue
+        t = _alfabeto.get(l) or _alfabeto.get(l.lower())
+        if not t:
+            continue
+        sobe, cresce = sorte.uniform(-1.5, 1.5), sorte.uniform(.94, 1.06)
+        for s in t:
+            r.append([(x + (px + .16 * py) * alto * cresce, y - py * alto * cresce + sobe) for px, py in s])
+        x += (max(p[0] for s in t for p in s) + .3) * alto
+    return r
+
+
+def escreve_a_mao(texto, x, y, alto=30, largura=22):
+    """Escreve com a caneta, letra por letra, no ritmo de uma mão depressa."""
+    lote, t = [], 0
+    for s in letras(texto, x, y, alto):
+        lote.append((t, 'D', 0, [(0, round(s[0][0], 1), round(s[0][1], 1), round(largura * .5))]))
+        for q in s[1:]:
+            t += 8
+            lote.append((t, 'M', 0, [(0, round(q[0], 1), round(q[1], 1), largura)]))
+        t += 8
+        lote.append((t, 'U', 0, [(0, round(s[-1][0], 1), round(s[-1][1], 1), largura)]))
+        t += 45
+    dedos(*lote)

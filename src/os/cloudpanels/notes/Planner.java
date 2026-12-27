@@ -121,8 +121,40 @@ public final class Planner extends Activity {
     return super.onKeyDown(key, e);
   }
 
+  interface Got {
+    void is(Scribe.Read r);
+  }
+
+  /** Who asked for what is being written with the pen. */
+  private Got got;
+
+  /** A sheet to write on with the pen. day: below zero, only words are wanted. typed: for who has no key of the AI and uses the keyboard. */
+  void quill(int day, String what, Got then, Runnable typed) {
+    if (!Scribe.on(this)) {
+      Pen.offer(k, typed);
+      return;
+    }
+    got = then;
+    startActivityForResult(Quill.ask(this, day, what), Quill.ASKED);
+  }
+
+  /** Something was written for the agenda. */
+  void wrote(Scribe.Read r) {
+    if (r.items.size() > 1) Pen.several(k, p, store, r.items, kept -> {
+      agenda.day(kept.get(0).day);
+      show();
+    });
+    else new Editor(this).read(r, agenda.at());
+  }
+
   protected void onActivityResult(int what, int result, Intent i) {
     super.onActivityResult(what, result, i);
+    if (what == Quill.ASKED) {
+      Got g = got;
+      got = null;
+      if (result == RESULT_OK && i != null) (g == null ? (Got) this::wrote : g).is(Scribe.take(i));
+      return;
+    }
     if (what == Out.ASKED && result == RESULT_OK && i != null && i.getData() != null) Out.finish(this, k, io, i.getData());
   }
 
@@ -235,6 +267,7 @@ public final class Planner extends Activity {
     Kit.Sheet s = k.sheet("Escrever").wide(500);
     String[][] all = {
       {"agenda", "Agenda", "Dia, semana e mês, com os feriados. Toque num horário para marcar; o que repete e o que avisa também entram."},
+      {"text", "Da caneta para o texto", "Toque na caneta azul e escreva: dentista, quinta às 15 h. Vira texto, no dia e na hora certos."},
       {"pen", "Página do dia", "Cada dia tem uma folha para escrever à mão. Ela fica ao lado dos horários."},
       {"notebook", "Cadernos", "Folhas pautadas, quadriculadas, de partitura e até de roteiro de HQ. Escreva com a caneta ou com o dedo."},
       {"list", "Listas", "Para riscar: compras, o que ler, o que desenhar. Uma linha com data aparece na agenda."},

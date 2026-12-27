@@ -24,8 +24,10 @@ final class Help {
     k = a.k;
   }
 
-  void show() {
+  /** then: after it is closed. */
+  void show(Runnable then) {
     Kit.Sheet s = k.sheet(null).wide(470);
+    s.onClose = then;
     s.dialog.setCanceledOnTouchOutside(false);
     Film f = new Film();
     k.pad(s.body, 18, 18, 18, 16);

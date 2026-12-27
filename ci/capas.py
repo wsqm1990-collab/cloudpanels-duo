@@ -24,23 +24,29 @@ def qual(f, caixa):
         e = sum(ImageStat.Stat(ImageChops.difference(im, p.resize((104, 160)))).mean)
         if melhor is None or e < melhor[0]:
             melhor = (e, n)
-    return melhor[1] if melhor[0] < 60 else 0
+    return melhor[1] if melhor[0] < 90 else 0
 
 
 def capas(nome, quero, s=90):
     """Espera as capas da grade; devolve que página cada uma mostra."""
     fim = time.time() + s * LENTO
     while True:
-        raiz = tela()
-        f = foto(nome)
         r = {}
-        for h in HQS:
-            p = acha(h + '. ', raiz)
-            if p:
-                x1, y1, x2, y2 = p[2:6]
-                alto = min(y2 - 94, y1 + round((x2 - x1) * 1.54))
-                if alto < 1012 and alto - y1 > 60:
-                    r[h] = qual(f, (x1 + 2, y1 + 2, x2 - 2, alto))
+        for parte in range(2):  # As duas fileiras não cabem juntas na tela.
+            raiz = tela()
+            f = foto(f'{nome}-{parte + 1}')
+            for h in HQS:
+                p = acha(h + '. ', raiz)
+                if p:
+                    x1, y1, x2, y2 = p[2:6]
+                    alto = y1 + round((x2 - x1) * 1.5)
+                    if alto < 950:
+                        r[h] = qual(f, (x1 + 2, y1 + 2, x2 - 2, alto))
+            if parte == 0:
+                sh(f'input swipe 300 850 300 450 {int(500 * LENTO)}')
+                time.sleep(1.2)
+        sh(f'input swipe 300 450 300 950 {int(500 * LENTO)}')
+        time.sleep(1)
         if len(r) == len(HQS) and all(r[h] == quero.get(h, 1) for h in HQS):
             return r
         if time.time() > fim:
@@ -105,8 +111,9 @@ def passos(passo):
         for i in ids:
             sh(f'cat /data/local/tmp/errada.jpg > {DADOS}/files/capas/{i}; cat /data/local/tmp/errada.jpg > {DADOS}/cache/paginas/{i}-0; rm {DADOS}/files/capas2/{i}; chmod 666 {DADOS}/files/capas/{i} {DADOS}/cache/paginas/{i}-0')
         sh(f'rm {DADOS}/cache/folhas/*')
-        print('    ', dono[:3], sh(f'ls -l {DADOS}/files/capas | head -3').strip())
+        print('    ', dono[:3], sh(f'ls {DADOS}/files/capas').split()[:3])
         biblioteca()
+        toca('Fora de ordem', 40, depois=2)
         # A do CBZ de verdade já era certa, e continua a que estava; aqui, por engano nosso, é a 17.
         r = capas('capas-de-novo', {'Zipada 5': 17})
         sobrou = sh(f'ls {DADOS}/cache/paginas 2>&1').strip()

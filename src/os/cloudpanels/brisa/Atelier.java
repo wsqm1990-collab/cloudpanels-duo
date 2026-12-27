@@ -179,9 +179,36 @@ public final class Atelier extends Table {
     if (!p.getBoolean("ateliePrimeira", false)) {
       p.edit().putBoolean("ateliePrimeira", true).apply();
       handler.postDelayed(() -> {
-        if (!ended && panel == null) new Help(this).show();
+        if (!ended && panel == null) new Help(this).show(this::invite);
       }, 500);
-    }
+    } else handler.postDelayed(this::invite, 700);
+  }
+
+  /** Once: the fingers and the pen are tried on a sheet that is only for that, and the app learns the pen. */
+  private void invite() {
+    if (ended || !front || panel != null || p.getBoolean("treino", false) || !k.open.isEmpty()) return;
+    p.edit().putBoolean("treino", true).apply();
+    Kit.Sheet s = k.sheet(null).wide(440);
+    k.pad(s.body, 22, 20, 22, 18);
+    k.put(s.body, k.eyebrow("Um minuto"));
+    k.gap(s.body, 8);
+    k.put(s.body, k.title("Treine os gestos com os dedos", 23));
+    k.gap(s.body, 9);
+    k.put(s.body, k.text("Aproximar e girar com dois dedos, desfazer com dois, refazer com três. No treino o app aprende o tamanho da sua caneta, e deixa de confundi-la com o dedo e com a mão.", 15, Ink.MUTED));
+    k.gap(s.body, 18);
+    LinearLayout r = k.row();
+    k.add(r, k.button("Depois", Kit.GHOST, s::close), 0, 50, 1);
+    k.gap(r, 10);
+    k.add(r, k.button("Treinar agora", Kit.MAIN, () -> {
+      s.close();
+      practice();
+    }), 0, 50, 1.5f);
+    k.put(s.body, r);
+    s.show();
+  }
+
+  void practice() {
+    startActivity(new Intent(this, Practice.class));
   }
 
   // ---- The screen --------------------------------------------------------------------------------
@@ -970,6 +997,11 @@ public final class Atelier extends Table {
     super.onResume();
     front = true;
     noted();
+    if (slate != null) {
+      // What was learned in the practice, or on a page of a notebook.
+      slate.hand.usual = p.getFloat("touch", 0);
+      slate.hand.known = p.getInt("touches", 0);
+    }
     // Some may have come in through the gallery.
     List<Brush> now = Brush.mine(p);
     if (now.size() > mine.size()) {

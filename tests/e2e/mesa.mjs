@@ -39,12 +39,21 @@ const falas = { language: 'en-US', mood: 'mystery', intensity: 2, ambience: 'rai
   { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' },
   { x: .5, y: .84, kind: 'sfx', sound: 'explosion', speaker: '', voice: 'man', tone: 'normal', text: 'Kaboom', translation: 'Cabum' }] };
 async function ia(req, res) {
+  if (s.down) return req.socket.destroy();
   const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString());
   s.log.push('ia ' + (req.headers['x-api-key'] ? 'com chave' : 'sem chave') + ' ' + q.model);
   const reply = (stop_reason, ...content) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'message', role: 'assistant', stop_reason, content })); };
   if (req.headers['x-api-key'] !== 'sk-ant-ensaio-0000000000000000000000') { res.writeHead(401, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"authentication_error"}}'); }
   await new Promise(r => setTimeout(r, 700));
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
+  const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
+  if (/à mão/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
+    const im = last.find(b => b.type === 'image').source; s.folhas = (s.folhas || 0) + 1; fs.writeFileSync(`test-out/ia-folha-${s.folhas}.${im.media_type.split('/')[1]}`, Buffer.from(im.data, 'base64')); fs.writeFileSync(`test-out/ia-pedido-${s.folhas}.txt`, pedido);
+    if (/^Transcreva/.test(pedido)) return reply('end_turn', { type: 'text', text: s.escrita || 'Levar os exames\nRua das Flores, 120' });
+    const hoje = Date.parse(/Hoje é .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1]), aberto = /folha aberta é a de .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1], em = n => new Date(hoje + n * 864e5).toISOString().slice(0, 10), quinta = (11 - new Date(hoje).getUTCDay()) % 7 || 7;
+    const itens = s.agenda === 'varios' ? [{ titulo: 'Feira', dia: em(2), hora: '09:00', ate: '', repete: 'semana', nota: '', tarefa: false }, { titulo: 'Aniversário da mãe', dia: em(12), hora: '', ate: '', repete: 'ano', nota: '', tarefa: false }, { titulo: 'Pagar a luz', dia: '', hora: '', ate: '', repete: '', nota: '', tarefa: true }] : s.agenda === 'nenhum' ? [] : [{ titulo: 'Dentista', dia: em(quinta), hora: '15:00', ate: '', repete: '', nota: 'Levar os exames', tarefa: false }];
+    return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
+  }
   if (Array.isArray(last) && last.some(b => b.type === 'image')) return reply('end_turn', { type: 'text', text: JSON.stringify(falas) });
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];

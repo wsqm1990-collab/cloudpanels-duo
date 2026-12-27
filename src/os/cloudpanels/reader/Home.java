@@ -108,6 +108,7 @@ public final class Home extends Activity {
       return;
     }
     hall.show();
+    if ("ia".equals(to)) hall.go(Hall.ASSISTANT);
     lib.load("pastas".equals(to) ? links::folders : "mega".equals(to) ? links.mine::go : null);
   }
 
@@ -129,6 +130,7 @@ public final class Home extends Activity {
       if (reader != null) leaveReader();
       if ("pastas".equals(to)) links.folders();
       else if ("mega".equals(to)) links.mine.go();
+      else if ("ia".equals(to)) hall.go(Hall.ASSISTANT);
     }
   }
 

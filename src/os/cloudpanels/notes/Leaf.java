@@ -664,6 +664,85 @@ final class Leaf extends View {
     invalidate();
   }
 
+  // ---- From the pen to typed words ----------------------------------------------------------------------------------------------
+
+  /** What is written by hand: inside the lasso, or in the whole page when nothing is chosen. */
+  List<Page.Mark> writing() {
+    List<Page.Mark> out = new ArrayList<>();
+    for (Page.Mark m : hold != null ? chosen : page.marks) if (m.kind != Page.MARKER) out.add(m);
+    return out;
+  }
+
+  /** The lines of the writing, from top to bottom. */
+  private static List<RectF> lines(List<Page.Mark> marks) {
+    List<RectF> tall = new ArrayList<>(), out = new ArrayList<>();
+    List<Float> high = new ArrayList<>();
+    for (Page.Mark m : marks) high.add(m.box.height());
+    Collections.sort(high);
+    float usual = high.get(high.size() * 2 / 3);
+    // The middle of each letter says which line it is on: tails and accents go into the lines of others.
+    for (Page.Mark m : marks) {
+      if (m.box.height() < usual * .45f && marks.size() > 1) continue;
+      float cut = m.box.height() * .3f;
+      tall.add(new RectF(m.box.left, m.box.top + cut, m.box.right, m.box.bottom - cut));
+    }
+    Collections.sort(tall, (x, y) -> Float.compare(x.centerY(), y.centerY()));
+    for (RectF r : tall) {
+      RectF last = out.isEmpty() ? null : out.get(out.size() - 1);
+      if (last != null && r.centerY() < last.bottom) last.union(r);
+      else out.add(new RectF(r));
+    }
+    for (RectF r : out) r.inset(0, -r.height() * .35f);
+    return out;
+  }
+
+  /** The writing goes, and typed words take its place, line by line when they are as many. It is undone in a single step. */
+  void swap(List<Page.Mark> marks, String text) {
+    let();
+    List<Page.Mark> mine = new ArrayList<>(marks);
+    mine.retainAll(page.marks);
+    if (mine.isEmpty() || text.isEmpty()) return;
+    RectF all = null;
+    for (Page.Mark m : mine) if (all == null) all = new RectF(m.box); else all.union(m.box);
+    List<RectF> where = lines(mine);
+    List<String> said = new ArrayList<>();
+    for (String s : text.split("\\n")) if (!s.trim().isEmpty()) said.add(s.trim());
+    Step step = new Step();
+    int color = Paper.ink(page.tint);
+    if (where.size() == said.size() && said.size() > 0) {
+      List<Float> high = new ArrayList<>();
+      for (RectF r : where) high.add(r.height());
+      Collections.sort(high);
+      float size = Math.max(24, Math.min(46, high.get(high.size() / 2) * .62f));
+      for (int i = 0; i < said.size(); i++) {
+        RectF r = where.get(i);
+        Page.Words w = words(said.get(i), r.left, r.centerY() - size * .72f, size, color);
+        step.wordsIn.add(w);
+      }
+    } else {
+      StringBuilder s = new StringBuilder();
+      for (String l : text.split("\\n")) s.append(s.length() == 0 ? "" : "\n").append(l);
+      step.wordsIn.add(words(s.toString(), all.left, all.top, Math.max(24, Math.min(40, all.height() / Math.max(1, said.size()) * .6f)), color));
+    }
+    step.out.addAll(mine);
+    page.marks.removeAll(mine);
+    page.words.addAll(step.wordsIn);
+    done(step);
+    mend(all);
+    invalidate();
+  }
+
+  private static Page.Words words(String text, float x, float y, float size, int color) {
+    Page.Words w = new Page.Words();
+    w.text = text;
+    w.color = color;
+    w.size = size;
+    w.x = Math.max(20, Math.min(Page.W - 200, x));
+    w.y = Math.max(10, Math.min(Page.H - 60, y));
+    w.w = Math.max(180, Page.W - w.x - 30);
+    return w;
+  }
+
   // ---- On the screen ----------------------------------------------------------------------------------------------------------
 
   private boolean moving;
