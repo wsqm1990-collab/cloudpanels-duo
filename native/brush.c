@@ -98,7 +98,7 @@ static void shape(int k) {
     return;
   }
   uint32_t s = 7919u * (k + 3);
-  static float list[900 * 4];
+  float list[900 * 4];
   int n = 0;
   if (k == 3 || k == 5 || k == 13 || k == 2) {
     int many = k == 3 ? 64 : k == 5 ? 520 : k == 13 ? 11 : 210;
@@ -217,10 +217,17 @@ static void grain(int k) {
   t->mip[0] = o;
 }
 
-static void textures(void) {
-  for (int i = 0; i < brisa_shapes; i++) shape(i);
-  for (int i = 0; i < brisa_grains; i++) grain(i);
+/* Shapes first, then papers from 20 on. In this order each half takes the same time: the tablet has two processors. */
+static const uint8_t todo[] = {29, 28, 9, 1, 25, 0, 2, 3, 4, 5, 6, 7, 22, 23, 26, 27, 21, 11, 30, 12, 24, 8, 10, 13, 20};
+
+static void some(void *c, int a, int b) {
+  for (int i = a; i < b; i++) {
+    if (todo[i] < 20) shape(todo[i]);
+    else grain(todo[i] - 20);
+  }
 }
+
+static void textures(void) { par(0, sizeof todo, 1, some, 0); }
 
 /* Once, whoever asks first; the others wait. */
 void brisa_start(void) {

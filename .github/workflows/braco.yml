@@ -14,6 +14,7 @@ defaults:
     shell: bash
 jobs:
   montar:
+    if: ${{ !contains(github.event.head_commit.message, '[publicado]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -49,7 +50,7 @@ jobs:
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
-    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[antigo]') }}
+    if: ${{ !cancelled() && needs.montar.result != 'skipped' && !contains(github.event.head_commit.message, '[antigo]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -89,7 +90,7 @@ jobs:
   # O próprio Android 4.4 com processador ARM. É lento: cada instrução é traduzida, sem ajuda.
   antigo:
     needs: montar
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.montar.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -116,3 +117,33 @@ jobs:
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-antigo
+  # Os arquivos que estão na página de releases: a versão de antes, atualizada pelo próprio app.
+  publicado:
+    if: ${{ contains(github.event.head_commit.message, '[publicado]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar o que está publicado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p test-out apk/antes apk/agora
+          gh release download v0.5.0-23 --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/antes
+          gh release download --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/agora
+          sha256sum apk/*/*.apk | tee test-out/arquivos.txt
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
+          for f in apk/*/*.apk; do echo "$f"; "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$f" | grep -E "^package|native-code"; "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --min-sdk-version 19 --print-certs "$f" | grep -i -m1 SHA-256; done | tee -a test-out/arquivos.txt
+      - name: Android 4.4 ARM
+        run: |
+          { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
+          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
+          ARM_ROTEIRO=publicado bash ci/arm.sh 2>&1 | tee test-out/arm.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "publicado ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git add RESUMO.txt teste
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-publicado
