@@ -61,6 +61,7 @@ jobs:
           python3 tests/antigo.py "$ANDROID_HOME/platforms/android-19/android.jar" out/classes out/pdfium.jar out/cons.jar lib/*.jar | tee ci-out/antigo.log
           mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
           [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
+          bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log
           ls -l apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/CloudPanels*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
       - uses: actions/upload-artifact@v4
@@ -83,7 +84,7 @@ jobs:
           - parte: teste
             so: ''
           - parte: estudio
-            so: 'desenho,escrita'
+            so: 'atualizar,desenho,escrita'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

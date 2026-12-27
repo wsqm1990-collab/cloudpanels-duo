@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vistas
+  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || 'telas' }}
   cancel-in-progress: true
 defaults:
   run:
@@ -30,6 +30,7 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
           cp out-mesa/Duo*.apk apk/
+          if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -49,7 +50,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 600x1024
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=${{ contains(github.event.head_commit.message, '[teclado]') && 'no' || 'yes' }}\n' >> ~/.android/avd/test.avd/config.ini
-          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
+          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
       - name: Guardar
         if: always()
         run: |
@@ -57,4 +58,4 @@ jobs:
           git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Vistas ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-vistas
+          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || 'vistas' }}

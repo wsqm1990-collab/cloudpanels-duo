@@ -148,7 +148,7 @@ final class Actions {
   private void resize() {
     w.close();
     Kit.Sheet s = k.sheet("Tamanho do desenho");
-    s.say("Agora: " + d.w + " × " + d.h + ". Depois de mudar não dá para desfazer.");
+    s.say("Agora: " + d.w + " × " + d.h + ". Desfazer traz de volta o tamanho de antes, enquanto o desenho estiver aberto.");
     int[] v = {100};
     TextView t = k.strong(d.w + " × " + d.h, 20, Ink.TEXT);
     k.gap(s.body, 4);
@@ -225,6 +225,10 @@ final class Actions {
 
   private void prefs() {
     Slate s = a.slate;
+    w.line(in, "star", "Menu rápido", "Seis botões do que você mais usa. Abre também segurando o conta-gotas da barra do lado.", () -> {
+      w.close();
+      a.fast.show();
+    });
     flip("Barras do lado direito", "Para quem desenha com a mão esquerda.", a.p.getBoolean("barraDireita", false), yes -> {
       a.p.edit().putBoolean("barraDireita", yes).apply();
       w.close();
@@ -275,6 +279,7 @@ final class Actions {
       {"3 dedos esfregando", "limpa a camada"},
       {"Toque com 4 dedos", "só a folha, sem botões"},
       {"Segurar o dedo", "colhe a cor"},
+      {"Segurar o conta-gotas", "abre o menu rápido, com seis botões que você escolhe"},
       {"Parar no fim do traço", "acerta a forma"},
       {"Arrastar o círculo da cor", "preenche onde soltar"}
     };

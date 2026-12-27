@@ -55,7 +55,7 @@ final class Tune {
     w.show();
   }
 
-  private void begin(String name, int kind) {
+  void begin(String name, int kind) {
     String no = a.forbidden();
     if (no != null) {
       k.toast(no);

@@ -1,19 +1,31 @@
 #!/usr/bin/env python3
-"""Só algumas partes do app, com fotos e conferência: partes.py apk saída desenho,escrita"""
+"""Só algumas partes do app, com fotos e conferência: partes.py apk saída atualizar,desenho,escrita"""
 import mao
 from mao import *
+import antes
 import brisa
 import escrita
 import teclado
 
+quais = sys.argv[3].split(',')
+if 'atualizar' in quais:
+    for i in range(60):
+        try:
+            mesa(get=1)
+            break
+        except OSError:
+            time.sleep(2)
+    antes.passos(mao.passo)
+    adb('uninstall', PKG)
 adb('install', '-r', glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0], timeout=240)
 sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
 espera('Este é o CLOUDE OS', 40)
 toca('Pular', exato=True)
 espera('Desenhar')
-quais = sys.argv[3].split(',')
 if 'desenho' in quais:
     brisa.passos(mao.passo)
+if 'rapido' in quais:
+    brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
 if 'escrita' in quais:
     escrita.passos(mao.passo)
 if 'teclado' in quais:

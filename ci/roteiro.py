@@ -30,19 +30,6 @@ def dentro():
     espera('Pasta Omnibus', 25)
 
 
-def aberta(minha, s=40):
-    """Espera o leitor chegar na página."""
-    fim = time.time() + s
-    while True:
-        try:
-            if pagina()[0] == minha:
-                return
-        except AssertionError:
-            pass
-        assert time.time() < fim, f'não chegou à página {minha}: {textos()[:20]}'
-        time.sleep(1)
-
-
 def main():
     apk = glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0]
     print(adb('install', '-r', apk, timeout=240).strip().splitlines()[-1])

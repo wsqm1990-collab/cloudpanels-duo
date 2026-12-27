@@ -523,6 +523,27 @@ def passos(passo):
         toca('Fechar a referência', exato=True)
         assert not acha('Referência', exato=True)
 
+    @passo('desenho: menu rápido, segurando o conta-gotas', 'desenho')
+    def _():
+        segura('Conta-gotas')
+        espera('Nova camada', exato=True)
+        time.sleep(.4)
+        foto('menu-rapido')
+        toca('Nova camada', exato=True, depois=1)
+        segura('Conta-gotas')
+        segura('Colar')
+        espera('O que fica aqui')
+        toca_rolando('Inverter as cores', exato=True)
+        espera('Inverter as cores', exato=True)
+        time.sleep(.4)
+        foto('menu-rapido-trocado')
+        tecla(4)
+        assert not acha('Inverter as cores', exato=True)
+        barra('Camadas')
+        time.sleep(.5)
+        assert acha('Camada 1', exato=True), textos()[:20]
+        tecla(4)
+
     @passo('desenho: deitado, as barras e as janelas cabem', 'desenho')
     def _():
         gira(1)
