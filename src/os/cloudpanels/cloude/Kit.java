@@ -366,6 +366,32 @@ public final class Kit {
     return l;
   }
 
+  private static final class Line {
+    LinearLayout row;
+    TextView name, about;
+    Runnable go;
+  }
+
+  /** The same line for a list of many. old: one that is not on the screen any more, which now speaks of this. */
+  public View line(View old, String icon, String name, String about, Runnable r) {
+    if (old == null) {
+      final Line l = new Line();
+      LinearLayout c = pad(col(), 0, 6);
+      l.row = line(c, icon, name, about, () -> l.go.run());
+      LinearLayout copy = (LinearLayout) l.row.getChildAt(2);
+      l.name = (TextView) copy.getChildAt(0);
+      if (about != null) l.about = (TextView) copy.getChildAt(2);
+      c.setTag(l);
+      old = c;
+    }
+    Line l = (Line) old.getTag();
+    l.name.setText(name);
+    if (l.about != null) l.about.setText(about);
+    l.row.setContentDescription(name);
+    l.go = r;
+    return old;
+  }
+
   // ---- Yes or no ----------------------------------------------------------------------
 
   public interface Turned {
@@ -795,20 +821,24 @@ public final class Kit {
     Sheet s = sheet(name);
     if (names.size() > 30) {
       // Some hundreds of series, or thousands.
-      s.rows(names.size(), (i, old) -> option(s, names.get(i), i, i == on, pick)).show();
+      s.rows(names.size(), (i, old) -> option(s, old, names.get(i), i, i == on, pick)).show();
       if (on > 6) s.to(on - 3);
       return s;
     }
-    for (int i = 0; i < names.size(); i++) put(s.body, option(s, names.get(i), i, i == on, pick));
+    for (int i = 0; i < names.size(); i++) put(s.body, option(s, null, names.get(i), i, i == on, pick));
     return s.show();
   }
 
-  private TextView option(Sheet s, String name, int n, boolean on, Pick pick) {
-    TextView v = words(name, 15.5f, on ? accent : Ink.TEXT, on ? semi : regular);
-    v.setMinHeight(dp(48));
-    pad(v, 12, 9);
-    v.setBackground(Ink.touch(density, on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
-    if (on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
+  private TextView option(Sheet s, View old, String name, int n, boolean on, Pick pick) {
+    TextView v = (TextView) old;
+    if (v == null || on || v.isSelected()) {
+      v = words(name, 15.5f, on ? accent : Ink.TEXT, on ? semi : regular);
+      v.setMinHeight(dp(48));
+      v.setBackground(Ink.touch(density, on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
+      pad(v, 12, 9);
+      if (on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
+      v.setSelected(on);
+    } else v.setText(name);
     act(
         v,
         () -> {

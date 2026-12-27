@@ -35,6 +35,8 @@ final class Wheel {
     k = a.k;
   }
 
+  private static final java.util.regex.Pattern NUMBER = java.util.regex.Pattern.compile("(?i)^(?:(?:vol(?:ume)?|v|book|livro|tomo|season|temporada|parte?|arco?|ano|year|cap[ií]tulo|edi[cç][aã]o|n[ºo°])\\.?\\s*)?#?\\d+[a-z]?$|^\\d+\\s*[-–—.:)_].*");
+
   /** A saga is a folder with comics right inside. One outside any folder stands on its own. */
   static List<Saga> sagas(Home a) {
     Map<String, Saga> all = new LinkedHashMap<>();
@@ -47,9 +49,10 @@ final class Wheel {
       if (s == null) {
         all.put(key, s = new Saga());
         s.key = key;
-        String[] p = w.split(" / ");
-        String last = p[p.length - 1];
-        s.name = alone ? b.title : p.length > 2 && last.matches("(?i)^(?:(?:vol(?:ume)?|v|book|livro|tomo|season|temporada|parte?|arco?|ano|year|cap[ií]tulo|edi[cç][aã]o|n[ºo°])\\.?\\s*)?#?\\d+[a-z]?$|^\\d+\\s*[-–—.:)_].*") ? p[p.length - 2] + " · " + last : last;
+        int end = w.lastIndexOf(" / "), up = end < 1 ? -1 : w.lastIndexOf(" / ", end - 1);
+        String last = end < 0 ? w : w.substring(end + 3);
+        // "Volume 2" says little without the folder that it is in.
+        s.name = alone ? b.title : up >= 0 && NUMBER.matcher(last).matches() ? w.substring(up + 3, end) + " · " + last : last;
       }
       s.books.add(b);
     }
@@ -82,7 +85,7 @@ final class Wheel {
   }
 
   void open() {
-    if (a.lib.all().size() <= 250) {
+    if (a.lib.all().size() <= Hall.FEW) {
       open(sagas(a));
       return;
     }

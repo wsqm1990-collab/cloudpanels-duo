@@ -44,7 +44,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   private volatile int asked;
   private int shown;
   /** With no more comics than this, a screen is gathered at once, without going to the background. */
-  private static final int FEW = 250;
+  static final int FEW = 250;
   private final java.util.concurrent.ExecutorService helper = java.util.concurrent.Executors.newSingleThreadExecutor();
 
   Hall(Home a) {

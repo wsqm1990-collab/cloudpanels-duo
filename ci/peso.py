@@ -25,6 +25,23 @@ def paradas():
     return r
 
 
+def ao_topo(vezes=8):
+    for _ in range(vezes):
+        sh(f'input swipe 300 330 300 950 {int(180 * LENTO * LENTO)}')  # Rápido demais, num Android lento, vira um toque.
+    time.sleep(.5)
+
+
+def do_android(onde):
+    """A tela esperando o próprio Android, e não o app: nesse computador, quem desenha as janelas é o processador."""
+    fora = todas = 0
+    for o in onde:
+        m = re.match(r'(\d+) de (\d+): (.*)', o)
+        if m:
+            todas = int(m.group(2))
+            fora += int(m.group(1)) if m.group(3).startswith('BinderProxy.transact') else 0
+    return LENTO > 1 and todas and fora >= .6 * todas
+
+
 def mede(nome, faz, ate=None, s=60):
     paradas()
     t = time.time()
@@ -37,6 +54,7 @@ def mede(nome, faz, ate=None, s=60):
     for ms, onde in r[:3]:
         if ms >= 700:
             print(''.join(f'\n         {ms} ms  {o}' for o in onde[:3]).lstrip('\n'), flush=True)
+    r = [x for x in r if not do_android(x[1])]
     return r[0][0] if r else 0
 
 
@@ -64,7 +82,7 @@ def passos(passo):
         olha('400 pastas no mesmo lugar', lambda: toca('Arquivo', 40, exato=True), 'Edição Especial 003')
         foto('peso-muitas-pastas')
         olha('rolar as 400', lambda: [sh('input swipe 300 850 300 250 200') for _ in range(4)])
-        [sh('input swipe 300 300 300 950 120') for _ in range(8)]
+        ao_topo()
         toca('COMICS', 40, exato=True)
         espera('Marvel', 40, exato=True)
         time.sleep(1)
@@ -80,7 +98,7 @@ def passos(passo):
         olha('Todas as histórias', lambda: toca('Todas as histórias   ', 40), 'Em andamento', 120)
         foto('peso-todas')
         olha('rolar', lambda: [sh('input swipe 300 850 300 150 200') for _ in range(4)])
-        [sh('input swipe 300 300 300 950 120') for _ in range(8)]
+        ao_topo()
         olha('abrir a lista de séries', lambda: toca('Todas as séries', 40), 'Akira')
         foto('peso-series')
         olha('escolher uma série', lambda: toca('Aquaman', 40), 'quadrinhos', 90)
@@ -88,7 +106,7 @@ def passos(passo):
         foto('peso-uma-serie')
         toca('Aquaman', 40)
         time.sleep(1)
-        [sh('input swipe 300 300 300 950 120') for _ in range(3)]
+        ao_topo(3)
         toca('Todas as séries', 40)
         espera('Editora' if acha('Editora') else 'Título', 60)
         toca('Título', 40, exato=True)
