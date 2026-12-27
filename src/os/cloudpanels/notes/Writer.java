@@ -31,6 +31,7 @@ public final class Writer extends Table {
   private final ImageView[] tools = new ImageView[5];
   private LinearLayout holder;
   private Swatch swatch;
+  private TextView pill;
   private final Handler handler = new Handler();
   private final ExecutorService io = Executors.newSingleThreadExecutor();
 
@@ -67,9 +68,9 @@ public final class Writer extends Table {
     setContentView(root);
     leaf = new Leaf(this);
     leaf.penOnly = p.getBoolean("soCaneta", false);
-    leaf.guard = p.getBoolean("guard", true);
-    leaf.usual = p.getFloat("touch", 0);
-    leaf.known = p.getInt("touches", 0);
+    leaf.touch.guard = p.getBoolean("guard", true);
+    leaf.touch.usual = p.getFloat("touch", 0);
+    leaf.touch.known = p.getInt("touches", 0);
     build();
     open(at);
     Health.wake(this);
@@ -124,6 +125,15 @@ public final class Writer extends Table {
     k.add(top, swatch = new Swatch(), w, 46);
     k.add(top, icon("more", "Mais", v -> more(v)), w - 4, 46);
     over.addView(top, new FrameLayout.LayoutParams(-1, bar, Gravity.TOP));
+    pill = k.button("Virar texto", "text", Kit.SECOND, this::clean);
+    pill.setTextSize(13.5f);
+    k.pad(pill, 13, 5);
+    pill.setMinHeight(k.dp(40));
+    pill.setBackground(Ink.touch(k.density, 0xf0182432, 20, 0xff3a5a75));
+    FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+    at.setMargins(0, bar + k.dp(8), k.dp(10), 0);
+    over.addView(pill, at);
+    pill.setVisibility(View.GONE);
     Light.warm(this);
     update();
     if (leaf.holding()) chose();
@@ -297,7 +307,7 @@ public final class Writer extends Table {
   }
 
   protected void keepTools() {
-    p.edit().putInt("tinta", color).putInt("tinta3", second).putInt("caneta", kind).putFloat("canetaGrossa", size).putInt("marcaCor", markColor).putFloat("marcaGrossa", markSize).putFloat("touch", leaf.usual).putInt("touches", leaf.known).apply();
+    p.edit().putInt("tinta", color).putInt("tinta3", second).putInt("caneta", kind).putFloat("canetaGrossa", size).putInt("marcaCor", markColor).putFloat("marcaGrossa", markSize).putFloat("touch", leaf.touch.usual).putInt("touches", leaf.touch.known).apply();
   }
 
   // ---- What the page asks for ---------------------------------------------------------------------------------
@@ -305,10 +315,15 @@ public final class Writer extends Table {
   /** A finger came down. */
   void touched() {
     shut();
+    if (pill != null) pill.setVisibility(View.GONE);
+    handler.removeCallbacks(rest);
+    handler.postDelayed(rest, 1600);
   }
 
   void did() {
     update();
+    handler.removeCallbacks(rest);
+    handler.postDelayed(rest, 1600);
     handler.removeCallbacks(later);
     handler.postDelayed(later, 5000);
   }
@@ -359,12 +374,14 @@ public final class Writer extends Table {
         leaf.copy();
         leaf.paste();
       }},
+      {"text", "Virar texto", (Runnable) this::clean},
       {"palette", "Cor", (Runnable) () -> colors(null)},
       {"trash", "Apagar", (Runnable) leaf::remove},
       {"check", "Pronto", (Runnable) leaf::let}
     };
+    pill();
     for (Object[] o : all) {
-      LinearLayout l = k.pad(k.col(), 12, 5);
+      LinearLayout l = k.pad(k.col(), k.width() < 480 ? 6 : 11, 5);
       l.setGravity(Gravity.CENTER);
       l.setBackground(Ink.touch(k.density, 0x00101010, 11, 0));
       ImageView v = new ImageView(this);
@@ -384,7 +401,19 @@ public final class Writer extends Table {
   void letGo() {
     if (holder != null) over.removeView(holder);
     holder = null;
+    pill();
   }
+
+  /** The button that turns the writing into typed words. While he writes it is out of the way. */
+  private void pill() {
+    handler.removeCallbacks(rest);
+    if (pill == null) return;
+    boolean any = false;
+    if (leaf != null && !leaf.holding()) for (Page.Mark m : leaf.page.marks) any |= m.kind != Page.MARKER;
+    pill.setVisibility(any ? View.VISIBLE : View.GONE);
+  }
+
+  private final Runnable rest = this::pill;
 
   // ---- Pages ------------------------------------------------------------------------------------------------------
 
@@ -405,6 +434,7 @@ public final class Writer extends Table {
       g.tint = book.tint;
     }
     leaf.open(g);
+    pill();
     if (!book.days()) book.at = at;
     update();
   }
@@ -548,18 +578,21 @@ public final class Writer extends Table {
     leaf.stop();
     Panel w = new Panel(this, null, from, 340);
     w.line("page", "Papel", Paper.NAMES[leaf.page.paper] + ", " + Paper.TINTS[leaf.page.tint & 3].toLowerCase(new Locale("pt")), this::paper);
-    w.line("assistant", "Passar a limpo", "A IA lê a sua letra e devolve digitado.", this::clean);
+    w.line("text", "Virar texto", "O que está à mão fica digitado. A página toda, ou só o que estiver no laço.", this::clean);
     w.line("share", "Exportar em PDF", book.days() ? "Esta página." : "O caderno todo, ou só esta página.", this::print);
     w.line("image", "Exportar como imagem", "Esta página, em PNG.", () -> Send.picture(this, k, io, book.name, leaf.page));
     w.with(w.body, null, "Só a caneta escreve", "Para canetas que o tablet reconhece. O dedo só move a página.", k.flip("Só a caneta escreve", leaf.penOnly, yes -> {
       leaf.penOnly = yes;
       p.edit().putBoolean("soCaneta", yes).apply();
     }));
-    w.with(w.body, null, "Ignorar a palma da mão", null, k.flip("Ignorar a palma da mão", leaf.guard, yes -> {
-      leaf.guard = yes;
+    w.with(w.body, null, "Ignorar a palma da mão", null, k.flip("Ignorar a palma da mão", leaf.touch.guard, yes -> {
+      leaf.touch.guard = yes;
       p.edit().putBoolean("guard", yes).apply();
     }));
-    w.line("info", "Gestos", "Dois dedos movem e aproximam; para o lado, viram a página. Toque com dois desfaz, com três refaz. O botão de volume também vira.", () -> {});
+    w.line("zoomin", "Gestos", "Dois dedos movem e aproximam; para o lado, viram a página. Toque com dois desfaz, com três refaz. Toque aqui para treinar.", () -> {
+      w.close();
+      startActivity(new Intent(this, Practice.class));
+    });
     w.show();
   }
 
@@ -644,86 +677,106 @@ public final class Writer extends Table {
     });
   }
 
-  /** The assistant reads the writing. Only when he asks, and only this page goes. */
+  /** The day of this page. Below zero: it is of a notebook. */
+  private int day() {
+    return book.days() ? Integer.parseInt(book.pages.get(at).substring(1)) : -1;
+  }
+
+  /** From the pen to typed words: what is in the lasso, or the whole page. Only when he asks, and only that goes to the AI. */
   private void clean() {
-    if (leaf.page.empty()) {
-      k.toast("A página está em branco.");
+    shut();
+    List<Page.Mark> marks = leaf.writing();
+    if (marks.isEmpty()) {
+      k.toast(leaf.holding() ? "Não há nada escrito à mão dentro do laço" : "Não há nada escrito à mão nesta página");
       return;
     }
     if (!Oracle.on(this)) {
-      Kit.Sheet s = k.sheet("Passar a limpo");
-      s.say("A IA lê a sua letra e devolve o texto digitado. Ela usa a sua chave, a mesma do assistente do CloudPanels, e cada página custa alguns centavos de real. Guarde a chave em CloudPanels, na aba Assistente.");
-      s.go("Entendi", null, Kit.MAIN, () -> {});
-      s.show();
+      Pen.offer(k, () -> type(120, 200));
       return;
     }
-    Kit.Sheet s = k.sheet("Passando a limpo…");
-    TextView t = s.say("Só esta página vai para a IA. Leva alguns segundos.");
+    int day = day();
+    boolean hours = day >= 0 && !leaf.holding() && leaf.page.paper == Paper.DAY;
+    Bitmap b;
+    if (hours) {
+      // On the page of a day, what is on the line of an hour is of that hour.
+      Page g = new Page();
+      g.marks.addAll(marks);
+      g.paper = Paper.DAY;
+      g.tint = 1;
+      b = Notebook.picture(this, g, 900, true);
+    } else b = Scribe.picture(marks);
+    Kit.Sheet s = k.sheet("Lendo a sua letra…");
+    s.say(leaf.holding() ? "Só o que está no laço vai para a IA. Leva alguns segundos." : "Só esta página vai para a IA. Leva alguns segundos.");
     boolean[] stop = {false};
     s.onClose = () -> stop[0] = true;
     s.show();
-    Bitmap b = Notebook.picture(this, leaf.page, 900, false);
     io.execute(
         () -> {
-          String said = null, why = null;
+          Scribe.Read got = null;
+          String why = null;
           try {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            b.compress(Bitmap.CompressFormat.JPEG, 82, o);
-            JSONArray in = new JSONArray()
-                .put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP))))
-                .put(new JSONObject().put("type", "text").put("text", "Transcreva o que está escrito à mão nesta página, no idioma em que foi escrito. Mantenha as linhas, as listas e a ordem. Não corrija o sentido nem acrescente nada. Uma palavra ilegível vira [?]. Responda só com o texto."));
-            JSONObject r = Oracle.ask(this, new JSONObject().put("max_tokens", 3000).put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", in))));
-            said = Oracle.text(r).trim();
-            if (said.isEmpty()) why = "A IA não achou nada escrito.";
+            got = Scribe.read(this, b, day, hours);
+            if (got.text.isEmpty()) why = "Não achei letras aqui.";
           } catch (Throwable e) {
             why = Oracle.trouble(e);
           }
-          String got = said, bad = why;
+          Scribe.Read r = got;
+          String bad = why;
           handler.post(
               () -> {
                 if (ended || stop[0]) return;
                 s.close();
                 if (bad != null) k.toast(bad);
-                else cleaned(got);
+                else cleaned(r, marks);
               });
         });
   }
 
-  private void cleaned(String text) {
-    Kit.Sheet s = k.sheet("Passado a limpo").wide(560);
-    EditText e = k.field("", text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 20000);
+  private void cleaned(Scribe.Read r, List<Page.Mark> marks) {
+    Kit.Sheet s = k.sheet("Virou texto").wide(560);
+    EditText e = k.field("", r.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 20000);
     e.setSingleLine(false);
-    e.setMaxLines(12);
+    e.setMaxLines(k.land() ? 5 : 11);
     e.setGravity(Gravity.TOP);
     k.put(s.body, e);
-    s.go("Pôr numa página nova", "page", Kit.MAIN, () -> {
-      save(null);
-      if (!book.days()) {
-        book.pages.add(at + 1, UUID.randomUUID().toString());
-        keepBook();
-        open(at + 1);
-        leaf.write(null, e.getText().toString().trim(), 120, 150, Paper.ink(leaf.page.tint), 32);
-      } else leaf.write(null, e.getText().toString().trim(), 120, 200, Paper.ink(leaf.page.tint), 26);
+    s.say("Confira e corrija aqui, se precisar.");
+    s.go("Trocar a letra pelo texto", "text", Kit.MAIN, () -> {
+      leaf.swap(marks, e.getText().toString().trim());
+      k.toast("Para voltar à sua letra, toque em desfazer");
     });
-    s.go("Virar uma lista", "check", Kit.SECOND, () -> {
-      Store st = Store.of(this);
+    Store st = Store.of(this);
+    if (!r.items.isEmpty()) s.go(r.items.size() == 1 ? "Marcar na agenda: " + r.items.get(0).title : "Marcar na agenda (" + r.items.size() + ")", "agenda", Kit.SECOND, () -> Pen.several(k, p, st, r.items, kept -> k.toast(kept.size() == 1 ? "Marcado na agenda" : kept.size() + " marcados na agenda")));
+    k.gap(s.body, 10);
+    LinearLayout two = k.row();
+    k.add(two, k.button("Virar uma lista", "list", Kit.SECOND, () -> {
+      s.close();
       Store.List_ l = new Store.List_();
       l.name = book.days() ? "Da agenda" : book.name;
       for (String x : e.getText().toString().split("\n")) {
         String y = x.replaceAll("^[\\s\\-•*□☐✓·]+", "").trim();
         if (y.isEmpty()) continue;
-        Store.Row r = new Store.Row();
-        r.text = y.length() > 200 ? y.substring(0, 200) : y;
-        l.rows.add(r);
+        Store.Row q = new Store.Row();
+        q.text = y.length() > 200 ? y.substring(0, 200) : y;
+        l.rows.add(q);
       }
       if (l.rows.isEmpty()) return;
       st.lists.add(0, l);
       st.changed();
       k.toast("Lista criada em Escrever, na aba Listas");
-    });
-    s.go("Copiar", "copy", Kit.SECOND, () -> {
+    }), 0, 48, 1);
+    k.gap(two, 10);
+    k.add(two, k.button("Copiar", "copy", Kit.SECOND, () -> {
+      s.close();
       ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("texto", e.getText().toString()));
       k.toast("Copiado");
+    }), 0, 48, 1);
+    k.put(s.body, two);
+    if (!book.days()) s.go("Pôr numa página nova", "page", Kit.SECOND, () -> {
+      save(null);
+      book.pages.add(at + 1, UUID.randomUUID().toString());
+      keepBook();
+      open(at + 1);
+      leaf.write(null, e.getText().toString().trim(), 120, 150, Paper.ink(leaf.page.tint), 32);
     });
     s.show();
   }
@@ -798,6 +851,10 @@ public final class Writer extends Table {
   protected void onResume() {
     super.onResume();
     Health.at(this, "caderno");
+    if (leaf != null) {
+      leaf.touch.usual = p.getFloat("touch", 0);
+      leaf.touch.known = p.getInt("touches", 0);
+    }
     Kit.whole(this);
     Light.warm(this);
   }

@@ -23,6 +23,9 @@ function muitas(n) {
 const s = servidor({ pasta, conta, delay: 60 }), base = s.http.listeners('request')[0]; s.http.removeAllListeners('request');
 s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
   if (q.set) Object.assign(s, q.set); if (q.clear) { s.log.length = 0; s.sent = 0; } if (q.remote) { const email = 'leitor@example.com', row = s.rows.get(email) || { data: { v: 1, progress: {} }, revision: 0 }; Object.assign(row.data.progress, q.remote); if (q.collections) row.data.collections = q.collections; row.revision++; s.rows.set(email, row); }
+  // HQs com as páginas guardadas fora de ordem, como tantos CBR: a capa verdadeira não é a primeira do arquivo.
+  if (q.conta?.embaralhadas) { const de = l => l.map(n => pages[n - 1]), ate = n => Array.from({ length: n }, (_, i) => i + 1), solta = n => ate(n).sort((a, b) => a * 37 % 101 - b * 37 % 101), meio = [...ate(20).slice(4), ...ate(4)];
+    conta.walk({ 'Fora de ordem': { 'Embaralhada 1.cbr': rar4(de(solta(20))), 'Embaralhada 2.cbr': rar5(de(meio)), 'Direita 3.cbr': rar4(de(ate(20))), 'Trocada 4.cbz': rar4(de(solta(24))), 'Zipada 5.cbz': zip(de(solta(12))), 'Grande 6.cbr': rar4(de(solta(60)), 700_000) } }, conta.root, ''); r.ordem = solta(20); }
   if (q.conta?.peso) { conta.walk({ COMICS: muitas(q.conta.peso) }, conta.root, ''); r.quantas = conta.files.size; }
   if (q.conta) { const c = q.conta, h = n => [...conta.files].filter(([k, f]) => f.name === n && conta.get(k)).at(-1)?.[0]; if (c.encerrar) conta.sessions.clear(); if (c.nova) conta.put(c.nova, edicao(40), conta.at.get(c.em)); if (c.mover) conta.move(h(c.mover), conta.at.get(c.para)); if (c.renomear) conta.rename(h(c.renomear), c.como); if (c.apagar) conta.drop(h(c.apagar)); if ('codigo' in c) conta.codigo = c.codigo; if (c.v) conta.lock('senha-do-mega', c.v); }
   if (q.get) r = { sessoes: conta.sessions.size, link: pasta.link, log: s.log, sent: s.sent, solved: s.solved, shared: s.rows.get('leitor@example.com') || null, files: Object.fromEntries([...pasta.files].map(([h, f]) => [f.name, { h, size: f.parts.reduce((a, p) => a + p.n, 0) }])) };
@@ -36,12 +39,21 @@ const falas = { language: 'en-US', mood: 'mystery', intensity: 2, ambience: 'rai
   { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' },
   { x: .5, y: .84, kind: 'sfx', sound: 'explosion', speaker: '', voice: 'man', tone: 'normal', text: 'Kaboom', translation: 'Cabum' }] };
 async function ia(req, res) {
+  if (s.down) return req.socket.destroy();
   const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString());
   s.log.push('ia ' + (req.headers['x-api-key'] ? 'com chave' : 'sem chave') + ' ' + q.model);
   const reply = (stop_reason, ...content) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'message', role: 'assistant', stop_reason, content })); };
   if (req.headers['x-api-key'] !== 'sk-ant-ensaio-0000000000000000000000') { res.writeHead(401, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"authentication_error"}}'); }
   await new Promise(r => setTimeout(r, 700));
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
+  const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
+  if (/à mão/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
+    const im = last.find(b => b.type === 'image').source; s.folhas = (s.folhas || 0) + 1; fs.writeFileSync(`test-out/ia-folha-${s.folhas}.${im.media_type.split('/')[1]}`, Buffer.from(im.data, 'base64')); fs.writeFileSync(`test-out/ia-pedido-${s.folhas}.txt`, pedido);
+    if (/^Transcreva/.test(pedido)) return reply('end_turn', { type: 'text', text: s.escrita || 'Levar os exames\nRua das Flores, 120' });
+    const hoje = Date.parse(/Hoje é .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1]), aberto = /folha aberta é a de .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1], em = n => new Date(hoje + n * 864e5).toISOString().slice(0, 10), quinta = (11 - new Date(hoje).getUTCDay()) % 7 || 7;
+    const itens = s.agenda === 'varios' ? [{ titulo: 'Feira', dia: em(2), hora: '09:00', ate: '', repete: 'semana', nota: '', tarefa: false }, { titulo: 'Aniversário da mãe', dia: em(12), hora: '', ate: '', repete: 'ano', nota: '', tarefa: false }, { titulo: 'Pagar a luz', dia: '', hora: '', ate: '', repete: '', nota: '', tarefa: true }] : s.agenda === 'nenhum' ? [] : [{ titulo: 'Dentista', dia: em(quinta), hora: '15:00', ate: '', repete: '', nota: 'Levar os exames', tarefa: false }];
+    return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
+  }
   if (Array.isArray(last) && last.some(b => b.type === 'image')) return reply('end_turn', { type: 'text', text: JSON.stringify(falas) });
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];

@@ -102,7 +102,8 @@ def passos(passo):
         if acha('As três ferramentas'):
             for _ in range(4):
                 toca('Próximo', exato=True, depois=1)
-            toca('Desenhar', exato=True)
+            toca('Desenhar', exato=True, depois=1)
+        dispensa()
         espera('Camadas', 30, exato=True)
         time.sleep(1.5)
         f = foto('depois-desenho')

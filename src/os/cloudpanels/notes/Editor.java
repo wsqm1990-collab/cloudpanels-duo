@@ -45,6 +45,63 @@ final class Editor {
     k.keyboard(name);
   }
 
+  /** What was written with the pen: he looks at it before it is kept. */
+  void read(Scribe.Read r, int day) {
+    i = new Store.Item();
+    i.day = seen = day;
+    if (r.items.isEmpty()) {
+      // Nothing for a day in it: the first line is what it is, and the others are its note.
+      String[] l = r.text.split("\\s*\\n\\s*", 2);
+      i.title = l[0].length() > 140 ? l[0].substring(0, 140) : l[0];
+      if (l.length > 1) i.note = l[1];
+    } else i = r.items.get(0);
+    Pen.dress(a.p, i);
+    show("Confira e salve");
+  }
+
+  /** The same, with this open already: what he wrote takes its place in it. */
+  private void heard(Scribe.Read r) {
+    if (r.items.size() > 1 && old == null) {
+      s.close();
+      a.wrote(r);
+      return;
+    }
+    if (r.items.isEmpty()) name.setText(r.text.replaceAll("\\s*\\n\\s*", " "));
+    else {
+      Store.Item x = r.items.get(0);
+      name.setText(x.title);
+      i.day = x.day;
+      if (x.from >= 0) {
+        if (i.from < 0 && i.warn < 0 && old == null && !asked) i.warn = usual();
+        i.from = x.from;
+        i.to = x.to;
+        i.warn = suits(i.warn, i.from);
+      }
+      if (x.repeat != 0) i.repeat = x.repeat;
+      if (x.task) i.task = true;
+      if (!x.note.isEmpty()) more(x.note);
+    }
+    name.setSelection(name.length());
+    fill();
+  }
+
+  /** One more line in the note. */
+  private void more(String text) {
+    String now = note.getText().toString().trim();
+    note.setText(now.isEmpty() ? text : now + "\n" + text);
+    note.setSelection(note.length());
+  }
+
+  /** The field, and beside it the pen that writes in it. */
+  private void field(EditText f, String name, Runnable pen) {
+    LinearLayout r = k.row();
+    r.setGravity(Gravity.TOP);
+    k.add(r, f, 0, -2, 1);
+    k.gap(r, 8);
+    k.add(r, k.icon("pen", name, 22, Ink.SKY, 0x1c8fd3ff, pen), 48, 48);
+    k.put(s.body, r);
+  }
+
   void open(Store.Item item, int day) {
     old = item;
     seen = day;
@@ -57,14 +114,14 @@ final class Editor {
     name = k.field("O que é?", i.title, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 140);
     name.setSingleLine();
     name.setTextSize(18);
-    k.put(s.body, name);
+    field(name, "Escrever com a caneta o que é", () -> a.quill(i.day, "", this::heard, () -> k.keyboard(name)));
     k.gap(s.body, 12);
     rest = k.put(s.body, k.col());
     note = k.field("Anotação, endereço, telefone…", i.note, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 2000);
     note.setSingleLine(false);
     note.setMaxLines(5);
     k.gap(s.body, 12);
-    k.put(s.body, note);
+    field(note, "Escrever a anotação com a caneta", () -> a.quill(-1, "Anotação", r -> more(r.text), () -> k.keyboard(note)));
     k.gap(s.body, 14);
     LinearLayout r = k.row();
     if (old != null) {

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.7.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.7.4">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
@@ -50,7 +50,9 @@
       </intent-filter>
     </activity>
     <activity android:name="os.cloudpanels.brisa.Atelier" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.cloude.Practice" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
     <activity android:name="os.cloudpanels.notes.Planner" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.notes.Quill" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
     <activity android:name="os.cloudpanels.notes.Writer" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.notes.Ring" android:exported="false" android:theme="@style/Card" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="os.cloudpanels.sino" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
     <receiver android:name="os.cloudpanels.notes.Bell" android:exported="true">

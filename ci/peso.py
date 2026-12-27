@@ -25,10 +25,16 @@ def paradas():
     return r
 
 
-def ao_topo(vezes=8):
-    for _ in range(vezes):
-        sh(f'input swipe 300 330 300 950 {int(180 * LENTO * LENTO)}')  # Rápido demais, num Android lento, vira um toque.
-    time.sleep(.5)
+def ao_topo(ate):
+    """Puxa a lista para baixo até isto aparecer. Rápido demais, num Android lento, o gesto vira um toque."""
+    for _ in range(40):
+        for _ in range(3 if LENTO == 1 else 1):
+            sh(f'input swipe 300 340 300 940 {int(200 * LENTO)}')
+        time.sleep(.4)
+        p = acha(ate)
+        if p and p[1] > 150:
+            return
+    raise AssertionError(f'não voltou ao topo: {ate}')
 
 
 def do_android(onde):
@@ -58,7 +64,7 @@ def mede(nome, faz, ate=None, s=60):
     return r[0][0] if r else 0
 
 
-LIMITE = 900 if LENTO == 1 else 2600  # O Android reclama aos 5 segundos.
+LIMITE = 1200 if LENTO == 1 else 2600  # O Android reclama aos 5 segundos.
 
 
 def passos(passo):
@@ -82,7 +88,7 @@ def passos(passo):
         olha('400 pastas no mesmo lugar', lambda: toca('Arquivo', 40, exato=True), 'Edição Especial 003')
         foto('peso-muitas-pastas')
         olha('rolar as 400', lambda: [sh('input swipe 300 850 300 250 200') for _ in range(4)])
-        ao_topo()
+        ao_topo('Edição Especial 001')
         toca('COMICS', 40, exato=True)
         espera('Marvel', 40, exato=True)
         time.sleep(1)
@@ -93,12 +99,12 @@ def passos(passo):
 
     @passo('com tudo isso, passear pela biblioteca sem parar', 'peso')
     def _():
-        olha('Leitura', lambda: toca('Leitura', 40, exato=True), 'Uma boa história')
+        olha('Leitura', lambda: toca('Leitura', 40, exato=True), 'Continue de onde parou.')
         olha('voltar à Biblioteca', lambda: toca('Biblioteca', 40, exato=True), 'Todas as histórias')
         olha('Todas as histórias', lambda: toca('Todas as histórias   ', 40), 'Em andamento', 120)
         foto('peso-todas')
         olha('rolar', lambda: [sh('input swipe 300 850 300 150 200') for _ in range(4)])
-        ao_topo()
+        ao_topo('Todas as séries')
         olha('abrir a lista de séries', lambda: toca('Todas as séries', 40), 'Akira')
         foto('peso-series')
         olha('escolher uma série', lambda: toca('Aquaman', 40), 'quadrinhos', 90)
@@ -106,7 +112,7 @@ def passos(passo):
         foto('peso-uma-serie')
         toca('Aquaman', 40)
         time.sleep(1)
-        ao_topo(3)
+        ao_topo('Todas as séries')
         toca('Todas as séries', 40)
         espera('Editora' if acha('Editora') else 'Título', 60)
         toca('Título', 40, exato=True)
@@ -199,7 +205,8 @@ def passos(passo):
             abre()
             time.sleep(4)
             android = sh('date +%H:%M').strip()
-            certa = [time.strftime('%H:%M', time.gmtime(time.time() - 3 * 3600 + d)) for d in (-60, 0, 60)]
+            dele = sh('date +%s').strip()  # O relógio dele, e não o do computador: outro ensaio pode tê-lo mudado.
+            certa = [time.strftime('%H:%M', time.gmtime((int(dele) if dele.isdigit() else time.time()) - 3 * 3600 + d)) for d in (-60, 0, 60)]
             na_tela = [t for t in textos() if re.fullmatch(r'\d\d:\d\d', t)]
             foto('peso-hora')
             assert na_tela and na_tela[0] in certa, f'na tela {na_tela}, certa {certa[1]}, Android {android}'

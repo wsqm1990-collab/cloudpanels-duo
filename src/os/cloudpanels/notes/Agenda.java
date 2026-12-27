@@ -25,6 +25,11 @@ final class Agenda {
     at = Days.today();
   }
 
+  /** The day that is open. */
+  int at() {
+    return at;
+  }
+
   /** Goes to this day. */
   void day(int d) {
     at = d;
@@ -56,7 +61,9 @@ final class Agenda {
     LinearLayout v = k.col();
     LinearLayout mine = a.head(v, "Agenda", null);
     k.add(mine, k.icon("find", "Procurar", 22, Ink.MUTED, 0, a::find), 46, 46);
-    k.gap(mine, 6);
+    k.gap(mine, 2);
+    k.add(mine, k.icon("pen", "Marcar com a caneta", 22, Ink.SKY, 0x1c8fd3ff, () -> a.quill(at, "", a::wrote, () -> new Editor(a).fresh(at, -1))), 46, 44);
+    k.gap(mine, 8);
     k.add(mine, k.button(narrow ? "" : "Marcar", "plus", Kit.MAIN, () -> new Editor(a).fresh(at, -1)), -2, 44).setContentDescription("Marcar");
     LinearLayout r = k.pad(k.row(), narrow ? 8 : 16, 4, narrow ? 10 : 20, 10);
     k.add(r, k.icon("previous", "Antes", 20, Ink.TEXT, 0, () -> move(-1)), 38, 44);

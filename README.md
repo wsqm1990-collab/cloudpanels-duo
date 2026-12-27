@@ -33,7 +33,7 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 - **Sem internet**: salve uma HQ ou uma pasta no cartão, ou ligue a **Leitura offline automática**.
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad.
 - **Assistente**: usa a API da Anthropic com a chave do dono. A chave entra por QR ou digitada, fica trancada no cofre do Android e só vai para a própria Anthropic.
-- **Passar a limpo**: no caderno, a mesma chave da IA lê a letra da página e devolve o texto. Só sai do tablet a página escolhida, e só quando o dono toca.
+- **Virar texto**: na agenda, a caneta azul abre uma folha, e o que se escreve nela vira um compromisso com o dia e a hora; nos cadernos e na página do dia, a letra dá lugar ao texto digitado, a página toda ou só o que está no laço. Quem lê é a IA, com a mesma chave. Só sai do tablet o que o dono escreveu ali, e só quando ele toca.
 - **Se algo der errado**: **Ajustes → Manutenção**. Lá estão as medidas, o teste das conexões e, se o app fechou sozinho, o ponto do código onde parou (nunca títulos, pastas ou links).
 
 ## O que abre
@@ -57,6 +57,8 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
 | `src/.../reader/Saver` | HQs salvas no cartão |
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
+| `src/.../cloude/Hand`, `Practice` | Quem está na folha: a caneta, os dedos ou a mão que descansa; e o treino dos gestos |
+| `src/.../notes/Quill`, `Scribe` | A folha em que a caneta vira texto, e o pedido que vai para a IA |
 | `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |
 | `src/.../notes` | A agenda, os cadernos, as listas e os lembretes |
 | `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios), os sons da leitura em voz alta e a conta longa que transforma a senha do MEGA em chave. Vai em duas versões, com e sem NEON |
