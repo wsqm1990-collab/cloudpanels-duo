@@ -1,4 +1,4 @@
-**CLOUDE OS 0.7.1: entrar no MEGA com o e-mail e a senha**
+**CLOUDE OS 0.7.2: entrar no MEGA com o e-mail e a senha**
 
 Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
@@ -6,6 +6,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 - Biblioteca → **Adicionar** → **Entrar no MEGA**. Digite o e-mail, a senha e, se você usa verificação em duas etapas, o código de 6 números.
 - O tablet mostra as suas pastas, com quantas HQs há em cada uma. Abra a que quiser e toque em **Usar esta pasta**.
 - Depois ele entra sozinho, e o que você põe, move, renomeia ou apaga no MEGA aparece quando a biblioteca abre.
+- Na entrada, o MEGA pede uma verificação, e o tablet responde sozinho: pode levar um ou dois minutos. Só acontece quando você entra com a senha.
 - A senha serve só para entrar e não fica guardada. O app só lê: nada muda no seu MEGA. Para sair: **Ajustes → Pastas do MEGA → Conta do MEGA**.
 - O QR Code e o link continuam funcionando, e uma HQ que vem dos dois jeitos aparece uma vez só, na mesma página.
 

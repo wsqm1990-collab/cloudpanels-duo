@@ -12,7 +12,7 @@ mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-saniti
 gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/sound.c tests/motor/som.c -o "$T/motor/som" -lm
 "$T/motor/som"
 # A conta da senha do MEGA.
-gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall native/key.c tests/motor/chave.c -o "$T/motor/chave"
+gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall native/{key,cash}.c tests/motor/chave.c -o "$T/motor/chave"
 "$T/motor/chave"
 # Os pincéis do Procreate, com arquivos feitos aqui no mesmo formato.
 mkdir "$T/lista"; javac -encoding UTF-8 -nowarn -d "$T/lista" src/os/cloudpanels/brisa/Plist.java tests/ListaCheck.java

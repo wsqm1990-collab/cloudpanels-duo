@@ -126,7 +126,9 @@ def _():
     escreve('esta conta nao existe')
     t = time.time()
     tecla(66, 1)
-    espera('não conferem', S)
+    espera('respondendo sozinho', S)
+    foto('pub-mega-espera')
+    espera('não conferem', 1700)  # A verificação, com cada instrução traduzida, demora muito mais do que no tablet.
     foto('pub-mega')
     return f'{time.time() - t:.0f} s até a resposta'
 

@@ -7,6 +7,7 @@ import android.os.Build;
 import java.io.IOException;
 import java.net.*;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.util.Locale;
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
@@ -73,6 +74,16 @@ final class Net {
       // Android's own, then.
     }
     return Mac.getInstance(name);
+  }
+
+  static MessageDigest digest(String name) throws Exception {
+    try {
+      java.security.Provider ours = SecureNet.provider();
+      if (ours != null) return MessageDigest.getInstance(name, ours);
+    } catch (GeneralSecurityException | LinkageError without) {
+      // Android's own, then.
+    }
+    return MessageDigest.getInstance(name);
   }
 
   static SocketFactory sockets() throws Exception {

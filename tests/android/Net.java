@@ -49,6 +49,10 @@ final class Net {
     }
   }
 
+  static java.security.MessageDigest digest(String name) throws Exception {
+    return java.security.MessageDigest.getInstance(name, SecureNet.provider());
+  }
+
   static SocketFactory sockets() {
     return SocketFactory.getDefault();
   }

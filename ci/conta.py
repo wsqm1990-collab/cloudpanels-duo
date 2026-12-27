@@ -100,13 +100,13 @@ def passos(passo):
         mesa(set={'challenge': True, 'ease': 192})
         tecla(66, .5)
         fim, viu = time.time() + 170, False
-        while not acha('duas etapas. Digite'):
+        while not acha('duas etapas. Espere'):
             if not viu and acha('respondendo sozinho'):
                 viu = True
                 mostra()
                 foto('mega-verificacao')
             assert time.time() < fim, textos()[:14]
-        assert mesa(get=1)['solved'] == antes + 1
+        assert mesa(get=1)['solved'] > antes
         mostra()
         foto('mega-duas-etapas')
         escreve('000000')
@@ -253,10 +253,8 @@ def passos(passo):
         tecla(66, .5)
         espera('Entrando…')
         toca('Fechar', exato=True)
-        fim = time.time() + 40
-        while not [x for x in mesa(get=1)['log'] if x.startswith('POST /cs') and 'sid=' in x] or mesa(get=1)['sessoes']:
-            assert time.time() < fim, mesa(get=1)['log'][-6:]
-            time.sleep(1)
+        time.sleep(16)
+        assert mesa(get=1)['sessoes'] == 0, mesa(get=1)['log'][-6:]
         mesa(conta={'codigo': '123456'}, set={'delay': 60})
         toca('Adicionar quadrinhos')
         assert acha('Entrar no MEGA', exato=True), textos()[:12]

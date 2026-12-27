@@ -535,7 +535,8 @@ public final class Kit {
   public void enter(EditText v, Runnable r) {
     v.setOnEditorActionListener(
         (t, i, e) -> {
-          if (e == null || e.getAction() == KeyEvent.ACTION_DOWN) r.run();
+          // When the key comes up: at the way down, whoever got the focus would take the rest of it, and pass it on.
+          if (e == null || e.getAction() == KeyEvent.ACTION_UP) r.run();
           return true;
         });
   }
