@@ -81,6 +81,32 @@ final class Names {
     return java.util.Arrays.copyOf(key, n);
   }
 
+  /** Two names, the same as by their keys. Nothing is made while both are plain letters, as most are. */
+  static int order(String a, String b) {
+    int n = a.length(), m = b.length();
+    for (int i = 0, j = 0; ; ) {
+      char x = i < n ? a.charAt(i) : 'a', y = j < m ? b.charAt(j) : 'a';
+      if (x < ' ' || x > '~' || y < ' ' || y > '~') return compare(key(a), key(b));
+      if (i == n || j == m) return i < n ? 1 : j < m ? -1 : 0;
+      boolean p = x >= '0' && x <= '9', q = y >= '0' && y <= '9';
+      if (p != q || !p) {
+        int v = p ? DIGITS : WEIGHT[x], w = q ? DIGITS : WEIGHT[y];
+        if (v != w) return v < w ? -1 : 1;
+        i++;
+        j++;
+        continue;
+      }
+      int e = i, f = j;
+      while (e < n && a.charAt(e) >= '0' && a.charAt(e) <= '9') e++;
+      while (f < m && b.charAt(f) >= '0' && b.charAt(f) <= '9') f++;
+      while (i < e - 1 && a.charAt(i) == '0') i++;
+      while (j < f - 1 && b.charAt(j) == '0') j++;
+      if (e - i > 800 || f - j > 800) return compare(key(a), key(b));
+      if (e - i != f - j) return e - i < f - j ? -1 : 1;
+      for (; i < e; i++, j++) if (a.charAt(i) != b.charAt(j)) return a.charAt(i) < b.charAt(j) ? -1 : 1;
+    }
+  }
+
   static int compare(int[] a, int[] b) {
     int n = Math.min(a.length, b.length);
     for (int i = 0; i < n; i++) if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;

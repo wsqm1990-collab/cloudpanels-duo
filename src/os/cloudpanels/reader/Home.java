@@ -245,6 +245,11 @@ public final class Home extends Activity {
     if (key.equals("done") && yes) over(b.id);
   }
 
+  /** Many at once. The ones that are like that already stay as they are. */
+  void mark(List<Book> all, String key, boolean yes) {
+    for (Book b : all) if (yes ? !has(b, key) : has(b, key) || key.equals("done") && active(b)) mark(b, key, yes);
+  }
+
   /** This one is finished: the first screen goes back to what he was reading before it. */
   void over(String id) {
     boolean was = id.equals(p.getString("ultimaId", ""));
@@ -581,6 +586,10 @@ public final class Home extends Activity {
 
   /** What comes after it: in its collection, or in its folder. */
   Book next(Book b) {
+    return next(b, lib.stock());
+  }
+
+  Book next(Book b, Library.Stock stock) {
     if (b.sample) return null;
     String key = p.getString(b.key("collection"), "");
     if (!key.isEmpty() && groups().contains(key)) {
@@ -588,20 +597,13 @@ public final class Home extends Activity {
       int pos = ids.indexOf(b.id);
       if (pos >= 0) {
         for (int i = pos + 1; i < ids.size(); i++) {
-          Book n = lib.known().get(ids.get(i));
+          Book n = stock.get(ids.get(i));
           if (n != null) return n;
         }
         return null;
       }
     }
-    boolean past = false;
-    String w = null;
-    for (Book x : lib.all()) if (x.id.equals(b.id)) w = x.where;
-    for (Book x : lib.all()) {
-      if (past && x.where != null && x.where.equals(w)) return x;
-      past |= x.id.equals(b.id);
-    }
-    return null;
+    return stock.after(b.id);
   }
 
   /** The same, following the order made on the iPad when it was opened from there. */
@@ -622,26 +624,22 @@ public final class Home extends Activity {
     }
     work.execute(
         () -> {
-          List<Orders.Order> all = Orders.all(this);
-          main(
-              () -> {
-                for (Orders.Order o : all) {
-                  if (!o.name.equals(name)) continue;
-                  boolean past = false;
-                  List<Book> out = new ArrayList<>();
-                  for (Orders.Part x : o.parts) {
-                    Book n = Hall.find(lib.known(), x);
-                    if (n == null) continue;
-                    if (past && !n.id.equals(b.id) && out.size() < many) out.add(n);
-                    past |= n.id.equals(b.id);
-                  }
-                  if (past) {
-                    then.are(out);
-                    return;
-                  }
-                }
-                then.are(chain(b, many));
-              });
+          final Library.Stock stock = lib.stock();
+          List<Book> found = null;
+          for (Orders.Order o : Orders.all(this)) {
+            if (found != null || !o.name.equals(name)) continue;
+            boolean past = false;
+            List<Book> out = new ArrayList<>();
+            for (Orders.Part x : o.parts) {
+              Book n = stock.find(x);
+              if (n == null) continue;
+              if (past && !n.id.equals(b.id) && out.size() < many) out.add(n);
+              past |= n.id.equals(b.id);
+            }
+            if (past) found = out;
+          }
+          final List<Book> all = found;
+          main(() -> then.are(all != null ? all : chain(b, many)));
         });
   }
 
@@ -768,6 +766,7 @@ public final class Home extends Activity {
     if (reader != null) reader.stop();
     ended = true;
     lib.close();
+    hall.close();
     k.closeAll();
     together.reading(null);
     together.session = new ArrayList<>();

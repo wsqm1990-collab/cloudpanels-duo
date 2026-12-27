@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import java.util.*;
+import os.cloudpanels.cloude.Clock;
 
 /** What has to be remembered at an hour. Only the next one is given to Android; each one that rings asks for the one after it. */
 public final class Bell extends BroadcastReceiver {
@@ -80,6 +81,7 @@ public final class Bell extends BroadcastReceiver {
   }
 
   public void onReceive(Context c, Intent i) {
+    Clock.mend(c);
     PowerManager.WakeLock w = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cloude:sino");
     w.acquire(8000);
     String what = i.getAction() == null ? "" : i.getAction();

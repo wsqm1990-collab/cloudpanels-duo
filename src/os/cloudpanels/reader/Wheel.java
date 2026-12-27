@@ -82,7 +82,21 @@ final class Wheel {
   }
 
   void open() {
-    List<Saga> all = sagas(a);
+    if (a.lib.all().size() <= 250) {
+      open(sagas(a));
+      return;
+    }
+    k.toast("Preparando a roleta…");
+    new Thread("roleta") {
+      public void run() {
+        Library.polite();
+        final List<Saga> all = sagas(a);
+        a.main(() -> open(all));
+      }
+    }.start();
+  }
+
+  private void open(List<Saga> all) {
     Kit.Sheet s = k.sheet("Roleta da sorte").wide(560);
     s.say("Uma surpresa: a roleta escolhe sua próxima saga entre tudo o que você ainda não leu.");
     LinearLayout top = k.col();

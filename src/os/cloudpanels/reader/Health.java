@@ -1,11 +1,13 @@
 package os.cloudpanels.reader;
 
+import android.app.*;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.*;
-import java.io.File;
+import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import os.cloudpanels.cloude.Clock;
 
 /**
  * The numbers of the maintenance screen: speed, memory and room. Nothing about what is read: no
@@ -18,7 +20,7 @@ public final class Health {
 
   private Health() {}
 
-  /** Pairs: what, and how much. */
+  /** Pairs: what, and how much. Not on the main thread: the card may be slow to answer. */
   public static List<String[]> lines(Context c) {
     List<String[]> out = new ArrayList<>();
     Runtime r = Runtime.getRuntime();
@@ -57,6 +59,13 @@ public final class Health {
     if (watching) return;
     watching = true;
     final Context app = c.getApplicationContext();
+    Clock.mend(app);
+    if (app instanceof Application) {
+      Eye eye = new Eye(app);
+      ((Application) app).registerActivityLifecycleCallbacks(eye);
+      if (c instanceof Activity) eye.onActivityStarted((Activity) c); // This one is already on its way.
+      eye.start();
+    }
     final SharedPreferences p = app.getSharedPreferences("saude", Context.MODE_PRIVATE);
     final long start = SystemClock.elapsedRealtime();
     final Thread.UncaughtExceptionHandler system = Thread.getDefaultUncaughtExceptionHandler();
@@ -134,6 +143,244 @@ public final class Health {
         s.append(' ').append(at[i].getClassName().replace("os.cloudpanels.", "")).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber()).append('\n');
     }
     return s.toString();
+  }
+
+  // ---- When the screen stops answering ----------------------------------------------------
+
+  /** After so long without an answer it is written down. Android itself complains at five seconds. */
+  private static final long SLOW = 2500;
+  private static final int KEPT = 4;
+
+  private static File stops(Context c) {
+    return new File(c.getFilesDir(), "paradas.txt");
+  }
+
+  /** The last times that the screen stopped answering, the newest first, to be shown to who takes care of the app. */
+  public static String stopped(Context c) {
+    byte[] b = stops(c).isFile() ? Stash.read(stops(c)) : null;
+    return b == null || b.length == 0 ? null : new String(b, java.nio.charset.Charset.forName("UTF-8"));
+  }
+
+  public static void restart(Context c) {
+    stops(c).delete();
+  }
+
+  private static final String BETWEEN = "\n\n———\n\n";
+
+  /** old: the ones from before this one. */
+  private static void write(Context c, String now, String old) {
+    StringBuilder s = new StringBuilder(now);
+    int n = 1;
+    if (old != null) for (String x : old.split(BETWEEN)) if (n++ < KEPT) s.append(BETWEEN).append(x);
+    try {
+      Stash.write(stops(c), s.toString().getBytes("UTF-8"));
+    } catch (UnsupportedEncodingException never) {
+    }
+  }
+
+  /**
+   * Asks the main thread, now and then, whether it is there. When it takes too long, where in the code it is gets written
+   * down at once, before Android closes the app. Only the names of the parts of the app, as when it falls.
+   */
+  private static final class Eye extends Thread implements Application.ActivityLifecycleCallbacks {
+    private final Context app;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Set<Activity> seen = Collections.newSetFromMap(new IdentityHashMap<Activity, Boolean>());
+    private volatile long heard;
+    private volatile String on = "";
+
+    Eye(Context app) {
+      super("olheiro");
+      this.app = app;
+      setDaemon(true);
+    }
+
+    public void run() {
+      try {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        complained();
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_FOREGROUND);
+        while (true) {
+          synchronized (seen) {
+            while (seen.isEmpty()) seen.wait();
+          }
+          heard = 0;
+          long asked = SystemClock.uptimeMillis();
+          main.post(() -> heard = SystemClock.uptimeMillis());
+          while (heard == 0 && SystemClock.uptimeMillis() - asked < SLOW) SystemClock.sleep(300);
+          if (heard == 0) stopped(asked);
+          SystemClock.sleep(1200);
+        }
+      } catch (InterruptedException | RuntimeException enough) {
+        // It goes on without being watched.
+      }
+    }
+
+    private void stopped(long asked) {
+      final Thread it = main.getLooper().getThread();
+      String old = Health.stopped(app), first = head(app);
+      Map<String, Integer> where = new LinkedHashMap<>();
+      long[] cpu = cpu();
+      String others = others(it);
+      int looks = 0;
+      while (heard == 0 && SystemClock.uptimeMillis() - asked < 180000) {
+        String at = at(it);
+        Integer n = where.get(at);
+        where.put(at, n == null ? 1 : n + 1);
+        if (looks == 0 || looks == 7 || looks % 40 == 39) write(app, told(first, asked, false, where, looks + 1, cpu, others), old);
+        looks++;
+        SystemClock.sleep(250);
+      }
+      write(app, told(first, asked, heard != 0, where, looks, cpu, others), old);
+    }
+
+    private String told(String first, long asked, boolean over, Map<String, Integer> where, int looks, long[] before, String others) {
+      long ms = (over ? heard : SystemClock.uptimeMillis()) - asked;
+      Runtime r = Runtime.getRuntime();
+      long[] now = cpu();
+      StringBuilder s = new StringBuilder(first);
+      s.append("\ntela ").append(on).append("   sem responder por ").append(String.format(Locale.US, "%.1f s", ms / 1000f)).append(over ? "" : ", e ainda parada");
+      s.append("\nmemória ").append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB).append(" de ").append(r.maxMemory() / ArchiveIndex.MB).append(" MB   tablet livre ").append(free()).append(" MB");
+      if (now[1] > before[1]) s.append("   processador: app ").append(100 * (now[0] - before[0]) / (now[1] - before[1])).append("%, tudo ").append(100 * (now[2] - before[2]) / (now[1] - before[1])).append('%');
+      s.append('\n');
+      List<Map.Entry<String, Integer>> all = new ArrayList<>(where.entrySet());
+      Collections.sort(all, (x, y) -> y.getValue() - x.getValue());
+      for (int i = 0; i < Math.min(4, all.size()); i++) s.append('\n').append(all.get(i).getValue()).append(" de ").append(looks).append(": ").append(all.get(i).getKey());
+      return s.append(others).toString();
+    }
+
+    /** What the main thread is doing: what of Android it is in, and which parts of the app asked for it. */
+    private static String at(Thread t) {
+      StackTraceElement[] all = t.getStackTrace();
+      StringBuilder s = new StringBuilder(t.getState() == State.RUNNABLE ? "" : t.getState() + " ");
+      int mine = 0;
+      for (int i = 0; i < all.length && mine < 7; i++) {
+        boolean ours = all[i].getClassName().startsWith("os.cloudpanels.");
+        if (all[i].getClassName().contains("$$") || !ours && i > 1) continue;
+        if (ours) mine++;
+        s.append(s.length() == 0 || s.charAt(s.length() - 1) == ' ' ? "" : " < ").append(all[i].getClassName().replaceAll("^(os\\.cloudpanels\\.|java\\.|android\\.)", "")).append('.').append(all[i].getMethodName());
+        if (ours) s.append(':').append(all[i].getLineNumber());
+      }
+      return s.length() == 0 ? "?" : s.toString();
+    }
+
+    /** What else is working in the app at that moment. */
+    private static String others(Thread main) {
+      StringBuilder s = new StringBuilder();
+      int n = 0;
+      for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+        Thread t = e.getKey();
+        if (t == main || t == Thread.currentThread() || n > 9) continue;
+        String where = "";
+        for (StackTraceElement x : e.getValue()) if (where.isEmpty() && x.getClassName().startsWith("os.cloudpanels.") && !x.getClassName().contains("$$")) where = x.getClassName().replace("os.cloudpanels.", "") + "." + x.getMethodName() + ":" + x.getLineNumber();
+        if (where.isEmpty()) continue;
+        s.append(n++ == 0 ? "\n\nao mesmo tempo:" : "").append("\n").append(t.getName()).append(' ').append(t.getState()).append(' ').append(where);
+      }
+      return s.toString();
+    }
+
+    private long free() {
+      ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
+      ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
+      return m.availMem / ArchiveIndex.MB;
+    }
+
+    /** What this app used of the processor, all that there was of it, and what everybody used. */
+    private static long[] cpu() {
+      long[] out = new long[3];
+      try {
+        String[] mine = first("/proc/self/stat").replaceAll("^.*\\) ", "").split(" "), all = first("/proc/stat").trim().split(" +");
+        out[0] = Long.parseLong(mine[11]) + Long.parseLong(mine[12]);
+        for (int i = 1; i < Math.min(9, all.length); i++) {
+          out[1] += Long.parseLong(all[i]);
+          if (i != 4 && i != 5) out[2] += Long.parseLong(all[i]);
+        }
+      } catch (IOException | RuntimeException hidden) {
+        return new long[3]; // Newer Androids do not say.
+      }
+      return out;
+    }
+
+    private static String first(String file) throws IOException {
+      try (BufferedReader in = new BufferedReader(new FileReader(file), 1024)) {
+        String s = in.readLine();
+        if (s == null) throw new IOException(file);
+        return s;
+      }
+    }
+
+    // The last complaint of Android itself about this app, from before there was somebody watching.
+
+    private void complained() {
+      File f = new File("/data/anr/traces.txt");
+      SharedPreferences p = app.getSharedPreferences("saude", Context.MODE_PRIVATE);
+      if (f.lastModified() == p.getLong("reclamou", 0) || !f.canRead() || f.length() > 8L * ArchiveIndex.MB) return;
+      p.edit().putLong("reclamou", f.lastModified()).apply();
+      try (BufferedReader in = new BufferedReader(new FileReader(f), 32768)) {
+        String told = complaint(in, app.getPackageName());
+        if (told != null) write(app, "aviso do Android " + told, Health.stopped(app));
+      } catch (IOException | RuntimeException unreadable) {
+        // It was only to know more.
+      }
+    }
+
+    public void onActivityStarted(Activity a) {
+      Clock.mend(a);
+      on = a.getClass().getSimpleName();
+      synchronized (seen) {
+        seen.add(a);
+        seen.notifyAll();
+      }
+    }
+
+    public void onActivityStopped(Activity a) {
+      synchronized (seen) {
+        seen.remove(a);
+      }
+    }
+
+    public void onActivityResumed(Activity a) {
+      on = a.getClass().getSimpleName();
+    }
+
+    public void onActivityCreated(Activity a, Bundle b) {}
+
+    public void onActivityPaused(Activity a) {}
+
+    public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+
+    public void onActivityDestroyed(Activity a) {
+      onActivityStopped(a);
+    }
+  }
+
+  /** Of the notes that Android keeps when an app does not answer: what this one was doing. Null: it says nothing of it. */
+  static String complaint(BufferedReader in, String name) throws IOException {
+    StringBuilder out = null, one = null;
+    String when = "", line;
+    boolean mine = false;
+    int lines = 0, threads = 0;
+    while ((line = in.readLine()) != null) {
+      if (line.startsWith("----- pid")) {
+        when = line.replaceAll("^.* at (\\S+ \\S+).*$", "$1");
+        if (out != null) break;
+      } else if (line.startsWith("Cmd line:")) {
+        mine = line.substring(9).trim().equals(name);
+        if (mine) out = new StringBuilder(when).append('\n');
+      } else if (mine && line.startsWith("\"")) {
+        boolean main = line.startsWith("\"main\"");
+        String[] words = line.split(" ");
+        one = new StringBuilder("\n").append(line.replaceAll("^\"([^\"]*)\".*$", "$1")).append(' ').append(words[words.length - 1]);
+        lines = main ? 22 : 5;
+      } else if (mine && one != null && line.trim().isEmpty()) {
+        if ((one.indexOf("os.cloudpanels.") >= 0 || one.indexOf("\nmain ") == 0) && threads++ < 10) out.append(one.toString().replace("os.cloudpanels.", ""));
+        one = null;
+      } else if (one != null && lines > 0 && (line.startsWith("  at ") || line.startsWith("  - waiting"))) {
+        one.append('\n').append(line.replaceAll("^  at ", " ").replaceAll("\\([A-Za-z0-9_$]+\\.java:(\\d+)\\)", ":$1").replaceAll("\\((Native Method|Unknown Source|SourceFile)\\)", ""));
+        lines--;
+      }
+    }
+    return out == null ? null : out.toString().trim();
   }
 
   private static String head(Context c) {

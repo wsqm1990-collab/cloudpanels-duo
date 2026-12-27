@@ -303,6 +303,7 @@ public final class Together {
     tell();
     final Reader now = reader;
     try {
+      Library.polite();
       Sync s = sync();
       // More comics here than the last time: they may have places waiting in the list.
       if (fresh || items != null && stamp() != itemsStamp) s.seen = -1;

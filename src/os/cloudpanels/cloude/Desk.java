@@ -34,6 +34,7 @@ public final class Desk extends Activity {
       new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
           if (Intent.ACTION_TIME_TICK.equals(i.getAction()) || Intent.ACTION_TIME_CHANGED.equals(i.getAction()) || Intent.ACTION_TIMEZONE_CHANGED.equals(i.getAction())) {
+            Clock.mend(c);
             tick();
             return;
           }
@@ -652,16 +653,26 @@ public final class Desk extends Activity {
 
   /** The room left inside the tablet and on the card. */
   private void rooms(LinearLayout c) {
-    File[] places = getExternalFilesDirs(null);
-    long[] in = room(getFilesDir()), card = places.length > 1 ? room(places[1]) : null;
     LinearLayout box = k.setting(c, "card", "Espaço", null, null);
     LinearLayout copy = (LinearLayout) box.getChildAt(2);
-    room(copy, "Tablet", in);
-    if (card != null) room(copy, "Cartão", card);
-    else {
-      k.gap(copy, 5);
-      k.put(copy, k.text("Nenhum cartão de memória no tablet.", 13, Ink.MUTED));
-    }
+    final Handler main = new Handler();
+    // A large card may take some seconds to say how much is free, the first time.
+    new Thread("cartão") {
+      public void run() {
+        File[] places = getExternalFilesDirs(null);
+        final long[] in = room(getFilesDir()), card = places.length > 1 && places[1] != null ? room(places[1]) : null;
+        main.post(
+            () -> {
+              if (isFinishing()) return;
+              room(copy, "Tablet", in);
+              if (card != null) room(copy, "Cartão", card);
+              else {
+                k.gap(copy, 5);
+                k.put(copy, k.text("Nenhum cartão de memória no tablet.", 13, Ink.MUTED));
+              }
+            });
+      }
+    }.start();
   }
 
   private static long[] room(File f) {
