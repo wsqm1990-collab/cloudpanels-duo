@@ -50,11 +50,8 @@ public final class Meter {
     q.addLast((int) ms);
   }
 
-  static synchronized void received(int n) {
+  static synchronized void received(int n, long ms) {
     bytes += n;
-  }
-
-  static synchronized void receiving(long ms) {
     bytesMs += ms;
   }
 

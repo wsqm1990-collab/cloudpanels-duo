@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Monta o app. Sem opções: a versão do tablet, só para ARM. ENSAIO=1: a versão do emulador, que fala
-# com os servidores de mentira de tests/e2e e nunca é distribuída.
+# Monta o app. Sem opções: a versão do tablet, só para ARM. ENSAIO=mesa: a versão do emulador, que fala
+# com os servidores de mentira de tests/e2e. ENSAIO=rede: a do emulador com as conexões de verdade.
+# As duas de ensaio nunca são distribuídas.
 set -euo pipefail
 cd "$(dirname "$0")"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Informe ANDROID_SDK_ROOT}}"
@@ -8,10 +9,18 @@ TOOLS="${BUILD_TOOLS:-$SDK/build-tools/34.0.0}"
 API="${ANDROID_JAR:-$SDK/platforms/android-34/android.jar}"
 ENSAIO="${ENSAIO:-}"
 ABIS="armeabi-v7a"; OUT="$PWD/out"; NAME="CloudPanels_Duo_Lite"
-if [ -n "$ENSAIO" ]; then ABIS="armeabi-v7a x86"; OUT="$PWD/out-ensaio"; NAME="Duo_Ensaio"; fi
+if [ -n "$ENSAIO" ]; then ABIS="x86"; OUT="$PWD/out-$ENSAIO"; NAME="Duo_Ensaio"; fi
 rm -rf "$OUT"; mkdir -p "$OUT"/{classes,gen,stage/lib,src}
 cp -r src/. "$OUT/src/"
-if [ -n "$ENSAIO" ]; then cp tests/android/Net.java "$OUT/src/os/cloudpanels/reader/Net.java"; fi
+MANIFEST=AndroidManifest.xml
+if [ -n "$ENSAIO" ]; then
+  mkdir -p "$OUT/src/os/cloudpanels/ensaio"
+  cp tests/android/App.java "$OUT/src/os/cloudpanels/ensaio/App.java"
+  MANIFEST="$OUT/AndroidManifest.xml"
+  sed 's/<application /<application android:name="os.cloudpanels.ensaio.App" /' AndroidManifest.xml > "$MANIFEST"
+  # ENSAIO=rede: as conexões de verdade, para conferir a segurança do MEGA e da conta num Android 4.4.
+  if [ "$ENSAIO" = rede ]; then NAME="Duo_Rede"; else cp tests/android/Net.java "$OUT/src/os/cloudpanels/reader/Net.java"; fi
+fi
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
@@ -20,7 +29,7 @@ for abi in $ABIS; do
   unzip -joq lib/conscrypt-android-2.5.3.aar "jni/$abi/*.so" -d "$OUT/stage/lib/$abi/"
 done
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
-"$TOOLS/aapt2" link -I "$API" --manifest AndroidManifest.xml --java "$OUT/gen" -A assets -0 cbz -0 jpg \
+"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg \
   ${BUILD_NUMBER:+--version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"

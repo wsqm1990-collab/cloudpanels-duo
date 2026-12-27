@@ -22,7 +22,9 @@ final class Cloud implements ArchiveIndex.Source {
   private String transfer;
   /** The request being answered now, so that it can be dropped from another thread. */
   private volatile HttpURLConnection now;
-  private volatile int drops;
+  private volatile int drops, allowed;
+  /** How much of the part asked for is here already: for a page that takes long. */
+  volatile int got, goal;
 
   Cloud(String share, String node, String name, String dir, long length, byte[] key) {
     this.share = share;
@@ -46,15 +48,27 @@ final class Cloud implements ArchiveIndex.Source {
     return new Cloud(share, node, name, dir, length, secret);
   }
 
+  /** What is asked for from here on is wanted, until the next drop(). */
+  void ready() {
+    allowed = drops;
+  }
+
   /** Stops the request going on, if any: the page is not wanted any more. */
   void drop() {
     drops++;
-    HttpURLConnection c = now;
-    if (c != null)
-      try {
-        c.disconnect();
-      } catch (RuntimeException ignored) {
-      }
+    final HttpURLConnection c = now;
+    if (c == null) return;
+    // Closing a secure connection says goodbye over the network: never on the caller's thread.
+    Thread t =
+        new Thread("drop") {
+          public void run() {
+            try {
+              c.disconnect();
+            } catch (RuntimeException ignored) {
+            }
+          }
+        };
+    t.start();
   }
 
   static byte[] runCipher(byte[] key, String mode, byte[] iv, byte[] data) throws Exception {
@@ -65,6 +79,27 @@ final class Cloud implements ArchiveIndex.Source {
     return c.doFinal(data);
   }
 
+  /** Opens the names in a folder: one of each cipher does for all of them. */
+  private static final class Titles {
+    private final Cipher wrap, attributes;
+    private static final IvParameterSpec ZERO = new IvParameterSpec(new byte[16]);
+
+    Titles(byte[] folder) throws Exception {
+      wrap = Net.aes("ECB");
+      wrap.init(Cipher.DECRYPT_MODE, new SecretKeySpec(folder, "AES"));
+      attributes = Net.aes("CBC");
+    }
+
+    byte[] key(byte[] wrapped) throws Exception {
+      return wrap.doFinal(wrapped);
+    }
+
+    String name(String enc, byte[] key) throws Exception {
+      attributes.init(Cipher.DECRYPT_MODE, new SecretKeySpec(fileKey(key), "AES"), ZERO);
+      return title(attributes.doFinal(unpack(enc)));
+    }
+  }
+
   static byte[] fileKey(byte[] material) throws IOException {
     ArchiveIndex.check(material.length == 16 || material.length == 32);
     byte[] k = Arrays.copyOf(material, 16);
@@ -73,7 +108,10 @@ final class Cloud implements ArchiveIndex.Source {
   }
 
   static String filename(String enc, byte[] key) throws Exception {
-    byte[] attr = runCipher(fileKey(key), "CBC", new byte[16], unpack(enc));
+    return title(runCipher(fileKey(key), "CBC", new byte[16], unpack(enc)));
+  }
+
+  private static String title(byte[] attr) throws Exception {
     String utf = new String(attr, "UTF-8").trim();
     ArchiveIndex.check(utf.startsWith("MEGA{"));
     String n =
@@ -129,7 +167,9 @@ final class Cloud implements ArchiveIndex.Source {
     if (nodes.length() > 20000) throw new IOException("big");
     ArrayList<Cloud> files = new ArrayList<Cloud>();
     Map<String, String> dirs = new HashMap<String, String>(),
-        parents = new HashMap<String, String>();
+        parents = new HashMap<String, String>(),
+        paths = new HashMap<String, String>();
+    Titles names = new Titles(key);
     for (int pass = 1; pass >= 0; pass--)
       for (int i = 0; i < nodes.length(); i++) {
         JSONObject n = nodes.optJSONObject(i);
@@ -141,18 +181,23 @@ final class Cloud implements ArchiveIndex.Source {
           try {
             byte[] wrapped = unpack(part.substring(part.indexOf(':') + 1));
             if (wrapped.length != (pass == 1 ? 16 : 32)) continue;
-            byte[] fk = runCipher(key, "ECB", null, wrapped);
-            String title = filename(n.getString("a"), fk);
+            byte[] fk = names.key(wrapped);
+            String title = names.name(n.getString("a"), fk);
             if (pass == 1) {
               dirs.put(h, title);
               parents.put(h, p);
             } else if (valid(title)) {
-              String location = "";
-              for (int j = 0; j < 24 && dirs.containsKey(p) && location.length() < 512; j++) {
-                location = " / " + dirs.get(p) + location;
-                p = parents.get(p);
+              String location = paths.get(p);
+              if (location == null) {
+                location = "";
+                String up = p;
+                for (int j = 0; j < 24 && dirs.containsKey(up) && location.length() < 512; j++) {
+                  location = " / " + dirs.get(up) + location;
+                  up = parents.get(up);
+                }
+                paths.put(p, location = "MEGA" + location);
               }
-              files.add(new Cloud(id, h, title, "MEGA" + location, n.getLong("s"), fk));
+              files.add(new Cloud(id, h, title, location, n.getLong("s"), fk));
             }
             break;
           } catch (Exception ignored) {
@@ -236,7 +281,7 @@ final class Cloud implements ArchiveIndex.Source {
       iv[i] = (byte) block;
       block >>>= 8;
     }
-    Cipher c = Cipher.getInstance("AES/CTR/NoPadding");
+    Cipher c = Net.aes("CTR");
     c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(fileKey(secret), "AES"), new IvParameterSpec(iv));
     return c;
   }
@@ -268,6 +313,7 @@ final class Cloud implements ArchiveIndex.Source {
       long left = end - at;
       try (InputStream in = c.getInputStream()) {
         while (left > 0) {
+          if (allowed != drops) throw new InterruptedIOException();
           int n = in.read(raw, 0, (int) Math.min(raw.length, left));
           if (n < 0) throw new EOFException();
           left -= n;
@@ -291,10 +337,13 @@ final class Cloud implements ArchiveIndex.Source {
     ArchiveIndex.check(
         start >= 0 && amount > 0 && amount <= ArchiveIndex.MAX + 65536 && start <= length - amount);
     final byte[] out = new byte[amount];
-    final int mine = drops;
+    final int mine = allowed;
+    goal = amount;
     for (int i = 0; ; i++) {
       if (Thread.currentThread().isInterrupted() || mine != drops) throw new InterruptedIOException();
       final int[] at = {0};
+      got = 0;
+      long began = System.nanoTime();
       try {
         flow(
             start,
@@ -302,9 +351,10 @@ final class Cloud implements ArchiveIndex.Source {
             (b, n) -> {
               System.arraycopy(b, 0, out, at[0], n);
               at[0] += n;
-              Meter.received(n);
+              got = at[0];
             });
         ArchiveIndex.check(at[0] == amount);
+        if (amount > 200000) Meter.received(amount, (System.nanoTime() - began) / 1000000);
         return out;
       } catch (IOException e) {
         if (mine != drops) throw new InterruptedIOException();
@@ -317,7 +367,7 @@ final class Cloud implements ArchiveIndex.Source {
   /** The whole file from start on. A broken connection goes on from where it was. */
   void copy(long start, Sink sink) throws Exception {
     final long[] at = {start};
-    final int mine = drops;
+    final int mine = allowed;
     for (int failures = 0; at[0] < length; ) {
       if (Thread.currentThread().isInterrupted() || mine != drops) throw new InterruptedIOException();
       long before = at[0];

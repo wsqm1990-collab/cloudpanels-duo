@@ -19,8 +19,15 @@ final class SecureNet extends SSLSocketFactory {
   private static Context app;
   private static SecureNet instance;
 
+  private static Provider provider;
+
   static void init(Context c) {
     app = c.getApplicationContext();
+  }
+
+  static synchronized Provider provider() {
+    if (provider == null) provider = Conscrypt.newProvider();
+    return provider;
   }
 
   static synchronized SecureNet get() throws Exception {
@@ -43,7 +50,7 @@ final class SecureNet extends SSLSocketFactory {
     TrustManagerFactory tm =
         TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
     tm.init(anchors);
-    SSLContext tls = SSLContext.getInstance("TLS", Conscrypt.newProvider());
+    SSLContext tls = SSLContext.getInstance("TLS", provider());
     tls.init(null, tm.getTrustManagers(), new SecureRandom());
     base = tls.getSocketFactory();
   }

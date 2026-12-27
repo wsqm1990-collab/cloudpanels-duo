@@ -12,24 +12,25 @@ import android.view.*;
 import android.view.inputmethod.*;
 import android.widget.*;
 import java.io.*;
-import java.net.*;
-import java.security.GeneralSecurityException;
 import java.util.*;
-import javax.net.ssl.*;
-import org.json.*;
+import java.util.concurrent.*;
 
+/** The folders opened from MEGA: getting to one, and walking through it. */
 final class MegaDesk {
   final Home a;
   final SharedPreferences prefs;
-  static final int ORANGE = 0xffffb286, BLUE = 0xff99d6fd;
+  static final int ORANGE = 0xffffb286;
   ArrayList<Book> books = new ArrayList<>();
-  String path = "MEGA", search = "", message = "", current = "", label = "Minhas HQs";
-  int token = 0, pos = 0;
+  String path = "MEGA", root = "MEGA", search = "", current = "", label = "Minhas HQs", state = "";
+  volatile int token = 0;
   boolean listing, loading;
   LinearLayout body;
   volatile boolean killed;
   ListView listView;
-  TextView notice;
+  TextView stateView;
+  /** Where the list was in each folder, to come back to. */
+  private final Map<String, int[]> spots = new HashMap<>();
+  private final ExecutorService line = Executors.newSingleThreadExecutor();
 
   MegaDesk(Home home) {
     a = home;
@@ -39,26 +40,29 @@ final class MegaDesk {
   void enter() {
     a.dismiss();
     String recent = prefs.getString("recent", "");
-    if (recent.length() > 0 && prefs.contains("box-" + recent)) {
-      load("", recent);
-      return;
-    }
-    landing("");
+    if (a.shelves.saved(recent)) open(recent, null);
+    else landing("");
   }
 
   void close() {
     killed = true;
     token++;
-    books.clear();
+    line.shutdown();
+    books = new ArrayList<>();
+    a.together.session = new ArrayList<>();
     a.link = null;
   }
 
   void local() {
+    local(0);
+  }
+
+  void local(int filter) {
     a.dismiss();
     close();
     a.desk = null;
     a.tab = 0;
-    a.filter = 0;
+    a.filter = filter;
     a.query = a.where = a.list = "";
     a.refresh();
   }
@@ -74,7 +78,6 @@ final class MegaDesk {
     if (listing) {
       if (!search.isEmpty()) {
         search = "";
-        pos = 0;
         show();
         return;
       }
@@ -82,22 +85,26 @@ final class MegaDesk {
         up();
         return;
       }
-      landing("");
-      return;
     }
+    // One step back from the first list, or from the list of accesses: the big buttons.
     close();
     a.desk = null;
     a.finish();
   }
 
   void up() {
-    pos = 0;
+    keepSpot();
     search = "";
     int ix = path.lastIndexOf(" / ");
-    if (ix >= 0) {
+    if (ix >= 0 && !path.equals(root)) {
       path = path.substring(0, ix);
       show();
     } else landing("");
+  }
+
+  private void keepSpot() {
+    if (listView == null || !search.isEmpty() || listView.getChildCount() == 0) return;
+    spots.put(path, new int[] {listView.getFirstVisiblePosition(), listView.getChildAt(0).getTop()});
   }
 
   void shell(boolean scroll) {
@@ -132,9 +139,11 @@ final class MegaDesk {
   }
 
   void landing(String note) {
+    keepSpot();
     loading = false;
     listing = false;
     listView = null;
+    stateView = null;
     shell(true);
     label("Biblioteca MEGA");
     a.desc(body, "Leia suas HQs direto no tablet. Os originais ficam no MEGA.");
@@ -144,35 +153,40 @@ final class MegaDesk {
       a.pad(alert, 12, 12);
       alert.setBackground(a.shape(PANEL, 12, LINE));
       a.put(body, alert);
-      a.btn(body, "Ler na biblioteca local", false, this::local);
     }
     if (!books.isEmpty()) a.btn(body, "Voltar a " + label, true, this::show);
-    ArrayList<String> keys = keys();
+    ArrayList<String> keys = a.shelves.keys();
     if (!keys.isEmpty()) {
-      a.heading(body, "Acessos salvos");
+      a.heading(body, "Suas pastas");
       for (String k : keys) {
         LinearLayout r = a.row();
         a.add(
             r,
-            a.button(prefs.getString("title-" + k, "Biblioteca"), false, () -> load("", k)),
+            a.button(prefs.getString("title-" + k, "Biblioteca"), false, () -> open(k, null)),
             0,
             54,
             1);
         a.space(r, 7);
-        a.add(r, a.button("•••", false, () -> manage(k)), 59, 54, 0);
+        TextView more = a.button("•••", false, () -> manage(k));
+        more.setContentDescription("Opções da pasta");
+        a.add(r, more, 59, 54, 0);
         a.put(body, r);
         a.space(body, 6);
       }
     }
-    a.heading(body, "Adicionar uma pasta ou revista");
+    int saved = Saver.copies(a).size();
+    a.heading(body, "Neste tablet");
+    a.btn(body, "HQs salvas no tablet" + (saved > 0 ? "   ·   " + saved : ""), false, () -> local(saved > 0 ? 6 : 0));
+    a.btn(body, "Ler junto com o iPad   ·   " + (a.together.on() ? "Ligado" : "Ligar"), false, a::account);
+    a.heading(body, keys.isEmpty() ? "Abra sua primeira pasta" : "Adicionar outra pasta ou HQ");
     LinearLayout panel = a.stack();
     panel.setBackground(a.shape(PANEL, 18, LINE));
     a.pad(panel, 17, 13);
     a.put(body, panel);
     a.desc(
         panel,
-        "O Duo acessa o MEGA por Wi-Fi. Só precisa do link completo da pasta com a chave. Não exige"
-            + " o app do MEGA nem login no tablet.");
+        "No app do MEGA do celular, toque na pasta das HQs, em Compartilhar link, e mostre o QR Code"
+            + " para a câmera do tablet. Não precisa de senha.");
     a.btn(
         panel,
         "Ler QR Code do celular",
@@ -186,27 +200,13 @@ final class MegaDesk {
         });
     a.btn(panel, "Colar link do MEGA", false, () -> input(""));
     a.btn(panel, "Importar link de um TXT", false, this::importOptions);
-    a.desc(panel, "CBZ e ZIP por página. CBR e PDF usam uma cópia temporária.");
     a.space(body, 14);
     a.btn(body, "Testar conexão com o MEGA", false, this::diagnostic);
-    if (note.isEmpty()) a.btn(body, "Biblioteca local e exemplo Lumen", false, this::local);
     a.desc(
         body,
-        "Guarde o link em privado. Qualquer pessoa com o link completo pode acessar o conteúdo"
-            + " compartilhado.");
+        "Guarde o link em particular: quem tem o link completo pode abrir a pasta. O tablet guarda o"
+            + " seu trancado.");
     a.space(body, 16);
-  }
-
-  ArrayList<String> keys() {
-    ArrayList<String> list = new ArrayList<>();
-    for (String k : prefs.getAll().keySet()) if (k.startsWith("box-")) list.add(k.substring(4));
-    Collections.sort(
-        list,
-        (i, j) ->
-            prefs
-                .getString("title-" + i, "")
-                .compareToIgnoreCase(prefs.getString("title-" + j, "")));
-    return list;
   }
 
   void input(String initial) {
@@ -236,7 +236,7 @@ final class MegaDesk {
           }
           field.setText("");
           a.dismiss();
-          load(uri, "");
+          fetch(uri);
         };
     field.setOnEditorActionListener(
         (v, i, e) -> {
@@ -332,7 +332,7 @@ final class MegaDesk {
   void manage(String key) {
     LinearLayout panel = a.stack();
     a.desc(panel, "Este atalho fica neste tablet. Suas HQs originais permanecem no MEGA.");
-    a.btn(panel, "Abrir agora", true, () -> load("", key));
+    a.btn(panel, "Abrir agora", true, () -> open(key, null));
     a.btn(
         panel,
         "Renomear",
@@ -363,21 +363,21 @@ final class MegaDesk {
         () ->
             a.confirm(
                 "Esquecer acesso?",
-                "Remove o link salvo neste tablet. O link original continua ativo no MEGA.",
+                "Remove o link, a lista e as capas guardadas neste tablet. As HQs salvas no cartão e a pasta no MEGA continuam como estão.",
                 "Esquecer",
                 () -> {
+                  a.shelves.forget(key);
                   SharedPreferences.Editor e =
                       prefs.edit().remove("box-" + key).remove("title-" + key);
                   if (auto) e.remove("recent");
-                  if (key.equals(prefs.getString("ultimaPasta", "")))
-                    a.clearLast(a.p.getString("ultimaId", ""));
-                  e.apply();
+                  e.commit();
                   if (current.equals(key)) {
-                    books.clear();
+                    books = new ArrayList<>();
                     current = "";
                     a.link = null;
                   }
-                  if (keys().isEmpty()) a.work.execute(Vault::clear);
+                  a.covers.clear();
+                  a.work.execute(a.stash::clear);
                   landing("Acesso removido do tablet.");
                 }));
     a.dialog(prefs.getString("title-" + key, "Pasta"), panel);
@@ -391,7 +391,7 @@ final class MegaDesk {
     final String uri = a.link;
     final String key = current;
     if (uri == null) return;
-    if (!prefs.contains("box-" + key) && keys().size() >= 18) {
+    if (!prefs.contains("box-" + key) && a.shelves.keys().size() >= 18) {
       a.toast("Remova um acesso antes de guardar outro.");
       return;
     }
@@ -414,11 +414,17 @@ final class MegaDesk {
                           .putString("recent", key)
                           .commit();
                   if (!ok) throw new IOException();
+                  List<Cloud> files = new ArrayList<>();
+                  for (Book b : books) {
+                    b.shelf = key;
+                    files.add(b.remote);
+                  }
+                  a.shelves.keep(key, files);
                   a.main(
                       () -> {
                         if (killed) return;
                         if (current.equals(key)) label = name;
-                        a.toast("Acesso salvo. Toque em Ler para reabrir.");
+                        a.toast("Pasta salva. Agora é só tocar em Ler.");
                         if (a.reader == null && listing) show();
                       });
                 } catch (Throwable ex) {
@@ -443,107 +449,182 @@ final class MegaDesk {
     a.add(spin, a.tx(title, 21, INK, true), 0, -2, 1);
     a.put(body, spin);
     a.space(body, 18);
-    a.desc(body, note);
+    hint = a.tx(note, 15, SOFT, false);
+    a.put(body, hint);
     a.btn(body, "Cancelar", false, this::back);
   }
 
-  void load(String supplied, String saved) {
-    load(supplied, saved, "");
+  private List<Book> wrap(List<Cloud> files, String key, boolean sort) {
+    ArrayList<Book> items = new ArrayList<>(files.size());
+    String shelf = a.shelves.saved(key) ? key : "";
+    for (Cloud f : files) {
+      Book b = new Book(null, f, false);
+      b.shelf = shelf;
+      items.add(b);
+    }
+    if (sort) Book.sort(items);
+    return items;
   }
 
-  void load(String supplied, String saved, String resumeId) {
-    int ticket = ++token;
-    waitView(
-        "Abrindo o MEGA…",
-        resumeId.isEmpty()
-            ? "Buscando nomes e pastas. As páginas serão abertas quando você escolher uma HQ."
-            : "Procurando a última HQ para abrir na página salva.");
-    if (!resumeId.isEmpty()) a.btn(body, "Ler na biblioteca local", false, this::local);
+  /**
+   * A saved folder. Its list as last seen comes at once, and then whatever changed in MEGA since.
+   * from: the comic already open, which came straight from the big button.
+   */
+  void open(String key, Book from) {
+    final int ticket = ++token;
+    if (from == null) waitView("Abrindo a pasta…", "Só na primeira vez demora: a lista fica guardada no tablet.");
+    else loading = true;
     a.work.execute(
         () -> {
+          List<Cloud> kept = a.shelves.kept(key);
+          List<Book> items = kept == null ? null : wrap(kept, key, false);
+          a.main(
+              () -> {
+                if (killed || ticket != token) return;
+                if (items == null) {
+                  look(key, ticket, from);
+                  return;
+                }
+                take(key, items, from);
+                look(key, ticket, from);
+                if (a.reader == null) show();
+              });
+        });
+  }
+
+  /** Asks MEGA for the folder as it is now. */
+  private void look(String key, int ticket, Book from) {
+    final boolean first = loading;
+    state = "Atualizando…";
+    status();
+    line.execute(
+        () -> {
+          String link = null;
           try {
-            String uri = supplied;
-            if (!saved.isEmpty())
-              try {
-                uri = Vault.open(prefs.getString("box-" + saved, ""));
-              } catch (Exception e) {
-                throw new IOException("vault");
-              }
-            final String link = uri;
-            final String key = Book.hash(link);
-            ArrayList<Cloud> results = Cloud.list(link);
-            if (results.isEmpty()) throw new IOException("empty");
-            ArrayList<Book> items = new ArrayList<>();
-            for (Cloud cloud : results) items.add(new Book(null, cloud, false));
-            Collections.sort(items, (one, two) -> ArchiveIndex.order(one.title, two.title));
-            String name = items.get(0).folder;
-            String[] parts = name.split(" / ", 3);
-            final String fallback = parts.length > 1 ? parts[1] : items.get(0).title;
+            try {
+              link = Cloud.normalize(Vault.open(prefs.getString("box-" + key, "")));
+            } catch (Exception e) {
+              throw new IOException("vault");
+            }
+            Meter.begin(Meter.LIST);
+            List<Cloud> files = Cloud.list(link);
+            Meter.end(Meter.LIST);
+            if (files.isEmpty()) throw new IOException("empty");
+            List<Book> items = wrap(files, key, true);
+            List<Cloud> sorted = new ArrayList<>(items.size());
+            for (Book b : items) sorted.add(b.remote);
+            a.shelves.keep(key, sorted);
+            final String uri = link;
             a.main(
                 () -> {
                   if (killed || ticket != token) return;
-                  label = prefs.getString("title-" + key, shorten(fallback));
-                  current = key;
-                  a.link = link;
-                  loading = false;
-                  books = items;
-                  search = "";
-                  path = "MEGA";
-                  pos = 0;
-                  if (parts.length > 1) {
-                    String shared = "MEGA / " + parts[1];
-                    boolean common = true;
-                    for (Book b : books)
-                      if (!b.folder.equals(shared) && !b.folder.startsWith(shared + " / ")) {
-                        common = false;
-                        break;
-                      }
-                    if (common) path = shared;
-                  }
-                  root = path;
-                  if (!resumeId.isEmpty()) {
-                    for (Book b : books)
-                      if (resumeId.equals(b.id) && !a.has(b, "done")) {
-                        path = b.folder;
-                        a.start(b, true);
-                        return;
-                      }
-                    a.toast("A última HQ não está disponível nesta pasta.");
-                  }
-                  show();
+                  a.link = uri;
+                  state = "";
+                  boolean same = !first && same(books, items);
+                  if (first) take(key, items, from);
+                  else if (!same) books = new ArrayList<>(items);
+                  if (a.reader != null) return;
+                  if (first || !same && listing) {
+                    keepSpot();
+                    show();
+                  } else status();
                 });
-          } catch (Throwable ex) {
+          } catch (Throwable e) {
+            Meter.drop(Meter.LIST);
             a.main(
                 () -> {
-                  if (!killed && ticket == token) landing(error(ex));
+                  if (killed || ticket != token) return;
+                  loading = false;
+                  if (first) {
+                    if (a.reader == null) landing(Trouble.of(e));
+                    return;
+                  }
+                  state =
+                      Trouble.passes(e)
+                          ? "Sem internet · lista de "
+                              + new java.text.SimpleDateFormat("dd/MM HH:mm", Locale.US)
+                                  .format(new Date(a.shelves.when(key)))
+                          : Trouble.of(e);
+                  status();
                 });
           }
         });
   }
 
-  static String error(Throwable ex) {
-    String message = String.valueOf(ex.getMessage());
-    if (message.equals("link"))
-      return "Use o link do MEGA da pasta original ou da HQ, com a chave incluída.";
-    if (message.equals("empty"))
-      return "Nenhuma HQ compatível. Confira a chave do link e o conteúdo da pasta.";
-    if (message.equals("big") || ex instanceof OutOfMemoryError)
-      return "Essa pasta é grande para o tablet. Use o link de uma subpasta menor.";
-    if (message.equals("vault"))
-      return "Não foi possível recuperar a chave salva. Cole de novo o link completo.";
-    if (message.equals("mega-9") || message.equals("mega-11"))
-      return "Este acesso não está disponível. Verifique se o link foi revogado ou expirou.";
-    if (message.equals("http509") || message.equals("mega-17"))
-      return "O MEGA informou um limite de transferência. Tente mais tarde.";
-    if (ex instanceof SSLException || ex instanceof GeneralSecurityException)
-      return "Falha de conexão segura. Confira a data e a hora do tablet e o Wi-Fi.";
-    if (ex instanceof UnknownHostException
-        || ex instanceof SocketTimeoutException
-        || ex instanceof ConnectException)
-      return "O tablet não alcançou o MEGA. Confira o Wi-Fi e tente novamente.";
-    if (message.equals("http402") || message.equals("http429") || message.equals("mega-3"))
-      return "O MEGA pediu uma nova tentativa mais tarde. Aguarde antes de reconectar.";
-    return "O MEGA não pôde abrir a seleção. Confira o link completo, a chave e a conexão.";
+  private static boolean same(List<Book> a, List<Book> b) {
+    if (a.size() != b.size()) return false;
+    for (int i = 0; i < a.size(); i++) {
+      Cloud x = a.get(i).remote, y = b.get(i).remote;
+      if (!x.node.equals(y.node) || !x.name.equals(y.name) || !x.dir.equals(y.dir)) return false;
+    }
+    return true;
+  }
+
+  private void status() {
+    if (stateView == null) return;
+    stateView.setText(state);
+    stateView.setVisibility(state.isEmpty() ? View.GONE : View.VISIBLE);
+  }
+
+  /** A link just read, pasted or received. Nothing is kept unless he asks for it. */
+  void fetch(String link) {
+    final int ticket = ++token;
+    waitView("Abrindo o MEGA…", "Buscando nomes e pastas. As páginas vêm quando você escolher uma HQ.");
+    Cloud.onChallenge = () -> a.main(() -> hint("O MEGA pediu uma verificação. O tablet está respondendo: leva cerca de um minuto."));
+    line.execute(
+        () -> {
+          try {
+            final String uri = Cloud.normalize(link), key = Book.hash(uri);
+            List<Cloud> files = Cloud.list(uri);
+            if (files.isEmpty()) throw new IOException("empty");
+            List<Book> items = wrap(files, key, true);
+            a.main(
+                () -> {
+                  if (killed || ticket != token) return;
+                  a.link = uri;
+                  state = "";
+                  take(key, items, null);
+                  show();
+                });
+          } catch (Throwable e) {
+            a.main(
+                () -> {
+                  if (!killed && ticket == token) landing(Trouble.of(e));
+                });
+          }
+        });
+  }
+
+  private TextView hint;
+
+  private void hint(String text) {
+    if (loading && hint != null) hint.setText(text);
+  }
+
+  private void take(String key, List<Book> items, Book from) {
+    String name = items.get(0).folder;
+    String[] parts = name.split(" / ", 3);
+    label = prefs.getString("title-" + key, shorten(parts.length > 1 ? parts[1] : items.get(0).title));
+    current = key;
+    loading = false;
+    books = new ArrayList<>(items);
+    a.together.session = a.shelves.saved(key) ? new ArrayList<Book>() : books;
+    search = "";
+    path = "MEGA";
+    spots.clear();
+    if (parts.length > 1) {
+      String shared = "MEGA / " + parts[1];
+      boolean common = true;
+      for (Book b : books)
+        if (!b.folder.equals(shared) && !b.folder.startsWith(shared + " / ")) {
+          common = false;
+          break;
+        }
+      if (common) path = shared;
+    }
+    root = path;
+    if (from != null) path = from.folder;
+    if (!path.startsWith(root)) path = root;
   }
 
   void diagnostic() {
@@ -551,7 +632,7 @@ final class MegaDesk {
     waitView(
         "Testando conexão…",
         "O teste verifica o acesso HTTPS ao MEGA sem enviar um link ou uma senha.");
-    a.work.execute(
+    line.execute(
         () -> {
           try {
             Cloud.probe();
@@ -563,31 +644,21 @@ final class MegaDesk {
           } catch (Throwable e) {
             a.main(
                 () -> {
-                  if (!killed && ticket == token) landing(error(e));
+                  if (!killed && ticket == token) landing(Trouble.of(e));
                 });
           }
         });
   }
 
-  String root = "MEGA";
-
-  static final class Row {
-    final String name, folder;
-    final Book book;
-    final int count;
-
-    Row(String n, String f, Book b, int qty) {
-      name = n;
-      folder = f;
-      book = b;
-      count = qty;
-    }
-  }
-
   void show() {
     if (killed || a.reader != null) return;
-    loading = false;
+    if (books.isEmpty()) {
+      if (loading) waitView("Abrindo a pasta…", "Buscando a lista de HQs.");
+      else landing("");
+      return;
+    }
     listing = true;
+    loading = false;
     shell(false);
     LinearLayout top = a.row();
     a.add(
@@ -601,15 +672,18 @@ final class MegaDesk {
         45,
         1);
     a.space(top, 8);
-    a.add(top, a.button("•••", false, this::more), 55, 45, 0);
+    a.add(top, a.button(search.isEmpty() ? "Buscar" : "Limpar", false, this::find), -2, 45, 0);
+    a.space(top, 8);
+    TextView more = a.button("•••", false, this::more);
+    more.setContentDescription("Opções da biblioteca");
+    a.add(top, more, 55, 45, 0);
     a.put(body, top);
-    a.space(body, 10);
+    a.space(body, 6);
     if (!prefs.contains("box-" + current)) {
-      a.put(body, a.button("Salvar acesso neste tablet", true, this::save));
+      a.put(body, a.button("Salvar esta pasta no tablet", true, this::save));
       a.space(body, 9);
     }
-    final ArrayList<Row> rows = new ArrayList<>();
-    TreeMap<String, Integer> dirs =
+    TreeMap<String, int[]> dirs =
         new TreeMap<>(
             (s, t) -> {
               int r = ArchiveIndex.order(s, t);
@@ -617,11 +691,14 @@ final class MegaDesk {
             });
     List<Book> files = new ArrayList<>();
     String match = ArchiveIndex.norm(search);
+    Book last = null;
     for (Book b : books) {
       if (!match.isEmpty()) {
-        if (b.searchTag.contains(match)) files.add(b);
+        if (b.tag().contains(match)) files.add(b);
         continue;
       }
+      Places.Place at = a.places.get(b.id);
+      if (at.started() && (last == null || at.time > a.at(last))) last = b;
       if (b.folder.equals(path)) {
         files.add(b);
         continue;
@@ -629,202 +706,215 @@ final class MegaDesk {
       if (!b.folder.startsWith(path + " / ")) continue;
       int end = b.folder.indexOf(" / ", path.length() + 3);
       String group = end < 0 ? b.folder : b.folder.substring(0, end);
-      dirs.put(group, dirs.containsKey(group) ? dirs.get(group) + 1 : 1);
+      int[] n = dirs.get(group);
+      if (n == null) dirs.put(group, n = new int[2]);
+      n[0]++;
+      if (at.done) n[1]++;
     }
-    for (String dir : dirs.keySet())
-      rows.add(new Row(dir.substring(path.length() + 3), dir, null, dirs.get(dir)));
-    for (Book b : files) rows.add(new Row(b.title, b.folder, b, 0));
+    List<Grid.Folder> folders = new ArrayList<>();
+    for (Map.Entry<String, int[]> d : dirs.entrySet()) {
+      int all = d.getValue()[0], done = d.getValue()[1];
+      folders.add(
+          new Grid.Folder(
+              d.getKey().substring(path.length() + 3),
+              d.getKey(),
+              all + (all == 1 ? " HQ" : " HQs") + (done == 0 ? "" : done == all ? "   ·   todas lidas" : "   ·   " + done + (done == 1 ? " lida" : " lidas"))));
+    }
     LinearLayout control = a.row();
-    a.space(body, 3);
-    a.add(
-        control,
-        a.line(
-            (path.equals(root) ? "MEGA" : "‹  Pasta anterior")
-                + "  ·  "
-                + (search.isEmpty()
-                    ? dirs.size() + (dirs.size() == 1 ? " pasta  ·  " : " pastas  ·  ")
-                    : "")
-                + files.size()
-                + (files.size() == 1 ? " HQ" : " HQs"),
-            14,
-            LIME,
-            true),
-        0,
-        48,
-        1);
-    if (!path.equals(root)) a.action(control, this::up);
-    a.add(
-        control,
-        a.button(
-            search.isEmpty() ? "Buscar" : "Limpar",
-            false,
-            () -> {
-              if (search.isEmpty())
-                a.ask(
-                    "Buscar em todas as pastas",
-                    "Título ou pasta",
-                    "",
-                    false,
-                    v -> {
-                      search = v;
-                      pos = 0;
-                      show();
-                    });
-              else {
-                search = "";
-                pos = 0;
-                show();
-              }
-            }),
-        -2,
-        44,
-        0);
+    String count =
+        search.isEmpty()
+            ? (folders.isEmpty() ? "" : folders.size() + (folders.size() == 1 ? " pasta" : " pastas"))
+                + (folders.isEmpty() || files.isEmpty() ? "" : "  ·  ")
+                + (files.isEmpty() ? "" : files.size() + (files.size() == 1 ? " HQ" : " HQs"))
+            : files.size() + " para “" + search + "”";
+    a.add(control, a.line((path.equals(root) || !search.isEmpty() ? "" : "‹  Voltar   ·   ") + count, 14, LIME, true), 0, 38, 1);
+    if (!path.equals(root) && search.isEmpty()) a.action(control, this::up);
+    stateView = a.line("", 13, SOFT, false);
+    a.add(control, stateView, -2, 38, 0);
     a.put(body, control);
-    if (!search.isEmpty()) a.desc(body, "Resultados para “" + search + "”");
-    else if (path.equals(root)) {
-      Book last = null;
-      for (Book b : books) if (a.active(b) && (last == null || a.at(b) > a.at(last))) last = b;
-      if (last != null) {
-        Book resume = last;
-        TextView b =
-            a.button("Continuar   ·   " + last.title + "   ›", true, () -> a.start(resume));
-        b.setMaxLines(1);
-        b.setEllipsize(TextUtils.TruncateAt.END);
-        a.space(body, 6);
-        a.put(body, b);
-      }
+    status();
+    LinearLayout head = a.stack();
+    if (search.isEmpty() && path.equals(root) && last != null) {
+      Book resume = last;
+      a.put(head, a.resume(resume, () -> a.start(resume)));
+      a.space(head, 14);
     }
-    a.space(body, 9);
-    ListView list = new ListView(a);
-    listView = list;
-    list.setCacheColorHint(Color.TRANSPARENT);
-    list.setDivider(null);
-    list.setDividerHeight(a.dp(8));
-    list.setAdapter(
-        new BaseAdapter() {
-          public int getCount() {
-            return rows.size();
-          }
+    a.space(head, 4);
+    if (folders.isEmpty() && files.isEmpty()) a.desc(head, "Nenhuma HQ encontrada.");
+    listView =
+        new Grid(
+                a,
+                folders,
+                files,
+                new Grid.Taps() {
+                  public void open(Book b) {
+                    keepSpot();
+                    a.start(b);
+                  }
 
-          public Row getItem(int n) {
-            return rows.get(n);
-          }
+                  public void more(Book b) {
+                    keepSpot();
+                    options(b);
+                  }
 
-          public long getItemId(int n) {
-            return n;
-          }
+                  public void open(Grid.Folder f) {
+                    keepSpot();
+                    path = f.path;
+                    show();
+                  }
 
-          public View getView(int n, View old, ViewGroup parent) {
-            LinearLayout line = (LinearLayout) old;
-            if (line == null) {
-              line = a.row();
-              a.pad(line, 12, 10);
-              line.setBackground(a.shape(PANEL, 13, LINE));
-              line.setMinimumHeight(a.dp(72));
-              TextView tag = a.tx("", 12, LIME, true);
-              tag.setGravity(Gravity.CENTER);
-              a.add(line, tag, a.width() < 380 ? 45 : 56, 46, 0);
-              a.space(line, 12);
-              LinearLayout copy = a.stack();
-              TextView title = a.tx("", 16, INK, true);
-              title.setMaxLines(2);
-              title.setEllipsize(TextUtils.TruncateAt.END);
-              a.put(copy, title);
-              a.space(copy, 3);
-              a.put(copy, a.line("", 13, SOFT, false));
-              a.add(line, copy, 0, -2, 1);
-              TextView next = a.tx("›", 24, LIME, true);
-              next.setGravity(Gravity.CENTER);
-              a.add(line, next, 25, 47, 0);
-              line.setTag(new TextView[] {tag, title, (TextView) copy.getChildAt(2)});
-            }
-            Row row = getItem(n);
-            TextView[] t = (TextView[]) line.getTag();
-            Book b = row.book;
-            t[0].setText(b == null ? "PASTA" : b.ext.toUpperCase(Locale.US));
-            t[0].setTextColor(b == null ? LIME : BLUE);
-            t[0].setBackground(a.shape(b == null ? 0xff213c3a : RAISED, 10, 0));
-            t[1].setText((b != null && a.has(b, "fav") ? "★  " : "") + row.name);
-            t[2].setText(
-                b == null
-                    ? row.count + (row.count == 1 ? " edição" : " edições")
-                    : String.format(Locale.getDefault(), "%.1f MB", b.remote.size() / 1048576.0)
-                        + "   ·   "
-                        + (a.active(b) || a.has(b, "done")
-                            ? a.pageText(b)
-                            : search.isEmpty() ? "MEGA" : b.folder));
-            return line;
-          }
+                  public void more(Grid.Folder f) {
+                    saveFolder(f.name, f.path);
+                  }
+
+                  public String note(Book b) {
+                    Places.Place at = a.places.get(b.id);
+                    return at.done || at.started() ? a.pageText(b) : size(b.remote.size());
+                  }
+                })
+            .view(head);
+    a.add(body, listView, -1, 0, 1);
+    int[] spot = search.isEmpty() ? spots.get(path) : null;
+    if (spot != null) listView.setSelectionFromTop(spot[0], spot[1]);
+  }
+
+  static String size(long n) {
+    return n >= 1000L * ArchiveIndex.MB
+        ? String.format(new Locale("pt", "BR"), "%.1f GB", n / 1073741824.0)
+        : Math.max(1, n / ArchiveIndex.MB) + " MB";
+  }
+
+  private void find() {
+    if (!search.isEmpty()) {
+      search = "";
+      show();
+      return;
+    }
+    keepSpot();
+    a.ask(
+        "Buscar em todas as pastas",
+        "Título ou pasta",
+        "",
+        false,
+        v -> {
+          search = v;
+          show();
         });
-    list.setOnItemClickListener(
-        (v, view, n, id) -> {
-          Row entry = rows.get(n);
-          pos = list.getFirstVisiblePosition();
-          if (entry.book == null) {
-            path = entry.folder;
-            pos = 0;
-            show();
-          } else a.start(entry.book);
-        });
-    list.setOnItemLongClickListener(
-        (v, view, n, id) -> {
-          Row r = rows.get(n);
-          pos = list.getFirstVisiblePosition();
-          if (r.book != null) options(r.book);
-          else return false;
-          return true;
-        });
-    if (rows.isEmpty()) a.desc(body, "Nenhuma edição encontrada.");
-    a.add(body, list, -1, 0, 1);
-    if (pos > 0 && pos < rows.size()) list.setSelection(pos);
-    a.space(body, 5);
-    TextView tip = a.line("Segure uma HQ para favoritar ou salvar offline.", 13, SOFT, false);
-    tip.setGravity(Gravity.CENTER);
-    a.add(body, tip, -1, 32, 0);
   }
 
   void options(Book b) {
     LinearLayout l = a.stack();
-    a.desc(l, b.folder + "  ·  " + a.pageText(b));
-    a.btn(l, "Ler agora", true, () -> a.start(b));
+    a.desc(l, b.folder + "  ·  " + size(b.remote.size()) + "  ·  " + a.pageText(b));
+    a.btn(l, a.active(b) ? "Continuar" : "Ler agora", true, () -> a.start(b));
+    a.marks(l, b, this::again);
+    String node = b.remote.node;
+    if (Saver.has(a, node))
+      a.btn(
+          l,
+          "Apagar a cópia do tablet",
+          false,
+          () -> {
+            a.dismiss();
+            Saver.remove(a, node);
+            a.toast("Cópia apagada. A HQ continua no MEGA.");
+            again();
+          });
+    else if (Saver.percent(node) >= 0)
+      a.btn(
+          l,
+          "Parar de salvar",
+          false,
+          () -> {
+            a.dismiss();
+            Saver.cancel(a, node);
+            again();
+          });
+    else a.btn(l, "Salvar no tablet para ler sem internet", false, () -> a.save(Collections.singletonList(b)));
+    a.dialog(b.title, l);
+  }
+
+  private void again() {
+    if (listView != null) Grid.refresh(listView);
+  }
+
+  /** A whole folder for a trip. */
+  private void saveFolder(String name, String path) {
+    List<Book> all = new ArrayList<>();
+    for (Book b : books) if (b.folder.equals(path) || b.folder.startsWith(path + " / ")) all.add(b);
+    LinearLayout l = a.stack();
     a.btn(
         l,
-        a.has(b, "fav") ? "Retirar dos favoritos" : "Adicionar aos favoritos",
-        false,
+        "Abrir a pasta",
+        true,
         () -> {
-          a.p.edit().putBoolean(b.key("fav"), !a.has(b, "fav")).apply();
           a.dismiss();
+          keepSpot();
+          this.path = path;
           show();
         });
-    a.btn(l, "Salvar na biblioteca local", false, () -> a.saveRemote(b));
-    a.dialog(b.title, l);
+    a.btn(l, "Salvar a pasta toda no tablet", false, () -> a.save(all));
+    a.btn(
+        l,
+        "Marcar todas como lidas",
+        false,
+        () ->
+            a.confirm(
+                name,
+                "Marcar " + all.size() + (all.size() == 1 ? " HQ como lida?" : " HQs como lidas?"),
+                "Marcar",
+                () -> {
+                  for (Book b : all) if (!a.has(b, "done")) a.mark(b, "done", true);
+                  show();
+                }));
+    a.dialog(name, l);
   }
 
   void more() {
     LinearLayout panel = a.stack();
-    a.desc(
-        panel,
-        books.size()
-            + (books.size() == 1 ? " HQ disponível no MEGA." : " HQs disponíveis no MEGA."));
-    a.btn(panel, "Atualizar a pasta", true, () -> load(a.link, ""));
-    a.btn(panel, "Pastas e links salvos", false, () -> landing(""));
-    a.btn(panel, "Abrir biblioteca local", false, this::local);
+    a.desc(panel, books.size() + (books.size() == 1 ? " HQ nesta biblioteca." : " HQs nesta biblioteca.") + (state.isEmpty() ? "" : "  " + state));
     a.btn(
         panel,
-        "Fechar esta sessão",
-        false,
+        "Atualizar a lista",
+        true,
         () -> {
-          a.link = null;
-          books.clear();
-          current = "";
-          a.cloudGen++;
-          landing("Sessão encerrada. Use ••• ao lado da pasta para esquecer o acesso salvo.");
+          a.dismiss();
+          if (a.shelves.saved(current)) look(current, ++token, null);
+          else if (a.link != null) fetch(a.link);
         });
+    a.btn(panel, "Ler junto com o iPad   ·   " + (a.together.on() ? a.together.state() : "Ligar"), false, a::account);
+    if (!path.equals(root) && search.isEmpty()) {
+      String name = path.substring(path.lastIndexOf(" / ") + 3), here = path;
+      a.btn(panel, "Salvar esta pasta toda no tablet", false, () -> saveFolder(name, here));
+    }
+    a.btn(panel, "HQs salvas no tablet", false, () -> local(6));
+    a.option(
+        panel,
+        "covers",
+        "Capas das HQs do MEGA",
+        true,
+        () -> {
+          a.covers.fetch = a.p.getBoolean("covers", true);
+          a.dismiss();
+          show();
+        });
+    a.btn(panel, "Pastas e links salvos", false, () -> landing(""));
+    if (!a.shelves.saved(current))
+      a.btn(
+          panel,
+          "Fechar esta pasta",
+          false,
+          () -> {
+            a.link = null;
+            books = new ArrayList<>();
+            current = "";
+            landing("Pasta fechada. Ela não ficou guardada no tablet.");
+          });
     a.dialog("Biblioteca MEGA", panel);
   }
 
   Book following(Book book) {
-    int index = books.indexOf(book);
+    int index = -1;
+    for (int i = 0; i < books.size(); i++) if (books.get(i).id.equals(book.id)) index = i;
     if (index < 0) return null;
     for (int i = index + 1; i < books.size(); i++)
       if (books.get(i).folder.equals(book.folder)) return books.get(i);

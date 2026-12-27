@@ -17,14 +17,20 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
 import os.cloudpanels.duo.lite.R;
+import os.cloudpanels.reader.Health;
+import os.cloudpanels.reader.Meter;
+import os.cloudpanels.reader.Shelves;
+import os.cloudpanels.reader.Together;
 
 public class Studio extends Skin {
-  static final int HOME = 0, GALLERY = 1, EDIT = 2;
+  static final int HOME = 0, GALLERY = 1, EDIT = 2, TOUR = 3;
   int page, offset, epoch;
   SharedPreferences reading;
-  TextView charge;
+  Together together;
+  TextView charge, tip;
   Hero readTile,drawTile;
-  boolean active; 
+  Tour tour;
+  boolean active;
   private final BroadcastReceiver meter = new BroadcastReceiver(){
     public void onReceive(Context c,Intent i){
        if(charge==null)return;
@@ -43,11 +49,24 @@ public class Studio extends Skin {
   protected void onResume(){
     super.onResume();
     active=true;
+    together.onChange=this::refreshTiles;
+    together.visit();
+    Shelves.of(this).warm();
     if(page==HOME){
-       if(readTile!=null)readTile.refreshLabel();
-       if(drawTile!=null)drawTile.refreshLabel();
+       refreshTiles();
        watchBattery();
     }
+  }
+  /** What was read may have changed, here or on the iPad. */
+  void refreshTiles(){
+    if(page!=HOME)return;
+    if(readTile!=null)readTile.refreshLabel();
+    if(drawTile!=null)drawTile.refreshLabel();
+    if(tip!=null)tip.setText(tipText());
+  }
+  String tipText(){
+    if(together.on())return "Junto com o iPad   ·   "+together.state();
+    return width<425?"Segure uma opção para escolher outra obra":"Segure Ler para a biblioteca ou Desenhar para a galeria";
   }
   public boolean onKeyDown(int key,KeyEvent event){
      if(page==HOME&&key==KeyEvent.KEYCODE_MENU&&event.getRepeatCount()==0){
@@ -73,21 +92,28 @@ public class Studio extends Skin {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     reading=getSharedPreferences("independent",MODE_PRIVATE);
+    together=Together.of(this);
     if(!reading.contains("vol"))reading.edit().putBoolean("vol",true).apply();
-    boolean introduce=!pref.getBoolean("explained030",false);
     if(!pref.contains("dedicated"))pref.edit().putBoolean("dedicated",true).apply();
     folder = new File(getFilesDir(), "desenhos");
     folder.mkdirs();
     for (int i = 0; i < recent.length; i++) recent[i] = pref.getInt("hist" + i, recent[i]);
-    home();
     if (b != null && b.getString("file") != null) {
+      home();
       File f = new File(folder, b.getString("file"));
       if (f.exists()) open(f);
-    }else if(introduce){
-       pref.edit().putBoolean("explained030",true).apply();
-       if(!isDefaultHome())setup();
-       else toast("Segure o logotipo para os ajustes. Segure cada opção para ver a coleção.");
-    }
+    } else if (!pref.getBoolean("tour040", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
+    else home();
+    Health.wake(this);
+  }
+
+  /** The tutorial: by itself the first time, and whenever it is asked for. */
+  void tour() {
+    clean();
+    page = TOUR;
+    pref.edit().putBoolean("tour040", true).apply();
+    tour = new Tour(this, this::home);
+    root(tour.view());
   }
 
   public void onConfigurationChanged(Configuration cfg) {
@@ -95,6 +121,7 @@ public class Studio extends Skin {
     dims();
     immersive();
     if (page == HOME) home();
+    else if (page == TOUR) tour();
     else if (page == GALLERY) gallery();
     else editor();
     for (Pop p : openDialogs) if (p.dlg.isShowing()) p.fitWindow();
@@ -111,7 +138,11 @@ public class Studio extends Skin {
     if (busy != null) return;
     // The physical Home key can arrive while an editor or reader menu is open.
     for (Pop p : new ArrayList<>(openDialogs)) p.close();
-    if (page == EDIT) after(this::home);
+    if ("tutorial".equals(i.getStringExtra("destino"))) {
+      i.removeExtra("destino");
+      if (page == EDIT) after(this::tour);
+      else tour();
+    } else if (page == EDIT) after(this::home);
     else if (page != HOME) home();
     else immersive();
   }
@@ -123,6 +154,8 @@ public class Studio extends Skin {
       save();
     }
     active=false;
+    together.onChange=null;
+    together.leave();
     super.onPause();
   }
 
@@ -130,6 +163,7 @@ public class Studio extends Skin {
     main.removeCallbacks(later);
     for (Pop p : new ArrayList<>(openDialogs)) p.close();
     io.shutdown();
+    looks.shutdown();
     super.onDestroy();
   }
 
@@ -141,7 +175,9 @@ public class Studio extends Skin {
         editor();
       } else leave();
     } else if (page == GALLERY) home();
-    else if (!isDefaultHome()) super.onBackPressed();
+    else if (page == TOUR) {
+      if (!tour.back()) home();
+    } else if (!isDefaultHome()) super.onBackPressed();
   }
 
   void reader() {
@@ -195,23 +231,19 @@ public class Studio extends Skin {
   }
 
   void setup(){
-    Pop intro=new Pop("Seu tablet de HQs");
-    intro.note("Toque em Ler ou Desenhar para retomar de onde parou. Segure uma opção para abrir a biblioteca ou a galeria.");
-    intro.note("Para usar o Duo ao ligar o tablet, escolha CloudPanels Duo e Sempre na próxima tela. Você também pode testar com Só uma vez.");
+    Pop intro=new Pop("Duo como tela inicial");
+    intro.note("Na próxima tela do Android, escolha Duo Lite e Sempre. Para experimentar antes, escolha Só uma vez.");
     intro.note("Para voltar ao início da Samsung, segure o logotipo CloudPanels no alto da tela e toque em Restaurar início do Android.");
     gap(intro.body,10);
     add(intro.body,btn("Usar como tela inicial",LIME,()->{intro.close();setHome(true);}),W,50);
-    intro.action("Experimentar primeiro",()->{});
+    intro.action("Agora não",()->{});
     intro.show();
   }
 
   void settings(){
     if(busy!=null)return;
     Pop p = new Pop("Ajustes do Duo");
-    boolean def=isDefaultHome();
-    p.note(def?"O Duo é a tela inicial deste tablet.":"Para iniciar sempre no Duo, escolha CloudPanels Duo e Sempre no Android.");
-    if(!def)p.action("Usar como tela inicial",this::setup);
-    p.note("Toque para continuar. Segure Ler para escolher outra HQ ou Desenhar para ver a galeria.");
+    p.action("Ler junto com o iPad   ·   "+(together.on()?together.state():"Ligar"),this::account);
     p.action("Biblioteca do MEGA",()->openReader("mega"));
     p.action("Biblioteca no tablet",()->openReader("local"));
     boolean flip=reading.getBoolean("vol",false);
@@ -219,12 +251,67 @@ public class Studio extends Skin {
       reading.edit().putBoolean("vol",!flip).apply();
       toast(flip?"Volume controla o som":"Volume + volta uma página. Volume − avança.");
     });
-    p.action("Como desenhar",this::help);
+    p.action("Ver o tutorial",this::tour);
+    p.action("Guia de desenho",this::help);
     p.action("Wi-Fi",()->system(Settings.ACTION_WIFI_SETTINGS));
+    if(!isDefaultHome())p.action("Usar como tela inicial",this::setup);
     if(homeEnabled())p.action("Restaurar início do Android",()->confirm(
        "Restaurar início do Android?", "Sua biblioteca e seus desenhos continuam no Duo. Você poderá abrir o aplicativo pelo ícone.",
        "Restaurar",()->setHome(false)));
     p.action("Manutenção",this::maintenance);
+    p.show();
+  }
+
+  /** The reading shared with the iPad. */
+  void account(){
+    Pop p=new Pop("Ler junto com o iPad");
+    if(!together.on()){
+      p.note("Entre com o e-mail e a senha da sincronização do CloudPanels, os mesmos do iPad. A HQ que você parar em um aparelho abre no outro na mesma página.");
+      EditText mail=p.input(together.email(),120);
+      mail.setHint("E-mail");mail.setHintTextColor(DIM);
+      mail.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+      gap(p.body,8);
+      EditText pass=p.input("",120);
+      pass.setHint("Senha");pass.setHintTextColor(DIM);
+      pass.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+      pass.setTypeface(normal);pass.setSaveEnabled(false);
+      TextView say=p.note("");say.setTextColor(PEACH);
+      final TextView[] go=new TextView[1];
+      Runnable enter=()->{
+        if(mail.getText().toString().trim().isEmpty()||pass.getText().length()==0){say.setText("Preencha o e-mail e a senha.");return;}
+        go[0].setEnabled(false);go[0].setText("Entrando…");say.setText("");
+        together.signIn(mail.getText().toString(),pass.getText().toString(),bad->{
+          if(isFinishing()||!p.dlg.isShowing())return;
+          go[0].setEnabled(true);go[0].setText("Entrar");
+          if(bad!=null){say.setText(bad);p.fitWindow();return;}
+          pass.setText("");p.close();
+          if(tour!=null&&page==TOUR)tour.go(4);
+          share();
+        });
+      };
+      pass.setOnEditorActionListener((t,i,e)->{enter.run();return true;});
+      go[0]=add(p.body,btn("Entrar",LIME,enter),W,50);
+      p.note("A senha não fica guardada no tablet. O CloudPanels do iPad não é alterado.");
+      p.dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+      p.show();
+      return;
+    }
+    p.note(together.email()+"\n"+together.state());
+    p.action("Atualizar agora",()->{together.soon(0);toast("Atualizando…");});
+    boolean gives=together.gives();
+    p.action("Levar para o iPad o que eu leio aqui   ·   "+(gives?"Sim":"Não"),()->{together.gives(!gives);account();});
+    p.action("Sair da conta neste tablet",()->confirm("Sair da conta?","Este tablet para de acompanhar o iPad. Nada é apagado, aqui nem lá.","Sair",
+       ()->together.signOut(()->{refreshTiles();toast("Conta desligada neste tablet");})));
+    p.show();
+  }
+
+  private void share(){
+    Pop p=new Pop("Ler junto com o iPad");
+    p.note("Pronto. As páginas em que você parou no iPad já valem aqui.");
+    p.note("Quer que o que você ler aqui também apareça no iPad? Só a página de cada HQ é mandada: suas coleções e o resto ficam como estão.");
+    gap(p.body,8);
+    add(p.body,btn("Sim, nos dois sentidos",LIME,()->{p.close();together.gives(true);toast("Tablet e iPad na mesma página");}),W,50);
+    p.action("Só trazer do iPad para cá",()->together.gives(false));
     p.show();
   }
 
@@ -235,11 +322,26 @@ public class Studio extends Skin {
 
   void maintenance(){
     Pop p=new Pop("Manutenção");
-    p.note("CloudPanels Duo  0.3.0     /     Android "+Build.VERSION.RELEASE+"\nMemória do aplicativo    "+(Sheet.heap/Sheet.M)+" MB");
-    p.note("O Duo é uma tela inicial em tela cheia. O Android continua cuidando do sistema, do Wi-Fi e do bloqueio do aparelho.");
+    String version="";
+    try{PackageInfo i=getPackageManager().getPackageInfo(getPackageName(),0);version=i.versionName+" ("+i.versionCode+")";}catch(Exception e){}
+    p.note("Duo Lite "+version+"   ·   Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL);
+    for(String[] l:Health.lines(this)){
+      LinearLayout r=add(p.body,pad(row(),4,3),W,H);
+      put(r,label(l[0],14,DIM,false),0,H,1);
+      gap(r,8);
+      add(r,label(l[1],14,TXT,true),H,H);
+    }
+    TextView net=p.note("");
+    net.setVisibility(View.GONE);
+    gap(p.body,6);
+    add(p.body,btn("Testar as conexões",BLOCK,()->{
+      net.setVisibility(View.VISIBLE);net.setText("Testando…");p.fitWindow();
+      Health.connections(this,(mega,conta)->{if(p.dlg.isShowing()){net.setText("MEGA: "+mega+"\nConta do iPad: "+conta);p.fitWindow();}});
+    }),W,48);
+    p.action("Limpar o que foi guardado para abrir rápido",()->io.execute(()->{Health.clean(this);main.post(()->toast("Limpo. As HQs salvas no cartão continuam."));}));
     p.action("Configurações do Android",()->system(Settings.ACTION_SETTINGS));
     p.action("Escolher tela inicial",()->system("android.settings.HOME_SETTINGS"));
-    p.note("Para trazer um desenho antigo, use Exportar projeto com camadas no Studio. Segure Desenhar no Duo, toque em Importar e escolha o arquivo .cpstudio.");
+    p.note("Esta tela pode ser mostrada a outra pessoa: nela não aparecem títulos, pastas nem links.");
     p.show();
   }
 
@@ -289,9 +391,11 @@ public class Studio extends Skin {
     if (board != null) {
       board.prefs();
       board.finish(false);
+      look();
     }
     board = null;
-    readTile=drawTile=null;charge=null;
+    tour = null;
+    readTile=drawTile=null;charge=tip=null;
     doc = null;
     status = null;
     compact = false;
@@ -343,14 +447,46 @@ public class Studio extends Skin {
     gap(pair, 14);
     put(pair,drawTile=new Hero(true), land ? 0 : W, land ? W : 0, 1);
     if(height>400){
-      TextView tip=add(body,one(width<425?"Segure uma opção para escolher outra obra":"Segure Ler para a biblioteca ou Desenhar para a galeria",width<425?12:14,DIM,false),W,land?40:48);
+      tip=add(body,one(tipText(),width<425?12:14,DIM,false),W,land?40:48);
       tip.setGravity(Gravity.CENTER);
+      tip.setOnClickListener(v->{if(together.on())account();});
     }else gap(body,10);
     root(body);
   }
 
+  /** Pictures for the big buttons, made off the main thread and kept while the app lives. */
+  final ExecutorService looks = Executors.newSingleThreadExecutor();
+  private static final Map<String, Bitmap> ready = new LinkedHashMap<String, Bitmap>();
+
+  /** The drawing as it was left, for its button. */
+  void look(){
+    if(doc==null||doc.file==null||(doc.saved<0&&doc.version==0))return;
+    final String id=doc.file.getName();
+    if(id.equals(pref.getString("lookOf",""))&&pref.getInt("lookAt",-1)==doc.version&&doc.version>0)return;
+    final int version=doc.version;
+    try{
+      final Bitmap b=doc.flatten(640);
+      looks.execute(()->{
+        try{
+          File tmp=new File(getFilesDir(),"capa-desenho.novo"),f=new File(getFilesDir(),"capa-desenho.jpg");
+          try(FileOutputStream out=new FileOutputStream(tmp)){b.compress(Bitmap.CompressFormat.JPEG,86,out);}
+          if(tmp.renameTo(f))pref.edit().putString("lookOf",id).putInt("lookAt",version).apply();
+        }catch(Exception e){}
+        b.recycle();
+        main.post(()->{if(drawTile!=null)drawTile.picture();});
+      });
+    }catch(OutOfMemoryError e){}
+  }
+
+  /** Where the picture of a button comes from: what is being read or drawn, or the one of the app. */
+  private File source(boolean drawing){
+    if(!drawing)return Shelves.of(this).picture();
+    File f=new File(getFilesDir(),"capa-desenho.jpg"),art=currentArt();
+    return art!=null&&art.getName().equals(pref.getString("lookOf",""))&&f.isFile()?f:null;
+  }
+
   class Hero extends View {
-    boolean drawing;
+    boolean drawing, own;
     String subtitle="";
     int n,total;
     void refreshLabel(){
@@ -360,10 +496,13 @@ public class Studio extends Skin {
          n=reading.getInt("ultimaPagina",0);total=reading.getInt("ultimaTotal",0);
          subtitle=n<1||total<1?"Minha biblioteca do MEGA":reading.getString("ultimaTitulo","Última leitura");
        }
-       setContentDescription((drawing?"Desenhar. ":"Ler. ")+subtitle+(drawing?". Segure para a galeria.":". Segure para a biblioteca."));
+       setContentDescription((drawing?"Desenhar. ":"Ler. ")+subtitle+(!drawing&&n>0&&total>0?". Página "+n+" de "+total:"")+(drawing?". Segure para a galeria.":". Segure para a biblioteca."));
+       picture();
        invalidate();
     }
     Bitmap b;
+    String shown="";
+    long since;
     Paint paint = new Paint(7);
     Path mask = new Path(), arrow = glyph("arrow");
     RectF frame = new RectF();
@@ -373,10 +512,6 @@ public class Studio extends Skin {
     Hero(boolean draw) {
       super(Studio.this);
       drawing = draw;
-      try {
-        b = drawing ? Sheet.fox(Studio.this, 1) : Sheet.asset(Studio.this, "noite", 1);
-      } catch (Exception | OutOfMemoryError e) {
-      }
       refreshLabel();
       setOnLongClickListener(v->{if(drawing)gallery();else openReader("mega");return true;});
       setFocusable(true);
@@ -389,6 +524,44 @@ public class Studio extends Skin {
           });
     }
 
+    void picture(){
+      final File f=source(drawing);
+      final String key=(drawing?"d":"l")+(f==null?"":f.getName()+f.lastModified());
+      if(key.equals(shown))return;
+      Bitmap hit=ready.get(key);
+      if(hit!=null){set(key,hit,f!=null,false);return;}
+      looks.execute(()->{
+        try{
+          BitmapFactory.Options o=new BitmapFactory.Options();
+          o.inPreferredConfig=Bitmap.Config.RGB_565;o.inDither=true;
+          Bitmap x;
+          if(f!=null)x=BitmapFactory.decodeFile(f.getPath(),o);
+          else try(InputStream in=getAssets().open(drawing?"capa-desenhar.jpg":"capa-ler.jpg")){x=BitmapFactory.decodeStream(in,null,o);}
+          if(x==null)return;
+          main.post(()->{
+            while(ready.size()>3)ready.remove(ready.keySet().iterator().next());
+            ready.put(key,x);
+            set(key,x,f!=null,true);
+          });
+        }catch(Exception|OutOfMemoryError e){}
+      });
+    }
+
+    private void set(String key,Bitmap x,boolean mine,boolean soft){
+      shown=key;b=x;own=mine;
+      since=soft?SystemClock.uptimeMillis():0;
+      fit(getWidth(),getHeight());
+      invalidate();
+    }
+
+    private void fit(int w,int h){
+      if(b==null||w==0||h==0)return;
+      float s = Math.max((float) w / b.getWidth(), (float) h / b.getHeight());
+      mat.setScale(s, s);
+      // A page of a comic: its upper part. The pictures of the app: their middle.
+      mat.postTranslate((w - s * b.getWidth()) * (own?.5f:.8f), (h - s * b.getHeight()) * (own&&!drawing?.12f:.47f));
+    }
+
     protected void drawableStateChanged() {
       super.drawableStateChanged();
       invalidate();
@@ -398,11 +571,7 @@ public class Studio extends Skin {
       frame.set(0, 0, w, h);
       mask.reset();
       mask.addRoundRect(frame, dp(22), dp(22), Path.Direction.CW);
-      if (b != null) {
-        float s = Math.max((float) w / b.getWidth(), (float) h / b.getHeight());
-        mat.setScale(s, s);
-        mat.postTranslate((w - s * b.getWidth()) * .8f, (h - s * b.getHeight()) * .47f);
-      }
+      fit(w,h);
       fade =
           new LinearGradient(
               0,
@@ -421,7 +590,15 @@ public class Studio extends Skin {
       c.drawColor(BLOCK);
       paint.setStyle(Paint.Style.FILL);
       paint.setAlpha(255);
-      if (b != null) c.drawBitmap(b, mat, paint);
+      if (b != null) {
+        long t = SystemClock.uptimeMillis() - since;
+        if (t < 220) {
+          paint.setAlpha((int) (255 * t / 220));
+          postInvalidateDelayed(30);
+        }
+        c.drawBitmap(b, mat, paint);
+        paint.setAlpha(255);
+      }
       paint.setShader(fade);
       c.drawRect(frame, paint);
       paint.setShader(null);
@@ -483,10 +660,15 @@ public class Studio extends Skin {
       add(list, strip, W, 88);
       gap(list, 17);
       ImageView art = add(strip, new ImageView(this), 68, 68);
-      try {
-        art.setImageBitmap(Sheet.fox(this, 4));
-      } catch (Exception ex) {
-      }
+      looks.execute(() -> {
+        try (InputStream in = getAssets().open("capa-desenhar.jpg")) {
+          BitmapFactory.Options o = new BitmapFactory.Options();
+          o.inSampleSize = 8;
+          Bitmap small = BitmapFactory.decodeStream(in, null, o);
+          main.post(() -> art.setImageBitmap(small));
+        } catch (Exception ex) {
+        }
+      });
       gap(strip, 12);
       LinearLayout info = put(strip, col(), 0, H, 1);
       add(info, one("Brisa", 19, TXT, true), W, 26);
@@ -958,6 +1140,7 @@ public class Studio extends Skin {
       return;
     }
     saving = true;
+    Meter.begin(Meter.SAVE);
     update();
     final Sheet live = doc;
     try {
@@ -969,6 +1152,7 @@ public class Studio extends Skin {
               main.post(
                   () -> {
                     saving = false;
+                    Meter.end(Meter.SAVE);
                     snap.confirm();
                     rememberArt(live);
                     if (!isFinishing() && !isDestroyed() && doc == live) {
@@ -1187,7 +1371,12 @@ public class Studio extends Skin {
           board.penOnly = !board.penOnly;
           if (board.penOnly) toast("Se o traço sumir, ative o toque neste menu.");
         });
-    p.note("Esses ajustes valem até você sair do desenho.");
+    p.action(
+        board.guard ? "Mão apoiada não atrapalha   ·   Sim" : "Mão apoiada não atrapalha   ·   Não",
+        () -> {
+          board.guard = !board.guard;
+          board.prefs();
+        });
     p.show();
   }
 

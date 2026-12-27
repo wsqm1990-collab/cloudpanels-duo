@@ -50,12 +50,13 @@ jobs:
           ASSINADO: ${{ steps.chave.outputs.assinado }}
         run: |
           export BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
-          ENSAIO=1 bash build.sh 2>&1 | tee ci-out/ensaio.log
+          ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/ensaio.log
+          ENSAIO=rede bash build.sh 2>&1 | tee ci-out/rede.log
           if [ "$ASSINADO" = true ]; then export KEYSTORE="$PWD/chave.p12"; fi
           bash build.sh 2>&1 | tee ci-out/montar.log
           rm -f chave.p12
-          mkdir -p apk && cp out/*.apk out-ensaio/*.apk apk/ && ls -l apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
+          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/ && ls -l apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/CloudPanels*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
       - uses: actions/upload-artifact@v4
         with:
           name: apk

@@ -334,17 +334,6 @@ final class Sheet {
     }
   }
 
-  static Bitmap fox(Context ctx, int sub) throws Exception {
-    Bitmap b = asset(ctx, "brisa0", sub);
-    Canvas c = new Canvas(b);
-    for (int i = 1; i <= 2; i++) {
-      Bitmap l = asset(ctx, "brisa" + i, sub);
-      c.drawBitmap(l, 0, 0, null);
-      l.recycle();
-    }
-    return b;
-  }
-
   static Sheet demo(Context c, File root) throws Exception {
     Sheet s = new Sheet(root, 768, 768, "Brisa");
     s.layers.add(new L(asset(c, "brisa0", 1), "Cenário"));

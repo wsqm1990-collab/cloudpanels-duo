@@ -3,250 +3,390 @@ package os.cloudpanels.reader;
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
-import com.github.junrar.*;
-import com.github.junrar.rarfile.*;
 import com.shockwave.pdfium.*;
 import java.io.*;
 import java.security.MessageDigest;
 import java.util.*;
 
-/** All indexing, file access and rasterisation happen outside the UI thread. */
+/**
+ * A comic: a file on the tablet, or one in a MEGA folder read a page at a time from where it is. What
+ * it is comes from its first bytes, not from its name. Nothing here runs on the UI thread.
+ */
 final class Book {
-  final String title, folder, ext, id, searchTag;
-  File local;
-  private boolean temporary;
+  final String title, folder, ext, id;
+  final File local;
   final Cloud remote;
   final boolean sample;
-  private ArchiveIndex index;
-  private RarStore v5;
+  /** For a copy saved from MEGA: which file it is there. */
+  final String node;
+  /** Which saved access it came from. Empty: a link used only this time. */
+  String shelf = "";
+  private String tag;
+
+  private ArchiveIndex.Source source;
+  private ArchiveIndex zip;
+  private Rar rar;
+  private Pdf pdf;
+  private boolean single, listed;
+  private volatile boolean away;
+  private Stash stash;
 
   interface Monitor {
-    boolean stopped();
-
-    void progress(int n);
+    void progress(int percent);
   }
 
+  /** For what must come down whole before the first page: a PDF. */
   volatile Monitor monitor;
-  private ArrayList<FileHeader> headers;
-  private volatile int total;
 
   Book(File f, Cloud cloud, boolean demo) {
+    this(f, cloud, demo, demo ? "lumen" : hash(f != null && cloud == null ? "file:" + f.getPath() : "mega:" + cloud.node));
+  }
+
+  /** A copy saved from MEGA: the same comic as the one there, so both are always on the same page. */
+  Book(File f, String node, String folder, String name) {
+    local = f;
+    remote = null;
+    sample = false;
+    this.node = node;
+    ext = ArchiveIndex.ext(name);
+    title = plain(name);
+    this.folder = folder;
+    id = hash("mega:" + node);
+  }
+
+  private Book(File f, Cloud cloud, boolean demo, String id) {
     sample = demo;
     local = f;
     remote = cloud;
+    node = null;
     String n = demo ? "Lumen · Signal 07.cbz" : f != null ? f.getName() : cloud.name;
     ext = ArchiveIndex.ext(n);
-    title = n.lastIndexOf('.') > 0 ? n.substring(0, n.lastIndexOf('.')) : n;
+    title = plain(n);
     folder = demo ? "CloudPanels" : f != null ? f.getParent() : cloud.dir;
-    searchTag = cloud == null ? "" : ArchiveIndex.norm(title + " " + folder);
-    id = demo ? "lumen" : hash(f != null ? "file:" + f.getPath() : "mega:" + cloud.node);
+    this.id = id;
   }
+
+  /** The same comic, to be opened apart from this one. */
+  Book own() {
+    if (sample) return new Book(local, null, true);
+    if (remote != null) return new Book(null, remote.twin(), false);
+    return node != null ? new Book(local, node, folder, title + "." + ext) : new Book(local, null, false);
+  }
+
+  private static String plain(String n) {
+    return n.lastIndexOf('.') > 0 ? n.substring(0, n.lastIndexOf('.')) : n;
+  }
+
+  private static final ThreadLocal<MessageDigest> SHA = new ThreadLocal<>();
 
   static String hash(String s) {
     try {
-      byte[] v = MessageDigest.getInstance("SHA-256").digest(s.getBytes("UTF-8"));
-      StringBuilder t = new StringBuilder();
-      for (int i = 0; i < 16; i++) t.append(Integer.toHexString((v[i] & 255) + 256).substring(1));
-      return t.toString();
+      MessageDigest sha = SHA.get();
+      if (sha == null) SHA.set(sha = MessageDigest.getInstance("SHA-256"));
+      byte[] v = sha.digest(s.getBytes("UTF-8"));
+      char[] t = new char[32];
+      for (int i = 0; i < 16; i++) {
+        t[2 * i] = "0123456789abcdef".charAt(v[i] >> 4 & 15);
+        t[2 * i + 1] = "0123456789abcdef".charAt(v[i] & 15);
+      }
+      return new String(t);
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
   }
 
+  private int[] place;
+
+  static void sort(List<Book> all) {
+    for (Book b : all) if (b.place == null) b.place = Names.key(b.title);
+    Collections.sort(all, (a, b) -> Names.compare(a.place, b.place));
+  }
+
+  /** What a search looks at. */
+  String tag() {
+    if (tag == null) tag = ArchiveIndex.norm(title + " " + folder + " " + ext);
+    return tag;
+  }
+
   String group() {
-    return remote == null && local != null && !sample ? new File(folder).getName() : folder;
+    return remote == null && local != null && !sample && folder.startsWith("/") ? new File(folder).getName() : folder;
   }
 
   String key(String s) {
     return id + "." + s;
   }
 
-  int count() {
-    return total;
+  long size() {
+    return local != null ? local.length() : remote.size();
+  }
+
+  // ---- Opening -----------------------------------------------------------------
+
+  /** Whether its pages come over the network. */
+  boolean away() {
+    return away;
+  }
+
+  boolean isPdf() {
+    return ext.equals("pdf") || pdf != null;
+  }
+
+  synchronized void open(Context c, Stash stash) throws Exception {
+    if (source != null) return;
+    this.stash = stash;
+    File f = local != null ? local : Saver.saved(c, remote.node);
+    if (f != null && !(f.isFile() && f.canRead())) throw new FileNotFoundException("gone");
+    ArchiveIndex.Source s = f != null ? new ArchiveIndex.Local(f) : remote;
+    ArchiveIndex.check(s.size() > 0);
+    away = f == null;
+    try {
+      recognize(c, s, f);
+      source = s;
+    } finally {
+      if (source == null) release();
+    }
+  }
+
+  private void recognize(Context c, ArchiveIndex.Source s, File f) throws Exception {
+    if (ArchiveIndex.image("p." + ext)) {
+      single = true;
+      return;
+    }
+    IOException first = null;
+    if (ArchiveIndex.zipped("." + ext))
+      try {
+        zip = new ArchiveIndex(s, false);
+        return;
+      } catch (IOException e) {
+        if (!"format".equals(e.getMessage())) throw e;
+        first = e; // Many a .cbz is a RAR with another name, and the other way round.
+      }
+    if (away && stash != null && ext.matches("cbr|rar") && (rar = stash.index(id, s)) != null) {
+      listed = true;
+      return;
+    }
+    byte[] b = s.part(0, (int) Math.min(512, s.size()));
+    if (Rar.is(b)) rar = new Rar(s, b);
+    else if (starts(b, "%PDF") || ext.equals("pdf")) pdf = new Pdf(c, f != null ? f : fetch(c));
+    else if (starts(b, "7z\u00bc\u00af\u0027\u001c")) throw new IOException("7z");
+    else if (ext.matches("tar|cbt") || b.length > 262 && new String(b, 257, 5, "US-ASCII").equals("ustar"))
+      zip = new ArchiveIndex(s, true);
+    else if (first != null) throw first;
+    else {
+      ArchiveIndex.check(starts(b, "PK"));
+      zip = new ArchiveIndex(s, false);
+    }
+  }
+
+  private static boolean starts(byte[] b, String magic) {
+    if (b.length < magic.length()) return false;
+    for (int i = 0; i < magic.length(); i++) if ((b[i] & 255) != magic.charAt(i)) return false;
+    return true;
+  }
+
+  /** A PDF can only be opened whole. The last one stays here, so opening it again is immediate. */
+  private File fetch(Context c) throws Exception {
+    final long length = remote.size();
+    String name = "duo-pdf-" + id + ".pdf";
+    List<File> places = new ArrayList<>();
+    places.add(c.getCacheDir());
+    for (File d : c.getExternalCacheDirs()) if (d != null) places.add(d);
+    for (File d : places) {
+      File f = new File(d, name);
+      if (f.length() == length) return f;
+      File[] others = d.listFiles((x, n) -> n.startsWith("duo-pdf-"));
+      if (others != null) for (File o : others) o.delete();
+    }
+    File room = null;
+    for (int i = places.size() - 1; i >= 0; i--)
+      if (places.get(i).getUsableSpace() > length + 64L * ArchiveIndex.MB) room = places.get(i);
+    if (room == null) throw new IOException("space");
+    File f = new File(room, name), part = new File(room, name + ".part");
+    final long[] done = {0};
+    try {
+      try (FileOutputStream out = new FileOutputStream(part)) {
+        remote.copy(
+            0,
+            (b, n) -> {
+              out.write(b, 0, n);
+              int before = (int) (done[0] * 100 / length);
+              done[0] += n;
+              Monitor m = monitor;
+              if (m != null && done[0] * 100 / length != before) m.progress((int) (done[0] * 100 / length));
+            });
+      }
+      ArchiveIndex.check(done[0] == length && part.renameTo(f));
+      return f;
+    } finally {
+      part.delete();
+    }
   }
 
   synchronized void release() {
-    if (temporary && local != null) {
-      local.delete();
-      local = null;
-      temporary = false;
-    }
-    index = null;
-    v5 = null;
+    if (pdf != null) pdf.close();
+    source = null;
+    zip = null;
+    rar = null;
+    pdf = null;
+    single = listed = false;
     monitor = null;
-    headers = null;
-    total = 0;
   }
 
-  synchronized void load(Context c) throws Exception {
-    if (total > 0) return;
-    if (local == null && remote != null && ext.matches("cbr|rar|pdf")) {
-      long length = remote.size();
-      if (length < 1 || length > (ext.equals("pdf") ? 128L : 300L) * ArchiveIndex.MB)
-        throw new IOException("bigfile");
-      if (c.getCacheDir().getUsableSpace() < length + 16L * ArchiveIndex.MB)
-        throw new IOException("space");
-      File tmp = File.createTempFile("duo-hq-", "." + ext, c.getCacheDir());
-      try {
-        try (FileOutputStream out = new FileOutputStream(tmp)) {
-          for (long i = 0; i < length; i += ArchiveIndex.MB) {
-            if (Thread.currentThread().isInterrupted() || monitor != null && monitor.stopped())
-              throw new InterruptedIOException();
-            if (monitor != null) monitor.progress((int) (i * 100 / length));
-            out.write(remote.part(i, (int) Math.min(ArchiveIndex.MB, length - i)));
-          }
-        }
-        local = tmp;
-        temporary = true;
-      } finally {
-        if (!temporary) tmp.delete();
-      }
+  // ---- Transfers ---------------------------------------------------------------
+
+  void ready() {
+    if (remote != null) remote.ready();
+  }
+
+  /** Whatever is coming down is not wanted any more. */
+  void drop() {
+    if (remote != null) remote.drop();
+  }
+
+  /** 0 to 100 of the page coming down now, or -1. */
+  int percent() {
+    return remote == null || !away || remote.goal < 100000 ? -1 : (int) (remote.got * 100L / remote.goal);
+  }
+
+  // ---- Pages -------------------------------------------------------------------
+
+  /** Pages found so far. */
+  synchronized int count() {
+    return single ? 1 : zip != null ? zip.count() : rar != null ? rar.count() : pdf != null ? pdf.pages : 0;
+  }
+
+  synchronized boolean complete() {
+    return rar == null || rar.complete();
+  }
+
+  /** Looks for one more page. False when there are no more. */
+  synchronized boolean more() throws Exception {
+    if (rar == null || !rar.step()) {
+      if (rar != null && !listed && away && stash != null) stash.keepIndex(id, source, rar);
+      listed = true;
+      return false;
     }
-    if (local != null) ArchiveIndex.check(local.isFile() && local.canRead());
-    if (ext.matches("cbz|zip|cbt|tar")) {
-      index =
-          new ArchiveIndex(
-              local != null ? new ArchiveIndex.Local(local) : remote, ext.matches("tar|cbt"));
-      total = index.count();
-    } else if (ext.matches("rar|cbr")) {
-      ArchiveIndex.Local raw = new ArchiveIndex.Local(local);
-      if (raw.size() >= 8 && RarStore.isV5(raw.part(0, 8))) {
-        v5 = new RarStore(raw);
-        total = v5.count();
-        return;
-      }
-      Archive archive = new Archive(local, null);
-      try {
-        headers = new ArrayList<FileHeader>();
-        ArchiveIndex.check(!archive.isEncrypted());
-        for (FileHeader h : archive.getFileHeaders()) {
-          if (!h.isDirectory() && ArchiveIndex.image(rarName(h))) {
-            ArchiveIndex.check(
-                !h.isSplitAfter()
-                    && !h.isSplitBefore()
-                    && !h.isEncrypted()
-                    && !h.isSolid()
-                    && headers.size() < 10000);
-            headers.add(h);
-          }
-        }
-        Collections.sort(headers, (a, b) -> ArchiveIndex.order(rarName(a), rarName(b)));
-        ArchiveIndex.check(headers.size() > 0);
-        total = headers.size();
-      } finally {
-        archive.close();
-      }
-    } else if (ext.equals("pdf")) {
-      if (Build.VERSION.SDK_INT < 19) throw new IOException("pdf");
-      ArchiveIndex.check(local.length() <= 128L * ArchiveIndex.MB);
-      total = Pdf.count(c, local);
-    } else total = 1;
+    return true;
   }
 
-  static String rarName(FileHeader h) {
-    return h.isUnicode() && h.getFileNameW() != null && h.getFileNameW().length() > 0
-        ? h.getFileNameW()
-        : h.getFileNameString();
+  /** Looks until page i is found and its number is sure. False: there is no such page. */
+  synchronized boolean reach(int i) throws Exception {
+    while (rar != null && !rar.firm(i) && more()) {}
+    return i >= 0 && i < count();
   }
 
-  private byte[] extract(int i) throws Exception {
-    if (index != null) return index.bytes(i);
-    if (v5 != null) return v5.bytes(i);
-    if (headers != null) {
-      final FileHeader old = headers.get(i);
-      long n = old.getFullUnpackSize();
-      ArchiveIndex.check(n > 0 && n <= ArchiveIndex.MAX);
-      Archive archive = new Archive(local, null);
-      try {
-        for (FileHeader h : archive.getFileHeaders())
-          if (h.getPositionInFile() == old.getPositionInFile() && h.getFullUnpackSize() == n) {
-            final byte[] buf = new byte[(int) n];
-            class Bounded extends OutputStream {
-              int p = 0;
-
-              public void write(int b) throws IOException {
-                ArchiveIndex.check(p < buf.length);
-                buf[p++] = (byte) b;
-              }
-
-              public void write(byte[] a, int j, int k) throws IOException {
-                ArchiveIndex.check(k <= buf.length - p);
-                System.arraycopy(a, j, buf, p, k);
-                p += k;
-              }
-            }
-            Bounded dest = new Bounded();
-            archive.extractFile(h, dest);
-            ArchiveIndex.check(dest.p == buf.length);
-            return buf;
-          }
-      } finally {
-        archive.close();
-      }
-      throw new IOException("cbr");
-    }
-    ArchiveIndex.Source s = local == null ? remote : new ArchiveIndex.Local(local);
-    ArchiveIndex.check(s.size() > 0 && s.size() <= ArchiveIndex.MAX);
-    return s.part(0, (int) s.size());
+  /** The file of page i inside the comic, by which it is found again if numbers change. */
+  synchronized String name(int i) {
+    return rar != null && i >= 0 && i < rar.count() ? rar.name(i) : "";
   }
 
-  synchronized Bitmap image(Context c, int i, int limit) throws Exception {
-    load(c);
-    ArchiveIndex.check(i >= 0 && i < total);
-    if (ext.equals("pdf")) return Pdf.bitmap(c, local, i, limit);
-    byte[] bytes = extract(i);
+  synchronized int find(String name) {
+    return rar == null ? -1 : rar.find(name);
+  }
+
+  /** How the file is made, for the diagnosis screen. */
+  synchronized String kind() {
+    return rar != null ? rar.kind() : pdf != null ? "PDF" : single ? "Imagem" : ext.matches("tar|cbt") ? "TAR" : "ZIP";
+  }
+
+  synchronized byte[] bytes(int i) throws Exception {
+    ArchiveIndex.check(i >= 0 && i < count());
+    if (zip != null) return zip.bytes(i);
+    if (rar != null) return rar.bytes(i);
+    ArchiveIndex.check(source.size() <= ArchiveIndex.MAX);
+    return source.part(0, (int) source.size());
+  }
+
+  synchronized Bitmap draw(int i, int limit) throws Exception {
+    ArchiveIndex.check(i >= 0 && i < count());
+    return pdf.bitmap(i, limit);
+  }
+
+  /** One page by itself, for a cover. */
+  synchronized Bitmap image(Context c, Stash stash, int i, int limit) throws Exception {
+    open(c, stash);
+    ArchiveIndex.check(reach(i));
+    return pdf != null ? draw(i, limit) : decode(bytes(i), limit, false, null);
+  }
+
+  /**
+   * The picture in memory, no bigger than this screen can show. spare: one that is not needed any
+   * more, whose memory is used again: on this Android each new one makes everything stop for a while.
+   */
+  static Bitmap decode(byte[] bytes, int limit, boolean rich, Bitmap spare) throws IOException {
     BitmapFactory.Options o = new BitmapFactory.Options();
     o.inJustDecodeBounds = true;
     BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
     int w = o.outWidth, h = o.outHeight;
-    ArchiveIndex.check(w > 0 && h > 0 && (long) w * h <= 100000000L);
+    ArchiveIndex.check(w > 0 && h > 0 && (long) w * h <= 200000000L);
     o.inJustDecodeBounds = false;
-    o.inPreferredConfig = Bitmap.Config.RGB_565;
-    int sampleSize = 1;
-    while ((Math.max(w, h) / sampleSize > limit * 1.65)
-        || (long) (w / sampleSize) * (h / sampleSize) > (limit < 400 ? 150000 : 2500000))
-      sampleSize *= 2;
-    o.inSampleSize = sampleSize;
-    Bitmap b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
+    o.inPreferredConfig = rich ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
+    int by = 1;
+    while (Math.max(w, h) / by > limit * 1.65 || (long) (w / by) * (h / by) > (limit < 400 ? 150000 : 2500000))
+      by *= 2;
+    o.inSampleSize = by;
+    o.inMutable = true;
+    o.inTempStorage = new byte[32768];
+    Bitmap b = null;
+    if (spare != null) {
+      o.inBitmap = spare;
+      try {
+        b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
+      } catch (IllegalArgumentException doesNotFit) {
+        b = null;
+      }
+      o.inBitmap = null;
+    }
+    if (b == null) b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
     ArchiveIndex.check(b != null);
     return b;
   }
 
-  private static class Pdf {
-    static int count(Context c, File f) throws Exception {
-      PdfiumCore engine = new PdfiumCore(c);
-      ParcelFileDescriptor pd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
-      PdfDocument doc = null;
-      try {
-        doc = engine.newDocument(pd);
-        int pages = engine.getPageCount(doc);
-        ArchiveIndex.check(pages > 0 && pages <= 10000);
-        return pages;
-      } finally {
-        if (doc != null) engine.closeDocument(doc);
-        else pd.close();
+  private static final class Pdf {
+    private final PdfiumCore engine;
+    private final File file;
+    private PdfDocument doc;
+    private int used;
+    final int pages;
+
+    Pdf(Context c, File f) throws Exception {
+      engine = new PdfiumCore(c);
+      file = f;
+      again();
+      pages = engine.getPageCount(doc);
+      if (pages < 1 || pages > ArchiveIndex.LIMIT) {
+        close();
+        throw new IOException("format");
       }
     }
 
-    static Bitmap bitmap(Context c, File f, int page, int target) throws Exception {
-      PdfiumCore engine = new PdfiumCore(c);
-      ParcelFileDescriptor pd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
-      PdfDocument doc = null;
+    private void again() throws Exception {
+      close();
+      ParcelFileDescriptor pd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
       try {
         doc = engine.newDocument(pd);
-        engine.openPage(doc, page);
-        int w = engine.getPageWidthPoint(doc, page), h = engine.getPageHeightPoint(doc, page);
-        ArchiveIndex.check(w > 0 && h > 0);
-        float factor = Math.min(target, 1580) / (float) Math.max(w, h);
-        int dw = Math.max(1, Math.round(w * factor)), dh = Math.max(1, Math.round(h * factor));
-        Bitmap out = Bitmap.createBitmap(dw, dh, Bitmap.Config.ARGB_8888);
-        out.eraseColor(Color.WHITE);
-        engine.renderPageBitmap(doc, out, page, 0, 0, dw, dh);
-        return out;
       } finally {
-        if (doc != null) engine.closeDocument(doc);
-        else pd.close();
+        if (doc == null) pd.close();
       }
+      used = 0;
+    }
+
+    void close() {
+      if (doc != null) engine.closeDocument(doc);
+      doc = null;
+    }
+
+    Bitmap bitmap(int page, int target) throws Exception {
+      if (used++ >= 10) again(); // Pages stay in memory until the document is closed.
+      engine.openPage(doc, page);
+      int w = engine.getPageWidthPoint(doc, page), h = engine.getPageHeightPoint(doc, page);
+      ArchiveIndex.check(w > 0 && h > 0);
+      float factor = Math.min(target, 1580) / (float) Math.max(w, h);
+      int dw = Math.max(1, Math.round(w * factor)), dh = Math.max(1, Math.round(h * factor));
+      Bitmap out = Bitmap.createBitmap(dw, dh, Bitmap.Config.ARGB_8888);
+      out.eraseColor(Color.WHITE);
+      engine.renderPageBitmap(doc, out, page, 0, 0, dw, dh);
+      return out;
     }
   }
 }

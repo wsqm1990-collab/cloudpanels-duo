@@ -3,6 +3,7 @@ package os.cloudpanels.studio;
 import android.graphics.*;
 import android.view.*;
 import java.util.*;
+import os.cloudpanels.reader.Meter;
 
 class Board extends View {
   static final String[] names = {
@@ -35,9 +36,9 @@ class Board extends View {
   int mode, prev, color;
   int[] diam = {5, 7, 34, 19, 64, 40, 30}, strength = {100, 90, 58, 100, 40, 100, 100};
   int smooth = 2, tolerance = 16;
-  boolean all = true, grid, flip, penOnly, pressure = true;
+  boolean all = true, grid, flip, penOnly, pressure = true, guard = true;
   float fit = 1, scale = 1, tx, ty, zoom = 1;
-  boolean live, multi, moved, locked;
+  boolean live, moved, locked;
   float startX, startY, lastX, lastY, midX, midY, width, lastP = 1;
   float dist, zoom0, ax, ay, cx, cy;
   long twoTime;
@@ -65,6 +66,9 @@ class Board extends View {
     smooth = s.pref.getInt("smooth", 2);
     all = s.pref.getBoolean("boundary", true);
     tolerance = s.pref.getInt("tolerance", 16);
+    guard = s.pref.getBoolean("guard", true);
+    usual = s.pref.getFloat("touch", 0);
+    known = s.pref.getInt("touches", 0);
     for (int i = 0; i < 7; i++) {
       diam[i] = s.pref.getInt("d" + i, diam[i]);
       strength[i] = s.pref.getInt("s" + i, strength[i]);
@@ -79,6 +83,9 @@ class Board extends View {
             .putInt("brush", prev)
             .putInt("smooth", smooth)
             .putBoolean("boundary", all)
+            .putBoolean("guard", guard)
+            .putFloat("touch", usual)
+            .putInt("touches", known)
             .putInt("tolerance", tolerance);
     for (int i = 0; i < 7; i++) p.putInt("d" + i, diam[i]).putInt("s" + i, strength[i]);
     p.apply();
@@ -147,6 +154,10 @@ class Board extends View {
   }
 
   protected void onDraw(Canvas c) {
+    if (live && touched > 0) {
+      Meter.add(Meter.STROKE, android.os.SystemClock.uptimeMillis() - touched);
+      touched = 0;
+    }
     c.save();
     c.translate(tx, ty);
     c.scale(scale, scale);
@@ -329,22 +340,40 @@ class Board extends View {
     if (commit) ui.changed();
   }
 
-  void gestures(MotionEvent e, boolean start) {
-    float x = (e.getX(0) + e.getX(1)) / 2, y = (e.getY(0) + e.getY(1)) / 2;
-    float span = Math.max(1, len(e.getX(1) - e.getX(0), e.getY(1) - e.getY(0)));
-    if (start) {
-      finish(false);
-      multi = true;
-      moved = false;
-      twoTime = e.getEventTime();
-      cx = x;
-      cy = y;
-      dist = span;
-      ax = (x - tx) / scale;
-      ay = (y - ty) / scale;
-      zoom0 = zoom;
-      return;
-    }
+  // ---- Who touches the sheet ----------------------------------------------------------
+  // One finger or the pen draws. Two fingers that come together move the sheet. A hand that rests
+  // on it while drawing does neither, whether it comes after the pen or before it.
+
+  /** DRAW: one pointer draws. TWO: the sheet moves. MAYBE: a second one came, not clear for what. */
+  private static final int NONE = 0, DRAW = 1, TWO = 2, MAYBE = 3, REST = 4;
+  private int hand = NONE, drawer = -1, other = -1;
+  private long came;
+  private float farX, farY, travel, atX, atY, thenX, thenY, sizes;
+  private int counted;
+  /** How wide the touches that draw usually are here, learned from the strokes made. */
+  private float usual;
+  private int known;
+
+  private void two(MotionEvent e, int a, int b) {
+    finish(false);
+    hand = TWO;
+    drawer = e.getPointerId(a);
+    other = e.getPointerId(b);
+    moved = false;
+    twoTime = e.getEventTime();
+    cx = (e.getX(a) + e.getX(b)) / 2;
+    cy = (e.getY(a) + e.getY(b)) / 2;
+    dist = Math.max(1, len(e.getX(b) - e.getX(a), e.getY(b) - e.getY(a)));
+    ax = (cx - tx) / scale;
+    ay = (cy - ty) / scale;
+    zoom0 = zoom;
+  }
+
+  private void pinch(MotionEvent e) {
+    int a = e.findPointerIndex(drawer), b = e.findPointerIndex(other);
+    if (a < 0 || b < 0) return;
+    float x = (e.getX(a) + e.getX(b)) / 2, y = (e.getY(a) + e.getY(b)) / 2;
+    float span = Math.max(1, len(e.getX(b) - e.getX(a), e.getY(b) - e.getY(a)));
     if (len(x - cx, y - cy) > ui.dp(7) || Math.abs(span - dist) > ui.dp(8)) moved = true;
     if (!moved) return;
     zoom = Math.max(.45f, Math.min(12f, zoom0 * span / dist));
@@ -355,77 +384,194 @@ class Board extends View {
     ui.zoomChanged();
   }
 
-  boolean pen(MotionEvent e) {
-    return e.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS;
+  boolean pen(MotionEvent e, int i) {
+    return e.getToolType(i) == MotionEvent.TOOL_TYPE_STYLUS;
   }
 
-  float pressure(MotionEvent e, int h) {
-    if (!pressure || !pen(e) || mode >= 7) return 1;
-    float p = h < 0 ? e.getPressure() : e.getHistoricalPressure(h);
+  /** Much wider than what draws here: the side of the hand. Only once that is known. */
+  private boolean palm(MotionEvent e, int i) {
+    return guard
+        && known >= 3
+        && !pen(e, i)
+        && e.getTouchMajor(i) > Math.max(ui.dp(45), usual * 2.1f);
+  }
+
+  float pressure(MotionEvent e, int i, int h) {
+    if (!pressure || !pen(e, i) || mode >= 7) return 1;
+    float p = h < 0 ? e.getPressure(i) : e.getHistoricalPressure(i, h);
     return p <= 0 ? lastP : .22f + .78f * Math.min(1, p);
   }
 
-  boolean contact;
+  /** Pointer i starts to draw. */
+  private void start(MotionEvent e, int i) {
+    hand = REST;
+    float x = mx(e.getX(i)), y = my(e.getY(i));
+    if (penOnly && !pen(e, i) || !inside(x, y)) return;
+    if (mode == 8) {
+      int pick = d.pick((int) x, (int) y);
+      if ((pick >>> 24) != 0) ui.useColor(pick | 0xff000000);
+      tool(prev);
+      return;
+    }
+    if (!d.now().on || d.now().alpha == 0) {
+      ui.toast("A camada está oculta. Abra Camadas para exibi-la.");
+      return;
+    }
+    hand = DRAW;
+    drawer = e.getPointerId(i);
+    came = e.getEventTime();
+    farX = e.getX(i);
+    farY = e.getY(i);
+    travel = sizes = 0;
+    counted = 0;
+    if (mode != 7) begin(x, y, pressure(e, i, -1));
+  }
+
+  private void arrive(MotionEvent e, int i) {
+    if (hand == TWO || hand == MAYBE || palm(e, i)) return;
+    if (hand != DRAW) {
+      start(e, i); // The hand was resting already, and now comes the pen.
+      return;
+    }
+    int first = e.findPointerIndex(drawer);
+    if (first < 0) return;
+    if (!guard) {
+      two(e, first, i);
+      return;
+    }
+    if (travel > ui.dp(12)) return; // A stroke under way goes on, whatever else touches the sheet.
+    float wide = e.getTouchMajor(first), narrow = e.getTouchMajor(i);
+    if (narrow > 0 && wide > ui.dp(45) && wide > narrow * 1.7f) {
+      finish(false); // The side of the hand had come first.
+      start(e, i);
+      return;
+    }
+    if (e.getEventTime() - came < 150) {
+      two(e, first, i);
+      return;
+    }
+    hand = MAYBE;
+    other = e.getPointerId(i);
+    atX = e.getX(first);
+    atY = e.getY(first);
+    thenX = e.getX(i);
+    thenY = e.getY(i);
+  }
+
+  private void motion(MotionEvent e) {
+    if (hand == TWO) {
+      pinch(e);
+      return;
+    }
+    int i = e.findPointerIndex(drawer);
+    if (hand == MAYBE) {
+      int k = e.findPointerIndex(other);
+      if (i < 0 || k < 0) return;
+      float a = len(e.getX(i) - atX, e.getY(i) - atY), b = len(e.getX(k) - thenX, e.getY(k) - thenY);
+      if (a > ui.dp(7) && b > ui.dp(7)) {
+        two(e, i, k);
+        return;
+      }
+      if (Math.max(a, b) < ui.dp(13)) return;
+      hand = DRAW;
+      if (b > a) {
+        // The one that came last is the pen. The other one only rests.
+        finish(false);
+        float x = thenX, y = thenY;
+        start(e, k);
+        if (hand != DRAW) return;
+        if (live) {
+          finish(false);
+          begin(mx(x), my(y), pressure(e, k, -1));
+        }
+        i = k;
+      }
+    }
+    if (hand != DRAW || i < 0) return;
+    travel = Math.max(travel, len(e.getX(i) - farX, e.getY(i) - farY));
+    float wide = e.getTouchMajor(i);
+    if (palm(e, i) && travel < ui.dp(12) && e.getEventTime() - came < 160) {
+      finish(false); // A hand landing: it starts small and spreads.
+      hand = REST;
+      return;
+    }
+    if (wide > 0) {
+      sizes += wide;
+      counted++;
+    }
+    if (!live) return;
+    if (mode < 9)
+      for (int h = 0; h < e.getHistorySize(); h++)
+        move(mx(e.getHistoricalX(i, h)), my(e.getHistoricalY(i, h)), pressure(e, i, h), false);
+    move(mx(e.getX(i)), my(e.getY(i)), pressure(e, i, -1), false);
+    repaint();
+    touched = e.getEventTime();
+  }
+
+  private long touched;
+
+  /** The one that was drawing goes up. */
+  private void lift(MotionEvent e, int i) {
+    float x = mx(e.getX(i)), y = my(e.getY(i));
+    if (mode == 7) {
+      if (inside(x, y) && d.fill((int) x, (int) y, color, tolerance, all)) {
+        ui.changed();
+        invalidate();
+      }
+      return;
+    }
+    if (!live) return;
+    move(x, y, pressure(e, i, -1), true);
+    finish(true);
+    if (counted > 3 && !pen(e, i)) {
+      float wide = sizes / counted;
+      usual = known == 0 ? wide : usual + (wide - usual) * Math.max(.1f, 1f / (known + 1));
+      known = Math.min(known + 1, 1000);
+    }
+  }
+
+  private void leave(MotionEvent e, int i) {
+    int id = e.getPointerId(i);
+    if (hand == TWO && (id == drawer || id == other)) {
+      if (!moved && e.getEventTime() - twoTime < 300) ui.step(true);
+      hand = -1; // Nothing more until every finger is up.
+    } else if (hand == DRAW && id == drawer) {
+      lift(e, i);
+      hand = REST;
+    } else if (hand == MAYBE) {
+      if (id == drawer) {
+        lift(e, i);
+        hand = REST;
+      } else if (id == other) hand = DRAW;
+    }
+  }
 
   public boolean onTouchEvent(MotionEvent e) {
     if (locked) return true;
     try {
-      int a = e.getActionMasked();
-      float x = mx(e.getX()), y = my(e.getY());
-      switch (a) {
-        case 0:
-          multi = false;
-          contact = false;
-          if (penOnly && !pen(e) || !inside(x, y)) return true;
-          if (mode == 8) {
-            int pick = d.pick((int) x, (int) y);
-            if ((pick >>> 24) != 0) ui.useColor(pick | 0xff000000);
-            tool(prev);
-            return true;
-          }
-          if (!d.now().on || d.now().alpha == 0) {
-            ui.toast("A camada está oculta. Abra Camadas para exibi-la.");
-            return true;
-          }
-          contact = true;
-          if (mode != 7) begin(x, y, pressure(e, -1));
+      int i = e.getActionIndex();
+      switch (e.getActionMasked()) {
+        case MotionEvent.ACTION_DOWN:
+          hand = REST;
+          if (!palm(e, i)) start(e, i);
           break;
-        case 5:
-          if (e.getPointerCount() == 2) gestures(e, true);
-          else moved = true;
+        case MotionEvent.ACTION_POINTER_DOWN:
+          if (hand >= 0) arrive(e, i);
           break;
-        case 2:
-          if (multi) {
-            if (e.getPointerCount() == 2) gestures(e, false);
-            break;
-          }
-          if (live) {
-            if (mode < 9)
-              for (int i = 0; i < e.getHistorySize(); i++)
-                move(mx(e.getHistoricalX(i)), my(e.getHistoricalY(i)), pressure(e, i), false);
-            move(x, y, pressure(e, -1), false);
-            repaint();
-          }
+        case MotionEvent.ACTION_MOVE:
+          motion(e);
           break;
-        case 1:
-          if (multi) {
-            if (!moved && e.getEventTime() - twoTime < 270) ui.step(true);
-            multi = false;
-            break;
-          }
-          if (contact && mode == 7 && inside(x, y)) {
-            if (d.fill((int) x, (int) y, color, tolerance, all)) {
-              ui.changed();
-              invalidate();
-            }
-          } else if (live) {
-            move(x, y, pressure(e, -1), true);
-            finish(true);
-          }
+        case MotionEvent.ACTION_POINTER_UP:
+          leave(e, i);
           break;
-        case 3:
+        case MotionEvent.ACTION_UP:
+          leave(e, i);
           finish(false);
-          multi = false;
+          hand = NONE;
+          break;
+        case MotionEvent.ACTION_CANCEL:
+          finish(false);
+          hand = NONE;
           break;
       }
     } catch (OutOfMemoryError err) {

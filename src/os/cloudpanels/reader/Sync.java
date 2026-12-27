@@ -32,17 +32,25 @@ final class Sync {
     String load();
 
     void save(String refresh) throws Exception;
+
+    /** The shared list as it is, just before this tablet writes in it. */
+    void before(String list) throws Exception;
   }
 
-  /** A comic on this tablet: its MEGA key, and its file name and size. */
+  /** A comic on this tablet: its MEGA key, and its file name and size. id: what it is called here. */
   static final class Item {
-    final String key, name;
+    final String key, name, id;
     final long size;
 
     Item(String key, String name, long size) {
+      this(key, name, size, key);
+    }
+
+    Item(String key, String name, long size, String id) {
       this.key = key;
       this.name = name;
       this.size = size;
+      this.id = id;
     }
 
     String file() {
@@ -64,8 +72,15 @@ final class Sync {
     void put(Item item, Place place);
   }
 
+  /** Every comic on this tablet. Asked for only when there is something to look for. */
+  interface Comics {
+    List<Item> all() throws Exception;
+  }
+
   static final class Result {
     int taken, sent;
+    /** Where another device went on to in the comic that is open here. */
+    Place ahead;
   }
 
   private final String host, apikey;
@@ -77,7 +92,8 @@ final class Sync {
   /** What the service's clock says minus what this tablet's says: an old tablet may be years off. */
   private long drift;
 
-  private long seen = -1;
+  /** The shared list as last seen: while its number is the same, there is nothing new in it. */
+  long seen = -1;
 
   Sync(String host, int port, String apikey, SocketFactory sockets, Keep keep) {
     this.host = host;
@@ -99,9 +115,21 @@ final class Sync {
   }
 
   synchronized void signOut() throws Exception {
+    String token = access;
     access = null;
     seen = -1;
     keep.save("");
+    if (token == null) return;
+    try {
+      call("POST", "/auth/v1/logout?scope=local", token, null, false); // Only here: not on the iPad.
+    } catch (Exception offline) {
+      // This tablet has forgotten it anyway.
+    }
+  }
+
+  /** Whether the service answers, without signing in or sending anything. */
+  void probe() throws Exception {
+    call("GET", "/auth/v1/health", null, null, false);
   }
 
   private void session(String reply) throws Exception {
@@ -129,13 +157,14 @@ final class Sync {
   }
 
   /**
-   * Takes the newer places of the other devices, then sends this tablet's newer ones. open: the comic
-   * in the reader, never moved from outside. changed: false when nothing was read here since the
-   * last time, so an unchanged list costs a few bytes.
+   * Takes the newer places of the other devices, then sends this tablet's newer ones. open: the id of
+   * the comic in the reader, never moved from outside. changed: false when nothing was read here since the
+   * last time, so an unchanged list costs a few bytes. give: false to only take.
    */
-  synchronized Result run(List<Item> items, Shelf shelf, Item open, boolean changed)
+  synchronized Result run(Comics comics, Shelf shelf, String open, boolean changed, boolean give)
       throws Exception {
     Result out = new Result();
+    List<Item> items = null;
     for (int attempt = 1; ; attempt++) {
       if (attempt == 1 && seen >= 0 && !changed && revision("revision") == seen) return out;
       JSONArray rows = new JSONArray(call("GET", ROWS + "?select=data,revision", token(), null, false));
@@ -144,17 +173,21 @@ final class Sync {
       JSONObject doc = row == null ? null : row.optJSONObject("data");
       if (doc == null) doc = new JSONObject();
       if (doc.length() > 0 && doc.optInt("v") != 1) throw new Fail("NETWORK"); // A newer format: hands off.
+      if (row != null && give) keep.before(doc.toString());
       doc.put("v", 1);
       JSONObject progress = doc.optJSONObject("progress");
       if (progress == null) doc.put("progress", progress = new JSONObject());
-      out.taken += take(progress, items, shelf, open);
-      int sending = send(progress, items, shelf);
+      if (items == null) items = comics.all();
+      out.taken += take(progress, items, shelf, open, out);
+      int sending = give ? send(progress, items, shelf) : 0;
+      // A place left out because its comic is open must be looked at again.
       if (sending == 0) {
-        seen = revision;
+        seen = out.ahead == null ? revision : -1;
         return out;
       }
       try {
         seen = push(doc, revision);
+        if (out.ahead != null) seen = -1;
         out.sent += sending;
         return out;
       } catch (Fail e) {
@@ -186,7 +219,7 @@ final class Sync {
 
   // ---- The shared list -------------------------------------------------------
 
-  private int take(JSONObject progress, List<Item> items, Shelf shelf, Item open) {
+  private int take(JSONObject progress, List<Item> items, Shelf shelf, String open, Result out) {
     Map<String, Item> byKey = new HashMap<>(), byFile = new HashMap<>();
     for (Item i : items) {
       byKey.put(i.key, i);
@@ -199,7 +232,7 @@ final class Sync {
       if (e == null) continue;
       Item i = byKey.get(key);
       if (i == null) i = byFile.get(file(e));
-      if (i == null || open != null && i.key.equals(open.key)) continue;
+      if (i == null) continue;
       JSONObject other = best.get(i);
       if (other == null || newer(e.optString("updatedAt"), other.optString("updatedAt"))) best.put(i, e);
     }
@@ -219,6 +252,10 @@ final class Sync {
       String status = e.optString("status");
       p.status = status.equals("finished") || status.equals("unread") ? status : "reading";
       p.at = time - drift;
+      if (pair.getKey().id.equals(open)) {
+        out.ahead = p; // The page being read is not taken from under the reader's eyes.
+        continue;
+      }
       shelf.put(pair.getKey(), p);
       n++;
     }
@@ -310,10 +347,18 @@ final class Sync {
     head.append("Accept: application/json\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n");
     int status;
     String text;
-    try (Socket s = sockets.createSocket()) {
-      s.setSoTimeout(30000);
-      s.connect(new InetSocketAddress(host, port), 12000);
-      if (s instanceof SSLSocket) {
+    Socket plain = new Socket();
+    try {
+      plain.setSoTimeout(30000);
+      plain.connect(new InetSocketAddress(host, port), 12000);
+    } catch (IOException e) {
+      plain.close();
+      throw e;
+    }
+    boolean secure = sockets instanceof SSLSocketFactory;
+    // Made over the other one so that the service is told, from the start, which address is wanted.
+    try (Socket s = secure ? ((SSLSocketFactory) sockets).createSocket(plain, host, port, true) : plain) {
+      if (secure) {
         SSLSocket tls = (SSLSocket) s;
         tls.startHandshake();
         if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(host, tls.getSession()))

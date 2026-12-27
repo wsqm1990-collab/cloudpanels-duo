@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.*;
 import android.provider.*;
 import android.text.*;
-import android.util.LruCache;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
@@ -30,30 +29,29 @@ public final class Home extends Activity {
       GRAY = 0xff7894ac,
       BLACK = 0xff102016;
   SharedPreferences p;
+  Places places;
+  Stash stash;
+  Shelves shelves;
+  Together together;
+  Covers covers;
   final Handler handler = new Handler();
-  final ExecutorService work = Executors.newSingleThreadExecutor(),
-      covers = Executors.newSingleThreadExecutor();
+  final ExecutorService work = Executors.newSingleThreadExecutor();
   Typeface regular, bold;
+  private static Typeface REGULAR, BOLD;
   int lang = 0;
-  volatile boolean ended;
+  volatile boolean ended, visible;
   boolean loaded;
-  volatile int cloudGen = 0, gen = 0;
-  int tab = 0, filter = 0, displayN = 36, order = 0, scrollY;
+  int tab = 0, filter = 0, order = 0, scrollY;
   String query = "", where = "", list = "", status = "";
   LinearLayout root, body;
   ScrollView scroll;
+  ListView shelfView;
   Dialog sheet;
   volatile Reader reader;
   MegaDesk desk;
-  ArrayList<Book> shelf = new ArrayList<Book>(), online = new ArrayList<Book>();
+  ArrayList<Book> shelf = new ArrayList<Book>();
   String link;
   Book sample;
-  final LruCache<String, Bitmap> thumb =
-      new LruCache<String, Bitmap>(3 * 1024 * 1024) {
-        protected int sizeOf(String k, Bitmap b) {
-          return b.getByteCount();
-        }
-      };
 
   static int bound(int v, int lo, int hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -78,7 +76,7 @@ public final class Home extends Activity {
   }
 
   String version() {
-    return "CLOUDPANELS DUO     /     0.3.0";
+    return "Duo Lite 0.4.0";
   }
 
   void toast(String s) {
@@ -355,21 +353,25 @@ public final class Home extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    Meter.begin(Meter.HOME);
     p = getSharedPreferences("independent", MODE_PRIVATE);
     lang = bound(p.getInt("lang", 1), 0, 2);
     SecureNet.init(this);
-    p.edit().putBoolean("start", true).apply();
+    places = Places.of(this);
+    stash = new Stash(this);
+    shelves = Shelves.of(this);
+    together = Together.of(this);
+    covers = new Covers(this, stash);
+    covers.fetch = p.getBoolean("covers", true);
+    if (!p.contains("start")) p.edit().putBoolean("start", true).apply();
     if (!p.contains("eco")) p.edit().putBoolean("eco", true).apply();
-    File[] expired = getCacheDir().listFiles((dir, n) -> n.startsWith("duo-hq-"));
-    if (expired != null) for (File old : expired) old.delete();
-    regular = Typeface.createFromAsset(getAssets(), "regular.ttf");
-    bold = Typeface.createFromAsset(getAssets(), "bold.ttf");
+    if (BOLD == null) {
+      REGULAR = Typeface.createFromAsset(getAssets(), "regular.ttf");
+      BOLD = Typeface.createFromAsset(getAssets(), "bold.ttf");
+    }
+    regular = REGULAR;
+    bold = BOLD;
     immersive();
-    LinearLayout wait = stack();
-    wait.setGravity(Gravity.CENTER);
-    wait.setBackgroundColor(BG);
-    putCentered(wait, brand(false));
-    setContentView(wait);
     File f = new File(getFilesDir(), "Lumen.cbz");
     sample = new Book(f, null, true);
     work.execute(
@@ -383,67 +385,60 @@ public final class Home extends Activity {
           } catch (Exception e) {
             main(() -> err("open"));
           }
+        });
+    loaded = true;
+    String route = getIntent().getStringExtra("destino");
+    if ("retomar".equals(route)) resumeLast();
+    else if ("mega".equals(route)) mega();
+    else refresh();
+  }
+
+  /** Straight to the page where the reading stopped, before anything else is looked up. */
+  void resumeLast() {
+    String id = p.getString("ultimaId", "");
+    if (id.isEmpty()) {
+      mega();
+      return;
+    }
+    FrameLayout dark = new FrameLayout(this);
+    dark.setBackgroundColor(Color.BLACK);
+    TextView name = tx(p.getString("ultimaTitulo", ""), 16, SOFT, false);
+    name.setGravity(Gravity.CENTER);
+    pad(name, 30, 0);
+    dark.addView(name, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+    setContentView(dark);
+    work.execute(
+        () -> {
+          Book b = id.equals(sample.id) ? sample : shelves.last();
           main(
               () -> {
-                loaded = true;
-                String route = getIntent().getStringExtra("destino");
-                if ("retomar".equals(route)) {
-                  resumeLast();
-                } else if ("mega".equals(route)) {
-                  desk = new MegaDesk(this);
-                  desk.enter();
-                } else {
-                  refresh();
-                  if ("link".equals(route)) mega();
+                if (b == null) {
+                  // The card is out, or the access is gone.
+                  boolean here = "local".equals(p.getString("ultimaFonte", ""));
+                  String was = p.getString("ultimaTitulo", "A última HQ");
+                  shelves.forgetLast();
+                  toast(was + ": não está mais disponível aqui.");
+                  if (here) refresh();
+                  else mega();
+                  return;
                 }
+                if (b.remote != null) desk = new MegaDesk(this);
+                start(b, true);
               });
         });
   }
 
-  void resumeLast() {
-    String id = p.getString("ultimaId", "");
-    String source = p.getString("ultimaFonte", "");
-    if (id.isEmpty() || p.getBoolean(id + ".done", false)) {
-      if (!id.isEmpty()) clearLast(id);
-      if ("local".equals(source)) refresh();
-      else mega();
-    } else if ("mega".equals(source)) {
-      desk = new MegaDesk(this);
-      String key = desk.prefs.getString("ultimaPasta", "");
-      if (key.isEmpty() || !desk.prefs.contains("box-" + key)) {
-        clearLast(id);
-        desk.landing("O acesso à última HQ não está salvo. Abra a pasta novamente.");
-      } else desk.load("", key, id);
-    } else refresh(id);
-  }
-
-  void clearLast(String id) {
-    if (id.isEmpty() || !id.equals(p.getString("ultimaId", ""))) return;
-    p.edit().remove("ultimaId").remove("ultimaTitulo").remove("ultimaPagina")
-        .remove("ultimaTotal").remove("ultimaFonte").apply();
-    getSharedPreferences("shelves", MODE_PRIVATE).edit().remove("ultimaPasta").apply();
-  }
-
-  void recordLast(SharedPreferences.Editor e, Book b, int page, int total) {
-    if (has(b, "done")) {
-      clearLast(b.id);
-      return;
+  /** The first page of a comic is on the screen. */
+  void opened(Reader r) {
+    if (desk != null && desk.books.isEmpty() && r.book.remote != null) desk.open(r.book.shelf, r.book);
+    if (r.page == 0 && r.paper.leaf != null) {
+      Bitmap first = r.paper.leaf.pic;
+      work.execute(() -> covers.made(r.book, first));
     }
-    SharedPreferences access = getSharedPreferences("shelves", MODE_PRIVATE);
-    if (b.remote != null) {
-      if (desk == null || desk.current.isEmpty() || !access.contains("box-" + desk.current)) {
-        // A session-only link must not become a permanent shortcut.
-        clearLast(p.getString("ultimaId", ""));
-        return;
-      }
-      if (!desk.current.equals(access.getString("ultimaPasta", "")))
-        access.edit().putString("ultimaPasta", desk.current).apply();
-    } else if (access.contains("ultimaPasta")) access.edit().remove("ultimaPasta").apply();
-    String title = b.title;
-    if (title.contains("/") || title.contains("\\") || title.contains("mega.nz#")) title = "HQ";
-    e.putString("ultimaId", b.id).putString("ultimaTitulo", title.substring(0, Math.min(128, title.length())))
-        .putInt("ultimaPagina", page + 1).putInt("ultimaTotal", total)
-        .putString("ultimaFonte", b.remote == null ? "local" : "mega");
+    if (!p.getBoolean("zonas", false)) {
+      p.edit().putBoolean("zonas", true).apply();
+      Zones.over(this, r.frame);
+    }
   }
 
   void putCentered(LinearLayout v, View a) {
@@ -494,147 +489,54 @@ public final class Home extends Activity {
     dialog("Language  /  Idioma", l);
   }
 
-  void welcome() {
-    gen++;
-    ScrollView sv = new ScrollView(this);
-    sv.setFillViewport(true);
-    sv.setBackgroundColor(BG);
-    LinearLayout v = stack();
-    v.setGravity(Gravity.CENTER_VERTICAL);
-    int m = width() > 500 ? 42 : 22;
-    pad(v, m, 24);
-    LinearLayout logo = row();
-    add(logo, brand(width() < 460), 0, -2, 1);
-    add(
-        logo,
-        button(
-            (width() < 420
-                    ? new String[] {"EN", "PT", "ES"}
-                    : new String[] {"EN  /  Idioma", "PT  /  Idioma", "ES  /  Idioma"})
-                [lang],
-            false,
-            () -> chooseLanguage(this::welcome)),
-        -2,
-        -2,
-        0);
-    put(v, logo);
-    space(v, 29);
-    put(
-        v,
-        tx(
-            t(
-                "Your comics,\nready to read.",
-                "Seus quadrinhos,\nsempre à mão.",
-                "Tus cómics,\nsiempre a mano."),
-            width() > 480 ? 40 : 31,
-            INK,
-            true));
-    space(v, 12);
-    put(
-        v,
-        tx(
-            t(
-                "Start with a three-page story. No account needed.",
-                "Experimente uma história de três páginas. Não precisa de conta.",
-                "Prueba una historia de tres páginas. Sin cuenta."),
-            16,
-            SOFT,
-            false));
-    space(v, 24);
-    LinearLayout card = row();
-    card.setBackground(shape(PANEL, 20, LINE));
-    pad(card, 16, 16);
-    int w = width() >= 510 ? 160 : Math.max(75, width() / 4);
-    ImageView cover = cover(sample);
-    add(card, cover, w, w * 3 / 2, 0);
-    space(card, 18);
-    LinearLayout info = stack();
-    put(info, tx(t("SAMPLE", "AMOSTRA", "EJEMPLO"), 12, LIME, true));
-    space(info, 8);
-    put(info, tx("Lumen", width() > 450 ? 30 : 23, INK, true));
-    put(info, tx("Signal 07", 16, SOFT, false));
-    space(info, 15);
-    put(
-        info,
-        tx(
-            t(
-                "Swipe to turn pages. Tap the center for tools.",
-                "Deslize para virar. Toque no centro para ver os controles.",
-                "Desliza para pasar. Toca el centro para ver controles."),
-            14,
-            SOFT,
-            false));
-    add(card, info, 0, -2, 1);
-    put(v, card);
-    Runnable demo =
-        () -> {
-          p.edit().putBoolean("start", true).apply();
-          shelf.clear();
-          shelf.add(sample);
-          start(sample);
-        };
-    action(card, demo);
-    space(v, 12);
-    btn(v, t("Try the reader", "Testar o leitor", "Probar el lector"), true, demo);
-    btn(
-        v,
-        t("Open library", "Abrir biblioteca", "Abrir biblioteca"),
-        false,
-        () -> {
-          p.edit().putBoolean("start", true).apply();
-          refresh();
-        });
-    space(v, 18);
-    putCentered(
-        v,
-        tx(
-            t(
-                "Home screen is optional in Settings.",
-                "Tela inicial opcional em Ajustes.",
-                "Inicio opcional en Ajustes."),
-            13,
-            SOFT,
-            false));
-    sv.addView(v);
-    setContentView(sv);
+  Tile cover(Book book) {
+    Tile t = new Tile(this, true);
+    t.setClickable(false);
+    t.setFocusable(false);
+    t.show(book, "");
+    return t;
   }
 
-  ImageView cover(Book book) {
-    ImageView im = new ImageView(this);
-    im.setBackground(shape(RAISED, 5, 0));
-    im.setScaleType(ImageView.ScaleType.FIT_CENTER);
-    im.setContentDescription(book.title);
-    int key = gen;
-    String id = book.id;
-    Bitmap hit = thumb.get(id);
-    if (hit != null) {
-      im.setImageBitmap(hit);
-      return im;
-    }
-    if (book.remote != null) {
-      im.setImageResource(R.drawable.cloud);
-      return im;
-    }
-    covers.execute(
-        () -> {
-          if (key != gen || ended) return;
-          try {
-            Bitmap b = book.image(this, 0, 310);
-            Reader activeReader = reader;
-            if (activeReader == null || activeReader.book != book) book.release();
-            thumb.put(id, b);
-            main(
-                () -> {
-                  if (key == gen) im.setImageBitmap(b);
-                });
-          } catch (Throwable e) {
-            main(
-                () -> {
-                  if (key == gen) im.setImageResource(R.drawable.cloud);
-                });
-          }
-        });
-    return im;
+  /** The comic being read, to go back to. */
+  View resume(Book last, Runnable open) {
+    LinearLayout hero = row();
+    hero.setBackground(shape(PANEL, 18, LINE));
+    pad(hero, 14, 14);
+    int w = width() < 460 ? 78 : 96;
+    add(hero, cover(last), w, w * 3 / 2, 0);
+    space(hero, 17);
+    LinearLayout copy = stack();
+    put(
+        copy,
+        tx(
+            active(last)
+                ? t("CONTINUE READING", "CONTINUAR LENDO", "SEGUIR LEYENDO")
+                : t("TRY THE READER", "TESTE O LEITOR", "PRUEBA EL LECTOR"),
+            12,
+            LIME,
+            true));
+    space(copy, 6);
+    TextView name = tx(last.title, width() < 460 ? 18 : 21, INK, true);
+    name.setMaxLines(2);
+    name.setEllipsize(TextUtils.TruncateAt.END);
+    put(copy, name);
+    space(copy, 4);
+    put(copy, tx(pageText(last), 14, SOFT, false));
+    space(copy, 11);
+    add(
+        copy,
+        button(
+            active(last)
+                ? t("Resume   ›", "Continuar   ›", "Continuar   ›")
+                : t("Read   ›", "Ler   ›", "Leer   ›"),
+            true,
+            open),
+        -2,
+        46,
+        0);
+    add(hero, copy, 0, -2, 1);
+    action(hero, open);
+    return hero;
   }
 
   void go(int target) {
@@ -643,14 +545,12 @@ public final class Home extends Activity {
     where = "";
     list = "";
     query = "";
-    displayN = 36;
-    scrollY = 0;
+        scrollY = 0;
     render();
   }
 
   void render() {
     if (!loaded || ended || reader != null || desk != null) return;
-    gen++;
     root = stack();
     root.setBackgroundColor(BG);
     boolean compact = width() < 460;
@@ -662,15 +562,26 @@ public final class Home extends Activity {
     plus.setContentDescription(t("Add comics", "Adicionar HQs", "Añadir cómics"));
     add(top, plus, compact ? 49 : -2, 48, 0);
     put(root, top);
-    scroll = new ScrollView(this);
     body = stack();
-    pad(body, compact ? 15 : 24, 8);
-    scroll.addView(body);
-    add(root, scroll, -1, 0, 1);
-    if (tab == 3) settings();
-    else if (tab == 2 && list.isEmpty()) collections();
-    else library();
-    space(body, 24);
+    shelfView = null;
+    scroll = null;
+    if (tab == 3 || tab == 2 && list.isEmpty()) {
+      scroll = new ScrollView(this);
+      pad(body, compact ? 15 : 24, 8);
+      scroll.addView(body);
+      add(root, scroll, -1, 0, 1);
+      if (tab == 3) settings();
+      else collections();
+      space(body, 24);
+    } else {
+      LinearLayout holder = stack();
+      pad(holder, compact ? 15 : 24, 0);
+      ArrayList<Book> books = library();
+      space(body, 5);
+      shelfView = new Grid(this, new ArrayList<Grid.Folder>(), books, new Taps()).view(body);
+      add(holder, shelfView, -1, 0, 1);
+      add(root, holder, -1, 0, 1);
+    }
     LinearLayout nav = row();
     nav.setBackgroundColor(0xff0e2033);
     pad(nav, 4, 6);
@@ -696,8 +607,27 @@ public final class Home extends Activity {
     if (scrollY > 0) {
       int y = scrollY;
       ScrollView s = scroll;
-      scroll.post(() -> s.scrollTo(0, y));
+      if (s != null) s.post(() -> s.scrollTo(0, y));
+      else shelfView.setSelectionFromTop(y / 10000, -(y % 10000));
       scrollY = 0;
+    }
+  }
+
+  private final class Taps implements Grid.Taps {
+    public void open(Book b) {
+      start(b);
+    }
+
+    public void more(Book b) {
+      details(b);
+    }
+
+    public void open(Grid.Folder f) {}
+
+    public void more(Grid.Folder f) {}
+
+    public String note(Book b) {
+      return pageText(b);
     }
   }
 
@@ -745,22 +675,43 @@ public final class Home extends Activity {
   }
 
   long at(Book b) {
-    return p.getLong(b.key("time"), 0L);
+    return places.get(b.id).time;
   }
 
   boolean has(Book b, String key) {
-    return p.getBoolean(b.key(key), false);
+    Places.Place at = places.get(b.id);
+    return key.equals("done") ? at.done : key.equals("fav") ? at.fav : at.later;
+  }
+
+  /** key: fav, later or done. */
+  void mark(Book b, String key, boolean yes) {
+    Places.Place at = places.get(b.id).copy();
+    if (key.equals("fav")) at.fav = yes;
+    if (key.equals("later")) at.later = yes;
+    if (key.equals("done")) {
+      long now = System.currentTimeMillis();
+      at.done = yes;
+      at.time = yes ? now : 0;
+      at.change = now;
+      if (yes) {
+        at.later = false;
+        shelves.done(b.id);
+      } else at.page = at.panel = 0;
+      together.soon(2500);
+    }
+    places.put(b.id, at);
   }
 
   boolean active(Book b) {
-    return !has(b, "done") && at(b) > 0;
+    return places.get(b.id).started();
   }
 
   String pageText(Book b) {
-    int total = p.getInt(b.key("total"), b.sample ? 3 : 0);
-    if (has(b, "done")) return t("Read", "Lida", "Leída");
-    if (active(b))
-      return t("Page ", "Pág. ", "Pág. ") + (p.getInt(b.key("page"), 0) + 1) + " / " + total;
+    Places.Place at = places.get(b.id);
+    if (at.done) return t("Read", "Lida", "Leída");
+    if (at.started())
+      return t("Page ", "Pág. ", "Pág. ") + (at.page + 1) + (at.total > 0 ? " / " + at.total : "");
+    if (b.node != null) return MegaDesk.size(b.size());
     return b.ext.toUpperCase(Locale.US)
         + (b.sample
             ? t("   ·   Sample", "   ·   Amostra", "   ·   Ejemplo")
@@ -813,24 +764,25 @@ public final class Home extends Activity {
       if (filter == 1 && !has(b, "fav")
           || filter == 2 && !has(b, "later")
           || filter == 3 && !has(b, "done")
-          || filter == 4 && has(b, "done")) continue;
-      if (!q.isEmpty() && !ArchiveIndex.norm(b.title + " " + b.group() + " " + b.ext).contains(q))
-        continue;
+          || filter == 4 && has(b, "done")
+          || filter == 6 && b.node == null) continue;
+      if (!q.isEmpty() && !b.tag().contains(q)) continue;
       a.add(b);
     }
     if (!list.isEmpty()) Collections.sort(a, (u, v) -> ids.indexOf(u.id) - ids.indexOf(v.id));
     else if (tab == 1 || order == 1)
       Collections.sort(a, (u, v) -> at(v) == at(u) ? 0 : at(v) > at(u) ? 1 : -1);
-    else Collections.sort(a, (u, v) -> ArchiveIndex.order(u.title, v.title));
+    else Book.sort(a);
     return a;
   }
 
-  void library() {
+  /** The top of the tablet's own library goes in body; the comics under it are given back. */
+  ArrayList<Book> library() {
     String title =
         tab == 0
             ? t("Library", "Biblioteca", "Biblioteca")
             : tab == 1 ? t("Continue reading", "Continuar lendo", "Seguir leyendo") : list;
-    if (!where.isEmpty()) title = new File(where).getName();
+    if (!where.isEmpty()) title = where.substring(Math.max(where.lastIndexOf('/'), where.lastIndexOf(" / ") + 2) + 1).trim();
     if (!where.isEmpty() || !list.isEmpty()) {
       TextView back = tx("‹  " + (tab == 2 ? coll() : folders()), 15, LIME, true);
       back.setMinHeight(dp(44));
@@ -860,7 +812,6 @@ public final class Home extends Activity {
                     false,
                     v -> {
                       query = v;
-                      displayN = 36;
                       render();
                     });
               });
@@ -871,79 +822,41 @@ public final class Home extends Activity {
     }
     put(body, h);
     if (!status.isEmpty()) desc(body, status);
+    if (tab == 0) queue();
     ArrayList<Book> a = items();
+    boolean alone = false;
     if (tab == 0 && where.isEmpty() && filter == 0 && query.isEmpty() && !a.isEmpty()) {
       Book last = null;
       for (Book b : a) if (active(b) && (last == null || at(b) > at(last))) last = b;
-      if (last == null && a.size() == 1 && a.get(0).sample) last = sample;
+      alone = a.size() == 1 && a.get(0).sample;
+      if (last == null && alone) last = sample;
       if (last != null) {
         Book chosen = last;
-        space(body, 16);
-        LinearLayout hero = row();
-        hero.setBackground(shape(PANEL, 18, LINE));
-        pad(hero, 15, 15);
-        int w = width() < 460 ? 86 : 115;
-        add(hero, cover(last), w, w * 3 / 2, 0);
-        space(hero, 18);
-        LinearLayout copy = stack();
-        put(
-            copy,
-            tx(
-                active(last)
-                    ? t("CONTINUE READING", "CONTINUAR LENDO", "SEGUIR LEYENDO")
-                    : t("TRY THE READER", "TESTE O LEITOR", "PRUEBA EL LECTOR"),
-                12,
-                LIME,
-                true));
-        space(copy, 6);
-        TextView name = tx(last.title, width() < 460 ? 19 : 23, INK, true);
-        name.setMaxLines(2);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        put(copy, name);
-        space(copy, 4);
-        put(copy, tx(pageText(last), 14, SOFT, false));
-        space(copy, 12);
-        add(
-            copy,
-            button(
-                active(last)
-                    ? t("Resume   ›", "Continuar   ›", "Continuar   ›")
-                    : t("Read   ›", "Ler   ›", "Leer   ›"),
-                true,
-                () -> start(chosen)),
-            -2,
-            46,
-            0);
-        add(hero, copy, 0, -2, 1);
-        action(hero, () -> start(chosen));
+        space(body, 12);
+        View hero = resume(last, () -> start(chosen));
         hero.setOnLongClickListener(
             x -> {
               details(chosen);
               return true;
             });
         put(body, hero);
-        if (a.size() == 1 && last.sample) {
-          heading(body, t("Build your library", "Monte sua biblioteca", "Crea tu biblioteca"));
-          desc(
-              body,
-              t(
-                  "Pick a folder on your tablet or microSD. Original files stay where they are.",
-                  "Escolha uma pasta do tablet ou do microSD. Os arquivos originais ficam onde"
-                      + " estão.",
-                  "Elige una carpeta en tu tableta o microSD. Los originales se quedan en su"
-                      + " sitio."));
-          btn(body, t("Choose folder", "Escolher pasta", "Elegir carpeta"), false, this::browse);
-          btn(
-              body,
-              t("Open MEGA link", "Abrir link do MEGA", "Abrir enlace MEGA"),
-              false,
-              this::mega);
-          return;
-        }
+      }
+      if (alone) {
+        heading(body, t("Build your library", "Monte sua biblioteca", "Crea tu biblioteca"));
+        desc(
+            body,
+            t(
+                "Pick a folder on your tablet or microSD. Original files stay where they are.",
+                "Escolha uma pasta do tablet ou do cartão. Os arquivos originais ficam onde estão.",
+                "Elige una carpeta en tu tableta o microSD. Los originales se quedan en su sitio."));
+        btn(body, t("Choose folder", "Escolher pasta", "Elegir carpeta"), false, this::browse);
+        btn(body, t("Open MEGA library", "Abrir a biblioteca do MEGA", "Abrir MEGA"), false, this::mega);
+        a.clear();
+        return a;
       }
     }
     if (tab == 0) {
-      space(body, 16);
+      space(body, 14);
       HorizontalScrollView sv = new HorizontalScrollView(this);
       sv.setHorizontalScrollBarEnabled(false);
       LinearLayout chips = row();
@@ -953,9 +866,10 @@ public final class Home extends Activity {
         later(),
         t("Read", "Lidas", "Leídas"),
         t("Unread", "Não lidas", "No leídas"),
-        folders()
+        folders(),
+        t("Saved from MEGA", "Salvas do MEGA", "Guardadas de MEGA")
       };
-      for (int i = 0; i < titles.length; i++) {
+      for (int i : new int[] {0, 6, 1, 2, 3, 4, 5}) {
         int val = i;
         TextView v =
             button(
@@ -965,7 +879,6 @@ public final class Home extends Activity {
                   if (val == 5) folderMenu();
                   else {
                     filter = val;
-                    displayN = 36;
                     render();
                   }
                 });
@@ -978,9 +891,9 @@ public final class Home extends Activity {
       sv.addView(chips);
       put(body, sv);
     }
-    space(body, 10);
+    space(body, 8);
     LinearLayout small = row();
-    add(small, tx(a.size() + t(" stories", " HQs", " cómics"), 14, SOFT, false), 0, -2, 1);
+    add(small, tx(a.size() + (a.size() == 1 ? t(" story", " HQ", " cómic") : t(" stories", " HQs", " cómics")), 14, SOFT, false), 0, -2, 1);
     if (tab == 0) {
       TextView sort =
           tx(
@@ -1001,77 +914,107 @@ public final class Home extends Activity {
     if (tab == 2)
       add(small, button(t("Edit", "Editar", "Editar"), false, () -> editList(list)), -2, 44, 0);
     put(body, small);
-    space(body, 5);
     if (a.isEmpty())
       desc(
           body,
-          t(
-              "No matching stories yet. Use Add or hold a cover for options.",
-              "Nenhuma HQ aqui. Use Adicionar ou segure uma capa para ver as opções.",
-              "No hay cómics. Usa Añadir o mantén pulsada una portada."));
-    int columns = bound((width() - 25) / 165, 2, 6),
-        w = (width() - (width() < 460 ? 30 : 48) - (columns - 1) * 13) / columns;
-    LinearLayout line = null;
-    for (int i = 0; i < a.size() && i < displayN; i++) {
-      if (i % columns == 0) {
-        line = row();
-        line.setGravity(Gravity.TOP);
-        put(body, line);
-        space(body, 20);
-      } else space(line, 13);
-      Book b = a.get(i);
-      LinearLayout v = stack();
-      ImageView art = cover(b);
-      add(v, art, -1, w * 3 / 2, 0);
-      space(v, 5);
-      int total = p.getInt(b.key("total"), 1), pos = p.getInt(b.key("page"), 0);
-      LinearLayout bar = row();
-      bar.setBackground(shape(LINE, 2, 0));
-      View fill = new View(this);
-      fill.setBackgroundColor(LIME);
-      int prog =
-          has(b, "done") ? w : active(b) ? Math.max(2, w * (pos + 1) / Math.max(1, total)) : 0;
-      if (prog > 0) add(bar, fill, Math.min(w, prog), 3, 0);
-      add(v, bar, -1, 3, 0);
-      space(v, 6);
-      put(v, line((has(b, "fav") ? "★ " : "") + b.title, 15, INK, true));
-      LinearLayout foot = row();
-      add(foot, line(pageText(b), 12, SOFT, false), 0, -2, 1);
-      TextView more = tx("•••", 14, LIME, true);
-      more.setGravity(Gravity.CENTER);
-      action(more, () -> details(b));
-      more.setContentDescription(t("Details", "Detalhes", "Detalles"));
-      add(foot, more, 42, 38, 0);
-      put(v, foot);
-      action(v, () -> start(b));
-      v.setOnLongClickListener(
-          x -> {
-            details(b);
-            return true;
-          });
-      add(line, v, w, -2, 0);
+          filter == 6
+              ? "Nenhuma HQ do MEGA salva ainda. Na biblioteca do MEGA, segure uma capa ou uma pasta e toque em Salvar no tablet."
+              : t(
+                  "No matching stories yet. Use Add or hold a cover for options.",
+                  "Nenhuma HQ aqui. Use Adicionar ou segure uma capa para ver as opções.",
+                  "No hay cómics. Usa Añadir o mantén pulsada una portada."));
+    return a;
+  }
+
+  TextView queueText;
+
+  /** What is being saved now, if anything. */
+  private void queue() {
+    queueText = null;
+    if (Saver.jobs(this).isEmpty()) return;
+    space(body, 8);
+    LinearLayout card = row();
+    card.setBackground(shape(PANEL, 14, LINE));
+    pad(card, 14, 11);
+    queueText = tx("", 14, INK, false);
+    add(card, queueText, 0, -2, 1);
+    space(card, 8);
+    add(card, button("Ver", false, this::jobs), -2, 44, 0);
+    put(body, card);
+    queued();
+  }
+
+  private void queued() {
+    if (queueText == null) return;
+    java.util.List<Saver.Job> all = Saver.jobs(this);
+    int left = 0;
+    Saver.Job now = null;
+    for (Saver.Job j : all)
+      if (!j.failed) {
+        left++;
+        if (now == null) now = j;
+      }
+    if (all.isEmpty()) queueText.setText("Tudo salvo no tablet.");
+    else if (now == null) queueText.setText(all.size() + (all.size() == 1 ? " HQ não foi salva" : " HQs não foram salvas") + ". Toque em Ver.");
+    else
+      queueText.setText(
+          (left == 1 ? "Salvando 1 HQ" : "Salvando " + left + " HQs")
+              + "   ·   "
+              + (now.why.isEmpty() ? now.percent() + "%" : now.why)
+              + "\n"
+              + now.file.name);
+  }
+
+  /** The list of what is being saved. */
+  void jobs() {
+    LinearLayout d = stack();
+    Saver.Room room = Saver.room(this, 0);
+    if (room != null) desc(d, (room.card ? "Livres no cartão: " : "Livres no tablet: ") + MegaDesk.size(room.free));
+    boolean failed = false;
+    for (Saver.Job j : Saver.jobs(this)) {
+      failed |= j.failed;
+      LinearLayout r = row();
+      LinearLayout copy = stack();
+      put(copy, line(j.file.name, 14, INK, true));
+      space(copy, 3);
+      TextView how = tx(j.failed || !j.why.isEmpty() ? j.why : j.done == 0 ? "Na fila   ·   " + MegaDesk.size(j.file.size()) : j.percent() + "% de " + MegaDesk.size(j.file.size()), 12, j.failed ? MegaDesk.ORANGE : SOFT, false);
+      put(copy, how);
+      add(r, copy, 0, -2, 1);
+      space(r, 8);
+      TextView stop =
+          button(
+              "×",
+              false,
+              () -> {
+                Saver.cancel(this, j.file.node);
+                jobs();
+              });
+      stop.setContentDescription("Parar de salvar " + j.file.name);
+      add(r, stop, 48, 48, 0);
+      space(d, 8);
+      put(d, r);
     }
-    if (a.size() > displayN)
+    if (failed)
       btn(
-          body,
-          t("Show more", "Mostrar mais", "Mostrar más"),
-          false,
+          d,
+          "Tentar de novo",
+          true,
           () -> {
-            displayN += 36;
-            rerender();
+            dismiss();
+            Saver.again(this);
           });
-    if (a.size() > 0)
-      desc(
-          body,
-          t(
-              "Hold a cover for details.",
-              "Segure a capa para ver detalhes.",
-              "Mantén pulsada la portada para ver detalles."));
+    dialog("Salvando no tablet", d);
   }
 
   void rerender() {
     if (scroll != null) scrollY = scroll.getScrollY();
+    else keepShelf();
     render();
+  }
+
+  private void keepShelf() {
+    if (shelfView == null || shelfView.getChildCount() == 0) return;
+    scrollY = shelfView.getFirstVisiblePosition() * 10000 + Math.min(9999, Math.max(0, -shelfView.getChildAt(0).getTop()));
   }
 
   void details(Book b) {
@@ -1085,30 +1028,7 @@ public final class Home extends Activity {
           dismiss();
           start(b);
         });
-    for (String key : new String[] {"fav", "later", "done"}) {
-      boolean yes = has(b, key);
-      String s =
-          key.equals("fav")
-              ? fav()
-              : key.equals("later")
-                  ? later()
-                  : t("Mark as read", "Marcar como lida", "Marcar como leído");
-      if (yes && key.equals("done"))
-        s = t("Mark as unread", "Marcar como não lida", "Marcar como no leído");
-      btn(
-          d,
-          (yes && !key.equals("done") ? "✓   " : "") + s,
-          false,
-          () -> {
-            SharedPreferences.Editor e = p.edit().putBoolean(b.key(key), !yes);
-            if (!yes && key.equals("done")) clearLast(b.id);
-            if (yes && key.equals("done"))
-              e.putInt(b.key("page"), 0).putInt(b.key("panel"), -1).putLong(b.key("time"), 0);
-            e.apply();
-            dismiss();
-            rerender();
-          });
-    }
+    marks(d, b, this::rerender);
     btn(
         d,
         t("Add to collection", "Adicionar à coleção", "Añadir a colección"),
@@ -1130,18 +1050,49 @@ public final class Home extends Activity {
                   t("Remove", "Remover", "Quitar"),
                   () -> {
                     if (b.local.delete()) {
-                      clearLast(b.id);
-                      thumb.remove(b.id);
+                      shelves.done(b.id);
                       refresh();
                     } else err("open");
                   }));
-    if (b.remote != null)
+    if (b.node != null)
       btn(
           d,
-          t("Save offline", "Salvar offline", "Guardar sin conexión"),
+          "Apagar a cópia do tablet",
           false,
-          () -> saveRemote(b));
+          () ->
+              confirm(
+                  b.title,
+                  "Apaga só a cópia deste tablet. A HQ continua no MEGA, e a página em que você parou continua lembrada.",
+                  "Apagar",
+                  () -> {
+                    Saver.remove(this, b.node);
+                    refresh();
+                  }));
     dialog(b.title, d);
+  }
+
+  /** Favourite, read later, read. */
+  void marks(LinearLayout d, Book b, Runnable then) {
+    for (String key : new String[] {"fav", "later", "done"}) {
+      boolean yes = has(b, key);
+      String s =
+          key.equals("fav")
+              ? fav()
+              : key.equals("later")
+                  ? later()
+                  : t("Mark as read", "Marcar como lida", "Marcar como leído");
+      if (yes && key.equals("done"))
+        s = t("Mark as unread", "Marcar como não lida", "Marcar como no leído");
+      btn(
+          d,
+          (yes && !key.equals("done") ? "✓   " : "") + s,
+          false,
+          () -> {
+            mark(b, key, !yes);
+            dismiss();
+            then.run();
+          });
+    }
   }
 
   void folderMenu() {
@@ -1171,8 +1122,7 @@ public final class Home extends Activity {
             where = path;
             query = "";
             filter = 0;
-            displayN = 36;
-            render();
+                        render();
           });
     }
     dialog(folders(), d);
@@ -1351,16 +1301,17 @@ public final class Home extends Activity {
 
   int refreshID;
 
+  /** Looks through the tablet's folders. What was found the last time shows meanwhile. */
   void refresh() {
-    refresh("");
-  }
-
-  void refresh(String resumeId) {
     int serial = ++refreshID;
     TreeSet<String> paths = new TreeSet<>(p.getStringSet("roots", new HashSet<String>()));
     paths.add(own().getPath());
-    if (shelf.isEmpty()) shelf.add(sample);
-    if (resumeId.isEmpty()) render();
+    if (shelf.isEmpty()) {
+      for (String path : shelves.keptLocal().keySet()) shelf.add(new Book(new File(path), null, false));
+      shelf.addAll(Saver.books(this));
+      if (!p.getBoolean("hide", false) || shelf.isEmpty()) shelf.add(sample);
+    }
+    render();
     work.execute(
         () -> {
           Set<String> checked = new HashSet<>();
@@ -1375,9 +1326,15 @@ public final class Home extends Activity {
               bad = true;
             }
           boolean missed = bad;
+          shelves.keepLocal(result.values());
+          together.changedLocal();
+          for (Book b : Saver.books(this)) result.put(b.id, b);
+          Book.sort(new ArrayList<>(result.values()));
           main(
               () -> {
                 if (serial != refreshID) return;
+                String before = status;
+                int many = shelf.size();
                 status =
                     missed
                         ? t(
@@ -1392,23 +1349,8 @@ public final class Home extends Activity {
                             : "";
                 shelf.clear();
                 shelf.addAll(result.values());
-                shelf.addAll(online);
-                if (!p.getBoolean("hide", false)) shelf.add(sample);
-                if (!resumeId.isEmpty() && !isFinishing() && desk == null && reader == null && tab == 0) {
-                  for (Book b : shelf)
-                    if (b.id.equals(resumeId) && b.remote == null && !has(b, "done")) {
-                      start(b, true);
-                      return;
-                    }
-                  toast("A última HQ não está disponível. Confira a pasta ou o cartão.");
-                }
-                if (shelf.isEmpty() && status.isEmpty())
-                  status =
-                      t(
-                          "Use Add to open a comic.",
-                          "Use Adicionar para abrir uma HQ.",
-                          "Pulsa Añadir para abrir un cómic.");
-                rerender();
+                if (!p.getBoolean("hide", false) || shelf.isEmpty()) shelf.add(sample);
+                if (reader == null && (many != shelf.size() || !before.equals(status) || many < 60)) rerender();
               });
         });
   }
@@ -1448,7 +1390,7 @@ public final class Home extends Activity {
     desc(
         d,
         t("Local files", "Arquivos locais", "Archivos locales")
-            + "  ·  CBZ, ZIP, CBR (RAR 4), CBT, TAR, JPG, PNG, WebP"
+            + "  ·  CBZ, ZIP, CBR, CBT, TAR, JPG, PNG, WebP"
             + (Build.VERSION.SDK_INT >= 19 ? ", PDF" : ""));
     dialog(t("Add comics", "Adicionar HQs", "Añadir cómics"), d);
   }
@@ -1614,7 +1556,7 @@ public final class Home extends Activity {
       if (desk != null && i != null) {
         if (code == RESULT_OK && i.getStringExtra("link") != null) {
           try {
-            desk.load(Cloud.normalize(i.getStringExtra("link")), "");
+            desk.fetch(Cloud.normalize(i.getStringExtra("link")));
           } catch (Exception error) {
             desk.landing("O QR não contém o link completo. Inclua a chave da pasta ou revista.");
           }
@@ -1657,6 +1599,16 @@ public final class Home extends Activity {
                 if (v instanceof Set) v = new JSONArray((Collection) v);
                 data.put(k, v);
               }
+              // The places in the very shape Duo 0.3 writes and reads.
+              for (Map.Entry<String, Places.Place> en : places.copy().entrySet()) {
+                String id = en.getKey();
+                Places.Place at = en.getValue();
+                if (at.time > 0 || at.page > 0)
+                  data.put(id + ".time", at.time).put(id + ".page", at.page).put(id + ".total", at.total).put(id + ".panel", at.panel);
+                if (at.done) data.put(id + ".done", true);
+                if (at.fav) data.put(id + ".fav", true);
+                if (at.later) data.put(id + ".later", true);
+              }
               OutputStream o = resolver.openOutputStream(uri, "wt");
               try {
                 o.write(data.toString().getBytes("UTF-8"));
@@ -1674,6 +1626,7 @@ public final class Home extends Activity {
                           "UTF-8"));
               ArchiveIndex.check("os.cloudpanels.reader/1".equals(data.optString("app")));
               SharedPreferences.Editor ed = p.edit();
+              Map<String, Places.Place> read = new HashMap<>();
               Iterator<String> keys = data.keys();
               while (keys.hasNext()) {
                 String k = keys.next();
@@ -1687,14 +1640,25 @@ public final class Home extends Activity {
                   ed.putStringSet(k, joined);
                 } else if (k.startsWith("list.") && v instanceof String)
                   ed.putString(k, (String) v);
-                else if (k.endsWith(".time") && v instanceof Number) ed.putLong(k, data.getLong(k));
-                else if (k.matches(".*\\.(page|total|panel)") && v instanceof Number)
-                  ed.putInt(k, bound(data.getInt(k), -1, 10000));
-                else if (k.matches(".*\\.(done|fav|later)") && v instanceof Boolean)
-                  ed.putBoolean(k, (Boolean) v);
                 else if (k.endsWith(".marks") && v instanceof String)
                   ed.putString(k, new JSONObject((String) v).toString());
+                else {
+                  int dot = k.lastIndexOf('.');
+                  if (dot < 0) continue;
+                  String id = k.substring(0, dot), what = k.substring(dot + 1);
+                  Places.Place at = read.get(id);
+                  if (at == null) read.put(id, at = places.get(id).copy());
+                  boolean number = v instanceof Number, sign = v instanceof Boolean;
+                  if (what.equals("time") && number) at.time = at.change = Math.max(0, data.getLong(k));
+                  if (what.equals("page") && number) at.page = bound(data.getInt(k), 0, 10000);
+                  if (what.equals("total") && number) at.total = bound(data.getInt(k), 0, 10000);
+                  if (what.equals("panel") && number) at.panel = bound(data.getInt(k), -1, 500);
+                  if (what.equals("done") && sign) at.done = (Boolean) v;
+                  if (what.equals("fav") && sign) at.fav = (Boolean) v;
+                  if (what.equals("later") && sign) at.later = (Boolean) v;
+                }
               }
+              for (Map.Entry<String, Places.Place> en : read.entrySet()) places.put(en.getKey(), en.getValue());
               ed.apply();
               main(
                   () -> {
@@ -1714,7 +1678,7 @@ public final class Home extends Activity {
                 info.close();
               }
             File dest = unique(n);
-            copy(resolver.openInputStream(uri), dest, 400L * ArchiveIndex.MB);
+            copy(resolver.openInputStream(uri), dest, own().getUsableSpace() - 200L * ArchiveIndex.MB);
             main(
                 () -> {
                   go(0);
@@ -1753,51 +1717,150 @@ public final class Home extends Activity {
     desk.enter();
   }
 
-  void saveRemote(Book b) {
+  /** Copies of comics from MEGA on the card, for reading without a connection. */
+  void save(java.util.List<Book> all) {
+    ArrayList<Cloud> files = new ArrayList<>();
+    long size = 0;
+    for (Book b : all)
+      if (b.remote != null && Saver.saved(this, b.remote.node) == null) {
+        files.add(b.remote);
+        size += b.remote.size();
+      }
+    if (files.isEmpty()) {
+      toast("Já está tudo salvo no tablet.");
+      return;
+    }
+    Saver.Room room = Saver.room(this, 0);
+    long free = room == null ? 0 : room.free;
+    boolean fits = free > size + 60L * ArchiveIndex.MB;
+    String what = files.size() == 1 ? all.get(0).title : files.size() + " HQs";
     confirm(
-        t("Save offline", "Salvar offline", "Guardar sin conexión"),
-        (1 + (b.remote.size() - 1) / ArchiveIndex.MB) + " MB  ·  " + b.title,
-        t("Save", "Salvar", "Guardar"),
+        "Salvar no tablet",
+        what
+            + "   ·   "
+            + MegaDesk.size(size)
+            + "\n"
+            + (room != null && room.card ? "Livres no cartão: " : "Livres no tablet: ")
+            + MegaDesk.size(free)
+            + (fits ? "\n\nVocê pode continuar lendo, ou desligar a tela: o tablet segue salvando." : "\n\nNão cabe tudo. O que couber será salvo."),
+        "Salvar",
         () -> {
-          toast(t("Downloading…", "Baixando… mantenha o leitor aberto.", "Descargando…"));
-          int ticket = cloudGen;
-          work.execute(
-              () -> {
-                File tmp = null;
-                try {
-                  ArchiveIndex.check(b.remote.size() <= 300L * ArchiveIndex.MB);
-                  File dest = unique(b.remote.name);
-                  tmp = new File(dest.getPath() + ".part");
-                  FileOutputStream out = new FileOutputStream(tmp);
-                  try {
-                    for (long i = 0; i < b.remote.size(); i += ArchiveIndex.MB) {
-                      ArchiveIndex.check(ticket == cloudGen && !ended);
-                      out.write(
-                          b.remote.part(i, (int) Math.min(b.remote.size() - i, ArchiveIndex.MB)));
-                    }
-                  } finally {
-                    out.close();
-                  }
-                  if (ArchiveIndex.zipped(b.remote.name)) {
-                    ArchiveIndex check = new ArchiveIndex(new ArchiveIndex.Local(tmp), false);
-                    for (int i = 0; i < check.count(); i++) {
-                      ArchiveIndex.check(ticket == cloudGen && !ended);
-                      check.bytes(i);
-                    }
-                  }
-                  ArchiveIndex.check(ticket == cloudGen && !ended);
-                  ArchiveIndex.check(tmp.renameTo(dest));
-                  main(
-                      () -> {
-                        toast(t("Saved", "Salvo", "Guardado"));
-                        refresh();
-                      });
-                } catch (Throwable e) {
-                  if (tmp != null) tmp.delete();
-                  main(() -> err(error(e)));
-                }
-              });
+          Saver.add(this, files);
+          toast(files.size() == 1 ? "Salvando no tablet…" : "Salvando " + files.size() + " HQs no tablet…");
         });
+  }
+
+  /** The reading shared with the iPad. */
+  void account() {
+    LinearLayout d = stack();
+    if (!together.on()) {
+      desc(
+          d,
+          "Entre com o e-mail e a senha da sincronização do CloudPanels, os mesmos do iPad. A HQ que"
+              + " você parar em um aparelho abre no outro na mesma página.");
+      EditText mail = field("E-mail", together.email()), pass = field("Senha", "");
+      mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+      pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+      pass.setSaveEnabled(false);
+      put(d, mail);
+      space(d, 8);
+      put(d, pass);
+      TextView say = tx("", 14, MegaDesk.ORANGE, false);
+      space(d, 6);
+      put(d, say);
+      final TextView[] go = new TextView[1];
+      Runnable enter =
+          () -> {
+            if (mail.getText().toString().trim().isEmpty() || pass.getText().length() == 0) {
+              say.setText("Preencha o e-mail e a senha.");
+              return;
+            }
+            go[0].setEnabled(false);
+            go[0].setText("Entrando…");
+            say.setText("");
+            Dialog mine = sheet;
+            together.signIn(
+                mail.getText().toString(),
+                pass.getText().toString(),
+                bad -> {
+                  if (ended || sheet != mine) return;
+                  go[0].setEnabled(true);
+                  go[0].setText("Entrar");
+                  if (bad != null) {
+                    say.setText(bad);
+                    return;
+                  }
+                  pass.setText("");
+                  share();
+                });
+          };
+      pass.setOnEditorActionListener(
+          (v, id, event) -> {
+            enter.run();
+            return true;
+          });
+      space(d, 8);
+      go[0] = button("Entrar", true, enter);
+      put(d, go[0]);
+      desc(d, "A senha não fica guardada no tablet. O CloudPanels do iPad não é alterado.");
+      dialog("Ler junto com o iPad", d);
+      sheet.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+      return;
+    }
+    desc(d, together.email() + "\n" + together.state());
+    btn(
+        d,
+        "Atualizar agora",
+        true,
+        () -> {
+          dismiss();
+          together.soon(0);
+          toast("Atualizando…");
+        });
+    boolean gives = together.gives();
+    btn(
+        d,
+        "Levar para o iPad o que eu leio aqui   ·   " + (gives ? "Sim" : "Não"),
+        false,
+        () -> {
+          together.gives(!gives);
+          account();
+        });
+    btn(
+        d,
+        "Sair da conta neste tablet",
+        false,
+        () ->
+            confirm(
+                "Sair da conta?",
+                "Este tablet para de acompanhar o iPad. Nada é apagado, aqui nem lá.",
+                "Sair",
+                () -> together.signOut(() -> toast("Conta desligada neste tablet"))));
+    dialog("Ler junto com o iPad", d);
+  }
+
+  private void share() {
+    LinearLayout d = stack();
+    desc(d, "Pronto. As páginas em que você parou no iPad já valem aqui.");
+    desc(d, "Quer que o que você ler aqui também apareça no iPad? Só a página de cada HQ é mandada: suas coleções e o resto ficam como estão.");
+    btn(
+        d,
+        "Sim, nos dois sentidos",
+        true,
+        () -> {
+          dismiss();
+          together.gives(true);
+          toast("Tablet e iPad na mesma página");
+        });
+    btn(
+        d,
+        "Só trazer do iPad para cá",
+        false,
+        () -> {
+          dismiss();
+          together.gives(false);
+        });
+    dialog("Ler junto com o iPad", d);
   }
 
   void option(LinearLayout section, String key, String text, boolean def, Runnable after) {
@@ -1879,7 +1942,14 @@ public final class Home extends Activity {
         this::mega);
     option(
         body, "hide", t("Hide sample", "Ocultar amostra", "Ocultar ejemplo"), false, this::refresh);
-    btn(body, t("Show tutorial", "Mostrar tutorial", "Ver tutorial"), false, this::welcome);
+    btn(
+        body,
+        t("Show tutorial", "Ver o tutorial", "Ver tutorial"),
+        false,
+        () -> {
+          startActivity(new Intent().setClassName(this, "os.cloudpanels.studio.Studio").putExtra("destino", "tutorial"));
+          finish();
+        });
     if (Build.VERSION.SDK_INT >= 19) {
       heading(body, t("Reading backup", "Backup de leitura", "Copia de lectura"));
       desc(
@@ -2071,13 +2141,15 @@ public final class Home extends Activity {
       toast(t("PDF needs Android 4.4", "PDF requer Android 4.4", "PDF requiere Android 4.4"));
       return;
     }
-    if (desk == null && scroll != null) scrollY = scroll.getScrollY();
+    if (desk == null) keepShelf();
     if (reader != null) reader.stop();
-    gen++;
     dismiss();
+    covers.pause(true);
     reader = new Reader(this, b);
     setContentView(reader.frame);
+    Meter.end(Meter.HOME);
     reader.open(resuming);
+    together.reading(reader);
   }
 
   Book next(Book b) {
@@ -2108,6 +2180,8 @@ public final class Home extends Activity {
     dismiss();
     if (reader != null) reader.stop();
     reader = null;
+    together.reading(null);
+    covers.pause(false);
     immersive();
     if (desk != null) {
       if (error.isEmpty()) desk.show();
@@ -2115,25 +2189,15 @@ public final class Home extends Activity {
       return;
     }
     if (!error.isEmpty()) toast(error);
-    refresh();
-  }
-
-  @Override
-  public void onNewIntent(Intent intent) {
-    super.onNewIntent(intent);
-    if (intent.hasCategory(Intent.CATEGORY_HOME) && loaded && p.getBoolean("start", false)) {
-      dismiss();
-      if (reader != null) leaveReader();
-      go(0);
-    }
+    if (shelf.isEmpty()) refresh();
+    else render();
   }
 
   public void onConfigurationChanged(Configuration c) {
     super.onConfigurationChanged(c);
     if (!loaded || reader != null || desk != null) return;
     dismiss();
-    if (!p.getBoolean("start", false)) welcome();
-    else rerender();
+    rerender();
   }
 
   public void onBackPressed() {
@@ -2166,22 +2230,45 @@ public final class Home extends Activity {
     return super.onKeyDown(key, e);
   }
 
+  protected void onResume() {
+    super.onResume();
+    visible = true;
+    together.onChange = this::told;
+    Saver.onChange = this::told;
+    together.visit();
+    Saver.wake(this);
+  }
+
+  /** Places or downloads may have changed. */
+  private void told() {
+    if (ended || reader != null) return;
+    if (desk != null) Grid.refresh(desk.listView);
+    else if (shelfView != null) {
+      if (queueText == null && tab == 0 && !Saver.jobs(this).isEmpty()) rerender();
+      Grid.refresh(shelfView);
+      queued();
+    }
+  }
+
   public void onPause() {
+    visible = false;
     if (reader != null) reader.remember();
+    if (together.onChange != null) together.onChange = null;
+    Saver.onChange = null;
+    together.leave();
     super.onPause();
   }
 
   public void onDestroy() {
+    if (reader != null) reader.stop();
     ended = true;
     if (desk != null) desk.close();
-    cloudGen++;
     link = null;
     dismiss();
-    if (reader != null) reader.stop();
+    together.reading(null);
     handler.removeCallbacksAndMessages(null);
     work.shutdown();
-    covers.shutdownNow();
-    thumb.evictAll();
+    covers.close();
     super.onDestroy();
   }
 }

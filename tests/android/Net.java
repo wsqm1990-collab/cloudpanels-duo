@@ -2,6 +2,8 @@ package os.cloudpanels.reader;
 
 import java.io.IOException;
 import java.net.*;
+import java.security.GeneralSecurityException;
+import javax.crypto.Cipher;
 import javax.net.SocketFactory;
 
 /** Só no ensaio: os servidores de mentira, no computador que roda o emulador. */
@@ -18,6 +20,15 @@ final class Net {
     c.setInstanceFollowRedirects(false);
     c.setUseCaches(false);
     return c;
+  }
+
+  static Cipher aes(String mode) throws Exception {
+    try {
+      return Cipher.getInstance("AES/" + mode + "/NoPadding", SecureNet.provider());
+    } catch (GeneralSecurityException | LinkageError e) {
+      android.util.Log.w("duo", "AES do Android para " + mode);
+      return Cipher.getInstance("AES/" + mode + "/NoPadding");
+    }
   }
 
   static SocketFactory sockets() {

@@ -3,7 +3,9 @@ package os.cloudpanels.reader;
 import android.os.Build;
 import java.io.IOException;
 import java.net.*;
+import java.security.GeneralSecurityException;
 import java.util.Locale;
+import javax.crypto.Cipher;
 import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
 
@@ -33,6 +35,15 @@ final class Net {
     c.setInstanceFollowRedirects(false);
     c.setUseCaches(false);
     return c;
+  }
+
+  /** AES by the library that came with the app, much faster than this Android's own. */
+  static Cipher aes(String mode) throws Exception {
+    try {
+      return Cipher.getInstance("AES/" + mode + "/NoPadding", SecureNet.provider());
+    } catch (GeneralSecurityException | LinkageError e) {
+      return Cipher.getInstance("AES/" + mode + "/NoPadding");
+    }
   }
 
   static SocketFactory sockets() throws Exception {

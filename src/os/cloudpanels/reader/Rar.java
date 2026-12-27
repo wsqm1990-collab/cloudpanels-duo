@@ -45,6 +45,7 @@ final class Rar {
   private long at;
   private int blocks;
   private boolean solid, inOrder = true;
+  private int firm; // How many of the first pages have a sure number before the list is complete.
   private volatile boolean complete;
   private byte[] window = {};
   private long windowAt;
@@ -63,9 +64,19 @@ final class Rar {
     this(source, false);
   }
 
+  /** first: the first bytes of the file, when they were already read to see what it is. */
+  Rar(ArchiveIndex.Source source, byte[] first) throws Exception {
+    this(source, first, false);
+  }
+
   Rar(ArchiveIndex.Source source, boolean everything) throws Exception {
+    this(source, new byte[0], everything);
+  }
+
+  private Rar(ArchiveIndex.Source source, byte[] known, boolean everything) throws Exception {
     this.source = source;
     this.everything = everything;
+    window = known;
     byte[] first = look(0, 8);
     check(is(first));
     five = starts(first, NEW);
@@ -127,9 +138,17 @@ final class Rar {
     return complete;
   }
 
-  /** False when the pages found so far are not in reading order, so none has a sure number yet. */
+  /**
+   * Whether page i will still be page i when the list is complete. Folders are saved in the order of
+   * Windows, where 10 comes right after 1: until 2 is found, 10 looks like the second page.
+   */
+  synchronized boolean firm(int i) {
+    return complete || inOrder && i < firm;
+  }
+
+  /** Whether page numbers may still change for the pages already found. */
   synchronized boolean inOrder() {
-    return inOrder;
+    return complete || inOrder;
   }
 
   synchronized String name(int i) {
@@ -185,8 +204,39 @@ final class Rar {
   private void add(Page p) throws IOException {
     check(pages.size() < ArchiveIndex.LIMIT);
     p.key = Names.key(p.name);
-    if (!pages.isEmpty() && Names.compare(pages.get(pages.size() - 1).key, p.key) > 0) inOrder = false;
+    Page before = pages.isEmpty() ? null : pages.get(pages.size() - 1);
+    if (before != null && Names.compare(before.key, p.key) > 0) inOrder = false;
+    if (firm == pages.size() && (before == null || !leaps(before.name, p.name))) firm++;
     pages.add(p);
+  }
+
+  /** From 1 to 10: numbers of different lengths that do not follow each other. */
+  static boolean leaps(String a, String b) {
+    int i = 0, j = 0;
+    while (i < a.length() && j < b.length()) {
+      boolean x = digit(a.charAt(i)), y = digit(b.charAt(j));
+      if (!x || !y) {
+        if (x != y || Character.toLowerCase(a.charAt(i)) != Character.toLowerCase(b.charAt(j))) return false;
+        i++;
+        j++;
+        continue;
+      }
+      int p = i, q = j;
+      while (p < a.length() && digit(a.charAt(p))) p++;
+      while (q < b.length() && digit(b.charAt(q))) q++;
+      if (!a.substring(i, p).equals(b.substring(j, q))) {
+        if (p - i == q - j) return false;
+        if (p - i > 15 || q - j > 15) return true;
+        return Long.parseLong(b.substring(j, q)) != Long.parseLong(a.substring(i, p)) + 1;
+      }
+      i = p;
+      j = q;
+    }
+    return false;
+  }
+
+  private static boolean digit(char c) {
+    return c >= '0' && c <= '9';
   }
 
   private boolean wanted(String name) {
@@ -415,15 +465,28 @@ final class Rar {
     check(p.size > 0 && p.packed > 0);
     if (stored(p)) {
       check(p.packed == p.size);
-      return sound(source.part(p.data, p.packed), p);
+      return sound(whole(p.data, p.packed), p);
     }
     // The first file of a solid archive stands alone. The others need all the ones before.
     if (solid && !(blocks <= 3 && i == 0 && pages.size() == 1)) throw new Unread("solid");
     if (five) {
-      byte[] in = Arrays.copyOf(source.part(p.data, p.packed), p.packed + 8);
+      byte[] in = Arrays.copyOf(whole(p.data, p.packed), p.packed + 8);
       return sound(Unrar.five(in, 0, p.packed, p.size), p);
     }
     return old(p);
+  }
+
+  /** The bytes of a page. The header after the last page found comes along, saving a request. */
+  private byte[] whole(long from, int n) throws Exception {
+    long end = from + n;
+    int more = complete || at != end ? 0 : (int) Math.min(HOP, source.size() - end);
+    if (more <= 0) return source.part(from, n);
+    byte[] b = source.part(from, n + more);
+    synchronized (this) {
+      window = Arrays.copyOfRange(b, n, n + more);
+      windowAt = end;
+    }
+    return Arrays.copyOf(b, n);
   }
 
   private static byte[] sound(byte[] page, Page p) throws IOException {
@@ -436,7 +499,7 @@ final class Rar {
   }
 
   private byte[] old(Page p) throws Exception {
-    byte[] page = source.part(p.head, p.headSize + p.packed);
+    byte[] page = whole(p.head, p.headSize + p.packed);
     int version = p.method >> 8;
     if (version == 29 || version == 36)
       try {

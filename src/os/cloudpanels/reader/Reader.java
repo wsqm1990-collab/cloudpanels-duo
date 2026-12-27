@@ -10,24 +10,35 @@ import android.widget.*;
 import java.util.*;
 import org.json.*;
 
-final class Reader {
+/** The comic on the screen: turning, zooming, panels, and where it is. */
+final class Reader implements Pages.Screen {
   final Home a;
   final Book book;
   final SharedPreferences p;
+  final Places places;
+  Pages pages;
   FrameLayout frame;
   final Paper paper;
   final LinearLayout top, bottom;
-  final TextView loading, pageLabel, guide;
+  final TextView loading, pageLabel, guide, banner;
   final SeekBar progress;
   volatile boolean stopped;
-  boolean resuming, ready, busy, guided, controls, interaction, displayedLast;
-  volatile int ticket;
-  int page, total, which = -1, queued = -1, priorPage = -1;
-  Bitmap ahead, prior;
+  boolean resuming, ready, guided, controls, interaction, displayedLast;
+  /** Nothing was turned here yet: a newer place from another device can be followed right away. */
+  boolean untouched = true;
+  long openedAt;
+  int page, total, which = -1;
+  /** The page asked for that is not here yet, or -1. */
+  int waiting = -1, waitPanel, waitWay;
   ArrayList<RectF> boxes = new ArrayList<>();
   final Runnable sleep =
       () -> {
         if (!stopped) frame.setKeepScreenOn(false);
+      };
+  final Runnable patience = this::patience;
+  final Runnable again =
+      () -> {
+        if (!stopped && waiting >= 0) ask(waiting, waitPanel, waitWay);
       };
 
   String t(String en, String pt, String es) {
@@ -46,6 +57,7 @@ final class Reader {
     a = app;
     book = b;
     p = a.p;
+    places = a.places;
     int size = a.width() < 440 ? 13 : 15;
     guided = p.getBoolean("guided", false);
     frame = new FrameLayout(a);
@@ -56,7 +68,10 @@ final class Reader {
     loading.setGravity(Gravity.CENTER);
     a.pad(loading, 22, 14);
     loading.setBackground(a.shape(0xf0112339, 15, LINE));
-    frame.addView(loading, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+    FrameLayout.LayoutParams middle = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
+    middle.leftMargin = middle.rightMargin = dp(24);
+    loading.setVisibility(View.GONE);
+    frame.addView(loading, middle);
     top = a.row();
     top.setBackgroundColor(0xf4081422);
     a.pad(top, 10, 9);
@@ -90,12 +105,12 @@ final class Reader {
           }
 
           public void onProgressChanged(SeekBar s, int n, boolean byUser) {
-            if (byUser) pageLabel.setText((n + 1) + " / " + total);
+            if (byUser) pageLabel.setText(number(n));
           }
 
           public void onStopTrackingTouch(SeekBar s) {
             interaction = false;
-            load(s.getProgress(), 0);
+            jump(s.getProgress(), 0);
           }
         });
     a.add(nav, progress, 0, 46, 1);
@@ -119,18 +134,42 @@ final class Reader {
     a.add(tools, marks, 0, 48, 1);
     a.put(bottom, tools);
     frame.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+    banner = a.tx("", 15, BLACK, true);
+    banner.setGravity(Gravity.CENTER);
+    a.pad(banner, 18, 13);
+    banner.setBackground(a.shape(LIME, 24, 0));
+    banner.setVisibility(View.GONE);
+    FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+    low.setMargins(dp(20), 0, dp(20), dp(26));
+    frame.addView(banner, low);
     bars(false);
     appearance();
   }
 
   void open(boolean resume) {
     resuming = resume;
+    openedAt = SystemClock.elapsedRealtime();
+    Meter.begin(Meter.OPEN);
     if (!a.list.isEmpty()) p.edit().putString(book.key("collection"), a.list).apply();
-    else if (a.tab == 0 && !a.active(book)) p.edit().remove(book.key("collection")).apply();
+    else if (a.tab == 0 && !places.get(book.id).started()) p.edit().remove(book.key("collection")).apply();
     wake();
-    int pos = p.getInt(book.key("page"), 0);
-    if (resuming) pos = Math.max(0, p.getInt("ultimaPagina", pos + 1) - 1);
-    load(pos, guided ? p.getInt(book.key("panel"), 0) : 0);
+    Places.Place at = places.get(book.id);
+    page = at.page;
+    total = at.total;
+    int panel = guided ? at.panel : 0;
+    // Read to the end before: again from the start.
+    if (at.done && total > 0 && page >= total - 1) page = panel = 0;
+    pages = new Pages(a, book, a.stash, this, p.getBoolean("eco", false) ? 1000 : 1730, page, total);
+    pages.panels(guided, rtl());
+    if (book.remote != null) book.monitor = percent -> a.main(() -> whole(percent));
+    pages.start();
+    ask(page, panel, 1);
+  }
+
+  private void whole(int percent) {
+    if (stopped || ready) return;
+    loading.setVisibility(View.VISIBLE);
+    loading.setText("Baixando o PDF inteiro   ·   " + percent + "%");
   }
 
   void wake() {
@@ -144,13 +183,23 @@ final class Reader {
     int v = visible ? View.VISIBLE : View.GONE;
     top.setVisibility(v);
     bottom.setVisibility(v);
+    if (visible) banner.setVisibility(View.GONE);
+  }
+
+  /** Whether the number of pages is known for sure. */
+  boolean known() {
+    return pages != null && pages.complete;
+  }
+
+  String number(int n) {
+    return (n + 1) + " / " + (known() || total > n && places.get(book.id).total == total ? "" + total : "…");
   }
 
   void update() {
     progress.setEnabled(ready);
     progress.setMax(Math.max(0, total - 1));
     progress.setProgress(page);
-    pageLabel.setText((page + 1) + " / " + total);
+    pageLabel.setText(number(page));
     guide.setText(
         guided
             ? (which >= 0 ? (which + 1) + " / " + boxes.size() : t("Whole", "Inteira", "Entera"))
@@ -160,146 +209,170 @@ final class Reader {
   }
 
   void remember() {
-    if (!ready || stopped || page >= total) return;
-    SharedPreferences.Editor e = p.edit();
-    a.recordLast(e, book, page, total);
-    e.putInt(book.key("page"), page)
-        .putInt(book.key("total"), total)
-        .putInt(book.key("panel"), guided ? which : 0)
-        .putLong(book.key("time"), System.currentTimeMillis())
-        .apply();
+    if (!ready || stopped) return;
+    Places.Place old = places.get(book.id);
+    int panel = guided ? which : 0, count = known() ? pages.count : Math.max(old.total, total);
+    boolean moved = old.page != page || old.panel != panel || old.time == 0;
+    if (moved || old.total != count) {
+      Places.Place now = old.copy();
+      now.page = page;
+      now.panel = panel;
+      now.total = count;
+      if (moved) {
+        now.time = System.currentTimeMillis();
+        now.change = now.time;
+      }
+      places.put(book.id, now);
+    }
+    a.shelves.remember(book, page, count);
   }
 
   void stop() {
+    if (stopped) return;
+    remember();
     stopped = true;
-    ticket++;
+    Meter.drop(Meter.OPEN);
+    Meter.drop(Meter.TURN);
     frame.setKeepScreenOn(false);
     a.handler.removeCallbacks(sleep);
+    a.handler.removeCallbacks(patience);
+    a.handler.removeCallbacks(again);
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    if (!a.work.isShutdown()) a.work.execute(book::release);
-    ahead = null;
-    prior = null;
-    paper.pic = null;
+    if (pages != null) pages.stop();
+    if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.pic);
+    paper.leaf = paper.other = null;
+    paper.patch = null;
   }
 
-  void load(int index, int panel) {
+  // ---- Getting pages -----------------------------------------------------------
+
+  /** Shows page n now if it is ready, or as soon as it is. */
+  private void ask(int n, int panel, int way) {
     if (stopped) return;
     wake();
-    int token = ++ticket;
-    busy = true;
-    boolean backwards = index < page;
-    Bitmap hit = index == queued ? ahead : index == priorPage ? prior : null;
-    if (hit != null) {
-      deliver(index, panel, hit, backwards);
+    a.handler.removeCallbacks(patience);
+    a.handler.removeCallbacks(again);
+    Pages.Leaf leaf = pages.want(n, way);
+    if (leaf != null) {
+      waiting = -1;
+      present(n, panel, leaf, way);
       return;
     }
-    loading.setText(t("Loading…", "Carregando…", "Cargando…"));
-    loading.setVisibility(View.VISIBLE);
+    waiting = n;
+    waitPanel = panel;
+    waitWay = way;
     loading.setOnClickListener(null);
-    int size = p.getBoolean("eco", false) ? 1000 : 1730;
-    a.work.execute(
-        () -> {
-          if (stopped || token != ticket) return;
-          try {
-            if (book.remote != null)
-              book.monitor =
-                  new Book.Monitor() {
-                    public boolean stopped() {
-                      return stopped || ticket != token;
-                    }
-
-                    public void progress(int percent) {
-                      a.main(
-                          () -> {
-                            if (!stopped && token == ticket)
-                              loading.setText(
-                                  "Preparando "
-                                      + book.ext.toUpperCase(Locale.US)
-                                      + "  ·  "
-                                      + percent
-                                      + "%");
-                          });
-                    }
-                  };
-            book.load(a);
-            int count = book.count();
-            int n = bound(index, 0, count - 1);
-            Bitmap bm = book.image(a, n, size);
-            a.main(
-                () -> {
-                  if (stopped || token != ticket) return;
-                  total = count;
-                  deliver(n, panel, bm, backwards);
-                });
-          } catch (Throwable e) {
-            a.main(
-                () -> {
-                  if (stopped || token != ticket) return;
-                  busy = false;
-                  if (resuming && !ready) {
-                    String reason = "Não foi possível retomar a HQ. Confira o arquivo.";
-                    if ("space".equals(e.getMessage())) reason = "Falta espaço para uma cópia temporária.";
-                    else if ("bigfile".equals(e.getMessage())) reason = "Máximo de 300 MB para CBR e 128 MB para PDF.";
-                    else if (book.remote != null) reason = "Não foi possível retomar. " + MegaDesk.error(e);
-                    a.leaveReader(reason);
-                    return;
-                  }
-                  bars(true);
-                  paper.slide = 0;
-                  paper.invalidate();
-                  loading.setText(
-                      t(
-                          "Could not open • Tap to retry",
-                          "Não abriu • Toque para tentar",
-                          "Error • Toca para reintentar"));
-                  loading.setOnClickListener(x -> load(index, panel));
-                  if ("space".equals(e.getMessage()))
-                    a.toast("Falta espaço para uma cópia temporária.");
-                  else if ("bigfile".equals(e.getMessage()))
-                    a.toast("Máximo de 300 MB para CBR e 128 MB para PDF.");
-                  else if (book.remote != null
-                      && (e instanceof java.net.SocketException
-                          || e instanceof javax.net.ssl.SSLException
-                          || e instanceof java.net.UnknownHostException
-                          || e instanceof java.net.SocketTimeoutException
-                          || String.valueOf(e.getMessage()).startsWith("http")
-                          || String.valueOf(e.getMessage()).startsWith("mega")))
-                    a.toast(MegaDesk.error(e));
-                  else
-                    a.toast(
-                        book.ext.matches("rar|cbr")
-                            ? t(
-                                "Use non-solid RAR 4 or CBZ.",
-                                "Use RAR 4 não sólido, RAR 5 sem compressão ou CBZ.",
-                                "Usa RAR 4 no sólido o CBZ.")
-                            : t(
-                                "Check format and page size.",
-                                "Confira o formato e o tamanho da página.",
-                                "Comprueba formato y tamaño."));
-                });
-          }
-        });
+    loading.setClickable(false);
+    a.handler.postDelayed(patience, ready ? 160 : 500);
+    if (!ready) loading.setText(t("Opening comic…", "Abrindo HQ…", "Abriendo cómic…"));
   }
 
-  void deliver(int n, int panel, Bitmap bm, boolean backwards) {
-    if (stopped) return;
-    if (ready && n != page) {
-      prior = paper.pic;
-      priorPage = page;
-    }
-    page = n;
-    ready = true;
-    busy = false;
+  /** The page takes a while: how much of it is here already. */
+  private void patience() {
+    if (stopped || waiting < 0) return;
+    int percent = book.percent();
+    boolean looking = book.away() && !known() && waiting >= pages.count;
+    if (book.monitor == null || ready || !book.isPdf())
+      loading.setText(
+          looking && waiting > 1
+              ? "Procurando a página " + (waiting + 1) + "   ·   " + pages.count
+              : percent < 0
+                  ? t("Loading…", "Carregando…", "Cargando…")
+                  : "Página " + (waiting + 1) + "   ·   " + percent + "%");
+    loading.setVisibility(View.VISIBLE);
+    a.handler.postDelayed(patience, 300);
+  }
+
+  private void settled() {
+    waiting = -1;
+    a.handler.removeCallbacks(patience);
+    a.handler.removeCallbacks(again);
     loading.setVisibility(View.GONE);
-    paper.pic = bm;
-    paper.slide = 0;
-    boxes.clear();
-    if (guided) boxes = Panels.detect(bm, rtl());
-    which = !guided || boxes.isEmpty() || panel < 0 ? -1 : Math.min(panel, boxes.size() - 1);
-    paper.reset(backwards);
+  }
+
+  public void ready(int n) {
+    if (stopped) return;
+    if (n != waiting) {
+      paper.invalidate(); // It may be the neighbour being pulled in.
+      return;
+    }
+    Pages.Leaf leaf = pages.at(n);
+    if (leaf == null) return;
+    int panel = waitPanel, way = waitWay;
+    settled();
+    present(n, panel, leaf, way);
+  }
+
+  public void counted() {
+    if (stopped) return;
+    int before = total;
+    if (known() || pages.count > total) total = Math.max(pages.count, ready ? page + 1 : 1);
+    if (!ready || total == before && !known()) return;
+    update();
+    if (known()) remember();
+  }
+
+  public void moved(int from, int to) {
+    if (stopped) return;
+    if (waiting == from) waiting = to;
+    if (page != from) return;
+    page = to;
     update();
     remember();
-    if (page + 1 == total && !displayedLast) {
+  }
+
+  public void trouble(int n, Throwable e) {
+    if (stopped || waiting != n) return;
+    a.handler.removeCallbacks(patience);
+    if ("end".equals(e.getMessage())) {
+      // Past the last page, found only now; or the file is shorter than it was.
+      settled();
+      total = pages.count;
+      if (ready && page + 1 >= total) complete();
+      else ask(Math.max(0, total - 1), 0, -1);
+      return;
+    }
+    Meter.drop(Meter.OPEN);
+    Meter.drop(Meter.TURN);
+    String why = Trouble.of(e);
+    boolean net = book.away() && Trouble.passes(e);
+    loading.setText(why + (net ? "\n\nTento de novo sozinho. Toque para tentar já." : "\n\nToque para tentar de novo."));
+    loading.setVisibility(View.VISIBLE);
+    loading.setOnClickListener(x -> ask(n, waitPanel, waitWay));
+    if (!ready) bars(true);
+    if (net) a.handler.postDelayed(again, 6000);
+  }
+
+  // ---- Showing them ------------------------------------------------------------
+
+  private void present(int n, int panel, Pages.Leaf leaf, int way) {
+    Meter.end(Meter.TURN);
+    boolean near = ready && Math.abs(n - page) == 1 && paper.leaf != null && !guided;
+    if (near && p.getBoolean("slide", true)) paper.bring(leaf, way, () -> arrive(n, panel, leaf, way < 0));
+    else arrive(n, panel, leaf, way < 0);
+  }
+
+  private void arrive(int n, int panel, Pages.Leaf leaf, boolean backwards) {
+    if (stopped) return;
+    boolean first = !ready;
+    if (!first && n != page) untouched = false;
+    page = n;
+    ready = true;
+    total = Math.max(total, page + 1);
+    paper.leaf = leaf;
+    paper.patch = null;
+    loading.setVisibility(View.GONE);
+    boxes = !guided ? new ArrayList<RectF>() : leaf.boxes != null ? leaf.boxes : Panels.detect(leaf.pic, rtl());
+    which = !guided || boxes.isEmpty() || panel < 0 ? -1 : Math.min(panel, boxes.size() - 1);
+    paper.reset(backwards);
+    pages.settle(n);
+    update();
+    remember();
+    if (first) {
+      Meter.end(Meter.OPEN);
+      a.opened(this);
+    }
+    if (known() && page + 1 == total && total > 1 && !displayedLast && !first) {
       displayedLast = true;
       a.toast(
           t(
@@ -307,52 +380,39 @@ final class Reader {
               "Última página · avance para concluir",
               "Última página · avanza para terminar"));
     }
-    if (page + 1 < total && !p.getBoolean("eco", false) && book.remote == null) {
-      int next = page + 1, tag = ticket;
-      if (priorPage == next) {
-        ahead = prior;
-        queued = next;
-        return;
-      }
-      ahead = null;
-      queued = -1;
-      a.work.execute(
-          () -> {
-            if (stopped || tag != ticket) return;
-            try {
-              Bitmap bmp = book.image(a, next, 1730);
-              a.main(
-                  () -> {
-                    if (!stopped && tag == ticket) {
-                      ahead = bmp;
-                      queued = next;
-                    }
-                  });
-            } catch (Throwable ignore) {
-            }
-          });
-    } else {
-      queued = -1;
-      ahead = null;
-    }
+  }
+
+  void jump(int n, int panel) {
+    paper.hurry();
+    if (!ready || n == page && waiting < 0 && !guided) return;
+    ask(n, panel, 1);
   }
 
   void step(int delta) {
-    if (!ready || busy || interaction) return;
+    if (!ready || interaction) return;
     wake();
-    paper.slide = 0;
+    untouched = false;
+    paper.hurry();
+    if (waiting >= 0) {
+      // Still waiting for the next one: the other way goes back to the page on the screen.
+      if (delta * waitWay < 0) {
+        settled();
+        pages.want(page, 1);
+      }
+      return;
+    }
     if (guided && !boxes.isEmpty()) {
       if (delta > 0 && which >= 0) {
         which++;
         if (which == boxes.size()) which = -1;
-        paper.reset(false);
+        paper.travel();
         remember();
         update();
         return;
       }
       if (delta < 0 && (which > 0 || which == -1)) {
         which = which < 0 ? boxes.size() - 1 : which - 1;
-        paper.reset(false);
+        paper.travel();
         remember();
         update();
         return;
@@ -360,24 +420,62 @@ final class Reader {
     }
     int next = page + delta;
     if (next < 0) {
-      paper.reset(false);
+      paper.back();
       return;
     }
-    if (next >= total) {
+    if (known() && next >= total) {
       complete();
       return;
     }
-    load(next, delta < 0 ? -1 : 0);
+    Meter.begin(Meter.TURN);
+    ask(next, delta < 0 ? -1 : 0, delta);
+  }
+
+  /** The other devices went further in this same comic. */
+  void elsewhere(Sync.Place there) {
+    if (stopped || there == null || there.page == page && ready) return;
+    int n = known() ? Math.min(there.page, total - 1) : there.page;
+    if (untouched && SystemClock.elapsedRealtime() - openedAt < 25000) {
+      a.toast("Página " + (n + 1) + ", onde você parou no outro aparelho");
+      jumpTo(n, there);
+      return;
+    }
+    banner.setText("No outro aparelho você está na página " + (n + 1) + "   ·   Ir");
+    banner.setVisibility(View.VISIBLE);
+    a.action(
+        banner,
+        () -> {
+          banner.setVisibility(View.GONE);
+          jumpTo(n, there);
+        });
+    a.handler.postDelayed(() -> banner.setVisibility(View.GONE), 15000);
+  }
+
+  private void jumpTo(int n, Sync.Place there) {
+    paper.hurry();
+    a.together.follow(book.id, there); // The same place at the same time, not a new reading of it.
+    ask(n, guided && !there.whole ? there.panel : 0, 1);
   }
 
   void complete() {
     if (!ready) return;
-    a.clearLast(book.id);
-    p.edit().putBoolean(book.key("done"), true).putBoolean(book.key("later"), false).apply();
+    Places.Place done = places.get(book.id).copy();
+    done.done = true;
+    done.later = false;
+    done.page = page;
+    done.total = Math.max(total, 1);
+    done.time = done.change = System.currentTimeMillis();
+    places.put(book.id, done);
+    a.shelves.done(book.id);
     if (a.desk != null) {
       Book nextCloud = a.desk.following(book);
-      if (nextCloud != null) a.start(nextCloud);
-      else a.leaveReader();
+      if (nextCloud != null) {
+        a.toast("Próxima: " + nextCloud.title);
+        a.start(nextCloud);
+      } else {
+        a.toast("Marcada como lida");
+        a.leaveReader();
+      }
       return;
     }
     Book next = a.next(book);
@@ -393,12 +491,13 @@ final class Reader {
 
   void togglePanels() {
     if (!ready) return;
+    paper.hurry();
     guided = !guided;
     p.edit().putBoolean("guided", guided).apply();
-    boxes.clear();
-    if (guided) boxes = Panels.detect(paper.pic, rtl());
+    pages.panels(guided, rtl());
+    boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : new ArrayList<RectF>();
     which = boxes.isEmpty() ? -1 : 0;
-    paper.reset(false);
+    paper.travel();
     update();
     remember();
     if (guided) {
@@ -486,6 +585,7 @@ final class Reader {
           paper.reset(false);
           options();
         });
+    a.option(v, "slide", "Página desliza ao virar", true, this::options);
     a.option(
         v,
         "dim",
@@ -502,8 +602,9 @@ final class Reader {
         v,
         () -> {
           wake();
+          pages.panels(guided, rtl());
           if (ready && guided) {
-            boxes = Panels.detect(paper.pic, rtl());
+            boxes = Panels.detect(paper.leaf.pic, rtl());
             which = boxes.isEmpty() ? -1 : 0;
             update();
           }
@@ -534,13 +635,15 @@ final class Reader {
   void navigator() {
     if (!ready) return;
     LinearLayout v = a.stack();
-    a.desc(v, t("Page", "Página", "Página") + "  " + (page + 1) + " / " + total);
+    a.desc(v, t("Page", "Página", "Página") + "  " + number(page));
     LinearLayout strip = a.row();
     HorizontalScrollView holder = new HorizontalScrollView(a);
+    holder.setHorizontalScrollBarEnabled(false);
     holder.addView(strip);
     a.put(v, holder);
-    int first = Math.max(0, page - 2);
-    for (int n = first; n < Math.min(total, first + 5); n++) {
+    pages.noThumbs();
+    int count = known() ? total : pages.count, first = Math.max(0, page - 6), last = Math.min(count, page + 13);
+    for (int n = first; n < last; n++) {
       final int position = n;
       LinearLayout card = a.stack();
       card.setGravity(Gravity.CENTER);
@@ -549,28 +652,24 @@ final class Reader {
       ImageView im = new ImageView(a);
       a.add(card, im, 69, 100, 0);
       a.add(card, a.tx("" + (n + 1), 13, n == page ? BLACK : INK, true), -2, -2, 0);
+      card.setContentDescription("Página " + (n + 1));
       a.action(
           card,
           () -> {
             a.dismiss();
-            load(position, 0);
+            jump(position, 0);
           });
       a.add(strip, card, -2, -2, 0);
       a.space(strip, 6);
-      if (position == page) im.setImageBitmap(paper.pic);
-      else if (book.remote == null)
-        a.covers.execute(
-            () -> {
-              try {
-                if (stopped) return;
-                Bitmap thumb = book.image(a, position, 150);
-                a.main(() -> im.setImageBitmap(thumb));
-              } catch (Throwable ignore) {
-              }
-            });
+      Pages.Leaf leaf = pages.at(position);
+      if (leaf != null) im.setImageBitmap(leaf.pic);
+      else if (pages.near(position)) pages.thumb(position, im::setImageBitmap);
     }
+    final int shown = page - first;
+    holder.post(() -> holder.scrollTo(Math.max(0, shown - 2) * dp(83), 0));
     a.space(v, 12);
-    EditText e = a.field("1 – " + total, "");
+    String range = known() ? "1 – " + total : "Número da página";
+    EditText e = a.field(range, "");
     e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
     a.put(v, e);
     a.btn(
@@ -580,11 +679,11 @@ final class Reader {
         () -> {
           try {
             int dest = Integer.parseInt(e.getText().toString());
-            if (dest < 1 || dest > total) throw new Exception();
+            if (dest < 1 || known() && dest > total || dest > 10000) throw new Exception();
             a.dismiss();
-            load(dest - 1, 0);
+            jump(dest - 1, 0);
           } catch (Exception ex) {
-            e.setError("1 – " + total);
+            e.setError(range);
           }
         });
     a.dialog(t("Page navigator", "Páginas", "Páginas"), v);
@@ -642,8 +741,14 @@ final class Reader {
                 if (panel >= 0) {
                   guided = true;
                   p.edit().putBoolean("guided", true).apply();
+                  pages.panels(true, rtl());
                 }
-                load(n, panel);
+                if (n == page) {
+                  boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : boxes;
+                  which = panel < boxes.size() ? panel : -1;
+                  paper.travel();
+                  update();
+                } else jump(n, panel);
               });
       a.add(r, v, 0, -2, 1);
       a.space(r, 6);
@@ -692,23 +797,38 @@ final class Reader {
     return false;
   }
 
+  /** The page itself: where it is, how near, and how it goes from one to the next. */
   final class Paper extends View {
-    final Paint ink =
-        new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-    Bitmap pic;
+    final Paint ink = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+    Pages.Leaf leaf, other; // other: the one coming in.
     float z = 1, cx, cy, slide, downX, downY, oldX, oldY, base = 1;
     boolean pinching, moved, multi;
     final GestureDetector gestures;
     final ScaleGestureDetector scale;
+    private final RectF pageRect = new RectF(), sideRect = new RectF(), focus = new RectF();
+
+    // A movement under way: the page sliding, or going from one panel to another.
+    private long since;
+    private int length;
+    private float slideFrom, slideTo;
+    private float[] viewFrom, viewTo;
+    private Runnable after;
+
+    // Part of the page by its full size, when seen from near.
+    Bitmap patch;
+    private final RectF patchAt = new RectF();
+    private final Runnable sharpen = this::sharpen;
 
     Paper() {
       super(a);
       setClickable(true);
+      setContentDescription("Página da HQ");
       scale =
           new ScaleGestureDetector(
               a,
               new ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 public boolean onScaleBegin(ScaleGestureDetector s) {
+                  hurry();
                   pinching = true;
                   multi = true;
                   slide = 0;
@@ -732,55 +852,159 @@ final class Reader {
                   return true;
                 }
 
+                public boolean onSingleTapUp(MotionEvent e) {
+                  // The sides turn at once. Only the middle waits to see if it is a double tap.
+                  if (stopped || multi || moved || z > base * 1.03f) return true;
+                  int side = side(e);
+                  if (side != 0) step(side);
+                  return true;
+                }
+
                 public boolean onSingleTapConfirmed(MotionEvent e) {
                   if (stopped || multi || moved) return true;
-                  float n = e.getX() / getWidth();
-                  int sign = rtl() ? -1 : 1;
-                  if (ready && p.getInt("turn", 0) != 1 && n < .25f) step(-sign);
-                  else if (ready && p.getInt("turn", 0) != 1 && n > .75f) step(sign);
-                  else bars(!controls);
+                  int side = side(e);
+                  if (side == 0) bars(!controls);
+                  else if (z > base * 1.03f) step(side);
                   return true;
                 }
 
                 public boolean onDoubleTap(MotionEvent e) {
-                  if (pic == null) return false;
-                  if (z > base * 1.03f) reset(false);
-                  else zoom(2.1f, e.getX(), e.getY());
+                  if (leaf == null) return false;
+                  if (z > base * 1.03f) back();
+                  else if (side(e) == 0) zoom(2.1f, e.getX(), e.getY());
+                  else return onSingleTapUp(e); // Two quick turns.
                   return true;
                 }
               });
     }
 
+    /** -1, 1: a side of the screen that turns the page. 0: the middle. */
+    private int side(MotionEvent e) {
+      if (!ready || p.getInt("turn", 0) == 1) return 0;
+      float n = e.getX() / getWidth();
+      return n < .25f ? (rtl() ? 1 : -1) : n > .75f ? (rtl() ? -1 : 1) : 0;
+    }
+
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+      hurry();
       reset(false);
     }
 
-    void reset(boolean back) {
+    /** Where a page goes when it first shows: how near, and the middle of it. */
+    private float[] place(Bitmap pic, int panel, boolean back) {
       int w = getWidth(), h = getHeight();
-      if (pic == null || w == 0 || h == 0) return;
-      float pw = pic.getWidth(), ph = pic.getHeight(), fit = Math.min(w / pw, h / ph);
-      z = base = fit;
-      cx = w / 2f;
-      cy = h / 2f;
-      slide = 0;
-      if (guided && which >= 0 && which < boxes.size()) {
-        RectF r = boxes.get(which);
-        z = base = Math.min(w / (pw * r.width()), h / (ph * r.height()));
+      float pw = pic.getWidth(), ph = pic.getHeight(), z = Math.min(w / pw, h / ph), cx = w / 2f, cy = h / 2f;
+      if (guided && panel >= 0 && panel < boxes.size()) {
+        RectF r = boxes.get(panel);
+        z = Math.min(w / (pw * r.width()), h / (ph * r.height()));
         cx += (.5f - r.centerX()) * pw * z;
         cy += (.5f - r.centerY()) * ph * z;
-      } else {
+      } else if (!guided) {
         int mode = p.getInt("fit", 0);
-        if (mode == 1) z = base = w / pw;
-        if (mode == 2) z = base = Math.max(w / pw, h / ph);
-        if (ph * z > h) cy = back ? h - ph * z / 2 : ph * z / 2;
-        if (pw * z > w) cx = back != rtl() ? w - pw * z / 2 : pw * z / 2;
+        if (mode == 1) z = w / pw;
+        if (mode == 2) z = Math.max(w / pw, h / ph);
+        if (ph * z > h + 1) cy = back ? h - ph * z / 2 : ph * z / 2;
+        if (pw * z > w + 1) cx = back != rtl() ? w - pw * z / 2 : pw * z / 2;
       }
+      return new float[] {z, cx, cy};
+    }
+
+    void reset(boolean back) {
+      if (leaf == null || getWidth() == 0 || getHeight() == 0) return;
+      stay();
+      float[] v = place(leaf.pic, which, back);
+      z = base = v[0];
+      cx = v[1];
+      cy = v[2];
+      slide = 0;
+      patch = null;
       invalidate();
     }
 
+    // ---- Movements ---------------------------------------------------------------
+
+    private void stay() {
+      after = null;
+      viewFrom = viewTo = null;
+      other = null;
+    }
+
+    /** Whatever is on its way arrives now. */
+    void hurry() {
+      Runnable r = after;
+      if (r == null) return;
+      if (viewTo != null) view(viewTo);
+      stay();
+      slide = 0;
+      invalidate();
+      r.run();
+    }
+
+    private void go(int ms, Runnable then) {
+      since = SystemClock.uptimeMillis();
+      length = ms;
+      after = then;
+      invalidate();
+    }
+
+    /** The next page pushes this one out. way 1: forward. */
+    void bring(Pages.Leaf next, int way, Runnable then) {
+      hurry();
+      int sign = way * (rtl() ? -1 : 1);
+      if (slide != 0 && slide * sign > 0) slide = 0;
+      slideFrom = slide;
+      slideTo = -sign * getWidth();
+      other = next;
+      // A page already halfway in has less to go.
+      go((int) (90 + 110 * Math.abs(slideTo - slideFrom) / Math.max(1, getWidth())), then);
+    }
+
+    /** From the panel on the screen to the one wanted now. */
+    void travel() {
+      hurry();
+      if (leaf == null) return;
+      if (!p.getBoolean("slide", true) || getWidth() == 0) {
+        reset(false);
+        return;
+      }
+      slide = 0;
+      patch = null;
+      float[] to = place(leaf.pic, which, false);
+      viewFrom = new float[] {z, cx, cy};
+      viewTo = to;
+      base = to[0];
+      slideFrom = slideTo = 0;
+      go(190, () -> {});
+    }
+
+    /** The page as it was before the zoom. */
+    void back() {
+      travel();
+    }
+
+    private void view(float[] v) {
+      z = v[0];
+      cx = v[1];
+      cy = v[2];
+    }
+
+    private boolean advance() {
+      float t = Math.min(1, (SystemClock.uptimeMillis() - since) / (float) length), e = 1 - (1 - t) * (1 - t);
+      slide = slideFrom + (slideTo - slideFrom) * e;
+      if (viewTo != null)
+        for (int i = 0; i < 3; i++) {
+          float v = viewFrom[i] + (viewTo[i] - viewFrom[i]) * e;
+          if (i == 0) z = v;
+          else if (i == 1) cx = v;
+          else cy = v;
+        }
+      return t < 1;
+    }
+
     void zoom(float f, float x, float y) {
-      if (pic == null || base <= 0) return;
-      float next = Math.min(Math.max(base * 5, 5), Math.max(base, z * f));
+      if (leaf == null || base <= 0) return;
+      hurry();
+      float next = Math.min(Math.max(base * 5, 4), Math.max(base, z * f));
       if (next <= base + .00001f) {
         reset(false);
         return;
@@ -791,97 +1015,167 @@ final class Reader {
       slide = 0;
       clamp();
       invalidate();
+      calm();
     }
 
     void clamp() {
-      float hw = pic.getWidth() * z / 2, hh = pic.getHeight() * z / 2;
+      float hw = leaf.pic.getWidth() * z / 2, hh = leaf.pic.getHeight() * z / 2;
       cx = 2 * hw <= getWidth() ? getWidth() / 2f : Math.max(getWidth() - hw, Math.min(hw, cx));
       cy = 2 * hh <= getHeight() ? getHeight() / 2f : Math.max(getHeight() - hh, Math.min(hh, cy));
     }
 
+    // ---- Small letters -------------------------------------------------------------
+
+    /** Once it stops moving, the part being looked at is read again by its full size. */
+    private void calm() {
+      removeCallbacks(sharpen);
+      postDelayed(sharpen, 260);
+    }
+
+    private void sharpen() {
+      if (stopped || leaf == null || pinching || after != null || z < 1.02f || waiting >= 0) return;
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z, x = cx - w / 2, y = cy - h / 2;
+      float mx = getWidth() * .2f, my = getHeight() * .2f; // Some more around it, to drag a little.
+      final RectF part =
+          new RectF(
+              Math.max(0, (-x - mx) / w),
+              Math.max(0, (-y - my) / h),
+              Math.min(1, (getWidth() - x + mx) / w),
+              Math.min(1, (getHeight() - y + my) / h));
+      if (part.width() <= 0 || part.height() <= 0) return;
+      final int n = page;
+      Rect r =
+          new Rect(
+              (int) (part.left * 10000),
+              (int) (part.top * 10000),
+              (int) Math.ceil(part.right * 10000),
+              (int) Math.ceil(part.bottom * 10000));
+      pages.sharpen(
+          n,
+          r,
+          (int) (w * part.width()),
+          b -> {
+            if (stopped || page != n || leaf == null) return;
+            patch = b;
+            patchAt.set(r.left / 10000f, r.top / 10000f, r.right / 10000f, r.bottom / 10000f);
+            invalidate();
+          });
+    }
+
+    // ---- Drawing ---------------------------------------------------------------
+
     protected void onDraw(Canvas c) {
-      if (pic == null || pic.isRecycled()) return;
-      float w = pic.getWidth() * z, h = pic.getHeight() * z;
-      c.save();
-      c.translate(slide, 0);
-      c.clipRect(0, 0, getWidth(), getHeight());
-      RectF pageRect = new RectF(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
-      if (guided && which >= 0 && which < boxes.size() && z <= base * 1.001f) {
-        RectF focus = boxes.get(which);
-        if (p.getBoolean("dim", false)) {
-          ink.setAlpha(58);
-          c.drawBitmap(pic, null, pageRect, ink);
-          ink.setAlpha(255);
+      if (leaf == null || leaf.pic.isRecycled()) return;
+      boolean more = after != null && advance();
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
+      pageRect.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+      if (Math.abs(slide) < getWidth()) {
+        c.save();
+        c.translate(slide, 0);
+        c.clipRect(0, 0, getWidth(), getHeight());
+        if (guided && which >= 0 && which < boxes.size() && z <= base * 1.001f && viewTo == null) {
+          RectF box = boxes.get(which);
+          if (p.getBoolean("dim", false)) {
+            ink.setAlpha(58);
+            c.drawBitmap(leaf.pic, null, pageRect, ink);
+            ink.setAlpha(255);
+          }
+          c.clipRect(
+              pageRect.left + w * box.left,
+              pageRect.top + h * box.top,
+              pageRect.left + w * box.right,
+              pageRect.top + h * box.bottom);
         }
-        c.clipRect(
-            pageRect.left + w * focus.left,
-            pageRect.top + h * focus.top,
-            pageRect.left + w * focus.right,
-            pageRect.top + h * focus.bottom);
+        c.drawBitmap(leaf.pic, null, pageRect, ink);
+        if (patch != null && z > 1) {
+          focus.set(
+              pageRect.left + w * patchAt.left,
+              pageRect.top + h * patchAt.top,
+              pageRect.left + w * patchAt.right,
+              pageRect.top + h * patchAt.bottom);
+          c.drawBitmap(patch, null, focus, ink);
+        }
+        c.restore();
       }
-      c.drawBitmap(pic, null, pageRect, ink);
-      c.restore();
       if (slide != 0 && !guided) {
-        int neighbor = page + (slide < 0 ? 1 : -1) * (rtl() ? -1 : 1);
-        Bitmap other = neighbor == priorPage ? prior : neighbor == queued ? ahead : null;
-        if (other != null) {
-          float fit =
-              Math.min(
-                  getWidth() / (float) other.getWidth(), getHeight() / (float) other.getHeight());
-          float ow = other.getWidth() * fit, oh = other.getHeight() * fit;
-          float x = slide + (slide < 0 ? getWidth() : -getWidth()) + (getWidth() - ow) / 2,
-              y = (getHeight() - oh) / 2;
-          c.drawBitmap(other, null, new RectF(x, y, x + ow, y + oh), ink);
+        int way = (slide < 0 ? 1 : -1) * (rtl() ? -1 : 1);
+        Pages.Leaf side = other != null ? other : pages.at(page + way);
+        if (side != null && !side.pic.isRecycled()) {
+          float[] v = place(side.pic, -1, way < 0);
+          float sw = side.pic.getWidth() * v[0] / 2, sh = side.pic.getHeight() * v[0] / 2;
+          float x = slide + (slide < 0 ? getWidth() : -getWidth());
+          sideRect.set(x + v[1] - sw, v[2] - sh, x + v[1] + sw, v[2] + sh);
+          c.save();
+          c.clipRect(x, 0, x + getWidth(), getHeight());
+          c.drawBitmap(side.pic, null, sideRect, ink);
+          c.restore();
         }
+      }
+      if (more) postInvalidateOnAnimation();
+      else if (after != null) {
+        final Runnable mine = after;
+        post(
+            () -> {
+              if (after == mine) hurry();
+            });
       }
     }
+
+    // ---- Touch -------------------------------------------------------------------
 
     public boolean onTouchEvent(MotionEvent e) {
       wake();
       int act = e.getActionMasked();
       if (act == MotionEvent.ACTION_DOWN) {
+        hurry();
         downX = oldX = e.getX();
         downY = oldY = e.getY();
         moved = false;
         multi = false;
         slide = 0;
+        banner.setVisibility(View.GONE);
       }
       if (e.getPointerCount() > 1) multi = true;
       scale.onTouchEvent(e);
       gestures.onTouchEvent(e);
-      if (multi || pinching || pic == null || !ready || busy) return true;
+      if (multi || pinching || leaf == null || !ready || waiting >= 0 || after != null) {
+        if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) calm();
+        return true;
+      }
       float x = e.getX(), y = e.getY(), dx = x - downX, dy = y - downY;
-      boolean pan = z > base * 1.02f;
+      boolean pan = z > base * 1.02f, turns = p.getInt("turn", 0) != 2;
       if (act == MotionEvent.ACTION_MOVE) {
         if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) < dp(7)) return true;
         moved = true;
-        if (pan
-            || (!guided
-                && (pic.getHeight() * z > getHeight() + 1
-                    || pic.getWidth() * z > getWidth() + 1))) {
+        boolean large = leaf.pic.getHeight() * z > getHeight() + 1 || leaf.pic.getWidth() * z > getWidth() + 1;
+        if (pan || !guided && large) {
           float before = cx;
           cx += x - oldX;
           cy += y - oldY;
           clamp();
-          if (!pan && Math.abs(dx) > Math.abs(dy) && p.getInt("turn", 0) != 2)
-            slide += x - oldX - (cx - before);
-        } else if (Math.abs(dx) > Math.abs(dy) && p.getInt("turn", 0) != 2) slide = dx;
+          if (!pan && Math.abs(dx) > Math.abs(dy) && turns) slide += x - oldX - (cx - before);
+        } else if (Math.abs(dx) > Math.abs(dy) && turns) slide = guided ? dx * .3f : dx;
         oldX = x;
         oldY = y;
         invalidate();
       }
       if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-        float amount = slide;
+        float amount = guided ? dx : slide;
         if (!moved && Math.abs(dx) > dp(12) && !pan) amount = dx;
-        slide = 0;
-        invalidate();
-        if (act == MotionEvent.ACTION_UP
-            && !pan
-            && Math.abs(dx) > Math.abs(dy) * 1.1f
-            && p.getInt("turn", 0) != 2
-            && (Math.abs(amount) > getWidth() * .15f
-                || (Math.abs(amount) > dp(28) && e.getEventTime() - e.getDownTime() < 340))) {
-          step((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
+        boolean turn =
+            act == MotionEvent.ACTION_UP
+                && !pan
+                && Math.abs(dx) > Math.abs(dy) * 1.1f
+                && turns
+                && (Math.abs(amount) > getWidth() * .15f
+                    || Math.abs(amount) > dp(28) && e.getEventTime() - e.getDownTime() < 340);
+        if (pan) calm();
+        if (turn) step((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
+        // Not enough to turn, or nothing there to turn to yet: the page goes back to its place.
+        if (after == null && slide != 0) {
+          slideFrom = slide;
+          slideTo = 0;
+          go(120, () -> {});
         }
       }
       return true;
