@@ -793,7 +793,7 @@ public final class Gallery extends Activity {
 
   private void bring() {
     Kit.Sheet s = k.sheet("Trazer");
-    s.say("Projetos da Brisa (.cpstudio), arquivos PSD do Procreate ou do Photoshop, com as camadas, e imagens.");
+    s.say("Projetos da Brisa (.cpstudio), arquivos PSD do Procreate ou do Photoshop, com as camadas, imagens, pincéis (.brush e .brushset) e paletas (.swatches) do Procreate.");
     s.go("Escolher o arquivo", "file", Kit.MAIN, () -> ask("*/*", FILE));
     s.show();
   }
@@ -844,6 +844,20 @@ public final class Gallery extends Activity {
         });
   }
 
+  /** They go to the library of the studio. */
+  private void brushes(List<Brush> more) {
+    List<Brush> mine = Brush.mine(p);
+    int n = Bring.add(mine, more);
+    Brush.keep(p, mine);
+    StringBuilder s = new StringBuilder();
+    for (int i = 0; i < Math.min(8, n); i++) s.append(i == 0 ? "" : ", ").append(more.get(i).name);
+    if (n > 8) s.append(" e mais ").append(n - 8);
+    Kit.Sheet q = k.sheet(n == 1 ? "Pincel novo" : n + " pincéis novos");
+    q.say(s + ".\n\nEstão no estúdio, em Pincéis, Meus pincéis. O traço fica parecido com o do Procreate, não igual: dá para acertar cada um na oficina.");
+    q.go("Entendi", null, Kit.MAIN, () -> {});
+    q.show();
+  }
+
   /** A project, with its layers, or a picture. */
   private void file(Uri u) {
     Kit.Sheet s = k.sheet("Trazendo…");
@@ -855,6 +869,8 @@ public final class Gallery extends Activity {
           String bad = null, name = "file".equals(u.getScheme()) && u.getLastPathSegment() != null ? u.getLastPathSegment().replaceAll("[.][A-Za-z0-9]{2,9}$", "") : "Importado";
           File got = null, t = null;
           boolean picture = false;
+          List<Brush> more = new ArrayList<>();
+          String palette = null;
           try {
             android.database.Cursor q = getContentResolver().query(u, new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
             if (q != null) {
@@ -887,6 +903,12 @@ public final class Gallery extends Activity {
               } finally {
                 w.close();
               }
+            } else if (head[0] == 'P' && head[1] == 'K' && (palette = Bring.palette(t, p)) != null) {
+              got = null;
+            } else if (head[0] == 'P' && head[1] == 'K' && Bring.is(t)) {
+              Tips.home(this);
+              more.addAll(Bring.read(t));
+              Work.ok(!more.isEmpty());
             } else if (head[0] == 'P' && head[1] == 'K') {
               // Read from end to end before it is kept.
               Engine.start();
@@ -909,9 +931,21 @@ public final class Gallery extends Activity {
           File done = got;
           String why = bad;
           boolean pic = picture;
+          String colors = palette;
           handler.post(
               () -> {
                 s.close();
+                if (!more.isEmpty()) {
+                  brushes(more);
+                  return;
+                }
+                if (colors != null) {
+                  Kit.Sheet q = k.sheet("Paleta nova");
+                  q.say(colors + ".\n\nEstá no estúdio: toque na cor, no alto, e em Paletas.");
+                  q.go("Entendi", null, Kit.MAIN, () -> {});
+                  q.show();
+                  return;
+                }
                 if (pic) photo(u);
                 else if (done == null) k.toast(why);
                 else {

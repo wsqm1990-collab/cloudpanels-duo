@@ -177,5 +177,8 @@ int film_close(Film *v, int commit);
 extern int brisa_threads;
 extern Tex brisa_shape[], brisa_grain[];
 extern const int brisa_shapes, brisa_grains;
+#define OWN 12  /* places for shapes and papers that came from a picture, after the ones of the app */
+#define TIP 256 /* their side */
+int tip_put(int grain, int place, const uint8_t *px);
 void brisa_start(void);
 #endif

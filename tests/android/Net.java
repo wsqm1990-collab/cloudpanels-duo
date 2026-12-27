@@ -40,6 +40,15 @@ final class Net {
     }
   }
 
+  static javax.crypto.Mac mac(String name) throws Exception {
+    try {
+      return javax.crypto.Mac.getInstance(name, SecureNet.provider());
+    } catch (GeneralSecurityException | LinkageError e) {
+      android.util.Log.w("duo", "HMAC do Android");
+      return javax.crypto.Mac.getInstance(name);
+    }
+  }
+
   static SocketFactory sockets() {
     return SocketFactory.getDefault();
   }

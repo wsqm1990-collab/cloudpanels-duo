@@ -4,6 +4,7 @@ import mao
 from mao import *
 import antes
 import brisa
+import conta
 import escrita
 import teclado
 
@@ -26,10 +27,14 @@ if 'desenho' in quais:
     brisa.passos(mao.passo)
 if 'rapido' in quais:
     brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
+if 'fora' in quais:
+    brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|do Procreate|um carimbo', nome) else (lambda f: f))
 if 'sino' in quais:
     escrita.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('a porta nova|o lembrete toca|com a tela apagada', nome) else (lambda f: f))
 if 'escrita' in quais:
     escrita.passos(mao.passo)
+if 'conta' in quais:
+    conta.passos(mao.passo)
 if 'teclado' in quais:
     teclado.passos(mao.passo)
 log = open(f'{OUT}/logcat.txt', errors='replace').read()

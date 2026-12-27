@@ -25,6 +25,8 @@ final class Brush {
   /** The size and strength he keeps coming back to, marked on the sliders. */
   final List<Float> marks = new ArrayList<>();
   boolean own;
+  /** The shape and the paper that came from a picture. Null: the ones of the app. */
+  String tip, paper;
 
   Brush() {
     n[Engine.HARD] = n[Engine.ROUND] = n[Engine.COUNT] = n[Engine.FLOW] = n[Engine.OPACITY] = n[Engine.GSCALE] = n[Engine.TALPHA] = 1;
@@ -45,6 +47,8 @@ final class Brush {
     b.size = size;
     b.strength = strength;
     b.own = own;
+    b.tip = tip;
+    b.paper = paper;
     b.marks.addAll(marks);
     return b;
   }
@@ -56,7 +60,14 @@ final class Brush {
 
   /** What the engine wants, for a sheet of this scale. */
   float[] numbers(float scale) {
+    return numbers(scale, false);
+  }
+
+  /** look: for the pictures of the library, which are made while the hand draws. */
+  float[] numbers(float scale, boolean look) {
     float[] v = n.clone();
+    if (tip != null) v[Engine.SHAPE] = Tips.place(false, tip, look);
+    if (paper != null) v[Engine.GRAIN] = Tips.place(true, paper, look);
     v[Engine.SIZE] = points(size, scale);
     v[Engine.OPACITY] = n[Engine.OPACITY] * strength;
     v[Engine.GSCALE] = Math.max(.05f, n[Engine.GSCALE] * Math.max(.6f, scale));
@@ -92,7 +103,7 @@ final class Brush {
   JSONObject write() throws JSONException {
     JSONArray v = new JSONArray();
     for (float x : n) v.put((double) x);
-    return new JSONObject().put("nome", name).put("menor", least).put("maior", most).put("n", v).put("tamanho", size).put("forca", strength);
+    return new JSONObject().put("nome", name).put("menor", least).put("maior", most).put("n", v).put("tamanho", size).put("forca", strength).putOpt("forma", tip).putOpt("papel", paper);
   }
 
   static Brush read(JSONObject o) throws JSONException {
@@ -109,6 +120,8 @@ final class Brush {
     }
     b.size = (float) o.optDouble("tamanho", .33);
     b.strength = (float) o.optDouble("forca", 1);
+    b.tip = o.isNull("forma") ? null : o.getString("forma");
+    b.paper = o.isNull("papel") ? null : o.getString("papel");
     return b;
   }
 

@@ -17,7 +17,7 @@ import os.cloudpanels.reader.Health;
 /** Where one draws: the sheet, and around it only what the hand needs. */
 public final class Atelier extends Table {
   static final int BRUSH = 0, SMUDGE = 1, ERASER = 2;
-  static final int PHOTO = 61, EXPORT = 62, FONT = 63, MIRROR = 64;
+  static final int PHOTO = 61, EXPORT = 62, FONT = 63, MIRROR = 64, TIP = 65;
   Work d;
   Slate slate;
   Reel reel;
@@ -69,6 +69,9 @@ public final class Atelier extends Table {
     for (String s : p.getString("coresUsadas", "").split(",")) if (!s.isEmpty()) recent.add((int) Long.parseLong(s, 16));
     library = Brush.library(this);
     mine = Brush.mine(p);
+    Tips.home(this);
+    List<Brush> used = new ArrayList<>(mine);
+    io.execute(() -> Tips.clean(used));
     String[] first = {"Nanquim/Nanquim", "Pintura/Cerdas", "Pintura/Redondo"};
     for (int i = 0; i < 3; i++) {
       held[i] = find(p.getString("pincel" + i, first[i]));
@@ -967,6 +970,12 @@ public final class Atelier extends Table {
     super.onResume();
     front = true;
     noted();
+    // Some may have come in through the gallery.
+    List<Brush> now = Brush.mine(p);
+    if (now.size() > mine.size()) {
+      mine.clear();
+      mine.addAll(now);
+    }
     Kit.whole(this);
     Light.warm(this);
   }
@@ -1069,7 +1078,7 @@ public final class Atelier extends Table {
                 });
           });
     } else if (what == EXPORT) Out.finish(this, i.getData());
-    else if ((what == FONT || what == MIRROR) && back != null) {
+    else if ((what == FONT || what == MIRROR || what == TIP) && back != null) {
       Got g = back;
       back = null;
       g.it(i.getData());

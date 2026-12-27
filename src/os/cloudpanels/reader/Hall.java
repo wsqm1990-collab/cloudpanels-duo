@@ -363,8 +363,15 @@ final class Hall implements Library.Heard, Grid.Taps {
       for (Library.Root r : lib.used())
         if (!r.state.isEmpty()) s.append(s.length() == 0 ? "" : "\n").append(lib.used().size() > 1 && r.mega() ? r.name + ": " : "").append(r.state);
       if (!lib.loaded) s.append("Abrindo a biblioteca…");
+      if (Account.over && s.length() > 0) s.append(" Toque aqui.");
       state.setText(s);
       state.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+      if (Account.over) k.act(state, a.links.mine::enter);
+      else {
+        state.setOnClickListener(null);
+        state.setClickable(false);
+        state.setFocusable(false);
+      }
     }
     if (saving == null) return;
     List<Saver.Job> all = Saver.jobs(a);
@@ -664,7 +671,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     LinearLayout c = k.card();
     k.put(c, k.title("Um universo inteiro.\nSempre ao seu alcance.", 24));
     k.gap(c, 9);
-    k.put(c, k.text("Traga uma pasta do MEGA pelo celular, ou escolha uma pasta do cartão. Sua página estará esperando quando você voltar.", 14.5f, Ink.MUTED));
+    k.put(c, k.text("Entre no seu MEGA e escolha uma pasta, ou traga uma pasta do cartão. Sua página estará esperando quando você voltar.", 14.5f, Ink.MUTED));
     k.gap(c, 16);
     LinearLayout r = narrow() ? k.col() : k.row();
     k.add(r, k.button("Abrir do MEGA", "cloud", Kit.MAIN, () -> a.links.add()), -2, 48);
@@ -1477,7 +1484,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     c = part(in, "Balões");
     a.balloonOptions(c);
     c = part(in, "Biblioteca");
-    k.line(c, "folder", "Pastas da biblioteca", "MEGA, tablet e cartão.", () -> a.links.folders());
+    k.line(c, "folder", "Pastas da biblioteca", "Conta do MEGA, links, tablet e cartão.", () -> a.links.folders());
     toggle(c, "image", "Capas das HQs do MEGA", "Cada capa nova traz a primeira página da HQ.", "covers", true, () -> a.covers.fetch = a.p.getBoolean("covers", true));
     toggle(c, "wifi", "Salvar HQs só pelo Wi-Fi", null, "wifi", true, null);
     ahead(c);

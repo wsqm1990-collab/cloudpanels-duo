@@ -1,4 +1,5 @@
 /* Between Java and the engine. Colours come as Android says them, A R G B, and turn here. */
+#include "key.h"
 #include "sound.h"
 #include "inner.h"
 #include <android/bitmap.h>
@@ -340,6 +341,32 @@ F(void, preview)(JNIEnv *e, jclass k, jfloatArray brush, jint color, jobject bit
   if (!take(e, bitmap, &p)) return;
   preview(b, turn(color), p.px, p.w, p.h, p.stride, wave);
   drop(e, bitmap);
+}
+
+/* From the password of MEGA to its key. */
+F(jbyteArray, stretch)(JNIEnv *e, jclass k, jbyteArray password, jbyteArray salt, jint turns) {
+  uint8_t out[64];
+  jsize n = (*e)->GetArrayLength(e, password), m = (*e)->GetArrayLength(e, salt);
+  jbyte *p = (*e)->GetByteArrayElements(e, password, 0), *s = (*e)->GetByteArrayElements(e, salt, 0);
+  jbyteArray r = 0;
+  if (p && s && (r = (*e)->NewByteArray(e, 64))) {
+    key_stretch((const uint8_t *) p, (size_t) n, (const uint8_t *) s, (size_t) m, turns, out);
+    (*e)->SetByteArrayRegion(e, r, 0, 64, (const jbyte *) out);
+    memset(out, 0, sizeof out);
+  }
+  if (p) (*e)->ReleaseByteArrayElements(e, password, p, JNI_ABORT);
+  if (s) (*e)->ReleaseByteArrayElements(e, salt, s, JNI_ABORT);
+  return r;
+}
+
+/* A shape or a grain from a picture: which place it has. */
+F(jboolean, tip)(JNIEnv *e, jclass k, jboolean grain, jint place, jbyteArray px) {
+  if ((*e)->GetArrayLength(e, px) != TIP * TIP) return JNI_FALSE;
+  jbyte *p = (*e)->GetByteArrayElements(e, px, 0);
+  if (!p) return JNI_FALSE;
+  int ok = tip_put(grain, place, (const uint8_t *) p);
+  (*e)->ReleaseByteArrayElements(e, px, p, JNI_ABORT);
+  return ok ? JNI_TRUE : JNI_FALSE;
 }
 
 /* A shape or a grain, to choose from. */

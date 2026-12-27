@@ -50,7 +50,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 600x1024
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=${{ contains(github.event.head_commit.message, '[teclado]') && 'no' || 'yes' }}\n' >> ~/.android/avd/test.avd/config.ini
-          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
+          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[fora]') && 'fora' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[conta]') && 'conta' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
       - name: Guardar
         if: always()
         run: |

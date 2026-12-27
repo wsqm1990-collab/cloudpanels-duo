@@ -1,9 +1,21 @@
-**CLOUDE OS 0.6.0: um estúdio de desenho e um caderno**
+**CLOUDE OS 0.7.0: entrar no MEGA com o e-mail e a senha**
 
-Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: os desenhos antigos abrem no estúdio novo.
+Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
+
+**Novo: sua conta do MEGA**
+- Biblioteca → **Adicionar** → **Entrar no MEGA**. Digite o e-mail, a senha e, se você usa verificação em duas etapas, o código de 6 números.
+- O tablet mostra as suas pastas, com quantas HQs há em cada uma. Abra a que quiser e toque em **Usar esta pasta**.
+- Depois ele entra sozinho, e o que você põe, move, renomeia ou apaga no MEGA aparece quando a biblioteca abre.
+- A senha serve só para entrar e não fica guardada. O app só lê: nada muda no seu MEGA. Para sair: **Ajustes → Pastas do MEGA → Conta do MEGA**.
+- O QR Code e o link continuam funcionando, e uma HQ que vem dos dois jeitos aparece uma vez só, na mesma página.
+
+**Também desde a 0.6.0**
+- Arquivos `.brush`, `.brushset` e `.swatches` do Procreate, e pincéis feitos a partir de qualquer imagem.
+- Se faltar espaço para baixar uma versão nova, o app diz quanto.
 
 **Desenhar: a Brisa**
 - 48 pincéis em 8 conjuntos, do lápis ao nanquim, à aquarela e à retícula, e uma oficina para mudar cada um e guardar os seus.
+- Pincéis e paletas do Procreate: um arquivo `.brush`, `.brushset` ou `.swatches` que chega por Bluetooth abre direto no estúdio. E qualquer imagem pode virar um carimbo, a forma de um pincel ou o papel dele.
 - Camadas com 26 jeitos de misturar, máscara, máscara de recorte, travar a transparência e referência.
 - Seleção automática, à mão livre, retângulo e elipse. Transformar com distorção e deformação.
 - Cores em disco, clássico, harmonia, valores e paletas. Arraste a cor para a folha e ela preenche.
@@ -32,6 +44,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 **O que é diferente do iPad**
 - O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.
 - As folhas vão até 9 milhões de pontos, com menos camadas quanto maior a folha.
-- Pintar objetos em 3D e abrir arquivos de pincel do Procreate ficaram de fora.
+- Os pincéis do Procreate entram parecidos, não iguais: vêm a forma, o papel e os números principais, e dá para acertar o resto na oficina.
+- Pintar objetos em 3D ficou de fora.
 
 Para instalar pela primeira vez: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link do MEGA, ou a chave da IA, em QR Code.

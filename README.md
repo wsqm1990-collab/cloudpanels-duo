@@ -23,9 +23,10 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 ## Usar
 
 - **Início**: tocar na HQ ou no desenho continua de onde parou. **Biblioteca** e **Galeria** mostram o resto. Embaixo ficam Wi-Fi, brilho, som e Ajustes; a tecla Menu abre o painel rápido.
-- **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
+- **Entrar no MEGA**: **Biblioteca → Adicionar → Entrar no MEGA**, com o e-mail e a senha da conta e, para quem usa, o código das duas etapas. O tablet mostra as pastas, com quantas HQs há em cada uma; **Usar esta pasta** guarda a escolhida. Depois ele entra sozinho e, a cada vez que a biblioteca abre, pergunta só o que mudou. A senha serve para aquela entrada e não é guardada: fica a sessão, trancada no cofre do Android. **Sair da conta neste tablet** acaba com ela aqui e no MEGA.
+- **Uma pasta por link**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Quem tem o link completo pode abrir a pasta: guarde em particular.
 - **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; deitado, aparecem duas páginas; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
-- **Desenhar**: a **Galeria** guarda as folhas; escolhendo algumas, dá para juntar numa pilha ou fazer delas uma HQ. Dois dedos desfazem, três refazem, e a pinça aproxima; esperar no fim do traço acerta a forma; arrastar a cor para a folha preenche; segurar o conta-gotas abre um menu rápido, com seis botões à sua escolha. **Ações** tem texto e balões, guias, animação, o filme do desenho e as saídas em PNG, JPG, PSD, PDF, GIF e MP4. O que sai fica em `Pictures`, `Download` ou `Movies`, na pasta `CLOUDE OS`. Um PSD que chega por Bluetooth abre com as camadas.
+- **Desenhar**: a **Galeria** guarda as folhas; escolhendo algumas, dá para juntar numa pilha ou fazer delas uma HQ. Dois dedos desfazem, três refazem, e a pinça aproxima; esperar no fim do traço acerta a forma; arrastar a cor para a folha preenche; segurar o conta-gotas abre um menu rápido, com seis botões à sua escolha. **Ações** tem texto e balões, guias, animação, o filme do desenho e as saídas em PNG, JPG, PSD, PDF, GIF e MP4. O que sai fica em `Pictures`, `Download` ou `Movies`, na pasta `CLOUDE OS`. Um PSD que chega por Bluetooth abre com as camadas; pincéis (`.brush`, `.brushset`) e paletas (`.swatches`) do Procreate também entram, com o traço parecido, não igual. **Pincel → +** faz um carimbo de qualquer imagem.
 - **Escrever**: a agenda por dia, semana e mês, com compromissos, tarefas e aniversários que se repetem e avisam; a página do dia, para escrever à mão; cadernos com vários papéis; e listas. A caneta, a mão apoiada e a pinça funcionam como no desenho.
 - **Ouvir**: o assistente lê os balões, traduz e o Android fala em voz alta. Dá para ligar música de fundo e efeitos, feitos na hora pelo tablet.
 - **Sem internet**: salve uma HQ ou uma pasta no cartão, ou ligue a **Leitura offline automática**.
@@ -50,13 +51,14 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Speech`, `Balloon`, `Panels` | Balões e quadros achados no próprio tablet |
 | `src/.../reader/Oracle`, `Muse`, `Voice`, `Band` | O assistente, com a chave do dono, e a música e os sons de quando ele lê |
 | `src/.../reader/Rar`, `Unrar`, `ArchiveIndex` | CBR e CBZ lidos por trechos, no arquivo ou na rede |
-| `src/.../reader/Cloud`, `Hashcash` | Pasta compartilhada do MEGA e a verificação que ele às vezes pede |
+| `src/.../reader/Account`, `Peel`, `Mine` | A conta do MEGA: a entrada, a sessão, a lista das pastas (lida item por item, porque inteira não caberia na memória) e o que mudou desde a última vez |
+| `src/.../reader/Cloud`, `Hashcash` | As HQs do MEGA, da conta ou de um link, e a verificação que ele às vezes pede |
 | `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
 | `src/.../reader/Saver` | HQs salvas no cartão |
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
 | `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |
 | `src/.../notes` | A agenda, os cadernos, as listas e os lembretes |
-| `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios) e os sons da leitura em voz alta. Vai em duas versões, com e sem NEON |
+| `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios), os sons da leitura em voz alta e a conta longa que transforma a senha do MEGA em chave. Vai em duas versões, com e sem NEON |
 
 ```bash
 export ANDROID_HOME=...          # plataforma 34, build-tools 34.0.0 e NDK 25.2.9519653
@@ -64,10 +66,10 @@ bash build.sh                    # out/CloudPanels_Duo_Lite_teste.apk, com chave
 bash tests/pc.sh                 # ensaios sem Android
 ```
 
-Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever, começando por instalar por cima da versão anterior em uso) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]`, `[tudo]`, `[teclado]` ou `[atualizar]` na mensagem do envio; `[macaco]` toca ao acaso em cada parte para ver se algo cai). O ramo `braco` abre o instalador do tablet, com o código ARM dele, em Androids que rodam ARM. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
+Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever, começando por instalar por cima da versão anterior em uso) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]`, `[tudo]`, `[conta]`, `[teclado]` ou `[atualizar]` na mensagem do envio; `[macaco]` toca ao acaso em cada parte para ver se algo cai). O ramo `braco` abre o instalador do tablet, com o código ARM dele, em Androids que rodam ARM. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
 
 ## Regras
 
-- Nada é escrito no MEGA. Do iPad, só as posições de leitura mudam, e só com permissão.
-- Título, pasta, link e senha não aparecem na tela de manutenção nem são enviados a ninguém. A senha da conta não é guardada.
+- Nada é escrito no MEGA: o app não tem nenhuma ordem que mude, mova ou apague algo lá. Do iPad, só as posições de leitura mudam, e só com permissão.
+- Título, pasta, link e senha não aparecem na tela de manutenção nem são enviados a ninguém. A senha da sincronização e a do MEGA não são guardadas.
 - Mínimo: Android 4.4. O formato dos desenhos (`CPS/1`) e o do backup não mudam.

@@ -32,6 +32,29 @@ public final class Shelves {
     folder.mkdirs();
     local = new File(c.getFilesDir(), "estante-local");
     picture = new File(c.getFilesDir(), "capa-leitura.jpg");
+    Account.start(new Locked(), os.cloudpanels.brisa.Engine::stretch);
+  }
+
+  /** What is left of having entered in MEGA: in files of this app that only this device opens. */
+  private final class Locked implements Account.Safe {
+    private File at(String what) {
+      return new File(app.getFilesDir(), what);
+    }
+
+    public byte[] read(String what) throws Exception {
+      byte[] box = Stash.read(at(what));
+      return box == null ? null : Vault.unlock(app, box);
+    }
+
+    public void write(String what, byte[] data) throws Exception {
+      byte[] box = Vault.lock(app, data);
+      if (data.length < 4096 && !Arrays.equals(data, Vault.unlock(app, box))) throw new IOException("vault");
+      if (!Stash.write(at(what), box)) throw new IOException("vault");
+    }
+
+    public void drop(String what) {
+      at(what).delete();
+    }
   }
 
   boolean saved(String key) {
@@ -64,7 +87,7 @@ public final class Shelves {
     String box = access.getString("box-" + key, "");
     try {
       if (box.startsWith(SECOND))
-        return Cloud.normalize(new String(Vault.unlockText(app, box.substring(SECOND.length())), "UTF-8"));
+        return Cloud.known(new String(Vault.unlockText(app, box.substring(SECOND.length())), "UTF-8"));
       String uri = Cloud.normalize(Vault.open(box)); // As it was kept before.
       hold(key, null, uri);
       return uri;
@@ -319,6 +342,7 @@ public final class Shelves {
     disk.execute(
         () -> {
           Vault.heal(app);
+          Account.email();
           last();
         });
   }
