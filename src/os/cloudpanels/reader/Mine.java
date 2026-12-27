@@ -291,23 +291,19 @@ final class Mine {
     // The ones with comics first: the others are the photos and the papers of his life.
     final List<Account.Folder> rows = new ArrayList<>();
     for (int pass = 0; pass < 2; pass++) for (Account.Folder f : here.inside) if (f.comics > 0 == (pass == 0)) rows.add(f);
-    if (rows.size() <= FEW) for (Account.Folder f : rows) row(s, s.body, f, up);
+    if (rows.size() <= FEW) for (Account.Folder f : rows) k.line(s.body, "folder", f.name, inside(f), () -> show(s, f.id, up, false));
     if (!top) {
       Account.Folder above = way.get(way.size() - 1);
       s.stay("Voltar", "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
     }
     if (rows.size() > FEW)
-      s.rows(rows.size(), (i, old) -> {
-        LinearLayout l = k.pad(k.col(), 0, 6);
-        row(s, l, rows.get(i), up);
-        return l;
-      });
+      s.rows(rows.size(), (i, old) -> k.line(old, "folder", rows.get(i).name, inside(rows.get(i)), () -> show(s, rows.get(i).id, up, false)));
     s.fit();
     s.to(-1);
   }
 
-  private void row(Kit.Sheet s, LinearLayout in, Account.Folder f, List<Account.Folder> up) {
-    k.line(in, "folder", f.name, f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics), () -> show(s, f.id, up, false));
+  private static String inside(Account.Folder f) {
+    return f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics);
   }
 
   private void use(Account.Folder f) {

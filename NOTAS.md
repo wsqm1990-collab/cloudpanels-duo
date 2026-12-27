@@ -1,8 +1,17 @@
-**CLOUDE OS 0.7.2: entrar no MEGA com o e-mail e a senha**
+**CLOUDE OS 0.7.3: sem travar com muitas HQs**
 
 Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
-**Novo: sua conta do MEGA**
+**Corrigido**
+- Com milhares de HQs, a tela parava de responder e o Android mostrava "CLOUDE OS não responde", principalmente em **Todas as histórias** e na **busca**. Agora a lista é organizada em segundo plano, e a tela responde o tempo todo.
+- Listas compridas (séries, pastas do MEGA, pastas do cartão) abrem na hora, com qualquer tamanho.
+- Perguntar ao cartão quanto cabe, apagar uma cópia ou pôr uma pasta inteira na fila também não param mais a tela.
+- O Android do tablet ainda acha que existe horário de verão, e, com a hora automática, o relógio dele fica uma hora adiantado de outubro a fevereiro. No CLOUDE OS, a hora, a agenda e os lembretes agora ficam certos.
+
+**Se a tela travar de novo**
+- O app anota sozinho em que parte parou. Está em **Ajustes → Manutenção → Ver onde a tela travou**: uma foto dessa tela basta para achar a causa. Nela não aparecem títulos, pastas nem links.
+
+**Sua conta do MEGA, desde a 0.7**
 - Biblioteca → **Adicionar** → **Entrar no MEGA**. Digite o e-mail, a senha e, se você usa verificação em duas etapas, o código de 6 números.
 - O tablet mostra as suas pastas, com quantas HQs há em cada uma. Abra a que quiser e toque em **Usar esta pasta**.
 - Depois ele entra sozinho, e o que você põe, move, renomeia ou apaga no MEGA aparece quando a biblioteca abre.
