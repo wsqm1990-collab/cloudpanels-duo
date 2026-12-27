@@ -156,6 +156,16 @@ public final class Shelves {
     return new File(folder, key).lastModified();
   }
 
+  /** MEGA was asked, and the list is the same as the one kept. */
+  void seen(String key) {
+    if (!key.isEmpty()) access.edit().putLong("visto-" + key, System.currentTimeMillis()).commit();
+  }
+
+  /** The last time the list was as in MEGA. */
+  long fresh(String key) {
+    return Math.max(when(key), access.getLong("visto-" + key, 0));
+  }
+
   void forget(String key) {
     new File(folder, key).delete();
     if (key.equals(access.getString("ultimaPasta", ""))) forgetLast();
@@ -171,7 +181,7 @@ public final class Shelves {
       out.writeInt(plain.size());
       for (Book b : plain) {
         out.writeUTF(b.local.getPath());
-        out.writeLong(b.local.length());
+        out.writeLong(b.size());
       }
       Stash.write(local, bytes.toByteArray());
     } catch (IOException ignored) {

@@ -68,8 +68,11 @@ adb shell mount | grep -i sdcard | head -2
 sleep 20; adb shell input keyevent 82; adb shell input keyevent 4
 adb logcat -c; adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!
-python3 -u "ci/${ARM_ROTEIRO:-braco}.py" apk test-out 2>&1 | tee test-out/saida.log
-R=${PIPESTATUS[0]}
+R=0
+if [ -z "${ARM_SO:-}" ]; then
+  python3 -u "ci/${ARM_ROTEIRO:-braco}.py" apk test-out 2>&1 | tee test-out/saida.log
+  R=${PIPESTATUS[0]}
+fi
 # Depois, o estúdio e a escrita inteiros, com a versão de ensaio, na lentidão de um processador antigo.
 if [ -n "${ARM_TUDO:-}" ]; then
   mkdir -p test-out/tudo; adb uninstall os.cloudpanels.duo.lite; kill $LOG 2>/dev/null

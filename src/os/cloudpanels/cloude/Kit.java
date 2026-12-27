@@ -547,11 +547,18 @@ public final class Kit {
     return new Sheet(title);
   }
 
+  public interface Rows {
+    /** old: one that is not on the screen any more, to be used again if it helps. */
+    View row(int i, View old);
+  }
+
   public final class Sheet {
     public final Dialog dialog;
     public final LinearLayout body;
     public Runnable onClose;
     private final LinearLayout outer;
+    private final ScrollView scroll;
+    private ListView many;
     private int widest = 520;
 
     Sheet(String name) {
@@ -566,7 +573,7 @@ public final class Kit {
         add(head, icon("close", "Fechar", 20, Ink.MUTED, 0, this::close), 46, 46);
         put(outer, head);
       }
-      ScrollView scroll = new ScrollView(a);
+      scroll = new ScrollView(a);
       scroll.setVerticalFadingEdgeEnabled(false);
       body = pad(col(), 20, name == null ? 18 : 4, 20, 20);
       scroll.addView(body, new ScrollView.LayoutParams(-1, -2));
@@ -578,6 +585,83 @@ public final class Kit {
       w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
       w.setDimAmount(.62f);
       dialog.setCanceledOnTouchOutside(true);
+    }
+
+    /** A line for each of many things, under what is in the body. Only the ones on the screen exist. */
+    public Sheet rows(final int n, final Rows of) {
+      single();
+      scroll.removeView(body);
+      outer.removeView(scroll);
+      many = new ListView(a);
+      many.setCacheColorHint(Color.TRANSPARENT);
+      many.setSelector(new ColorDrawable(Color.TRANSPARENT));
+      many.setDivider(null);
+      many.setItemsCanFocus(true);
+      many.setVerticalFadingEdgeEnabled(false);
+      body.setPadding(body.getPaddingLeft(), body.getPaddingTop(), body.getPaddingRight(), dp(4));
+      body.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+      many.addHeaderView(body, null, false);
+      View end = new View(a);
+      end.setLayoutParams(new AbsListView.LayoutParams(-1, dp(18)));
+      many.addFooterView(end, null, false);
+      many.setAdapter(
+          new BaseAdapter() {
+            public int getCount() {
+              return n;
+            }
+
+            public Object getItem(int i) {
+              return i;
+            }
+
+            public long getItemId(int i) {
+              return i;
+            }
+
+            public boolean areAllItemsEnabled() {
+              return false;
+            }
+
+            public boolean isEnabled(int i) {
+              return false; // Each line answers for itself.
+            }
+
+            public View getView(int i, View old, ViewGroup parent) {
+              FrameLayout f = (FrameLayout) old;
+              if (f == null) {
+                f = new FrameLayout(a);
+                f.setPadding(dp(20), 0, dp(20), 0);
+              }
+              View v = of.row(i, f.getChildAt(0));
+              if (v.getParent() != f) {
+                f.removeAllViews();
+                f.addView(v, new FrameLayout.LayoutParams(-1, -2));
+              }
+              return f;
+            }
+          });
+      many.setFastScrollEnabled(n > 60);
+      add(outer, many, FILL, WRAP, 1);
+      return this;
+    }
+
+    /** Only what is in the body again. */
+    public void single() {
+      if (many == null) return;
+      many.setAdapter(null); // Lets go of the body.
+      many.removeHeaderView(body);
+      outer.removeView(many);
+      many = null;
+      body.setAccessibilityDelegate(null); // The list spoke for it, and who hears the screen would find it empty.
+      body.setPadding(body.getPaddingLeft(), body.getPaddingTop(), body.getPaddingRight(), dp(20));
+      scroll.addView(body, new ScrollView.LayoutParams(-1, -2));
+      add(outer, scroll, FILL, WRAP, 1);
+    }
+
+    /** To line i. Below zero: to the top of everything. */
+    public void to(int i) {
+      if (many != null) many.setSelection(i < 0 ? 0 : i + 1);
+      else if (i < 0) scroll.scrollTo(0, 0);
     }
 
     public Sheet wide(int most) {
@@ -709,22 +793,29 @@ public final class Kit {
   /** One out of a list. */
   public Sheet choose(String name, List<String> names, int on, Pick pick) {
     Sheet s = sheet(name);
-    for (int i = 0; i < names.size(); i++) {
-      int n = i;
-      TextView v = words(names.get(i), 15.5f, i == on ? accent : Ink.TEXT, i == on ? semi : regular);
-      v.setMinHeight(dp(48));
-      pad(v, 12, 9);
-      v.setBackground(Ink.touch(density, i == on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
-      if (i == on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
-      act(
-          v,
-          () -> {
-            s.close();
-            pick.at(n);
-          });
-      put(s.body, v);
+    if (names.size() > 30) {
+      // Some hundreds of series, or thousands.
+      s.rows(names.size(), (i, old) -> option(s, names.get(i), i, i == on, pick)).show();
+      if (on > 6) s.to(on - 3);
+      return s;
     }
+    for (int i = 0; i < names.size(); i++) put(s.body, option(s, names.get(i), i, i == on, pick));
     return s.show();
+  }
+
+  private TextView option(Sheet s, String name, int n, boolean on, Pick pick) {
+    TextView v = words(name, 15.5f, on ? accent : Ink.TEXT, on ? semi : regular);
+    v.setMinHeight(dp(48));
+    pad(v, 12, 9);
+    v.setBackground(Ink.touch(density, on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
+    if (on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
+    act(
+        v,
+        () -> {
+          s.close();
+          pick.at(n);
+        });
+    return v;
   }
 
   // ---- A word that comes and goes ---------------------------------------------------------
