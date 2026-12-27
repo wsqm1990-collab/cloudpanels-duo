@@ -231,11 +231,27 @@ public final class Home extends Activity {
       at.change = now;
       if (yes) {
         at.later = false;
-        shelves.done(b.id);
       } else at.page = at.panel = 0;
       together.soon(2500);
     }
     places.put(b.id, at);
+    if (key.equals("done") && yes) over(b.id);
+  }
+
+  /** This one is finished: the first screen goes back to what he was reading before it. */
+  void over(String id) {
+    boolean was = id.equals(p.getString("ultimaId", ""));
+    shelves.done(id);
+    if (!was) return;
+    Book last = null;
+    long time = 0;
+    for (Book b : lib.all()) {
+      Places.Place at = places.get(b.id);
+      if (b.id.equals(id) || !at.started() || at.time <= time) continue;
+      last = b;
+      time = at.time;
+    }
+    if (last != null) shelves.remember(last, places.get(last.id).page, places.get(last.id).total);
   }
 
   boolean active(Book b) {

@@ -310,12 +310,14 @@ def main():
         for i in range(6):
             ponto(575, 640, 1.4)
             foto(f'fala-{i + 1}')
-            ponto(300, 760, 1)  # O balão volta ao lugar.
-            ponto(300, 760, 1)  # E os controles aparecem.
-            t = textos()
+            for _ in range(3):  # O balão volta ao lugar, e depois os controles aparecem.
+                ponto(300, 760, 1)
+                t = textos()
+                if 'Marcar' in t:
+                    break
             vistos.append(' '.join(x for x in t if re.fullmatch(r'Balão \d+ / \d+|\d+ / \d+', x)))
             ponto(300, 760, 1)
-        assert vistos[0].endswith('Balão 1 / 5 Balão 1 / 5') or 'Balão 1 / 5' in vistos[0], vistos
+        assert 'Balão 1 / 5' in vistos[0], vistos
         assert 'Balão 5 / 5' in vistos[4] and '2 / 5' in vistos[5], vistos
         ponto(300, 760, 1)
         toca('Mais', exato=True)

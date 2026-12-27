@@ -766,7 +766,7 @@ final class Reader implements Pages.Screen {
     done.time = done.change = System.currentTimeMillis();
     places.put(book.id, done);
     finished = true;
-    a.shelves.done(book.id);
+    a.over(book.id);
     a.following(
         book,
         next -> {

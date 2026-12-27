@@ -181,7 +181,9 @@ def tinta(f, caixa, escuro=110):
 
 def pagina():
     """A página que o leitor diz estar mostrando, pelos controles."""
-    if not acha('Marcar', exato=True):
+    for _ in range(3):  # Se um balão estiver perto, o primeiro toque só o devolve ao lugar.
+        if acha('Marcar', exato=True):
+            break
         ponto(300, 800, .9)
     m = None
     t = textos()

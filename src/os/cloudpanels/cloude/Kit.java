@@ -436,6 +436,11 @@ public final class Kit {
       set(now);
     }
 
+    /** Moved by something else: whoever listens hears it too. */
+    public void tell(boolean done) {
+      slid.to(now, done);
+    }
+
     protected void onMeasure(int w, int h) {
       setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : k.dp(44));
     }
