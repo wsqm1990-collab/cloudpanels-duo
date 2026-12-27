@@ -185,7 +185,7 @@ public final class Desk extends Activity {
 
     LinearLayout top = k.row();
     ImageView sign = new ImageView(this);
-    sign.setImageResource(R.drawable.cloud);
+    sign.setImageResource(R.drawable.sinal);
     k.add(top, sign, 32, 32);
     k.gap(top, 9);
     k.add(top, k.title("Cloude", 21), -2, -2);

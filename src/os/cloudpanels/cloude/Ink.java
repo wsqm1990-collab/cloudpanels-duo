@@ -114,8 +114,8 @@ public final class Ink {
     i("collections", "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8Zm2-4h12M3 8h18M9 12h6");
     i("assistant", "m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z");
     i("settings", "M4 7h9.5M18 7h2M4 17h2M10.5 17H20M4 12h16" + circle(15.8f, 7, 2.2f) + circle(8.2f, 17, 2.2f));
-    i("gear", circle(12, 12, 3) + "m10 3-.8 3-2.5 1L4 6l-2 4 2 2-.2 2.5L2 17l3 3 2.5-1 2.5 1 1 2h4l1-3 2.5-1 2.5.5 1-4-2-1.5V11l2-2-2-3-3 .5L15 5l-1-2h-4Z");
-    i("search", circle(10.8f, 10.8f, 6.8f) + "m16 16 4.2 4.2");
+    i("gear", circle(12, 12, 3) + "M10 3l-.8 3-2.5 1L4 6l-2 4 2 2-.2 2.5L2 17l3 3 2.5-1 2.5 1 1 2h4l1-3 2.5-1 2.5.5 1-4-2-1.5V11l2-2-2-3-3 .5L15 5l-1-2h-4Z");
+    i("search", circle(10.8f, 10.8f, 6.8f) + "M16 16l4.2 4.2");
     i("upload", "M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5");
     i("cloud", "M7.2 18.5a5.2 5.2 0 1 1 .7-10.3 6 6 0 0 1 11.4 2 4.2 4.2 0 0 1-.5 8.3H7.2Z");
     i("file", "M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6");
@@ -174,7 +174,7 @@ public final class Ink {
   }
 
   private static String dot(float x) {
-    return "M" + x + " 12h.01";
+    return circle(x, 12, .8f);
   }
 
   private static final Map<String, Path> paths = new HashMap<>();

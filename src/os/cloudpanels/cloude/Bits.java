@@ -79,7 +79,7 @@ public final class Bits extends View {
   }
 
   protected void onMeasure(int w, int h) {
-    setMeasuredDimension(k.dp(hour ? 142 : 96), k.dp(40));
+    setMeasuredDimension(k.dp(hour ? 160 : 96), k.dp(40));
   }
 
   protected void onDraw(Canvas c) {

@@ -67,7 +67,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     LinearLayout top = k.pad(k.row(), edge(), 9, edge(), 5);
     LinearLayout brand = k.row();
     ImageView sign = new ImageView(a);
-    sign.setImageResource(R.drawable.cloud);
+    sign.setImageResource(R.drawable.sinal);
     k.add(brand, sign, 34, 34);
     k.gap(brand, 9);
     android.text.SpannableString name = new SpannableString("CloudPanels");
@@ -76,7 +76,8 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.act(brand, a::finish);
     brand.setContentDescription("CloudPanels. Voltar ao início.");
     k.add(top, brand, -2, 46);
-    k.push(top);
+    if (k.land()) k.add(top, search(), 0, -2, 1);
+    else k.push(top);
     if (!narrow()) {
       Bits bits = new Bits(k, true);
       k.act(bits, () -> Quick.panel(k, a::system));
@@ -85,7 +86,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     }
     k.add(top, k.button(narrow() ? "+" : "+  Adicionar", Kit.MAIN, () -> a.links.add()), -2, 44).setContentDescription("Adicionar quadrinhos");
     k.put(frame, top);
-    k.put(frame, search());
+    if (!k.land()) k.put(frame, search());
     k.rule(frame);
     content = new FrameLayout(a);
     k.add(frame, content, -1, 0, 1);
@@ -115,7 +116,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   }
 
   private View search() {
-    LinearLayout r = k.pad(k.row(), edge(), 4, edge(), 11);
+    LinearLayout r = k.land() ? k.pad(k.row(), 22, 0) : k.pad(k.row(), edge(), 4, edge(), 11);
     LinearLayout box = k.pad(k.row(), 14, 0, 4, 0);
     box.setBackground(Ink.box(k.density, Ink.DEEP, 10, 0xff303d50));
     ImageView glass = new ImageView(a);
@@ -383,9 +384,12 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private LinearLayout head(String title, String about, View beside) {
     LinearLayout h = k.col();
-    k.gap(h, 18);
-    k.put(h, k.eyebrow("Seu universo de quadrinhos"));
-    k.gap(h, 9);
+    if (k.land()) about = null;
+    k.gap(h, k.land() ? 12 : 18);
+    if (!k.land()) {
+      k.put(h, k.eyebrow("Seu universo de quadrinhos"));
+      k.gap(h, 9);
+    }
     LinearLayout r = k.row();
     k.add(r, k.most(k.title(title, narrow() ? 27 : 32), 2), 0, -2, 1);
     if (beside != null) {
@@ -397,7 +401,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.gap(h, 8);
       k.put(h, k.text(about, 14.5f, Ink.MUTED));
     }
-    k.gap(h, 16);
+    k.gap(h, k.land() ? 10 : 16);
     return h;
   }
 
