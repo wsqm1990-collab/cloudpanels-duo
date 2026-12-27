@@ -638,7 +638,7 @@ def passos(passo):
         alto, baixo = tinta(f, (260, 384, 340, 392), 150), tinta(f, (260, 408, 340, 416), 150)
         assert baixo > alto * 1.6 > 0, f'a marca não tem a forma do triângulo: {alto} e {baixo}'
         barra('Pincel')
-        toca('Ajustar Listrado', exato=True, depois=1.2)
+        toca('Ajustar Triângulo ✎', exato=True, depois=1.2)
         foto('oficina-de-fora')
         assert acha('A que veio'), textos()[:20]
         tecla(4)
