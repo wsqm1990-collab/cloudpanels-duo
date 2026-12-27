@@ -111,6 +111,12 @@ static Path held(float peak, float time, float attack, float release) {
 }
 
 /* A voice that starts at t and lasts so many seconds. When all are busy, the oldest one gives its place. */
+/* To 64 bits, in two halves: see inner.h. */
+static int64_t wide(double x) {
+  int32_t h = (int32_t) (x * (1. / 65536));
+  return (int64_t) h * 65536 + (int32_t) (x - h * 65536.);
+}
+
 static Voice *voice(Sound *s, int bus, double t, float last, int wave) {
   Voice *v = 0;
   for (int i = 0; i < VOICES && !v; i++) if (!s->v[i].on) v = &s->v[i];
@@ -121,8 +127,8 @@ static Voice *voice(Sound *s, int bus, double t, float last, int wave) {
   memset(v, 0, sizeof *v);
   v->on = 1;
   v->bus = bus;
-  v->t0 = (int64_t) (t * SOUND_RATE);
-  v->t1 = v->t0 + (int64_t) (last * SOUND_RATE);
+  v->t0 = wide(t * SOUND_RATE);
+  v->t1 = v->t0 + wide(last * SOUND_RATE);
   v->wave = wave;
   v->parts = 1;
   v->mul[0] = 1;
@@ -762,7 +768,7 @@ Sound *sound_new(void) {
 
 void sound_free(Sound *s) { free(s); }
 
-static double seconds(const Sound *s) { return s->now / (double) SOUND_RATE; }
+static double seconds(const Sound *s) { return ((int32_t) (s->now >> 16) * 65536. + (int32_t) (s->now & 65535)) / SOUND_RATE; }
 
 static void fade(Sound *s, Track *k, float time) {
   if (!k->used || k->stop > 0) return;
@@ -866,7 +872,7 @@ static inline float pass(const float *c, float *z, float x) {
 }
 
 static void speak(Voice *v, int64_t now, float *out) {
-  float x[BLOCK], age = (now - v->t0) / (float) SOUND_RATE, half = age + BLOCK * .5f / SOUND_RATE, dt = BLOCK / (float) SOUND_RATE;
+  float x[BLOCK], age = (int32_t) (now - v->t0) / (float) SOUND_RATE, half = age + BLOCK * .5f / SOUND_RATE, dt = BLOCK / (float) SOUND_RATE;
   if (age < 0) age = half = 0;
   float g1 = along(&v->gain, age + dt) * v->amp, f = along(&v->freq, half);
   if (v->trate > 0) {

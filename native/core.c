@@ -555,7 +555,7 @@ static void seen(void *c, int y0, int y1) {
   int stepx = (int) lrintf(inv[0] * k), stepy = (int) lrintf(inv[3] * k);
   for (int y = y0; y < y1; y++) {
     uint32_t *o = v->out + (size_t) (y - v->s.t) * v->stride;
-    int64_t sx = (int64_t) ((inv[0] * (v->s.l + .5f) + inv[1] * (y + .5f) + inv[2]) * k), sy = (int64_t) ((inv[3] * (v->s.l + .5f) + inv[4] * (y + .5f) + inv[5]) * k);
+    int64_t sx = wide((inv[0] * (v->s.l + .5f) + inv[1] * (y + .5f) + inv[2]) * k), sy = wide((inv[3] * (v->s.l + .5f) + inv[4] * (y + .5f) + inv[5]) * k);
     int from = 0, to = n;
     reach(sx, stepx, ((int64_t) d->w << 16) >> shift, &from, &to);
     reach(sy, stepy, ((int64_t) d->h << 16) >> shift, &from, &to);

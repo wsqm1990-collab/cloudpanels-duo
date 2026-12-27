@@ -28,6 +28,8 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           BUILD_NUMBER=999 bash build.sh 2>&1 | tee test-out/montar.log
           cp out/CloudPanels*.apk apk/
+          BUILD_NUMBER=998 ENSAIO=mesa ENSAIO_ABI=armeabi-v7a bash build.sh 2>&1 | tee test-out/ensaio.log
+          cp out-mesa/Duo*.apk apk/
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -47,7 +49,7 @@ jobs:
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[antigo]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -89,9 +91,12 @@ jobs:
     needs: montar
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/download-artifact@v4
         with:
           name: apk
@@ -102,7 +107,7 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
           { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
           python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
-          bash ci/arm.sh 2>&1 | tee test-out/arm.log
+          ARM_TUDO="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || '' }}" bash ci/arm.sh 2>&1 | tee test-out/arm.log
       - name: Guardar
         if: always()
         run: |
