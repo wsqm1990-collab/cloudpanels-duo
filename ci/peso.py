@@ -199,7 +199,8 @@ def passos(passo):
             abre()
             time.sleep(4)
             android = sh('date +%H:%M').strip()
-            certa = [time.strftime('%H:%M', time.gmtime(time.time() - 3 * 3600 + d)) for d in (-60, 0, 60)]
+            dele = sh('date +%s').strip()  # O relógio dele, e não o do computador: outro ensaio pode tê-lo mudado.
+            certa = [time.strftime('%H:%M', time.gmtime((int(dele) if dele.isdigit() else time.time()) - 3 * 3600 + d)) for d in (-60, 0, 60)]
             na_tela = [t for t in textos() if re.fullmatch(r'\d\d:\d\d', t)]
             foto('peso-hora')
             assert na_tela and na_tela[0] in certa, f'na tela {na_tela}, certa {certa[1]}, Android {android}'
