@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Roteiro do emulador: usa o app como o Walter usaria, confere e fotografa cada tela."""
+"""Roteiro do emulador: usa o app como o dono do tablet usaria, confere e fotografa cada tela."""
 import glob, json, os, re, subprocess, sys, time, traceback, urllib.request
 import xml.etree.ElementTree as ET
 

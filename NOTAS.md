@@ -6,6 +6,7 @@ Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao 
 - Capas na biblioteca, zoom com letras nítidas e aviso claro quando algo dá errado.
 - HQs e pastas inteiras salvas no cartão, para ler sem internet.
 - Leitura junto com o iPad, na mesma página, com a conta de sincronização do CloudPanels. As coleções e ordens de leitura do iPad também aparecem aqui.
+- Leitor de QR refeito para a câmera do Tab 3, que não tem foco.
 
 **Desenho**
 - A mão apoiada na tela não corta nem risca o traço.

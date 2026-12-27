@@ -4,6 +4,11 @@ App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, te
 
 O pacote é `os.cloudpanels.duo.lite`. Ele fica ao lado do Duo 0.3.0 (`os.cloudpanels.duo`), sem substituir nem apagar nada. Não altera o CloudPanels do iPad: só usa a mesma conta de sincronização dele, e só depois que o dono entra.
 
+<p><img src="telas/01-Inicio.png" width="195"> <img src="telas/02-Tutorial.png" width="195"> <img src="telas/06-Continuar-de-onde-parou.png" width="195"> <img src="telas/05-Leitor.png" width="195"></p>
+<p><img src="telas/04-Pasta-do-MEGA.png" width="195"> <img src="telas/07-Colecoes-do-iPad.png" width="195"> <img src="telas/09-Salvas-no-cartao.png" width="195"> <img src="telas/10-Desenhar.png" width="195"></p>
+
+*Telas do Android 4.4 simulado, com HQs de teste.*
+
 ## Instalar
 
 1. No celular, baixe `CloudPanels_Duo_Lite_Bluetooth.zip` em [Releases](../../releases/latest).
@@ -15,7 +20,7 @@ As versões seguintes o próprio app busca: segure o logotipo no alto da tela e 
 ## Usar
 
 - **Tocar** em Ler ou Desenhar continua de onde parou. **Segurar** abre a biblioteca ou a galeria. Segurar o logotipo abre os ajustes, onde também está o tutorial.
-- **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
+- **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
 - **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; dois toques ou dois dedos aproximam. Volume também vira página.
 - **Salvar no tablet**: segure uma HQ, ou uma pasta inteira, na biblioteca do MEGA. As cópias vão para o cartão de memória e abrem sem internet, na mesma página da HQ do MEGA.
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad. Antes da primeira gravação, a lista que estava na conta é guardada no tablet.
