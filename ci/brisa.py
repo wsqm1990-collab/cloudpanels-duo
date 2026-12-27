@@ -493,6 +493,16 @@ def passos(passo):
         time.sleep(.6)
         foto('raposa-camadas')
         tecla(4)
+        barra('Pincel')
+        if not acha('Pintura', exato=True):
+            barra('Pincel')
+        toca('Pintura', exato=True, depois=1.2)
+        foto('raposa-pinceis')
+        tecla(4)
+        barra('Cor')
+        toca('Disco', exato=True, depois=.8)
+        foto('raposa-cores')
+        tecla(4)
 
 
     @passo('desenho: deitado, as barras e as janelas cabem', 'desenho')

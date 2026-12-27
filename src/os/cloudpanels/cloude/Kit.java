@@ -346,6 +346,8 @@ public final class Kit {
           ? (LinearLayout.LayoutParams) control.getLayoutParams()
           : new LinearLayout.LayoutParams(-2, -2);
       r.addView(control, at);
+      // The name of a switch turns it too.
+      if (control instanceof Flip) r.setOnClickListener(x -> control.performClick());
     }
     put(card, r);
     return r;

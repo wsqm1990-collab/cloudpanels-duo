@@ -11,6 +11,37 @@ def letra(x, y, alto=30, n=26, semente=1):
     return [(round(x + i * 5.2), round(y + alto / 2 * math.sin(i * 1.3 + semente) * (.6 + .4 * math.sin(i * .37 * semente)))) for i in range(n)]
 
 
+def a_mao(linhas):
+    """Escreve de verdade, letra por letra: cada linha é uma lista de traços (ci/letras.json)."""
+    lote, t = [], 0
+    def vai():
+        nonlocal lote, t
+        if lote:
+            dedos(*lote)
+        lote, t = [], 0
+    for linha in linhas:
+        for s in linha:
+            if len(lote) + len(s) > 120:
+                vai()
+            lote.append((t, 'D', 0, [(0, *s[0], 14)]))
+            for q in s[1:]:
+                t += 8
+                lote.append((t, 'M', 0, [(0, *q, 14)]))
+            t += 8
+            lote.append((t, 'U', 0, [(0, *s[-1], 14)]))
+            t += 34
+    vai()
+
+
+def tinta_da_caneta(n):
+    """A enésima cor da caneta."""
+    toca('Caneta', exato=True)
+    if not acha('Espessura'):
+        toca('Caneta', exato=True)
+    v = [list(map(int, re.findall(r'-?\d+', e.get('bounds')))) for e in tela().iter('node') if e.get('content-desc') == 'Tinta']
+    ponto((v[n][0] + v[n][2]) // 2, (v[n][1] + v[n][3]) // 2, .8)
+
+
 def relogio(hora):
     """Acerta o relógio do Android simulado, para os lembretes não fazerem esperar."""
     dia = sh('date +%Y%m%d').strip()
@@ -189,6 +220,33 @@ def passos(passo):
         toca('Noite', exato=True)
         toca('Usar este papel', exato=True, depois=1.2)
         foto('papel-roteiro')
+
+    @passo('escrever: uma página inteira, com letra pequena', 'escrita')
+    def _():
+        if not acha('Caderno novo', exato=True):
+            toca('Voltar', exato=True, depois=1.5)
+        toca('Caderno novo', exato=True)
+        espera('Capa')
+        escreve('roteiros')
+        toca('Criar', exato=True, depois=2)
+        espera('Caneta', exato=True)
+        linhas = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'letras.json')))
+        t = time.time()
+        tinta_da_caneta(0)
+        a_mao(linhas[:6])
+        tinta_da_caneta(2)
+        a_mao(linhas[6:7])
+        tinta_da_caneta(0)
+        a_mao(linhas[7:])
+        toca('Marca-texto', exato=True)
+        risca([(70 + 9 * i, 363) for i in range(41)], passo_ms=9)
+        time.sleep(1)
+        foto('roteiro-a-mao')
+        toca('Voltar', exato=True, depois=1.5)
+        foto('dois-cadernos')
+        toca('Caderno ideias da serie', depois=2)
+        espera('Caneta', exato=True)
+        return f'{sum(len(l) for l in linhas)} traços em {time.time() - t:.0f} s'
 
     @passo('escrever: exportar o caderno em PDF', 'escrita')
     def _():

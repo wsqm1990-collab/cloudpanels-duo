@@ -470,7 +470,8 @@ final class Voice {
     }
     if (band != null) band.duck(true);
     String lang = into() || l.optString("translation").equals(l.optString("text")) ? "pt-BR" : script.optString("language", "en-US");
-    Locale to = lang.startsWith("pt") ? new Locale("pt", "BR") : Locale.forLanguageTag(lang);
+    String[] tag = lang.split("[-_]");
+    Locale to = lang.startsWith("pt") ? new Locale("pt", "BR") : new Locale(tag[0], tag.length > 1 ? tag[1] : "");
     int has = speech.isLanguageAvailable(to);
     if (has < TextToSpeech.LANG_AVAILABLE) {
       quiet();
