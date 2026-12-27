@@ -155,8 +155,10 @@ public final class Desk extends Activity {
   private void tour() {
     page = TOUR;
     // Who already saw the first one goes straight to what is new.
-    boolean seen = pref.getBoolean("tour050", false) && !pref.getBoolean("tour060", false);
-    pref.edit().putBoolean("tour050", true).putBoolean("tour060", true).apply();
+    boolean before = pref.getBoolean("tour050", false), seen = before && !pref.getBoolean("tour060", false);
+    SharedPreferences.Editor e = pref.edit().putBoolean("tour050", true).putBoolean("tour060", true);
+    if (!before) e.putInt("novidade", NEWS);
+    e.apply();
     tour = new Tour(k, this::start);
     root(tour.view());
     if (seen) tour.go(5);
@@ -169,6 +171,20 @@ public final class Desk extends Activity {
     } catch (ActivityNotFoundException e) {
       k.toast("Esta parte não está no app.");
     }
+  }
+
+  private static final int NEWS = 70;
+
+  /** What came with this version, told once to who was here before it. */
+  private void once() {
+    if (!active || page != START || Health.calm() || pref.getInt("novidade", 0) >= NEWS || !k.open.isEmpty()) return;
+    pref.edit().putInt("novidade", NEWS).apply();
+    Kit.Sheet s = k.sheet("Novo: o seu MEGA aqui dentro");
+    s.say("Agora você entra no MEGA com o e-mail e a senha, como no CloudPanels do iPad, e escolhe a pasta direto no tablet. O QR Code e o link continuam funcionando.");
+    s.go("Entrar no MEGA", "cloud", Kit.MAIN, () -> toRead("mega"));
+    s.go("Depois", null, Kit.SECOND, () -> {});
+    s.say("Fica em Biblioteca, Adicionar.");
+    s.show();
   }
 
   private void toRead(String where) {
@@ -242,6 +258,7 @@ public final class Desk extends Activity {
     root(all);
     tick();
     fill();
+    new Handler().post(this::once);
   }
 
   private LinearLayout quick() {

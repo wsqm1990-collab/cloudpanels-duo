@@ -79,6 +79,9 @@ def _():
     while acha('Avançar', exato=True):
         toca('Avançar', S, exato=True, depois=3)
     toca('Começar', S, exato=True, depois=6)
+    if acha('Novo: o seu MEGA'):
+        foto('pub-novo-mega')
+        toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
     foto('pub-depois-inicio')
     toca('Desenhar', S, exato=True, depois=10)

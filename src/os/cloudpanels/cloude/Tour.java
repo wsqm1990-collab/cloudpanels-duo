@@ -1,5 +1,6 @@
 package os.cloudpanels.cloude;
 
+import android.content.Intent;
 import android.graphics.*;
 import android.os.SystemClock;
 import android.view.*;
@@ -133,6 +134,10 @@ final class Tour {
     set(back, n == 0 ? "Pular" : "Voltar", n == 0 ? end : () -> go(page - 1));
     set(next, last ? "Começar" : "Avançar", () -> go(page + 1));
     extra.setVisibility(View.GONE);
+    if (n == 2)
+      show(
+          "Entrar no MEGA agora",
+          () -> k.a.startActivity(new Intent().setClassName(k.a, "os.cloudpanels.reader.Home").putExtra("destino", "mega")));
     if (n == 4 && !Together.of(k.a).on()) show("Entrar na conta agora", () -> Care.account(k, () -> go(4)));
     if (n == 7 && Radio.level(k.a) < 0) show("Conectar ao Wi-Fi agora", () -> Quick.networks(k));
     if (last && !Care.home(k.a))

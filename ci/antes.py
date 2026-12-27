@@ -82,6 +82,9 @@ def passos(passo):
         while acha('Avançar', exato=True):
             toca('Avançar', exato=True, depois=.8)
         toca('Começar', exato=True)
+        espera('Novo: o seu MEGA aqui dentro', 20)
+        foto('depois-novo-mega')
+        toca('Depois', exato=True)
         espera('Página 40 de 60', 20)
         time.sleep(1.5)
         foto('depois-inicio')
