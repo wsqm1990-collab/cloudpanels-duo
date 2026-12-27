@@ -13,7 +13,7 @@ for v in "brisa vfpv3-d16" "brisaneon neon"; do
   read -r nome fpu <<< "$v"
   "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor" -lz -lm
   "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/sound.c tests/motor/som.c -o "$T/som" -lm
-  "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/key.c tests/motor/chave.c -o "$T/chave"
+  "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/{key,cash}.c tests/motor/chave.c -o "$T/chave"
   mkdir -p "$T/$nome"
   echo "== $nome ($fpu)"
   time "$Q" -cpu cortex-a9 "$T/motor" "$T/$nome" assets/pinceis.txt

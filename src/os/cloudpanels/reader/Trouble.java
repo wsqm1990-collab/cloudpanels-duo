@@ -22,9 +22,9 @@ final class Trouble {
       case "mega-9":
         return "O e-mail ou a senha não conferem. Cuidado com letras maiúsculas e espaços, e tente de novo.";
       case "mega-26":
-        return "Sua conta usa verificação em duas etapas. Digite o código de 6 números do seu aplicativo de verificação.";
+        return "Sua conta usa verificação em duas etapas. Espere o código mudar no seu aplicativo de verificação e digite o novo na hora: assim ele vale por mais tempo.";
       case "mega-5":
-        return "O código não confere. Espere aparecer o próximo no seu aplicativo de verificação e digite esse.";
+        return "O código não confere, ou venceu enquanto o tablet respondia ao MEGA. Espere aparecer o próximo no seu aplicativo e digite na hora.";
       case "mega-6":
         return "Foram muitas tentativas, e o MEGA pede uma pausa. Espere cerca de uma hora e tente de novo.";
       case "mega-13":
@@ -34,8 +34,11 @@ final class Trouble {
       case "mega-versao":
       case "mega-incompleta":
         return "Esta conta entra no MEGA de um jeito que o tablet não conhece. Use o QR Code ou o link da pasta.";
+      case "mega":
+      case "format":
+        return "O MEGA respondeu de um jeito que o app não esperava. Tente de novo ou, se continuar, use o QR Code da pasta.";
     }
-    return of(e);
+    return e instanceof org.json.JSONException ? entering(new IOException("mega")) : of(e);
   }
 
   static String of(Throwable e) {

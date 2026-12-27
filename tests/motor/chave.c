@@ -1,4 +1,5 @@
-// A conta que transforma a senha do MEGA em chave: comparada com a do Python (hashlib.pbkdf2_hmac).
+// As duas contas longas da entrada no MEGA, comparadas com as do Python (hashlib): a que transforma a senha em chave,
+// e a que responde à verificação que ele pede.
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -26,6 +27,14 @@ static const Case all[] = {
    "\152\057\126\343\312\321\166\026\375\167\205\220\262\350\356\354\273\245\115\227\110\226\373\223\257\246\042\000\251\347\136\216\350\373\127\156\341\375\250\207\255\133\210\024\117\253\015\132\266\173\356\075\026\146\053\313\360\243\103\014\270\320\006\366"},
 };
 
+static const struct { const char *token; unsigned n, top; } sums[] = {
+  {"\312\300\171\037\306\141\071\121\064\374\202\324\225\177\155\111\242\124\321\166\173\031\131\245\012\156\164\234\333\270\032\335\254\365\136\006\075\107\112\175\376\056\070\267\060\025\301\073", 0u, 0x206eb361u},
+  {"\020\374\173\234\367\014\073\077\035\222\075\301\245\047\267\274\322\126\155\043\150\340\307\341\125\106\046\264\203\325\154\042\123\366\375\154\351\232\032\140\367\354\037\317\263\015\136\041", 1u, 0x4611cb40u},
+  {"\231\001\276\053\050\356\227\067\053\354\165\223\255\275\375\022\210\321\315\255\341\000\302\123\330\010\370\203\350\207\351\135\243\050\123\327\301\250\274\171\171\060\332\027\376\324\177\321", 255u, 0xfa2fd381u},
+  {"\266\062\242\351\110\262\257\055\111\247\176\263\274\055\277\046\174\064\321\232\210\275\042\364\153\306\270\045\147\316\165\164\142\216\210\137\332\240\112\064\161\164\371\302\266\334\360\320", 65537u, 0xe75e260eu},
+  {"\042\012\042\066\150\035\062\045\347\060\316\176\031\025\124\056\214\352\314\357\364\124\021\243\154\144\361\056\356\376\350\113\156\011\205\103\250\335\345\276\217\251\351\361\202\147\024\037", 16909060u, 0x5d4e8b46u},
+};
+
 int main(void) {
   int bad = 0, n = sizeof all / sizeof *all;
   for (int i = 0; i < n; i++) {
@@ -37,5 +46,10 @@ int main(void) {
     if (!ok || i == n - 1) printf("%s: senha de %d, sal de %d, %d voltas, %.0f ms\n", ok ? "ok" : "ERRADO", all[i].n, all[i].m, all[i].turns, (clock() - t) * 1000.0 / CLOCKS_PER_SEC);
   }
   printf("chave da senha: %d de %d certas\n", n - bad, n);
+  int wrong = 0, m = sizeof sums / sizeof *sums;
+  clock_t t = clock();
+  for (int i = 0; i < m; i++) wrong += key_cash((const unsigned char *) sums[i].token, sums[i].n) != sums[i].top;
+  printf("verificação do MEGA: %d de %d certas, %.0f ms por tentativa\n", m - wrong, m, (clock() - t) * 1000.0 / CLOCKS_PER_SEC / m);
+  bad += wrong;
   return bad != 0;
 }

@@ -894,8 +894,28 @@ def main():
         foto('conexoes-de-verdade')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
+        # O MEGA de verdade, com uma conta que não existe: ele responde à entrada, e o app entende a resposta.
+        fecha()
+        abre()
+        toca('Biblioteca', exato=True)
+        toca('Adicionar quadrinhos', 25)
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('ensaio-cloudeos@example.com')
+        tecla(66, .5)
+        escreve('esta conta não existe'.replace('ã', 'a'))
+        tecla(66, 1)
+        # O que ele responde depende do dia; o que não pode é o app não entender.
+        fim, disse = time.time() + 150, ''
+        while not disse:
+            v = textos()
+            disse = next((x for x in v if re.search('não conferem|muitas tentativas|ocupado|Sem resposta|não terminou', x)), '')
+            assert not any('não esperava' in x or 'não conhece' in x for x in v), v
+            assert time.time() < fim, v
+        foto('mega-de-verdade')
+        tecla(4)
         sem_queda()
-        return t
+        return t + ' · entrada no MEGA: ' + disse[:60]
 
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():

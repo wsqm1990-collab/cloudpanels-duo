@@ -61,6 +61,7 @@ final class Mine {
           eye.setImageDrawable(k.glyph(seen[0] ? "noeye" : "eye", 21, seen[0] ? k.accent : Ink.MUTED));
           eye.setContentDescription(seen[0] ? "Esconder a senha" : "Mostrar a senha");
         });
+    eye.setFocusable(false);
     k.add(r, eye, 48, 50);
     k.put(s.body, r);
     k.gap(s.body, 9);
@@ -92,6 +93,7 @@ final class Mine {
                   ? "Preencha o e-mail e a senha."
                   : !number.isEmpty() && number.length() != 6 ? "O código tem 6 números." : "";
           say.setText(wrong);
+          say.setTextColor(Ink.WARM);
           say.setVisibility(wrong.isEmpty() ? View.GONE : View.VISIBLE);
           s.fit();
           if (!wrong.isEmpty()) return;
@@ -114,6 +116,7 @@ final class Mine {
             }
           }.start();
         };
+    k.enter(mail, pass::requestFocus); // By itself Android goes to what is below the last letter, which may be something else.
     k.enter(pass, () -> {
       if (code.getVisibility() == View.VISIBLE && code.length() == 0) code.requestFocus();
       else ok.run();
@@ -123,6 +126,7 @@ final class Mine {
     k.gap(s.body, 5);
     s.say("A senha serve só para esta entrada, direto com o MEGA, e não fica guardada no tablet. O app só lê: nada muda no seu MEGA.");
     s.show();
+    s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // MEGA may ask for a long sum.
     k.keyboard(before == null ? mail : pass);
   }
 
@@ -130,7 +134,8 @@ final class Mine {
   private void watch(Kit.Sheet s, TextView say, boolean[] busy) {
     if (!s.on() || !busy[0]) return;
     if (Cloud.solving && say.getVisibility() != View.VISIBLE) {
-      say.setText(Links.SOLVING);
+      say.setText("O MEGA pede uma verificação de quem entra, e o tablet está respondendo sozinho. Pode levar um ou dois minutos: deixe esta tela aberta.");
+      say.setTextColor(Ink.TEXT);
       say.setVisibility(View.VISIBLE);
       s.fit();
     }
@@ -172,6 +177,7 @@ final class Mine {
       code.requestFocus();
     } else if (m.equals("mega-9") || m.equals("mega-2")) pass.requestFocus();
     say.setText(Trouble.entering(bad));
+    say.setTextColor(Ink.WARM);
     say.setVisibility(View.VISIBLE);
     s.fit();
   }
@@ -222,7 +228,7 @@ final class Mine {
 
   /** The first time, a large account takes a while: how far it is. */
   private void counting(Kit.Sheet s, TextView say, boolean[] busy) {
-    say.postDelayed(
+    a.handler.postDelayed(
         () -> {
           if (!busy[0] || !s.on()) return;
           int n = Account.passed;

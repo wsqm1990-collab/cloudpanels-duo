@@ -25,18 +25,26 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Montar
+        if: "!contains(github.event.head_commit.message, '[mega]')"
         run: |
           mkdir -p test-out apk
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
           cp out-mesa/Duo*.apk apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
+      - name: O MEGA de verdade, com uma conta que não existe
+        if: contains(github.event.head_commit.message, '[mega]')
+        run: |
+          mkdir -p test-out
+          node tests/e2e/mega-de-verdade.mjs 2>&1 | tee test-out/mega.txt
       - name: KVM
+        if: "!contains(github.event.head_commit.message, '[mega]')"
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Android 4.4
+        if: "!contains(github.event.head_commit.message, '[mega]')"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 19

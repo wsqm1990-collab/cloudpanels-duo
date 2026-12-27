@@ -357,62 +357,53 @@ final class Films {
     }
   }
 
+  /** He enters in his MEGA, opens a folder, and the comics come down. */
   private void cloud(Canvas c, float t) {
-    // The phone, with its code.
-    box(c, 6.2f, 29.2f, 29.6f, 52.6f, 4.8f, INK);
-    box(c, 7, 30, 28, 51, 4, 0xfff1f3ee);
-    box(c, 9, 33.5f, 24, 43, 1.5f, 0xff16304a);
-    box(c, 11.5f, 39, 19, 19, 1, 0xffffffff);
-    java.util.Random random = new java.util.Random(5);
-    p.setColor(INK);
-    for (int i = 0; i < 64; i++)
-      if (random.nextInt(100) < 52)
-        c.drawRect(12.6f + i % 8 * 2.1f, 40.1f + i / 8 * 2.1f, 14.8f + i % 8 * 2.1f, 42.3f + i / 8 * 2.1f, p);
-    for (int i = 0; i < 3; i++) {
-      float x = i == 1 ? 24.4f : 12.6f, y = i == 2 ? 51.9f : 40.1f;
-      box(c, x - .5f, y - .5f, 6, 6, .2f, 0xffffffff);
-      box(c, x, y, 5, 5, .4f, INK);
-      box(c, x + 1, y + 1, 3, 3, .2f, 0xffffffff);
-      box(c, x + 1.7f, y + 1.7f, 1.6f, 1.6f, .1f, INK);
-    }
-    word(c, "MEGA", 21, 69, 5.6f, 0xffff6b5e, true);
-    // The tablet looks at it, and then the covers come.
-    tablet(c, 51, 25, 40, 58);
-    float seen = part(t, .28f, .36f), come = part(t, .4f, .84f);
-    if (come <= 0) {
-      float k = 1 + .05f * (float) Math.sin(t * 40), a = 12 * k, b = 5;
-      box(c, 63, 46, 16, 16, 1, 0xff223c56);
-      for (int i = 0; i < 9; i++) if (i != 5) box(c, 65 + i % 3 * 4.4f, 48 + i / 3 * 4.4f, 3.2f, 3.2f, .4f, 0xff56718c);
-      path.rewind();
-      for (int i = 0; i < 4; i++) {
-        float sx = i % 2 == 0 ? -1 : 1, sy = i < 2 ? -1 : 1;
-        path.moveTo(71 + sx * a, 54 + sy * (a - b));
-        path.lineTo(71 + sx * a, 54 + sy * a);
-        path.lineTo(71 + sx * (a - b), 54 + sy * a);
+    tablet(c, 29, 24, 42, 58);
+    float mail = part(t, .04f, .14f), pass = part(t, .17f, .3f), go = part(t, .33f, .38f) * (1 - part(t, .41f, .46f));
+    float pick = part(t, .55f, .6f) * (1 - part(t, .63f, .68f)), come = part(t, .66f, .92f);
+    if (t < .44f) {
+      word(c, "MEGA", 50, 38, 6.4f, 0xffff6b5e, true);
+      box(c, 33, 42.5f, 34, 7.4f, 1.6f, CARD);
+      box(c, 35.6f, 45.3f, 23 * mail, 1.9f, .9f, 0xfff3f5f8);
+      box(c, 33, 52, 34, 7.4f, 1.6f, CARD);
+      p.setColor(0xfff3f5f8);
+      for (int i = 0; i < (int) (8 * pass + .01f); i++) c.drawCircle(37 + 3.1f * i, 55.7f, 1, p);
+      box(c, 33, 63, 34, 8.6f, 2, go > .4f ? 0xffe2f7a8 : LIME);
+      word(c, "Entrar", 50, 69.6f, 4.6f, INK, true);
+      if (go > 0) hand(c, 57, 68, go, false);
+    } else if (come <= 0) {
+      String[] names = {"HQs", "Fotos", "Trabalho"};
+      for (int i = 0; i < 3; i++) {
+        float y = 32 + 13 * i;
+        box(c, 32, y, 36, 11, 2, i == 0 && pick > .4f ? 0xff35506c : CARD);
+        box(c, 34.6f, y + 3, 3.4f, 2, .6f, i == 0 ? LIME : 0xff56718c);
+        box(c, 34.6f, y + 3.8f, 7, 4.6f, .8f, i == 0 ? LIME : 0xff56718c);
+        word(c, names[i], 44.5f, y + 7.2f, 4.6f, 0xfff3f5f8, false);
       }
-      line(c, seen > .5f ? LIME : 0xffffffff, 1.6f);
+      if (pick > 0) hand(c, 58, 38, pick, false);
     } else {
       for (int i = 0; i < 6; i++) {
         float k = Math.max(0, Math.min(1, come * 7 - i));
-        if (k > 0) comic(c, 54 + i % 3 * 12, 30 + i / 3 * 20 + 6 * (1 - k), 10.4f, 16, i % 2);
+        if (k > 0) comic(c, 32 + i % 3 * 12.6f, 30 + i / 3 * 20 + 6 * (1 - k), 10.8f, 16.6f, i % 2);
       }
-      box(c, 54, 74.5f, 34, 2, 1, 0xff28405a);
-      box(c, 54, 74.5f, 34 * come, 2, 1, LIME);
+      box(c, 32, 74.5f, 36, 2, 1, 0xff28405a);
+      box(c, 32, 74.5f, 36 * come, 2, 1, LIME);
     }
     // The cloud, and the pages coming down.
     p.setColor(LIME);
     for (int i = 0; i < 4 && come > 0 && come < 1; i++) {
       float k = (t * 4 + i / 4f) % 1;
-      c.drawCircle(56 + 13 * k, 19 + 8 * k * k, 1.1f, p);
+      c.drawCircle(50 + (i % 2 == 0 ? -5 : 5), 20 + 9 * k, 1.1f, p);
     }
-    for (int pass = 0; pass < 2; pass++) {
-      float o = pass == 0 ? .8f : 0;
-      int color = pass == 0 ? INK : 0xffdfeaf3;
+    for (int pass0 = 0; pass0 < 2; pass0++) {
+      float o = pass0 == 0 ? .8f : 0;
+      int color = pass0 == 0 ? INK : 0xffdfeaf3;
       p.setColor(color);
-      c.drawCircle(34, 15.5f, 6 + o, p);
-      c.drawCircle(42.5f, 11.5f, 8 + o, p);
-      c.drawCircle(51.5f, 15.5f, 6 + o, p);
-      box(c, 28 - o, 14.6f - o, 29.5f + 2 * o, 7 + 2 * o, 3.5f + o, color);
+      c.drawCircle(41.2f, 14, 6 + o, p);
+      c.drawCircle(49.7f, 10, 8 + o, p);
+      c.drawCircle(58.7f, 14, 6 + o, p);
+      box(c, 35.2f - o, 13.1f - o, 29.5f + 2 * o, 7 + 2 * o, 3.5f + o, color);
     }
   }
 
