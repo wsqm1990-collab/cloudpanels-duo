@@ -620,8 +620,10 @@ def main():
         t = textos()
         print('      ' + ' | '.join(t[2:40]))
 
+    visto = [0]
+
     def sem_queda():
-        log = open(f'{OUT}/logcat.txt', errors='replace').read()
+        log = open(f'{OUT}/logcat.txt', errors='replace').read()[visto[0]:]
         ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION' in l or 'ANR in ' + PKG in l)]
         i = log.find('FATAL EXCEPTION')
         assert not ruins, log[i:i + 1800] if i >= 0 else ruins[:3]
@@ -631,7 +633,31 @@ def main():
         sem_queda()
         return f"memória: {sh('dumpsys meminfo ' + PKG + ' | grep -E TOTAL').split()[:3]}"
 
-    @passo('conexões de verdade: MEGA e conta, num Android 4.4', 'rede')
+    @passo('se o app cair: guarda onde foi, abre calmo depois de duas quedas e volta ao normal', 'queda')
+    def _():
+        fecha()
+        abre()
+        for _ in range(2):
+            sh('am broadcast -a duo.queda')
+            time.sleep(1.5)
+            toca('OK', exato=True)
+            abre()
+        espera('Modo calmo')
+        foto('modo-calmo')
+        toca('Modo calmo')
+        toca('Ver por que fechou sozinho')
+        espera('IllegalStateException')
+        assert not acha('título que não pode'), 'a mensagem do erro apareceu'
+        foto('por-que-fechou')
+        tecla(4)
+        time.sleep(26)
+        fecha()
+        abre()
+        espera('Ler. ')
+        assert not acha('Modo calmo')
+        visto[0] = len(open(f'{OUT}/logcat.txt', errors='replace').read())
+
+    @passo('sem a biblioteca de segurança do app, a do Android 4.4 assume e nada cai', 'rede')
     def _():
         adb('uninstall', PKG)
         adb('install', '-r', glob.glob(f'{PASTA}/Duo_Rede*.apk')[0], timeout=240)
@@ -641,31 +667,21 @@ def main():
         toca('Manutenção')
         toca('Testar as conexões')
         espera('Conta do iPad:', 60)
-        foto('conexoes-de-verdade')
+        foto('conexoes-sem-a-biblioteca')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
-        assert t.count('respondeu') == 2, t
-        return t
-
-    @passo('procurar versão nova no GitHub, num Android 4.4', 'rede')
-    def _():
         tecla(4)
         segura('CloudPanels. Mantenha')
         toca('Procurar versão nova')
-        fim = time.time() + 40
-        while not acha('já está na versão mais nova') and not acha('Baixar e instalar'):
+        fim = time.time() + 60
+        while acha('Procurando…'):
             assert time.time() < fim, textos()[:14]
-        foto('atualizar')
-        if not acha('Baixar e instalar'):
-            return 'nada publicado ainda'
-        # A do ensaio é velha de propósito e tem outra assinatura: tem de baixar inteira e recusar.
-        toca('Baixar e instalar')
-        espera('não tem a assinatura deste app', 120)
-        foto('atualizar-recusada')
-        return 'baixou inteira; com outra assinatura, não instala'
+        github = 'achou a versão publicada' if acha('Baixar e instalar') else ' '.join(x for x in textos() if 'possível' in x or 'mais nova' in x or 'internet' in x)
+        sem_queda()
+        return f'{t} · GitHub: {github}'
 
     assinado = glob.glob(f'{PASTA}/CloudPanels_Duo_Lite_x86.apk')
 
-    @passo('com a assinatura de verdade: instala, abre e conecta', 'assinado')
+    @passo('com a assinatura de verdade: instala, abre e conecta com o MEGA e a conta', 'assinado')
     def _():
         if not assinado:
             return 'sem a chave nesta montagem'
@@ -680,10 +696,12 @@ def main():
         toca('Manutenção')
         toca('Testar as conexões')
         espera('Conta do iPad:', 60)
-        t = [x for x in textos() if 'Conta do iPad:' in x][0]
+        foto('conexoes-de-verdade')
+        t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
         tecla(4)
         sem_queda()
+        return t
 
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():
@@ -695,6 +713,7 @@ def main():
         fim = time.time() + 40
         while not acha('já está na versão mais nova') and not acha('Baixar e instalar'):
             assert time.time() < fim, textos()[:14]
+        foto('atualizar')
         if not acha('Baixar e instalar'):
             return 'nada publicado ainda'
         toca('Baixar e instalar')

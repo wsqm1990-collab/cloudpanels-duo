@@ -28,6 +28,8 @@ for abi in $ABIS; do
   mkdir -p "$OUT/stage/lib/$abi"
   unzip -joq lib/pdfium.aar "jni/$abi/*.so" -d "$OUT/stage/lib/$abi/"
   unzip -joq lib/conscrypt-android-2.5.3.aar "jni/$abi/*.so" -d "$OUT/stage/lib/$abi/"
+  # Na versão da rede, falta de propósito a biblioteca de segurança do app: a do Android 4.4 tem de assumir.
+  if [ "$ENSAIO" = rede ]; then rm "$OUT/stage/lib/$abi/libconscrypt_jni.so"; fi
 done
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
 "$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg \

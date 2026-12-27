@@ -364,6 +364,7 @@ public final class Home extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    Health.watch(this);
     Meter.begin(Meter.HOME);
     p = getSharedPreferences("independent", MODE_PRIVATE);
     lang = bound(p.getInt("lang", 1), 0, 2);
