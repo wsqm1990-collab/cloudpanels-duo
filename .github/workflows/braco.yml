@@ -1,0 +1,45 @@
+name: ARM
+# O instalador do tablet, com o código do processador dele, num Android 4.4 ARM. Leva perto de uma hora:
+# só quando o ramo "braco" recebe alguma coisa. Não publica nada.
+on:
+  push:
+    branches: [braco]
+permissions:
+  contents: write
+concurrency:
+  group: braco
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  arm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Montar para o tablet
+        run: |
+          mkdir -p test-out apk
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" "platform-tools" "system-images;android-19;default;armeabi-v7a" > test-out/sdk.log 2>&1 || tail -5 test-out/sdk.log
+          BUILD_NUMBER=999 bash build.sh 2>&1 | tee test-out/montar.log
+          cp out/CloudPanels*.apk apk/
+      - name: O motor no processador do tablet
+        run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q qemu-user-static libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3 > /dev/null || true
+          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
+          bash tests/braco.sh 2>&1 | tee test-out/braco.log || echo "FALHOU" | tee -a test-out/braco.log
+      - name: Android 4.4 ARM
+        run: bash ci/arm.sh 2>&1 | tee test-out/arm.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "arm ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git add RESUMO.txt teste
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-braco
