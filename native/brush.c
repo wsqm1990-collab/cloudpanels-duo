@@ -14,7 +14,7 @@ const uint8_t bayer[8][8] = {
 #define GRAIN 256
 
 const int brisa_shapes = 14, brisa_grains = 11;
-Tex brisa_shape[14], brisa_grain[11];
+Tex brisa_shape[14 + OWN], brisa_grain[11 + OWN];
 
 /* ---- Noise that repeats without a seam ---- */
 
@@ -67,7 +67,7 @@ static void mips(Tex *t) {
   t->mip[0] = t->px;
   t->levels = 1;
   for (int s = t->side / 2; s >= 4 && t->levels < 8; s /= 2) {
-    uint8_t *o = malloc((size_t) s * s), *i = t->mip[t->levels - 1];
+    uint8_t *o = t->mip[t->levels] ? t->mip[t->levels] : malloc((size_t) s * s), *i = t->mip[t->levels - 1];
     if (!o) return;
     for (int y = 0; y < s; y++)
       for (int x = 0; x < s; x++) o[y * s + x] = (uint8_t) ((i[(2 * y) * 2 * s + 2 * x] + i[(2 * y) * 2 * s + 2 * x + 1] + i[(2 * y + 1) * 2 * s + 2 * x] + i[(2 * y + 1) * 2 * s + 2 * x + 1] + 2) / 4);
@@ -98,7 +98,7 @@ static void shape(int k) {
     return;
   }
   uint32_t s = 7919u * (k + 3);
-  static float list[900 * 4];
+  float list[900 * 4];
   int n = 0;
   if (k == 3 || k == 5 || k == 13 || k == 2) {
     int many = k == 3 ? 64 : k == 5 ? 520 : k == 13 ? 11 : 210;
@@ -217,9 +217,33 @@ static void grain(int k) {
   t->mip[0] = o;
 }
 
-static void textures(void) {
-  for (int i = 0; i < brisa_shapes; i++) shape(i);
-  for (int i = 0; i < brisa_grains; i++) grain(i);
+/* Shapes first, then papers from 20 on. In this order each half takes the same time: the tablet has two processors. */
+static const uint8_t todo[] = {29, 28, 9, 1, 25, 0, 2, 3, 4, 5, 6, 7, 22, 23, 26, 27, 21, 11, 30, 12, 24, 8, 10, 13, 20};
+
+static void some(void *c, int a, int b) {
+  for (int i = a; i < b; i++) {
+    if (todo[i] < 20) shape(todo[i]);
+    else grain(todo[i] - 20);
+  }
+}
+
+static void textures(void) { par(0, sizeof todo, 1, some, 0); }
+
+/* A shape or a paper from a picture. The memory of a place is never given back: a stroke that is still using
+ * it only sees it change. */
+int tip_put(int grain, int place, const uint8_t *px) {
+  if (place < 0 || place >= OWN) return 0;
+  Tex *t = grain ? &brisa_grain[brisa_grains + place] : &brisa_shape[brisa_shapes + place];
+  uint8_t *o = t->px ? t->px : malloc(TIP * TIP);
+  if (!o) return 0;
+  memcpy(o, px, TIP * TIP);
+  Tex n = *t;
+  n.px = n.mip[0] = o;
+  n.side = TIP;
+  n.levels = 1;
+  if (!grain) mips(&n);
+  *t = n;
+  return 1;
 }
 
 /* Once, whoever asks first; the others wait. */
@@ -303,7 +327,7 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
     v = -v;
     dv = -dv;
   }
-  if (s <= 0 || s >= brisa_shapes) {
+  if (s <= 0 || s >= brisa_shapes + OWN || !brisa_shape[s].px) {
     if (r < .5f) {
       top *= 2 * r;
       r = .5f;
@@ -357,7 +381,7 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
 /* The paper shows through. */
 static void rub(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
   int g = (int) d->b[B_GRAIN];
-  if (g <= 0 || g >= brisa_grains || d->b[B_GDEPTH] <= 0) return;
+  if (g <= 0 || g >= brisa_grains + OWN || !brisa_grain[g].px || d->b[B_GDEPTH] <= 0) return;
   const uint8_t *px = brisa_grain[g].px;
   float s = 1 / MAX(.05f, d->b[B_GSCALE]);
   float ox = d->b[B_GMOVE] > 0 ? -k->x : 0, oy = d->b[B_GMOVE] > 0 ? -k->y : 0;

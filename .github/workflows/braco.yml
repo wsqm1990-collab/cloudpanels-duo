@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: braco
+  group: ${{ contains(github.event.head_commit.message, '[publicado]') && 'publicado' || 'braco' }}
   cancel-in-progress: true
 defaults:
   run:

@@ -90,7 +90,10 @@ def passos(passo):
         time.sleep(.4)
         foto('marcar-repetir')
         toca('Toda semana', exato=True)
-        toca('Sem lembrete', exato=True)
+        # O que tem hora já vem com aviso, e dá para mudar.
+        toca('30 minutos antes', exato=True)
+        toca('1 hora antes', exato=True)
+        toca('1 hora antes', exato=True)
         toca('30 minutos antes', exato=True)
         time.sleep(.4)
         foto('marcar-pronto')

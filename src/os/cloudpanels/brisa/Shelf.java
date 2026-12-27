@@ -29,17 +29,7 @@ final class Shelf {
 
   void show(View from) {
     w = new Panel(a, TITLES[a.tool], from, 440);
-    k.add(w.head, k.icon("plus", "Novo pincel", 20, Ink.WARM, 0, () -> {
-      Brush b = a.brush().twin();
-      b.set = Brush.MINE;
-      b.own = true;
-      b.name = fresh("Meu pincel");
-      a.mine.add(b);
-      Brush.keep(a.p, a.mine);
-      a.hold(b);
-      w.close();
-      lab(b);
-    }), 44, 42);
+    k.add(w.head, k.icon("plus", "Novo pincel", 20, Ink.WARM, 0, this::more), 44, 42);
     LinearLayout in = w.fixed(Math.min(620, k.height() - 140)), r = k.row();
     r.setGravity(Gravity.TOP);
     k.add(in, r, -1, 0, 1);
@@ -55,6 +45,75 @@ final class Shelf {
     set = a.brush().set;
     fill();
     w.show();
+  }
+
+  /** Where a new brush comes from. */
+  private void more() {
+    Kit.Sheet s = k.sheet("Novo pincel");
+    s.go("Uma cópia do que está em uso", "brush", Kit.MAIN, () -> {
+      Brush b = a.brush().twin();
+      b.name = "Meu pincel";
+      take(Collections.singletonList(b), true);
+    });
+    s.go("Um carimbo, a partir de uma imagem", "image", Kit.SECOND, () -> want("image/*", u -> bring(u, true)));
+    s.go("Trazer pincéis do Procreate", "upload", Kit.SECOND, () -> want("*/*", u -> bring(u, false)));
+    s.say("Para o carimbo, serve um desenho escuro num fundo claro, ou com o fundo transparente. Do Procreate, servem os arquivos .brush e .brushset: vêm a forma, o papel e os números principais, e o traço fica parecido.");
+    s.show();
+  }
+
+  private void want(String type, Atelier.Got then) {
+    if (w != null) w.close();
+    a.back = then;
+    a.ask(type, Atelier.TIP);
+  }
+
+  /** Reads what he chose, away from the screen. */
+  private void bring(android.net.Uri u, boolean picture) {
+    a.busy("Trazendo…");
+    a.io.execute(() -> {
+      List<Brush> got = new ArrayList<>();
+      java.io.File t = null;
+      try {
+        t = java.io.File.createTempFile("pincel", ".tmp", a.getCacheDir());
+        try (java.io.InputStream in = a.getContentResolver().openInputStream(u);
+            java.io.OutputStream o = new java.io.FileOutputStream(t)) {
+          Work.ok(in != null);
+          Work.copy(in, o, 300L * Work.M);
+        }
+        if (!picture && Bring.is(t)) got.addAll(Bring.read(t));
+        else {
+          Bitmap b = Work.picture(a, u, 1024);
+          if (b != null) {
+            got.add(Bring.stamp(b));
+            b.recycle();
+          }
+        }
+      } catch (Exception | OutOfMemoryError e) {
+        got.clear();
+      } finally {
+        if (t != null) t.delete();
+      }
+      a.handler.post(() -> {
+        if (a.ended) return;
+        a.idle();
+        if (got.isEmpty()) k.toast(picture ? "Não foi possível abrir esta imagem." : "Não achei pincéis neste arquivo.");
+        else take(got, got.size() == 1);
+      });
+    });
+  }
+
+  /** They are his now. One alone goes to the workshop. */
+  private void take(List<Brush> some, boolean lab) {
+    for (Brush b : some) {
+      b.set = Brush.MINE;
+      b.own = true;
+    }
+    int n = Bring.add(a.mine, some);
+    Brush.keep(a.p, a.mine);
+    a.hold(some.get(0));
+    if (w != null) w.close();
+    if (lab) lab(a.brush());
+    else k.toast(n + " pincéis novos em Meus pincéis");
   }
 
   private String fresh(String base) {
@@ -116,7 +175,7 @@ final class Shelf {
   /** A stroke of this brush, painted apart. */
   static void look(Atelier a, Brush b, ImageView v) {
     StringBuilder id = new StringBuilder(b.id());
-    if (b.own) id.append(Arrays.hashCode(b.n));
+    if (b.own) id.append(Arrays.hashCode(b.n)).append(b.tip).append(b.paper);
     String key = id.toString();
     Bitmap hit;
     synchronized (kept) {
@@ -133,7 +192,7 @@ final class Shelf {
           Bitmap q;
           try {
             q = Bitmap.createBitmap(280, 48, Bitmap.Config.ARGB_8888);
-            float[] n = c.numbers(1);
+            float[] n = c.numbers(1, true);
             n[Engine.OPACITY] = Math.max(.5f, c.n[Engine.OPACITY]);
             n[Engine.BLEND] = 0;
             Engine.preview(n, 0xfff1ece6, q, true);
@@ -151,8 +210,8 @@ final class Shelf {
 
   // ---- The workshop --------------------------------------------------------------------------------------------
 
-  private static final String[] SHAPES = {"Redondo", "Carvão", "Cerdas", "Respingo", "Chato", "Spray", "Folha", "Faísca", "Capim", "Nuvem", "Bolha", "Tinta", "Óleo", "Fios"};
-  private static final String[] GRAINS = {"Liso", "Papel", "Papel grosso", "Tecido", "Grão", "Retícula", "Hachura", "Madeira", "Mancha", "Reboco", "Trama"};
+  static final String[] SHAPES = {"Redondo", "Carvão", "Cerdas", "Respingo", "Chato", "Spray", "Folha", "Faísca", "Capim", "Nuvem", "Bolha", "Tinta", "Óleo", "Fios"};
+  static final String[] GRAINS = {"Liso", "Papel", "Papel grosso", "Tecido", "Grão", "Retícula", "Hachura", "Madeira", "Mancha", "Reboco", "Trama"};
 
   /** Every number of a brush, and a place to try it. */
   private void lab(Brush b) {
@@ -164,7 +223,7 @@ final class Shelf {
     k.gap(in, 6);
     k.put(in, k.text("Risque aqui para experimentar.", 12.5f, Ink.DIM));
     q.title(in, "Forma");
-    k.put(in, picks(false, b, t));
+    k.put(in, picks(q, false, b, t));
     dial(q, b, t, "Dureza", Engine.HARD, 0, 100, 100, "%");
     dial(q, b, t, "Achatamento", Engine.ROUND, 5, 100, 100, "%");
     dial(q, b, t, "Ângulo", Engine.ANGLE, -90, 90, 180 / (float) Math.PI, "°");
@@ -183,7 +242,7 @@ final class Shelf {
     dial(q, b, t, "Tamanho na ponta", Engine.TSIZE, 0, 100, 100, "%");
     dial(q, b, t, "Força na ponta", Engine.TALPHA, 0, 100, 100, "%");
     q.title(in, "Papel");
-    k.put(in, picks(true, b, t));
+    k.put(in, picks(q, true, b, t));
     dial(q, b, t, "Quanto aparece", Engine.GDEPTH, 0, 100, 100, "%");
     dial(q, b, t, "Tamanho do papel", Engine.GSCALE, 20, 400, 100, "%");
     dial(q, b, t, "Contraste do papel", Engine.GCONTRAST, 0, 100, 100, "%");
@@ -271,7 +330,7 @@ final class Shelf {
       if (b.own) {
         for (int i = 0; i < a.mine.size(); i++) if (a.mine.get(i).id().equals(b.id())) a.mine.set(i, b.twin());
         Brush.keep(a.p, a.mine);
-      } else if (!Arrays.equals(was.n, b.n)) k.toast("Ajustado só até você trocar de pincel. Para guardar, use Salvar como pincel meu.");
+      } else if (!Arrays.equals(was.n, b.n) || was.tip != b.tip || was.paper != b.paper) k.toast("Ajustado só até você trocar de pincel. Para guardar, use Salvar como pincel meu.");
       a.keepTools();
       a.update();
     };
@@ -286,39 +345,105 @@ final class Shelf {
   }
 
   /** The shapes, or the papers, to choose one. */
-  private View picks(boolean grain, Brush b, Trial t) {
+  private View picks(Panel q, boolean grain, Brush b, Trial t) {
     HorizontalScrollView h = new HorizontalScrollView(a);
     h.setHorizontalScrollBarEnabled(false);
     LinearLayout r = k.row();
     h.addView(r);
     String[] names = grain ? GRAINS : SHAPES;
     int at = grain ? Engine.GRAIN : Engine.SHAPE;
-    ImageView[] all = new ImageView[names.length];
-    for (int i = 0; i < names.length; i++) {
-      int n = i;
-      LinearLayout c = k.col();
-      c.setGravity(Gravity.CENTER_HORIZONTAL);
-      ImageView v = all[i] = new ImageView(a);
-      Bitmap q = Bitmap.createBitmap(grain ? 96 : 64, grain ? 96 : 64, Bitmap.Config.ARGB_8888);
-      if (i > 0 || !grain) Engine.texture(grain, i, q);
-      v.setImageBitmap(q);
-      v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-      v.setPadding(k.dp(8), k.dp(8), k.dp(8), k.dp(8));
-      v.setBackground(Ink.touch(k.density, 0xff0f1722, 11, (int) b.n[at] == i ? Ink.WARM : 0xff263345));
-      v.setContentDescription(names[i]);
+    ImageView[] all = new ImageView[names.length + 1];
+    String own = grain ? b.paper : b.tip;
+    if (own != null) {
+      ImageView v = all[names.length] = cell(r, "A que veio", true);
+      byte[] px = Tips.read(own);
+      if (px != null) {
+        int[] c = new int[64 * 64];
+        for (int i = 0; i < c.length; i++) c[i] = 0x00ffffff | (px[(i / 64) * 4 * Tips.SIDE + (i % 64) * 4] & 255) << 24;
+        v.setImageBitmap(Bitmap.createBitmap(c, 64, 64, Bitmap.Config.ARGB_8888));
+      }
       k.act(v, () -> {
-        b.n[at] = n;
-        if (grain && n > 0 && b.n[Engine.GDEPTH] == 0) b.n[Engine.GDEPTH] = 1;
-        for (int j = 0; j < all.length; j++) all[j].setBackground(Ink.touch(k.density, 0xff0f1722, 11, j == n ? Ink.WARM : 0xff263345));
+        if (grain) b.paper = own;
+        else b.tip = own;
+        lit(all, names.length);
         t.again();
       });
-      k.add(c, v, 62, 62);
-      k.gap(c, 4);
-      k.add(c, k.text(names[i], 11.5f, Ink.MUTED), -2, -2);
-      k.add(r, c, -2, -2);
-      k.gap(r, 8);
     }
+    for (int i = 0; i < names.length; i++) {
+      int n = i;
+      ImageView v = all[i] = cell(r, names[i], own == null && (int) b.n[at] == i);
+      Bitmap pic = Bitmap.createBitmap(grain ? 96 : 64, grain ? 96 : 64, Bitmap.Config.ARGB_8888);
+      if (i > 0 || !grain) Engine.texture(grain, i, pic);
+      v.setImageBitmap(pic);
+      k.act(v, () -> {
+        b.n[at] = n;
+        if (grain) b.paper = null;
+        else b.tip = null;
+        if (grain && n > 0 && b.n[Engine.GDEPTH] == 0) b.n[Engine.GDEPTH] = 1;
+        lit(all, n);
+        t.again();
+      });
+    }
+    ImageView more = cell(r, "Imagem", false);
+    more.setImageDrawable(k.glyph("plus", 24, Ink.WARM));
+    more.setContentDescription(grain ? "Papel de uma imagem" : "Forma de uma imagem");
+    k.act(more, () -> {
+      q.onClose = null;
+      q.close();
+      want("image/*", u -> dress(b, grain, u));
+    });
     return h;
+  }
+
+  private ImageView cell(LinearLayout r, String name, boolean on) {
+    LinearLayout c = k.col();
+    c.setGravity(Gravity.CENTER_HORIZONTAL);
+    ImageView v = new ImageView(a);
+    v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+    v.setPadding(k.dp(8), k.dp(8), k.dp(8), k.dp(8));
+    v.setBackground(Ink.touch(k.density, 0xff0f1722, 11, on ? Ink.WARM : 0xff263345));
+    v.setContentDescription(name);
+    k.add(c, v, 62, 62);
+    k.gap(c, 4);
+    k.add(c, k.text(name, 11.5f, Ink.MUTED), -2, -2);
+    k.add(r, c, -2, -2);
+    k.gap(r, 8);
+    return v;
+  }
+
+  private void lit(ImageView[] all, int n) {
+    for (int j = 0; j < all.length; j++) if (all[j] != null) all[j].setBackground(Ink.touch(k.density, 0xff0f1722, 11, j == n ? Ink.WARM : 0xff263345));
+  }
+
+  /** The brush gets the shape, or the paper, of a picture. */
+  private void dress(Brush b, boolean grain, android.net.Uri u) {
+    a.busy("Trazendo a imagem…");
+    a.io.execute(() -> {
+      String id = null;
+      try {
+        Bitmap p = Work.picture(a, u, 1024);
+        id = Tips.keep(Tips.of(p, grain, false, false));
+        p.recycle();
+      } catch (Exception | OutOfMemoryError e) {
+        id = null;
+      }
+      String got = id;
+      a.handler.post(() -> {
+        if (a.ended) return;
+        a.idle();
+        if (got == null) k.toast("Não foi possível abrir esta imagem.");
+        else if (grain) {
+          b.paper = got;
+          if (b.n[Engine.GDEPTH] == 0) b.n[Engine.GDEPTH] = 1;
+        } else b.tip = got;
+        if (b.own) {
+          for (int i = 0; i < a.mine.size(); i++) if (a.mine.get(i).id().equals(b.id())) a.mine.set(i, b.twin());
+          Brush.keep(a.p, a.mine);
+        }
+        a.hold(b);
+        lab(a.brush());
+      });
+    });
   }
 
   /** A small sheet that forgets. */

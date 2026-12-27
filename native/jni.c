@@ -342,6 +342,16 @@ F(void, preview)(JNIEnv *e, jclass k, jfloatArray brush, jint color, jobject bit
   drop(e, bitmap);
 }
 
+/* A shape or a grain from a picture: which place it has. */
+F(jboolean, tip)(JNIEnv *e, jclass k, jboolean grain, jint place, jbyteArray px) {
+  if ((*e)->GetArrayLength(e, px) != TIP * TIP) return JNI_FALSE;
+  jbyte *p = (*e)->GetByteArrayElements(e, px, 0);
+  if (!p) return JNI_FALSE;
+  int ok = tip_put(grain, place, (const uint8_t *) p);
+  (*e)->ReleaseByteArrayElements(e, px, p, JNI_ABORT);
+  return ok ? JNI_TRUE : JNI_FALSE;
+}
+
 /* A shape or a grain, to choose from. */
 F(void, texture)(JNIEnv *e, jclass k, jboolean grain, jint which, jobject bitmap) {
   Pic p;

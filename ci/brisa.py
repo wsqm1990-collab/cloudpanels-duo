@@ -607,3 +607,66 @@ def passos(passo):
         time.sleep(1)
         toca('Galeria', exato=True, depois=2)
         tecla(4, 1)
+
+    @passo('desenho: pincéis do Procreate entram, e a forma deles sai no traço', 'desenho')
+    def _():
+        sys.path.insert(0, 'tests')
+        import pincel as fora
+        fora.conjunto(f'{OUT}/Ensaio.brushset')
+        adb('push', f'{OUT}/Ensaio.brushset', f'{EXTERNO}/Download/Ensaio.brushset')
+        fecha()
+        sh(f"am start -W -a android.intent.action.VIEW -t application/octet-stream -d 'file://{EXTERNO}/Download/Ensaio.brushset' -n {PKG}/os.cloudpanels.brisa.Gallery")
+        espera('2 pincéis novos', 40)
+        assert acha('Triângulo ✎, Listrado'), textos()[:12]
+        foto('pinceis-de-fora')
+        toca('Entendi', exato=True)
+        novo('Quadrado')
+        espera('Camadas', 30, exato=True)
+        barra('Pincel')
+        if not acha('Meus pincéis', exato=True):
+            barra('Pincel')
+        toca('Meus pincéis', exato=True, depois=1.5)
+        foto('meus-pinceis')
+        toca('Triângulo ✎', exato=True, depois=.8)
+        dedos((0, 'D', 0, [(0, 300, 400, 14)]), (60, 'U', 0, [(0, 300, 400, 14)]))
+        risca(onda(120, 480, 560, alto=60))
+        barra('Pincel')
+        toca('Meus pincéis', exato=True) if not acha('Listrado', exato=True) else None
+        toca('Listrado', exato=True, depois=.8)
+        risca(onda(140, 460, 700, alto=10))
+        f = foto('tracos-de-fora')
+        alto, baixo = tinta(f, (260, 384, 340, 392), 150), tinta(f, (260, 408, 340, 416), 150)
+        assert baixo > alto * 1.6 > 0, f'a marca não tem a forma do triângulo: {alto} e {baixo}'
+        barra('Pincel')
+        toca('Ajustar Listrado', exato=True, depois=1.2)
+        foto('oficina-de-fora')
+        assert acha('A que veio'), textos()[:20]
+        tecla(4)
+        return f'triângulo: {alto} pontos em cima, {baixo} embaixo'
+
+    @passo('desenho: um carimbo feito de uma imagem do tablet', 'desenho')
+    def _():
+        from PIL import Image, ImageDraw
+        im = Image.new('RGB', (600, 600), (255, 255, 255))
+        ImageDraw.Draw(im).ellipse((60, 60, 540, 540), outline=(20, 20, 20), width=70)
+        im.save(f'{OUT}/carimbo.png')
+        adb('push', f'{OUT}/carimbo.png', f'{EXTERNO}/Pictures/carimbo.png')
+        sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://{EXTERNO}/Pictures/carimbo.png')
+        time.sleep(2)
+        barra('Pincel')
+        toca('Novo pincel', exato=True)
+        foto('novo-pincel')
+        toca('Um carimbo, a partir de uma imagem', exato=True, depois=3)
+        foto('android-escolher-imagem')
+        toca('carimbo', 15, depois=3)
+        espera('Risque aqui para experimentar', 30)
+        time.sleep(1)
+        foto('oficina-carimbo')
+        tecla(4)
+        espera('Camadas', exato=True)
+        dedos((0, 'D', 0, [(0, 470, 330, 14)]), (60, 'U', 0, [(0, 470, 330, 14)]))
+        f = foto('carimbo-na-folha')
+        meio, borda = tinta(f, (464, 324, 476, 336), 150), tinta(f, (425, 285, 515, 375), 150)
+        assert meio == 0 and borda > 300, f'o anel não saiu: {meio} no meio, {borda} em volta'
+        toca('Galeria', exato=True, depois=2)
+        tecla(4, 1)

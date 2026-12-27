@@ -193,4 +193,7 @@ public final class Engine {
   public static native void preview(float[] brush, int color, Bitmap out, boolean wave);
 
   public static native void texture(boolean grain, int which, Bitmap out);
+
+  /** A shape or a paper from a picture, in one of the places after the ones of the app. */
+  public static native boolean tip(boolean grain, int place, byte[] px);
 }

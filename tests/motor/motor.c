@@ -259,10 +259,60 @@ static void library(const char *list) {
   printf("%d pincéis\n", n);
 }
 
+/* Uma forma e um papel vindos de imagens: meia-lua, e listras. */
+static void pictures(void) {
+  static uint8_t px[TIP * TIP], stripes[TIP * TIP];
+  for (int y = 0; y < TIP; y++)
+    for (int x = 0; x < TIP; x++) {
+      px[y * TIP + x] = x < TIP / 2 && x > 2 && y > 2 && y < TIP - 3 ? 255 : 0;
+      stripes[y * TIP + x] = y / 16 & 1 ? 255 : 0;
+    }
+  DIZ(!tip_put(0, OWN, px) && !tip_put(1, -1, px), "aceitou um lugar que não existe");
+  Doc *d = doc_new(200, 200);
+  int id = layer_new(d);
+  ink(80);
+  brush[B_SHAPE] = brisa_shapes + 3;
+  Pt p = {100, 100, 1, 0};
+  stroke_begin(d, id, 0, brush, 0xff000000, 0, 7);
+  stroke_to(d, &p, 1);
+  stroke_end(d, 1);
+  patch_end(d);
+  DIZ(d->layer[id].px[100 * 200 + 80] >> 24 > 200 && d->layer[id].px[100 * 200 + 120] >> 24 > 200, "sem a imagem, o pincel tinha de ser redondo");
+  for (int again = 0; again < 2; again++) {
+    DIZ(tip_put(0, 3, px) && tip_put(1, OWN - 1, stripes), "não guardou a imagem");
+    layer_clear(d, id, 0);
+    stroke_begin(d, id, 0, brush, 0xff000000, 0, 7);
+    stroke_to(d, &p, 1);
+    stroke_end(d, 1);
+    patch_end(d);
+    uint32_t on = d->layer[id].px[100 * 200 + (again ? 120 : 80)] >> 24, off = d->layer[id].px[100 * 200 + (again ? 80 : 120)] >> 24;
+    DIZ(on > 200 && off < 8, "a forma da imagem não saiu: %u e %u", on, off);
+    for (int y = 0; y < TIP; y++) for (int x = 0; x < TIP; x++) px[y * TIP + x] = x > TIP / 2 && x < TIP - 3 && y > 2 && y < TIP - 3 ? 255 : 0;
+  }
+  ink(120);
+  brush[B_GRAIN] = brisa_grains + OWN - 1;
+  brush[B_GDEPTH] = 1;
+  layer_clear(d, id, 0);
+  stroke_begin(d, id, 0, brush, 0xff000000, 0, 7);
+  stroke_to(d, &p, 1);
+  stroke_end(d, 1);
+  patch_end(d);
+  int full = 0, none = 0;
+  for (int y = 70; y < 130; y++) {
+    uint32_t a = d->layer[id].px[y * 200 + 100] >> 24;
+    full += a > 200;
+    none += a < 50;
+  }
+  DIZ(full > 15 && none > 15, "as listras do papel não saíram: %d e %d", full, none);
+  while (d->patches) patch_free(d, d->patches->id);
+  doc_free(d);
+}
+
 int main(int n, char **v) {
   if (n < 3) return 2;
   brisa_start();
   strokes();
+  pictures();
   mixing();
   filling();
   adjusting();

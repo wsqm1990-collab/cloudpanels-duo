@@ -38,6 +38,8 @@
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.psd"/>
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.PSD"/>
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.cpstudio"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brush"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brushset"/>
         <data android:scheme="content" android:mimeType="image/vnd.adobe.photoshop"/>
       </intent-filter>
       <intent-filter>
