@@ -470,7 +470,7 @@ public final class Desk extends Activity {
     boolean home = Care.home(this);
     if (home) k.line(c, "home", "Voltar ao início da Samsung", "O CLOUDE OS deixa de abrir sozinho.", () -> Care.leave(k));
     else k.line(c, "home", "Usar como sistema do tablet", "Liga já no CLOUDE OS, e o botão de início volta para cá.", () -> Care.settle(k));
-    if (Updater.possible()) k.line(c, "sync", Care.fresh != null ? "Atualizar o CLOUDE OS" : "Procurar versão nova", Care.fresh != null ? "Versão " + Care.fresh.name + " pronta para baixar." : "Você está na " + Care.version(this) + ".", () -> Care.renew(k));
+    if (Updater.possible()) k.line(c, "sync", "Atualizar o CLOUDE OS", Care.fresh != null ? "Versão " + Care.fresh.name + " pronta para baixar." : "Você está na " + Care.version(this) + ".", () -> Care.renew(k));
     rooms(c);
     k.line(c, "calendar", "Data e hora", null, () -> Quick.system(k, Settings.ACTION_DATE_SETTINGS));
     k.line(c, "play", "Ver o tutorial", null, this::tour);

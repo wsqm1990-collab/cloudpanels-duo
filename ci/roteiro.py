@@ -13,11 +13,21 @@ def ultimo_ajuste(nome):
     toca_rolando(nome)
 
 
-def biblioteca():
+def biblioteca(vista='Pastas'):
     fecha()
     abre()
     toca('Biblioteca', exato=True)
     espera('Todas as histórias', 25)
+    toca('Todas as histórias   ' if vista == 'Todas' else vista, exato=vista != 'Todas')
+    time.sleep(.6)
+
+
+def dentro():
+    """A pasta do MEGA, por dentro."""
+    biblioteca()
+    if not acha('Pasta Omnibus'):
+        toca('Pasta Quadrinhos', 25)
+    espera('Pasta Omnibus', 25)
 
 
 def aberta(minha, s=40):
@@ -77,8 +87,9 @@ def main():
         sh(f'input tap 520 {p[1]}')
         time.sleep(1)
         foto('luz-quente')
-        sh(f'input tap 175 {p[1]}')
+        sh(f'input swipe 520 {p[1]} 120 {p[1]} 400')
         time.sleep(.5)
+        foto('luz-normal')
         tecla(4)
         return f'brilho {antes} → {depois}'
 
@@ -93,22 +104,23 @@ def main():
         toca('Conectar', exato=True)
         espera('não foi aceita', 20)
         foto('senha-errada')
-        toca('Vizinho do 302')
+        toca('Vizinho do 302. ')
         espera('Mostrar a senha')
         escreve('senha certa')
         toca('Conectar', exato=True)
         fim = time.time() + 20
         while True:
             t = textos()
-            if 'Vizinho do 302' in t and 'Conectado' in t and t.index('Conectado') > t.index('Vizinho do 302'):
+            if any(x.startswith('Vizinho do 302. Conectado') for x in t):
                 break
             assert time.time() < fim, t[:16]
             time.sleep(.6)
-        toca('Casa', exato=True)
-        toca('Conectar', exato=True)
+        toca('Casa. ')
+        if acha('Conectar', exato=True):
+            toca('Conectar', exato=True)
         time.sleep(2)
-        tecla(4)
-        tecla(4)
+        if not acha('Desenhar', exato=True):
+            tecla(4)
 
     @passo('Biblioteca, ainda sem nada: explica como trazer a pasta do MEGA')
     def _():
@@ -154,7 +166,7 @@ def main():
 
     @passo('pasta com CBR de 400 MB mostra as capas')
     def _():
-        toca('Omnibus')
+        toca('Pasta Omnibus')
         espera('Saga Omnibus 1')
         time.sleep(6)
         foto('mega-omnibus')
@@ -189,7 +201,7 @@ def main():
 
     @passo('ir para a página 40')
     def _():
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
         foto('leitor-controles')
         toca('Páginas', exato=True)
         espera('Navegar pelas páginas')
@@ -210,21 +222,21 @@ def main():
 
     @passo('ler por quadro')
     def _():
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
         toca('Por quadro', exato=True)
         time.sleep(1.2)
         foto('quadros')
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
         t = [x for x in textos() if re.fullmatch(r'Quadro \d+ / \d+|Página toda', x)]
         assert t, textos()[:20]
         toca(t[0], exato=True)
         time.sleep(.6)
         espera('Por quadro', exato=True)
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
 
     @passo('marcar uma página com anotação e voltar a ela')
     def _():
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
         toca('Marcar', exato=True)
         toca('Marcar a página 40')
         espera('Salvar marcador')
@@ -232,12 +244,12 @@ def main():
         toca('Salvar marcador')
         time.sleep(.6)
         if not acha('Marcar', exato=True):
-            ponto(300, 500, .8)
+            ponto(300, 800, .8)
         toca('Marcar', exato=True)
         espera('a virada')
         foto('marcadores')
         tecla(4)
-        ponto(300, 500, .8)
+        ponto(300, 800, .8)
 
     @passo('sair volta para a pasta, com a página lembrada')
     def _():
@@ -280,8 +292,7 @@ def main():
 
     @passo('balões: um toque traz o balão para perto, e o avançar vai de fala em fala', 'baloes')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         time.sleep(1)
         toca('Balões. ', depois=3)
         ponto(420, 480, 1.4)
@@ -296,19 +307,17 @@ def main():
         tecla(4)
         ponto(300, 560, 2)
         vistos = []
-        for i in range(7):
-            ponto(575, 640, 1.3)
-            if i < 5:
-                foto(f'fala-{i + 1}')
-            ponto(300, 640, .9)
-            ponto(300, 640, .9)
-            t = [x for x in textos() if re.fullmatch(r'Balão \d+ / \d+|Balão a balão', x)]
-            n = [x for x in textos() if re.fullmatch(r'\d+ / \d+', x)]
-            vistos.append((t[:1], n[:1]))
-            ponto(300, 640, .9)
-        assert any(t == ['Balão 5 / 5'] for t, _ in vistos), vistos
-        assert vistos[-1][1] == ['2 / 5'] or vistos[-2][1] == ['2 / 5'], vistos
-        ponto(300, 640, .9)
+        for i in range(6):
+            ponto(575, 640, 1.4)
+            foto(f'fala-{i + 1}')
+            ponto(300, 760, 1)  # O balão volta ao lugar.
+            ponto(300, 760, 1)  # E os controles aparecem.
+            t = textos()
+            vistos.append(' '.join(x for x in t if re.fullmatch(r'Balão \d+ / \d+|\d+ / \d+', x)))
+            ponto(300, 760, 1)
+        assert vistos[0].endswith('Balão 1 / 5 Balão 1 / 5') or 'Balão 1 / 5' in vistos[0], vistos
+        assert 'Balão 5 / 5' in vistos[4] and '2 / 5' in vistos[5], vistos
+        ponto(300, 760, 1)
         toca('Mais', exato=True)
         toca_rolando('Menu rápido com dois dedos')
         tecla(4)
@@ -323,12 +332,11 @@ def main():
         time.sleep(1)
         dedos((0, 'D', 0, [(0, 200, 400, 20)]), (30, 'P', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (120, 'Q', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (140, 'U', 0, [(0, 200, 400, 20)]))
         toca('Balão por balão')  # Desligado
-        return ' '.join((t or ['-'])[0] for t, _ in vistos)
+        return ' | '.join(vistos)
 
     @passo('biblioteca: todas, por série, estante, favorito, detalhes e busca', 'biblioteca')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         time.sleep(4)
         foto('todas')
         toca('Sem agrupar')
@@ -358,8 +366,7 @@ def main():
 
     @passo('coleção feita no tablet, na ordem que eu quiser', 'biblioteca')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         toca('Selecionar', exato=True)
         toca('Avulsa pequena. ')
         toca('Balões. ')
@@ -417,8 +424,7 @@ def main():
 
     @passo('ouvir e traduzir a página pelo assistente', 'ia')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         toca('Balões. ', depois=3)
         if not acha('Mais', exato=True):
             ponto(300, 640, 1)
@@ -508,7 +514,7 @@ def main():
         toca('Coleções', exato=True)
         espera('Para o fim de semana', 25)
         foto('colecoes-do-ipad')
-        toca('Ordem', exato=True) if acha('Ordem', exato=True) else toca('Ordem. ')
+        toca('Pasta Ordem. ')
         espera('Faltam na sua biblioteca 2')
         time.sleep(3)
         foto('ordem-de-leitura')
@@ -520,7 +526,7 @@ def main():
         toca('na página 33')
         aberta(33)
         if not acha('Dica', exato=True):
-            ponto(300, 500, .9)
+            ponto(300, 800, .9)
         toca('Dica', exato=True)
         espera('Páginas 33 a 48')
         foto('dica-no-leitor')
@@ -529,8 +535,8 @@ def main():
 
     @passo('salvar uma pasta inteira no tablet', 'salvar')
     def _():
-        biblioteca()
-        segura('Séries')
+        dentro()
+        segura('Pasta Séries')
         toca('Salvar a pasta')
         espera('Livres')
         foto('salvar-pasta')
@@ -542,9 +548,10 @@ def main():
             assert time.time() < fim, textos()[:14]
             time.sleep(2)
         biblioteca()
-        sh('input swipe 500 206 60 206 200')
+        p = espera('Ler depois   ')
+        sh(f'input swipe 500 {p[1]} 60 {p[1]} 200')
         time.sleep(.8)
-        toca('No tablet')
+        toca('No tablet   ')
         espera('Série Longa 3', 20)
         foto('no-tablet')
 
@@ -568,8 +575,7 @@ def main():
         toca_rolando('Desligada', exato=True)
         toca('Até 2 GB', exato=True)
         time.sleep(1)
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         toca('Avulsa pequena. ', depois=3)
         time.sleep(10)
         tecla(4, 1)
@@ -591,8 +597,7 @@ def main():
 
     @passo('fechar antes de contar as páginas não inventa um total', 'conta')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         toca('Avulsa pequena. ', depois=2)
         tecla(4)
         segura('Avulsa pequena. ')
@@ -733,10 +738,10 @@ def main():
 
     @passo('HQ salva no cartão: o Ler espera o cartão responder e abre sozinho', 'ligar')
     def _():
-        biblioteca()
-        toca('Todas as histórias   ')
+        biblioteca('Todas')
         toca('Selecionar', exato=True) if False else None
         ponto(300, 88)
+        time.sleep(.5)
         escreve('longa 3')
         espera('Série Longa 3', 15)
         toca('Série Longa 3. ', depois=2)
@@ -781,8 +786,7 @@ def main():
         fecha()
         abre()
         assert acha('Junto com o iPad'), textos()[:14]
-        biblioteca()
-        espera('Omnibus', 25)
+        dentro()
         sem_queda()
         return f'chaves no Android: {len(antes)} antes, {len(depois)} logo depois'
 
@@ -814,11 +818,10 @@ def main():
         espera('Abrir no tablet')
         escreve(link)
         tecla(66, 2)
-        espera('Omnibus', 40)
+        espera('Pasta Omnibus', 40)
         time.sleep(2)
         assert not acha('Guardar no tablet'), 'pediu para guardar de novo'
-        biblioteca()
-        espera('Omnibus', 25)
+        dentro()
         sem_queda()
 
     @passo('volta ao início do Android quando ele quiser', 'ligar')

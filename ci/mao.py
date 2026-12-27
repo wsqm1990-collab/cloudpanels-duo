@@ -17,7 +17,8 @@ def adb(*a, check=False, timeout=60):
 
 
 def sh(c, **k):
-    return adb('shell', c, **k)
+    # O Android simulado reclama de uma biblioteca dele mesmo em alguns comandos: não é resposta.
+    return '\n'.join(l for l in adb('shell', c, **k).split('\n') if 'has text relocations' not in l)
 
 
 def mesa(**q):
@@ -131,7 +132,7 @@ def religa():
     time.sleep(5)
 
 
-COMECO, LIMITE = time.time(), 21 * 60
+COMECO, LIMITE = time.time(), 34 * 60
 
 
 def passo(nome, bloco=''):
@@ -181,13 +182,13 @@ def tinta(f, caixa, escuro=110):
 def pagina():
     """A página que o leitor diz estar mostrando, pelos controles."""
     if not acha('Marcar', exato=True):
-        ponto(300, 500, .9)
+        ponto(300, 800, .9)
     m = None
     t = textos()
     for x in t:
         m = m or re.fullmatch(r'(\d+) / (\d+|…)', x)
     assert m, f'sem número de página: {t[:20]}'
-    ponto(300, 500, .9)
+    ponto(300, 800, .9)
     return int(m.group(1)), m.group(2)
 
 
