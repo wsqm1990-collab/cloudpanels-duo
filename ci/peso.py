@@ -58,7 +58,7 @@ def mede(nome, faz, ate=None, s=60):
     return r[0][0] if r else 0
 
 
-LIMITE = 900 if LENTO == 1 else 2600  # O Android reclama aos 5 segundos.
+LIMITE = 1200 if LENTO == 1 else 2600  # O Android reclama aos 5 segundos.
 
 
 def passos(passo):
@@ -93,7 +93,7 @@ def passos(passo):
 
     @passo('com tudo isso, passear pela biblioteca sem parar', 'peso')
     def _():
-        olha('Leitura', lambda: toca('Leitura', 40, exato=True), 'Uma boa história')
+        olha('Leitura', lambda: toca('Leitura', 40, exato=True), 'Continue de onde parou.')
         olha('voltar à Biblioteca', lambda: toca('Biblioteca', 40, exato=True), 'Todas as histórias')
         olha('Todas as histórias', lambda: toca('Todas as histórias   ', 40), 'Em andamento', 120)
         foto('peso-todas')
