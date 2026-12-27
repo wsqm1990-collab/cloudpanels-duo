@@ -1,4 +1,5 @@
 /* Between Java and the engine. Colours come as Android says them, A R G B, and turn here. */
+#include "sound.h"
 #include "inner.h"
 #include <android/bitmap.h>
 #include <jni.h>
@@ -304,6 +305,33 @@ F(jboolean, filmShot)(JNIEnv *e, jclass k, jlong film, jobject bitmap, jint tick
   return (jboolean) ok;
 }
 F(jboolean, filmClose)(JNIEnv *e, jclass k, jlong film, jboolean commit) { return (jboolean) film_close((Film *) (intptr_t) film, commit); }
+
+/* What goes behind the voice that reads. */
+#define S ((Sound *) (intptr_t) sound)
+F(jlong, soundNew)(JNIEnv *e, jclass k) { return (jlong) (intptr_t) sound_new(); }
+F(void, soundFree)(JNIEnv *e, jclass k, jlong sound) { sound_free(S); }
+F(void, soundScene)(JNIEnv *e, jclass k, jlong sound, jstring mood, jint intensity, jstring place) {
+  const char *m = mood ? (*e)->GetStringUTFChars(e, mood, 0) : 0, *p = place ? (*e)->GetStringUTFChars(e, place, 0) : 0;
+  sound_scene(S, m, intensity, p);
+  if (m) (*e)->ReleaseStringUTFChars(e, mood, m);
+  if (p) (*e)->ReleaseStringUTFChars(e, place, p);
+}
+F(void, soundSet)(JNIEnv *e, jclass k, jlong sound, jboolean music, jboolean effects) { sound_set(S, music, effects); }
+F(jfloat, soundPlay)(JNIEnv *e, jclass k, jlong sound, jstring name, jint intensity) {
+  const char *n = name ? (*e)->GetStringUTFChars(e, name, 0) : 0;
+  float t = sound_play(S, n, intensity);
+  if (n) (*e)->ReleaseStringUTFChars(e, name, n);
+  return t;
+}
+F(void, soundDuck)(JNIEnv *e, jclass k, jlong sound, jboolean on) { sound_duck(S, on); }
+F(void, soundStop)(JNIEnv *e, jclass k, jlong sound, jfloat time) { sound_stop(S, time); }
+F(jboolean, soundBusy)(JNIEnv *e, jclass k, jlong sound) { return (jboolean) sound_busy(S); }
+F(jint, soundFill)(JNIEnv *e, jclass k, jlong sound, jshortArray to, jint n) {
+  jshort b[2048];
+  n = sound_fill(S, b, n > 2048 ? 2048 : n);
+  (*e)->SetShortArrayRegion(e, to, 0, n, b);
+  return n;
+}
 
 F(void, preview)(JNIEnv *e, jclass k, jfloatArray brush, jint color, jobject bitmap, jboolean wave) {
   Pic p;

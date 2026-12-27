@@ -171,6 +171,25 @@ public final class Engine {
 
   public static native boolean filmClose(long film, boolean commit);
 
+  /** What goes behind the voice that reads. See sound.h. */
+  public static native long soundNew();
+
+  public static native void soundFree(long sound);
+
+  public static native void soundScene(long sound, String mood, int intensity, String place);
+
+  public static native void soundSet(long sound, boolean music, boolean effects);
+
+  public static native float soundPlay(long sound, String name, int intensity);
+
+  public static native void soundDuck(long sound, boolean on);
+
+  public static native void soundStop(long sound, float time);
+
+  public static native boolean soundBusy(long sound);
+
+  public static native int soundFill(long sound, short[] to, int n);
+
   public static native void preview(float[] brush, int color, Bitmap out, boolean wave);
 
   public static native void texture(boolean grain, int which, Bitmap out);

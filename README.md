@@ -23,9 +23,10 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 
 - **Início**: tocar na HQ ou no desenho continua de onde parou. **Biblioteca** e **Galeria** mostram o resto. Embaixo ficam Wi-Fi, brilho, som e Ajustes; a tecla Menu abre o painel rápido.
 - **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
-- **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
+- **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; deitado, aparecem duas páginas; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
 - **Desenhar**: a **Galeria** guarda as folhas. Dois dedos desfazem, três refazem, e a pinça aproxima; esperar no fim do traço acerta a forma; arrastar a cor para a folha preenche. **Ações** tem texto e balões, guias, animação, o filme do desenho e as saídas em PNG, JPG, PSD, PDF, GIF e MP4. O que sai fica em `Pictures`, `Download` ou `Movies`, na pasta `CLOUDE OS`. Um PSD que chega por Bluetooth abre com as camadas.
 - **Escrever**: a agenda por dia, semana e mês, com compromissos, tarefas e aniversários que se repetem e avisam; a página do dia, para escrever à mão; cadernos com vários papéis; e listas. A caneta, a mão apoiada e a pinça funcionam como no desenho.
+- **Ouvir**: o assistente lê os balões, traduz e o Android fala em voz alta. Dá para ligar música de fundo e efeitos, feitos na hora pelo tablet.
 - **Sem internet**: salve uma HQ ou uma pasta no cartão, ou ligue a **Leitura offline automática**.
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad.
 - **Assistente**: usa a API da Anthropic com a chave do dono. A chave entra por QR ou digitada, fica trancada no cofre do Android e só vai para a própria Anthropic.
@@ -46,7 +47,7 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Hall`, `Library`, `Facts` | A biblioteca: pastas do MEGA e do tablet juntas, filtros, coleções e estantes |
 | `src/.../reader/Pages`, `Reader` | Páginas prontas antes de virar, numa linha de trabalho própria |
 | `src/.../reader/Speech`, `Balloon`, `Panels` | Balões e quadros achados no próprio tablet |
-| `src/.../reader/Oracle`, `Muse`, `Voice` | O assistente, com a chave do dono |
+| `src/.../reader/Oracle`, `Muse`, `Voice`, `Band` | O assistente, com a chave do dono, e a música e os sons de quando ele lê |
 | `src/.../reader/Rar`, `Unrar`, `ArchiveIndex` | CBR e CBZ lidos por trechos, no arquivo ou na rede |
 | `src/.../reader/Cloud`, `Hashcash` | Pasta compartilhada do MEGA e a verificação que ele às vezes pede |
 | `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
@@ -54,7 +55,7 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
 | `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |
 | `src/.../notes` | A agenda, os cadernos, as listas e os lembretes |
-| `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros e o filme (H.264 e GIF próprios). Vai em duas versões, com e sem NEON |
+| `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios) e os sons da leitura em voz alta. Vai em duas versões, com e sem NEON |
 
 ```bash
 export ANDROID_HOME=...          # plataforma 34, build-tools 34.0.0 e NDK 25.2.9519653

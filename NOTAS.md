@@ -25,6 +25,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 
 **Ler**
 - Com o tablet deitado, duas páginas lado a lado, como uma revista aberta.
+- Ouvir a página agora pode ter música de fundo, que acompanha o clima da cena, e sons: chuva, cidade, BOOM, TOC TOC. Tudo é feito no próprio tablet. Liga em Ouvir e traduzir, nas opções de voz.
 
 **O que é diferente do iPad**
 - O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.

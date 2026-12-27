@@ -17,6 +17,13 @@ def ve(nome, botao=None):
     print(f"     {nome}: teclado {'na tela' if teclado() else 'fora'}" + (f'; {botao} em y={p[1]}' if p else f'; {botao} não se vê' if botao else ''), flush=True)
 
 
+def arvore():
+    """As telas do app por dentro: cada peça, onde está e se aparece."""
+    t = sh('dumpsys activity top')
+    i = t.find('View Hierarchy')
+    print(t[i:i + 5200], flush=True)
+
+
 def passos(passo):
     @passo('teclado: agenda, listas e cadernos', 'teclado')
     def _():
@@ -49,11 +56,18 @@ def passos(passo):
         toca('Voltar', exato=True, depois=1.5)
         toca('Listas', exato=True)
         toca('Compras', exato=True, depois=1)
+        ve('lista-0')
         toca('Mais uma linha')
+        ve('lista-1')
         escreve('papel')
-        tecla(66, 1)
+        ve('lista-2')
+        tecla(66, 1.5)
+        ve('lista-3')
+        arvore()
         escreve('nanquim')
-        ve('lista')
+        ve('lista-4')
+        arvore()
+        print(textos()[:30], flush=True)
 
     @passo('teclado: desenho', 'teclado')
     def _():
@@ -61,6 +75,9 @@ def passos(passo):
         abre()
         toca('Galeria', exato=True)
         toca('Brisa, a raposa', depois=2)
+        time.sleep(2)
+        if acha('Pular', exato=True):
+            toca('Pular', exato=True)
         espera('Camadas', 40, exato=True)
         time.sleep(1.5)
         toca('Ações', exato=True, depois=.8)

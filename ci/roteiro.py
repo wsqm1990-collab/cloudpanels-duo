@@ -437,7 +437,26 @@ def main():
         toca('Você ouviu isso')
         time.sleep(.8)
         foto('ouvir-fala')
+        toca('Opções de voz', exato=True)
+        toca('Música de fundo', exato=True)
+        toca('Sons e efeitos', exato=True)
+        time.sleep(.4)
+        foto('ouvir-opcoes')
         tecla(4)
+        toca('Português', exato=True)
+        toca('Ouvir', exato=True, depois=2.5)
+        pid = [l.split()[1] for l in sh('ps').split('\n') if l.split() and l.split()[-1] == PKG][0]
+        som = sh(f'cat /proc/{pid}/task/*/comm').split()
+        faixas = [l for l in sh('dumpsys media.audio_flinger').split('\n') if '22050' in l]
+        foto('ouvindo')
+        print('     ', textos()[:6], faixas[:3], flush=True)
+        if acha('Parar', exato=True):
+            assert 'sons' in som, som[:80]
+            toca('Parar', exato=True, depois=5)
+            assert 'sons' in sh(f'cat /proc/{pid}/task/*/comm').split()
+        toca('Fechar', exato=True, depois=2)
+        assert 'sons' not in sh(f'cat /proc/{pid}/task/*/comm').split(), 'os sons não pararam'
+        return f'{len(faixas)} faixa de som'
 
     @passo('entrar na conta do iPad', 'conta')
     def _():
