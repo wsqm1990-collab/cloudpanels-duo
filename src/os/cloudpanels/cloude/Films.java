@@ -370,7 +370,7 @@ final class Films {
       p.setColor(0xfff3f5f8);
       for (int i = 0; i < (int) (8 * pass + .01f); i++) c.drawCircle(37 + 3.1f * i, 55.7f, 1, p);
       box(c, 33, 63, 34, 8.6f, 2, go > .4f ? 0xffe2f7a8 : LIME);
-      word(c, "Entrar", 50, 68.9f, 4.6f, INK, true);
+      word(c, "Entrar", 50, 69.6f, 4.6f, INK, true);
       if (go > 0) hand(c, 57, 68, go, false);
     } else if (come <= 0) {
       String[] names = {"HQs", "Fotos", "Trabalho"};

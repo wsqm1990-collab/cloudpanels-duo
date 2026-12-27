@@ -112,6 +112,25 @@ def _():
     return a[:16]
 
 
+@mao.passo('publicado: a entrada no MEGA de verdade, com uma conta que não existe')
+def _():
+    tecla(4, 4)
+    tecla(4, 4)
+    cresce()
+    toca('Biblioteca', S, exato=True, depois=6)
+    toca('Adicionar quadrinhos', S, depois=4)
+    toca('Entrar no MEGA', S, exato=True, depois=5)
+    espera('Mostrar a senha', S)
+    escreve('ensaio-cloudeos@example.com')
+    tecla(66, 2)
+    escreve('esta conta nao existe')
+    t = time.time()
+    tecla(66, 1)
+    espera('não conferem', S)
+    foto('pub-mega')
+    return f'{time.time() - t:.0f} s até a resposta'
+
+
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
 for q in ('FATAL EXCEPTION', 'Fatal signal'):
     i = log.find(q)

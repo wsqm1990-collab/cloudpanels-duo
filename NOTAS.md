@@ -1,4 +1,4 @@
-**CLOUDE OS 0.7.0: entrar no MEGA com o e-mail e a senha**
+**CLOUDE OS 0.7.1: entrar no MEGA com o e-mail e a senha**
 
 Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
