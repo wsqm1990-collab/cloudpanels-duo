@@ -402,9 +402,9 @@ final class Colors {
     {"Cinzas", new int[] {0xff000000, 0xff17191c, 0xff2e3237, 0xff474c53, 0xff626870, 0xff7e858e, 0xff9aa1aa, 0xffb5bbc3, 0xffced3d9, 0xffe3e6ea, 0xfff3f5f7, 0xffffffff}}
   };
 
-  static JSONArray saved(Table a) {
+  static JSONArray saved(android.content.SharedPreferences p) {
     try {
-      String s = a.p.getString("paletas", "");
+      String s = p.getString("paletas", "");
       if (!s.isEmpty()) return new JSONArray(s);
       JSONArray all = new JSONArray();
       for (Object[] o : OURS) {
@@ -429,7 +429,7 @@ final class Colors {
     k.gap(r, 9);
     k.add(r, k.button("Deste desenho", "image", Kit.SECOND, () -> add(a.called(), drawing())), 0, 44, 1.5f);
     k.put(in, r);
-    JSONArray all = saved(a);
+    JSONArray all = saved(a.p);
     for (int i = 0; i < all.length(); i++) {
       JSONObject o = all.optJSONObject(i);
       JSONArray c = o == null ? null : o.optJSONArray("cores");
@@ -455,14 +455,20 @@ final class Colors {
   }
 
   private void add(String name, List<Integer> colors) {
+    join(a.p, name, colors);
+    fill();
+  }
+
+  /** One more palette, above the others. */
+  static void join(android.content.SharedPreferences p, String name, List<Integer> colors) {
     try {
-      JSONArray all = saved(a), next = new JSONArray(), c = new JSONArray();
+      JSONArray all = saved(p), next = new JSONArray(), c = new JSONArray();
       for (int x : colors) c.put(x);
       next.put(new JSONObject().put("nome", name.trim().isEmpty() ? "Paleta" : name.trim()).put("cores", c));
       for (int i = 0; i < all.length(); i++) next.put(all.get(i));
-      keep(next);
+      p.edit().putString("paletas", next.toString()).apply();
     } catch (JSONException never) {
-      fill();
+      return; // Plain numbers and a name.
     }
   }
 

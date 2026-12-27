@@ -14,7 +14,7 @@ const uint8_t bayer[8][8] = {
 #define GRAIN 256
 
 const int brisa_shapes = 14, brisa_grains = 11;
-Tex brisa_shape[14], brisa_grain[11];
+Tex brisa_shape[14 + OWN], brisa_grain[11 + OWN];
 
 /* ---- Noise that repeats without a seam ---- */
 
@@ -67,7 +67,7 @@ static void mips(Tex *t) {
   t->mip[0] = t->px;
   t->levels = 1;
   for (int s = t->side / 2; s >= 4 && t->levels < 8; s /= 2) {
-    uint8_t *o = malloc((size_t) s * s), *i = t->mip[t->levels - 1];
+    uint8_t *o = t->mip[t->levels] ? t->mip[t->levels] : malloc((size_t) s * s), *i = t->mip[t->levels - 1];
     if (!o) return;
     for (int y = 0; y < s; y++)
       for (int x = 0; x < s; x++) o[y * s + x] = (uint8_t) ((i[(2 * y) * 2 * s + 2 * x] + i[(2 * y) * 2 * s + 2 * x + 1] + i[(2 * y + 1) * 2 * s + 2 * x] + i[(2 * y + 1) * 2 * s + 2 * x + 1] + 2) / 4);
@@ -229,6 +229,23 @@ static void some(void *c, int a, int b) {
 
 static void textures(void) { par(0, sizeof todo, 1, some, 0); }
 
+/* A shape or a paper from a picture. The memory of a place is never given back: a stroke that is still using
+ * it only sees it change. */
+int tip_put(int grain, int place, const uint8_t *px) {
+  if (place < 0 || place >= OWN) return 0;
+  Tex *t = grain ? &brisa_grain[brisa_grains + place] : &brisa_shape[brisa_shapes + place];
+  uint8_t *o = t->px ? t->px : malloc(TIP * TIP);
+  if (!o) return 0;
+  memcpy(o, px, TIP * TIP);
+  Tex n = *t;
+  n.px = n.mip[0] = o;
+  n.side = TIP;
+  n.levels = 1;
+  if (!grain) mips(&n);
+  *t = n;
+  return 1;
+}
+
 /* Once, whoever asks first; the others wait. */
 void brisa_start(void) {
   static pthread_once_t once = PTHREAD_ONCE_INIT;
@@ -310,7 +327,7 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
     v = -v;
     dv = -dv;
   }
-  if (s <= 0 || s >= brisa_shapes) {
+  if (s <= 0 || s >= brisa_shapes + OWN || !brisa_shape[s].px) {
     if (r < .5f) {
       top *= 2 * r;
       r = .5f;
@@ -364,7 +381,7 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
 /* The paper shows through. */
 static void rub(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
   int g = (int) d->b[B_GRAIN];
-  if (g <= 0 || g >= brisa_grains || d->b[B_GDEPTH] <= 0) return;
+  if (g <= 0 || g >= brisa_grains + OWN || !brisa_grain[g].px || d->b[B_GDEPTH] <= 0) return;
   const uint8_t *px = brisa_grain[g].px;
   float s = 1 / MAX(.05f, d->b[B_GSCALE]);
   float ox = d->b[B_GMOVE] > 0 ? -k->x : 0, oy = d->b[B_GMOVE] > 0 ? -k->y : 0;

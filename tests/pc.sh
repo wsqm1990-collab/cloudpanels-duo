@@ -11,6 +11,9 @@ mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-saniti
 # As músicas e os efeitos da leitura em voz alta.
 gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/sound.c tests/motor/som.c -o "$T/motor/som" -lm
 "$T/motor/som"
+# Os pincéis do Procreate, com arquivos feitos aqui no mesmo formato.
+mkdir "$T/lista"; javac -encoding UTF-8 -nowarn -d "$T/lista" src/os/cloudpanels/brisa/Plist.java tests/ListaCheck.java
+python3 tests/pincel.py - "$T/um.archive"; java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/lista" os.cloudpanels.brisa.ListaCheck "$T/um.archive"
 R=src/os/cloudpanels/reader
 javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Hashcash,Meter,Sync}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
