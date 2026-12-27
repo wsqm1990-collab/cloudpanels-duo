@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Monta o app. Sem opções: a versão do tablet, só para ARM. ENSAIO=mesa: a versão do emulador, que fala
 # com os servidores de mentira de tests/e2e. ENSAIO=rede: a do emulador com as conexões de verdade.
-# As duas de ensaio nunca são distribuídas.
+# As duas de ensaio nunca são distribuídas. LIBS=x86: a mesma versão do tablet, só que para o emulador,
+# para conferir num Android 4.4 a assinatura de verdade e a atualização pelo próprio app.
 set -euo pipefail
 cd "$(dirname "$0")"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Informe ANDROID_SDK_ROOT}}"
 TOOLS="${BUILD_TOOLS:-$SDK/build-tools/34.0.0}"
 API="${ANDROID_JAR:-$SDK/platforms/android-34/android.jar}"
 ENSAIO="${ENSAIO:-}"
-ABIS="armeabi-v7a"; OUT="$PWD/out"; NAME="CloudPanels_Duo_Lite"
+LIBS="${LIBS:-}"; ABIS="${LIBS:-armeabi-v7a}"; OUT="$PWD/out${LIBS:+-$LIBS}"; NAME="CloudPanels_Duo_Lite${LIBS:+_$LIBS}"
 if [ -n "$ENSAIO" ]; then ABIS="x86"; OUT="$PWD/out-$ENSAIO"; NAME="Duo_Ensaio"; fi
 rm -rf "$OUT"; mkdir -p "$OUT"/{classes,gen,stage/lib,src}
 cp -r src/. "$OUT/src/"

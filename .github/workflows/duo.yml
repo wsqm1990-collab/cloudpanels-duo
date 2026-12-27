@@ -52,10 +52,15 @@ jobs:
           export BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
           ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/ensaio.log
           BUILD_NUMBER=5 ENSAIO=rede bash build.sh 2>&1 | tee ci-out/rede.log
-          if [ "$ASSINADO" = true ]; then export KEYSTORE="$PWD/chave.p12"; fi
+          if [ "$ASSINADO" = true ]; then
+            export KEYSTORE="$PWD/chave.p12"
+            BUILD_NUMBER=50 LIBS=x86 bash build.sh 2>&1 | tee ci-out/x86.log
+          fi
           bash build.sh 2>&1 | tee ci-out/montar.log
           rm -f chave.p12
-          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/ && ls -l apk
+          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
+          [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
+          ls -l apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/CloudPanels*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
       - uses: actions/upload-artifact@v4
         with:

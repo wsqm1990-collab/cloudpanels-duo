@@ -1,6 +1,5 @@
 out/
-out-mesa/
-out-rede/
+out-*/
 test-out/
 ci-out/
 apk/

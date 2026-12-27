@@ -620,13 +620,15 @@ def main():
         t = textos()
         print('      ' + ' | '.join(t[2:40]))
 
-    @passo('nada travou nem caiu')
-    def _():
+    def sem_queda():
         log = open(f'{OUT}/logcat.txt', errors='replace').read()
         ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION' in l or 'ANR in ' + PKG in l)]
         i = log.find('FATAL EXCEPTION')
         assert not ruins, log[i:i + 1800] if i >= 0 else ruins[:3]
-        pausas = [int(m) for m in re.findall(r'dalvikvm.*?total (\d+)ms', log)]
+
+    @passo('nada travou nem caiu')
+    def _():
+        sem_queda()
         return f"memória: {sh('dumpsys meminfo ' + PKG + ' | grep -E TOTAL').split()[:3]}"
 
     @passo('conexões de verdade: MEGA e conta, num Android 4.4', 'rede')
@@ -660,6 +662,50 @@ def main():
         espera('não tem a assinatura deste app', 120)
         foto('atualizar-recusada')
         return 'baixou inteira; com outra assinatura, não instala'
+
+    assinado = glob.glob(f'{PASTA}/CloudPanels_Duo_Lite_x86.apk')
+
+    @passo('com a assinatura de verdade: instala, abre e conecta', 'assinado')
+    def _():
+        if not assinado:
+            return 'sem a chave nesta montagem'
+        adb('uninstall', PKG)
+        r = adb('install', assinado[0], timeout=240)
+        assert 'Success' in r, r
+        abre()
+        espera('Seu tablet, duas portas')
+        toca('Pular', exato=True)
+        espera('Ler. ')
+        segura('CloudPanels. Mantenha')
+        toca('Manutenção')
+        toca('Testar as conexões')
+        espera('Conta do iPad:', 60)
+        t = [x for x in textos() if 'Conta do iPad:' in x][0]
+        assert t.count('respondeu') == 2, t
+        tecla(4)
+        sem_queda()
+
+    @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
+    def _():
+        if not assinado:
+            return 'sem a chave nesta montagem'
+        sh('settings put global install_non_market_apps 1')
+        segura('CloudPanels. Mantenha')
+        toca('Procurar versão nova')
+        fim = time.time() + 40
+        while not acha('já está na versão mais nova') and not acha('Baixar e instalar'):
+            assert time.time() < fim, textos()[:14]
+        if not acha('Baixar e instalar'):
+            return 'nada publicado ainda'
+        toca('Baixar e instalar')
+        fim = time.time() + 120
+        while 'packageinstaller' not in sh('dumpsys window windows | grep mCurrentFocus'):
+            assert time.time() < fim, textos()[:14]
+            time.sleep(1)
+        time.sleep(2)
+        foto('android-pergunta')
+        tecla(4)
+        sem_queda()
 
     print(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}')
     open(f'{OUT}/roteiro.txt', 'a').write(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}\n')
