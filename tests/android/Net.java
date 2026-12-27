@@ -35,6 +35,10 @@ final class Net {
     return SocketFactory.getDefault();
   }
 
+  static boolean online(android.content.Context c) {
+    return true;
+  }
+
   static boolean free(android.content.Context c) {
     return true; // O emulador se apresenta como rede de celular.
   }
