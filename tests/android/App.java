@@ -12,6 +12,9 @@ public final class App extends Application implements Application.ActivityLifecy
   public void onCreate() {
     super.onCreate();
     registerActivityLifecycleCallbacks(this);
+    Thread eye = new Thread(this::stalls, "olheiro");
+    eye.setPriority(Thread.MAX_PRIORITY);
+    eye.start();
     registerReceiver(
         new BroadcastReceiver() {
           public void onReceive(Context c, Intent i) {
@@ -61,6 +64,44 @@ public final class App extends Application implements Application.ActivityLifecy
       }
     } catch (Exception e) {
       android.util.Log.w("duo", "sem foto desta folha", e);
+    }
+  }
+
+  private volatile long heard;
+
+  /** Quanto tempo a linha principal ficou sem responder, e em que parte do app ela estava: vai para o logcat. */
+  private void stalls() {
+    final Handler main = new Handler(Looper.getMainLooper());
+    Thread it = Looper.getMainLooper().getThread();
+    while (true) {
+      final long asked = SystemClock.uptimeMillis();
+      heard = 0;
+      main.post(() -> heard = SystemClock.uptimeMillis());
+      java.util.Map<String, Integer> where = new java.util.HashMap<>();
+      int seen = 0;
+      while (heard == 0) {
+        SystemClock.sleep(seen == 0 ? 60 : 120);
+        if (heard != 0 || SystemClock.uptimeMillis() - asked < 250) continue;
+        seen++;
+        StringBuilder s = new StringBuilder();
+        int n = 0;
+        StackTraceElement[] all = it.getStackTrace();
+        if (all.length > 0 && !all[0].getClassName().startsWith("os.")) s.append(all[0].getClassName().replaceAll(".*\\.", "")).append('.').append(all[0].getMethodName()).append(" < ");
+        for (StackTraceElement e : all)
+          if (e.getClassName().startsWith("os.cloudpanels.") && n++ < 5) s.append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber()).append(" < ");
+        String k = n == 0 ? all.length == 0 ? "?" : s + all[Math.min(all.length - 1, 1)].getClassName() + "." + all[Math.min(all.length - 1, 1)].getMethodName() : s.toString();
+        Integer c = where.get(k);
+        where.put(k, c == null ? 1 : c + 1);
+      }
+      long took = heard - asked;
+      if (took >= 400) {
+        java.util.List<String> keys = new java.util.ArrayList<>(where.keySet());
+        java.util.Collections.sort(keys, (x, y) -> where.get(y) - where.get(x));
+        StringBuilder s = new StringBuilder("PAROU " + took + " ms");
+        for (int i = 0; i < Math.min(4, keys.size()); i++) s.append("\n  ").append(where.get(keys.get(i))).append(" de ").append(seen).append(": ").append(keys.get(i));
+        android.util.Log.w("duo-parou", s.toString());
+      }
+      SystemClock.sleep(80);
     }
   }
 

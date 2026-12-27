@@ -36,6 +36,7 @@ jobs:
           name: apk
           path: apk
       - name: O motor no processador do tablet
+        if: ${{ !contains(github.event.head_commit.message, '[peso]') }}
         run: |
           { sudo apt-get update -q; for p in qemu-user-static qemu-user; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; lsb_release -a; nproc; } > test-out/apt.log 2>&1 || true
           bash tests/braco.sh 2>&1 | tee test-out/braco.log
@@ -50,7 +51,7 @@ jobs:
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
-    if: ${{ !cancelled() && needs.montar.result != 'skipped' && !contains(github.event.head_commit.message, '[antigo]') }}
+    if: ${{ !cancelled() && needs.montar.result != 'skipped' && !contains(github.event.head_commit.message, '[antigo]') && !contains(github.event.head_commit.message, '[peso]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -108,7 +109,7 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
           { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
           python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
-          ARM_TUDO="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || '' }}" bash ci/arm.sh 2>&1 | tee test-out/arm.log
+          ARM_SO="${{ contains(github.event.head_commit.message, '[peso]') && '1' || '' }}" ARM_TUDO="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[peso]') && 'peso' || '' }}" bash ci/arm.sh 2>&1 | tee test-out/arm.log
       - name: Guardar
         if: always()
         run: |
