@@ -973,7 +973,7 @@ final class Reader implements Pages.Screen {
     });
     Pages.Leaf leaf = pages.at(n);
     if (leaf != null) im.setImageBitmap(leaf.pic);
-    else if (pages.near(n)) pages.thumb(n, im::setImageBitmap);
+    else if (pages.near(n) || Net.free(a)) pages.thumb(n, im::setImageBitmap); // From far away too, with Wi-Fi.
     return card;
   }
 

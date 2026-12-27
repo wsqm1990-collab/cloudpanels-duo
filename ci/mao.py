@@ -180,11 +180,46 @@ def tinta(f, caixa, escuro=110):
 
 def pagina():
     """A página que o leitor diz estar mostrando, pelos controles."""
-    if not acha('Marcas', exato=True):
+    if not acha('Marcar', exato=True):
         ponto(300, 500, .9)
     m = None
-    for t in textos():
-        m = m or re.fullmatch(r'(\d+) / (\d+|…)', t)
-    assert m, f'sem número de página: {textos()[:20]}'
+    t = textos()
+    for x in t:
+        m = m or re.fullmatch(r'(\d+) / (\d+|…)', x)
+    assert m, f'sem número de página: {t[:20]}'
     ponto(300, 500, .9)
     return int(m.group(1)), m.group(2)
+
+
+def toca_ultimo(alvo, depois=.6):
+    """O mesmo nome pode estar no título e num botão: toca no que está mais embaixo."""
+    melhor = None
+    for e in tela().iter('node'):
+        if alvo in ((e.get('text') or ''), (e.get('content-desc') or '')):
+            x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
+            if melhor is None or y1 > melhor[1]:
+                melhor = ((x1 + x2) // 2, (y1 + y2) // 2)
+    assert melhor, f'não achei {alvo!r}: {textos()[:20]}'
+    ponto(*melhor, depois)
+
+
+def rola(vezes=1):
+    for _ in range(vezes):
+        sh('input swipe 300 850 300 330 260')
+        time.sleep(.7)
+
+
+def acha_rolando(alvo, vezes=5, exato=False):
+    for i in range(vezes + 1):
+        p = acha(alvo, exato=exato)
+        if p and p[1] < 940:
+            return p
+        rola()
+    raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
+
+
+def toca_rolando(alvo, vezes=5, exato=False, depois=.6):
+    p = acha_rolando(alvo, vezes, exato)
+    sh(f'input tap {p[0]} {p[1]}')
+    time.sleep(depois)
+    return p

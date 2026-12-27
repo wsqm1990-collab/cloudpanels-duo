@@ -31,11 +31,12 @@ final class Rack extends FrameLayout {
     along.addView(row, new FrameLayout.LayoutParams(-2, -1));
     along.setClipChildren(false);
     addView(along, new LayoutParams(-1, k.dp(TALL + RAIL)));
-    LinearLayout rail = k.pad(k.row(), 16, 0, 10, 0);
+    LinearLayout rail = k.row();
     android.graphics.drawable.LayerDrawable plank =
         new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {new android.graphics.drawable.ColorDrawable(0xff34465c), new android.graphics.drawable.ColorDrawable(0xff1e2a3a)});
     plank.setLayerInset(1, 0, k.dp(2), 0, 0);
     rail.setBackground(plank);
+    k.pad(rail, 16, 2, 10, 0);
     rail.setClickable(true);
     name = k.one(k.strong("", 11, Ink.ONLIME));
     k.pad(name, 9, 6);

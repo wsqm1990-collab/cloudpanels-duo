@@ -146,7 +146,7 @@ def _():
     espera('Ouvir e traduzir')
     foto('mais')
     tecla(4)
-    toca('Balões', exato=True)
+    toca_ultimo('Balões')
     espera('Balão por balão')
     foto('baloes-opcoes')
     toca('Desligado', exato=True)
