@@ -98,6 +98,13 @@ public final class Saver extends Service {
     return k != null && k.file.length() == k.size ? k.file : null;
   }
 
+  /** Where the copy is, even while its card is not in place. Null: there is none. */
+  static synchronized File kept(Context c, String node) {
+    open(c);
+    Copy k = copies.get(node);
+    return k == null ? null : k.file;
+  }
+
   static synchronized boolean has(Context c, String node) {
     open(c);
     return copies.containsKey(node);
@@ -368,6 +375,12 @@ public final class Saver extends Service {
         wifi.acquire();
         j.why = "";
         j.file.ready();
+        if (late(j)) {
+          j.why = "Esperando o cartão de memória…";
+          tell(true);
+          SystemClock.sleep(3000);
+          continue;
+        }
         if (!allowed()) throw new java.net.SocketException(WIFI);
         save(j);
         waits = 0;
@@ -394,6 +407,12 @@ public final class Saver extends Service {
     stopForeground(true);
     stopSelf();
     changed();
+  }
+
+  /** The card has the first half of this one, or is where they go, and it is not in place yet. */
+  private boolean late(Job j) {
+    String last = prefs(this).getString("lugar", ""), at = j.path.isEmpty() ? last : j.path;
+    return !at.isEmpty() && !new File(at).exists() && Card.coming(new File(at));
   }
 
   private static final String WIFI = "wifi";
@@ -424,6 +443,7 @@ public final class Saver extends Service {
       target = name(room.folder, j.file);
       part = new File(target.getPath() + ".part");
       j.path = target.getPath();
+      prefs(this).edit().putString("lugar", room.folder.getPath()).apply();
       write(this, j);
     } else if (part.getParentFile().getUsableSpace() < size - part.length() + 4L * ArchiveIndex.MB)
       throw new IOException("space");

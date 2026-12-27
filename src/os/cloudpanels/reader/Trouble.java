@@ -43,7 +43,8 @@ final class Trouble {
       case "big":
         return "Esta pasta tem arquivos demais para o tablet. Use o link de uma pasta menor.";
       case "vault":
-        return "O tablet perdeu a chave deste acesso. Abra a pasta de novo com o link ou o QR Code.";
+        return "O Android apagou a chave desta pasta. Ele faz isso quando o bloqueio de tela muda. Abra a pasta"
+            + " de novo com o QR Code ou o link: as páginas continuam marcadas.";
       case "mega-9":
       case "mega-11":
       case "mega-16":

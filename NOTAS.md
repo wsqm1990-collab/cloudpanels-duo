@@ -1,4 +1,12 @@
-Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao lado do Duo atual, sem apagar nada.
+**Novo na 0.4.1: ligar já no Duo**
+- Com o Duo como tela inicial, o tablet liga e mostra Ler e Desenhar. Um toque em Ler volta à página.
+- Se a HQ está no cartão e ele ainda não respondeu, o Ler espera e abre sozinho.
+- A leitura do iPad e a lista do MEGA se atualizam assim que o Wi-Fi conecta.
+- Mudar o bloqueio de tela com o app aberto não apaga mais o acesso à pasta e à conta. Se ele estava fechado, o app explica e pede o link de novo.
+
+**Desde a 0.4.0**
+
+O **Duo Lite** é para o Galaxy Tab 3 (Android 4.4). Instala ao lado do Duo atual, sem apagar nada.
 
 **Leitura**
 - CBR de 400 MB ou mais abre pelo MEGA, uma página por vez.

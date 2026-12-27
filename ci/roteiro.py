@@ -32,15 +32,15 @@ def foto(nome):
     global n_foto
     n_foto += 1
     f = f'{OUT}/{n_foto:02d}-{nome}.png'
-    sh('screencap -p /sdcard/f.png')
-    adb('pull', '/sdcard/f.png', f)
+    sh('screencap -p /data/local/tmp/f.png')
+    adb('pull', '/data/local/tmp/f.png', f)
     return f
 
 
 def tela():
     for _ in range(5):
-        sh('uiautomator dump /sdcard/u.xml')
-        x = sh('cat /sdcard/u.xml')
+        sh('rm -f /data/local/tmp/u.xml; uiautomator dump /data/local/tmp/u.xml')
+        x = sh('cat /data/local/tmp/u.xml')
         i = x.find('<hierarchy')
         if i >= 0:
             try:
@@ -117,7 +117,21 @@ def fecha():
     time.sleep(.6)
 
 
-COMECO, LIMITE = time.time(), 17 * 60
+def frente():
+    return sh('dumpsys window windows | grep mCurrentFocus').strip()
+
+
+def religa():
+    """O Android recomeça como ao ligar o tablet, e ninguém abre app nenhum."""
+    sh('setprop sys.boot_completed 0; stop; sleep 2; start')
+    fim = time.time() + 150
+    while sh('getprop sys.boot_completed').strip() != '1':
+        assert time.time() < fim, 'o Android não voltou'
+        time.sleep(2)
+    time.sleep(5)
+
+
+COMECO, LIMITE = time.time(), 21 * 60
 
 
 def passo(nome, bloco=''):
@@ -636,6 +650,138 @@ def main():
     def _():
         sem_queda()
         return f"memória: {sh('dumpsys meminfo ' + PKG + ' | grep -E TOTAL').split()[:3]}"
+
+    @passo('vira a tela inicial: ao religar, o tablet abre sozinho no Duo', 'ligar')
+    def _():
+        fecha()
+        abre()
+        segura('CloudPanels. Mantenha')
+        toca('Usar como tela inicial')
+        espera('Duo como tela inicial')
+        foto('tela-inicial-explica')
+        toca('Continuar', exato=True, depois=1.5)
+        espera('Always')
+        foto('android-escolhe')
+        toca('Duo Lite', exato=True)
+        if acha('Always'):
+            toca('Always', exato=True)
+        espera('Ler. ')
+        sh('am start -a android.settings.SETTINGS')
+        time.sleep(2)
+        assert PKG not in frente(), frente()
+        tecla(3, 2)
+        assert PKG in frente(), 'o botão de início não voltou ao Duo: ' + frente()
+        religa()
+        foto('acabou-de-ligar')
+        if not acha('Ler. '):
+            tecla(82, 2)  # Havia um bloqueio de tela para tirar.
+        espera('Ler. ', 40)
+        assert PKG in frente(), frente()
+        foto('ligou-no-duo')
+        toca('Ler. ', depois=3)
+        n = pagina()
+        tecla(4)
+        sem_queda()
+        return f'e um toque em Ler voltou à página {n[0]}'
+
+    @passo('HQ salva no cartão: o Ler espera o cartão responder e abre sozinho', 'ligar')
+    def _():
+        fecha()
+        abre()
+        segura('Ler. ')
+        toca('No tablet')
+        toca('Salvas do MEGA')
+        toca('Série Longa 3', depois=2)
+        n = pagina()
+        fecha()
+        cartao = re.search(r'110 \d+ (\S+) (\S+) \d', sh('vdc volume list'))
+        assert cartao, sh('vdc volume list')
+        sh(f'vdc volume unmount {cartao.group(2)} force')
+        try:
+            time.sleep(2)
+            abre()
+            toca('Ler. ')
+            espera('Esperando o cartão de memória')
+            foto('esperando-o-cartao')
+        finally:
+            sh(f'vdc volume mount {cartao.group(2)}')
+        fim = time.time() + 40
+        while acha('Esperando o cartão de memória'):
+            assert time.time() < fim, 'não abriu depois que o cartão voltou'
+        time.sleep(1.5)
+        assert pagina() == n, (pagina(), n)
+        tecla(4)
+        sem_queda()
+
+    def chaves():
+        return [x for x in sh('ls /data/misc/keystore/user_0').split() if 'CloudPanels' in x]
+
+    @passo('o bloqueio de tela muda: com o app aberto, a pasta e a conta continuam', 'ligar')
+    def _():
+        fecha()
+        abre()
+        espera('Junto com o iPad')
+        time.sleep(3)
+        antes = chaves()
+        sh('am start -a android.app.action.SET_NEW_PASSWORD')
+        espera('PIN')
+        foto('bloqueio-de-tela')
+        toca('None', exato=True, depois=2)
+        depois = chaves()
+        abre()
+        time.sleep(3)
+        fecha()
+        abre()
+        assert acha('Junto com o iPad'), textos()[:14]
+        segura('Ler. ')
+        espera('Pasta Omnibus', 25)
+        sem_queda()
+        return f'chaves no Android: {len(antes)} antes, {len(depois)} logo depois'
+
+    @passo('sem bloqueio, o tablet liga direto no Duo', 'ligar')
+    def _():
+        religa()
+        espera('Ler. ', 40)
+        assert PKG in frente(), frente()
+        foto('ligou-direto')
+        sem_queda()
+
+    @passo('o bloqueio de tela muda com o app fechado: ele explica, e o link traz tudo de volta', 'ligar')
+    def _():
+        fecha()
+        sh('am start -a android.app.action.SET_NEW_PASSWORD')
+        espera('PIN')
+        # O Duo é a tela inicial: o Android o abre de novo quando quer. Aqui ele tem de estar fechado.
+        sh(f'am force-stop {PKG}')
+        toca('Slide', exato=True, depois=2)
+        restam = chaves()
+        abre()
+        segura('Ler. ')
+        if restam:
+            return 'este Android guardou a chave'
+        espera('O Android apagou a chave desta pasta', 25)
+        foto('chave-apagada')
+        toca('Colar link do MEGA')
+        espera('Abrir no tablet')
+        escreve(link)
+        tecla(66, 2)
+        espera('Omnibus', 30)
+        assert not acha('Guardar esta pasta'), 'pediu para guardar de novo'
+        fecha()
+        abre()
+        segura('Ler. ')
+        espera('Pasta Omnibus', 25)
+        sem_queda()
+
+    @passo('volta ao início do Android quando ele quiser', 'ligar')
+    def _():
+        fecha()
+        abre()
+        segura('CloudPanels. Mantenha')
+        toca('Restaurar início do Android')
+        toca('Restaurar', exato=True, depois=2)
+        tecla(3, 2)
+        assert PKG not in frente(), frente()
 
     @passo('se o app cair: guarda onde foi, abre calmo depois de duas quedas e volta ao normal', 'queda')
     def _():

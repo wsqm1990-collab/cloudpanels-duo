@@ -62,6 +62,12 @@ final class Net {
     return n == null || !n.isConnected() || n.getType() != ConnectivityManager.TYPE_MOBILE;
   }
 
+  static boolean online(Context c) {
+    ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+    NetworkInfo n = m.getActiveNetworkInfo();
+    return n != null && n.isConnected();
+  }
+
   /** Whether what went wrong is the connection, so that trying again later makes sense. */
   static boolean offline(Throwable e) {
     return e instanceof SocketException

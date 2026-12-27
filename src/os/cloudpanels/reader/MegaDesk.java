@@ -435,15 +435,7 @@ final class MegaDesk {
           a.work.execute(
               () -> {
                 try {
-                  String blob = Vault.seal(a, uri);
-                  boolean ok =
-                      prefs
-                          .edit()
-                          .putString("box-" + key, blob)
-                          .putString("title-" + key, name)
-                          .putString("recent", key)
-                          .commit();
-                  if (!ok) throw new IOException();
+                  a.shelves.hold(key, name, uri);
                   List<Cloud> files = new ArrayList<>();
                   for (Book b : books) {
                     b.shelf = key;
@@ -540,13 +532,8 @@ final class MegaDesk {
     status();
     line.execute(
         () -> {
-          String link = null;
           try {
-            try {
-              link = Cloud.normalize(Vault.open(prefs.getString("box-" + key, "")));
-            } catch (Exception e) {
-              throw new IOException("vault");
-            }
+            String link = a.shelves.link(key);
             Meter.begin(Meter.LIST);
             List<Cloud> files = Cloud.list(link);
             Meter.end(Meter.LIST);
@@ -592,6 +579,30 @@ final class MegaDesk {
         });
   }
 
+  /** The link of a folder already kept was brought again: it takes the place of one that got lost. */
+  private void restore(String key, String uri, List<Book> items) {
+    try {
+      a.shelves.link(key);
+      return;
+    } catch (IOException lost) {
+      // Below.
+    }
+    try {
+      a.shelves.hold(key, prefs.getString("title-" + key, "Minhas HQs"), uri);
+      List<Cloud> files = new ArrayList<>();
+      for (Book b : items) files.add(b.remote);
+      a.shelves.keep(key, files);
+    } catch (Exception withoutVault) {
+      // It opens now all the same.
+    }
+  }
+
+  /** The internet is back: a list that could not be brought up to date is asked for again. */
+  void online() {
+    if (!killed && listing && !loading && state.startsWith("Sem internet") && a.shelves.saved(current))
+      look(current, token, null);
+  }
+
   private static boolean same(List<Book> a, List<Book> b) {
     if (a.size() != b.size()) return false;
     for (int i = 0; i < a.size(); i++) {
@@ -618,6 +629,7 @@ final class MegaDesk {
             List<Cloud> files = Cloud.list(uri);
             if (files.isEmpty()) throw new IOException("empty");
             List<Book> items = wrap(files, key, true);
+            if (a.shelves.saved(key)) restore(key, uri, items);
             a.main(
                 () -> {
                   if (killed || ticket != token) return;
