@@ -11,11 +11,12 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 - Segure o fim do traço e a linha, o círculo ou o quadrado saem certos.
 - Texto e balões de quadrinhos, com letra de HQ e rabicho que você puxa. Molduras de página prontas.
 - Simetria, perspectiva, grade e isométrica, que conduzem o traço.
+- Menu rápido com seis botões que você escolhe: segure o conta-gotas da barra do lado.
 - Janela de referência: o desenho inteiro ou uma foto, sempre à vista, e a cor sai dela com um toque.
 - Animação quadro a quadro, com os vizinhos transparentes.
 - O filme do desenho nascendo, gravado enquanto você desenha.
 - Sai em PNG, JPG, PSD com camadas, PDF, GIF e vídeo. Um PSD do Procreate ou do Photoshop entra com as camadas.
-- Escolha alguns desenhos na galeria e eles viram uma HQ na sua biblioteca.
+- Na galeria, junte desenhos em pilhas com nome. Alguns escolhidos, ou a pilha toda, viram uma HQ na sua biblioteca.
 
 **Escrever**
 - Agenda por dia, semana e mês, com os feriados, compromissos, tarefas e o que se repete. O lembrete aparece na tela, ou toca como despertador.

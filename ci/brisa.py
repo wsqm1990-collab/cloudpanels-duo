@@ -454,6 +454,31 @@ def passos(passo):
         tecla(4)
         toca('Galeria', exato=True, depois=2)
 
+    @passo('desenho: uma pilha com dois desenhos, na galeria', 'desenho')
+    def _():
+        espera('Selecionar vários')
+        toca('Selecionar vários')
+        antes = [x for x in dict.fromkeys(textos()) if x.startswith('Desenho 1')]
+        for x in antes[:2]:
+            toca(x, exato=True)
+        toca('Pilha', exato=True)
+        toca('Pilha nova', exato=True)
+        espera('Nome da pilha')
+        toca('Criar', exato=True, depois=1.5)
+        espera('Pilha Pilha 1', exato=True)
+        foto('pilha')
+        t = textos()
+        assert not any(x in t for x in antes[:2]), t[:30]
+        toca('Pilha Pilha 1', exato=True, depois=1.2)
+        foto('pilha-aberta')
+        t = textos()
+        assert all(x in t for x in antes[:2]) and 'Brisa, a raposa' not in t, t[:30]
+        tecla(4, 1)
+        segura('Pilha Pilha 1')
+        toca('Desfazer a pilha', exato=True, depois=1)
+        t = textos()
+        assert all(x in t for x in antes[:2]) and 'Pilha Pilha 1' not in t, t[:30]
+
     @passo('desenho: dois desenhos viram uma HQ na biblioteca', 'desenho')
     def _():
         espera('Selecionar vários')
@@ -522,6 +547,27 @@ def passos(passo):
         foto('referencia-embaixo')
         toca('Fechar a referência', exato=True)
         assert not acha('Referência', exato=True)
+
+    @passo('desenho: menu rápido, segurando o conta-gotas', 'desenho')
+    def _():
+        segura('Conta-gotas')
+        espera('Nova camada', exato=True)
+        time.sleep(.4)
+        foto('menu-rapido')
+        toca('Nova camada', exato=True, depois=1)
+        segura('Conta-gotas')
+        segura('Colar')
+        espera('O que fica aqui')
+        toca_rolando('Inverter as cores', exato=True)
+        espera('Inverter as cores', exato=True)
+        time.sleep(.4)
+        foto('menu-rapido-trocado')
+        tecla(4)
+        assert not acha('Inverter as cores', exato=True)
+        barra('Camadas')
+        time.sleep(.5)
+        assert acha('Camada 1', exato=True), textos()[:20]
+        tecla(4)
 
     @passo('desenho: deitado, as barras e as janelas cabem', 'desenho')
     def _():

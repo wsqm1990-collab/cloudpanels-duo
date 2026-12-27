@@ -86,9 +86,9 @@ static void mixing(void) {
     one(d, b, all[i].mode, 255);
     compose(d, all_of(d));
     uint32_t c = d->comp[32 * 64 + 32];
-    int far = 0;
-    for (int k = 0; k < 32; k += 8) far = MAX(far, abs((int) (c >> k & 255) - (int) (all[i].want >> k & 255)));
-    DIZ(far <= 2, "mistura %d: %08x em vez de %08x", all[i].mode, c, all[i].want);
+    int longe = 0;
+    for (int k = 0; k < 32; k += 8) longe = MAX(longe, abs((int) (c >> k & 255) - (int) (all[i].want >> k & 255)));
+    DIZ(longe <= 2, "mistura %d: %08x em vez de %08x", all[i].mode, c, all[i].want);
   }
   /* Metade da opacidade, e a máscara que esconde. */
   d->shows = 0;

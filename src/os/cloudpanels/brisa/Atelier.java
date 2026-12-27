@@ -120,6 +120,7 @@ public final class Atelier extends Table {
     Work.ok(Work.size(w, h));
     Work n = new Work(this, w, h, in.getString("nome", "Desenho"));
     n.file = Work.fresh(folder);
+    if (in.getString("pilha") != null) Piles.put(p, Collections.singleton(n.file.getName()), in.getString("pilha"));
     Work.Layer l = n.first("Camada 1");
     int panels = in.getInt("quadros");
     if (panels > 0) {
@@ -226,6 +227,7 @@ public final class Atelier extends Table {
       slate.picker = !slate.picker;
       hint(slate.picker ? "Toque na cor que você quer" : null);
     });
+    k.hold(mid, fast::show);
     k.add(side, mid, 40, 40);
     k.gap(side, 6);
     strongBar = new Bar(this, true);
@@ -258,6 +260,8 @@ public final class Atelier extends Table {
     Light.warm(this);
     update();
   }
+
+  final Fast fast = new Fast(this);
 
   /** The window of reference. Null: it is closed. */
   Mirror mirror;
@@ -1007,6 +1011,7 @@ public final class Atelier extends Table {
       player.run();
       return;
     }
+    if (fast.shut()) return;
     if (panel != null) {
       panel.close();
       return;

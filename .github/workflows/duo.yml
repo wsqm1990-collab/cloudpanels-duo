@@ -35,6 +35,10 @@ jobs:
         run: |
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tee ci-out/sdk.log
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "platforms;android-19" "build-tools;34.0.0" "ndk;25.2.9519653" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
+      - name: O motor no processador do tablet
+        run: |
+          { sudo apt-get update -q; sudo apt-get install -y -q qemu-user-static || sudo apt-get install -y -q qemu-user; } > ci-out/apt.log 2>&1 || true
+          if command -v qemu-arm-static > /dev/null || command -v qemu-arm > /dev/null; then bash tests/braco.sh 2>&1 | tee ci-out/braco.log; else echo "::warning::Sem o qemu: o motor ARM não foi ensaiado."; fi
       - name: Chave
         id: chave
         env:
@@ -61,6 +65,7 @@ jobs:
           python3 tests/antigo.py "$ANDROID_HOME/platforms/android-19/android.jar" out/classes out/pdfium.jar out/cons.jar lib/*.jar | tee ci-out/antigo.log
           mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
           [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
+          bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log
           ls -l apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/CloudPanels*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
       - uses: actions/upload-artifact@v4
@@ -83,7 +88,7 @@ jobs:
           - parte: teste
             so: ''
           - parte: estudio
-            so: 'desenho,escrita'
+            so: 'atualizar,desenho,escrita'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

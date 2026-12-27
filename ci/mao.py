@@ -210,6 +210,19 @@ def pagina():
     return int(m.group(1)), m.group(2)
 
 
+def aberta(minha, s=40):
+    """Espera o leitor chegar na página."""
+    fim = time.time() + s
+    while True:
+        try:
+            if pagina()[0] == minha:
+                return
+        except AssertionError:
+            pass
+        assert time.time() < fim, f'não chegou à página {minha}: {textos()[:20]}'
+        time.sleep(1)
+
+
 def toca_ultimo(alvo, depois=.6):
     """O mesmo nome pode estar no título e num botão: toca no que está mais embaixo."""
     melhor = None

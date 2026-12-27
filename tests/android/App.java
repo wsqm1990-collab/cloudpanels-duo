@@ -26,6 +26,14 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.queda"));
+    // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:ensaio").acquire(180000);
+          }
+        },
+        new IntentFilter("duo.vigia"));
   }
 
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */

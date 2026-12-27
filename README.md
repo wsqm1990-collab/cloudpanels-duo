@@ -64,7 +64,7 @@ bash build.sh                    # out/CloudPanels_Duo_Lite_teste.apk, com chave
 bash tests/pc.sh                 # ensaios sem Android
 ```
 
-Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]` ou `[tudo]` na mensagem do envio). No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
+Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever, começando por instalar por cima da versão anterior em uso) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]`, `[tudo]`, `[teclado]` ou `[atualizar]` na mensagem do envio; `[macaco]` toca ao acaso em cada parte para ver se algo cai). O ramo `braco` abre o instalador do tablet, com o código ARM dele, em Androids que rodam ARM. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
 
 ## Regras
 
