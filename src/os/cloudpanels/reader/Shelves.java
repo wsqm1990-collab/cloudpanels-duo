@@ -47,6 +47,32 @@ public final class Shelves {
     return list;
   }
 
+  // ---- Links -------------------------------------------------------------------
+
+  private static final String SECOND = "2:";
+
+  /** Keeps the link of a folder. name: null leaves the one it has. Not on the main thread. */
+  void hold(String key, String name, String uri) throws Exception {
+    String box = Vault.lockText(app, uri.getBytes("UTF-8"));
+    if (!uri.equals(new String(Vault.unlockText(app, box), "UTF-8"))) throw new IOException("vault");
+    SharedPreferences.Editor e = access.edit().putString("box-" + key, SECOND + box);
+    if (name != null) e.putString("title-" + key, name).putString("recent", key);
+    if (!e.commit()) throw new IOException("vault");
+  }
+
+  String link(String key) throws IOException {
+    String box = access.getString("box-" + key, "");
+    try {
+      if (box.startsWith(SECOND))
+        return Cloud.normalize(new String(Vault.unlockText(app, box.substring(SECOND.length())), "UTF-8"));
+      String uri = Cloud.normalize(Vault.open(box)); // As it was kept before.
+      hold(key, null, uri);
+      return uri;
+    } catch (Exception e) {
+      throw new IOException("vault");
+    }
+  }
+
   // ---- Lists -------------------------------------------------------------------
 
   /** Not on the main thread. */
@@ -216,7 +242,6 @@ public final class Shelves {
       } else if (kind == 2) b = new Book(new File(in.readUTF()), null, false);
       else if (kind == 3) b = new Book(new File(in.readUTF()), in.readUTF(), in.readUTF(), in.readUTF());
       else return null;
-      if (b.local != null && !b.local.isFile()) return null;
       return b.id.equals(id) ? b : null;
     } catch (Exception e) {
       return null;
@@ -281,6 +306,10 @@ public final class Shelves {
 
   /** Gets the vault open ahead of time: the first use is slow. */
   public void warm() {
-    disk.execute(this::last);
+    disk.execute(
+        () -> {
+          Vault.heal(app);
+          last();
+        });
   }
 }

@@ -13,5 +13,5 @@ Private connection to the MEGA service uses HTTPS. Public roots from the Mozilla
 ZXing Core 3.3.3. Copyright ZXing authors. Apache License, Version 2.0.
 https://github.com/zxing/zxing
 
-CloudPanels Duo Lite 0.4.0
+CloudPanels Duo Lite 0.4.1
 The page-by-page reader for RAR 4 and RAR 5 was written for this project, for reading only. It can not be used to make RAR archives. Unusual RAR 4 pages still go through Junrar.

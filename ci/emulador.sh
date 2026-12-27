@@ -9,12 +9,12 @@ adb wait-for-device
 # A memória de um Galaxy Tab 3 7.0: 64 MB para cada app, 128 MB para quem pede mais.
 adb root >/dev/null 2>&1 || true; sleep 3; adb wait-for-device
 adb shell setprop dalvik.vm.heapgrowthlimit 64m; adb shell setprop dalvik.vm.heapsize 128m
-# A câmera de mentira do emulador às vezes não aparece se este aviso chega tarde.
+# Quem cuida da câmera só olha este aviso ao começar, e às vezes começa antes dele: começa outra vez.
 adb shell setprop qemu.sf.fake_camera back
-adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start
+adb shell setprop sys.boot_completed 0; adb shell stop; adb shell stop media; sleep 2; adb shell start media; sleep 1; adb shell start
 for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 4; adb shell input keyevent 82; adb shell input keyevent 4
-{ for p in ro.build.version.release dalvik.vm.heapgrowthlimit dalvik.vm.heapsize ro.sf.lcd_density; do echo "$p = $(adb shell getprop $p | tr -d '\r')"; done; adb shell wm size 2>/dev/null | tail -1; } | tee test-out/android.txt
+{ for p in ro.build.version.release dalvik.vm.heapgrowthlimit dalvik.vm.heapsize ro.sf.lcd_density; do echo "$p = $(adb shell getprop $p | tr -d '\r')"; done; adb shell wm size 2>/dev/null | tail -1; adb shell dumpsys media.camera | grep -i -m1 "number of camera"; } | tee test-out/android.txt || true
 adb logcat -c || true
 adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!

@@ -81,7 +81,10 @@ final class Vault {
 
   /** 16 bytes to encrypt with and 32 to prove that nothing was changed. */
   private static byte[] second(Context app, boolean make) throws Exception {
-    if (second != null) return second;
+    if (second != null) {
+      if (make) heal(app);
+      return second;
+    }
     String kept = prefs(app).getString(SECOND, "");
     if (!kept.isEmpty())
       try {
@@ -98,6 +101,28 @@ final class Vault {
     if (!Arrays.equals(k, unseal(s)) || !prefs(app).edit().putString(SECOND, s).commit())
       throw new IOException("vault");
     return second = k;
+  }
+
+  /**
+   * This Android drops every key when the screen lock changes. With the app still open nothing is lost:
+   * what it knows is locked again, under a new one. Not on the main thread.
+   */
+  static synchronized void heal(Context app) {
+    try {
+      if (second == null && prefs(app).contains(SECOND)) second(app, false);
+      if (second != null && !store().containsAlias(KEY)) prefs(app).edit().putString(SECOND, seal(app, second)).commit();
+    } catch (Exception later) {
+      // Nothing to do but ask for the link again.
+    }
+  }
+
+  /** Something was locked here, and the device no longer has the key. */
+  static boolean lost(Context app) {
+    try {
+      return !prefs(app).getString(SECOND, "").isEmpty() && !store().containsAlias(KEY);
+    } catch (Exception unknown) {
+      return false;
+    }
   }
 
   static synchronized byte[] lock(Context app, byte[] data) throws Exception {

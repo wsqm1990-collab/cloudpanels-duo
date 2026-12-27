@@ -6,6 +6,7 @@ import android.content.pm.*;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.*;
@@ -422,22 +423,35 @@ public final class Home extends Activity {
     work.execute(
         () -> {
           Book b = id.equals(sample.id) ? sample : shelves.last();
-          main(
-              () -> {
-                if (b == null) {
-                  // The card is out, or the access is gone.
-                  boolean here = "local".equals(p.getString("ultimaFonte", ""));
-                  String was = p.getString("ultimaTitulo", "A última HQ");
-                  shelves.forgetLast();
-                  toast(was + ": não está mais disponível aqui.");
-                  if (here) refresh();
-                  else mega();
-                  return;
-                }
-                if (b.remote != null) desk = new MegaDesk(this);
-                start(b, true);
-              });
+          // The file it opens from: its own, or the copy saved on the card.
+          File f = b == null ? null : b.local != null ? b.local : Saver.kept(this, b.remote.node);
+          main(() -> settle(b, f, name, SystemClock.elapsedRealtime() + 60000));
         });
+  }
+
+  /** Turned on a moment ago, the tablet may still be reading the card where the comic is. */
+  private void settle(Book b, File f, TextView say, long until) {
+    if (ended || reader != null) return;
+    if (f != null && !f.isFile() && Card.coming(f) && SystemClock.elapsedRealtime() < until) {
+      say.setText(p.getString("ultimaTitulo", "") + "\n\nEsperando o cartão de memória…");
+      handler.postDelayed(() -> settle(b, f, say, until), 500);
+      return;
+    }
+    if (b != null && (b.sample || b.remote != null || f != null && f.isFile())) {
+      if (b.remote != null) desk = new MegaDesk(this);
+      start(b, true);
+      return;
+    }
+    boolean here = "local".equals(p.getString("ultimaFonte", ""));
+    if (b != null && Card.away(f)) toast("O cartão de memória está fora do tablet.");
+    else {
+      String was = p.getString("ultimaTitulo", "A última HQ");
+      boolean lost = b == null && Vault.lost(this);
+      shelves.forgetLast();
+      if (!lost) toast(was + ": não está mais disponível aqui.");
+    }
+    if (here) refresh();
+    else mega();
   }
 
   /** The first page of a comic is on the screen. */
@@ -2257,12 +2271,32 @@ public final class Home extends Activity {
     return super.onKeyDown(key, e);
   }
 
+  /** The Wi-Fi and the card come and go, and are late when the tablet has just been turned on. */
+  private final BroadcastReceiver arrivals =
+      new BroadcastReceiver() {
+        public void onReceive(Context c, Intent i) {
+          if (ended || !visible || reader != null) return;
+          if (!ConnectivityManager.CONNECTIVITY_ACTION.equals(i.getAction())) {
+            if (desk == null && shelfView != null && !isInitialStickyBroadcast()) refresh();
+          } else if (Net.online(c)) {
+            together.visit();
+            if (desk != null) desk.online();
+          }
+        }
+      };
+
   protected void onResume() {
     super.onResume();
     visible = true;
+    IntentFilter card = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+    card.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+    card.addDataScheme("file");
+    registerReceiver(arrivals, card);
+    registerReceiver(arrivals, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     together.onChange = this::told;
     Saver.onChange = this::told;
     together.visit();
+    shelves.warm();
     Saver.awaken(this);
   }
 
@@ -2279,6 +2313,7 @@ public final class Home extends Activity {
 
   public void onPause() {
     visible = false;
+    unregisterReceiver(arrivals);
     if (reader != null) reader.remember();
     if (together.onChange != null) together.onChange = null;
     Saver.onChange = null;

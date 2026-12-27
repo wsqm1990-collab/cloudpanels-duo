@@ -126,7 +126,7 @@ final class Tour {
           "Usar como tela inicial",
           () -> {
             end.run();
-            s.setHome(true);
+            s.setup();
           });
     scene.show(n);
     dots.invalidate();

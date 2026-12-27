@@ -6,6 +6,7 @@ import android.content.pm.*;
 import android.content.res.*;
 import android.graphics.*;
 import android.media.MediaScannerConnection;
+import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
@@ -42,6 +43,14 @@ public class Studio extends Skin {
        charge.setTextColor(percent<15?PEACH:LIME);
     }
   };
+  /** With the tablet just turned on, this screen is here before the Wi-Fi. */
+  private final BroadcastReceiver arrivals=new BroadcastReceiver(){
+    public void onReceive(Context c,Intent i){
+      if(!active||Health.calm()||!Updater.online(c))return;
+      together.visit();
+      if(page!=TOUR)look4news();
+    }
+  };
   private void watchBattery(){
      if(!active||charge==null)return;
      Intent state=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -50,6 +59,7 @@ public class Studio extends Skin {
   protected void onResume(){
     super.onResume();
     active=true;
+    registerReceiver(arrivals,new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     together.onChange=this::refreshTiles;
     if(!Health.calm()){
        together.visit();
@@ -70,10 +80,13 @@ public class Studio extends Skin {
   }
   /** Once a day, whether there is a newer Duo Lite. */
   private static Updater.Found fresh;
+  private static boolean looking;
   private void look4news(){
     long day=System.currentTimeMillis()/86400000L;
-    if(!Updater.possible()||pref.getLong("looked",0)==day)return;
+    if(looking||!Updater.possible()||pref.getLong("looked",0)==day)return;
+    looking=true;
     Updater.check(this,(found,bad)->{
+      looking=false;
       if(bad!=null)return;
       pref.edit().putLong("looked",day).apply();
       fresh=found;
@@ -201,6 +214,7 @@ public class Studio extends Skin {
       board.finish(true);
       save();
     }
+    if(active)unregisterReceiver(arrivals);
     active=false;
     together.onChange=null;
     together.leave();
@@ -280,10 +294,11 @@ public class Studio extends Skin {
 
   void setup(){
     Pop intro=new Pop("Duo como tela inicial");
+    intro.note("O tablet liga e já mostra Ler e Desenhar. O botão de início também volta para cá.");
     intro.note("Na próxima tela do Android, escolha Duo Lite e Sempre. Para experimentar antes, escolha Só uma vez.");
-    intro.note("Para voltar ao início da Samsung, segure o logotipo CloudPanels no alto da tela e toque em Restaurar início do Android.");
+    intro.note("Se houver bloqueio de tela, ele aparece primeiro. Para voltar ao início da Samsung, segure o logotipo CloudPanels e toque em Restaurar início do Android.");
     gap(intro.body,10);
-    add(intro.body,btn("Usar como tela inicial",LIME,()->{intro.close();setHome(true);}),W,50);
+    add(intro.body,btn("Continuar",LIME,()->{intro.close();setHome(true);}),W,50);
     intro.action("Agora não",()->{});
     intro.show();
   }
@@ -391,6 +406,7 @@ public class Studio extends Skin {
     p.action("Limpar o que foi guardado para abrir rápido",()->io.execute(()->{Health.clean(this);main.post(()->toast("Limpo. As HQs salvas no cartão continuam."));}));
     p.action("Configurações do Android",()->system(Settings.ACTION_SETTINGS));
     p.action("Escolher tela inicial",()->system("android.settings.HOME_SETTINGS"));
+    p.action("Bloqueio de tela do Android",()->system("android.app.action.SET_NEW_PASSWORD"));
     p.note("Esta tela pode ser mostrada a outra pessoa: nela não aparecem títulos, pastas nem links.");
     p.show();
   }

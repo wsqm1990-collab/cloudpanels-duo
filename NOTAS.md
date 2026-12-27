@@ -1,4 +1,12 @@
-Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao lado do Duo atual, sem apagar nada.
+**Novo na 0.4.1: ligar já no Duo**
+- Com o Duo como tela inicial, o tablet liga e mostra Ler e Desenhar. Um toque em Ler volta à página.
+- Se a HQ está no cartão e ele ainda não respondeu, o Ler espera e abre sozinho.
+- A leitura do iPad e a lista do MEGA se atualizam assim que o Wi-Fi conecta.
+- Mudar o bloqueio de tela não faz mais o app perder a pasta e a conta.
+
+**Desde a 0.4.0**
+
+O **Duo Lite** é para o Galaxy Tab 3 (Android 4.4). Instala ao lado do Duo atual, sem apagar nada.
 
 **Leitura**
 - CBR de 400 MB ou mais abre pelo MEGA, uma página por vez.
@@ -15,5 +23,6 @@ Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao 
 **Geral**
 - Tutorial ilustrado na primeira vez.
 - As próximas versões chegam pelo próprio app, sem Bluetooth.
+- Se o app fechar sozinho, ele guarda onde foi, sem títulos nem links. Depois de duas vezes seguidas, abre num modo calmo.
 
 Para instalar: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link da pasta do MEGA em QR Code.

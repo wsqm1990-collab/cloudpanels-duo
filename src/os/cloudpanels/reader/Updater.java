@@ -42,6 +42,10 @@ public final class Updater {
     return Build.VERSION.SDK_INT < 24;
   }
 
+  public static boolean online(Context c) {
+    return Net.online(c);
+  }
+
   public static void check(final Context c, final Said then) {
     SecureNet.init(c);
     final Handler main = new Handler(Looper.getMainLooper());
@@ -71,7 +75,7 @@ public final class Updater {
   }
 
   private static Found newer(Context c, JSONObject o) throws Exception {
-    String tag = o.getString("tag_name"); // v0.4.0-57: the version, and the number of the build.
+    String tag = o.getString("tag_name"); // v0.4.1-57: the version, and the number of the build.
     int dash = tag.lastIndexOf('-');
     Found f = new Found();
     f.name = tag.substring(tag.startsWith("v") ? 1 : 0, dash);
