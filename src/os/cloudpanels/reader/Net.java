@@ -1,0 +1,50 @@
+package os.cloudpanels.reader;
+
+import android.os.Build;
+import java.io.IOException;
+import java.net.*;
+import java.util.Locale;
+import javax.net.SocketFactory;
+import javax.net.ssl.HttpsURLConnection;
+
+/** The two services the app talks to, and nothing else: MEGA and the owner's sync account. */
+final class Net {
+  static final String MEGA = "https://g.api.mega.co.nz/";
+
+  /** Both are public by design, as in the iPad app: each account can only see its own list. */
+  static final String SYNC = "vtjjibsllcwfamixdfnk.supabase.co",
+      SYNC_KEY = "sb_publishable_RdM8yKZDH2syfddg2rTrVA_2WkaIRVy";
+
+  static final int SYNC_PORT = 443;
+
+  private Net() {}
+
+  static HttpURLConnection open(String address) throws Exception {
+    URL url = new URL(address);
+    String host = url.getHost().toLowerCase(Locale.US);
+    ArchiveIndex.check(
+        url.getProtocol().equals("https")
+            && url.getUserInfo() == null
+            && (host.endsWith(".mega.co.nz") || host.endsWith(".mega.nz")));
+    HttpsURLConnection c = (HttpsURLConnection) url.openConnection();
+    if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
+    c.setConnectTimeout(12000);
+    c.setReadTimeout(38000);
+    c.setInstanceFollowRedirects(false);
+    c.setUseCaches(false);
+    return c;
+  }
+
+  static SocketFactory sockets() throws Exception {
+    return SecureNet.get();
+  }
+
+  /** Whether what went wrong is the connection, so that trying again later makes sense. */
+  static boolean offline(Throwable e) {
+    return e instanceof SocketException
+        || e instanceof UnknownHostException
+        || e instanceof SocketTimeoutException
+        || e instanceof java.io.EOFException
+        || e instanceof IOException && "unexpected end of stream".equals(e.getMessage());
+  }
+}

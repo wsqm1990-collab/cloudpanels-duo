@@ -1,0 +1,9 @@
+<resources>
+  <style name="Studio" parent="android:style/Theme.Holo.NoActionBar">
+     <item name="android:windowBackground">#091422</item>
+     <item name="android:windowFullscreen">true</item>
+     <item name="android:windowNoTitle">true</item>
+     <item name="android:windowActionModeOverlay">true</item>
+     <item name="android:windowContentOverlay">@null</item>
+  </style>
+</resources>

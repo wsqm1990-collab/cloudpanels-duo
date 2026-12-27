@@ -1,0 +1,89 @@
+package os.cloudpanels.reader;
+
+import android.content.Context;
+import java.io.*;
+import java.net.*;
+import java.security.*;
+import java.security.cert.*;
+import java.util.*;
+import javax.net.ssl.*;
+import org.conscrypt.Conscrypt;
+
+/**
+ * A dedicated TLS context for MEGA on KitKat. Does not modify global defaults. Uses the platform's
+ * X509 chain validator with a small set of current public roots. HttpsURLConnection still performs
+ * hostname checks.
+ */
+final class SecureNet extends SSLSocketFactory {
+  private final SSLSocketFactory base;
+  private static Context app;
+  private static SecureNet instance;
+
+  static void init(Context c) {
+    app = c.getApplicationContext();
+  }
+
+  static synchronized SecureNet get() throws Exception {
+    if (instance == null) {
+      try (InputStream in = app.getAssets().open("public-roots.pem")) {
+        instance = new SecureNet(in);
+      }
+    }
+    return instance;
+  }
+
+  SecureNet(InputStream in) throws Exception {
+    KeyStore anchors = KeyStore.getInstance(KeyStore.getDefaultType());
+    anchors.load(null, null);
+    int n = 0;
+    for (java.security.cert.Certificate cert :
+        CertificateFactory.getInstance("X.509").generateCertificates(in))
+      anchors.setCertificateEntry("public" + n++, cert);
+    if (n < 10) throw new IOException("roots");
+    TrustManagerFactory tm =
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+    tm.init(anchors);
+    SSLContext tls = SSLContext.getInstance("TLS", Conscrypt.newProvider());
+    tls.init(null, tm.getTrustManagers(), new SecureRandom());
+    base = tls.getSocketFactory();
+  }
+
+  Socket configure(Socket socket, String host) throws IOException {
+    SSLSocket ssl = (SSLSocket) socket;
+    if (host != null && Conscrypt.isConscrypt(ssl)) Conscrypt.setHostname(ssl, host);
+    ssl.setEnabledProtocols(new String[] {"TLSv1.2", "TLSv1.3"});
+    return ssl;
+  }
+
+  public String[] getDefaultCipherSuites() {
+    return base.getDefaultCipherSuites();
+  }
+
+  public String[] getSupportedCipherSuites() {
+    return base.getSupportedCipherSuites();
+  }
+
+  public Socket createSocket() throws IOException {
+    return configure(base.createSocket(), null);
+  }
+
+  public Socket createSocket(Socket s, String h, int p, boolean a) throws IOException {
+    return configure(base.createSocket(s, h, p, a), h);
+  }
+
+  public Socket createSocket(String h, int p) throws IOException {
+    return configure(base.createSocket(h, p), h);
+  }
+
+  public Socket createSocket(String h, int p, InetAddress l, int i) throws IOException {
+    return configure(base.createSocket(h, p, l, i), h);
+  }
+
+  public Socket createSocket(InetAddress a, int p) throws IOException {
+    return configure(base.createSocket(a, p), null);
+  }
+
+  public Socket createSocket(InetAddress a, int p, InetAddress l, int i) throws IOException {
+    return configure(base.createSocket(a, p, l, i), null);
+  }
+}
