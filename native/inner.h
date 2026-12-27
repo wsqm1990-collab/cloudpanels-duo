@@ -21,6 +21,13 @@ static inline int d255(int x) {
   return (x + (x >> 8)) >> 8;
 }
 
+/* To 64 bits, in two halves. The helper of the NDK for this asks for registers that the processors without
+ * NEON do not have, and it is slower. */
+static inline int64_t wide(float x) {
+  int32_t h = (int32_t) (x * (1.f / 65536));
+  return (int64_t) h * 65536 + (int32_t) (x - h * 65536.f);
+}
+
 /* A premultiplied pixel, a / 255 of it. */
 static inline uint32_t mul(uint32_t p, uint32_t a) {
   uint32_t rb = (p & 0xff00ff) * a + 0x800080, ga = (p >> 8 & 0xff00ff) * a + 0x800080;

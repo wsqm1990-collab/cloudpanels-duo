@@ -98,7 +98,7 @@ static void shape(int k) {
     return;
   }
   uint32_t s = 7919u * (k + 3);
-  static float list[900 * 4];
+  float list[900 * 4];
   int n = 0;
   if (k == 3 || k == 5 || k == 13 || k == 2) {
     int many = k == 3 ? 64 : k == 5 ? 520 : k == 13 ? 11 : 210;
@@ -217,10 +217,17 @@ static void grain(int k) {
   t->mip[0] = o;
 }
 
-static void textures(void) {
-  for (int i = 0; i < brisa_shapes; i++) shape(i);
-  for (int i = 0; i < brisa_grains; i++) grain(i);
+/* Shapes first, then papers from 20 on. In this order each half takes the same time: the tablet has two processors. */
+static const uint8_t todo[] = {29, 28, 9, 1, 25, 0, 2, 3, 4, 5, 6, 7, 22, 23, 26, 27, 21, 11, 30, 12, 24, 8, 10, 13, 20};
+
+static void some(void *c, int a, int b) {
+  for (int i = a; i < b; i++) {
+    if (todo[i] < 20) shape(todo[i]);
+    else grain(todo[i] - 20);
+  }
 }
+
+static void textures(void) { par(0, sizeof todo, 1, some, 0); }
 
 /* Once, whoever asks first; the others wait. */
 void brisa_start(void) {
@@ -338,8 +345,8 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
   int side = t->side >> m, lim = (side - 1) << 8;
   const uint8_t *px = t->mip[m];
   float h = side / 2.f - .5f;
-  int64_t fu = (int64_t) ((u * f + h) * 65536), fv = (int64_t) ((v * f + h) * 65536);
-  int64_t su = (int64_t) (du * f * 65536), sv = (int64_t) (dv * f * 65536);
+  int64_t fu = wide((u * f + h) * 65536), fv = wide((v * f + h) * 65536);
+  int64_t su = wide(du * f * 65536), sv = wide(dv * f * 65536);
   int dark = (int) (k->alpha * 65535 / 255 * 256);
   for (int i = 0; i < n; i++, fu += su, fv += sv) {
     int a = (int) (fu >> 8), c = (int) (fv >> 8);
@@ -365,7 +372,7 @@ static void rub(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
     ox += (d->seed & 255) + d->len * (1 - d->b[B_GMOVE]);
     oy += d->seed >> 8 & 255;
   }
-  uint32_t gx = (uint32_t) (int64_t) ((x0 + ox + 4096) * s * 256), gy = (uint32_t) (int64_t) ((y + oy + 4096) * s * 256), st = (uint32_t) (s * 256);
+  uint32_t gx = (uint32_t) wide((x0 + ox + 4096) * s * 256), gy = (uint32_t) wide((y + oy + 4096) * s * 256), st = (uint32_t) (s * 256);
   const uint8_t *r0 = px + (gy >> 8 & 255) * GRAIN, *r1 = px + ((gy >> 8) + 1 & 255) * GRAIN;
   int fy = gy & 255, depth = (int) (MIN(1, d->b[B_GDEPTH]) * 256), high = d->b[B_GHEIGHT] > 0;
   float c = d->b[B_GCONTRAST];

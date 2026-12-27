@@ -37,7 +37,7 @@ final class Editor {
     i.day = seen = day;
     i.color = a.p.getInt("agendaCor", Store.COLORS[0]);
     if (from >= 0) {
-      i.warn = a.p.getInt("agendaAviso", -1);
+      i.warn = usual();
       i.from = from;
       i.to = Math.min(1439, from + 60);
     }
@@ -110,7 +110,7 @@ final class Editor {
     k.add(d, k.select(i.from < 0 ? "Dia inteiro" : Days.hour(i.from), () -> clock(k, "Começa às", i.from, true, x -> {
       int long_ = i.to > i.from && i.from >= 0 ? i.to - i.from : 60;
       // What he usually asks for, as soon as there is an hour; and without one, only whole days count.
-      if (i.from < 0 && x >= 0 && i.warn < 0 && old == null && !asked) i.warn = a.p.getInt("agendaAviso", -1);
+      if (i.from < 0 && x >= 0 && i.warn < 0 && old == null && !asked) i.warn = usual();
       i.warn = suits(i.warn, x);
       i.from = x;
       i.to = x < 0 ? -1 : Math.min(1439, x + long_);
@@ -162,6 +162,11 @@ final class Editor {
       k.setting(rest, null, "Tocar como despertador", "Toca até alguém desligar, mesmo com a tela apagada.", k.flip("Tocar como despertador", i.loud, yes -> i.loud = yes));
     }
     s.fit();
+  }
+
+  /** What he chose the last time; half an hour before, until he chooses. */
+  private int usual() {
+    return a.p.getInt("agendaAviso", 30);
   }
 
   /** The reminder that stays when the hour comes or goes. */
