@@ -56,6 +56,8 @@ public final class App extends Application implements Application.ActivityLifecy
 
   public void onActivityResumed(Activity a) {
     now = a;
+    // A tela do QR e a do link não deixam tirar foto; no ensaio, as fotos são o que se confere.
+    a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
   }
 
   public void onActivityPaused(Activity a) {

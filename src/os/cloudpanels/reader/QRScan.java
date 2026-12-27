@@ -5,29 +5,35 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ImageFormat;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Camera;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
-import com.google.zxing.BinaryBitmap;
-import com.google.zxing.PlanarYUVLuminanceSource;
-import com.google.zxing.ReaderException;
-import com.google.zxing.common.HybridBinarizer;
-import com.google.zxing.qrcode.QRCodeReader;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
-/** One-shot QR import. Frames and links are used only in memory. */
+/**
+ * One-shot QR import. Frames and links are used only in memory. The camera of the Tab 3 has no focus
+ * and is easily dazzled by a screen, so the light and the settings change until the code is read.
+ */
 @SuppressWarnings("deprecation")
 public final class QRScan extends Activity implements SurfaceHolder.Callback {
   private static final int PERMISSION = 72;
+  /** Points in a frame and how much closer, in hundredths. When one does not read, the next. */
+  private static final int[][] WAYS = {{1280 * 720, 175}, {800 * 600, 150}};
+  private static final long INSIST = 9000, LIGHT = 1500;
   private final HandlerThread thread = new HandlerThread("QR");
   private Handler worker;
   private SurfaceView preview;
+  private Target target;
   private FrameLayout stage;
   private TextView hint;
   private boolean resumed, requesting, available, done;
@@ -37,28 +43,10 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   // Camera, focus and decoding are confined to the camera callback thread.
   private Camera camera;
   private boolean focus;
-  private long nextFocus;
-
-  static String decode(byte[] yuv, int w, int h) {
-    try {
-      return readFrame(yuv, w, h);
-    } catch (IOException badLink) {
-      return null;
-    }
-  }
-
-  private static String readFrame(byte[] yuv, int w, int h) throws IOException {
-    if (w < 21 || h < 21 || yuv == null || (long) w * h > yuv.length) return null;
-    PlanarYUVLuminanceSource plane = new PlanarYUVLuminanceSource(yuv, w, h, 0, 0, w, h, false);
-    String value;
-    try {
-      value = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(plane))).getText();
-    } catch (ReaderException | RuntimeException unreadable) {
-      return null;
-    }
-    if (value == null) return null;
-    return Cloud.normalize(value);
-  }
+  private long nextFocus, nextWay, nextLight, first;
+  private int way, light, looks, said, angle, turn;
+  private boolean alone;
+  private SurfaceHolder holder;
 
   private int dp(int n) {
     return Math.round(getResources().getDisplayMetrics().density * n);
@@ -103,14 +91,18 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     stage.setBackgroundColor(Color.BLACK);
     preview = new SurfaceView(this);
     stage.addView(preview, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+    target = new Target(this);
+    stage.addView(target, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
     screen.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1));
     hint =
         text(
-            "Mostre o código inteiro na tela do celular. Comece a uns 25 cm e ajuste a distância.",
+            "Encaixe o QR do celular na moldura. A uns 30 cm, um palmo e meio, a câmera enxerga"
+                + " melhor.",
             16,
             0xffe4efff,
             false);
     hint.setPadding(dp(20), dp(12), dp(20), dp(12));
+    hint.setMinLines(3);
     screen.addView(hint, -1, -2);
     stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fit());
     preview.getHolder().addCallback(this);
@@ -121,8 +113,40 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     if (aspectW < 1 || stage.getWidth() < 1 || stage.getHeight() < 1) return;
     float s = Math.min(stage.getWidth() / (float) aspectW, stage.getHeight() / (float) aspectH);
     int w = Math.round(aspectW * s), h = Math.round(aspectH * s);
-    if (preview.getLayoutParams().width != w || preview.getLayoutParams().height != h)
+    if (preview.getLayoutParams().width != w || preview.getLayoutParams().height != h) {
       preview.setLayoutParams(new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
+      target.setLayoutParams(new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
+    }
+  }
+
+  /** The square that is read, with the rest darker. */
+  private static final class Target extends View {
+    private final Paint shade = new Paint(), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    Target(Activity a) {
+      super(a);
+      shade.setColor(0x99050c16);
+      line.setColor(0xffc6f65a);
+      line.setStyle(Paint.Style.STROKE);
+      line.setStrokeCap(Paint.Cap.ROUND);
+      line.setStrokeWidth(5 * a.getResources().getDisplayMetrics().density);
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+      float w = getWidth(), h = getHeight(), side = Math.min(w, h) * .88f, x = (w - side) / 2, y = (h - side) / 2;
+      float r = x + side, b = y + side, arm = side * .13f;
+      c.drawRect(0, 0, w, y, shade);
+      c.drawRect(0, b, w, h, shade);
+      c.drawRect(0, y, x, b, shade);
+      c.drawRect(r, y, w, b, shade);
+      c.drawLines(
+          new float[] {
+            x, y, x + arm, y, x, y, x, y + arm, r, y, r - arm, y, r, y, r, y + arm,
+            x, b, x + arm, b, x, b, x, b - arm, r, b, r - arm, b, r, b, r, b - arm
+          },
+          line);
+    }
   }
 
   @Override
@@ -208,13 +232,18 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
       requestPermissions(new String[] {Manifest.permission.CAMERA}, PERMISSION);
       return;
     }
-    int angle = getWindowManager().getDefaultDisplay().getRotation() * 90;
-    if (rotation == angle) return;
+    int turned = getWindowManager().getDefaultDisplay().getRotation() * 90;
+    if (rotation == turned) return;
     stop();
-    rotation = angle;
+    rotation = turned;
     final int g = generation;
-    SurfaceHolder holder = preview.getHolder();
-    worker.post(() -> startCamera(holder, g, angle));
+    SurfaceHolder on = preview.getHolder();
+    worker.post(
+        () -> {
+          holder = on;
+          angle = turned;
+          startCamera(g);
+        });
   }
 
   private void stop() {
@@ -243,7 +272,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     }
   }
 
-  private void startCamera(SurfaceHolder holder, int g, int angle) {
+  private void startCamera(int g) {
     if (g != generation) return;
     try {
       Camera.CameraInfo info = new Camera.CameraInfo();
@@ -261,59 +290,13 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
         release();
         return;
       }
-      final int turn = (info.orientation - angle + 360) % 360;
+      turn = (info.orientation - angle + 360) % 360;
       camera.setDisplayOrientation(turn);
-      Camera.Parameters p = camera.getParameters();
-      Camera.Size size = null;
-      long best = Long.MAX_VALUE;
-      for (Camera.Size s : p.getSupportedPreviewSizes()) {
-        long score = Math.abs((long) s.width * s.height - 800L * 600);
-        if (score < best) {
-          best = score;
-          size = s;
-        }
-      }
-      if (size != null) p.setPreviewSize(size.width, size.height);
-      p.setPreviewFormat(ImageFormat.NV21);
-      List<String> modes = p.getSupportedFocusModes();
-      String mode = null;
-      if (modes != null)
-        for (String name :
-            new String[] {
-              Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE,
-              Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO,
-              Camera.Parameters.FOCUS_MODE_AUTO
-            }) {
-          if (modes.contains(name)) {
-            mode = name;
-            break;
-          }
-        }
-      if (mode != null) p.setFocusMode(mode);
-      try {
-        camera.setParameters(p);
-      } catch (RuntimeException unsupported) {
-        // Some legacy cameras reject a reported preferred size. Keep their defaults.
-      }
-      p = camera.getParameters();
-      focus = Camera.Parameters.FOCUS_MODE_AUTO.equals(p.getFocusMode());
-      nextFocus = 0;
-      Camera.Size actual = p.getPreviewSize();
-      int width = actual.width, height = actual.height;
-      if (p.getPreviewFormat() != ImageFormat.NV21 || (long) width * height > 4 * 1024 * 1024)
-        throw new IOException();
-      runOnUiThread(
-          () -> {
-            if (generation != g) return;
-            aspectW = turn % 180 == 0 ? width : height;
-            aspectH = turn % 180 == 0 ? height : width;
-            fit();
-          });
       camera.setErrorCallback(
           (code, c) -> result(g, null, "A câmera parou. Tente abrir o leitor de QR novamente."));
       camera.setPreviewDisplay(holder);
-      camera.startPreview();
-      next(g, width, height);
+      first = SystemClock.uptimeMillis();
+      roll(g);
     } catch (Exception | OutOfMemoryError e) {
       release();
       result(
@@ -323,10 +306,139 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     }
   }
 
+  /** Sets the camera in the way of the moment, and starts looking. */
+  private void roll(int g) throws IOException {
+    Camera.Parameters p = camera.getParameters();
+    Camera.Size size = null;
+    long best = Long.MAX_VALUE;
+    for (Camera.Size s : p.getSupportedPreviewSizes()) {
+      long score = Math.abs((long) s.width * s.height - WAYS[way][0]);
+      if (score < best) {
+        best = score;
+        size = s;
+      }
+    }
+    if (size != null) p.setPreviewSize(size.width, size.height);
+    p.setPreviewFormat(ImageFormat.NV21);
+    List<String> modes = p.getSupportedFocusModes();
+    String mode = null;
+    if (modes != null)
+      for (String name :
+          new String[] {
+            Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE,
+            Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO,
+            Camera.Parameters.FOCUS_MODE_AUTO
+          }) {
+        if (modes.contains(name)) {
+          mode = name;
+          break;
+        }
+      }
+    if (mode != null) p.setFocusMode(mode);
+    try {
+      camera.setParameters(p);
+    } catch (RuntimeException unsupported) {
+      // Some legacy cameras reject a reported preferred size. Keep their defaults.
+    }
+    closer(WAYS[way][1]);
+    long now = SystemClock.uptimeMillis();
+    light = 0;
+    nextLight = now + LIGHT;
+    nextWay = now + INSIST;
+    p = camera.getParameters();
+    focus = Camera.Parameters.FOCUS_MODE_AUTO.equals(p.getFocusMode());
+    nextFocus = 0;
+    Camera.Size actual = p.getPreviewSize();
+    int width = actual.width, height = actual.height;
+    if (p.getPreviewFormat() != ImageFormat.NV21 || (long) width * height > 4 * 1024 * 1024)
+      throw new IOException();
+    boolean upright = turn % 180 == 0;
+    runOnUiThread(
+        () -> {
+          if (generation != g) return;
+          aspectW = upright ? width : height;
+          aspectH = upright ? height : width;
+          fit();
+        });
+    camera.startPreview();
+    next(g, width, height);
+  }
+
+  /** The other way, on the same open camera. If it does not take it, the first way, for good. */
+  private void another(int g) {
+    try {
+      camera.stopPreview();
+      way = (way + 1) % WAYS.length;
+      roll(g);
+    } catch (Exception | OutOfMemoryError refused) {
+      way = 0;
+      alone = true;
+      release();
+      startCamera(g);
+    }
+  }
+
+  /** Bigger on the frame without coming nearer, where this camera is blind; light by the middle. */
+  private void closer(int hundredths) {
+    try {
+      Camera.Parameters p = camera.getParameters();
+      List<Integer> ratios = p.isZoomSupported() ? p.getZoomRatios() : null;
+      if (ratios != null) {
+        int at = 0;
+        for (int i = 0; i < ratios.size(); i++) if (ratios.get(i) <= hundredths) at = i;
+        p.setZoom(Math.min(at, p.getMaxZoom()));
+      }
+      if (p.getMinExposureCompensation() < 0) p.setExposureCompensation(0);
+      if (p.getMaxNumMeteringAreas() > 0)
+        p.setMeteringAreas(Collections.singletonList(new Camera.Area(new Rect(-300, -300, 300, 300), 1000)));
+      camera.setParameters(p);
+    } catch (RuntimeException without) {
+      // Only an extra: the frame still comes.
+    }
+  }
+
+  /** A bright phone turns white all over: ask for less light, then for less still, then as before. */
+  private void dim() {
+    light = (light + 1) % 3;
+    try {
+      Camera.Parameters p = camera.getParameters();
+      int least = p.getMinExposureCompensation();
+      float step = p.getExposureCompensationStep();
+      if (least >= 0 || step <= 0) return;
+      p.setExposureCompensation(Math.max(least, -Math.round(light / step)));
+      camera.setParameters(p);
+    } catch (RuntimeException without) {
+      // Only an extra: the frame still comes.
+    }
+  }
+
+  private void say(int g, String text) {
+    runOnUiThread(
+        () -> {
+          if (generation == g) hint.setText(text);
+        });
+  }
+
   private void next(int g, int width, int height) {
     if (generation != g || camera == null) return;
-    if (focus && SystemClock.uptimeMillis() >= nextFocus) {
-      nextFocus = SystemClock.uptimeMillis() + 2200;
+    long now = SystemClock.uptimeMillis();
+    if (said == 0 && now - first > 8000) {
+      said = 1;
+      say(g, "Ainda não li. Aumente o brilho do celular, segure firme e mude um pouco a distância.");
+    } else if (said == 1 && now - first > 26000) {
+      said = 2;
+      say(g, "Se a câmera não ajudar, o CloudPanels_QR no celular também faz o MEGA.txt: mande por Bluetooth e use Importar link de um TXT.");
+    }
+    if (now >= nextWay && !alone) {
+      another(g);
+      return;
+    }
+    if (now >= nextLight) {
+      nextLight = now + LIGHT;
+      dim();
+    }
+    if (focus && now >= nextFocus) {
+      nextFocus = now + 2200;
       try {
         camera.autoFocus((ok, c) -> {});
       } catch (RuntimeException ignored) {
@@ -337,12 +449,12 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
           (data, c) -> {
             if (g != generation || c != camera) return;
             try {
-              String link = readFrame(data, width, height);
-              if (link != null) {
-                result(g, link, null);
+              String value = QREye.find(data, width, height, looks++);
+              if (value != null) {
+                result(g, Cloud.normalize(value), null);
                 return;
               }
-              worker.postDelayed(() -> next(g, width, height), 180);
+              worker.postDelayed(() -> next(g, width, height), 40);
             } catch (IOException invalid) {
               result(
                   g,

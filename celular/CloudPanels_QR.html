@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NutQAHeMK1nyZhVoLe2v++Zk3OxRCrQwU7dN/tInk3k='; style-src 'sha256-hSR+zil2XVMuFD8cpPbkfd2Q/2XOx0UvNdQWsZrpX+Y='; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6D8Ep7NT/62ywXG5aJ5xv0Fa0G4vDKU0uGmkowswxBU='; style-src 'sha256-npQYPMDcovl/2/u3eJnRt9rV/3I85SO/yo5jMvzj7ag='; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081422">
@@ -52,7 +52,8 @@ summary{padding:4px 0;text-align:center;color:var(--aqua);cursor:pointer;font-si
 #stage{outline:none}
 body.ready header{margin-bottom:18px}
 body.ready main{padding-top:12px}
-@media(max-width:355px){main{padding:14px}.brand{font-size:17px}.local{font-size:12px}.local svg{display:none}}
+@media(max-width:480px){body.ready #qr{width:calc(100% + 40px);margin:0 -20px;border-radius:0}}
+@media(max-width:355px){body.ready #qr{width:calc(100% + 28px);margin:0 -14px}main{padding:14px}.brand{font-size:17px}.local{font-size:12px}.local svg{display:none}}
 @media(max-height:670px){body.ready header{display:none}body.ready #scan{margin:7px 0 10px}body.ready .step{margin:4px 0 10px}body.ready #qr{max-width:min(100%,68vh)}}
 @media(orientation:landscape) and (max-height:500px){body.ready header{display:none}body.ready main{padding:8px 16px;max-width:950px}#showing{display:grid;grid-template-columns:minmax(200px,1fr) 1fr;column-gap:18px;align-items:center}#qr{grid-column:1;grid-row:1/4;max-width:92vh!important}.instructions,#controls{grid-column:2}#warning{margin-top:0}h2{font-size:21px}}
 </style>
@@ -97,7 +98,7 @@ body.ready main{padding-top:12px}
     <div class="instructions">
       <div class="step" id="kind"></div>
       <h2 id="stage" tabindex="-1">Aponte o tablet</h2>
-      <p id="scan">Abra o leitor de QR do CloudPanels no tablet. Enquadre todo o quadrado branco.</p>
+      <p id="scan">No tablet, toque em Ler QR Code do celular e encaixe o quadrado branco na moldura. Segure a uns 30 cm, com o brilho do celular alto.</p>
     </div>
     <canvas id="qr" width="1" height="1" aria-label="QR Code com o link completo do MEGA" role="img"></canvas>
     <div id="controls">
@@ -2470,6 +2471,8 @@ var qrcode = function() {
     const parts = /^https:\/\/(?:www\.)?mega\.(?:nz|co\.nz)\/(.+)$/i.exec(value);
     if(!parts) return null;
     let tail = parts[1];
+    // Copiado de dentro de uma subpasta: o que abre é a pasta compartilhada.
+    tail = tail.replace(/^(folder\/[A-Za-z0-9_-]{8}#[A-Za-z0-9_-]{22})\/(?:folder|file)\/[A-Za-z0-9_-]{8}$/,'$1');
     const old = /^#(F?)!([A-Za-z0-9_-]{8})!([A-Za-z0-9_-]+={0,2})$/.exec(tail);
     if(old) tail = (old[1] ? 'folder/' : 'file/') + old[2] + '#' + old[3];
     const m = /^(folder|file)\/([A-Za-z0-9_-]{8})#([A-Za-z0-9_-]+)(={0,2})$/.exec(tail);
@@ -2489,7 +2492,7 @@ var qrcode = function() {
       const symbol = qrcode(0,'M');
       symbol.addData(canonical,'Byte');
       symbol.make();
-      const n = symbol.getModuleCount(), margin = 5, unit = 18;
+      const n = symbol.getModuleCount(), margin = 4, unit = 18;
       qr.width = qr.height = (n+margin*2)*unit;
       const ctx = qr.getContext('2d',{alpha:false});
       ctx.fillStyle = '#fff';

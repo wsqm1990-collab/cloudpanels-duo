@@ -207,6 +207,19 @@ def main():
         espera('Biblioteca MEGA')
         foto('mega-sem-pasta')
 
+    @passo('leitor de QR: abre a câmera, muda de jeito sozinho e volta')
+    def _():
+        toca('Ler QR Code do celular')
+        espera('Encaixe o QR')
+        time.sleep(2)
+        foto('qr')
+        espera('Ainda não li', 25)
+        time.sleep(4)
+        assert acha('Ainda não li'), textos()[:12]
+        foto('qr-de-outro-jeito')
+        toca('Voltar')
+        espera('Colar link do MEGA')
+
     @passo('abrir a pasta por um link colado')
     def _():
         toca('Colar link do MEGA')
