@@ -338,8 +338,8 @@ static void shade(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
   int side = t->side >> m, lim = (side - 1) << 8;
   const uint8_t *px = t->mip[m];
   float h = side / 2.f - .5f;
-  int64_t fu = (int64_t) ((u * f + h) * 65536), fv = (int64_t) ((v * f + h) * 65536);
-  int64_t su = (int64_t) (du * f * 65536), sv = (int64_t) (dv * f * 65536);
+  int64_t fu = wide((u * f + h) * 65536), fv = wide((v * f + h) * 65536);
+  int64_t su = wide(du * f * 65536), sv = wide(dv * f * 65536);
   int dark = (int) (k->alpha * 65535 / 255 * 256);
   for (int i = 0; i < n; i++, fu += su, fv += sv) {
     int a = (int) (fu >> 8), c = (int) (fv >> 8);
@@ -365,7 +365,7 @@ static void rub(Doc *d, const Dab *k, int y, int x0, int n, uint16_t *line) {
     ox += (d->seed & 255) + d->len * (1 - d->b[B_GMOVE]);
     oy += d->seed >> 8 & 255;
   }
-  uint32_t gx = (uint32_t) (int64_t) ((x0 + ox + 4096) * s * 256), gy = (uint32_t) (int64_t) ((y + oy + 4096) * s * 256), st = (uint32_t) (s * 256);
+  uint32_t gx = (uint32_t) wide((x0 + ox + 4096) * s * 256), gy = (uint32_t) wide((y + oy + 4096) * s * 256), st = (uint32_t) (s * 256);
   const uint8_t *r0 = px + (gy >> 8 & 255) * GRAIN, *r1 = px + ((gy >> 8) + 1 & 255) * GRAIN;
   int fy = gy & 255, depth = (int) (MIN(1, d->b[B_GDEPTH]) * 256), high = d->b[B_GHEIGHT] > 0;
   float c = d->b[B_GCONTRAST];
