@@ -166,7 +166,7 @@ def passos(passo):
         t = [x for x in textos() if 'sem responder por' in x][0]
         foto('peso-onde-travou')
         print(t)
-        assert 'travada' in t and 'SystemClock.sleep' in t, t
+        assert 'App.travada' in t and 'Thread.sleep' in t, t
         tecla(4, 1)
 
     @passo('a hora de verão que não existe mais', 'peso')
