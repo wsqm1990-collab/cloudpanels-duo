@@ -222,7 +222,7 @@ final class Mine {
 
   /** The first time, a large account takes a while: how far it is. */
   private void counting(Kit.Sheet s, TextView say, boolean[] busy) {
-    say.postDelayed(
+    a.handler.postDelayed(
         () -> {
           if (!busy[0] || !s.on()) return;
           int n = Account.passed;

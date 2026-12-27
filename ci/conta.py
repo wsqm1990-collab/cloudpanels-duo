@@ -221,6 +221,33 @@ def passos(passo):
         tecla(4)
         sem_queda()
 
+    @passo('uma conta de antes de 2018, que guarda a senha de outro jeito, também entra', 'mega')
+    def _():
+        mesa(conta={'codigo': None, 'v': 1})
+        toca('Adicionar quadrinhos')
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('leitor@example.com')
+        tecla(66, .5)
+        escreve(SENHA)
+        t = time.time()
+        tecla(66, .5)
+        espera('contando as pastas de dentro', 60)
+        t = time.time() - t
+        tecla(4)
+        fecha()
+        abre()
+        toca('Ajustes', exato=True)
+        toca_rolando('Pastas do MEGA')
+        toca('Conta do MEGA', 30)
+        toca('Sair da conta neste tablet')
+        toca('Sair', exato=True)
+        time.sleep(3)
+        assert mesa(get=1)['sessoes'] == 0
+        mesa(conta={'codigo': '123456', 'v': 2})
+        sem_queda()
+        return f'{t:.0f} s até as pastas'
+
 
 if __name__ == '__main__':
     print('Use partes.py com a palavra conta')

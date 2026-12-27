@@ -34,8 +34,11 @@ final class Trouble {
       case "mega-versao":
       case "mega-incompleta":
         return "Esta conta entra no MEGA de um jeito que o tablet não conhece. Use o QR Code ou o link da pasta.";
+      case "mega":
+      case "format":
+        return "O MEGA respondeu de um jeito que o app não esperava. Tente de novo ou, se continuar, use o QR Code da pasta.";
     }
-    return of(e);
+    return e instanceof org.json.JSONException ? entering(new IOException("mega")) : of(e);
   }
 
   static String of(Throwable e) {

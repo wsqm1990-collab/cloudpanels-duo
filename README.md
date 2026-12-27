@@ -9,6 +9,7 @@ O pacote continua `os.cloudpanels.duo.lite`, para atualizar por cima do Duo Lite
 <p><img src="telas/01-Inicio.png" width="195"> <img src="telas/02-Tutorial.png" width="195"> <img src="telas/03-Biblioteca.png" width="195"> <img src="telas/04-Estante.png" width="195"></p>
 <p><img src="telas/05-Leitor.png" width="195"> <img src="telas/06-Balao.png" width="195"> <img src="telas/07-Colecoes.png" width="195"> <img src="telas/08-Desenhar.png" width="195"></p>
 <p><img src="telas/09-Pinceis.png" width="195"> <img src="telas/10-Camadas.png" width="195"> <img src="telas/11-Agenda.png" width="195"> <img src="telas/12-Caderno.png" width="195"></p>
+<p><img src="telas/13-Adicionar.png" width="195"> <img src="telas/14-Entrar-no-MEGA.png" width="195"> <img src="telas/15-Pastas-do-MEGA.png" width="195"> <img src="telas/16-Da-conta.png" width="195"></p>
 
 *Telas do Android 4.4 simulado, com HQs de teste.*
 

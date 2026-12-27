@@ -328,7 +328,11 @@ final class Account {
     int[] many = {0};
     if (nodes == null || point.isEmpty() || !changes(s, many)) {
       whole(s);
-      changes(s, many); // The list MEGA sends may be from a while ago: it says from when.
+      try {
+        changes(s, many); // The list MEGA sends may be from a while ago: it says from when.
+      } catch (IOException later) {
+        many[0]++; // The list is here all the same, and the next time goes on from the same place.
+      }
       was = false;
     }
     asked = System.nanoTime();
