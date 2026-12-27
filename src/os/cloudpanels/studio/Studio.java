@@ -510,7 +510,7 @@ public class Studio extends Skin {
     if(id.equals(pref.getString("lookOf",""))&&pref.getInt("lookAt",-1)==doc.version&&doc.version>0)return;
     final int version=doc.version;
     try{
-      final Bitmap b=doc.flatten(640);
+      final Bitmap b=doc.flatten(900);
       looks.execute(()->{
         try{
           File tmp=new File(getFilesDir(),"capa-desenho.novo"),f=new File(getFilesDir(),"capa-desenho.jpg");
@@ -604,7 +604,11 @@ public class Studio extends Skin {
       float s = Math.max((float) w / b.getWidth(), (float) h / b.getHeight());
       mat.setScale(s, s);
       // A page of a comic: its upper part. The pictures of the app: their middle.
-      mat.postTranslate((w - s * b.getWidth()) * (own?.5f:.8f), (h - s * b.getHeight()) * (own&&!drawing?.12f:.47f));
+      mat.postTranslate((w - s * b.getWidth()) * (own?.5f:.8f), (h - s * b.getHeight()) * (own&&!drawing?.05f:.47f));
+      // Anything may be under the letters when the picture is his: a darker foot.
+      fade = own
+          ? new LinearGradient(0, h, 0, 0, new int[] {0xfa071221, 0xe0091424, 0x50091424, 0x14091424}, new float[] {0, .3f, .58f, 1}, Shader.TileMode.CLAMP)
+          : new LinearGradient(0, h, w * .65f, h * .22f, new int[] {0xfe071221, 0xc6091424, 0x00091424}, new float[] {0, .36f, 1}, Shader.TileMode.CLAMP);
     }
 
     protected void drawableStateChanged() {
@@ -616,16 +620,8 @@ public class Studio extends Skin {
       frame.set(0, 0, w, h);
       mask.reset();
       mask.addRoundRect(frame, dp(22), dp(22), Path.Direction.CW);
+      fade = null;
       fit(w,h);
-      fade =
-          new LinearGradient(
-              0,
-              h,
-              w * .65f,
-              h * .22f,
-              new int[] {0xfe071221, 0xc6091424, 0x00091424},
-              new float[] {0, .36f, 1},
-              Shader.TileMode.CLAMP);
     }
 
     protected void onDraw(Canvas c) {
@@ -644,9 +640,11 @@ public class Studio extends Skin {
         c.drawBitmap(b, mat, paint);
         paint.setAlpha(255);
       }
-      paint.setShader(fade);
-      c.drawRect(frame, paint);
-      paint.setShader(null);
+      if (fade != null) {
+        paint.setShader(fade);
+        c.drawRect(frame, paint);
+        paint.setShader(null);
+      }
       float x = dp(width < 400 ? 20 : 27), y = h - x;
       int tone = drawing ? 0xffffb080 : LIME;
       paint.setTypeface(bold);

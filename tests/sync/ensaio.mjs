@@ -38,6 +38,7 @@ ipad.setProgress('mega:AAAAAAAA', { page: 39, panel: 2, pageCount: 160, status: 
 const col = ipad.createCollection('Ordem de leitura – teste'); ipad.setCollectionComics(col.id, ['mega:BBBBBBBB', 'mega:AAAAAAAA', 'mega:CCCCCCCC']); await syncIpad();
 assert.match(await tab('sync', '0'), /^2\t0\t/); assert.match(await tab('show', 'mega:AAAAAAAA'), /^39\t160\treading/); ok('parou na página 40 no iPad: o Tab 3 fica na página 40');
 assert.match(await tab('show', 'local:copia-b'), /^5\t200\treading/); ok('a cópia salva no tablet é reconhecida pelo nome e tamanho do arquivo');
+{ const vistas = Object.values(JSON.parse(await tab('collections'))); assert.equal(vistas[0].name, 'Ordem de leitura – teste'); assert.deepEqual(vistas[0].comics.map(c => c.id), ['mega:BBBBBBBB', 'mega:AAAAAAAA', 'mega:CCCCCCCC']); ok('as coleções do iPad chegam ao tablet na mesma ordem'); }
 const before = JSON.stringify(shared().collections); await tab('read', 'mega:AAAAAAAA', 57, 160, 'reading'); await tab('read', 'local:tablet', 3, 24, 'reading'); assert.match(await tab('sync', '1'), /^0\t2\t/); await syncIpad(false);
 assert.equal(ipad.state.progress['mega:AAAAAAAA'].page, 57); ok('leu até a página 58 no Tab 3: o iPad vai para a página 58');
 assert.deepEqual(shared().collections, JSON.parse(before)); assert.equal(shared().progress['mega:CCCCCCCC'].page, 9); assert.equal(ipad.state.collections[0].comicIds.length, 3); ok('coleções e HQs que o tablet não tem continuam intactas');

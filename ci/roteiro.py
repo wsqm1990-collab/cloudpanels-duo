@@ -117,10 +117,17 @@ def fecha():
     time.sleep(.6)
 
 
+COMECO, LIMITE = time.time(), 17 * 60
+
+
 def passo(nome, bloco=''):
     def d(f):
         global feitos
         if so and bloco and bloco not in so.split(','):
+            return f
+        if time.time() - COMECO > LIMITE:
+            falhas.append(nome)
+            linhas.append(f'SEM TEMPO {nome}')
             return f
         t = time.time()
         try:
@@ -211,11 +218,11 @@ def main():
 
     @passo('salvar a pasta no tablet, com a chave no cofre do Android')
     def _():
-        toca('Salvar esta pasta no tablet')
+        toca('Guardar esta pasta')
         espera('Concluir')
         tecla(66, 1)
         fim = time.time() + 40
-        while acha('Salvar esta pasta no tablet'):
+        while acha('Guardar esta pasta'):
             assert time.time() < fim, 'o cofre não respondeu'
             time.sleep(1)
         assert acha('Quadrinhos'), textos()[:10]
@@ -267,7 +274,6 @@ def main():
         foto('paginas')
         ponto(300, acha('Ir para a página')[3] - 40)
         escreve('40')
-        tecla(4, .8)
         toca('Ir para a página', depois=0)
         fim = time.time() + 40
         while pagina()[0] != 40:
@@ -340,7 +346,7 @@ def main():
         fecha()
         d = mesa(get=1)['files']
         agora = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(time.time() - 3600))
-        mesa(remote={'mega:' + d['Saga Omnibus 2.cbr']['h']: {'page': 32, 'panel': 0, 'pageCount': 60, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Saga Omnibus 2.cbr', 'size': d['Saga Omnibus 2.cbr']['size']}, 'mega:outra': {'page': 3, 'panel': 0, 'pageCount': 9, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Só no iPad.cbr', 'size': 123}}, collections={'c1': {'name': 'Ordem', 'comics': [], 'ordered': True, 'missing': [], 'createdAt': agora, 'updatedAt': agora}})
+        mesa(remote={'mega:' + d['Saga Omnibus 2.cbr']['h']: {'page': 32, 'panel': 0, 'pageCount': 60, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Saga Omnibus 2.cbr', 'size': d['Saga Omnibus 2.cbr']['size']}, 'mega:outra': {'page': 3, 'panel': 0, 'pageCount': 9, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Só no iPad.cbr', 'size': 123}}, collections={'c1': {'name': 'Ordem', 'ordered': True, 'createdAt': agora, 'updatedAt': agora, 'comics': [{'id': 'mega:' + d[n]['h'], 'name': n, 'size': d[n]['size']} for n in ('Avulsa pequena.cbr', 'Saga Omnibus 2.cbr', 'Zine.cbz')], 'missing': [{'title': 'Saga 0: o começo', 'at': 0}, {'title': 'Saga 99', 'at': -1}], 'notes': [{'at': 1, 'text': 'Só o segundo arco, antes de Zine.', 'chapter': 'Capítulo 3', 'page': 33, 'endPage': 48}]}, 'c2': {'name': 'Para o fim de semana', 'ordered': False, 'createdAt': agora, 'updatedAt': agora, 'comics': [{'id': 'local:x', 'name': 'Zine.cbz', 'size': d['Zine.cbz']['size']}], 'missing': []}})
         abre()
         segura('CloudPanels. Mantenha')
         toca('Ler junto com o iPad')
@@ -408,6 +414,29 @@ def main():
         time.sleep(4)
         foto('ipad-adiante')
         assert acha('página 51') or pagina()[0] == 51, textos()[:14]
+
+    @passo('as coleções do iPad, na mesma ordem de leitura', 'conta')
+    def _():
+        fecha()
+        abre()
+        segura('Ler. ')
+        toca('Pasta Coleções do iPad', 25)
+        espera('Pasta Para o fim de semana', 15)
+        foto('colecoes-do-ipad')
+        toca('Pasta Ordem')
+        espera('Faltam nesta pasta 2')
+        time.sleep(3)
+        foto('ordem-de-leitura')
+        assert acha('1º'), textos()[:20]
+        segura('Avulsa pequena. ')
+        tecla(4)
+        segura('Saga Omnibus 2. ')
+        espera('Capítulo 3')
+        foto('dica-do-ipad')
+        tecla(4)
+        tecla(4)
+        tecla(4)
+        espera('Pasta Omnibus')
 
     @passo('salvar uma pasta inteira no tablet', 'salvar')
     def _():

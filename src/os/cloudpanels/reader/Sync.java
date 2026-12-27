@@ -35,6 +35,9 @@ final class Sync {
 
     /** The shared list as it is, just before this tablet writes in it. */
     void before(String list) throws Exception;
+
+    /** The collections in the shared list, only to be looked at. */
+    void collections(JSONObject shared);
   }
 
   /** A comic on this tablet: its MEGA key, and its file name and size. id: what it is called here. */
@@ -177,6 +180,7 @@ final class Sync {
       doc.put("v", 1);
       JSONObject progress = doc.optJSONObject("progress");
       if (progress == null) doc.put("progress", progress = new JSONObject());
+      keep.collections(doc.optJSONObject("collections"));
       if (items == null) items = comics.all();
       out.taken += take(progress, items, shelf, open, out);
       int sending = give ? send(progress, items, shelf) : 0;

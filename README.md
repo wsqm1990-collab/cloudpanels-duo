@@ -1,73 +1,54 @@
-# CloudPanels Duo 0.3.0
+# CloudPanels Duo Lite
 
-Aplicativo independente para o Galaxy Tab 3 SM-T211, Android 4.4.2, ARMv7. A página inicial oferece **Ler** e **Desenhar**. O Android continua instalado e o TWRP fica intacto. O identificador é `os.cloudpanels.duo`. A versão 0.3.0 atualiza o Duo 0.2.0 no lugar, com a mesma assinatura. O CloudPanels original, o CloudPanels OS e o Studio avulso continuam separados. Se já usa o Duo, escolha Atualizar sem desinstalar.
+App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet vira duas portas: **Ler** (HQs do MEGA ou do próprio tablet) e **Desenhar** (camadas, sem internet).
 
-## Duas opções no dia a dia
+O pacote é `os.cloudpanels.duo.lite`. Ele fica ao lado do Duo 0.3.0 (`os.cloudpanels.duo`), sem substituir nem apagar nada. Não altera o CloudPanels do iPad: só usa a mesma conta de sincronização dele, e só depois que o dono entra.
 
-- **Toque em Ler** para retomar a última revista em andamento. Ela precisa continuar disponível na estante e o acesso à pasta online precisa estar salvo. Sem leitura em andamento, o Duo abre a área do MEGA.
-- **Segure Ler** para ir direto à biblioteca do MEGA e escolher outra revista. Para os arquivos locais, toque em **No tablet**.
-- **Toque em Desenhar** para continuar o último projeto salvo. Sem um projeto recente, abre a galeria. **Segure Desenhar** para abrir a galeria e criar um novo projeto.
-- O botão físico central volta para a tela com as duas opções quando o Duo é o início padrão. Na tela inicial, **segure o logotipo CloudPanels** ou use o botão físico Menu para ver os ajustes. O volume pode virar páginas. Volume menos avança e volume mais volta. Esse recurso pode ser desligado nos ajustes.
-- Para desfazer, segure o logotipo e selecione **Restaurar início do Android**. Os dados continuam no Duo. Em **Manutenção** ainda é possível acessar os ajustes do aparelho. A tela de bloqueio, a inicialização do Samsung, as notificações e os atalhos físicos do Android continuam existindo. Não há bloqueio total de outros aplicativos.
+## Instalar
 
+1. No celular, baixe `CloudPanels_Duo_Lite.apk` em [Releases](../../releases/latest).
+2. Mande para o tablet por Bluetooth: segure o arquivo, **Compartilhar → Bluetooth**, escolha o tablet e aceite nele.
+3. No tablet, abra o arquivo recebido e toque em **Instalar**. Se o Android pedir, permita fontes desconhecidas.
 
-## Instalar sem retirar o cartão
-
-1. No celular, procure o arquivo CloudPanels_Duo_0.3.0_Bluetooth.zip em Downloads. Ligue o Bluetooth nos dois aparelhos e deixe as configurações de Bluetooth do tablet abertas. Se necessário, marque o tablet como visível. Faça o pareamento conferindo o código nos dois aparelhos.
-2. No celular, selecione o ZIP e toque em **Compartilhar → Bluetooth**. Escolha o tablet. Aceite o arquivo no Samsung.
-3. No tablet, procure o ZIP em **Meus Arquivos → Bluetooth** ou nos arquivos recebidos. Extraia o conteúdo e toque no APK. Se o gerenciador não extrair ZIP, tente transferir o APK separado pelo Bluetooth se os aparelhos permitirem. Você também pode usar uma transferência de arquivos na rede local.
-4. Confira o nome **CloudPanels Duo**. Se o Android pedir autorização para instalar de fora da Play Store, permita só essa instalação e restaure o ajuste anterior. Abra o app antes de configurá-lo como início. Não use o TWRP para o ZIP.
-5. Na primeira abertura, toque em **Usar como tela inicial → CloudPanels Duo → Sempre**. Também há a opção de experimentar primeiro. Se a lista de telas não aparecer, pressione o botão físico central ou veja **Configurações → Aplicativos padrão → Início**. Para repetir essa escolha, segure o logotipo no topo do Duo.
-6. Segure **Ler** e toque em **Testar conexão com o MEGA** se ainda não tiver uma pasta salva. Esse teste faz uma solicitação HTTPS ao serviço sem enviar link ou senha. Se falhar, verifique o Wi-Fi, o dia, o ano e a hora do tablet. Se continuar falhando, anote só a mensagem.
-
-## Conectar uma pasta uma vez
-
-- No MEGA do celular, escolha **uma pasta pequena de teste**, de preferência com uma edição CBZ e outra CBR. No menu da pasta, obtenha o link de compartilhamento completo, com a chave depois do sinal #. Use o link original da própria pasta. Links protegidos por senha e endereços de navegação com subcaminhos não são aceitos. O Duo não entra na conta com e-mail e senha.
-- Abra **CloudPanels_QR.html** localmente em um navegador do celular que execute JavaScript. Cole o link e toque em **Gerar QR Code**. Você pode fazer isso em modo avião depois de copiar o link. Use apenas o gerador local e mantenha o código fora de fotos e mensagens. Quem tiver o link completo ou o código poderá acessar o que a pasta compartilhar, inclusive as subpastas.
-- No Samsung, toque em **Ler → Ler QR Code do celular**. Com a câmera traseira, enquadre todo o quadrado branco. Comece a uns 25 cm de distância. Se preciso, aumente o brilho do celular e ajuste a distância.
-- Confira a lista e toque em **Salvar acesso neste tablet → Concluir**. Volte ao início e toque em **Ler** para confirmar a reabertura. Limpe o código no celular e apague o link da área de transferência. Para a leitura seguinte basta o tablet com internet. A senha da sua conta não é usada.
-- Se a câmera não focar, use a opção de baixar **MEGA.txt** no gerador do celular. Envie o arquivo por Bluetooth. No tablet use **Ler → Importar link de um TXT → Procurar MEGA.txt → Abrir no tablet**. Se houver várias cópias, prefira **Escolher arquivo**. Depois de salvar e conferir, apague as cópias do TXT nos dois aparelhos.
-- Se o Android não conseguir proteger o link, o Duo avisa e mantém o acesso somente nessa sessão. Não desative verificações de segurança para contornar uma falha.
+As versões seguintes o próprio app busca: segure o logotipo no alto da tela e toque em **Procurar versão nova do Duo Lite**.
 
 ## Usar
 
-- **Segurar Ler** reabre a pasta escolhida e consulta o MEGA para listar as edições. Use **••• → Atualizar a pasta** para verificar novidades. A busca inclui subpastas. **Continuar** recupera a última leitura em andamento. Ao terminar uma HQ, o leitor procura a seguinte na mesma pasta.
-- Para trocar de biblioteca, use **••• → Pastas e links salvos**. O menu ao lado de cada acesso permite renomear, mudar a abertura automática ou esquecer o acesso. Esquecer no Duo não revoga a autorização do link no MEGA. Revogue o link no próprio MEGA caso fique exposto.
-- Pressione uma edição por um instante para favoritar ou salvar uma cópia local. Para ler sem internet use **No tablet**. O exemplo **Lumen** permite testar a leitura antes de configurar a nuvem.
-- Dentro de uma HQ, toque nas laterais para mudar de página e no centro para abrir as ferramentas. As posições e os favoritos ficam no aparelho. O Duo não altera, renomeia nem exclui os arquivos do MEGA.
-- **Segurar Desenhar** abre a galeria. **Brisa → Testar** cria uma cópia de exemplo com camadas. Para trazer os desenhos do Studio antigo, use **Exportar projeto com camadas** nele e **segure Desenhar → Importar** no Duo. Selecione o arquivo .cpstudio. A transferência dos projetos não é automática.
+- **Tocar** em Ler ou Desenhar continua de onde parou. **Segurar** abre a biblioteca ou a galeria. Segurar o logotipo abre os ajustes, onde também está o tutorial.
+- **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
+- **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; dois toques ou dois dedos aproximam. Volume também vira página.
+- **Salvar no tablet**: segure uma HQ, ou uma pasta inteira, na biblioteca do MEGA. As cópias vão para o cartão de memória e abrem sem internet, na mesma página da HQ do MEGA.
+- **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad. Antes da primeira gravação, a lista que estava na conta é guardada no tablet.
+- **Trazer do Duo 0.3.0**: nele, exporte o backup de leitura (Ajustes da biblioteca) e os desenhos (`.cpstudio`); no Duo Lite, importe. Os formatos são os mesmos.
 
-## Limites da versão
+## O que abre
 
-- Para uma coleção grande, salve as pastas principais separadamente. Uma consulta aceita até 6.500 itens e 4 MiB de resposta. Há até 18 acessos salvos e um automático. Evite colocar outros documentos na pasta compartilhada.
-- CBZ e ZIP com páginas JPG, PNG ou WebP compatíveis são lidos por trechos. Uma página individual pode ter até 12 MiB. ZIP com senha, ZIP64 e arquivos divididos não são suportados. O serviço pode impor cotas, mudar a API ou rejeitar um link.
-- CBR usa uma cópia temporária de uma edição na memória interna, com limite de 300 MiB. Há suporte para RAR 4 não sólido e RAR 5 sem compressão. RAR 5 comprimido, volumes divididos, formatos sólidos ou com senha podem exigir conversão para CBZ fora do Duo. Trocar apenas a extensão não converte. PDF remoto usa cópia temporária de até 128 MiB.
-- O app usa câmera para ler o QR, armazenamento para leitura, importação e exportação e internet para o MEGA. O QR é processado no aparelho. A chave do link fica no fragmento local, fora das URLs das solicitações ao MEGA. A proteção do link salvo usa AndroidKeyStore. Não confunda essa proteção com bloqueio de acesso à tela. Quem puder usar o tablet desbloqueado poderá abrir a pasta.
-- Este projeto independente não é um produto oficial do MEGA. Use apenas arquivos seus ou de origem confiável. A conexão real com o serviço e o desempenho do hardware físico devem ser confirmados no aparelho.
+CBZ, ZIP, CBR, RAR, CBT, TAR, PDF, JPG, PNG e WebP. CBR e CBZ do MEGA abrem página por página, de qualquer tamanho: RAR 4 e 5, sem compressão ou comprimidos. Não abrem: RAR sólido, com senha ou dividido em partes, e CB7. PDF precisa ser baixado inteiro antes.
 
-## Compilar em Linux
+## Como é feito
 
-As ferramentas abaixo são para desenvolvedores. O instalador pronto dispensa computador.
+Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JDK 17), d8 e apksigner.
 
-Use JDK 17 com javac ou ECJ, Android SDK Platform 34, Build Tools 34.0.0, bash, zip e unzip. O diretório lib inclui as dependências usadas na geração do APK. As licenças ficam em assets/licenses. O APK contém as bibliotecas nativas para armeabi-v7a. A chave de assinatura privada não acompanha o projeto. Use uma chave própria em uma instalação de teste separada. Uma assinatura diferente impede atualizar a instalação fornecida.
-
-```bash
-export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
-export BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/34.0.0"
-export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-34/android.jar"
-export SIGNING_DIR="$HOME/.cloudpanels-test"
-mkdir -p "$SIGNING_DIR"
-chmod 700 "$SIGNING_DIR"
-umask 077
-openssl rand -hex 24 > "$SIGNING_DIR/pass"
-keytool -genkeypair -storetype PKCS12 -keystore "$SIGNING_DIR/pilot.p12" -storepass:file "$SIGNING_DIR/pass" -alias duo -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=CloudPanels Local"
-bash build.sh
-```
-
-O resultado fica em out/CloudPanels_Duo_0.3.0.apk. Para repetir os testes, use um emulador Android descartável com ADB, Node.js 22+ e MEGAjs de teste. Os dados de teste são sintéticos. Nunca use uma pasta real para as verificações automáticas.
+| Onde | O quê |
+|---|---|
+| `src/.../studio` | Tela inicial, tutorial, galeria e desenho (`Studio`, `Tour`, `Board`, `Sheet`) |
+| `src/.../reader/Pages`, `Reader` | Páginas prontas antes de virar, numa linha de trabalho própria |
+| `src/.../reader/Rar`, `Unrar`, `ArchiveIndex` | CBR e CBZ lidos por trechos, no arquivo ou na rede |
+| `src/.../reader/Cloud`, `Hashcash` | Pasta compartilhada do MEGA e a verificação que ele às vezes pede |
+| `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
+| `src/.../reader/Saver` | HQs salvas no cartão |
+| `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
 
 ```bash
-npm install --prefix tests --ignore-scripts megajs@1.3.10
-bash tests/run.sh emulator-5554
+export ANDROID_HOME=...          # plataforma 34 e build-tools 34.0.0
+bash build.sh                    # out/CloudPanels_Duo_Lite_teste.apk, com chave descartável
+bash tests/pc.sh                 # ensaios sem Android
 ```
 
+Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro num Android 4.4.2 simulado com a memória do Tab 3 (`ci/roteiro.py`) e deixa as telas no ramo `resultados-…`. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta ou HQ de verdade é usada.
+
+## Regras
+
+- Nada é escrito no MEGA. Do iPad, só as posições de leitura mudam, e só com permissão.
+- Título, pasta, link e senha não aparecem na tela de manutenção nem são enviados a ninguém. A senha da conta não é guardada.
+- Mínimo: Android 4.4. O formato dos desenhos (`CPS/1`) e o do backup não mudam.

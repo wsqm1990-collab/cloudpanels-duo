@@ -20,6 +20,7 @@ final class MegaDesk {
   final Home a;
   final SharedPreferences prefs;
   static final int ORANGE = 0xffffb286;
+  private static final String ORDERS = "\u0001";
   ArrayList<Book> books = new ArrayList<>();
   String path = "MEGA", root = "MEGA", search = "", current = "", label = "Minhas HQs", state = "";
   volatile int token = 0;
@@ -30,6 +31,10 @@ final class MegaDesk {
   volatile boolean killed;
   ListView listView;
   TextView stateView;
+  /** What came from the iPad: all the collections, and the one open now. */
+  private List<Orders.Order> orders;
+  private Orders.Order order;
+  private boolean ordering;
   /** Where the list was in each folder, to come back to. */
   private final Map<String, int[]> spots = new HashMap<>();
   private final ExecutorService line = Executors.newSingleThreadExecutor();
@@ -78,6 +83,13 @@ final class MegaDesk {
       return;
     }
     if (listing) {
+      if (ordering) {
+        keepSpot();
+        if (order != null) order = null;
+        else ordering = false;
+        show();
+        return;
+      }
       if (!search.isEmpty()) {
         search = "";
         show();
@@ -104,9 +116,18 @@ final class MegaDesk {
     } else landing("");
   }
 
+  /** The collection being read, or an empty text. */
+  String reading() {
+    return ordering && order != null ? order.name : "";
+  }
+
+  private String spot() {
+    return ordering ? "\u0001" + (order == null ? "" : order.name) : path;
+  }
+
   private void keepSpot() {
-    if (listView == null || !search.isEmpty() || listView.getChildCount() == 0) return;
-    spots.put(path, new int[] {listView.getFirstVisiblePosition(), listView.getChildAt(0).getTop()});
+    if (listView == null || !search.isEmpty() && !ordering || listView.getChildCount() == 0) return;
+    spots.put(spot(), new int[] {listView.getFirstVisiblePosition(), listView.getChildAt(0).getTop()});
   }
 
   void shell(boolean scroll) {
@@ -142,6 +163,7 @@ final class MegaDesk {
 
   void landing(String note) {
     keepSpot();
+    ordering = false;
     loading = false;
     listing = false;
     listView = null;
@@ -176,10 +198,7 @@ final class MegaDesk {
         a.space(body, 6);
       }
     }
-    int saved = Saver.copies(a).size();
-    a.heading(body, "Neste tablet");
-    a.btn(body, "HQs salvas no tablet" + (saved > 0 ? "   ·   " + saved : ""), false, () -> local(saved > 0 ? 6 : 0));
-    a.btn(body, "Ler junto com o iPad   ·   " + (a.together.on() ? "Ligado" : "Ligar"), false, a::account);
+    if (!keys.isEmpty()) here();
     a.heading(body, keys.isEmpty() ? "Abra sua primeira pasta" : "Adicionar outra pasta ou HQ");
     LinearLayout panel = a.stack();
     panel.setBackground(a.shape(PANEL, 18, LINE));
@@ -202,6 +221,7 @@ final class MegaDesk {
         });
     a.btn(panel, "Colar link do MEGA", false, () -> input(""));
     a.btn(panel, "Importar link de um TXT", false, this::importOptions);
+    if (keys.isEmpty()) here();
     a.space(body, 14);
     a.btn(body, "Testar conexão com o MEGA", false, this::diagnostic);
     a.desc(
@@ -209,6 +229,13 @@ final class MegaDesk {
         "Guarde o link em particular: quem tem o link completo pode abrir a pasta. O tablet guarda o"
             + " seu trancado.");
     a.space(body, 16);
+  }
+
+  private void here() {
+    int saved = Saver.copies(a).size();
+    a.heading(body, "Neste tablet");
+    a.btn(body, "HQs salvas no tablet" + (saved > 0 ? "   ·   " + saved : ""), false, () -> local(saved > 0 ? 6 : 0));
+    a.btn(body, "Ler junto com o iPad   ·   " + (a.together.on() ? "Ligado" : "Ligar"), false, a::account);
   }
 
   void input(String initial) {
@@ -398,7 +425,7 @@ final class MegaDesk {
       return;
     }
     a.ask(
-        "Guardar no tablet",
+        "Guardar no botão Ler",
         "Nome da pasta",
         label,
         false,
@@ -427,7 +454,7 @@ final class MegaDesk {
                       () -> {
                         if (killed) return;
                         if (current.equals(key)) label = name;
-                        a.toast("Pasta salva. Agora é só tocar em Ler.");
+                        a.toast("Pasta guardada. Agora é só tocar em Ler.");
                         if (a.reader == null && listing) show();
                       });
                 } catch (Throwable ex) {
@@ -454,6 +481,7 @@ final class MegaDesk {
     a.space(body, 18);
     hint = a.tx(note, 15, SOFT, false);
     a.put(body, hint);
+    watch(hint);
     a.btn(body, "Cancelar", false, this::back);
   }
 
@@ -481,6 +509,9 @@ final class MegaDesk {
         () -> {
           List<Cloud> kept = a.shelves.kept(key);
           List<Book> items = kept == null ? null : wrap(kept, key, false);
+          // Reading a collection of the iPad: the next one is the next in it.
+          String name = from == null ? "" : prefs.getString("ultimaOrdem", "");
+          List<Orders.Order> all = name.isEmpty() ? null : Orders.all(a);
           a.main(
               () -> {
                 if (killed || ticket != token) return;
@@ -489,6 +520,13 @@ final class MegaDesk {
                   return;
                 }
                 take(key, items, from);
+                if (all != null)
+                  for (Orders.Order o : all)
+                    if (o.name.equals(name)) {
+                      orders = all;
+                      order = o;
+                      ordering = true;
+                    }
                 old = true;
                 if (a.reader == null) show();
               });
@@ -573,7 +611,6 @@ final class MegaDesk {
   void fetch(String link) {
     final int ticket = ++token;
     waitView("Abrindo o MEGA…", "Buscando nomes e pastas. As páginas vêm quando você escolher uma HQ.");
-    Cloud.onChallenge = () -> a.main(() -> hint("O MEGA pediu uma verificação. O tablet está respondendo: leva cerca de um minuto."));
     line.execute(
         () -> {
           try {
@@ -600,9 +637,14 @@ final class MegaDesk {
 
   private TextView hint;
 
-  private void hint(String text) {
-    if (loading && hint != null) hint.setText(text);
+  /** While waiting, whether it is for the sum that MEGA asks for now and then. */
+  private void watch(TextView mine) {
+    if (killed || !loading || hint != mine) return;
+    if (Cloud.solving) mine.setText(SOLVING);
+    a.handler.postDelayed(() -> watch(mine), 700);
   }
+
+  static final String SOLVING = "O MEGA pediu uma verificação. O tablet está respondendo: pode levar um minuto.";
 
   private void take(String key, List<Book> items, Book from) {
     String name = items.get(0).folder;
@@ -626,6 +668,7 @@ final class MegaDesk {
       if (common) path = shared;
     }
     root = path;
+    ordering = false;
     if (from != null) path = from.folder;
     if (!path.startsWith(root)) path = root;
   }
@@ -660,6 +703,10 @@ final class MegaDesk {
       else landing("");
       return;
     }
+    if (ordering) {
+      showOrders();
+      return;
+    }
     listing = true;
     loading = false;
     if (old) {
@@ -690,7 +737,7 @@ final class MegaDesk {
     a.put(body, top);
     a.space(body, 6);
     if (!prefs.contains("box-" + current)) {
-      a.put(body, a.button("Salvar esta pasta no tablet", true, this::save));
+      a.put(body, a.button("Guardar esta pasta no botão Ler", true, this::save));
       a.space(body, 9);
     }
     TreeMap<String, int[]> dirs =
@@ -730,16 +777,19 @@ final class MegaDesk {
               d.getKey(),
               all + (all == 1 ? " HQ" : " HQs") + (done == 0 ? "" : done == all ? "   ·   todas lidas" : "   ·   " + done + (done == 1 ? " lida" : " lidas"))));
     }
+    if (search.isEmpty() && path.equals(root) && Orders.any(a))
+      folders.add(0, new Grid.Folder("Coleções do iPad", ORDERS, "As suas ordens de leitura, na mesma sequência"));
     LinearLayout control = a.row();
     String count =
         search.isEmpty()
-            ? (folders.isEmpty() ? "" : folders.size() + (folders.size() == 1 ? " pasta" : " pastas"))
-                + (folders.isEmpty() || files.isEmpty() ? "" : "  ·  ")
+            ? (dirs.isEmpty() ? "" : dirs.size() + (dirs.size() == 1 ? " pasta" : " pastas"))
+                + (dirs.isEmpty() || files.isEmpty() ? "" : "  ·  ")
                 + (files.isEmpty() ? "" : files.size() + (files.size() == 1 ? " HQ" : " HQs"))
             : files.size() + " para “" + search + "”";
     a.add(control, a.line((path.equals(root) || !search.isEmpty() ? "" : "‹  Voltar   ·   ") + count, 14, LIME, true), 0, 38, 1);
     if (!path.equals(root) && search.isEmpty()) a.action(control, this::up);
     stateView = a.line("", 13, SOFT, false);
+    stateView.setMaxWidth(a.dp(260));
     a.add(control, stateView, -2, 38, 0);
     a.put(body, control);
     status();
@@ -769,12 +819,19 @@ final class MegaDesk {
 
                   public void open(Grid.Folder f) {
                     keepSpot();
+                    if (f.path.equals(ORDERS)) {
+                      orders = null;
+                      order = null;
+                      showOrders();
+                      return;
+                    }
                     path = f.path;
                     show();
                   }
 
                   public void more(Grid.Folder f) {
-                    saveFolder(f.name, f.path);
+                    if (f.path.equals(ORDERS)) open(f);
+                    else saveFolder(f.name, f.path);
                   }
 
                   public String note(Book b) {
@@ -786,6 +843,143 @@ final class MegaDesk {
     a.add(body, listView, -1, 0, 1);
     int[] spot = search.isEmpty() ? spots.get(path) : null;
     if (spot != null) listView.setSelectionFromTop(spot[0], spot[1]);
+  }
+
+  // ---- The collections of the iPad -------------------------------------------------------
+
+  private void showOrders() {
+    ordering = true;
+    if (orders == null) {
+      a.work.execute(
+          () -> {
+            List<Orders.Order> all = Orders.all(a);
+            a.main(
+                () -> {
+                  orders = all;
+                  if (!killed && ordering && a.reader == null) showOrders();
+                });
+          });
+      return;
+    }
+    listing = true;
+    Map<String, Book> known = new HashMap<>();
+    for (Book b : books) {
+      known.put("mega:" + b.remote.node, b);
+      known.put(b.remote.name + "/" + b.remote.size(), b);
+    }
+    shell(false);
+    stateView = null;
+    LinearLayout top = a.row();
+    a.add(top, a.line(order == null ? "Coleções do iPad" : order.name, a.width() < 435 ? 20 : 26, INK, true), 0, 45, 1);
+    a.put(body, top);
+    LinearLayout control = a.row();
+    TextView count = a.line("", 14, LIME, true);
+    a.add(control, count, 0, 38, 1);
+    a.action(control, this::back);
+    a.put(body, control);
+    LinearLayout head = a.stack();
+    a.space(head, 4);
+    List<Grid.Folder> folders = new ArrayList<>();
+    final List<Book> files = new ArrayList<>();
+    final Map<String, Orders.Part> tips = new HashMap<>();
+    if (order == null) {
+      for (int i = 0; i < orders.size(); i++) {
+        Orders.Order o = orders.get(i);
+        int all = 0, here = 0, done = 0;
+        for (Orders.Part x : o.parts) {
+          Book b = find(known, x);
+          if (x.missing.isEmpty()) all++;
+          if (b == null) continue;
+          here++;
+          if (a.has(b, "done")) done++;
+        }
+        folders.add(
+            new Grid.Folder(
+                o.name,
+                "" + i,
+                all + (all == 1 ? " HQ" : " HQs")
+                    + (o.ordered ? "   ·   ordem de leitura" : "")
+                    + (here < all ? "   ·   " + here + " nesta pasta" : "")
+                    + (done == 0 ? "" : done == all ? "   ·   toda lida" : "   ·   " + done + (done == 1 ? " lida" : " lidas"))));
+      }
+      count.setText("‹  Voltar   ·   " + orders.size() + (orders.size() == 1 ? " coleção" : " coleções"));
+      if (orders.isEmpty()) a.desc(head, "Nenhuma coleção na conta ainda. As que você criar no iPad aparecem aqui.");
+    } else {
+      StringBuilder gone = new StringBuilder();
+      int missing = 0, place = 0;
+      Book next = null;
+      for (Orders.Part x : order.parts) {
+        Book b = find(known, x);
+        place++;
+        if (b == null) {
+          if (++missing <= 6) gone.append(gone.length() == 0 ? "" : ", ").append(x.missing.isEmpty() ? plain(x.name) : x.missing);
+          continue;
+        }
+        if (tips.containsKey(b.id)) continue;
+        x.page = Math.max(0, x.page);
+        tips.put(b.id, x);
+        b.place(place);
+        files.add(b);
+        if (next == null && !a.has(b, "done")) next = b;
+      }
+      count.setText("‹  Coleções   ·   " + files.size() + (files.size() == 1 ? " HQ" : " HQs"));
+      if (next != null) {
+        final Book go = next;
+        a.put(head, a.resume(go, () -> a.start(go)));
+        a.space(head, 14);
+      }
+      if (missing > 0)
+        a.desc(head, (missing == 1 ? "Falta nesta pasta: " : "Faltam nesta pasta " + missing + ": ") + gone + (missing > 6 ? "…" : ""));
+    }
+    listView =
+        new Grid(
+                a,
+                folders,
+                files,
+                new Grid.Taps() {
+                  public void open(Book b) {
+                    keepSpot();
+                    a.start(b);
+                  }
+
+                  public void more(Book b) {
+                    keepSpot();
+                    options(b, tips.get(b.id));
+                  }
+
+                  public void open(Grid.Folder f) {
+                    keepSpot();
+                    order = orders.get(Integer.parseInt(f.path));
+                    showOrders();
+                  }
+
+                  public void more(Grid.Folder f) {
+                    open(f);
+                  }
+
+                  public String note(Book b) {
+                    Places.Place at = a.places.get(b.id);
+                    Orders.Part x = tips.get(b.id);
+                    String where = x != null && x.page > 0 ? "ler da p. " + x.page + (x.end > x.page ? " à " + x.end : "") : "";
+                    return (order != null && order.ordered ? b.place() + "º   ·   " : "")
+                        + (at.done || at.started() ? a.pageText(b) : !where.isEmpty() ? where : size(b.remote.size()));
+                  }
+                })
+            .view(head);
+    a.add(body, listView, -1, 0, 1);
+    int[] at = spots.get(spot());
+    if (at != null) listView.setSelectionFromTop(at[0], at[1]);
+  }
+
+  private static String plain(String file) {
+    int dot = file.lastIndexOf('.');
+    return dot > 0 ? file.substring(0, dot) : file;
+  }
+
+  private static Book find(Map<String, Book> known, Orders.Part x) {
+    if (!x.missing.isEmpty()) return null;
+    Book b = known.get(x.key);
+    return b != null ? b : known.get(x.name + "/" + x.size);
   }
 
   static String size(long n) {
@@ -813,9 +1007,21 @@ final class MegaDesk {
   }
 
   void options(Book b) {
+    options(b, null);
+  }
+
+  /** tip: what the iPad says about reading it in this collection. */
+  private void options(Book b, Orders.Part tip) {
     LinearLayout l = a.stack();
     a.desc(l, b.folder + "  ·  " + size(b.remote.size()) + "  ·  " + a.pageText(b));
+    if (tip != null && !tip.tip.isEmpty()) a.desc(l, "O que ler: " + tip.tip);
     a.btn(l, a.active(b) ? "Continuar" : "Ler agora", true, () -> a.start(b));
+    if (tip != null && tip.page > 0)
+      a.btn(
+          l,
+          "Abrir " + (tip.chapter.isEmpty() ? "" : "em " + tip.chapter + "   ·   ") + "na página " + tip.page,
+          false,
+          () -> a.start(b, tip.page - 1));
     a.marks(l, b, this::again);
     String node = b.remote.node;
     if (Saver.has(a, node))
@@ -896,6 +1102,18 @@ final class MegaDesk {
       String name = path.substring(path.lastIndexOf(" / ") + 3), here = path;
       a.btn(panel, "Salvar esta pasta toda no tablet", false, () -> saveFolder(name, here));
     }
+    if (Orders.any(a))
+      a.btn(
+          panel,
+          "Coleções do iPad",
+          false,
+          () -> {
+            a.dismiss();
+            keepSpot();
+            orders = null;
+            order = null;
+            showOrders();
+          });
     a.btn(panel, "HQs salvas no tablet", false, () -> local(6));
     a.option(
         panel,
@@ -923,6 +1141,21 @@ final class MegaDesk {
   }
 
   Book following(Book book) {
+    if (ordering && order != null) {
+      Map<String, Book> known = new HashMap<>();
+      for (Book b : books) {
+        known.put("mega:" + b.remote.node, b);
+        known.put(b.remote.name + "/" + b.remote.size(), b);
+      }
+      boolean past = false;
+      for (Orders.Part x : order.parts) {
+        Book b = find(known, x);
+        if (b == null) continue;
+        if (past && !b.id.equals(book.id)) return b;
+        past |= b.id.equals(book.id);
+      }
+      if (past) return null;
+    }
     int index = -1;
     for (int i = 0; i < books.size(); i++) if (books.get(i).id.equals(book.id)) index = i;
     if (index < 0) return null;

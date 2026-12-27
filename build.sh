@@ -30,7 +30,7 @@ for abi in $ABIS; do
 done
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
 "$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg \
-  ${BUILD_NUMBER:+--version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
+  ${BUILD_NUMBER:+--replace-version --version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -d "$OUT/classes" -cp "$CP" @"$OUT/sources.txt"

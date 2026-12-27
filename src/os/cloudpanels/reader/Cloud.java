@@ -206,8 +206,8 @@ final class Cloud implements ArchiveIndex.Source {
     return files;
   }
 
-  /** What the wait is for, when MEGA asks for its sum. Set by the screen that shows it. */
-  static volatile Runnable onChallenge;
+  /** MEGA asked for its sum, and the tablet is working it out: a wait of up to a minute. */
+  static volatile boolean solving;
 
   private static final java.util.concurrent.atomic.AtomicLong serial =
       new java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis() % 1000000000L);
@@ -238,10 +238,13 @@ final class Cloud implements ArchiveIndex.Source {
         int status = c.getResponseCode();
         String challenge = c.getHeaderField("X-Hashcash");
         if (challenge != null && i < 4) {
-          Runnable tell = onChallenge;
-          if (tell != null) tell.run();
           final Thread me = Thread.currentThread();
-          sum = Hashcash.solve(challenge, me::isInterrupted);
+          solving = true;
+          try {
+            sum = Hashcash.solve(challenge, me::isInterrupted);
+          } finally {
+            solving = false;
+          }
           continue;
         }
         if (status != 200) throw new IOException("http" + status);

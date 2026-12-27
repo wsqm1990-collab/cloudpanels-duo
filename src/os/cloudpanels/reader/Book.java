@@ -95,11 +95,21 @@ final class Book {
     }
   }
 
-  private int[] place;
+  private int[] sorted;
+  private int place;
+
+  /** Its place in the reading order on the screen. */
+  int place() {
+    return place;
+  }
+
+  void place(int n) {
+    place = n;
+  }
 
   static void sort(List<Book> all) {
-    for (Book b : all) if (b.place == null) b.place = Names.key(b.title);
-    Collections.sort(all, (a, b) -> Names.compare(a.place, b.place));
+    for (Book b : all) if (b.sorted == null) b.sorted = Names.key(b.title);
+    Collections.sort(all, (a, b) -> Names.compare(a.sorted, b.sorted));
   }
 
   /** What a search looks at. */
@@ -322,7 +332,8 @@ final class Book {
     o.inJustDecodeBounds = false;
     o.inPreferredConfig = rich ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
     int by = 1;
-    while (Math.max(w, h) / by > limit * 1.65 || (long) (w / by) * (h / by) > (limit < 400 ? 150000 : 2500000))
+    // 2048 is as much as the graphics of this tablet take in one picture.
+    while (Math.max(w, h) / by > Math.min(limit * 1.65, 2048) || (long) (w / by) * (h / by) > (limit < 400 ? 150000 : 2500000))
       by *= 2;
     o.inSampleSize = by;
     o.inMutable = true;

@@ -30,6 +30,8 @@ public final class RarCheck {
       if (b.length != Integer.parseInt(c[2]) || !sha.toString().equals(c[3])) throw new Exception("FAIL " + c[0] + " " + c[1]);
       good++;
     }
+    String[][] pulos={{"p1.jpg","p10.jpg","sim"},{"p9.jpg","p10.jpg","nao"},{"p001.jpg","p002.jpg","nao"},{"v 1/23.jpg","v 10/1.jpg","sim"},{"v 1/23.jpg","v 2/1.jpg","nao"},{"Capa.jpg","p1.jpg","nao"},{"P1.jpg","p2.jpg","nao"},{"1.jpg","100.jpg","sim"}};
+    for(String[] x:pulos) if(Rar.leaps(x[0],x[1])!=x[2].equals("sim")) throw new Exception("pulo "+x[0]+" → "+x[1]);
     System.out.println("RAR OK " + good);
   }
 }

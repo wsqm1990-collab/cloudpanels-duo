@@ -76,7 +76,12 @@ public final class Home extends Activity {
   }
 
   String version() {
-    return "Duo Lite 0.4.0";
+    try {
+      PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), 0);
+      return "Duo Lite " + i.versionName + " (" + i.versionCode + ")";
+    } catch (PackageManager.NameNotFoundException never) {
+      return "Duo Lite";
+    }
   }
 
   void toast(String s) {
@@ -191,6 +196,12 @@ public final class Home extends Activity {
     v.setBackground(shape(primary ? LIME : RAISED, 14, 0));
     action(v, fn);
     return v;
+  }
+
+  /** The app's own colour instead of Android's blue. */
+  void lime(SeekBar b) {
+    b.getProgressDrawable().mutate().setColorFilter(LIME, PorterDuff.Mode.SRC_IN);
+    b.getThumb().mutate().setColorFilter(LIME, PorterDuff.Mode.SRC_IN);
   }
 
   void btn(LinearLayout parent, String s, boolean primary, Runnable fn) {
@@ -2136,6 +2147,12 @@ public final class Home extends Activity {
     start(b, false);
   }
 
+  /** Opens it at a page (from zero) other than the one where the reading stopped. */
+  void start(Book b, int page) {
+    start(b, false);
+    reader.first(page);
+  }
+
   void start(Book b, boolean resuming) {
     if (b.ext.equals("pdf") && Build.VERSION.SDK_INT < 19) {
       toast(t("PDF needs Android 4.4", "PDF requer Android 4.4", "PDF requiere Android 4.4"));
@@ -2145,6 +2162,8 @@ public final class Home extends Activity {
     if (reader != null) reader.stop();
     dismiss();
     covers.pause(true);
+    if (!resuming && b.remote != null && desk != null)
+      shelves.access.edit().putString("ultimaOrdem", desk.reading()).apply();
     reader = new Reader(this, b);
     setContentView(reader.frame);
     Meter.end(Meter.HOME);

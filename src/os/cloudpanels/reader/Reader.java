@@ -98,6 +98,7 @@ final class Reader implements Pages.Screen {
     progress = new SeekBar(a);
     progress.setMax(1);
     progress.setEnabled(false);
+    a.lime(progress);
     progress.setOnSeekBarChangeListener(
         new SeekBar.OnSeekBarChangeListener() {
           public void onStartTrackingTouch(SeekBar s) {
@@ -164,6 +165,12 @@ final class Reader implements Pages.Screen {
     if (book.remote != null) book.monitor = percent -> a.main(() -> whole(percent));
     pages.start();
     ask(page, panel, 1);
+  }
+
+  /** Asked to begin somewhere else. */
+  void first(int n) {
+    untouched = false;
+    ask(n, 0, 1);
   }
 
   private void whole(int percent) {
@@ -272,7 +279,8 @@ final class Reader implements Pages.Screen {
     if (stopped || waiting < 0) return;
     int percent = book.percent();
     boolean looking = book.away() && !known() && waiting >= pages.count;
-    if (book.monitor == null || ready || !book.isPdf())
+    if (Cloud.solving && book.away()) loading.setText(MegaDesk.SOLVING);
+    else if (book.monitor == null || ready || !book.isPdf())
       loading.setText(
           looking && waiting > 1
               ? "Procurando a página " + (waiting + 1) + "   ·   " + pages.count
@@ -535,6 +543,7 @@ final class Reader implements Pages.Screen {
     a.space(v, 12);
     a.put(v, caption);
     SeekBar bar = new SeekBar(a);
+    a.lime(bar);
     bar.setMax(to - from);
     bar.setProgress(current - from);
     bar.setOnSeekBarChangeListener(
@@ -672,11 +681,9 @@ final class Reader implements Pages.Screen {
     String range = known() ? "1 – " + total : "Número da página";
     EditText e = a.field(range, "");
     e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+    e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
     a.put(v, e);
-    a.btn(
-        v,
-        t("Go", "Ir para a página", "Ir"),
-        true,
+    Runnable go =
         () -> {
           try {
             int dest = Integer.parseInt(e.getText().toString());
@@ -686,7 +693,13 @@ final class Reader implements Pages.Screen {
           } catch (Exception ex) {
             e.setError(range);
           }
+        };
+    e.setOnEditorActionListener(
+        (x, id, event) -> {
+          go.run();
+          return true;
         });
+    a.btn(v, t("Go", "Ir para a página", "Ir"), true, go);
     a.dialog(t("Page navigator", "Páginas", "Páginas"), v);
   }
 

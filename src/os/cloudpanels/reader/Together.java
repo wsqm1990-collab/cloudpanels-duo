@@ -108,6 +108,10 @@ public final class Together {
                 File f = new File(app.getFilesDir(), "lista-antes-do-duo.json");
                 if (!f.exists() && !Stash.write(f, list.getBytes("UTF-8"))) throw new IOException("space");
               }
+
+              public void collections(org.json.JSONObject shared) {
+                Orders.keep(app, shared);
+              }
             });
     String seen = prefs.getString("visto", "");
     int bar = seen.indexOf('/');
@@ -141,6 +145,7 @@ public final class Together {
           } catch (Throwable ignored) {
           }
           prefs.edit().remove("sessao").remove("email").remove("enviar").remove("enviado").remove("visto").commit();
+          Orders.forget(app);
           trouble = "";
           tell();
           main.post(then);

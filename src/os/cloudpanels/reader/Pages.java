@@ -365,6 +365,7 @@ final class Pages implements Runnable {
     o.inPreferredConfig = Bitmap.Config.RGB_565;
     o.inSampleSize = 1;
     while (r.width() / (o.inSampleSize * 2) >= width
+        || Math.max(r.width(), r.height()) / o.inSampleSize > 2048
         || (long) r.width() * r.height() / o.inSampleSize / o.inSampleSize > 3500000L) o.inSampleSize *= 2;
     Bitmap b = regions.decodeRegion(r, o);
     if (b != null) main.post(() -> to.show(b));
