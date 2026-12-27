@@ -625,6 +625,54 @@ def main():
         time.sleep(2)
         tecla(4, 1)
 
+    @passo('deitado: duas páginas lado a lado, como uma revista aberta', 'deitado')
+    def _():
+        def quais():
+            """O que o leitor diz estar mostrando, com o tablet deitado."""
+            for _ in range(3):
+                if acha('Marcar', exato=True):
+                    break
+                ponto(512, 300, .9)
+            v = [x for x in textos() if re.fullmatch(r'(\d+–)?\d+ / \d+', x)]
+            assert v, textos()[:20]
+            ponto(512, 300, .9)
+            return v[0]
+
+        biblioteca('Todas')
+        toca('Avulsa pequena. ', depois=2.5)
+        gira(1)
+        time.sleep(2)
+        n = quais()
+        toca_paginas = lambda x: (ponto(512, 300, .8), toca('Páginas', exato=True), espera('Navegar pelas páginas'), escreve(x), toca('Ir', exato=True, depois=2.5))
+        toca_paginas('5')
+        assert quais() == '4–5 / 20', quais()
+        foto('duas-paginas')
+        ponto(980, 300, 1.8)
+        assert quais() == '6–7 / 20', quais()
+        ponto(40, 300, 1.8)
+        ponto(40, 300, 1.8)
+        assert quais() == '2–3 / 20', quais()
+        ponto(40, 300, 1.8)
+        assert quais() == '1 / 20', quais()
+        foto('capa-sozinha')
+        ponto(980, 300, 1.8)
+        sh('input swipe 800 300 200 300 250')
+        time.sleep(1.5)
+        assert quais() == '4–5 / 20', quais()
+        ponto(512, 300, 0)
+        ponto(512, 300, 2.5)
+        foto('duas-de-perto')
+        ponto(512, 300, 0)
+        ponto(512, 300, 1.5)
+        toca_paginas('20')
+        assert quais() == '20 / 20', quais()
+        toca_paginas('4')
+        gira(0)
+        time.sleep(1)
+        assert pagina()[0] == 4
+        tecla(4, 1.5)
+        return f'antes de deitar: {n}'
+
     @passo('manutenção: medidas deste ensaio')
     def _():
         fecha()

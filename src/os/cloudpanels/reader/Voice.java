@@ -55,7 +55,7 @@ final class Voice {
       if (ready) listen();
       buttons();
     }));
-    page();
+    if (!r.sides()) page(); // Otherwise the page comes again alone, and then it is read.
   }
 
   private boolean into() {
@@ -157,6 +157,7 @@ final class Voice {
     FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) r.paper.getLayoutParams();
     at.rightMargin = at.bottomMargin = 0;
     r.paper.setLayoutParams(at);
+    r.sides();
   }
 
   // ---- The page -----------------------------------------------------------------------------
@@ -235,7 +236,7 @@ final class Voice {
   private void ahead() {
     if (!playing || !a.p.getBoolean("vozVira", true)) return;
     int n = page + 1;
-    Pages.Leaf leaf = r.pages.at(n);
+    Pages.Leaf leaf = r.pages.at(n, 1);
     if (leaf == null || !asked.add(n) || file(n).exists()) return;
     fetch(n, leaf.pic, (o, bad) -> asked.remove(n));
   }

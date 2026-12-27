@@ -3,12 +3,15 @@ package os.cloudpanels.cloude;
 import android.content.Context;
 import android.graphics.*;
 import android.view.View;
+import android.os.*;
 import java.io.File;
 import java.util.concurrent.*;
 
 /** A picture with round corners that fills its place, with room for words at the bottom. */
 public final class Pic extends View {
   private static final ExecutorService loads = Executors.newSingleThreadExecutor();
+  /** Not View.post: until Android 7, what another thread posts to a view that is not on the screen yet is lost. */
+  private static final Handler main = new Handler(Looper.getMainLooper());
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
   private final RectF r = new RectF();
   private final Matrix m = new Matrix();
@@ -56,7 +59,7 @@ public final class Pic extends View {
             // The plain colour stays.
           }
           Bitmap f = got;
-          post(
+          main.post(
               () -> {
                 if (name.equals(from)) show(f);
               });

@@ -663,7 +663,7 @@ public final class Gallery extends Activity {
     s.show();
     io.execute(
         () -> {
-          String bad = null, name = "Importado";
+          String bad = null, name = "file".equals(u.getScheme()) && u.getLastPathSegment() != null ? u.getLastPathSegment().replaceAll("[.][A-Za-z0-9]{2,9}$", "") : "Importado";
           File got = null, t = null;
           boolean picture = false;
           try {
@@ -673,8 +673,9 @@ public final class Gallery extends Activity {
               q.close();
             }
           } catch (RuntimeException unnamed) {
-            name = "Importado";
+            // The name it had serves.
           }
+          if (name.trim().isEmpty()) name = "Importado";
           if (name.length() > 60) name = name.substring(0, 60);
           try {
             t = File.createTempFile("trazer", ".tmp", getCacheDir());

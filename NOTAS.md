@@ -1,27 +1,34 @@
-**CLOUDE OS 0.5.0: o tablet inteiro, e a leitura com a cara do CloudPanels**
+**CLOUDE OS 0.6.0: um estúdio de desenho e um caderno**
 
-O app mudou de nome. Ele atualiza o que já está no tablet: suas pastas, páginas e desenhos continuam.
+Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: os desenhos antigos abrem no estúdio novo.
 
-**O tablet**
-- Tela inicial cheia, com hora, bateria, Wi-Fi e as suas duas portas: a HQ que você está lendo e o seu desenho.
-- Wi-Fi, brilho, luz quente para ler à noite, som, Bluetooth e giro da tela sem sair do app. A tecla Menu abre o painel rápido de qualquer lugar.
-- Escolhido como sistema do tablet, ele liga direto aqui, e o botão de início volta para cá. Dá para desfazer nos Ajustes.
+**Desenhar: a Brisa**
+- 48 pincéis em 8 conjuntos, do lápis ao nanquim, à aquarela e à retícula, e uma oficina para mudar cada um e guardar os seus.
+- Camadas com 26 jeitos de misturar, máscara, máscara de recorte, travar a transparência e referência.
+- Seleção automática, à mão livre, retângulo e elipse. Transformar com distorção e deformação.
+- Cores em disco, clássico, harmonia, valores e paletas. Arraste a cor para a folha e ela preenche.
+- Ajustes: matiz, curvas, equilíbrio, mapa de degradê, desfoques, nitidez, ruído, brilho, retícula, aberração, liquidificar e clonar.
+- Segure o fim do traço e a linha, o círculo ou o quadrado saem certos.
+- Texto e balões de quadrinhos, com letra de HQ e rabicho que você puxa. Molduras de página prontas.
+- Simetria, perspectiva, grade e isométrica, que conduzem o traço.
+- Animação quadro a quadro, com os vizinhos transparentes.
+- O filme do desenho nascendo, gravado enquanto você desenha.
+- Sai em PNG, JPG, PSD com camadas, PDF, GIF e vídeo. Um PSD do Procreate ou do Photoshop entra com as camadas.
+- Escolha alguns desenhos na galeria e eles viram uma HQ na sua biblioteca.
 
-**Leitura, como no CloudPanels do iPad**
-- As cinco partes: Biblioteca, Leitura, Coleções, Assistente e Ajustes.
-- Pastas, filtros, ordem, grupos, seleção de várias, detalhes, favoritos, Ler depois, e a vista de Estante.
-- Balões ampliados com um toque, e o modo Balão por balão: o avançar mostra a próxima fala antes de virar a página, ou ele segue sozinho.
-- Leitura por quadro, cortar margens, menu rápido com dois dedos, três animações de página e a força do dedo para virar.
-- Marcadores com anotação, navegação por miniaturas e a próxima da coleção no fim de cada HQ.
-- Leitura offline automática: guarda no cartão a HQ que você lê e as duas próximas, e apaga as que você terminar.
-- Suas coleções feitas aqui, as do iPad, a ordem de leitura e as dicas de cada volume.
-- Roleta da sorte, para quando a dúvida é o que ler.
-- Assistente: indica, monta coleções, traduz e lê a página em voz alta. Usa a sua chave da IA, cobrada por uso pela Anthropic, e fica desligado até você colocar a chave.
+**Escrever**
+- Agenda por dia, semana e mês, com os feriados, compromissos, tarefas e o que se repete. O lembrete aparece na tela, ou toca como despertador.
+- Cada dia tem uma página para escrever à mão.
+- Cadernos com capa e dez papéis: pautado, quadriculado, pontilhado, partitura, roteiro de HQ e outros. Caneta, nanquim, lápis, marca-texto, borracha, laço e texto digitado.
+- Listas para riscar. Uma linha com data aparece na agenda.
+- Passar a limpo: a IA lê a sua letra e devolve digitado, com a mesma chave do Assistente. Só quando você pede.
 
-**O que ficou de fora, por causa do aparelho**
-- As vozes naturais do iPad: aqui fala a voz do próprio Android.
-- Converter para CBZ dentro do MEGA, porque aqui a pasta entra por link, sem a sua senha.
-- CB7, RAR com senha e RAR dividido em partes.
-- O app fala só português.
+**Ler**
+- Com o tablet deitado, duas páginas lado a lado, como uma revista aberta.
+
+**O que é diferente do iPad**
+- O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.
+- As folhas vão até 9 milhões de pontos, com menos camadas quanto maior a folha.
+- Desenhos em 3D e pintura sobre objetos ficaram de fora.
 
 Para instalar pela primeira vez: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link do MEGA, ou a chave da IA, em QR Code.

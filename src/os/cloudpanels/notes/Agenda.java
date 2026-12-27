@@ -100,7 +100,9 @@ final class Agenda {
     if (mode == MONTH) return big(Days.MONTHS[d[1] - 1]) + " de " + d[0];
     if (mode == WEEK) {
       int[] f = Days.date(sunday(at)), l = Days.date(sunday(at) + 6);
-      return f[2] + (f[1] == l[1] ? "" : " de " + Days.MONTHS[f[1] - 1]) + " a " + l[2] + " de " + Days.MONTHS[l[1] - 1] + (l[0] == t[0] ? "" : " de " + l[0]);
+      String year = l[0] == t[0] ? "" : " de " + l[0];
+      if (f[1] != l[1]) return f[2] + " " + Days.MONTHS[f[1] - 1].substring(0, 3) + " a " + l[2] + " " + Days.MONTHS[l[1] - 1].substring(0, 3) + year;
+      return f[2] + " a " + l[2] + " de " + Days.MONTHS[l[1] - 1] + year;
     }
     return big(Days.whole(at)) + (d[0] == t[0] ? "" : " de " + d[0]);
   }

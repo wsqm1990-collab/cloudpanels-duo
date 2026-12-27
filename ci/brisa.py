@@ -525,7 +525,7 @@ def passos(passo):
         toca('Desenhar', exato=True, depois=1.5)
         espera('Selecionar vários')
         foto('nao-insiste')
-        toca('Brisa, a raposa', depois=1)
+        toca('Brisa', exato=True, depois=1)
         espera('Este desenho fechou o app')
         foto('avisa')
         toca('Abrir mesmo assim', exato=True)
