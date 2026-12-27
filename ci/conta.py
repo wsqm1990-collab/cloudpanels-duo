@@ -50,8 +50,9 @@ def passos(passo):
         for _ in range(2):
             toca('Avançar', exato=True, depois=1)
         espera('Suas HQs vêm do MEGA')
-        time.sleep(1.5)
-        foto('tutorial-mega')
+        for _ in range(5):
+            time.sleep(1)
+            foto('tutorial-mega')
         toca('Entrar no MEGA agora')
         espera('Mostrar a senha', 30)
         tecla(4)

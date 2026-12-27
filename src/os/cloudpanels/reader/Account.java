@@ -430,7 +430,13 @@ final class Account {
 
   private static boolean follow(Session s, int[] many, Set<String> gone, Cloud.Titles names, long began) throws Exception {
     for (int round = 0, busy = 0; round < 200 && System.nanoTime() - began < 60000000000L; ) {
-      Object r = news(s);
+      Object r;
+      try {
+        r = news(s);
+      } catch (IOException | JSONException | OutOfMemoryError e) {
+        if (e instanceof IOException && (Net.offline(e) || String.valueOf(e.getMessage()).startsWith("http"))) throw e;
+        return false; // So much changed that it does not fit here at once: the whole list, then, which comes one by one.
+      }
       if (r instanceof Number) {
         int code = ((Number) r).intValue();
         if (code == -3 && busy++ < 3) {
