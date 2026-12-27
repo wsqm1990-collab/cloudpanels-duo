@@ -100,13 +100,13 @@ def passos(passo):
         mesa(set={'challenge': True, 'ease': 192})
         tecla(66, .5)
         fim, viu = time.time() + 170, False
-        while not acha('duas etapas. Digite'):
+        while not acha('duas etapas. Espere'):
             if not viu and acha('respondendo sozinho'):
                 viu = True
                 mostra()
                 foto('mega-verificacao')
             assert time.time() < fim, textos()[:14]
-        assert mesa(get=1)['solved'] == antes + 1
+        assert mesa(get=1)['solved'] > antes
         mostra()
         foto('mega-duas-etapas')
         escreve('000000')

@@ -33,6 +33,7 @@ public final class Shelves {
     local = new File(c.getFilesDir(), "estante-local");
     picture = new File(c.getFilesDir(), "capa-leitura.jpg");
     Account.start(new Locked(), os.cloudpanels.brisa.Engine::stretch);
+    Hashcash.fast = os.cloudpanels.brisa.Engine::cash;
   }
 
   /** What is left of having entered in MEGA: in files of this app that only this device opens. */

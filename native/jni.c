@@ -359,6 +359,13 @@ F(jbyteArray, stretch)(JNIEnv *e, jclass k, jbyteArray password, jbyteArray salt
   return r;
 }
 
+F(jint, cash)(JNIEnv *e, jclass k, jbyteArray token, jint n) {
+  jbyte t[48];
+  if ((*e)->GetArrayLength(e, token) != 48) return -1;
+  (*e)->GetByteArrayRegion(e, token, 0, 48, t);
+  return (jint) key_cash((const uint8_t *) t, (uint32_t) n);
+}
+
 /* A shape or a grain from a picture: which place it has. */
 F(jboolean, tip)(JNIEnv *e, jclass k, jboolean grain, jint place, jbyteArray px) {
   if ((*e)->GetArrayLength(e, px) != TIP * TIP) return JNI_FALSE;

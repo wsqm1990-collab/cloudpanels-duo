@@ -197,6 +197,9 @@ public final class Engine {
   /** From a password to a key: PBKDF2 with HMAC-SHA-512, 64 bytes. It takes a second or two. */
   public static native byte[] stretch(byte[] password, byte[] salt, int turns);
 
+  /** One try at the sum MEGA asks for. */
+  public static native int cash(byte[] token, int n);
+
   /** A shape or a paper from a picture, in one of the places after the ones of the app. */
   public static native boolean tip(boolean grain, int place, byte[] px);
 }
