@@ -95,8 +95,18 @@ def passos(passo):
         escreve(SENHA)
         assert acha(SENHA), textos()[:14]
         toca('Esconder a senha')
-        tecla(66, 1)
-        espera('duas etapas. Digite', 25)
+        # O MEGA de verdade pede uma conta demorada a quem entra; a resposta sai por sorte, antes ou depois.
+        antes = mesa(get=1)['solved']
+        mesa(set={'challenge': True, 'ease': 192})
+        tecla(66, .5)
+        fim, viu = time.time() + 170, False
+        while not acha('duas etapas. Digite'):
+            if not viu and acha('respondendo sozinho'):
+                viu = True
+                mostra()
+                foto('mega-verificacao')
+            assert time.time() < fim, textos()[:14]
+        assert mesa(get=1)['solved'] == antes + 1
         mostra()
         foto('mega-duas-etapas')
         escreve('000000')
