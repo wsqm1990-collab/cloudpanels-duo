@@ -169,7 +169,7 @@ final class Pages implements Runnable {
         book.ready();
       }
       boolean net = book.away() || job == OPEN;
-      if (net) Saver.reading++;
+      if (net) Saver.reading.incrementAndGet();
       try {
         if (job == OPEN) open();
         else if (job == STEP) step();
@@ -184,7 +184,7 @@ final class Pages implements Runnable {
       } catch (Throwable e) {
         fail(job, e);
       } finally {
-        if (net) Saver.reading--;
+        if (net) Saver.reading.decrementAndGet();
         synchronized (this) {
           doing = IDLE;
         }

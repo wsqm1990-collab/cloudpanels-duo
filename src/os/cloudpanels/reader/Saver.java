@@ -43,7 +43,7 @@ public final class Saver extends Service {
   static volatile Runnable onChange;
 
   /** The reader is waiting for a page: it goes first. */
-  static volatile int reading;
+  static final java.util.concurrent.atomic.AtomicInteger reading = new java.util.concurrent.atomic.AtomicInteger();
 
   private static SharedPreferences prefs(Context c) {
     return c.getApplicationContext().getSharedPreferences("guardadas", MODE_PRIVATE);
@@ -188,7 +188,11 @@ public final class Saver extends Service {
   }
 
   /** At the start of the app: what was left halfway goes on. */
-  static void wake(Context c) {
+  static void awaken(final Context c) {
+    Shelves.of(c).disk.execute(() -> wake(c.getApplicationContext()));
+  }
+
+  private static void wake(Context c) {
     boolean any = false;
     synchronized (Saver.class) {
       open(c);
@@ -420,7 +424,7 @@ public final class Saver extends Service {
             out.write(b, 0, n);
             j.done += n;
             tell(false);
-            for (int i = 0; reading > 0 && i < 100; i++) SystemClock.sleep(50);
+            for (int i = 0; reading.get() > 0 && i < 40; i++) SystemClock.sleep(50);
           });
       ArchiveIndex.check(out.length() == size);
       out.getFD().sync();

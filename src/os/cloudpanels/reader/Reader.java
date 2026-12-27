@@ -23,7 +23,7 @@ final class Reader implements Pages.Screen {
   final TextView loading, pageLabel, guide, banner;
   final SeekBar progress;
   volatile boolean stopped;
-  boolean resuming, ready, guided, controls, interaction, displayedLast;
+  boolean resuming, ready, guided, controls, interaction, displayedLast, finished;
   /** Nothing was turned here yet: a newer place from another device can be followed right away. */
   boolean untouched = true;
   long openedAt;
@@ -209,7 +209,7 @@ final class Reader implements Pages.Screen {
   }
 
   void remember() {
-    if (!ready || stopped) return;
+    if (!ready || stopped || finished) return;
     Places.Place old = places.get(book.id);
     int panel = guided ? which : 0, count = known() ? pages.count : Math.max(old.total, total);
     boolean moved = old.page != page || old.panel != panel || old.time == 0;
@@ -466,6 +466,7 @@ final class Reader implements Pages.Screen {
     done.total = Math.max(total, 1);
     done.time = done.change = System.currentTimeMillis();
     places.put(book.id, done);
+    finished = true;
     a.shelves.done(book.id);
     if (a.desk != null) {
       Book nextCloud = a.desk.following(book);

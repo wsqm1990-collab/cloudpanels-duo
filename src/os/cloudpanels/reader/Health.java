@@ -75,6 +75,6 @@ public final class Health {
 
   /** Downloads left halfway go on. */
   public static void wake(Context c) {
-    Saver.wake(c);
+    Saver.awaken(c);
   }
 }

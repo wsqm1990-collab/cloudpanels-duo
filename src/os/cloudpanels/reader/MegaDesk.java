@@ -24,6 +24,8 @@ final class MegaDesk {
   String path = "MEGA", root = "MEGA", search = "", current = "", label = "Minhas HQs", state = "";
   volatile int token = 0;
   boolean listing, loading;
+  /** The list on the screen is the one kept from another day: MEGA was not asked yet. */
+  private boolean old;
   LinearLayout body;
   volatile boolean killed;
   ListView listView;
@@ -185,8 +187,8 @@ final class MegaDesk {
     a.put(body, panel);
     a.desc(
         panel,
-        "No app do MEGA do celular, toque na pasta das HQs, em Compartilhar link, e mostre o QR Code"
-            + " para a câmera do tablet. Não precisa de senha.");
+        "No celular, copie o link da pasta no MEGA e abra o arquivo CloudPanels_QR. Ele faz um QR Code"
+            + " para você mostrar à câmera do tablet. Não precisa de senha.");
     a.btn(
         panel,
         "Ler QR Code do celular",
@@ -402,6 +404,7 @@ final class MegaDesk {
         false,
         v -> {
           String name = v.isEmpty() ? "Minhas HQs" : shorten(v);
+          a.toast("Guardando com segurança…");
           a.work.execute(
               () -> {
                 try {
@@ -486,7 +489,7 @@ final class MegaDesk {
                   return;
                 }
                 take(key, items, from);
-                look(key, ticket, from);
+                old = true;
                 if (a.reader == null) show();
               });
         });
@@ -659,6 +662,13 @@ final class MegaDesk {
     }
     listing = true;
     loading = false;
+    if (old) {
+      old = false;
+      a.handler.post(
+          () -> {
+            if (!killed && a.reader == null) look(current, token, null);
+          });
+    }
     shell(false);
     LinearLayout top = a.row();
     a.add(

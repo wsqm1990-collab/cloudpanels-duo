@@ -2236,7 +2236,7 @@ public final class Home extends Activity {
     together.onChange = this::told;
     Saver.onChange = this::told;
     together.visit();
-    Saver.wake(this);
+    Saver.awaken(this);
   }
 
   /** Places or downloads may have changed. */

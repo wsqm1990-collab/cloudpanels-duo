@@ -61,12 +61,16 @@ final class Grid extends BaseAdapter {
 
   /** Reading places and downloads, on the covers already there. */
   static void refresh(ListView list) {
-    if (list == null) return;
+    if (list == null || !(list.getAdapter() instanceof HeaderViewListAdapter)) return;
+    Grid g = (Grid) ((HeaderViewListAdapter) list.getAdapter()).getWrappedAdapter();
     for (int i = 0; i < list.getChildCount(); i++) {
       if (!(list.getChildAt(i) instanceof LinearLayout)) continue;
       LinearLayout row = (LinearLayout) list.getChildAt(i);
       for (int k = 0; k < row.getChildCount(); k++)
-        if (row.getChildAt(k) instanceof Tile) ((Tile) row.getChildAt(k)).refresh();
+        if (row.getChildAt(k) instanceof Tile && row.getChildAt(k).getVisibility() == View.VISIBLE) {
+          Tile t = (Tile) row.getChildAt(k);
+          t.show(t.book(), g.taps.note(t.book()));
+        }
     }
   }
 

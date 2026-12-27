@@ -37,6 +37,7 @@ public final class Together {
   private volatile boolean busy;
   private volatile long lastAt;
   private long taken; // The newest place that came from another device.
+  private final Set<String> over = new HashSet<>(); // Finished on another device in this round.
   private volatile String trouble = "";
   /** Told on the main thread when something may look different: places, or whether it is working. */
   public volatile Runnable onChange;
@@ -271,7 +272,10 @@ public final class Together {
     m.total = Math.max(p.count, 1);
     m.panel = p.whole ? -1 : p.panel;
     m.done = p.status.equals("finished");
-    if (m.done) m.later = false;
+    if (m.done) {
+      m.later = false;
+      over.add(id);
+    }
     m.time = p.status.equals("unread") ? 0 : p.at;
     m.change = p.at;
     taken = Math.max(taken, p.at);
@@ -330,7 +334,11 @@ public final class Together {
         found = i;
       }
     }
-    if (mine != null && mine.done) shelves.done(id);
+    if (over.contains(id)) {
+      shelves.done(id);
+      mine = null;
+    }
+    over.clear();
     if (best == null || mine != null && mine.started() && mine.time > best.time) return;
     Book b = null;
     if (found.key.startsWith("mega:"))

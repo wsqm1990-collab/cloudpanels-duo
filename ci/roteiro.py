@@ -172,7 +172,12 @@ def pagina():
 def main():
     apk = glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0]
     print(adb('install', '-r', apk, timeout=240).strip().splitlines()[-1])
-    link = mesa(get=1)['link']
+    for i in range(60):
+        try:
+            link = mesa(get=1)['link']
+            break
+        except OSError:
+            time.sleep(2)
 
     @passo('primeira abertura mostra o tutorial, com sete páginas ilustradas')
     def _():

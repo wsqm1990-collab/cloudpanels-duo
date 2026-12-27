@@ -21,6 +21,7 @@ import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Meter;
 import os.cloudpanels.reader.Shelves;
 import os.cloudpanels.reader.Together;
+import os.cloudpanels.reader.Updater;
 
 public class Studio extends Skin {
   static final int HOME = 0, GALLERY = 1, EDIT = 2, TOUR = 3;
@@ -56,6 +57,7 @@ public class Studio extends Skin {
        refreshTiles();
        watchBattery();
     }
+    if(page!=TOUR)look4news();
   }
   /** What was read may have changed, here or on the iPad. */
   void refreshTiles(){
@@ -64,7 +66,49 @@ public class Studio extends Skin {
     if(drawTile!=null)drawTile.refreshLabel();
     if(tip!=null)tip.setText(tipText());
   }
+  /** Once a day, whether there is a newer Duo Lite. */
+  private static Updater.Found fresh;
+  private void look4news(){
+    long day=System.currentTimeMillis()/86400000L;
+    if(!Updater.possible()||pref.getLong("looked",0)==day)return;
+    Updater.check(this,(found,bad)->{
+      if(bad!=null)return;
+      pref.edit().putLong("looked",day).apply();
+      fresh=found;
+      refreshTiles();
+    });
+  }
+  void renew(){
+    Pop p=new Pop("Atualizar o Duo Lite");
+    TextView say=p.note("Procurando…");
+    p.show();
+    Updater.check(this,(found,bad)->{
+      if(!p.dlg.isShowing())return;
+      if(bad==null)fresh=found;
+      if(found==null){say.setText(bad!=null?bad:"Você já está na versão mais nova.");return;}
+      say.setText("Há uma versão nova: "+found.name+" ("+found.build+"), com "+Math.max(1,found.size/Sheet.M)+" MB. Seus desenhos, pastas e páginas continuam como estão.");
+      final TextView[] go=new TextView[1];
+      gap(p.body,8);
+      go[0]=add(p.body,btn("Baixar e instalar",LIME,()->{
+        go[0].setEnabled(false);
+        Updater.bring(this,found,new Updater.Coming(){
+          public void percent(int n){go[0].setText("Baixando   ·   "+n+"%");}
+          public void ready(File apk,String trouble){
+            if(isFinishing())return;
+            go[0].setEnabled(true);go[0].setText("Baixar e instalar");
+            if(trouble!=null){say.setText(trouble);return;}
+            p.close();
+            try{Updater.install(Studio.this,apk);}catch(Exception e){toast("Abra o arquivo em Download/CloudPanels para instalar.");}
+          }
+        });
+      }),W,50);
+      p.note("O Android pergunta antes de instalar. Toque em Instalar.");
+      p.fitWindow();
+    });
+  }
+
   String tipText(){
+    if(fresh!=null)return "Versão nova do Duo Lite   ·   Atualizar";
     if(together.on())return "Junto com o iPad   ·   "+together.state();
     return width<425?"Segure uma opção para escolher outra obra":"Segure Ler para a biblioteca ou Desenhar para a galeria";
   }
@@ -258,6 +302,7 @@ public class Studio extends Skin {
     if(homeEnabled())p.action("Restaurar início do Android",()->confirm(
        "Restaurar início do Android?", "Sua biblioteca e seus desenhos continuam no Duo. Você poderá abrir o aplicativo pelo ícone.",
        "Restaurar",()->setHome(false)));
+    if(Updater.possible())p.action(fresh!=null?"Atualizar o Duo Lite   ·   versão nova":"Procurar versão nova do Duo Lite",this::renew);
     p.action("Manutenção",this::maintenance);
     p.show();
   }
@@ -449,7 +494,7 @@ public class Studio extends Skin {
     if(height>400){
       tip=add(body,one(tipText(),width<425?12:14,DIM,false),W,land?40:48);
       tip.setGravity(Gravity.CENTER);
-      tip.setOnClickListener(v->{if(together.on())account();});
+      tip.setOnClickListener(v->{if(fresh!=null)renew();else if(together.on())account();});
     }else gap(body,10);
     root(body);
   }
