@@ -38,6 +38,7 @@ public final class Planner extends Activity {
     k = new Kit(this);
     k.accent = Ink.SKY;
     Kit.whole(this);
+    Kit.room(this);
     store = Store.of(this);
     agenda = new Agenda(this);
     books = new Books(this);
@@ -154,6 +155,7 @@ public final class Planner extends Activity {
 
   void show() {
     if (body == null) return;
+    lists.leaving();
     nav.removeAllViews();
     boolean land = k.land();
     for (int i = 0; i < NAMES.length; i++) {

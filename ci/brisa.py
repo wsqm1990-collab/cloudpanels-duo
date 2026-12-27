@@ -493,7 +493,35 @@ def passos(passo):
         time.sleep(.6)
         foto('raposa-camadas')
         tecla(4)
+        barra('Pincel')
+        if not acha('Pintura', exato=True):
+            barra('Pincel')
+        toca('Pintura', exato=True, depois=1.2)
+        foto('raposa-pinceis')
+        tecla(4)
+        barra('Cor')
+        toca('Disco', exato=True, depois=.8)
+        foto('raposa-cores')
+        tecla(4)
 
+
+    @passo('desenho: a janela de referência mostra a folha inteira e dá a cor', 'desenho')
+    def _():
+        barra('Ações')
+        toca('Folha', exato=True)
+        toca_rolando('Janela de referência: desligado')
+        time.sleep(.8)
+        r = espera('Referência', exato=True)
+        # Uma cor da raposa, tocada na janela; e a janela muda de lugar pela barra dela.
+        ponto(r[0], r[1] + 10, .8)
+        foto('referencia')
+        sh(f'input swipe {r[4] - 80} {r[3] - 18} {r[4] - 200} {r[3] + 300} 500')
+        time.sleep(.6)
+        n = espera('Referência', exato=True)
+        assert n[3] > r[3] + 150, (r, n)
+        foto('referencia-embaixo')
+        toca('Fechar a referência', exato=True)
+        assert not acha('Referência', exato=True)
 
     @passo('desenho: deitado, as barras e as janelas cabem', 'desenho')
     def _():

@@ -1,0 +1,11 @@
+# Chamadas de Androids mais novos que só acontecem depois de perguntar a versão (SDK_INT). Conferidas à mão.
+android.app.Activity.checkSelfPermission
+android.app.Activity.requestPermissions
+android.app.AlarmManager.setAndAllowWhileIdle
+android.app.Notification$Builder.<init>
+android.app.NotificationChannel
+android.app.NotificationChannel.<init>
+android.app.NotificationManager.createNotificationChannel
+android.app.Service.startForeground
+android.os.Environment.getExternalStorageState
+android.provider.Settings$System.canWrite

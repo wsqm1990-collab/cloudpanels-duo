@@ -219,6 +219,11 @@ public final class Store {
 
   /** After any change. */
   void changed() {
+    changed(true);
+  }
+
+  /** tell: whether the screen must be made again. */
+  void changed(boolean tell) {
     try {
       JSONArray a = new JSONArray(), b = new JSONArray();
       for (Item i : items) a.put(i.write());
@@ -246,7 +251,7 @@ public final class Store {
       return; // Plain words and numbers.
     }
     Bell.plan(app);
-    if (heard != null) main.post(heard);
+    if (tell && heard != null) main.post(heard);
   }
 
   // ---- What there is in a day ----------------------------------------------------------------------

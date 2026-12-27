@@ -11,6 +11,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 - Segure o fim do traço e a linha, o círculo ou o quadrado saem certos.
 - Texto e balões de quadrinhos, com letra de HQ e rabicho que você puxa. Molduras de página prontas.
 - Simetria, perspectiva, grade e isométrica, que conduzem o traço.
+- Janela de referência: o desenho inteiro ou uma foto, sempre à vista, e a cor sai dela com um toque.
 - Animação quadro a quadro, com os vizinhos transparentes.
 - O filme do desenho nascendo, gravado enquanto você desenha.
 - Sai em PNG, JPG, PSD com camadas, PDF, GIF e vídeo. Um PSD do Procreate ou do Photoshop entra com as camadas.
@@ -30,6 +31,6 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 **O que é diferente do iPad**
 - O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.
 - As folhas vão até 9 milhões de pontos, com menos camadas quanto maior a folha.
-- Desenhos em 3D e pintura sobre objetos ficaram de fora.
+- Pintar objetos em 3D e abrir arquivos de pincel do Procreate ficaram de fora.
 
 Para instalar pela primeira vez: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link do MEGA, ou a chave da IA, em QR Code.

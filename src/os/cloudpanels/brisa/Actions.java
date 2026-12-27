@@ -121,6 +121,10 @@ final class Actions {
       w.close();
       new Rule(a).start();
     });
+    w.with(in, "image", "Janela de referência", "O desenho inteiro ou uma foto, sempre à vista. Toque nela e a cor vem para o pincel.", k.flip("Janela de referência", a.mirror != null, yes -> {
+      w.close();
+      a.mirror(yes);
+    }));
     w.line(in, "fliph", "Virar a folha na horizontal", null, () -> flip(true));
     w.line(in, "flipv", "Virar a folha na vertical", null, () -> flip(false));
     w.line(in, "edit", "Nome do desenho", d.title, () -> {

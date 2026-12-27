@@ -75,6 +75,7 @@ public final class Home extends Activity {
     covers.fetch = p.getBoolean("covers", true);
     if (!p.contains("eco")) p.edit().putBoolean("eco", true).apply();
     Kit.whole(this);
+    Kit.room(this);
     sample();
     lib = new Library(this);
     links = new Links(this);
