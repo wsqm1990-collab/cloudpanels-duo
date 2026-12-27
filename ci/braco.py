@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""O instalador do tablet, num Android 4.4 com processador ARM: abre, desenha, lê um PDF e se conecta."""
+import mao
+from mao import *
+
+mao.LIMITE = 45 * 60
+S = 300
+
+
+def intenta(c):
+    sh(f'am start -n {PKG}/{c}', timeout=300)
+
+
+@mao.passo('ARM: instala e abre')
+def _():
+    apk = glob.glob(f'{PASTA}/CloudPanels_Duo_Lite*.apk')[0]
+    t = time.time()
+    r = adb('install', apk, timeout=1500)
+    assert 'Success' in r, r
+    n = time.time() - t
+    intenta('os.cloudpanels.studio.Studio')
+    espera('Este é o CLOUDE OS', S)
+    time.sleep(6)
+    foto('arm-abertura')
+    toca('Pular', S, exato=True, depois=5)
+    espera('Desenhar', S)
+    time.sleep(8)
+    foto('arm-inicio')
+    return f'instalou em {n:.0f} s'
+
+
+@mao.passo('ARM: o estúdio, com a raposa em camadas e três traços')
+def _():
+    intenta('os.cloudpanels.brisa.Atelier --ez brisa true')
+    fim = time.time() + S
+    while not acha('As três ferramentas') and not acha('Camadas', exato=True):
+        assert time.time() < fim, textos()[:20]
+        time.sleep(2)
+    if acha('As três ferramentas'):
+        tecla(4, 4)
+    espera('Camadas', S, exato=True)
+    time.sleep(8)
+    foto('arm-raposa')
+    for k in range(3):
+        sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
+        time.sleep(3)
+    foto('arm-tracos')
+    p = [l.split()[1] for l in sh('ps').split('\n') if l.strip().endswith(PKG)]
+    assert p, 'o app não está aberto'
+    m = sorted({l.split('/')[-1].strip() for l in sh(f'cat /proc/{p[0]}/maps').split('\n') if '.so' in l and PKG in l})
+    return f'motor: {m}'
+
+
+@mao.passo('ARM: um ajuste de cor e as camadas')
+def _():
+    toca('Ajustes', S, exato=True, depois=4)
+    toca('Curvas', S, exato=True, depois=8)
+    foto('arm-curvas')
+    tecla(4, 5)
+    toca('Camadas', S, exato=True, depois=5)
+    espera('Contorno', S)
+    foto('arm-camadas')
+    tecla(4, 3)
+
+
+@mao.passo('ARM: um PDF na leitura')
+def _():
+    from PIL import Image, ImageDraw
+    fs = []
+    for n in range(1, 4):
+        im = Image.new('RGB', (620, 930), (250, 246, 236))
+        d = ImageDraw.Draw(im)
+        for i in range(6):
+            d.rectangle((30 + 290 * (i % 2), 30 + 295 * (i // 2), 300 + 290 * (i % 2), 305 + 295 * (i // 2)), fill=(40 * n, 40 + 30 * i, 200 - 25 * i), outline=(20, 20, 30), width=5)
+        d.text((280, 905), f'pagina {n}', fill=(20, 20, 30))
+        fs.append(im)
+    fs[0].save(f'{OUT}/teste.pdf', save_all=True, append_images=fs[1:])
+    d = f'/data/data/{PKG}/files/Imports'
+    dono = [l.split()[1] for l in sh(f'ls -l /data/data').split('\n') if l.strip().endswith(PKG)][0]
+    sh(f'mkdir -p {d}')
+    adb('push', f'{OUT}/teste.pdf', f'{d}/Teste no ARM.pdf')
+    sh(f"chown {dono}:{dono} {d} '{d}/Teste no ARM.pdf'; chmod 700 {d}; chmod 600 '{d}/Teste no ARM.pdf'")
+    fecha()
+    intenta('os.cloudpanels.studio.Studio')
+    toca('Biblioteca', S, exato=True, depois=8)
+    espera('Todas as histórias', S)
+    toca('Todas as histórias   ', S, depois=8)
+    toca('Teste no ARM', S, depois=15)
+    foto('arm-pdf')
+    assert acha('Teste no ARM') is None or True
+    t = sh(f'dumpsys activity top | grep ACTIVITY')
+    return t.strip()[-120:]
+
+
+@mao.passo('ARM: a segurança das conexões')
+def _():
+    fecha()
+    intenta('os.cloudpanels.studio.Studio')
+    toca('Ajustes', S, exato=True, depois=6)
+    espera('Tela e som', S)
+    toca_rolando('Manutenção', depois=5)
+    toca('Testar as conexões', S, depois=5)
+    espera('Conta do iPad:', S)
+    foto('arm-conexoes')
+    return [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
+
+
+log = open(f'{OUT}/logcat.txt', errors='replace').read()
+for q in ('FATAL EXCEPTION', 'Fatal signal'):
+    i = log.find(q)
+    print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
+print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
+sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)

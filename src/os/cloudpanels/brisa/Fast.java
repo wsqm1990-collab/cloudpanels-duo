@@ -61,10 +61,10 @@ final class Fast {
       });
       k.hold(b, () -> change(n));
       FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(k.dp(w), k.dp(h), Gravity.CENTER);
-      int far = (w + gap) / 2, side = i % 3 == 1 ? 22 : 0;
-      lp.leftMargin = k.dp((i < 3 ? -far - side : far + side) * 2);
-      lp.topMargin = k.dp((i % 3 - 1) * (h + gap) * 2);
-      if (k.width() < 460) lp.leftMargin = k.dp((i < 3 ? -far : far) * 2);
+      // The middle pair stands a little further out, like a ring around the hand.
+      int far = (w + gap) / 2 + (i % 3 == 1 && k.width() > 460 ? 30 : 0);
+      lp.leftMargin = k.dp(i < 3 ? -far : far);
+      lp.topMargin = k.dp((i % 3 - 1) * (h + gap));
       all.addView(b, lp);
       b.setScaleX(.8f);
       b.setScaleY(.8f);
@@ -73,7 +73,7 @@ final class Fast {
     }
     TextView t = k.text("Segure um deles para trocar por outro", 12.5f, 0xffa9b6c6);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
-    lp.topMargin = k.dp(2 * (h + gap) * 2 - 40);
+    lp.topMargin = k.dp(3 * (h + gap) / 2 + 26);
     all.addView(t, lp);
     a.over.addView(all, new FrameLayout.LayoutParams(-1, -1));
   }
