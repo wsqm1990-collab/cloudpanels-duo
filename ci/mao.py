@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """As mãos e os olhos dos testes: tocar, escrever, ler a tela e fotografar o emulador."""
-import glob, json, os, re, subprocess, sys, time, traceback, urllib.request
+import glob, json, math, os, re, subprocess, sys, time, traceback, urllib.request
 import xml.etree.ElementTree as ET
 
 PASTA, OUT = sys.argv[1], sys.argv[2]
@@ -190,6 +190,49 @@ def dedos(*passos):
     p = ';'.join(f"{ms},{a},{i}," + '/'.join(f'{q}:{x}:{y}:{w}' for q, x, y, w in fs) for ms, a, i, fs in passos)
     sh(f"am broadcast -a duo.toque --es p '{p}'")
     time.sleep(passos[-1][0] / 1000 + .7)
+
+
+def mexe(*quem, ritmo=14):
+    """Dedos como os de verdade: cada um encosta fino e se espalha em alguns centésimos de segundo.
+    Cada um: (quando chega, quando sai, largura, por onde anda a partir da chegada), em milissegundos."""
+    p, agora, foi = [], [], set()
+
+    def estes(t):
+        r = []
+        for i in agora:
+            chega, sai, w, onde = quem[i]
+            x, y = onde(max(0, min(t, sai) - chega))
+            r.append((i, round(x, 1), round(y, 1), round(w * (1 - .65 * math.exp(-(t - chega) / 25)), 1)))
+        return r
+
+    for t in range(0, max(q[1] for q in quem) + 2 * ritmo, ritmo):
+        for i, q in enumerate(quem):
+            if q[0] <= t < q[1] and i not in agora:
+                agora = sorted(agora + [i])
+                p.append((t, 'D' if len(agora) == 1 else 'P', agora.index(i), estes(t)))
+        if agora:
+            p.append((t + 1, 'M', 0, estes(t + 1)))
+        for i, q in enumerate(quem):
+            if i in agora and q[1] <= t:
+                p.append((t + 2, 'U' if len(agora) == 1 else 'L', agora.index(i), estes(t + 1)))
+                agora = [k for k in agora if k != i]
+    dedos(*p)
+
+
+def parado(x, y):
+    return lambda t: (x, y)
+
+
+def vai(x, y, vx, vy, espera_ms=0):
+    """Fica um pouco e anda: vx e vy em pontos por segundo."""
+    return lambda t: (x + vx * max(0, t - espera_ms) / 1000, y + vy * max(0, t - espera_ms) / 1000)
+
+
+def folha():
+    """O que a folha diz de si, na versão de ensaio: aproximação, giro e o que mais ela tiver."""
+    m = re.search(r'data="([^"]*)"', sh('am broadcast -a duo.folha'))
+    assert m, 'a folha não respondeu'
+    return {k: float(v) for k, v in (q.split('=') for q in m.group(1).split(';') if q)}
 
 
 def tinta(f, caixa, escuro=110):

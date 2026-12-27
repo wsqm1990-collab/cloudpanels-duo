@@ -29,6 +29,13 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.queda"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            setResultData(sheet());
+          }
+        },
+        new IntentFilter("duo.folha"));
     // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
     registerReceiver(
         new BroadcastReceiver() {
@@ -51,6 +58,28 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.mostra"));
+  }
+
+  /** Como está a folha de desenho, ou a página de escrever, que está na tela. */
+  private String sheet() {
+    StringBuilder s = new StringBuilder();
+    for (String name : new String[] {"slate", "leaf"})
+      try {
+        java.lang.reflect.Field f = now.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        Object it = f.get(now);
+        for (String n : new String[] {"zoom", "turn", "scale", "ox", "oy"})
+          try {
+            java.lang.reflect.Field g = it.getClass().getDeclaredField(n);
+            g.setAccessible(true);
+            s.append(n).append('=').append(g.getFloat(it)).append(';');
+          } catch (NoSuchFieldException e) {
+            continue;
+          }
+      } catch (Exception e) {
+        continue;
+      }
+    return s.toString();
   }
 
   /** As folhas em que se escreve uma senha não deixam tirar foto; no ensaio, as fotos são o que se confere. */

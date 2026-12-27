@@ -6,6 +6,7 @@ import antes
 import brisa
 import conta
 import escrita
+import gestos
 import peso
 import teclado
 
@@ -26,6 +27,8 @@ toca('Pular', exato=True)
 espera('Desenhar')
 if 'desenho' in quais:
     brisa.passos(mao.passo)
+if 'gestos' in quais:
+    gestos.passos(mao.passo)
 if 'rapido' in quais:
     brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
 if 'fora' in quais:
