@@ -1,0 +1,490 @@
+package os.cloudpanels.reader;
+
+import android.app.*;
+import android.content.*;
+import android.net.wifi.WifiManager;
+import android.os.*;
+import java.io.*;
+import java.net.SocketTimeoutException;
+import java.util.*;
+import org.json.*;
+import os.cloudpanels.duo.lite.R;
+
+/**
+ * Saves comics from MEGA on the memory card, one after the other, also while reading or with the
+ * screen off. A connection that breaks goes on from where it was. The copy is the same comic as the
+ * one in MEGA: same page, same favourites.
+ */
+public final class Saver extends Service {
+  static final class Copy {
+    String node, name, dir;
+    File file;
+    long size, time;
+  }
+
+  static final class Job {
+    Cloud file;
+    String path = "", why = "";
+    long order, done;
+    boolean failed;
+
+    int percent() {
+      return (int) (done * 100 / Math.max(1, file.size()));
+    }
+  }
+
+  // Guarded by Saver.class.
+  private static Map<String, Copy> copies;
+  private static LinkedHashMap<String, Job> jobs;
+  private static Job current;
+  private static Thread worker;
+
+  /** Told on the main thread, about once a second at most, while there is something new. */
+  static volatile Runnable onChange;
+
+  /** The reader is waiting for a page: it goes first. */
+  static final java.util.concurrent.atomic.AtomicInteger reading = new java.util.concurrent.atomic.AtomicInteger();
+
+  private static SharedPreferences prefs(Context c) {
+    return c.getApplicationContext().getSharedPreferences("guardadas", MODE_PRIVATE);
+  }
+
+  // ---- What is saved -------------------------------------------------------------
+
+  private static void open(Context c) {
+    if (copies != null) return;
+    copies = new HashMap<>();
+    jobs = new LinkedHashMap<>();
+    List<Job> asked = new ArrayList<>();
+    for (Map.Entry<String, ?> e : prefs(c).getAll().entrySet())
+      try {
+        JSONObject o = new JSONObject((String) e.getValue());
+        if (e.getKey().startsWith("ok-")) {
+          Copy k = new Copy();
+          k.node = e.getKey().substring(3);
+          k.name = o.getString("n");
+          k.dir = o.getString("d");
+          k.file = new File(o.getString("p"));
+          k.size = o.getLong("s");
+          k.time = o.optLong("t");
+          copies.put(k.node, k);
+        } else if (e.getKey().startsWith("ask-")) {
+          DataInputStream in =
+              new DataInputStream(new ByteArrayInputStream(Vault.unlockText(c, o.getString("b"))));
+          String share = in.readUTF(), node = in.readUTF(), name = in.readUTF(), dir = in.readUTF();
+          long size = in.readLong();
+          byte[] secret = new byte[in.readByte()];
+          in.readFully(secret);
+          Job j = new Job();
+          j.file = new Cloud(share.isEmpty() ? null : share, node, name, dir, size, secret);
+          j.path = o.optString("p");
+          j.order = o.optLong("o");
+          j.why = o.optString("w");
+          j.failed = !j.why.isEmpty();
+          if (!j.path.isEmpty()) j.done = new File(j.path + ".part").length();
+          asked.add(j);
+        }
+      } catch (Exception unreadable) {
+        prefs(c).edit().remove(e.getKey()).apply();
+      }
+    Collections.sort(asked, (a, b) -> Long.compare(a.order, b.order));
+    for (Job j : asked) jobs.put(j.file.node, j);
+  }
+
+  /** The copy on the tablet, when there is one and its card is in place. */
+  static synchronized File saved(Context c, String node) {
+    open(c);
+    Copy k = copies.get(node);
+    return k != null && k.file.length() == k.size ? k.file : null;
+  }
+
+  static synchronized boolean has(Context c, String node) {
+    open(c);
+    return copies.containsKey(node);
+  }
+
+  static synchronized List<Copy> copies(Context c) {
+    open(c);
+    List<Copy> all = new ArrayList<>(copies.values());
+    Collections.sort(all, (a, b) -> ArchiveIndex.order(a.dir + " / " + a.name, b.dir + " / " + b.name));
+    return all;
+  }
+
+  static synchronized List<Job> jobs(Context c) {
+    open(c);
+    return new ArrayList<>(jobs.values());
+  }
+
+  /** The saved ones as comics of the tablet's own library. */
+  static List<Book> books(Context c) {
+    List<Book> out = new ArrayList<>();
+    for (Copy k : copies(c)) if (k.file.isFile()) out.add(new Book(k.file, k.node, k.dir, k.name));
+    return out;
+  }
+
+  /** 0 to 100 while on its way, or -1. */
+  static synchronized int percent(String node) {
+    Job j = jobs == null ? null : jobs.get(node);
+    return j == null || j.failed ? -1 : j.percent();
+  }
+
+  // ---- Asking ----------------------------------------------------------------------
+
+  /** Where the next one goes: the card when it is there. */
+  static final class Room {
+    File folder;
+    long free;
+    boolean card;
+  }
+
+  static Room room(Context c, long need) {
+    File[] all = c.getExternalFilesDirs("HQs");
+    Room best = null;
+    for (int i = all.length - 1; i >= 0; i--) {
+      if (all[i] == null || !all[i].isDirectory() && !all[i].mkdirs()) continue;
+      Room r = new Room();
+      r.folder = all[i];
+      r.free = all[i].getUsableSpace();
+      r.card = i > 0;
+      long spare = (r.card ? 40L : 250L) * ArchiveIndex.MB; // The system needs some room of its own.
+      if (r.free - spare > need) return r;
+      if (best == null) best = r;
+    }
+    if (best != null && need == 0) return best;
+    return null;
+  }
+
+  static void add(Context c, List<Cloud> files) {
+    synchronized (Saver.class) {
+      open(c);
+      long now = System.currentTimeMillis();
+      for (Cloud f : files) {
+        if (saved(c, f.node) != null) continue;
+        Job j = jobs.get(f.node);
+        if (j == null) {
+          j = new Job();
+          j.file = f.twin();
+          j.order = now++;
+          jobs.put(f.node, j);
+        }
+        j.failed = false;
+        j.why = "";
+        write(c, j);
+      }
+    }
+    wake(c);
+  }
+
+  static void again(Context c) {
+    synchronized (Saver.class) {
+      open(c);
+      for (Job j : jobs.values()) {
+        j.failed = false;
+        j.why = "";
+        write(c, j);
+      }
+    }
+    wake(c);
+  }
+
+  /** At the start of the app: what was left halfway goes on. */
+  static void awaken(final Context c) {
+    Shelves.of(c).disk.execute(() -> wake(c.getApplicationContext()));
+  }
+
+  private static void wake(Context c) {
+    boolean any = false;
+    synchronized (Saver.class) {
+      open(c);
+      for (Job j : jobs.values()) any |= !j.failed;
+    }
+    if (any) c.startService(new Intent(c, Saver.class));
+    changed();
+  }
+
+  static void cancel(Context c, String node) {
+    Job j;
+    synchronized (Saver.class) {
+      open(c);
+      j = jobs.remove(node);
+      prefs(c).edit().remove("ask-" + node).apply();
+    }
+    if (j == null) return;
+    j.file.drop();
+    final Job gone = j;
+    Shelves.of(c).disk.execute(
+        () -> {
+          SystemClock.sleep(400); // The one writing it stops first.
+          if (!gone.path.isEmpty()) new File(gone.path + ".part").delete();
+        });
+    changed();
+  }
+
+  static void remove(Context c, String node) {
+    synchronized (Saver.class) {
+      open(c);
+      Copy k = copies.remove(node);
+      prefs(c).edit().remove("ok-" + node).apply();
+      if (k != null) {
+        k.file.delete();
+        File up = k.file.getParentFile();
+        if (up != null && !up.getName().equals("HQs")) up.delete(); // Only if nothing else is in it.
+      }
+    }
+    changed();
+  }
+
+  private static void write(Context c, Job j) {
+    try {
+      ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+      DataOutputStream out = new DataOutputStream(bytes);
+      out.writeUTF(j.file.share == null ? "" : j.file.share);
+      out.writeUTF(j.file.node);
+      out.writeUTF(j.file.name);
+      out.writeUTF(j.file.dir);
+      out.writeLong(j.file.size());
+      out.writeByte(j.file.secret.length);
+      out.write(j.file.secret);
+      JSONObject o =
+          new JSONObject()
+              .put("b", Vault.lockText(c, bytes.toByteArray()))
+              .put("p", j.path)
+              .put("o", j.order)
+              .put("w", j.why);
+      prefs(c).edit().putString("ask-" + j.file.node, o.toString()).apply();
+    } catch (Exception withoutVault) {
+      // It is saved all the same, as long as the app stays open.
+    }
+  }
+
+  private static long told;
+
+  private static void changed() {
+    final Runnable r = onChange;
+    if (r != null) new Handler(Looper.getMainLooper()).post(r);
+  }
+
+  // ---- Working ---------------------------------------------------------------------
+
+  private PowerManager.WakeLock awake;
+  private WifiManager.WifiLock wifi;
+  private NotificationManager notes;
+
+  public IBinder onBind(Intent i) {
+    return null;
+  }
+
+  public void onCreate() {
+    super.onCreate();
+    SecureNet.init(this);
+    notes = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    awake = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:hqs");
+    awake.setReferenceCounted(false);
+    wifi =
+        ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE))
+            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "duo:hqs");
+    wifi.setReferenceCounted(false);
+    if (Build.VERSION.SDK_INT >= 26) Channel.make(notes);
+  }
+
+  private static final class Channel {
+    static void make(NotificationManager n) {
+      n.createNotificationChannel(
+          new NotificationChannel("hqs", "Salvando HQs", NotificationManager.IMPORTANCE_LOW));
+    }
+
+    static Notification.Builder on(Context c) {
+      return new Notification.Builder(c, "hqs");
+    }
+
+    static void front(Service s, Notification n) {
+      s.startForeground(7, n, 1); // Data being brought.
+    }
+  }
+
+  public int onStartCommand(Intent i, int flags, int id) {
+    if (Build.VERSION.SDK_INT >= 29) Channel.front(this, note());
+    else startForeground(7, note());
+    synchronized (Saver.class) {
+      open(this);
+      if (worker == null) {
+        worker = new Thread(this::work, "saver");
+        worker.start();
+      }
+    }
+    return START_STICKY;
+  }
+
+  private Notification note() {
+    Job j;
+    int left = 0;
+    synchronized (Saver.class) {
+      open(this);
+      j = current;
+      for (Job x : jobs.values()) if (!x.failed) left++;
+    }
+    Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? Channel.on(this) : new Notification.Builder(this);
+    Intent open = new Intent().setClassName(this, "os.cloudpanels.studio.Studio");
+    int flags = Build.VERSION.SDK_INT >= 23 ? 0x04000000 : 0;
+    b.setSmallIcon(R.drawable.icon)
+        .setOngoing(true)
+        .setContentTitle(left > 1 ? "Salvando " + left + " HQs no tablet" : "Salvando HQ no tablet")
+        .setContentText(j == null ? "Preparando…" : j.why.isEmpty() ? j.percent() + "%" : j.why)
+        .setProgress(100, j == null ? 0 : j.percent(), j == null)
+        .setContentIntent(PendingIntent.getActivity(this, 0, open, flags));
+    return b.build();
+  }
+
+  private void tell(boolean now) {
+    long t = SystemClock.elapsedRealtime();
+    if (!now && t - told < 1000) return;
+    told = t;
+    notes.notify(7, note());
+    changed();
+  }
+
+  private static synchronized Job next() {
+    current = null;
+    for (Job j : jobs.values())
+      if (!j.failed) {
+        current = j;
+        break;
+      }
+    if (current == null) worker = null;
+    return current;
+  }
+
+  private void work() {
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+    int waits = 0;
+    for (Job j; (j = next()) != null; ) {
+      try {
+        awake.acquire();
+        wifi.acquire();
+        j.why = "";
+        j.file.ready();
+        if (!allowed()) throw new java.net.SocketException(WIFI);
+        save(j);
+        waits = 0;
+      } catch (Throwable e) {
+        boolean dropped = e instanceof InterruptedIOException && !(e instanceof SocketTimeoutException);
+        if (!dropped && Trouble.passes(e)) {
+          j.why = WIFI.equals(e.getMessage()) ? "Esperando o Wi-Fi…" : "Esperando a internet…";
+          tell(true);
+          awake.release();
+          wifi.release();
+          SystemClock.sleep(Math.min(60000, 8000L << Math.min(3, waits++)));
+        } else if (!dropped) {
+          synchronized (Saver.class) {
+            j.failed = true;
+            j.why = Trouble.of(e);
+            if (jobs.containsKey(j.file.node)) write(this, j);
+          }
+        }
+      }
+      tell(true);
+    }
+    awake.release();
+    wifi.release();
+    stopForeground(true);
+    stopSelf();
+    changed();
+  }
+
+  private static final String WIFI = "wifi";
+  private long looked;
+
+  /** Whole comics only come over Wi-Fi, unless he says otherwise. */
+  private boolean allowed() {
+    return !onlyWifi(this) || Net.free(this);
+  }
+
+  static boolean onlyWifi(Context c) {
+    return c.getSharedPreferences("independent", MODE_PRIVATE).getBoolean("wifi", true);
+  }
+
+  private static boolean wanted(Job j) {
+    synchronized (Saver.class) {
+      return jobs.get(j.file.node) == j;
+    }
+  }
+
+  private void save(Job j) throws Exception {
+    long size = j.file.size();
+    File target = j.path.isEmpty() ? null : new File(j.path);
+    File part = target == null ? null : new File(j.path + ".part");
+    if (part == null || !part.isFile()) {
+      Room room = room(this, size);
+      if (room == null) throw new IOException("space");
+      target = name(room.folder, j.file);
+      part = new File(target.getPath() + ".part");
+      j.path = target.getPath();
+      write(this, j);
+    } else if (part.getParentFile().getUsableSpace() < size - part.length() + 4L * ArchiveIndex.MB)
+      throw new IOException("space");
+    try (RandomAccessFile out = new RandomAccessFile(part, "rw")) {
+      // After a power cut the last piece may be there only in name.
+      long from = Math.max(0, Math.min(out.length(), size) - 2L * ArchiveIndex.MB);
+      from -= from % 16;
+      out.setLength(from);
+      out.seek(from);
+      j.done = from;
+      tell(true);
+      j.file.copy(
+          from,
+          (b, n) -> {
+            if (!wanted(j)) throw new InterruptedIOException();
+            long now = SystemClock.elapsedRealtime();
+            if (now - looked > 3000) {
+              looked = now;
+              if (!allowed()) throw new java.net.SocketException(WIFI);
+            }
+            out.write(b, 0, n);
+            j.done += n;
+            tell(false);
+            for (int i = 0; reading.get() > 0 && i < 40; i++) SystemClock.sleep(50);
+          });
+      ArchiveIndex.check(out.length() == size);
+      out.getFD().sync();
+    }
+    synchronized (Saver.class) {
+      if (jobs.get(j.file.node) != j) {
+        part.delete();
+        return;
+      }
+      if (target.exists()) target.delete();
+      if (!part.renameTo(target)) throw new IOException("format");
+      Copy k = new Copy();
+      k.node = j.file.node;
+      k.name = j.file.name;
+      k.dir = j.file.dir;
+      k.file = target;
+      k.size = size;
+      k.time = System.currentTimeMillis();
+      copies.put(k.node, k);
+      jobs.remove(k.node);
+      JSONObject o =
+          new JSONObject().put("n", k.name).put("d", k.dir).put("p", target.getPath()).put("s", size).put("t", k.time);
+      prefs(this).edit().putString("ok-" + k.node, o.toString()).remove("ask-" + k.node).commit();
+    }
+  }
+
+  /** A name the card accepts, in a folder named as in MEGA. */
+  private static File name(File root, Cloud f) {
+    String dir = f.dir.substring(f.dir.lastIndexOf(" / ") + (f.dir.contains(" / ") ? 3 : 0));
+    File folder = new File(root, plain(dir, 60));
+    folder.mkdirs();
+    int dot = f.name.lastIndexOf('.');
+    String base = plain(f.name.substring(0, Math.max(0, dot)), 120), ext = f.name.substring(Math.max(0, dot));
+    File file = new File(folder, base + ext);
+    for (int i = 2; file.exists(); i++) file = new File(folder, base + " (" + i + ")" + ext);
+    return file;
+  }
+
+  private static String plain(String s, int most) {
+    s = s.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
+    if (s.length() > most) s = s.substring(0, most).trim();
+    s = s.replaceAll("^\\.+|[. ]+$", "");
+    return s.isEmpty() ? "HQ" : s;
+  }
+}

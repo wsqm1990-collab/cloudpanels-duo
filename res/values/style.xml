@@ -1,0 +1,7 @@
+<resources>
+ <style name="Night" parent="@android:style/Theme.Holo.NoActionBar">
+  <item name="android:windowBackground">#091423</item>
+  <item name="android:windowFullscreen">true</item>
+  <item name="android:fontFamily">sans-serif</item>
+ </style>
+</resources>

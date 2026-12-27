@@ -1,0 +1,176 @@
+package os.cloudpanels.reader;
+
+import android.content.*;
+import android.content.pm.*;
+import android.net.Uri;
+import android.os.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import javax.net.ssl.HttpsURLConnection;
+import org.json.*;
+
+/**
+ * Looks for a newer Duo Lite in the page where it is published, brings it and hands it to Android,
+ * which asks before installing and only accepts the same signature. No more passing it by Bluetooth.
+ */
+public final class Updater {
+  private static final String LATEST = "https://api.github.com/repos/wsqm1990-collab/cloudpanels-duo/releases/latest";
+
+  public static final class Found {
+    public String name = "";
+    public int build;
+    public long size;
+    String url;
+  }
+
+  public interface Said {
+    /** found: null when there is nothing newer. trouble: null when it worked. On the main thread. */
+    void said(Found found, String trouble);
+  }
+
+  public interface Coming {
+    void percent(int n);
+
+    void ready(File apk, String trouble);
+  }
+
+  private Updater() {}
+
+  /** Newer than this Android can install a file this way: only for tablets like this one. */
+  public static boolean possible() {
+    return Build.VERSION.SDK_INT < 24;
+  }
+
+  public static void check(final Context c, final Said then) {
+    SecureNet.init(c);
+    final Handler main = new Handler(Looper.getMainLooper());
+    new Thread("update") {
+      public void run() {
+        Found found = null;
+        String bad = null;
+        try {
+          HttpsURLConnection h = open(LATEST);
+          try {
+            if (h.getResponseCode() != 404) {
+              ArchiveIndex.check(h.getResponseCode() == 200);
+              JSONObject o = new JSONObject(new String(ArchiveIndex.read(h.getInputStream(), 512 * 1024), "UTF-8"));
+              found = newer(c, o);
+            }
+          } finally {
+            h.disconnect();
+          }
+        } catch (Exception e) {
+          bad = Net.offline(e) ? "Sem internet no momento." : "Não foi possível procurar agora.";
+        }
+        final Found f = found;
+        final String said = bad;
+        main.post(() -> then.said(f, said));
+      }
+    }.start();
+  }
+
+  private static Found newer(Context c, JSONObject o) throws Exception {
+    String tag = o.getString("tag_name"); // v0.4.0-57: the version, and the number of the build.
+    int dash = tag.lastIndexOf('-');
+    Found f = new Found();
+    f.name = tag.substring(tag.startsWith("v") ? 1 : 0, dash);
+    f.build = 100 + Integer.parseInt(tag.substring(dash + 1));
+    if (f.build <= c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode) return null;
+    JSONArray files = o.getJSONArray("assets");
+    for (int i = 0; i < files.length(); i++)
+      if (files.getJSONObject(i).getString("name").equals("CloudPanels_Duo_Lite.apk")) {
+        f.url = files.getJSONObject(i).getString("browser_download_url");
+        f.size = files.getJSONObject(i).getLong("size");
+        return f;
+      }
+    return null;
+  }
+
+  private static HttpsURLConnection open(String address) throws Exception {
+    for (int i = 0; i < 6; i++) {
+      URL url = new URL(address);
+      String host = url.getHost().toLowerCase(Locale.US);
+      ArchiveIndex.check(
+          url.getProtocol().equals("https")
+              && (host.equals("github.com") || host.equals("api.github.com") || host.endsWith(".githubusercontent.com")));
+      HttpsURLConnection h = (HttpsURLConnection) url.openConnection();
+      h.setSSLSocketFactory(SecureNet.get());
+      h.setConnectTimeout(12000);
+      h.setReadTimeout(30000);
+      h.setInstanceFollowRedirects(false);
+      h.setUseCaches(false);
+      h.setRequestProperty("User-Agent", "duo-lite");
+      h.setRequestProperty("Accept-Encoding", "identity");
+      int code = h.getResponseCode();
+      if (code / 100 != 3) return h;
+      address = new URL(url, h.getHeaderField("Location")).toString();
+      h.disconnect();
+    }
+    throw new IOException("http302");
+  }
+
+  public static void bring(final Context c, final Found f, final Coming then) {
+    final Handler main = new Handler(Looper.getMainLooper());
+    new Thread("update") {
+      public void run() {
+        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CloudPanels");
+        final File apk = new File(dir, "CloudPanels_Duo_Lite.apk"), part = new File(dir, "CloudPanels_Duo_Lite.apk.part");
+        String bad = null;
+        try {
+          dir.mkdirs();
+          HttpsURLConnection h = open(f.url);
+          try (InputStream in = h.getInputStream();
+              FileOutputStream out = new FileOutputStream(part)) {
+            ArchiveIndex.check(h.getResponseCode() == 200);
+            byte[] b = new byte[32768];
+            long done = 0;
+            int last = -1;
+            for (int n; (n = in.read(b)) > 0; ) {
+              out.write(b, 0, n);
+              done += n;
+              final int now = (int) (done * 100 / Math.max(1, f.size));
+              if (now != last) main.post(() -> then.percent(Math.min(99, now)));
+              last = now;
+            }
+            out.getFD().sync();
+          } finally {
+            h.disconnect();
+          }
+          ArchiveIndex.check(part.length() == f.size);
+          boolean ours = ours(c, part);
+          if (!ours) part.delete();
+          else {
+            apk.delete();
+            ArchiveIndex.check(part.renameTo(apk));
+          }
+          if (!ours) bad = "O arquivo chegou, mas não tem a assinatura deste app. Nada foi instalado.";
+        } catch (Exception e) {
+          part.delete();
+          bad = Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";
+        }
+        final String said = bad;
+        main.post(() -> then.ready(said == null ? apk : null, said));
+      }
+    }.start();
+  }
+
+  /** The same app, by the same hand. */
+  private static boolean ours(Context c, File apk) throws Exception {
+    PackageManager pm = c.getPackageManager();
+    PackageInfo that = pm.getPackageArchiveInfo(apk.getPath(), PackageManager.GET_SIGNATURES);
+    PackageInfo me = pm.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNATURES);
+    return that != null
+        && that.packageName.equals(me.packageName)
+        && that.versionCode > me.versionCode
+        && that.signatures != null
+        && Arrays.equals(that.signatures, me.signatures);
+  }
+
+  public static void install(Context c, File apk) {
+    c.startActivity(
+        new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(Uri.fromFile(apk), "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  }
+}

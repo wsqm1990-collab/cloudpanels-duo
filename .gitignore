@@ -1,0 +1,8 @@
+out/
+out-*/
+test-out/
+ci-out/
+apk/
+*.p12
+node_modules/
+__pycache__/

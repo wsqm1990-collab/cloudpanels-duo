@@ -1,0 +1,2 @@
+Amostras pequenas dos testes públicos do libarchive (la_, licença BSD) e do junrar (jr_), usadas só para conferir o leitor de RAR.
+esperado.tsv: arquivo, nome, tamanho e SHA-256 do conteúdo, tirados com o junrar 8.1.2.

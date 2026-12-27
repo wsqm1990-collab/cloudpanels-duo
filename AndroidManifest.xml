@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="4" android:versionName="0.4.0">
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+  <queries><package android:name="os.cloudpanels.reader"/><package android:name="os.cloudpanels.studio"/></queries>
+  <application android:label="Duo Lite" android:largeHeap="true" android:theme="@style/Studio" android:icon="@drawable/icon" android:allowBackup="false" android:hardwareAccelerated="false" android:usesCleartextTraffic="false" android:extractNativeLibs="true">
+    <activity android:name="os.cloudpanels.studio.Studio" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity-alias android:name=".Inicio" android:targetActivity="os.cloudpanels.studio.Studio" android:enabled="false" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </activity-alias>
+    <activity android:name="os.cloudpanels.reader.Home" android:exported="false" android:theme="@style/Night" android:hardwareAccelerated="true" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.reader.QRScan" android:exported="false" android:theme="@style/Night" android:screenOrientation="portrait" android:hardwareAccelerated="true" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize"/>
+    <service android:name="os.cloudpanels.reader.Saver" android:exported="false" android:foregroundServiceType="dataSync"/>
+  </application>
+</manifest>

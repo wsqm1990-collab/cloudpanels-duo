@@ -1,0 +1,155 @@
+name: Duo
+# Cada envio monta o app, testa num Android 4.4 simulado e, no main, publica o instalador.
+on:
+  push:
+    branches: [main, trabalho]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: duo-${{ github.ref_name }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      assinado: ${{ steps.chave.outputs.assinado }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Ensaios sem Android
+        run: |
+          mkdir -p ci-out
+          bash tests/pc.sh 2>&1 | tee ci-out/pc.log
+      - name: Ferramentas do Android
+        run: |
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tee ci-out/sdk.log
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
+      - name: Chave
+        id: chave
+        env:
+          DUO_KEY_PASS: ${{ secrets.DUO_KEY_PASS }}
+        run: |
+          if [ -z "$DUO_KEY_PASS" ]; then echo "assinado=false" >> "$GITHUB_OUTPUT"; echo "::warning::Sem DUO_KEY_PASS: só a versão de teste."; exit 0; fi
+          python3 -m pip install --quiet --disable-pip-version-check --break-system-packages cryptography
+          python3 ci/chave.py chave.p12 | tee ci-out/chave.log
+          echo "assinado=true" >> "$GITHUB_OUTPUT"
+      - name: Montar
+        env:
+          KEY_PASS: ${{ secrets.DUO_KEY_PASS }}
+          ASSINADO: ${{ steps.chave.outputs.assinado }}
+        run: |
+          export BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/ensaio.log
+          BUILD_NUMBER=5 ENSAIO=rede bash build.sh 2>&1 | tee ci-out/rede.log
+          if [ "$ASSINADO" = true ]; then
+            export KEYSTORE="$PWD/chave.p12"
+            BUILD_NUMBER=50 LIBS=x86 bash build.sh 2>&1 | tee ci-out/x86.log
+          fi
+          bash build.sh 2>&1 | tee ci-out/montar.log
+          rm -f chave.p12
+          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
+          [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
+          ls -l apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$(ls out/CloudPanels*Lite*.apk)" | grep -E "^package|sdkVersion|native-code|application-label:" | tee ci-out/pacote.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registros
+          path: ci-out
+  testar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android 4.4
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 19
+          arch: x86
+          target: default
+          cores: 2
+          ram-size: 1024M
+          heap-size: 96M
+          sdcard-path-or-size: 1024M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front none -skin 600x1024
+          pre-emulator-launch-script: |
+            printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=yes\n' >> ~/.android/avd/test.avd/config.ini
+          script: bash ci/emulador.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teste
+          path: test-out
+  publicar:
+    needs: [montar, testar]
+    if: github.ref == 'refs/heads/main' && needs.montar.outputs.assinado == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - name: Publicar o instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
+          cp celular/CloudPanels_QR.html apk/
+          (cd apk && zip -q CloudPanels_Duo_Lite_Bluetooth.zip CloudPanels_Duo_Lite.apk)
+          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "Duo Lite $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
+  relatar:
+    needs: [montar, testar, publicar]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: tudo
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Guardar registros e telas no ramo de resultados
+        run: |
+          cd site
+          git checkout -q --orphan r && git rm -rfq .
+          [ -d ../tudo/registros ] && cp -r ../tudo/registros montar
+          [ -d ../tudo/teste ] && cp -r ../tudo/teste teste
+          echo "run ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} assinado=${{ needs.montar.outputs.assinado }} testar=${{ needs.testar.result }} publicar=${{ needs.publicar.result }}" > RESUMO.txt
+          git add -A
+          git -c user.name="CloudPanels Duo" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-${{ github.ref_name }}
