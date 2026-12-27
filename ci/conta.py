@@ -42,6 +42,27 @@ def quantas():
 def passos(passo):
     visto[0] = len(anotado())
 
+    @passo('do tutorial, a página do MEGA leva direto à entrada', 'mega')
+    def _():
+        fecha()
+        sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk --es destino tutorial')
+        espera('Este é o CLOUDE OS')
+        for _ in range(2):
+            toca('Avançar', exato=True, depois=1)
+        espera('Suas HQs vêm do MEGA')
+        time.sleep(1.5)
+        foto('tutorial-mega')
+        toca('Entrar no MEGA agora')
+        espera('Mostrar a senha', 30)
+        tecla(4)
+        tecla(4)
+        espera('Suas HQs vêm do MEGA', 10)
+        toca('Voltar', exato=True)
+        toca('Voltar', exato=True)
+        toca('Pular', exato=True)
+        espera('Desenhar', exato=True)
+        sem_queda()
+
     @passo('entrar no MEGA: senha errada, duas etapas, e as pastas da conta', 'mega')
     def _():
         biblioteca()
