@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 # Um Android 4.4 com processador ARM, como o do tablet, para abrir o instalador de verdade. É lento:
-# cada instrução é traduzida. Precisa de um emulador antigo, dos que ainda tinham esse processador.
+# cada instrução é traduzida. Precisa de um emulador antigo, dos que ainda tinham esse processador, e nem
+# todo computador novo o deixa ligar: por isso tenta mais de um, e de mais de um jeito.
 set -uo pipefail
-S="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"; A="$HOME/.android/avd/arm.avd"; mkdir -p "$A" "$HOME/velho" test-out
-export PATH="$S/platform-tools:$PATH"
-E=""; M=""
-for n in 5395263 5264690 4969155 4266726; do
-  curl -fsSL --retry 2 -o /tmp/e.zip "https://dl.google.com/android/repository/emulator-linux-$n.zip" || { echo "sem o emulador $n"; continue; }
-  mkdir -p "$HOME/velho/$n" && unzip -q -o /tmp/e.zip -d "$HOME/velho/$n"
-  echo "emulador $n: $(cd "$HOME/velho/$n" && find . -name '*arm*' -type f | grep -v -i -E '\.(dtb|png|so)$' | head -8 | tr '\n' ' ')"
-  if [ -e "$HOME/velho/$n/emulator/emulator64-arm" ]; then E="$HOME/velho/$n/emulator"; M="-engine classic"; break; fi
-  if [ -z "$E" ] && ls "$HOME/velho/$n"/emulator/qemu/linux-x86_64/qemu-system-armel* >/dev/null 2>&1; then E="$HOME/velho/$n/emulator"; fi
-done
-[ -n "$E" ] || { echo "nenhum emulador com ARM"; exit 1; }
-I="$S/system-images/android-19/default/armeabi-v7a"; ls -l "$I"
-printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-19\n' "$A" > "$HOME/.android/avd/arm.ini"
-cat > "$A/config.ini" <<FIM
+S="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"; A="$HOME/.android/avd/arm.avd"; mkdir -p "$HOME/velho" test-out
+export PATH="$S/platform-tools:$PATH" ANDROID_SDK_ROOT="$S" ANDROID_HOME="$S"
+P=""
+liga() { # versão do emulador, nome do jeito, o que mais dizer a ele
+  local n="$1" jeito="$2"; shift 2
+  local E="$HOME/velho/$n/emulator"
+  if [ ! -d "$E" ]; then
+    curl -fsSL --retry 2 -o /tmp/e.zip "https://dl.google.com/android/repository/emulator-linux-$n.zip" || { echo "sem o emulador $n"; return 1; }
+    mkdir -p "$HOME/velho/$n" && unzip -q -o /tmp/e.zip -d "$HOME/velho/$n"
+  fi
+  [ -e "$E/emulator64-arm" ] || { echo "$n não tem ARM"; return 1; }
+  [ -z "$P" ] || { kill "$P" 2>/dev/null; sleep 2; kill -9 "$P" 2>/dev/null; pkill -9 -f emulator64-arm; sleep 2; }
+  [ ! -d "$A" ] || find "$A" -type f -delete
+  mkdir -p "$A"
+  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-19\n' "$A" > "$HOME/.android/avd/arm.ini"
+  cat > "$A/config.ini" <<FIM
 avd.ini.encoding=UTF-8
 abi.type=armeabi-v7a
 hw.cpu.arch=arm
@@ -36,19 +39,23 @@ hw.gpu.enabled=no
 image.sysdir.1=system-images/android-19/default/armeabi-v7a/
 tag.id=default
 FIM
-export ANDROID_SDK_ROOT="$S" ANDROID_HOME="$S"
-echo "$E $M"
-"$E/emulator" -avd arm $M -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 512 -skin 600x1024 -show-kernel -verbose > test-out/emulador.log 2>&1 < /dev/null &
-P=$!
-for i in $(seq 1 180); do
-  kill -0 $P 2>/dev/null || { echo "o emulador parou"; tail -30 test-out/emulador.log; exit 1; }
-  B=$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-  [ "$B" = 1 ] && break
-  [ $((i % 12)) = 0 ] && echo "$((i * 5)) s: $(timeout 10 adb devices | tail -n +2 | tr '\n' ' ') $(timeout 10 adb shell getprop init.svc.bootanim 2>/dev/null)"
-  sleep 5
-done
-[ "$B" = 1 ] || { echo "não ligou"; tail -40 test-out/emulador.log; exit 1; }
-echo "ligou"
+  local log="test-out/emulador-$n-$jeito.log"
+  echo "== $n $jeito"
+  "$E/emulator" -avd arm -engine classic -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 512 -skin 600x1024 -show-kernel "$@" > "$log" 2>&1 < /dev/null &
+  P=$!
+  local B="" i
+  for i in $(seq 1 240); do
+    kill -0 $P 2>/dev/null || { echo "parou aos $((i * 5)) s"; tail -3 "$log"; return 1; }
+    # Em um minuto e meio o Linux já tem de estar falando.
+    if [ "$i" = 18 ] && [ "$(sed -n '/booting the kernel/,$p' "$log" | wc -l)" -lt 8 ]; then echo "não passou do começo"; return 1; fi
+    B=$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+    [ "$B" = 1 ] && { echo "ligou em $((i * 5)) s"; return 0; }
+    [ $((i % 24)) = 0 ] && echo "$((i * 5)) s: $(timeout 10 adb devices | tail -n +2 | tr '\n' ' ')"
+    sleep 5
+  done
+  echo "não ligou em 20 minutos"; return 1
+}
+liga 5395263 unix -qemu -clock unix || liga 5395263 rtc -qemu -clock rtc || liga 4969155 comum || liga 4969155 unix -qemu -clock unix || liga 4266726 comum || liga 4266726 unix -qemu -clock unix || { echo "nenhum ligou"; exit 1; }
 adb root > /dev/null 2>&1; sleep 5; timeout 60 adb wait-for-device
 adb shell getprop ro.product.cpu.abi; adb shell cat /proc/cpuinfo | head -12
 sleep 20; adb shell input keyevent 82; adb shell input keyevent 4

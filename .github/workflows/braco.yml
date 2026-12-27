@@ -47,7 +47,7 @@ jobs:
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[antigo]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
