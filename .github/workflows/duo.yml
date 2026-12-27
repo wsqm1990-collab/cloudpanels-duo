@@ -33,7 +33,8 @@ jobs:
           bash tests/pc.sh 2>&1 | tee ci-out/pc.log
       - name: Ferramentas do Android
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tee ci-out/sdk.log
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
       - name: Chave
         id: chave
         env:
