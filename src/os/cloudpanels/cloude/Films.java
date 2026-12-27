@@ -1,10 +1,10 @@
-package os.cloudpanels.studio;
+package os.cloudpanels.cloude;
 
 import android.graphics.*;
 
 /** The small films of the tutorial, drawn frame by frame. t goes from 0 to 1 and starts over. */
 final class Films {
-  private static final int LIME = 0xffc6f65a, INK = 0xff0a1728, NIGHT = 0xff091422;
+  private static final int LIME = 0xffc5ef62, INK = 0xff0a1119, NIGHT = 0xff0e151f, CARD = 0xff1b2736;
   private final Typeface bold;
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final RectF r = new RectF();
@@ -18,7 +18,7 @@ final class Films {
   void draw(Canvas c, int kind, float t, float w, float h, float round) {
     float u = Math.min(w / 100, h / 92);
     p.setStyle(Paint.Style.FILL);
-    p.setColor(0xff0e2034);
+    p.setColor(0xff131d2a);
     r.set(0, 0, w, h);
     c.drawRoundRect(r, round, round, p);
     c.save();
@@ -26,16 +26,17 @@ final class Films {
     c.scale(u, u);
     float[] at = {6, 9, 92, 14, 12, 82, 90, 74, 50, 4, 96, 46, 4, 44};
     for (int i = 0; i < at.length; i += 2) {
-      p.setColor(i % 4 == 0 ? 0x66c6f65a : 0x55ffffff);
+      p.setColor(i % 4 == 0 ? 0x66c5ef62 : 0x55ffffff);
       c.drawCircle(at[i], at[i + 1], .55f, p);
     }
-    if (kind == 0) doors(c, t);
-    if (kind == 1) hold(c, t);
+    if (kind == 0) wake(c, t);
+    if (kind == 1) doors(c, t);
     if (kind == 2) cloud(c, t);
     if (kind == 3) turn(c, t);
     if (kind == 4) both(c, t);
     if (kind == 5) sketch(c, t);
-    if (kind == 6) start(c, t);
+    if (kind == 6) panel(c, t);
+    if (kind == 7) start(c, t);
     c.restore();
   }
 
@@ -76,15 +77,50 @@ final class Films {
     box(c, x + w / 2 - 2.4f, y - 2.7f, 4.8f, .8f, .4f, 0xffc9d0cc);
   }
 
-  /** The two big buttons of the first screen. */
+  /** The first screen, small. lit: 0 the comic, 1 the drawing, 2 the buttons below. */
   private void home(Canvas c, float x, float y, float w, float h, int lit) {
-    float g = 2, b = (h - 3 * g) / 2;
-    box(c, x + g, y + g, w - 2 * g, b, 2.4f, lit == 0 ? 0xff3a6c9e : 0xff27496b);
-    box(c, x + g, y + 2 * g + b, w - 2 * g, b, 2.4f, lit == 1 ? 0xffe5835a : 0xffb9633f);
-    book(c, x + 6, y + g + 5);
-    brush(c, x + 13.5f, y + 2 * g + b + 12.5f);
-    word(c, "Ler", x + g + 3.5f, y + g + b - 4, 7, 0xffffffff, false);
-    word(c, "Desenhar", x + g + 3.5f, y + 2 * g + 2 * b - 4, 5.4f, 0xffffffff, false);
+    float k = h / 72;
+    c.save();
+    c.translate(x, y);
+    c.scale(1, k);
+    box(c, 4, 4, 3.2f, 2.6f, .6f, LIME);
+    box(c, 8.4f, 4.5f, 9, 1.6f, .8f, 0xfff3f5f8);
+    box(c, w - 9, 4.5f, 5, 1.8f, .6f, 0xff8593a7);
+    word(c, "21:46", 3.6f, 17.6f, 10.5f, 0xfff3f5f8, false);
+    box(c, 3, 21.5f, w - 6, 23, 2.4f, lit == 0 ? 0xff2d4056 : CARD);
+    comic(c, 5.4f, 23.8f, 12.4f, 18.4f, 1);
+    box(c, 20.5f, 25, 15, 2.5f, .8f, LIME);
+    box(c, 20.5f, 30, 20, 2.2f, 1, 0xfff3f5f8);
+    box(c, 20.5f, 34, 13, 1.6f, .8f, 0xff8593a7);
+    box(c, 20.5f, 38.4f, 13, 1.2f, .6f, 0xff33445a);
+    box(c, 20.5f, 38.4f, 6, 1.2f, .6f, LIME);
+    p.setColor(LIME);
+    c.drawCircle(w - 7.4f, 39.6f, 3, p);
+    box(c, 3, 46.5f, w - 6, 14.6f, 2.4f, lit == 1 ? 0xfff29a6b : 0xffd97c52);
+    p.setColor(0xfffff0c8);
+    c.drawCircle(w - 13, 52.6f, 4.8f, p);
+    fox(c, w - 13, 54);
+    word(c, "Desenhar", 6, 57.4f, 4.4f, 0xffffffff, false);
+    for (int i = 0; i < 4; i++) box(c, 3 + i * (w - 4.6f) / 4, 63, (w - 4.6f) / 4 - 1.4f, 6.4f, 1.6f, i == 0 || lit == 2 && i == 1 ? LIME : CARD);
+    c.restore();
+  }
+
+  private void fox(Canvas c, float x, float y) {
+    path.rewind();
+    path.moveTo(x - 4.6f, y + 1);
+    path.lineTo(x - 4.2f, y - 6);
+    path.lineTo(x - 1.6f, y - 3.4f);
+    path.lineTo(x + 1.6f, y - 3.4f);
+    path.lineTo(x + 4.2f, y - 6);
+    path.lineTo(x + 4.6f, y + 1);
+    path.quadTo(x + 2, y + 4.6f, x, y + 5);
+    path.quadTo(x - 2, y + 4.6f, x - 4.6f, y + 1);
+    p.setColor(0xffe8562a);
+    c.drawPath(path, p);
+    p.setColor(INK);
+    c.drawCircle(x - 1.9f, y, .6f, p);
+    c.drawCircle(x + 1.9f, y, .6f, p);
+    c.drawCircle(x, y + 3, .7f, p);
   }
 
   private void book(Canvas c, float x, float y) {
@@ -95,22 +131,6 @@ final class Films {
     box(c, x + 1, y + 5, 4.2f, 2.6f, .4f, 0xff5c8d1f);
     box(c, x + 7.8f, y + 1.2f, 4.2f, 1.4f, .4f, 0xff86a552);
     box(c, x + 7.8f, y + 3.4f, 4.2f, 4.2f, .4f, 0xff86a552);
-  }
-
-  private void brush(Canvas c, float x, float y) {
-    c.save();
-    c.rotate(42, x, y);
-    box(c, x - 1.8f, y - 10.6f, 3.6f, 12.6f, 1.4f, INK);
-    box(c, x - 1.1f, y - 9.9f, 2.2f, 9.6f, .8f, 0xffffe1bf);
-    box(c, x - 1.2f, y - .8f, 2.4f, 2, .3f, 0xffdfe6ea);
-    path.rewind();
-    path.moveTo(x - 1.5f, y + 1.4f);
-    path.lineTo(x + 1.5f, y + 1.4f);
-    path.quadTo(x + 1.4f, y + 4.4f, x, y + 6.4f);
-    path.quadTo(x - 1.4f, y + 4.4f, x - 1.5f, y + 1.4f);
-    p.setColor(INK);
-    c.drawPath(path, p);
-    c.restore();
   }
 
   /** A gloved hand pointing, its fingertip at x, y. down: 0 in the air, 1 touching. two: two fingers. */
@@ -206,41 +226,65 @@ final class Films {
 
   // ---- Films ----------------------------------------------------------------------------
 
+  private void wake(Canvas c, float t) {
+    tablet(c, 26, 9, 48, 72);
+    float up = part(t, .04f, .2f) - part(t, .4f, .5f), on = part(t, .44f, .6f) - part(t, .95f, 1);
+    if (up > 0) {
+      // The sign, before anything else.
+      c.save();
+      c.scale(.7f + .3f * up, .7f + .3f * up, 50, 44);
+      book(c, 43.5f, 36);
+      c.restore();
+      word(c, "Cloude OS", 50, 58, 5, up > .6f ? 0xfff3f5f8 : 0xff5b6a7d, true);
+    }
+    if (on > 0) {
+      c.save();
+      c.clipRect(26, 9, 74, 9 + 72 * on);
+      box(c, 26, 9, 48, 72, 1.2f, NIGHT);
+      home(c, 26, 9, 48, 72, -1);
+      c.restore();
+    }
+  }
+
   private void doors(Canvas c, float t) {
     tablet(c, 26, 9, 48, 72);
     home(c, 26, 9, 48, 72, t > .2f && t < .42f ? 0 : t > .7f && t < .92f ? 1 : -1);
     float go = part(t, .44f, .64f) - part(t, .95f, 1);
     float down = t < .5f ? part(t, .1f, .2f) - part(t, .34f, .44f) : part(t, .6f, .7f) - part(t, .84f, .94f);
-    ripple(c, 55, 27, part(t, .2f, .44f));
-    ripple(c, 55, 61, part(t, .7f, .94f));
-    hand(c, 55, 27 + 34 * go, down, false);
+    ripple(c, 52, 44, part(t, .2f, .44f));
+    ripple(c, 52, 64, part(t, .7f, .94f));
+    hand(c, 52, 44 + 20 * go, down, false);
   }
 
-  private void hold(Canvas c, float t) {
+  private void panel(Canvas c, float t) {
     tablet(c, 26, 9, 48, 72);
-    home(c, 26, 9, 48, 72, t > .15f && t < .6f ? 0 : -1);
-    float open = part(t, .55f, .68f) - part(t, .94f, 1);
-    if (open > 0) {
+    home(c, 26, 9, 48, 72, t < .3f ? 2 : -1);
+    float up = part(t, .2f, .36f) - part(t, .93f, 1), slide = part(t, .46f, .76f);
+    if (up > 0) {
       c.save();
       c.clipRect(26, 9, 74, 81);
-      float y = 81 - 72 * open;
-      box(c, 26, y, 48, 74, 0, 0xff0b1a2b);
-      box(c, 29, y + 4, 20, 2.6f, 1.3f, LIME);
-      for (int i = 0; i < 9; i++) comic(c, 29 + i % 3 * 14.6f, y + 10 + i / 3 * 21, 12.6f, 18, i % 2);
+      p.setColor((int) (0x90 * up) << 24);
+      c.drawRect(26, 9, 74, 81, p);
+      float y = 81 - 44 * up;
+      box(c, 28, y, 44, 48, 3, 0xff223146);
+      for (int i = 0; i < 4; i++) box(c, 31 + i * 9.9f, y + 4, 8.4f, 8.4f, 2, i == 0 ? LIME : 0xff30425a);
+      float k = .3f + .55f * slide;
+      box(c, 31, y + 18, 38, 1.8f, .9f, 0xff3a4c63);
+      box(c, 31, y + 18, 38 * k, 1.8f, .9f, LIME);
+      p.setColor(0xffffffff);
+      c.drawCircle(31 + 38 * k, y + 18.9f, 2.6f, p);
+      box(c, 31, y + 27, 38, 1.8f, .9f, 0xff3a4c63);
+      box(c, 31, y + 27, 15, 1.8f, .9f, 0xffffa06a);
+      p.setColor(0xffffffff);
+      c.drawCircle(46, y + 27.9f, 2.6f, p);
       c.restore();
+      if (t > .36f && t < .86f) hand(c, 31 + 38 * k, y + 19.5f, part(t, .38f, .44f) - part(t, .78f, .84f), false);
+    } else hand(c, 44, 75, part(t, .06f, .14f) - part(t, .18f, .24f), false);
+    if (slide > 0 && up > 0) {
+      p.setColor((int) (0x1c * slide) << 24 | 0xffffff);
+      r.set(26, 9, 74, 81);
+      c.drawRoundRect(r, 1.2f, 1.2f, p);
     }
-    float down = part(t, .08f, .16f) - part(t, .56f, .64f);
-    if (t > .16f && t < .58f) {
-      p.setStyle(Paint.Style.STROKE);
-      p.setStrokeWidth(2);
-      p.setColor(0x55ffffff);
-      c.drawCircle(52, 30, 9.5f, p);
-      p.setColor(LIME);
-      r.set(42.5f, 20.5f, 61.5f, 39.5f);
-      c.drawArc(r, -90, 360 * part(t, .17f, .54f), false, p);
-      p.setStyle(Paint.Style.FILL);
-    }
-    if (t < .7f) hand(c, 52, 30, down, false);
   }
 
   private void cloud(Canvas c, float t) {
@@ -352,7 +396,7 @@ final class Films {
   }
 
   private void chip(Canvas c, float x, float y, String n) {
-    box(c, x - 7, y - 4, 14, 8, 4, 0xf0091422);
+    box(c, x - 7, y - 4, 14, 8, 4, 0xf00e151f);
     word(c, n, x, y + 2.1f, 5.8f, LIME, true);
   }
 

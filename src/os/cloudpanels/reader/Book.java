@@ -21,6 +21,8 @@ final class Book {
   final String node;
   /** Which saved access it came from. Empty: a link used only this time. */
   String shelf = "";
+  /** Where it is in the library, from the top: folders apart by " / ". */
+  String where;
   private String tag;
 
   private ArchiveIndex.Source source;
@@ -124,6 +126,11 @@ final class Book {
 
   String key(String s) {
     return id + "." + s;
+  }
+
+  /** Which file it is in MEGA, if it is from there. */
+  String node() {
+    return remote != null ? remote.node : node;
   }
 
   long size() {

@@ -22,6 +22,15 @@ final class Net {
     return c;
   }
 
+  static HttpURLConnection oracle() throws Exception {
+    HttpURLConnection c = (HttpURLConnection) new URL("http://" + HOST + ":" + SYNC_PORT + "/ia").openConnection();
+    c.setConnectTimeout(5000);
+    c.setReadTimeout(20000);
+    c.setDoOutput(true);
+    c.setRequestProperty("content-type", "application/json");
+    return c;
+  }
+
   static Cipher aes(String mode) throws Exception {
     try {
       return Cipher.getInstance("AES/" + mode + "/NoPadding", SecureNet.provider());

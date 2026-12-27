@@ -1,5 +1,5 @@
 CLOUDPANELS OS 0.1.0
-DM Sans, SIL Open Font License.
+Inter, SIL Open Font License.
 Junrar 6.0.0, decompression only. UnRAR license. No RAR archiver.
 SLF4J API and NOP 1.7.36, MIT.
 PdfiumAndroid (mhiew) 1.9.2, Apache 2.0. Includes PDFium and native dependencies.

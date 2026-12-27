@@ -48,6 +48,11 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   private boolean alone;
   private SurfaceHolder holder;
 
+  /** The key of the assistant, instead of a link. */
+  private boolean secret() {
+    return getIntent().getBooleanExtra("chave", false);
+  }
+
   private int dp(int n) {
     return Math.round(getResources().getDisplayMetrics().density * n);
   }
@@ -57,7 +62,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     t.setText(value);
     t.setTextSize(sp);
     t.setTextColor(color);
-    t.setTypeface(Typeface.createFromAsset(getAssets(), strong ? "bold.ttf" : "regular.ttf"));
+    t.setTypeface(strong ? os.cloudpanels.cloude.Ink.semi(this) : os.cloudpanels.cloude.Ink.text(this));
     t.setGravity(Gravity.CENTER);
     return t;
   }
@@ -73,18 +78,18 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     worker = new Handler(thread.getLooper());
     LinearLayout screen = new LinearLayout(this);
     screen.setOrientation(LinearLayout.VERTICAL);
-    screen.setBackgroundColor(0xff091422);
+    screen.setBackgroundColor(0xff0e151f);
     LinearLayout top = new LinearLayout(this);
     top.setPadding(dp(14), dp(8), dp(14), dp(8));
     top.setGravity(Gravity.CENTER_VERTICAL);
-    TextView back = text("‹  Voltar", 16, 0xfff7f8f4, true);
+    TextView back = text("‹  Voltar", 16, 0xfff3f5f8, true);
     GradientDrawable bg = new GradientDrawable();
-    bg.setColor(0xff1a3047);
+    bg.setColor(0xff243346);
     bg.setCornerRadius(dp(13));
     back.setBackground(bg);
     back.setOnClickListener(v -> onBackPressed());
     top.addView(back, dp(91), dp(46));
-    TextView title = text("Ler QR do MEGA", 19, 0xffc6f65a, true);
+    TextView title = text(secret() ? "Ler QR da chave" : "Ler QR do MEGA", 19, 0xffc5ef62, true);
     top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
     screen.addView(top, -1, -2);
     stage = new FrameLayout(this);
@@ -126,7 +131,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     Target(Activity a) {
       super(a);
       shade.setColor(0x99050c16);
-      line.setColor(0xffc6f65a);
+      line.setColor(0xffc5ef62);
       line.setStyle(Paint.Style.STROKE);
       line.setStrokeCap(Paint.Cap.ROUND);
       line.setStrokeWidth(5 * a.getResources().getDisplayMetrics().density);
@@ -451,7 +456,8 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
             try {
               String value = QREye.find(data, width, height, looks++);
               if (value != null) {
-                result(g, Cloud.normalize(value), null);
+                if (secret() && !Oracle.good(value.trim())) result(g, null, "Este QR não é de uma chave da IA. A chave começa com sk-ant-.");
+                else result(g, secret() ? value.trim() : Cloud.normalize(value), null);
                 return;
               }
               worker.postDelayed(() -> next(g, width, height), 40);

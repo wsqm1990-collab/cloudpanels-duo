@@ -1,7 +1,5 @@
 package os.cloudpanels.reader;
 
-import static os.cloudpanels.reader.Home.*;
-
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
@@ -9,6 +7,7 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 import org.json.*;
+import os.cloudpanels.cloude.*;
 
 /** The comic on the screen: turning, zooming, panels, and where it is. */
 final class Reader implements Pages.Screen {
@@ -19,9 +18,13 @@ final class Reader implements Pages.Screen {
   Pages pages;
   FrameLayout frame;
   final Paper paper;
-  final LinearLayout top, bottom;
-  final TextView loading, pageLabel, guide, banner;
-  final SeekBar progress;
+  private final Kit k;
+  private LinearLayout top, bottom, tools;
+  final TextView loading, banner;
+  private TextView number, name;
+  private Kit.Slider progress;
+  /** Reading out loud, when it is on. */
+  Voice voice;
   volatile boolean stopped;
   boolean resuming, ready, guided, controls, interaction, displayedLast, finished;
   /** Nothing was turned here yet: a newer place from another device can be followed right away. */
@@ -41,10 +44,6 @@ final class Reader implements Pages.Screen {
         if (!stopped && waiting >= 0) ask(waiting, waitPanel, waitWay);
       };
 
-  String t(String en, String pt, String es) {
-    return a.t(en, pt, es);
-  }
-
   int dp(float f) {
     return a.dp(f);
   }
@@ -55,104 +54,171 @@ final class Reader implements Pages.Screen {
 
   Reader(Home app, Book b) {
     a = app;
+    k = a.k;
     book = b;
     p = a.p;
     places = a.places;
-    int size = a.width() < 440 ? 13 : 15;
     guided = p.getBoolean("guided", false);
     frame = new FrameLayout(a);
     frame.setBackgroundColor(Color.BLACK);
     paper = new Paper();
     frame.addView(paper, new FrameLayout.LayoutParams(-1, -1));
-    loading = a.tx(t("Opening comic…", "Abrindo HQ…", "Abriendo cómic…"), 15, INK, true);
+    loading = k.strong("Abrindo HQ…", 15, Ink.TEXT);
     loading.setGravity(Gravity.CENTER);
-    a.pad(loading, 22, 14);
-    loading.setBackground(a.shape(0xf0112339, 15, LINE));
+    k.pad(loading, 22, 15);
+    loading.setBackground(Ink.box(k.density, 0xf2172230, 14, Ink.LINE));
     FrameLayout.LayoutParams middle = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
     middle.leftMargin = middle.rightMargin = dp(24);
     loading.setVisibility(View.GONE);
     frame.addView(loading, middle);
-    top = a.row();
-    top.setBackgroundColor(0xf4081422);
-    a.pad(top, 10, 9);
-    TextView close = a.button(t("‹  Done", "‹  Sair", "‹  Salir"), false, a::leaveReader);
-    a.add(top, close, -2, 48, 0);
-    a.space(top, 10);
-    a.add(top, a.line(book.title, size, INK, true), 0, -2, 1);
-    a.space(top, 6);
-    TextView menu = a.button("•••", false, this::options);
-    menu.setContentDescription(t("Reading appearance", "Ajustes de leitura", "Ajustes de lectura"));
-    a.add(top, menu, 57, 48, 0);
-    frame.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
-    bottom = a.stack();
-    bottom.setBackgroundColor(0xf6081422);
-    a.pad(bottom, 10, 9);
-    LinearLayout nav = a.row();
-    TextView prev = a.button("‹", false, () -> step(rtl() ? 1 : -1)),
-        next = a.button("›", false, () -> step(rtl() ? -1 : 1));
-    prev.setTextSize(22);
-    next.setTextSize(22);
-    a.pad(next, 0, 1);
-    a.pad(prev, 0, 1);
-    a.add(nav, prev, 48, 46, 0);
-    progress = new SeekBar(a);
-    progress.setMax(1);
-    progress.setEnabled(false);
-    a.lime(progress);
-    progress.setOnSeekBarChangeListener(
-        new SeekBar.OnSeekBarChangeListener() {
-          public void onStartTrackingTouch(SeekBar s) {
-            interaction = true;
-          }
-
-          public void onProgressChanged(SeekBar s, int n, boolean byUser) {
-            if (byUser) pageLabel.setText(number(n));
-          }
-
-          public void onStopTrackingTouch(SeekBar s) {
-            interaction = false;
-            jump(s.getProgress(), 0);
-          }
-        });
-    a.add(nav, progress, 0, 46, 1);
-    a.add(nav, next, 48, 46, 0);
-    a.put(bottom, nav);
-    a.space(bottom, 7);
-    LinearLayout tools = a.row();
-    pageLabel = a.button("—", false, this::navigator);
-    a.pad(pageLabel, 4, 5);
-    pageLabel.setTextSize(size);
-    a.add(tools, pageLabel, 0, 48, 1.0f);
-    a.space(tools, 7);
-    guide = a.button(t("Panels", "Quadros", "Viñetas"), false, this::togglePanels);
-    a.pad(guide, 4, 5);
-    guide.setTextSize(size);
-    a.add(tools, guide, 0, 48, 1);
-    a.space(tools, 7);
-    TextView marks = a.button(t("Bookmarks", "Marcas", "Marcas"), false, this::bookmarks);
-    marks.setTextSize(size);
-    a.pad(marks, 4, 5);
-    a.add(tools, marks, 0, 48, 1);
-    a.put(bottom, tools);
-    frame.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
-    banner = a.tx("", 15, BLACK, true);
+    banner = k.strong("", 15, Ink.ONLIME);
     banner.setGravity(Gravity.CENTER);
-    a.pad(banner, 18, 13);
-    banner.setBackground(a.shape(LIME, 24, 0));
+    k.pad(banner, 18, 13);
+    banner.setBackground(Ink.box(k.density, Ink.LIME, 24, 0));
     banner.setVisibility(View.GONE);
     FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     low.setMargins(dp(20), 0, dp(20), dp(26));
     frame.addView(banner, low);
-    bars(false);
+    chrome();
     appearance();
+  }
+
+  /** The bars above and below, as in CloudPanels. */
+  private void chrome() {
+    if (top != null) {
+      frame.removeView(top);
+      frame.removeView(bottom);
+    }
+    boolean narrow = k.width() < 460;
+    top = k.pad(k.row(), 8, 8, 12, 8);
+    top.setBackgroundColor(0xf0101823);
+    top.setClickable(true);
+    TextView close = k.button(narrow ? "" : "Biblioteca", "back", Kit.GHOST, a::leaveReader);
+    close.setContentDescription("Fechar o leitor");
+    k.pad(close, 8, 8);
+    k.add(top, close, narrow ? 44 : -2, 46);
+    LinearLayout now = k.col();
+    now.setGravity(Gravity.CENTER_HORIZONTAL);
+    TextView eyebrow = k.eyebrow("Lendo agora");
+    k.add(now, eyebrow, -2, -2);
+    k.gap(now, 4);
+    name = k.one(k.strong(book.title, 14.5f, Ink.TEXT));
+    name.setGravity(Gravity.CENTER);
+    k.put(now, name);
+    k.gap(top, 6);
+    k.add(top, now, 0, -2, 1);
+    k.gap(top, 6);
+    TextView done = k.button(narrow ? "" : "Marcar como lida", "check", Kit.SECOND, this::complete);
+    done.setTextSize(13);
+    k.pad(done, 12, 7);
+    done.setMinHeight(dp(42));
+    done.setContentDescription("Marcar como lida");
+    k.add(top, done, narrow ? 46 : -2, 44);
+    frame.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+
+    bottom = k.pad(k.col(), 10, 6, 10, 8);
+    bottom.setBackgroundColor(0xf0101823);
+    bottom.setClickable(true);
+    LinearLayout nav = k.row();
+    k.add(nav, k.icon("back", "Página anterior", () -> step(rtl() ? 1 : -1)), 46, 46);
+    progress =
+        k.slider(
+            "Página",
+            0,
+            Math.max(1, total - 1),
+            page,
+            (n, up) -> {
+              interaction = !up;
+              number.setText(number(n));
+              if (up) jump(n, 0);
+            });
+    k.add(nav, progress, 0, 46, 1);
+    k.add(nav, k.icon("next", "Próxima página", () -> step(rtl() ? -1 : 1)), 46, 46);
+    k.gap(nav, 4);
+    number = k.strong("—", 14, Ink.TEXT);
+    number.setGravity(Gravity.CENTER);
+    k.pad(number, 12, 0);
+    number.setBackground(Ink.touch(k.density, Ink.DEEP, 8, 0xff303d50));
+    number.setContentDescription("Número da página");
+    k.act(number, this::navigator);
+    k.add(nav, number, -2, 42);
+    k.put(bottom, nav);
+    k.gap(bottom, 4);
+    tools = k.row();
+    HorizontalScrollView along = new HorizontalScrollView(a);
+    along.setHorizontalScrollBarEnabled(false);
+    along.setFillViewport(true);
+    along.addView(tools, new FrameLayout.LayoutParams(-1, -2));
+    k.put(bottom, along);
+    frame.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+    bars(controls);
+    update();
+  }
+
+  /** What one reaches for while reading. */
+  private void tools() {
+    tools.removeAllViews();
+    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? "Quadro " + (which + 1) + " / " + boxes.size() : "Página toda") : "Por quadro", guided, this::togglePanels);
+    tool("speak", "Balões", p.getBoolean("baloes", true), this::balloons);
+    tool("grid", "Páginas", false, this::navigator);
+    tool("reading", "Marcar", false, this::bookmarks);
+    tool("sun", "Aparência", false, this::options);
+    tool("more", "Mais", false, this::more);
+  }
+
+  private void tool(String icon, String name, boolean on, Runnable r) {
+    LinearLayout l = k.pad(k.col(), 4, 6);
+    l.setGravity(Gravity.CENTER);
+    l.setBackground(Ink.touch(k.density, on ? 0x1fc5ef62 : 0x00101010, 10, 0));
+    ImageView v = new ImageView(a);
+    v.setImageDrawable(k.glyph(icon, 21, on ? Ink.LIME : Ink.TEXT));
+    k.add(l, v, 22, 22);
+    k.gap(l, 5);
+    TextView t = k.one(k.text(name, 12, on ? Ink.LIME : Ink.MUTED));
+    t.setGravity(Gravity.CENTER);
+    k.add(l, t, -2, -2);
+    l.setContentDescription(name);
+    k.act(l, r);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(56), 1);
+    l.setMinimumWidth(dp(66));
+    tools.addView(l, lp);
+  }
+
+  /** The tablet was turned. */
+  void turned() {
+    chrome();
+    if (voice != null) voice.turned();
+  }
+
+  /** Something about how one reads was changed. */
+  void changed() {
+    wake();
+    if (pages != null) pages.panels(guided, rtl());
+    if (ready && guided && paper.leaf != null) {
+      boxes = Panels.detect(paper.leaf.pic, rtl());
+      which = boxes.isEmpty() ? -1 : 0;
+    }
+    update();
+    paper.reset(false);
+  }
+
+  /** One step back that is not leaving. */
+  boolean back() {
+    if (voice != null) {
+      voice.close();
+      return true;
+    }
+    if (paper.balloon != null) {
+      paper.shut();
+      return true;
+    }
+    return false;
   }
 
   void open(boolean resume) {
     resuming = resume;
     openedAt = SystemClock.elapsedRealtime();
     Meter.begin(Meter.OPEN);
-    if (!a.list.isEmpty()) p.edit().putString(book.key("collection"), a.list).apply();
-    else if (a.tab == 0 && !places.get(book.id).started()) p.edit().remove(book.key("collection")).apply();
     wake();
     Places.Place at = places.get(book.id);
     page = at.page;
@@ -190,7 +256,10 @@ final class Reader implements Pages.Screen {
     int v = visible ? View.VISIBLE : View.GONE;
     top.setVisibility(v);
     bottom.setVisibility(v);
-    if (visible) banner.setVisibility(View.GONE);
+    if (visible) {
+      banner.setVisibility(View.GONE);
+      tools();
+    }
   }
 
   /** Whether the number of pages is known for sure. */
@@ -203,16 +272,12 @@ final class Reader implements Pages.Screen {
   }
 
   void update() {
+    if (progress == null) return;
     progress.setEnabled(ready);
-    progress.setMax(Math.max(0, total - 1));
-    progress.setProgress(page);
-    pageLabel.setText(number(page));
-    guide.setText(
-        guided
-            ? (which >= 0 ? (which + 1) + " / " + boxes.size() : t("Whole", "Inteira", "Entera"))
-            : t("Panels", "Quadros", "Viñetas"));
-    guide.setTextColor(guided ? BLACK : INK);
-    guide.setBackground(a.shape(guided ? LIME : RAISED, 12, 0));
+    progress.span(Math.max(1, total - 1));
+    if (!interaction) progress.set(page);
+    number.setText(number(page));
+    if (controls) tools();
   }
 
   /** The number to write down. Below zero while it is a guess: the file is still being looked through. */
@@ -243,6 +308,7 @@ final class Reader implements Pages.Screen {
 
   void stop() {
     if (stopped) return;
+    if (voice != null) voice.close();
     remember();
     stopped = true;
     Meter.drop(Meter.OPEN);
@@ -256,6 +322,7 @@ final class Reader implements Pages.Screen {
     if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.pic);
     paper.leaf = paper.other = null;
     paper.patch = null;
+    paper.balloon = null;
   }
 
   // ---- Getting pages -----------------------------------------------------------
@@ -278,7 +345,7 @@ final class Reader implements Pages.Screen {
     loading.setOnClickListener(null);
     loading.setClickable(false);
     a.handler.postDelayed(patience, ready ? 160 : 500);
-    if (!ready) loading.setText(t("Opening comic…", "Abrindo HQ…", "Abriendo cómic…"));
+    if (!ready) loading.setText("Abrindo HQ…");
   }
 
   /** The page takes a while: how much of it is here already. */
@@ -286,13 +353,13 @@ final class Reader implements Pages.Screen {
     if (stopped || waiting < 0) return;
     int percent = book.percent();
     boolean looking = book.away() && !known() && waiting >= pages.count;
-    if (Cloud.solving && book.away()) loading.setText(MegaDesk.SOLVING);
+    if (Cloud.solving && book.away()) loading.setText(Links.SOLVING);
     else if (book.monitor == null || ready || !book.isPdf())
       loading.setText(
           looking && waiting > 1
               ? "Procurando a página " + (waiting + 1) + "   ·   " + pages.count
               : percent < 0
-                  ? t("Loading…", "Carregando…", "Cargando…")
+                  ? "Carregando…"
                   : "Página " + (waiting + 1) + "   ·   " + percent + "%");
     loading.setVisibility(View.VISIBLE);
     a.handler.postDelayed(patience, 300);
@@ -383,17 +450,15 @@ final class Reader implements Pages.Screen {
     pages.settle(n);
     update();
     remember();
+    if (voice != null) voice.page();
     if (first) {
       Meter.end(Meter.OPEN);
       a.opened(this);
     }
     if (known() && page + 1 == total && total > 1 && !displayedLast && !first) {
       displayedLast = true;
-      a.toast(
-          t(
-              "Last page · advance to finish",
-              "Última página · avance para concluir",
-              "Última página · avanza para terminar"));
+      k.toast(
+          "Última página · avance para concluir");
     }
   }
 
@@ -451,13 +516,13 @@ final class Reader implements Pages.Screen {
     if (stopped || there == null || there.page == page && ready) return;
     int n = known() ? Math.min(there.page, total - 1) : there.page;
     if (untouched && SystemClock.elapsedRealtime() - openedAt < 25000) {
-      a.toast("Página " + (n + 1) + ", onde você parou no outro aparelho");
+      k.toast("Página " + (n + 1) + ", onde você parou no outro aparelho");
       jumpTo(n, there);
       return;
     }
     banner.setText("No outro aparelho você está na página " + (n + 1) + "   ·   Ir");
     banner.setVisibility(View.VISIBLE);
-    a.action(
+    k.act(
         banner,
         () -> {
           banner.setVisibility(View.GONE);
@@ -483,26 +548,33 @@ final class Reader implements Pages.Screen {
     places.put(book.id, done);
     finished = true;
     a.shelves.done(book.id);
-    if (a.desk != null) {
-      Book nextCloud = a.desk.following(book);
-      if (nextCloud != null) {
-        a.toast("Próxima: " + nextCloud.title);
-        a.start(nextCloud);
-      } else {
-        a.toast("Marcada como lida");
-        a.leaveReader();
-      }
-      return;
-    }
-    Book next = a.next(book);
-    if (next == null) {
-      a.toast(t("Marked as read", "Marcada como lida", "Marcado como leído"));
-      a.leaveReader();
-      return;
-    }
-    String context = p.getString(book.key("collection"), "");
-    if (!context.isEmpty()) p.edit().putString(next.key("collection"), context).apply();
-    a.start(next);
+    a.following(
+        book,
+        next -> {
+          if (stopped) return;
+          if (next == null) {
+            k.toast("Marcada como lida");
+            a.leaveReader();
+            return;
+          }
+          Kit.Sheet s = k.sheet("Fim de " + book.title);
+          s.say("Marcada como lida. A próxima é " + next.title + ".");
+          String context = p.getString(book.key("collection"), "");
+          boolean[] on = {false};
+          s.go("Ler " + next.title, "play", Kit.MAIN, () -> {
+            on[0] = true;
+            if (!context.isEmpty()) p.edit().putString(next.key("collection"), context).apply();
+            a.start(next, false);
+          });
+          s.go("Voltar à biblioteca", "library", Kit.SECOND, () -> {
+            on[0] = true;
+            a.leaveReader();
+          });
+          s.onClose = () -> {
+            if (!on[0] && !stopped && a.reader == this) a.leaveReader();
+          };
+          s.show();
+        });
   }
 
   void togglePanels() {
@@ -518,14 +590,251 @@ final class Reader implements Pages.Screen {
     remember();
     if (guided) {
       bars(false);
-      a.toast(
-          boxes.isEmpty()
-              ? t(
-                  "No clear borders · whole page",
-                  "Sem divisões claras · página inteira",
-                  "Sin bordes claros · página completa")
-              : boxes.size() + t(" panels", " quadros", " viñetas"));
+      k.toast(boxes.isEmpty() ? "Sem divisões claras: página inteira" : boxes.size() + " quadros");
     }
+  }
+
+  /** Whether a balloon that is touched comes closer. */
+  private void balloons() {
+    boolean on = !p.getBoolean("baloes", true);
+    p.edit().putBoolean("baloes", on).apply();
+    if (!on) paper.shut();
+    tools();
+    k.toast(on ? "Toque num balão e ele vem para perto" : "Os balões ficam no lugar");
+  }
+
+  private static final String[] PAPERS = {"Preto", "Papel", "Sépia"}, FITS = {"Página inteira", "Ajustar à largura", "Preencher a tela"};
+
+  void options() {
+    Kit.Sheet s = k.sheet("Aparência da leitura");
+    level(s.body, "sun", "Brilho da tela", 0, 100, Light.get(a), (v, done) -> Light.set(a, v, done));
+    level(s.body, "moon", "Luz quente", 0, 100, Light.warmth(a), (v, done) -> Light.warmth(a, v));
+    level(s.body, "image", "Clarear a página", 40, 140, p.getInt("brightness", 100), (v, done) -> tone("brightness", v));
+    level(s.body, "filter", "Contraste", 60, 160, p.getInt("contrast", 100), (v, done) -> tone("contrast", v));
+    k.gap(s.body, 10);
+    three(s, "Fundo", PAPERS, "bg", this::appearance);
+    k.gap(s.body, 10);
+    three(s, "Enquadramento", FITS, "fit", () -> paper.reset(false));
+    k.gap(s.body, 12);
+    k.setting(s.body, null, "Cortar margens", "Tira a borda branca ou preta e deixa o desenho maior.", k.flip("Cortar margens", p.getBoolean("corte", false), yes -> {
+      p.edit().putBoolean("corte", yes).apply();
+      paper.reset(false);
+    }));
+    k.setting(s.body, null, "Escurecer os outros quadros", "Na leitura por quadro, o resto da página aparece apagado.", k.flip("Escurecer os outros", p.getBoolean("dim", false), yes -> {
+      p.edit().putBoolean("dim", yes).apply();
+      paper.invalidate();
+    }));
+    s.go("Voltar ao normal", null, Kit.SECOND, () -> {
+      p.edit().remove("bg").remove("brightness").remove("contrast").remove("fit").remove("corte").apply();
+      appearance();
+      paper.reset(false);
+    });
+    s.show();
+  }
+
+  private void tone(String key, int v) {
+    p.edit().putInt(key, v).apply();
+    appearance();
+  }
+
+  private void level(LinearLayout in, String icon, String name, int from, int to, int now, Kit.Slid slid) {
+    LinearLayout r = k.row();
+    ImageView v = new ImageView(a);
+    v.setImageDrawable(k.glyph(icon, 20, Ink.MUTED));
+    k.add(r, v, 22, 22);
+    k.gap(r, 10);
+    k.add(r, k.text(name, 14, Ink.TEXT), 118, -2);
+    k.add(r, k.slider(name, from, to, now, slid), 0, 46, 1);
+    k.put(in, r);
+  }
+
+  private void three(Kit.Sheet s, String name, String[] of, String key, Runnable then) {
+    k.put(s.body, k.text(name, 13, Ink.MUTED));
+    k.gap(s.body, 7);
+    HorizontalScrollView h = new HorizontalScrollView(a);
+    h.setHorizontalScrollBarEnabled(false);
+    LinearLayout[] tabs = new LinearLayout[1];
+    Kit.Pick[] pick = new Kit.Pick[1];
+    pick[0] = n -> {
+      p.edit().putInt(key, n).apply();
+      then.run();
+      h.removeAllViews();
+      h.addView(k.tabs(of, null, n, pick[0]));
+    };
+    h.addView(k.tabs(of, null, p.getInt(key, 0), pick[0]));
+    k.put(s.body, h);
+  }
+
+  /** The rest of what can be done with the comic open. */
+  private void more() {
+    Kit.Sheet s = k.sheet(book.title);
+    s.go("Ouvir e traduzir esta página", "globe", Kit.MAIN, () -> new Voice(this).open());
+    boolean fav = a.has(book, "fav");
+    s.go(fav ? "Tirar dos favoritos" : "Favorito", "heart", Kit.SECOND, () -> {
+      a.mark(book, "fav", !fav);
+      k.toast(fav ? "Tirada dos favoritos" : "Nos favoritos");
+    });
+    if (book.remote != null && !Saver.has(a, book.remote.node)) s.go("Salvar no tablet para ler sem internet", "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(book)));
+    s.go("Como virar as páginas", "info", Kit.SECOND, () -> {
+      bars(false);
+      Zones.over(a, frame);
+    });
+    k.gap(s.body, 14);
+    a.readingOptions(s.body);
+    s.show();
+  }
+
+  /** Every page, small, to go straight to one. */
+  void navigator() {
+    if (!ready) return;
+    Kit.Sheet s = k.sheet("Navegar pelas páginas").wide(620);
+    LinearLayout go = k.row();
+    EditText e = k.field(known() ? "1 a " + total : "Número da página", "", android.text.InputType.TYPE_CLASS_NUMBER, 5);
+    e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
+    k.add(go, e, 0, 50, 1);
+    k.gap(go, 10);
+    Runnable to =
+        () -> {
+          int dest = 0;
+          try {
+            dest = Integer.parseInt(e.getText().toString());
+          } catch (NumberFormatException none) {
+            // Told below.
+          }
+          if (dest < 1 || known() && dest > total || dest > 10000) {
+            e.setError(known() ? "De 1 a " + total : "Digite um número");
+            return;
+          }
+          s.close();
+          jump(dest - 1, 0);
+        };
+    k.enter(e, to);
+    k.add(go, k.button("Ir", Kit.MAIN, to), 70, 50);
+    k.put(s.body, go);
+    k.gap(s.body, 14);
+    pages.noThumbs();
+    int count = known() ? total : pages.count, across = Math.max(3, Math.min(5, (Math.min(k.width() - 28, 620) - 40) / 104));
+    int first = Math.max(0, page - page % across - across * 2), last = Math.min(count, first + across * 8);
+    if (first > 0) k.put(s.body, k.button("Antes da página " + (first + 1), "up", Kit.GHOST, () -> {
+      s.close();
+      jump(Math.max(0, first - 1), 0);
+      navigator();
+    }));
+    LinearLayout row = null;
+    for (int n = first; n < last; n++) {
+      if ((n - first) % across == 0) {
+        row = k.row();
+        k.put(s.body, row);
+        k.gap(s.body, 9);
+      } else k.gap(row, 9);
+      k.add(row, small(s, n), 0, -2, 1);
+    }
+    if (row != null) for (int n = last - first; n % across != 0; n++) {
+      k.gap(row, 9);
+      k.add(row, new Space(a), 0, 1, 1);
+    }
+    if (last < count) k.put(s.body, k.button("Depois da página " + last, "down", Kit.GHOST, () -> {
+      s.close();
+      jump(last, 0);
+      navigator();
+    }));
+    s.show();
+  }
+
+  private View small(Kit.Sheet s, int n) {
+    LinearLayout card = k.pad(k.col(), 5, 5, 5, 7);
+    card.setGravity(Gravity.CENTER_HORIZONTAL);
+    boolean here = n == page;
+    card.setBackground(Ink.touch(k.density, here ? 0x2ac5ef62 : Ink.DEEP, 9, here ? Ink.LIME : Ink.LINE));
+    ImageView im = new ImageView(a);
+    im.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    k.add(card, im, -1, 122);
+    k.gap(card, 5);
+    k.add(card, k.strong("" + (n + 1), 12.5f, here ? Ink.LIME : Ink.MUTED), -2, -2);
+    card.setContentDescription("Página " + (n + 1));
+    k.act(card, () -> {
+      s.close();
+      jump(n, 0);
+    });
+    Pages.Leaf leaf = pages.at(n);
+    if (leaf != null) im.setImageBitmap(leaf.pic);
+    else if (pages.near(n)) pages.thumb(n, im::setImageBitmap);
+    return card;
+  }
+
+  private JSONObject marks() {
+    try {
+      return new JSONObject(p.getString(book.key("marks"), "{}"));
+    } catch (JSONException e) {
+      return new JSONObject();
+    }
+  }
+
+  private void marks(JSONObject o) {
+    p.edit().putString(book.key("marks"), o.toString()).apply();
+  }
+
+  void bookmarks() {
+    if (!ready) return;
+    Kit.Sheet s = k.sheet("Marcadores");
+    JSONObject marks = marks();
+    String here = page + ":" + which;
+    s.go(marks.has(here) ? "Mudar a anotação desta página" : "Marcar a página " + (page + 1), "reading", Kit.MAIN, () -> note(here));
+    ArrayList<String> ids = new ArrayList<>();
+    for (Iterator<String> i = marks.keys(); i.hasNext(); ) {
+      String id = i.next();
+      if (id.matches("[0-9]{1,5}:-?[0-9]{1,3}")) ids.add(id);
+    }
+    Collections.sort(ids, ArchiveIndex::order);
+    if (ids.isEmpty()) s.say("Este quadrinho ainda não tem marcadores.");
+    else k.gap(s.body, 10);
+    for (String id : ids) {
+      int n = Integer.parseInt(id.split(":")[0]), panel = Integer.parseInt(id.split(":")[1]);
+      LinearLayout r = k.pad(k.row(), 12, 4, 2, 4);
+      r.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
+      LinearLayout copy = k.col();
+      k.put(copy, k.strong("Página " + (n + 1) + (panel < 0 || !guided ? "" : ", quadro " + (panel + 1)), 15, Ink.TEXT));
+      if (!marks.optString(id).isEmpty()) k.put(copy, k.most(k.text(marks.optString(id), 13.5f, Ink.MUTED), 3));
+      k.add(r, copy, 0, -2, 1);
+      k.add(r, k.icon("edit", "Editar anotação", 18, Ink.MUTED, 0, () -> {
+        s.close();
+        note(id);
+      }), 44, 46);
+      k.add(r, k.icon("trash", "Excluir marcador", 18, Ink.MUTED, 0, () -> {
+        marks.remove(id);
+        marks(marks);
+        s.close();
+        bookmarks();
+      }), 44, 46);
+      k.act(r, () -> {
+        s.close();
+        if (n == page) return;
+        jump(n, guided ? panel : 0);
+      });
+      k.put(s.body, r);
+    }
+    s.show();
+  }
+
+  private void note(String id) {
+    Kit.Sheet s = k.sheet("Página " + (Integer.parseInt(id.split(":")[0]) + 1));
+    EditText v = k.field("Anotação, se quiser", marks().optString(id));
+    k.put(s.body, v);
+    Runnable r = () -> {
+      JSONObject o = marks();
+      try {
+        o.put(id, v.getText().toString().trim());
+      } catch (JSONException never) {
+        return;
+      }
+      marks(o);
+      s.close();
+      k.toast("Página marcada");
+    };
+    k.enter(v, r);
+    k.gap(s.body, 4);
+    s.stay("Salvar marcador", null, Kit.MAIN, r);
+    s.show();
   }
 
   void appearance() {
@@ -542,253 +851,6 @@ final class Reader implements Pages.Screen {
                   1, 0
                 }));
     paper.invalidate();
-  }
-
-  void slider(LinearLayout v, String label, String key, int from, int to) {
-    int current = p.getInt(key, 100);
-    TextView caption = a.tx(label + "   " + current + "%", 14, SOFT, true);
-    a.space(v, 12);
-    a.put(v, caption);
-    SeekBar bar = new SeekBar(a);
-    a.lime(bar);
-    bar.setMax(to - from);
-    bar.setProgress(current - from);
-    bar.setOnSeekBarChangeListener(
-        new SeekBar.OnSeekBarChangeListener() {
-          public void onProgressChanged(SeekBar s, int x, boolean user) {
-            if (user) {
-              caption.setText(label + "   " + (x + from) + "%");
-              p.edit().putInt(key, x + from).apply();
-              appearance();
-            }
-          }
-
-          public void onStartTrackingTouch(SeekBar s) {}
-
-          public void onStopTrackingTouch(SeekBar s) {}
-        });
-    a.add(v, bar, -1, 41, 0);
-  }
-
-  void options() {
-    LinearLayout v = a.stack();
-    slider(v, t("Brightness", "Brilho", "Brillo"), "brightness", 40, 120);
-    slider(v, t("Contrast", "Contraste", "Contraste"), "contrast", 60, 160);
-    int bg = p.getInt("bg", 0);
-    String[] backgrounds = {
-      t("Black", "Preto", "Negro"), t("Paper", "Papel", "Papel"), t("Sepia", "Sépia", "Sepia")
-    };
-    a.btn(
-        v,
-        t("Background", "Fundo", "Fondo") + "   ·   " + backgrounds[bg],
-        false,
-        () -> {
-          p.edit().putInt("bg", (bg + 1) % 3).apply();
-          appearance();
-          options();
-        });
-    int fit = p.getInt("fit", 0);
-    String[] fs = {
-      t("Whole page", "Página inteira", "Página entera"),
-      t("Fit width", "Ajustar à largura", "Ajustar al ancho"),
-      t("Fill screen", "Preencher tela", "Rellenar pantalla")
-    };
-    a.btn(
-        v,
-        t("Page fit", "Enquadramento", "Encuadre") + "   ·   " + fs[fit],
-        false,
-        () -> {
-          p.edit().putInt("fit", (fit + 1) % 3).apply();
-          paper.reset(false);
-          options();
-        });
-    a.option(v, "slide", "Página desliza ao virar", true, this::options);
-    a.option(
-        v,
-        "dim",
-        t(
-            "Show other panels dimmed",
-            "Mostrar outros quadros escurecidos",
-            "Atenuar otras viñetas"),
-        false,
-        () -> {
-          paper.invalidate();
-          options();
-        });
-    a.readingOptions(
-        v,
-        () -> {
-          wake();
-          pages.panels(guided, rtl());
-          if (ready && guided) {
-            boxes = Panels.detect(paper.leaf.pic, rtl());
-            which = boxes.isEmpty() ? -1 : 0;
-            update();
-          }
-          paper.reset(false);
-          options();
-        });
-    a.btn(
-        v,
-        t("Reset appearance", "Restaurar aparência", "Restablecer apariencia"),
-        false,
-        () -> {
-          p.edit().remove("bg").remove("brightness").remove("contrast").remove("fit").apply();
-          appearance();
-          paper.reset(false);
-          options();
-        });
-    a.btn(
-        v,
-        t("Mark as read and finish", "Marcar como lida e concluir", "Marcar como leído y terminar"),
-        true,
-        () -> {
-          a.dismiss();
-          complete();
-        });
-    a.dialog(t("Reading", "Leitura", "Lectura"), v);
-  }
-
-  void navigator() {
-    if (!ready) return;
-    LinearLayout v = a.stack();
-    a.desc(v, t("Page", "Página", "Página") + "  " + number(page));
-    LinearLayout strip = a.row();
-    HorizontalScrollView holder = new HorizontalScrollView(a);
-    holder.setHorizontalScrollBarEnabled(false);
-    holder.addView(strip);
-    a.put(v, holder);
-    pages.noThumbs();
-    int count = known() ? total : pages.count, first = Math.max(0, page - 6), last = Math.min(count, page + 13);
-    for (int n = first; n < last; n++) {
-      final int position = n;
-      LinearLayout card = a.stack();
-      card.setGravity(Gravity.CENTER);
-      a.pad(card, 4, 6);
-      card.setBackground(a.shape(position == page ? LIME : RAISED, 8, 0));
-      ImageView im = new ImageView(a);
-      a.add(card, im, 69, 100, 0);
-      a.add(card, a.tx("" + (n + 1), 13, n == page ? BLACK : INK, true), -2, -2, 0);
-      card.setContentDescription("Página " + (n + 1));
-      a.action(
-          card,
-          () -> {
-            a.dismiss();
-            jump(position, 0);
-          });
-      a.add(strip, card, -2, -2, 0);
-      a.space(strip, 6);
-      Pages.Leaf leaf = pages.at(position);
-      if (leaf != null) im.setImageBitmap(leaf.pic);
-      else if (pages.near(position)) pages.thumb(position, im::setImageBitmap);
-    }
-    final int shown = page - first;
-    holder.post(() -> holder.scrollTo(Math.max(0, shown - 2) * dp(83), 0));
-    a.space(v, 12);
-    String range = known() ? "1 – " + total : "Número da página";
-    EditText e = a.field(range, "");
-    e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-    e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
-    a.put(v, e);
-    Runnable go =
-        () -> {
-          try {
-            int dest = Integer.parseInt(e.getText().toString());
-            if (dest < 1 || known() && dest > total || dest > 10000) throw new Exception();
-            a.dismiss();
-            jump(dest - 1, 0);
-          } catch (Exception ex) {
-            e.setError(range);
-          }
-        };
-    e.setOnEditorActionListener(
-        (x, id, event) -> {
-          go.run();
-          return true;
-        });
-    a.btn(v, t("Go", "Ir para a página", "Ir"), true, go);
-    a.dialog(t("Page navigator", "Páginas", "Páginas"), v);
-  }
-
-  void bookmarks() {
-    if (!ready) return;
-    LinearLayout d = a.stack();
-    String key = book.key("marks");
-    JSONObject data;
-    try {
-      data = new JSONObject(p.getString(key, "{}"));
-    } catch (Exception e) {
-      data = new JSONObject();
-    }
-    final JSONObject marks = data;
-    String here = page + ":" + which;
-    a.btn(
-        d,
-        marks.has(here)
-            ? t("Edit note", "Editar nota", "Editar nota")
-            : t("Bookmark this position", "Marcar posição", "Marcar posición"),
-        true,
-        () ->
-            a.ask(
-                t("Note", "Anotação", "Nota"),
-                t("Optional", "Opcional", "Opcional"),
-                marks.optString(here),
-                false,
-                v -> {
-                  try {
-                    marks.put(here, v);
-                    p.edit().putString(key, marks.toString()).apply();
-                    bookmarks();
-                  } catch (Exception ignore) {
-                  }
-                }));
-    ArrayList<String> ids = new ArrayList<>();
-    Iterator<String> itr = marks.keys();
-    while (itr.hasNext()) {
-      String id = itr.next();
-      if (id.matches("[0-9]{1,5}:-?[0-9]{1,3}")) ids.add(id);
-    }
-    Collections.sort(ids, ArchiveIndex::order);
-    for (String id : ids) {
-      int n = Integer.parseInt(id.split(":")[0]), panel = Integer.parseInt(id.split(":")[1]);
-      LinearLayout r = a.row();
-      a.space(d, 8);
-      TextView v =
-          a.button(
-              (n + 1) + (panel < 0 ? "" : " · " + (panel + 1)) + "  " + marks.optString(id),
-              false,
-              () -> {
-                a.dismiss();
-                if (panel >= 0) {
-                  guided = true;
-                  p.edit().putBoolean("guided", true).apply();
-                  pages.panels(true, rtl());
-                }
-                if (n == page) {
-                  boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : boxes;
-                  which = panel < boxes.size() ? panel : -1;
-                  paper.travel();
-                  update();
-                } else jump(n, panel);
-              });
-      a.add(r, v, 0, -2, 1);
-      a.space(r, 6);
-      a.add(
-          r,
-          a.button(
-              "×",
-              false,
-              () -> {
-                marks.remove(id);
-                p.edit().putString(key, marks.toString()).apply();
-                bookmarks();
-              }),
-          48,
-          48,
-          0);
-      a.put(d, r);
-    }
-    a.dialog(t("Bookmarks", "Marcadores", "Marcadores"), d);
   }
 
   boolean key(int k, int repeats) {
@@ -818,12 +880,14 @@ final class Reader implements Pages.Screen {
     return false;
   }
 
+  private static final RectF WHOLE = new RectF(0, 0, 1, 1);
+
   /** The page itself: where it is, how near, and how it goes from one to the next. */
   final class Paper extends View {
     final Paint ink = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     Pages.Leaf leaf, other; // other: the one coming in.
     float z = 1, cx, cy, slide, downX, downY, oldX, oldY, base = 1;
-    boolean pinching, moved, multi;
+    boolean pinching, moved, multi, touched;
     final GestureDetector gestures;
     final ScaleGestureDetector scale;
     private final RectF pageRect = new RectF(), sideRect = new RectF(), focus = new RectF();
@@ -834,6 +898,17 @@ final class Reader implements Pages.Screen {
     private float slideFrom, slideTo;
     private float[] viewFrom, viewTo;
     private Runnable after;
+
+    /** The line being read out loud: where it is on the page. */
+    PointF mark;
+
+    /** The balloon that came closer, and how far it is on its way. */
+    Balloon balloon;
+    private long popped;
+    private boolean leaving;
+    private float bk, bx, by;
+    /** The part of the page that counts: all of it, or without its margins. */
+    private RectF cut = new RectF(0, 0, 1, 1);
 
     // Part of the page by its full size, when seen from near.
     Bitmap patch;
@@ -873,24 +948,31 @@ final class Reader implements Pages.Screen {
                   return true;
                 }
 
+                public void onLongPress(MotionEvent e) {
+                  if (stopped || multi || moved || !ready) return;
+                  if (pop(e.getX(), e.getY())) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                }
+
                 public boolean onSingleTapUp(MotionEvent e) {
                   // The sides turn at once. Only the middle waits to see if it is a double tap.
-                  if (stopped || multi || moved || z > base * 1.03f) return true;
+                  if (stopped || multi || moved || touched || z > base * 1.03f) return true;
                   int side = side(e);
                   if (side != 0) step(side);
                   return true;
                 }
 
                 public boolean onSingleTapConfirmed(MotionEvent e) {
-                  if (stopped || multi || moved) return true;
+                  if (stopped || multi || moved || touched) return true;
                   int side = side(e);
-                  if (side == 0) bars(!controls);
+                  if (side == 0) {
+                    if (controls || !p.getBoolean("baloes", true) || !pop(e.getX(), e.getY())) bars(!controls);
+                  }
                   else if (z > base * 1.03f) step(side);
                   return true;
                 }
 
                 public boolean onDoubleTap(MotionEvent e) {
-                  if (leaf == null) return false;
+                  if (leaf == null || touched) return false;
                   if (z > base * 1.03f) back();
                   else if (side(e) == 0) zoom(2.1f, e.getX(), e.getY());
                   else return onSingleTapUp(e); // Two quick turns.
@@ -922,17 +1004,27 @@ final class Reader implements Pages.Screen {
         cy += (.5f - r.centerY()) * ph * z;
       } else if (!guided) {
         int mode = p.getInt("fit", 0);
-        if (mode == 1) z = w / pw;
-        if (mode == 2) z = Math.max(w / pw, h / ph);
-        if (ph * z > h + 1) cy = back ? h - ph * z / 2 : ph * z / 2;
-        if (pw * z > w + 1) cx = back != rtl() ? w - pw * z / 2 : pw * z / 2;
+        RectF r = cut(pic);
+        float rw = pw * r.width(), rh = ph * r.height();
+        z = mode == 1 ? w / rw : mode == 2 ? Math.max(w / rw, h / rh) : Math.min(w / rw, h / rh);
+        cx += (.5f - r.centerX()) * pw * z;
+        cy += (.5f - r.centerY()) * ph * z;
+        // Taller or wider than the screen: from the corner where one starts.
+        if (rh * z > h + 1) cy = back ? h - (r.bottom - .5f) * ph * z : (.5f - r.top) * ph * z;
+        if (rw * z > w + 1) cx = back != rtl() ? w - (r.right - .5f) * pw * z : (.5f - r.left) * pw * z;
       }
       return new float[] {z, cx, cy};
+    }
+
+    private RectF cut(Bitmap pic) {
+      return !guided && p.getBoolean("corte", false) ? Balloon.bare(pic) : WHOLE;
     }
 
     void reset(boolean back) {
       if (leaf == null || getWidth() == 0 || getHeight() == 0) return;
       stay();
+      balloon = null;
+      cut = cut(leaf.pic);
       float[] v = place(leaf.pic, which, back);
       z = base = v[0];
       cx = v[1];
@@ -1040,9 +1132,88 @@ final class Reader implements Pages.Screen {
     }
 
     void clamp() {
-      float hw = leaf.pic.getWidth() * z / 2, hh = leaf.pic.getHeight() * z / 2;
-      cx = 2 * hw <= getWidth() ? getWidth() / 2f : Math.max(getWidth() - hw, Math.min(hw, cx));
-      cy = 2 * hh <= getHeight() ? getHeight() / 2f : Math.max(getHeight() - hh, Math.min(hh, cy));
+      cx = clamp(cx, leaf.pic.getWidth() * z, cut.left, cut.right, getWidth());
+      cy = clamp(cy, leaf.pic.getHeight() * z, cut.top, cut.bottom, getHeight());
+    }
+
+    private float clamp(float c, float size, float from, float to, float room) {
+      if (size * (to - from) <= room) return room / 2 + (.5f - (from + to) / 2) * size;
+      return Math.max(room - (to - .5f) * size, Math.min((.5f - from) * size, c));
+    }
+
+    // ---- Balloons --------------------------------------------------------------------
+
+    /** The balloon under the finger comes closer. False: there is none there. */
+    private boolean pop(float x, float y) {
+      if (leaf == null || balloon != null || after != null) return false;
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
+      float px = (x - cx + w / 2) / w, py = (y - cy + h / 2) / h;
+      if (px <= 0 || py <= 0 || px >= 1 || py >= 1) return false;
+      Balloon b;
+      try {
+        b = Balloon.find(leaf.pic, px, py);
+      } catch (OutOfMemoryError e) {
+        return false;
+      }
+      if (b == null) return false;
+      float bw = b.at.width() * w, bh = b.at.height() * h, letter = b.letter * h;
+      // Until its letters read well, within the screen.
+      float k = Math.min(Math.min(getWidth() * .94f / bw, getHeight() * .8f / bh), Math.max(1.5f, dp(21) / Math.max(2, letter)));
+      if (k < 1.12f) return false;
+      Rect part = new Rect((int) (b.at.left * leaf.pic.getWidth()), (int) (b.at.top * leaf.pic.getHeight()), (int) Math.ceil(b.at.right * leaf.pic.getWidth()), (int) Math.ceil(b.at.bottom * leaf.pic.getHeight()));
+      int wide = Math.max(24, Math.round(bw * k));
+      b.fill(leaf.pic, part, wide);
+      balloon = b;
+      bk = k;
+      // It opens where it is, as far as it fits.
+      float hw = bw * k / 2, hh = bh * k / 2, m = dp(10);
+      bx = Math.max(hw + m, Math.min(getWidth() - hw - m, cx - w / 2 + b.at.centerX() * w));
+      by = Math.max(hh + m, Math.min(getHeight() - hh - m, cy - h / 2 + b.at.centerY() * h));
+      if (2 * hw + 2 * m > getWidth()) bx = getWidth() / 2f;
+      if (2 * hh + 2 * m > getHeight()) by = getHeight() / 2f;
+      popped = SystemClock.uptimeMillis();
+      leaving = false;
+      invalidate();
+      // The same balloon by the full size of the page, when it is here.
+      final int n = page;
+      Rect r = new Rect((int) (b.at.left * 10000), (int) (b.at.top * 10000), (int) Math.ceil(b.at.right * 10000), (int) Math.ceil(b.at.bottom * 10000));
+      pages.sharpen(
+          n,
+          r,
+          wide,
+          s -> {
+            if (stopped || page != n || balloon != b || s == null) return;
+            b.fill(s, new Rect(0, 0, s.getWidth(), s.getHeight()), wide);
+            invalidate();
+          });
+      return true;
+    }
+
+    void shut() {
+      if (balloon == null || leaving) return;
+      leaving = true;
+      popped = SystemClock.uptimeMillis();
+      invalidate();
+    }
+
+    private final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+    private void balloon(Canvas c) {
+      float t = Math.min(1, (SystemClock.uptimeMillis() - popped) / 170f), e = 1 - (1 - t) * (1 - t) * (1 - t);
+      if (leaving) e = 1 - e;
+      Balloon b = balloon;
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
+      float x0 = cx - w / 2 + b.at.centerX() * w, y0 = cy - h / 2 + b.at.centerY() * h, k = 1 + (bk - 1) * e;
+      float x = x0 + (bx - x0) * e, y = y0 + (by - y0) * e, hw = b.at.width() * w * k / 2, hh = b.at.height() * h * k / 2;
+      c.drawColor((int) (0x9a * e) << 24);
+      sideRect.set(x - hw, y - hh, x + hw, y + hh);
+      veil.setAlpha(255);
+      c.drawBitmap(b.pic, null, sideRect, veil);
+      if (t < 1) postInvalidateOnAnimation();
+      else if (leaving) {
+        balloon = null;
+        postInvalidateOnAnimation();
+      }
     }
 
     // ---- Small letters -------------------------------------------------------------
@@ -1132,6 +1303,18 @@ final class Reader implements Pages.Screen {
           c.restore();
         }
       }
+      if (mark != null && slide == 0) {
+        veil.setStyle(Paint.Style.STROKE);
+        veil.setStrokeWidth(dp(4));
+        veil.setColor(0xb00e151f);
+        float mx = pageRect.left + w * mark.x, my = pageRect.top + h * mark.y;
+        c.drawCircle(mx, my, dp(27), veil);
+        veil.setStrokeWidth(dp(2.5f));
+        veil.setColor(Ink.LIME);
+        c.drawCircle(mx, my, dp(27), veil);
+        veil.setStyle(Paint.Style.FILL);
+      }
+      if (balloon != null) balloon(c);
       if (more) postInvalidateOnAnimation();
       else if (after != null) {
         final Runnable mine = after;
@@ -1148,6 +1331,9 @@ final class Reader implements Pages.Screen {
       wake();
       int act = e.getActionMasked();
       if (act == MotionEvent.ACTION_DOWN) {
+        // With a balloon out, any touch only puts it back.
+        touched = balloon != null;
+        if (touched) shut();
         hurry();
         downX = oldX = e.getX();
         downY = oldY = e.getY();
@@ -1156,6 +1342,7 @@ final class Reader implements Pages.Screen {
         slide = 0;
         banner.setVisibility(View.GONE);
       }
+      if (touched) return true;
       if (e.getPointerCount() > 1) multi = true;
       scale.onTouchEvent(e);
       gestures.onTouchEvent(e);
@@ -1168,7 +1355,7 @@ final class Reader implements Pages.Screen {
       if (act == MotionEvent.ACTION_MOVE) {
         if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) < dp(7)) return true;
         moved = true;
-        boolean large = leaf.pic.getHeight() * z > getHeight() + 1 || leaf.pic.getWidth() * z > getWidth() + 1;
+        boolean large = leaf.pic.getHeight() * cut.height() * z > getHeight() + 1 || leaf.pic.getWidth() * cut.width() * z > getWidth() + 1;
         if (pan || !guided && large) {
           float before = cx;
           cx += x - oldX;

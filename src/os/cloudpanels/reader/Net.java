@@ -12,7 +12,7 @@ import javax.crypto.Cipher;
 import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
 
-/** The two services the app talks to, and nothing else: MEGA and the owner's sync account. */
+/** The services the app talks to, and nothing else: MEGA, the owner's sync account and, with his own key, his assistant. */
 final class Net {
   static final String MEGA = "https://g.api.mega.co.nz/";
 
@@ -37,6 +37,19 @@ final class Net {
     c.setReadTimeout(38000);
     c.setInstanceFollowRedirects(false);
     c.setUseCaches(false);
+    return c;
+  }
+
+  static HttpURLConnection oracle() throws Exception {
+    HttpsURLConnection c = (HttpsURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
+    if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
+    c.setConnectTimeout(15000);
+    c.setReadTimeout(240000); // It thinks before it answers.
+    c.setInstanceFollowRedirects(false);
+    c.setUseCaches(false);
+    c.setDoOutput(true);
+    c.setRequestProperty("content-type", "application/json");
+    c.setRequestProperty("anthropic-version", "2023-06-01");
     return c;
   }
 

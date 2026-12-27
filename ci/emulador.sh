@@ -19,4 +19,4 @@ adb logcat -c || true
 adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!
 trap 'kill $SERVER $LOG 2>/dev/null || true' EXIT
-python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log
+if [ -n "${SO_TELAS:-}" ]; then python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log; else python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log; fi

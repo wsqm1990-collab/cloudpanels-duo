@@ -20,120 +20,10 @@ import java.util.concurrent.*;
 import os.cloudpanels.duo.lite.R;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Meter;
-import os.cloudpanels.reader.Shelves;
-import os.cloudpanels.reader.Together;
-import os.cloudpanels.reader.Updater;
 
 public class Studio extends Skin {
-  static final int HOME = 0, GALLERY = 1, EDIT = 2, TOUR = 3;
+  static final int GALLERY = 1, EDIT = 2;
   int page, offset, epoch;
-  SharedPreferences reading;
-  Together together;
-  TextView charge, tip;
-  Hero readTile,drawTile;
-  Tour tour;
-  boolean active;
-  private final BroadcastReceiver meter = new BroadcastReceiver(){
-    public void onReceive(Context c,Intent i){
-       if(charge==null)return;
-       int level=i.getIntExtra(BatteryManager.EXTRA_LEVEL,-1), scale=i.getIntExtra(BatteryManager.EXTRA_SCALE,100);
-       if(level<0||scale<=0)return;
-       int percent=Math.min(100,Math.round(100f*level/scale));
-       charge.setText(percent+"%");
-       charge.setTextColor(percent<15?PEACH:LIME);
-    }
-  };
-  /** With the tablet just turned on, this screen is here before the Wi-Fi. */
-  private final BroadcastReceiver arrivals=new BroadcastReceiver(){
-    public void onReceive(Context c,Intent i){
-      if(!active||Health.calm()||!Updater.online(c))return;
-      together.visit();
-      if(page!=TOUR)look4news();
-    }
-  };
-  private void watchBattery(){
-     if(!active||charge==null)return;
-     Intent state=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-     if(state!=null)meter.onReceive(this,state);
-  }
-  protected void onResume(){
-    super.onResume();
-    active=true;
-    registerReceiver(arrivals,new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
-    together.onChange=this::refreshTiles;
-    if(!Health.calm()){
-       together.visit();
-       Shelves.of(this).warm();
-    }
-    if(page==HOME){
-       refreshTiles();
-       watchBattery();
-    }
-    if(page!=TOUR&&!Health.calm())look4news();
-  }
-  /** What was read may have changed, here or on the iPad. */
-  void refreshTiles(){
-    if(page!=HOME)return;
-    if(readTile!=null)readTile.refreshLabel();
-    if(drawTile!=null)drawTile.refreshLabel();
-    if(tip!=null)tip.setText(tipText());
-  }
-  /** Once a day, whether there is a newer Duo Lite. */
-  private static Updater.Found fresh;
-  private static boolean looking;
-  private void look4news(){
-    long day=System.currentTimeMillis()/86400000L;
-    if(looking||!Updater.possible()||pref.getLong("looked",0)==day)return;
-    looking=true;
-    Updater.check(this,(found,bad)->{
-      looking=false;
-      if(bad!=null)return;
-      pref.edit().putLong("looked",day).apply();
-      fresh=found;
-      refreshTiles();
-    });
-  }
-  void renew(){
-    Pop p=new Pop("Atualizar o Duo Lite");
-    TextView say=p.note("Procurando…");
-    p.show();
-    Updater.check(this,(found,bad)->{
-      if(!p.dlg.isShowing())return;
-      if(bad==null)fresh=found;
-      if(found==null){say.setText(bad!=null?bad:"Você já está na versão mais nova.");return;}
-      say.setText("Há uma versão nova: "+found.name+" ("+found.build+"), com "+Math.max(1,found.size/Sheet.M)+" MB. Seus desenhos, pastas e páginas continuam como estão.");
-      final TextView[] go=new TextView[1];
-      gap(p.body,8);
-      go[0]=add(p.body,btn("Baixar e instalar",LIME,()->{
-        go[0].setEnabled(false);
-        Updater.bring(this,found,new Updater.Coming(){
-          public void percent(int n){go[0].setText("Baixando   ·   "+n+"%");}
-          public void ready(File apk,String trouble){
-            if(isFinishing())return;
-            go[0].setEnabled(true);go[0].setText("Baixar e instalar");
-            if(trouble!=null){say.setText(trouble);return;}
-            p.close();
-            try{Updater.install(Studio.this,apk);}catch(Exception e){toast("Abra o arquivo em Download/CloudPanels para instalar.");}
-          }
-        });
-      }),W,50);
-      p.note("O Android pergunta antes de instalar. Toque em Instalar.");
-      p.fitWindow();
-    });
-  }
-
-  String tipText(){
-    if(Health.calm())return "O app fechou sozinho 2 vezes   ·   Modo calmo: toque para ver";
-    if(fresh!=null)return "Versão nova do Duo Lite   ·   Atualizar";
-    if(together.on())return "Junto com o iPad   ·   "+together.state();
-    return width<425?"Segure uma opção para escolher outra obra":"Segure Ler para a biblioteca ou Desenhar para a galeria";
-  }
-  public boolean onKeyDown(int key,KeyEvent event){
-     if(page==HOME&&key==KeyEvent.KEYCODE_MENU&&event.getRepeatCount()==0){
-        settings();return true;
-     }
-     return super.onKeyDown(key,event);
-  }
   File folder;
   Sheet doc;
   Board board;
@@ -152,38 +42,20 @@ public class Studio extends Skin {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     Health.watch(this);
-    reading=getSharedPreferences("independent",MODE_PRIVATE);
-    together=Together.of(this);
-    if(!reading.contains("vol"))reading.edit().putBoolean("vol",true).apply();
-    if(!pref.contains("dedicated"))pref.edit().putBoolean("dedicated",true).apply();
     folder = new File(getFilesDir(), "desenhos");
     folder.mkdirs();
     for (int i = 0; i < recent.length; i++) recent[i] = pref.getInt("hist" + i, recent[i]);
-    if (b != null && b.getString("file") != null) {
-      home();
-      File f = new File(folder, b.getString("file"));
-      if (f.exists()) open(f);
-    } else if (!pref.getBoolean("tour040", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
-    else home();
+    File f = b != null && b.getString("file") != null ? new File(folder, b.getString("file")) : "continuar".equals(getIntent().getStringExtra("destino")) ? currentArt() : null;
+    gallery();
+    if (f != null && f.isFile()) open(f);
     Health.wake(this);
-  }
-
-  /** The tutorial: by itself the first time, and whenever it is asked for. */
-  void tour() {
-    clean();
-    page = TOUR;
-    pref.edit().putBoolean("tour040", true).apply();
-    tour = new Tour(this, this::home);
-    root(tour.view());
   }
 
   public void onConfigurationChanged(Configuration cfg) {
     super.onConfigurationChanged(cfg);
     dims();
     immersive();
-    if (page == HOME) home();
-    else if (page == TOUR) tour();
-    else if (page == GALLERY) gallery();
+    if (page == GALLERY) gallery();
     else editor();
     for (Pop p : openDialogs) if (p.dlg.isShowing()) p.fitWindow();
   }
@@ -197,14 +69,10 @@ public class Studio extends Skin {
     super.onNewIntent(i);
     setIntent(i);
     if (busy != null) return;
-    // The physical Home key can arrive while an editor or reader menu is open.
     for (Pop p : new ArrayList<>(openDialogs)) p.close();
-    if ("tutorial".equals(i.getStringExtra("destino"))) {
-      i.removeExtra("destino");
-      if (page == EDIT) after(this::tour);
-      else tour();
-    } else if (page == EDIT) after(this::home);
-    else if (page != HOME) home();
+    boolean on = "continuar".equals(i.getStringExtra("destino"));
+    if (page == EDIT && !on) leave();
+    else if (page != EDIT && on && currentArt() != null) open(currentArt());
     else immersive();
   }
 
@@ -214,10 +82,6 @@ public class Studio extends Skin {
       board.finish(true);
       save();
     }
-    if(active)unregisterReceiver(arrivals);
-    active=false;
-    together.onChange=null;
-    together.leave();
     super.onPause();
   }
 
@@ -236,197 +100,9 @@ public class Studio extends Skin {
         compact = false;
         editor();
       } else leave();
-    } else if (page == GALLERY) home();
-    else if (page == TOUR) {
-      if (!tour.back()) home();
-    } else if (!isDefaultHome()) super.onBackPressed();
+    } else super.onBackPressed();
   }
 
-  void reader() {
-    openReader("retomar");
-  }
-
-  void openReader(String dest) {
-    try {
-      startActivity(
-          new Intent().setClassName(this, "os.cloudpanels.reader.Home").putExtra("destino", dest));
-    } catch (ActivityNotFoundException e) {
-      toast("O leitor do Duo está indisponível.");
-    }
-  }
-
-  ComponentName alias() {
-    return new ComponentName(this, getPackageName() + ".Inicio");
-  }
-
-  boolean homeEnabled() {
-    return getPackageManager().getComponentEnabledSetting(alias())
-        == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
-  }
-
-  boolean isDefaultHome() {
-    if (!homeEnabled()) return false;
-    ResolveInfo active =
-        getPackageManager()
-            .resolveActivity(
-                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                PackageManager.MATCH_DEFAULT_ONLY);
-    return active != null
-        && active.activityInfo != null
-        && getPackageName().equals(active.activityInfo.packageName);
-  }
-
-  void setHome(boolean yes) {
-    try {
-      int state =
-          yes
-              ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-              : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-      getPackageManager().setComponentEnabledSetting(alias(), state, PackageManager.DONT_KILL_APP);
-      startActivity(
-          new Intent(Intent.ACTION_MAIN)
-              .addCategory(Intent.CATEGORY_HOME)
-              .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-    } catch (Exception e) {
-      toast("Pressione o botão físico de início para escolher a tela.");
-    }
-  }
-
-  void setup(){
-    Pop intro=new Pop("Duo como tela inicial");
-    intro.note("O tablet liga e já mostra Ler e Desenhar. O botão de início também volta para cá.");
-    intro.note("Na próxima tela do Android, escolha Duo Lite e Sempre. Para experimentar antes, escolha Só uma vez.");
-    intro.note("Se houver bloqueio de tela, ele aparece primeiro. Para voltar ao início da Samsung, segure o logotipo CloudPanels e toque em Restaurar início do Android.");
-    gap(intro.body,10);
-    add(intro.body,btn("Continuar",LIME,()->{intro.close();setHome(true);}),W,50);
-    intro.action("Agora não",()->{});
-    intro.show();
-  }
-
-  void settings(){
-    if(busy!=null)return;
-    Pop p = new Pop("Ajustes do Duo");
-    p.action("Ler junto com o iPad   ·   "+(together.on()?together.state():"Ligar"),this::account);
-    p.action("Biblioteca do MEGA",()->openReader("mega"));
-    p.action("Biblioteca no tablet",()->openReader("local"));
-    boolean flip=reading.getBoolean("vol",false);
-    p.action("Virar páginas com volume   ·   "+(flip?"Sim":"Não"),()->{
-      reading.edit().putBoolean("vol",!flip).apply();
-      toast(flip?"Volume controla o som":"Volume + volta uma página. Volume − avança.");
-    });
-    p.action("Ver o tutorial",this::tour);
-    p.action("Guia de desenho",this::help);
-    p.action("Wi-Fi",()->system(Settings.ACTION_WIFI_SETTINGS));
-    if(!isDefaultHome())p.action("Usar como tela inicial",this::setup);
-    if(homeEnabled())p.action("Restaurar início do Android",()->confirm(
-       "Restaurar início do Android?", "Sua biblioteca e seus desenhos continuam no Duo. Você poderá abrir o aplicativo pelo ícone.",
-       "Restaurar",()->setHome(false)));
-    if(Updater.possible())p.action(fresh!=null?"Atualizar o Duo Lite   ·   versão nova":"Procurar versão nova do Duo Lite",this::renew);
-    p.action("Manutenção",this::maintenance);
-    p.show();
-  }
-
-  /** The reading shared with the iPad. */
-  void account(){
-    Pop p=new Pop("Ler junto com o iPad");
-    if(!together.on()){
-      p.note("Entre com o e-mail e a senha da sincronização do CloudPanels, os mesmos do iPad. A HQ que você parar em um aparelho abre no outro na mesma página.");
-      EditText mail=p.input(together.email(),120);
-      mail.setHint("E-mail");mail.setHintTextColor(DIM);
-      mail.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-      gap(p.body,8);
-      EditText pass=p.input("",120);
-      pass.setHint("Senha");pass.setHintTextColor(DIM);
-      pass.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
-      pass.setTypeface(normal);pass.setSaveEnabled(false);
-      TextView say=p.note("");say.setTextColor(PEACH);
-      final TextView[] go=new TextView[1];
-      Runnable enter=()->{
-        if(mail.getText().toString().trim().isEmpty()||pass.getText().length()==0){say.setText("Preencha o e-mail e a senha.");return;}
-        go[0].setEnabled(false);go[0].setText("Entrando…");say.setText("");
-        together.signIn(mail.getText().toString(),pass.getText().toString(),bad->{
-          if(isFinishing()||!p.dlg.isShowing())return;
-          go[0].setEnabled(true);go[0].setText("Entrar");
-          if(bad!=null){say.setText(bad);p.fitWindow();return;}
-          pass.setText("");p.close();
-          if(tour!=null&&page==TOUR)tour.go(4);
-          share();
-        });
-      };
-      pass.setOnEditorActionListener((t,i,e)->{enter.run();return true;});
-      go[0]=add(p.body,btn("Entrar",LIME,enter),W,50);
-      p.note("A senha não fica guardada no tablet. O CloudPanels do iPad não é alterado.");
-      p.dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-      p.show();
-      return;
-    }
-    p.note(together.email()+"\n"+together.state());
-    p.action("Atualizar agora",()->{together.soon(0);toast("Atualizando…");});
-    boolean gives=together.gives();
-    p.action("Levar para o iPad o que eu leio aqui   ·   "+(gives?"Sim":"Não"),()->{together.gives(!gives);account();});
-    p.action("Sair da conta neste tablet",()->confirm("Sair da conta?","Este tablet para de acompanhar o iPad. Nada é apagado, aqui nem lá.","Sair",
-       ()->together.signOut(()->{refreshTiles();toast("Conta desligada neste tablet");})));
-    p.show();
-  }
-
-  private void share(){
-    Pop p=new Pop("Ler junto com o iPad");
-    p.note("Pronto. As páginas em que você parou no iPad já valem aqui.");
-    p.note("Quer que o que você ler aqui também apareça no iPad? Só a página de cada HQ é mandada: suas coleções e o resto ficam como estão.");
-    gap(p.body,8);
-    add(p.body,btn("Sim, nos dois sentidos",LIME,()->{p.close();together.gives(true);toast("Tablet e iPad na mesma página");}),W,50);
-    p.action("Só trazer do iPad para cá",()->together.gives(false));
-    p.show();
-  }
-
-  void system(String action){
-     try{startActivity(new Intent(action));}
-     catch(Exception ex){toast("Ajustes indisponíveis neste tablet.");}
-  }
-
-  void maintenance(){
-    Pop p=new Pop("Manutenção");
-    String version="";
-    try{PackageInfo i=getPackageManager().getPackageInfo(getPackageName(),0);version=i.versionName+" ("+i.versionCode+")";}catch(Exception e){}
-    p.note("Duo Lite "+version+"   ·   Android "+Build.VERSION.RELEASE+"   ·   "+Build.MODEL);
-    for(String[] l:Health.lines(this)){
-      LinearLayout r=add(p.body,pad(row(),4,3),W,H);
-      put(r,label(l[0],14,DIM,false),0,H,1);
-      gap(r,8);
-      add(r,label(l[1],14,TXT,true),H,H);
-    }
-    TextView net=p.note("");
-    net.setVisibility(View.GONE);
-    gap(p.body,6);
-    add(p.body,btn("Testar as conexões",BLOCK,()->{
-      net.setVisibility(View.VISIBLE);net.setText("Testando…");p.fitWindow();
-      Health.connections(this,(mega,conta)->{if(p.dlg.isShowing()){net.setText("MEGA: "+mega+"\nConta do iPad: "+conta);p.fitWindow();}});
-    }),W,48);
-    if(Health.fall(this)!=null)p.action("Ver por que fechou sozinho",this::fell);
-    p.action("Limpar o que foi guardado para abrir rápido",()->io.execute(()->{Health.clean(this);main.post(()->toast("Limpo. As HQs salvas no cartão continuam."));}));
-    p.action("Configurações do Android",()->system(Settings.ACTION_SETTINGS));
-    p.action("Escolher tela inicial",()->system("android.settings.HOME_SETTINGS"));
-    p.action("Bloqueio de tela do Android",()->system("android.app.action.SET_NEW_PASSWORD"));
-    p.note("Esta tela pode ser mostrada a outra pessoa: nela não aparecem títulos, pastas nem links.");
-    p.show();
-  }
-
-  /** Where in the code it stopped, to be shown to who takes care of the app. */
-  void fell(){
-    String what=Health.fall(this);
-    if(what==null)return;
-    Pop p=new Pop("Por que fechou");
-    p.note("Tire uma foto desta tela com o celular e mostre a quem cuida do app. Aqui não aparecem títulos, pastas nem links.");
-    TextView t=p.note(what);
-    t.setTypeface(Typeface.MONOSPACE);t.setTextSize(11);t.setTextColor(TXT);
-    p.action("Enviar por Bluetooth ou e-mail",()->{
-      try{startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"Duo Lite").putExtra(Intent.EXTRA_TEXT,what),"Enviar"));}
-      catch(Exception e){toast("Nenhum app para enviar. Tire uma foto da tela.");}
-    });
-    p.action("Procurar versão nova do Duo Lite",this::renew);
-    p.action("Apagar este registro",()->{Health.forget(this);toast("Apagado");});
-    p.show();
-  }
 
   File currentArt(){
      String id=pref.getString("lastArt","");
@@ -477,64 +153,24 @@ public class Studio extends Skin {
       look();
     }
     board = null;
-    tour = null;
-    readTile=drawTile=null;charge=tip=null;
     doc = null;
     status = null;
     compact = false;
   }
 
-  void header(LinearLayout body, boolean isStart) {
+  void header(LinearLayout body) {
     LinearLayout h = add(body, row(), W, land ? 64 : 76);
-    if (isStart) {
-      LinearLayout name=add(h,row(),H,W);
-      ImageView logo = add(name, new ImageView(this), width<400?34:44, width<400?34:44);
-      logo.setImageResource(R.drawable.cloud);
-      gap(name, 8);
-      add(name, one("CloudPanels", width < 400 ? 17 : 22, TXT, true), H, W);
-      if(width>=430){
-        gap(name, 9);
-        bg(add(name, pad(one("DUO", 11, LIME, true), 8, 3), H, H), 0xff233b38, 5);
-      }
-      name.setFocusable(true);
-      name.setContentDescription("CloudPanels. Mantenha pressionado para abrir os ajustes.");
-      name.setOnLongClickListener(v->{settings();return true;});
-      name.setOnClickListener(v->toast("Segure o logotipo para abrir os ajustes."));
-      flex(h);
-      if(width>=350){
-        TextClock clock=add(h,new TextClock(this),H,H);
-        clock.setFormat12Hour("HH:mm");clock.setFormat24Hour("HH:mm");
-        clock.setTextSize(15);clock.setTextColor(TXT);clock.setTypeface(bold);
-        gap(h,13);
-      }
-      charge=add(h,pad(one("",14,LIME,true),9,4),H,H);
-      bg(charge,0xff21353c,8);
-      watchBattery();
-    } else {
-      add(h, ic("back", "Início", this::home), 44, 46);
-      put(h, one("Desenhos", width < 420 ? 20 : 24, TXT, true), 0, W, 1);
-      add(h, ic("more", "Como desenhar", this::help), 48, 48);
-      gap(h, 6);
-      add(h, btn("+  Novo", LIME, this::newPage), H, 42);
-    }
+    add(h, ic("back", "Início", this::home), 44, 46);
+    put(h, one("Desenhos", width < 420 ? 20 : 26, TXT, true), 0, W, 1);
+    add(h, ic("more", "Como desenhar", this::help), 48, 48);
+    gap(h, 6);
+    add(h, btn("+  Novo", LIME, this::newPage), H, 44);
   }
 
+  /** Back to the first screen. */
   void home() {
-    clean();
-    page = HOME;
-    offset = 0;
-    LinearLayout body = pad(col(), land ? 22 : width < 400 ? 14 : 24, 0);
-    header(body, true);
-    LinearLayout pair = put(body, box(land), W, 0, 1);
-    put(pair, readTile=new Hero(false), land ? 0 : W, land ? W : 0, 1);
-    gap(pair, 14);
-    put(pair,drawTile=new Hero(true), land ? 0 : W, land ? W : 0, 1);
-    if(height>400){
-      tip=add(body,one(tipText(),width<425?12:14,DIM,false),W,land?40:48);
-      tip.setGravity(Gravity.CENTER);
-      tip.setOnClickListener(v->{if(Health.calm())maintenance();else if(fresh!=null)renew();else if(together.on())account();});
-    }else gap(body,10);
-    root(body);
+    if (doc != null) after(this::finish);
+    else finish();
   }
 
   /** Pictures for the big buttons, made off the main thread and kept while the app lives. */
@@ -556,171 +192,9 @@ public class Studio extends Skin {
           if(tmp.renameTo(f))pref.edit().putString("lookOf",id).putInt("lookAt",version).apply();
         }catch(Exception e){}
         b.recycle();
-        main.post(()->{if(drawTile!=null)drawTile.picture();});
+        
       });
     }catch(OutOfMemoryError e){}
-  }
-
-  /** Where the picture of a button comes from: what is being read or drawn, or the one of the app. */
-  private File source(boolean drawing){
-    if(Health.calm())return null;
-    if(!drawing)return Shelves.of(this).picture();
-    File f=new File(getFilesDir(),"capa-desenho.jpg"),art=currentArt();
-    return art!=null&&art.getName().equals(pref.getString("lookOf",""))&&f.isFile()?f:null;
-  }
-
-  class Hero extends View {
-    boolean drawing, own;
-    String subtitle="";
-    int n,total;
-    void refreshLabel(){
-       if(drawing){
-         subtitle=currentArt()==null?"Meus desenhos":pref.getString("lastArtName","Último desenho");
-       }else{
-         n=reading.getInt("ultimaPagina",0);total=reading.getInt("ultimaTotal",0);
-         subtitle=n<1||total==0?"Minha biblioteca do MEGA":reading.getString("ultimaTitulo","Última leitura");
-       }
-       setContentDescription((drawing?"Desenhar. ":"Ler. ")+subtitle+(!drawing&&n>0&&total!=0?". Página "+n+(total>0?" de "+total:""):"")+(drawing?". Segure para a galeria.":". Segure para a biblioteca."));
-       picture();
-       invalidate();
-    }
-    Bitmap b;
-    String shown="";
-    long since;
-    Paint paint = new Paint(7);
-    Path mask = new Path(), arrow = glyph("arrow");
-    RectF frame = new RectF();
-    Matrix mat = new Matrix();
-    LinearGradient fade;
-
-    Hero(boolean draw) {
-      super(Studio.this);
-      drawing = draw;
-      refreshLabel();
-      setOnLongClickListener(v->{if(drawing)gallery();else openReader("mega");return true;});
-      setFocusable(true);
-      setOnClickListener(
-          v -> {
-            if (drawing){
-               File f=currentArt();
-               if(f==null)gallery();else open(f);
-            }else reader();
-          });
-    }
-
-    void picture(){
-      final File f=source(drawing);
-      final String key=(drawing?"d":"l")+(f==null?"":f.getName()+f.lastModified());
-      if(key.equals(shown))return;
-      Bitmap hit=ready.get(key);
-      if(hit!=null){set(key,hit,f!=null,false);return;}
-      looks.execute(()->{
-        try{
-          BitmapFactory.Options o=new BitmapFactory.Options();
-          o.inPreferredConfig=Bitmap.Config.RGB_565;o.inDither=true;
-          Bitmap x;
-          if(f!=null)x=BitmapFactory.decodeFile(f.getPath(),o);
-          else try(InputStream in=getAssets().open(drawing?"capa-desenhar.jpg":"capa-ler.jpg")){x=BitmapFactory.decodeStream(in,null,o);}
-          if(x==null)return;
-          main.post(()->{
-            while(ready.size()>3)ready.remove(ready.keySet().iterator().next());
-            ready.put(key,x);
-            set(key,x,f!=null,true);
-          });
-        }catch(Exception|OutOfMemoryError e){}
-      });
-    }
-
-    private void set(String key,Bitmap x,boolean mine,boolean soft){
-      shown=key;b=x;own=mine;
-      since=soft?SystemClock.uptimeMillis():0;
-      fit(getWidth(),getHeight());
-      invalidate();
-    }
-
-    private void fit(int w,int h){
-      if(b==null||w==0||h==0)return;
-      float s = Math.max((float) w / b.getWidth(), (float) h / b.getHeight());
-      mat.setScale(s, s);
-      // A page of a comic: its upper part. The pictures of the app: their middle.
-      mat.postTranslate((w - s * b.getWidth()) * (own?.5f:.8f), (h - s * b.getHeight()) * (own&&!drawing?.05f:.47f));
-      // Anything may be under the letters when the picture is his: a darker foot.
-      fade = own
-          ? new LinearGradient(0, h, 0, 0, new int[] {0xfa071221, 0xe0091424, 0x50091424, 0x14091424}, new float[] {0, .3f, .58f, 1}, Shader.TileMode.CLAMP)
-          : new LinearGradient(0, h, w * .65f, h * .22f, new int[] {0xfe071221, 0xc6091424, 0x00091424}, new float[] {0, .36f, 1}, Shader.TileMode.CLAMP);
-    }
-
-    protected void drawableStateChanged() {
-      super.drawableStateChanged();
-      invalidate();
-    }
-
-    protected void onSizeChanged(int w, int h, int ow, int oh) {
-      frame.set(0, 0, w, h);
-      mask.reset();
-      mask.addRoundRect(frame, dp(22), dp(22), Path.Direction.CW);
-      fade = null;
-      fit(w,h);
-    }
-
-    protected void onDraw(Canvas c) {
-      int w = getWidth(), h = getHeight();
-      c.save();
-      c.clipPath(mask);
-      c.drawColor(BLOCK);
-      paint.setStyle(Paint.Style.FILL);
-      paint.setAlpha(255);
-      if (b != null) {
-        long t = SystemClock.uptimeMillis() - since;
-        if (t < 220) {
-          paint.setAlpha((int) (255 * t / 220));
-          postInvalidateDelayed(30);
-        }
-        c.drawBitmap(b, mat, paint);
-        paint.setAlpha(255);
-      }
-      if (fade != null) {
-        paint.setShader(fade);
-        c.drawRect(frame, paint);
-        paint.setShader(null);
-      }
-      float x = dp(width < 400 ? 20 : 27), y = h - x;
-      int tone = drawing ? 0xffffb080 : LIME;
-      paint.setTypeface(bold);
-      paint.setTextSize(Math.min(dp(46), h * .18f));
-      paint.setColor(TXT);
-      c.drawText(drawing ? "Desenhar" : "Ler", x, y - dp(24), paint);
-      paint.setTypeface(normal);
-      paint.setTextSize(dp(width < 420 ? 14 : 16));
-      paint.setColor(0xffebf1ff);
-      // Below zero: the comic was closed before all its pages were counted, and this is a guess.
-      String tail=drawing||n<1||total==0?"":total>0?"   ·   "+n+" / "+total:"   ·   Pág. "+n;
-      float room=Math.max(dp(20),w-2*x-dp(62)-paint.measureText(tail));
-      int fit=paint.breakText(subtitle,true,room,null);
-      String label=fit<subtitle.length()?subtitle.substring(0,Math.max(0,paint.breakText(subtitle,true,Math.max(1,room-paint.measureText("…")),null)))+"…":subtitle;
-      c.drawText(label+tail,x,y,paint);
-      if(!drawing&&n>0&&total!=0&&h>dp(125)){
-         float end=w-x-dp(66),dy=h-dp(11);
-         paint.setColor(0x60445264);
-         c.drawRect(x,dy,end,dy+dp(3),paint);
-         paint.setColor(LIME);
-         c.drawRect(x,dy,x+(end-x)*Math.min(1f,n/(float)Math.abs(total)),dy+dp(3),paint);
-      }
-      float cx = w - x - dp(22), cy = y - dp(25);
-      paint.setColor(tone);
-      c.drawCircle(cx, cy, dp(24), paint);
-      if (isPressed()) c.drawColor(0x373e5970);
-      c.translate(cx, cy);
-      c.scale(dpi, dpi);
-      c.translate(-12, -12);
-      paint.setColor(BG);
-      paint.setStyle(Paint.Style.STROKE);
-      paint.setStrokeCap(Paint.Cap.ROUND);
-      paint.setStrokeJoin(Paint.Join.ROUND);
-      paint.setStrokeWidth(2.3f);
-      c.drawPath(arrow, paint);
-      c.restore();
-    }
   }
 
   void gallery() {
@@ -728,7 +202,7 @@ public class Studio extends Skin {
     page = GALLERY;
     int tag = epoch;
     LinearLayout body = pad(col(), width < 420 ? 12 : 21, 0);
-    header(body, false);
+    header(body);
     ScrollView scroll = put(body, new ScrollView(this), W, 0, 1);
     LinearLayout list = col();
     scroll.addView(list);
@@ -852,7 +326,7 @@ public class Studio extends Skin {
           list,
           pad(
               label(
-                  "Comece por Brisa para testar a caneta. O Duo guarda o original e cria uma"
+                  "Comece por Brisa para testar a caneta. O app guarda o original e cria uma"
                       + " cópia para você desenhar.",
                   15,
                   DIM,

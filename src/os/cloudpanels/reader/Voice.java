@@ -1,0 +1,404 @@
+package os.cloudpanels.reader;
+
+import android.graphics.*;
+import android.speech.tts.*;
+import android.util.Base64;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.*;
+import org.json.*;
+import os.cloudpanels.cloude.*;
+
+/**
+ * The balloons of a page read out loud by the tablet's own voice, and in Portuguese. The assistant
+ * reads each page once; what it said is kept, so the same page never costs twice.
+ */
+final class Voice {
+  private final Reader r;
+  private final Home a;
+  private final Kit k;
+  private LinearLayout panel, list;
+  private ScrollView scroll;
+  private ImageView play;
+  private TextView state;
+  private TextToSpeech speech;
+  private boolean ready, playing, closed;
+  private int page = -1, line = -1, ticket;
+  private JSONObject script;
+  private JSONArray lines = new JSONArray();
+  private final Set<Integer> asked = new HashSet<>();
+
+  Voice(Reader r) {
+    this.r = r;
+    a = r.a;
+    k = a.k;
+  }
+
+  void open() {
+    if (r.voice != null) return;
+    if (!Oracle.on(a)) {
+      Kit.Sheet s = k.sheet("Ouvir e traduzir");
+      s.say("O assistente lê os balões da página, traduz para o português e o tablet fala em voz alta. Para isso ele precisa da sua chave da IA, a mesma do CloudPanels do iPad.");
+      s.go("Ligar o assistente", "assistant", Kit.MAIN, () -> {
+        a.leaveReader();
+        a.hall.go(Hall.ASSISTANT);
+      });
+      s.show();
+      return;
+    }
+    r.voice = this;
+    r.bars(false);
+    build();
+    speech = new TextToSpeech(a.getApplicationContext(), status -> a.main(() -> {
+      ready = status == TextToSpeech.SUCCESS;
+      if (ready) listen();
+      buttons();
+    }));
+    page();
+  }
+
+  private boolean into() {
+    return a.p.getBoolean("traduz", true);
+  }
+
+  private void build() {
+    if (panel != null) r.frame.removeView(panel);
+    boolean land = k.land();
+    panel = k.pad(k.col(), 16, 10, 16, 0);
+    panel.setBackgroundColor(0xf7101823);
+    panel.setClickable(true);
+    LinearLayout top = k.row();
+    play = k.icon("play", "Ouvir", 24, Ink.ONLIME, Ink.LIME, this::toggle);
+    k.add(top, play, 48, 46);
+    k.gap(top, 12);
+    state = k.most(k.text("", 13.5f, Ink.MUTED), 2);
+    k.add(top, state, 0, -2, 1);
+    k.gap(top, 8);
+    TextView to = k.chip("Português", into(), () -> {
+      a.p.edit().putBoolean("traduz", !into()).apply();
+      quiet();
+      build();
+      show();
+    });
+    k.add(top, to, -2, -2);
+    k.gap(top, 6);
+    k.add(top, k.icon("more", "Opções de voz", this::options), 42, 46);
+    k.add(top, k.icon("close", "Fechar", this::close), 42, 46);
+    k.put(panel, top);
+    k.gap(panel, 8);
+    scroll = new ScrollView(a);
+    list = k.pad(k.col(), 0, 0, 0, 16);
+    scroll.addView(list);
+    k.add(panel, scroll, -1, 0, 1);
+    int w = r.frame.getWidth(), h = r.frame.getHeight();
+    FrameLayout.LayoutParams lp = land ? new FrameLayout.LayoutParams(Math.round(w * .42f), -1, Gravity.RIGHT) : new FrameLayout.LayoutParams(-1, Math.round(h * .42f), Gravity.BOTTOM);
+    r.frame.addView(panel, lp);
+    // The page keeps to the part that is left.
+    FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) r.paper.getLayoutParams();
+    at.rightMargin = land ? lp.width : 0;
+    at.bottomMargin = land ? 0 : lp.height;
+    r.paper.setLayoutParams(at);
+    buttons();
+  }
+
+  void turned() {
+    r.frame.post(() -> {
+      if (closed) return;
+      build();
+      show();
+    });
+  }
+
+  private void buttons() {
+    if (play == null) return;
+    play.setImageDrawable(playing ? pause() : k.glyph("play", 24, Ink.ONLIME));
+    play.setContentDescription(playing ? "Parar" : "Ouvir");
+    play.setEnabled(ready && lines.length() > 0);
+    play.setAlpha(play.isEnabled() ? 1 : .45f);
+  }
+
+  private Ink.Glyph pause() {
+    Ink.icon("pause", "M8 5v14M16 5v14");
+    return k.glyph("pause", 24, Ink.ONLIME);
+  }
+
+  private void options() {
+    Kit.Sheet s = k.sheet("Voz");
+    int speed = a.p.getInt("rapidez", 100);
+    TextView t = s.say("Velocidade: " + speed + "%");
+    k.put(s.body, k.slider("Velocidade", 60, 180, speed, (v, done) -> {
+      t.setText("Velocidade: " + v + "%");
+      if (done) a.p.edit().putInt("rapidez", v).apply();
+    }));
+    k.gap(s.body, 8);
+    k.setting(s.body, null, "Virar a página sozinho", "Ao fim de cada página, vira e continua lendo.", k.flip("Virar sozinho", a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
+    s.go("Vozes do Android", "sound", Kit.SECOND, () -> {
+      try {
+        a.startActivity(new android.content.Intent("com.android.settings.TTS_SETTINGS"));
+      } catch (RuntimeException e) {
+        k.toast("O Android deste tablet não tem essa tela.");
+      }
+    });
+    s.say("Cada página nova usa um pouco do crédito da sua chave da IA. As já lidas ficam guardadas.");
+    s.show();
+  }
+
+  void close() {
+    if (closed) return;
+    closed = true;
+    ticket++;
+    quiet();
+    if (speech != null) speech.shutdown();
+    speech = null;
+    r.voice = null;
+    r.paper.mark = null;
+    r.frame.removeView(panel);
+    FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) r.paper.getLayoutParams();
+    at.rightMargin = at.bottomMargin = 0;
+    r.paper.setLayoutParams(at);
+  }
+
+  // ---- The page -----------------------------------------------------------------------------
+
+  /** Another page is on the screen. */
+  void page() {
+    if (closed || !r.ready || page == r.page) return;
+    boolean on = playing;
+    quiet();
+    page = r.page;
+    script = null;
+    lines = new JSONArray();
+    line = -1;
+    list.removeAllViews();
+    r.paper.mark = null;
+    state.setText("O assistente está lendo a página…");
+    buttons();
+    final int mine = ++ticket, n = page;
+    fetch(n, r.paper.leaf.pic, (o, bad) -> {
+      if (closed || mine != ticket) return;
+      if (o == null) {
+        state.setText(bad);
+        state.setOnClickListener(v -> {
+          page = -1;
+          page();
+        });
+        return;
+      }
+      state.setOnClickListener(null);
+      script = o;
+      lines = o.optJSONArray("lines") == null ? new JSONArray() : o.optJSONArray("lines");
+      show();
+      if (lines.length() == 0) {
+        state.setText("Esta página não tem falas.");
+        if (on) next();
+      } else if (on) speak(0);
+      ahead();
+    });
+  }
+
+  private interface Got {
+    void got(JSONObject o, String trouble);
+  }
+
+  private File file(int n) {
+    File d = new File(a.getFilesDir(), "vozes");
+    d.mkdirs();
+    return new File(d, r.book.id + "-" + n);
+  }
+
+  private void fetch(int n, Bitmap pic, Got then) {
+    File f = file(n);
+    final Bitmap page = pic;
+    new Thread("voz") {
+      public void run() {
+        JSONObject o = null;
+        String bad = null;
+        try {
+          byte[] kept = Stash.read(f);
+          if (kept != null) o = new JSONObject(new String(kept, "UTF-8"));
+          else {
+            o = read(page);
+            Stash.write(f, o.toString().getBytes("UTF-8"));
+          }
+        } catch (Throwable e) {
+          bad = Oracle.trouble(e);
+        }
+        final JSONObject got = o;
+        final String why = bad;
+        a.main(() -> then.got(got, why));
+      }
+    }.start();
+  }
+
+  /** The next page is read while this one is being spoken. */
+  private void ahead() {
+    if (!playing || !a.p.getBoolean("vozVira", true)) return;
+    int n = page + 1;
+    Pages.Leaf leaf = r.pages.at(n);
+    if (leaf == null || !asked.add(n) || file(n).exists()) return;
+    fetch(n, leaf.pic, (o, bad) -> asked.remove(n));
+  }
+
+  private JSONObject read(Bitmap pic) throws Exception {
+    float s = Math.min(1, 1568f / Math.max(pic.getWidth(), pic.getHeight()));
+    Bitmap b = Bitmap.createScaledBitmap(pic, Math.round(pic.getWidth() * s), Math.round(pic.getHeight() * s), true);
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    b.compress(Bitmap.CompressFormat.JPEG, 82, out);
+    if (b != pic) b.recycle();
+    String rules =
+        "You transcribe comic book pages for the read-aloud feature of a comic reader app.\n"
+            + "List the text a reader would read, in reading order: panel by panel, and within each panel balloon by balloon.\n"
+            + "Reply with JSON only (no other text, no code fence) in exactly this shape:\n"
+            + "{\"language\":\"en-US\",\"lines\":[{\"x\":0.42,\"y\":0.18,\"kind\":\"speech\",\"speaker\":\"Batman\",\"voice\":\"man\",\"tone\":\"normal\",\"text\":\"We need to go.\",\"translation\":\"Precisamos ir.\"}]}\n"
+            + "Rules:\n"
+            + "- kind: speech, thought, caption (narration box) or sfx (sound effect lettering such as BOOM).\n"
+            + "- text: the exact words, but in normal sentence case instead of ALL CAPITALS, joining words split across lines. Keep the language of the page.\n"
+            + "- x and y: the centre of the balloon, caption or sound effect, as fractions of the page width and height, two decimals.\n"
+            + "- speaker: the character speaking (their name if the story shows it, otherwise a short description in Brazilian Portuguese such as \"homem idoso\"); \"narrador\" for captions. Follow the tail of each balloon to the character it points at.\n"
+            + "- voice: one of narrator, man, woman, boy, girl, old man, old woman, creature, robot.\n"
+            + "- tone: one of normal, shout, whisper, sad, angry, scared, laugh.\n"
+            + "- language: the BCP 47 code of the lettering, such as en-US, pt-BR or es-ES.\n"
+            + "- translation: the line in natural Brazilian Portuguese as a professional comics translator would write it, keeping the character's way of speaking; the same text when it already is in Portuguese.\n"
+            + "- Leave out page numbers, credits, logos, signs and background writing that is not dialogue, a caption or a sound effect.\n"
+            + "- A page without text: \"lines\":[].";
+    JSONObject image = new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)));
+    JSONObject ask = new JSONObject().put("type", "text").put("text", r.rtl() ? "The page reads from right to left (manga)." : "The page reads from left to right.");
+    JSONObject reply = Oracle.ask(a, new JSONObject().put("max_tokens", 8192).put("system", rules).put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", new JSONArray().put(image).put(ask)))));
+    String t = Oracle.text(reply);
+    int from = t.indexOf('{'), to = t.lastIndexOf('}');
+    if (from < 0 || to < from) throw new IOException("format");
+    return new JSONObject(t.substring(from, to + 1));
+  }
+
+  private String words(JSONObject l) {
+    String t = into() ? l.optString("translation") : "";
+    return t.isEmpty() ? l.optString("text") : t;
+  }
+
+  private void show() {
+    list.removeAllViews();
+    if (script == null) return;
+    String lang = script.optString("language", "");
+    state.setText(lines.length() == 0 ? "Esta página não tem falas." : lines.length() + (lines.length() == 1 ? " fala" : " falas") + (into() && !lang.startsWith("pt") && !lang.isEmpty() && !lang.equals("und") ? ", em português" : ""));
+    for (int i = 0; i < lines.length(); i++) {
+      JSONObject l = lines.optJSONObject(i);
+      if (l == null) continue;
+      int n = i;
+      LinearLayout c = k.pad(k.col(), 12, 9);
+      c.setBackground(Ink.touch(k.density, i == line ? 0x26c5ef62 : 0x00101010, 10, i == line ? 0x66c5ef62 : 0));
+      String who = l.optString("speaker");
+      boolean effect = l.optString("kind").equals("sfx");
+      if (!who.isEmpty() && !effect) {
+        k.put(c, k.strong(who, 12.5f, Ink.LIME));
+        k.gap(c, 3);
+      }
+      TextView t = effect ? k.strong(words(l), 14, Ink.WARM) : k.text(words(l), 16, Ink.TEXT);
+      k.put(c, t);
+      if (into() && !l.optString("translation").equals(l.optString("text")) && !effect) {
+        k.gap(c, 3);
+        k.put(c, k.text(l.optString("text"), 12.5f, Ink.DIM));
+      }
+      k.act(c, () -> {
+        if (playing) speak(n);
+        else at(n);
+      });
+      k.put(list, c);
+      k.gap(list, 4);
+    }
+    buttons();
+  }
+
+  /** This is the line now: it shows in the list, and where it is on the page. */
+  private void at(int n) {
+    line = n;
+    JSONObject l = lines.optJSONObject(n);
+    r.paper.mark = l == null ? null : new PointF((float) l.optDouble("x", .5), (float) l.optDouble("y", .5));
+    r.paper.invalidate();
+    show();
+    View v = n >= 0 && n * 2 < list.getChildCount() ? list.getChildAt(n * 2) : null;
+    if (v != null) scroll.post(() -> scroll.smoothScrollTo(0, Math.max(0, v.getTop() - k.dp(30))));
+  }
+
+  // ---- Out loud -----------------------------------------------------------------------------------
+
+  private void toggle() {
+    if (playing) {
+      quiet();
+      return;
+    }
+    playing = true;
+    buttons();
+    speak(line >= 0 && line < lines.length() - 1 ? line : 0);
+    ahead();
+  }
+
+  private void quiet() {
+    playing = false;
+    if (speech != null) speech.stop();
+    buttons();
+  }
+
+  private void listen() {
+    speech.setOnUtteranceProgressListener(
+        new UtteranceProgressListener() {
+          public void onStart(String id) {}
+
+          public void onDone(String id) {
+            a.main(() -> after(id));
+          }
+
+          public void onError(String id) {
+            a.main(() -> after(id));
+          }
+        });
+  }
+
+  private void after(String id) {
+    if (closed || !playing || !id.equals(ticket + "/" + line)) return;
+    if (line + 1 < lines.length()) speak(line + 1);
+    else next();
+  }
+
+  private void next() {
+    if (!a.p.getBoolean("vozVira", true) || r.known() && page + 1 >= r.total) {
+      quiet();
+      return;
+    }
+    playing = true;
+    int now = r.page;
+    r.step(1);
+    // In guided reading the page may take a few steps.
+    if (r.page == now && r.waiting < 0 && r.guided) r.jump(now + 1, 0);
+  }
+
+  @SuppressWarnings("deprecation")
+  private void speak(int n) {
+    JSONObject l = lines.optJSONObject(n);
+    if (l == null || speech == null) {
+      quiet();
+      return;
+    }
+    at(n);
+    playing = true;
+    buttons();
+    String lang = into() || l.optString("translation").equals(l.optString("text")) ? "pt-BR" : script.optString("language", "en-US");
+    Locale to = lang.startsWith("pt") ? new Locale("pt", "BR") : Locale.forLanguageTag(lang);
+    int has = speech.isLanguageAvailable(to);
+    if (has < TextToSpeech.LANG_AVAILABLE) {
+      quiet();
+      state.setText("O Android não tem voz em " + to.getDisplayLanguage(new Locale("pt", "BR")) + ". Veja em ⋯, Vozes do Android.");
+      return;
+    }
+    speech.setLanguage(to);
+    String who = l.optString("voice"), tone = l.optString("tone");
+    float pitch = who.equals("man") ? .88f : who.equals("woman") ? 1.18f : who.equals("boy") || who.equals("girl") ? 1.42f : who.startsWith("old") ? .8f : who.equals("creature") ? .6f : who.equals("robot") ? .7f : 1;
+    float rate = a.p.getInt("rapidez", 100) / 100f * (tone.equals("shout") || tone.equals("scared") ? 1.1f : tone.equals("sad") || tone.equals("whisper") ? .9f : 1);
+    speech.setPitch(pitch);
+    speech.setSpeechRate(rate);
+    HashMap<String, String> p = new HashMap<>();
+    p.put(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, ticket + "/" + n);
+    speech.speak(words(l), TextToSpeech.QUEUE_FLUSH, p);
+    r.wake();
+  }
+}
