@@ -78,7 +78,7 @@ def _():
 def _():
     inicio()
     toca('Biblioteca')
-    espera('Seu universo' if False else 'Pastas')
+    espera('Pastas')
     time.sleep(1.5)
     foto('biblioteca-vazia')
     toca('Adicionar')
@@ -260,6 +260,3 @@ def _():
     sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
     time.sleep(2)
     foto('galeria')
-    toca('Testar')
-    time.sleep(5)
-    foto('editor')

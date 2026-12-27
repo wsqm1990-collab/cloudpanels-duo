@@ -290,6 +290,18 @@ public final class Home extends Activity {
     return d;
   }
 
+  /** A place in the library for a comic made on this tablet. Null: there is no room for it. */
+  public static File shelf(android.content.Context c, String title) {
+    File d = new File(c.getFilesDir(), "Imports");
+    d.mkdirs();
+    if (d.getUsableSpace() < 60L * ArchiveIndex.MB) return null;
+    String base = title.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", " ").replaceAll(" +", " ").trim();
+    if (base.isEmpty()) base = "Minha HQ";
+    File f = new File(d, base + ".cbz");
+    for (int i = 2; f.exists(); i++) f = new File(d, base + " " + i + ".cbz");
+    return f;
+  }
+
   void fileIntent(boolean restore) {
     try {
       startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), restore ? 53 : 51);

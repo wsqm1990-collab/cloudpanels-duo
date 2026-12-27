@@ -203,12 +203,40 @@ final class Reader implements Pages.Screen {
   void turned() {
     chrome();
     if (voice != null) voice.turned();
+    sides();
+  }
+
+  /** Two pages side by side: the tablet lying down, whole pages, and nothing else beside them. */
+  private boolean side() {
+    return p.getBoolean("dupla", true) && k.land() && !guided && voice == null && p.getInt("fit", 0) == 0;
+  }
+
+  /** One page at a time or two, whatever fits now. True: the page on the screen was asked for again. */
+  boolean sides() {
+    if (pages == null || !pages.pairs(side(), rtl())) return false;
+    if (stopped || !ready && waiting < 0) return true;
+    ask(waiting >= 0 ? waiting : page, guided ? 0 : which, 0);
+    return true;
+  }
+
+  /** How many pages are on the screen, and whether one is among them. */
+  int span() {
+    return paper.leaf == null ? 1 : paper.leaf.span;
+  }
+
+  private boolean on(int n) {
+    return n >= page && n < page + span();
+  }
+
+  private String here() {
+    return span() == 2 ? (page + 1) + "–" + number(page + 1) : number(page);
   }
 
   /** Something about how one reads was changed. */
   void changed() {
     wake();
     if (pages != null) pages.panels(guided, rtl());
+    if (sides()) return;
     if (ready && guided && paper.leaf != null) {
       boxes = Panels.detect(paper.leaf.pic, rtl());
       which = boxes.isEmpty() ? -1 : 0;
@@ -248,15 +276,16 @@ final class Reader implements Pages.Screen {
     if (at.done && total > 0 && page >= total - 1) page = panel = 0;
     pages = new Pages(a, book, a.stash, this, p.getBoolean("eco", false) ? 1000 : 1730, page, total);
     pages.panels(guided, rtl());
+    pages.pairs(side(), rtl());
     if (book.remote != null) book.monitor = percent -> a.main(() -> whole(percent));
     pages.start();
-    ask(page, panel, 1);
+    ask(page, panel, 0);
   }
 
   /** Asked to begin somewhere else. */
   void first(int n) {
     untouched = false;
-    ask(n, 0, 1);
+    ask(n, 0, 0);
   }
 
   private void whole(int percent) {
@@ -296,8 +325,8 @@ final class Reader implements Pages.Screen {
     if (progress == null) return;
     progress.setEnabled(ready);
     progress.span(Math.max(1, total - 1));
-    if (!interaction) progress.set(page);
-    number.setText(number(page));
+    if (!interaction) progress.set(on(total - 1) ? total - 1 : page);
+    number.setText(here());
     if (controls) tools();
   }
 
@@ -342,7 +371,7 @@ final class Reader implements Pages.Screen {
     eyes.shutdownNow();
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (pages != null) pages.stop();
-    if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.pic);
+    if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.face());
     paper.leaf = paper.other = null;
     paper.patch = null;
     paper.balloon = null;
@@ -401,7 +430,7 @@ final class Reader implements Pages.Screen {
       paper.invalidate(); // It may be the neighbour being pulled in.
       return;
     }
-    Pages.Leaf leaf = pages.at(n);
+    Pages.Leaf leaf = pages.at(n, waitWay);
     if (leaf == null) return;
     int panel = waitPanel, way = waitWay;
     settled();
@@ -411,7 +440,7 @@ final class Reader implements Pages.Screen {
   public void counted() {
     if (stopped) return;
     int before = total;
-    if (known() || pages.count > total) total = Math.max(pages.count, ready ? page + 1 : 1);
+    if (known() || pages.count > total) total = Math.max(pages.count, ready ? page + span() : 1);
     if (!ready || total == before && !known()) return;
     update();
     if (known()) remember();
@@ -419,11 +448,15 @@ final class Reader implements Pages.Screen {
 
   public void moved(int from, int to) {
     if (stopped) return;
-    if (waiting == from) waiting = to;
+    if (waiting == from) {
+      waiting = to;
+      waitWay = 0;
+    }
     if (page != from) return;
     page = to;
     update();
     remember();
+    if (span() == 2) ask(to, 0, 0); // Another one goes beside it now.
   }
 
   public void trouble(int n, Throwable e) {
@@ -433,7 +466,7 @@ final class Reader implements Pages.Screen {
       // Past the last page, found only now; or the file is shorter than it was.
       settled();
       total = pages.count;
-      if (ready && page + 1 >= total) complete();
+      if (ready && page + span() >= total) complete();
       else ask(Math.max(0, total - 1), 0, -1);
       return;
     }
@@ -452,18 +485,19 @@ final class Reader implements Pages.Screen {
 
   private void present(int n, int panel, Pages.Leaf leaf, int way) {
     Meter.end(Meter.TURN);
-    boolean near = ready && Math.abs(n - page) == 1 && paper.leaf != null && !guided;
-    if (near && motion() < 2) paper.bring(leaf, way, () -> arrive(n, panel, leaf, way < 0));
-    else arrive(n, panel, leaf, way < 0);
+    boolean after = leaf.first == page + span(), before = leaf.first + leaf.span == page;
+    if (ready && (after || before) && paper.leaf != null && !guided && motion() < 2) paper.bring(leaf, before ? -1 : 1, () -> arrive(panel, leaf, way < 0));
+    else arrive(panel, leaf, way < 0);
   }
 
-  private void arrive(int n, int panel, Pages.Leaf leaf, boolean backwards) {
+  private void arrive(int panel, Pages.Leaf leaf, boolean backwards) {
     if (stopped) return;
     boolean first = !ready;
+    int n = leaf.first;
     if (!first && n != page) untouched = false;
     page = n;
     ready = true;
-    total = Math.max(total, page + 1);
+    total = Math.max(total, page + leaf.span);
     paper.leaf = leaf;
     paper.patch = null;
     loading.setVisibility(View.GONE);
@@ -479,14 +513,14 @@ final class Reader implements Pages.Screen {
     listen(leaf);
     pace();
     if (tip != null && !first) {
-      if (n == tip.page - 1) k.toast("✦ O trecho da dica começa aqui");
-      else if (tip.end > 0 && n == tip.end) k.toast("✦ Fim do trecho da dica");
+      if (tip.page > 0 && on(tip.page - 1)) k.toast("✦ O trecho da dica começa aqui");
+      else if (tip.end > 0 && on(tip.end)) k.toast("✦ Fim do trecho da dica");
     }
     if (first) {
       Meter.end(Meter.OPEN);
       a.opened(this);
     }
-    if (known() && page + 1 == total && total > 1 && !displayedLast && !first) {
+    if (known() && page + span() == total && total > 1 && !displayedLast && !first) {
       displayedLast = true;
       k.toast(
           "Última página · avance para concluir");
@@ -495,8 +529,8 @@ final class Reader implements Pages.Screen {
 
   void jump(int n, int panel) {
     paper.hurry();
-    if (!ready || n == page && waiting < 0 && !guided) return;
-    ask(n, panel, 1);
+    if (!ready || on(n) && waiting < 0 && !guided) return;
+    ask(n, panel, 0);
   }
 
   /** 0: the page slides, 1: it fades into the next, 2: it just changes. */
@@ -527,7 +561,7 @@ final class Reader implements Pages.Screen {
       // Still waiting for the next one: the other way goes back to the page on the screen.
       if (delta * waitWay < 0) {
         settled();
-        pages.want(page, 1);
+        pages.want(page, 0);
       }
       return;
     }
@@ -544,7 +578,7 @@ final class Reader implements Pages.Screen {
         return;
       }
     }
-    int next = page + delta;
+    int next = delta > 0 ? page + span() : page - 1;
     if (next < 0) {
       paper.back();
       return;
@@ -609,7 +643,7 @@ final class Reader implements Pages.Screen {
     hush();
     if (asked) step(1);
     else pace();
-    listen(pages.at(page + 1));
+    listen(pages.at(page + span(), 1));
   }
 
   /** The balloons of the page, or only those of the panel. */
@@ -656,7 +690,7 @@ final class Reader implements Pages.Screen {
 
   private void beat() {
     if (stopped || !ready || steps() != 2 || controls || voice != null || !k.open.isEmpty() || waiting >= 0) return;
-    if (known() && page + 1 >= total && said + 1 >= mine.size() && which < 0) return;
+    if (known() && page + span() >= total && said + 1 >= mine.size() && which < 0) return;
     step(1);
   }
 
@@ -699,7 +733,7 @@ final class Reader implements Pages.Screen {
       p.edit().putBoolean("corte", !cut).apply();
       paper.reset(false);
     });
-    big(s, row, 4, "grid", "Páginas", number(page), false, this::navigator);
+    big(s, row, 4, "grid", "Páginas", here(), false, this::navigator);
     big(s, row, 5, "reading", "Marcar", "Esta página", false, this::bookmarks);
     big(s, row, 6, "sun", "Aparência", "Brilho e fundo", false, this::options);
     big(s, row, 7, "globe", "Ouvir e traduzir", "Com o assistente", false, () -> new Voice(this).open());
@@ -732,7 +766,7 @@ final class Reader implements Pages.Screen {
 
   /** The other devices went further in this same comic. */
   void elsewhere(Sync.Place there) {
-    if (stopped || there == null || there.page == page && ready) return;
+    if (stopped || there == null || on(there.page) && ready) return;
     int n = known() ? Math.min(there.page, total - 1) : there.page;
     if (untouched && SystemClock.elapsedRealtime() - openedAt < 25000) {
       k.toast("Página " + (n + 1) + ", onde você parou no outro aparelho");
@@ -753,7 +787,7 @@ final class Reader implements Pages.Screen {
   private void jumpTo(int n, Sync.Place there) {
     paper.hurry();
     a.together.follow(book.id, there); // The same place at the same time, not a new reading of it.
-    ask(n, guided && !there.whole ? there.panel : 0, 1);
+    ask(n, guided && !there.whole ? there.panel : 0, 0);
   }
 
   void complete() {
@@ -761,7 +795,7 @@ final class Reader implements Pages.Screen {
     Places.Place done = places.get(book.id).copy();
     done.done = true;
     done.later = false;
-    done.page = page;
+    done.page = page + span() - 1;
     done.total = Math.max(total, 1);
     done.time = done.change = System.currentTimeMillis();
     places.put(book.id, done);
@@ -802,6 +836,10 @@ final class Reader implements Pages.Screen {
     guided = !guided;
     p.edit().putBoolean("guided", guided).apply();
     pages.panels(guided, rtl());
+    if (sides()) {
+      if (guided) bars(false);
+      return;
+    }
     boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : new ArrayList<RectF>();
     which = boxes.isEmpty() ? -1 : 0;
     moved();
@@ -829,11 +867,17 @@ final class Reader implements Pages.Screen {
     k.gap(s.body, 10);
     three(s, "Fundo", PAPERS, "bg", this::appearance);
     k.gap(s.body, 10);
-    three(s, "Enquadramento", FITS, "fit", () -> paper.reset(false));
+    three(s, "Enquadramento", FITS, "fit", () -> {
+      if (!sides()) paper.reset(false);
+    });
     k.gap(s.body, 12);
     k.setting(s.body, null, "Cortar margens", "Tira a borda branca ou preta e deixa o desenho maior.", k.flip("Cortar margens", p.getBoolean("corte", false), yes -> {
       p.edit().putBoolean("corte", yes).apply();
       paper.reset(false);
+    }));
+    k.setting(s.body, null, "Duas páginas com o tablet deitado", "Lado a lado, como uma revista aberta. A capa e as páginas largas ficam sozinhas.", k.flip("Duas páginas deitado", p.getBoolean("dupla", true), yes -> {
+      p.edit().putBoolean("dupla", yes).apply();
+      sides();
     }));
     k.setting(s.body, null, "Escurecer os outros quadros", "Na leitura por quadro, o resto da página aparece apagado.", k.flip("Escurecer os outros", p.getBoolean("dim", false), yes -> {
       p.edit().putBoolean("dim", yes).apply();
@@ -842,7 +886,7 @@ final class Reader implements Pages.Screen {
     s.go("Voltar ao normal", null, Kit.SECOND, () -> {
       p.edit().remove("bg").remove("brightness").remove("contrast").remove("fit").remove("corte").apply();
       appearance();
-      paper.reset(false);
+      if (!sides()) paper.reset(false);
     });
     s.show();
   }
@@ -959,7 +1003,7 @@ final class Reader implements Pages.Screen {
   private View small(Kit.Sheet s, int n) {
     LinearLayout card = k.pad(k.col(), 5, 5, 5, 7);
     card.setGravity(Gravity.CENTER_HORIZONTAL);
-    boolean here = n == page;
+    boolean here = on(n);
     card.setBackground(Ink.touch(k.density, here ? 0x2ac5ef62 : Ink.DEEP, 9, here ? Ink.LIME : Ink.LINE));
     ImageView im = new ImageView(a);
     im.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -971,8 +1015,8 @@ final class Reader implements Pages.Screen {
       s.close();
       jump(n, 0);
     });
-    Pages.Leaf leaf = pages.at(n);
-    if (leaf != null) im.setImageBitmap(leaf.pic);
+    Pages.Leaf leaf = pages.at(n, 0);
+    if (leaf != null && leaf.span == 1) im.setImageBitmap(leaf.pic);
     else if (pages.near(n) || Net.free(a)) pages.thumb(n, im::setImageBitmap); // From far away too, with Wi-Fi.
     return card;
   }
@@ -1555,7 +1599,7 @@ final class Reader implements Pages.Screen {
       }
       if (slide != 0 && !guided) {
         int way = (slide < 0 ? 1 : -1) * (rtl() ? -1 : 1);
-        Pages.Leaf side = other != null ? other : pages.at(page + way);
+        Pages.Leaf side = other != null ? other : way > 0 ? pages.at(page + span(), 1) : pages.at(page - 1, -1);
         if (side != null && !side.pic.isRecycled()) {
           float[] v = place(side.pic, -1, way < 0);
           float sw = side.pic.getWidth() * v[0] / 2, sh = side.pic.getHeight() * v[0] / 2;

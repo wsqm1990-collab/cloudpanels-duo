@@ -37,6 +37,7 @@ final class Films {
     if (kind == 5) sketch(c, t);
     if (kind == 6) panel(c, t);
     if (kind == 7) start(c, t);
+    if (kind == 8) write(c, t);
     c.restore();
   }
 
@@ -96,12 +97,24 @@ final class Films {
     box(c, 20.5f, 38.4f, 6, 1.2f, .6f, LIME);
     p.setColor(LIME);
     c.drawCircle(w - 7.4f, 39.6f, 3, p);
-    box(c, 3, 46.5f, w - 6, 14.6f, 2.4f, lit == 1 ? 0xfff29a6b : 0xffd97c52);
+    float half = (w - 7.4f) / 2, right = 4.4f + half;
+    box(c, 3, 46.5f, half, 14.6f, 2.4f, lit == 1 ? 0xfff29a6b : 0xffd97c52);
     p.setColor(0xfffff0c8);
-    c.drawCircle(w - 13, 52.6f, 4.8f, p);
-    fox(c, w - 13, 54);
-    word(c, "Desenhar", 6, 57.4f, 4.4f, 0xffffffff, false);
+    c.drawCircle(3 + half / 2, 52, 4.4f, p);
+    fox(c, 3 + half / 2, 53.4f);
+    box(c, right, 46.5f, half, 14.6f, 2.4f, lit == 3 ? 0xff3d7ba3 : 0xff2a5877);
+    leaf(c, right + half / 2, 53, 9.5f);
     for (int i = 0; i < 4; i++) box(c, 3 + i * (w - 4.6f) / 4, 63, (w - 4.6f) / 4 - 1.4f, 6.4f, 1.6f, i == 0 || lit == 2 && i == 1 ? LIME : CARD);
+    c.restore();
+  }
+
+  /** A leaf of a calendar, its middle at x, y. */
+  private void leaf(Canvas c, float x, float y, float side) {
+    c.save();
+    c.rotate(-4, x, y);
+    box(c, x - side * .46f, y - side * .5f, side * .92f, side, side * .1f, 0xfff8f2e4);
+    box(c, x - side * .46f, y - side * .5f, side * .92f, side * .24f, side * .1f, 0xffe2583e);
+    word(c, "27", x, y + side * .3f, side * .5f, 0xff22262f, true);
     c.restore();
   }
 
@@ -254,6 +267,63 @@ final class Films {
     ripple(c, 52, 44, part(t, .2f, .44f));
     ripple(c, 52, 64, part(t, .7f, .94f));
     hand(c, 52, 44 + 20 * go, down, false);
+  }
+
+  /** A page written by hand, and the day that gets a mark in the month. */
+  private void write(Canvas c, float t) {
+    tablet(c, 8, 9, 48, 72);
+    box(c, 8, 9, 48, 72, 1.2f, 0xfff7f1e3);
+    p.setColor(0xffd9cdb2);
+    for (float y = 22; y < 78; y += 7) c.drawRect(8, y, 56, y + .5f, p);
+    p.setColor(0xffeab5ab);
+    c.drawRect(14, 9, 14.6f, 81, p);
+    // Three lines of writing, one after the other.
+    float go = part(t, .06f, .62f) * 3, px = 0, py = 0;
+    for (int i = 0; i < 3; i++) {
+      float k = Math.max(0, Math.min(1, go - i)), len = i == 1 ? 34 : i == 2 ? 24 : 30, y = 21 + 14 * i;
+      if (k <= 0) continue;
+      path.rewind();
+      for (int j = 0; j <= 60 * k; j++) {
+        float u = j / 60f, x = 17 + len * u, h = (float) (Math.sin(u * 34 + i * 2) * 2.1 + Math.sin(u * 15 + i) * 1.1);
+        px = x;
+        py = y - 2.6f + h;
+        if (j == 0) path.moveTo(px, py);
+        else path.lineTo(px, py);
+      }
+      line(c, 0xff24508f, 1.1f);
+    }
+    // The month, with the day that lights up.
+    float in = part(t, .5f, .66f) - part(t, .95f, 1), lit = part(t, .72f, .8f);
+    if (in > 0) {
+      c.save();
+      c.translate(0, 8 * (1 - in));
+      box(c, 58.8f, 27.8f, 38.4f, 38.4f, 3.6f, INK);
+      box(c, 60, 29, 36, 36, 3, 0xff172838);
+      word(c, "dezembro", 63, 36, 4.6f, 0xfff3f5f8, false);
+      for (int i = 0; i < 28; i++) {
+        boolean day = i == 17;
+        float x = 63 + i % 7 * 4.6f, y = 40 + i / 7 * 6;
+        box(c, x, y, 3.6f, 4.6f, .8f, day && lit > 0 ? 0xff8fd3ff : 0xff2b3f55);
+      }
+      if (lit > 0) ripple(c, 63 + 3 * 4.6f + 1.8f, 54.3f, part(t, .72f, .94f), 0x8fd3ff);
+      c.restore();
+    }
+    if (t < .64f && go > 0) {
+      // The pen, with its tip where the ink is.
+      c.save();
+      c.translate(px, py);
+      c.rotate(38);
+      box(c, -1.9f, -26.9f, 3.8f, 24, 1.6f, INK);
+      box(c, -1.2f, -26.2f, 2.4f, 21, 1, LIME);
+      path.rewind();
+      path.moveTo(-1.6f, -4);
+      path.lineTo(1.6f, -4);
+      path.lineTo(0, 0);
+      path.close();
+      p.setColor(INK);
+      c.drawPath(path, p);
+      c.restore();
+    }
   }
 
   private void panel(Canvas c, float t) {

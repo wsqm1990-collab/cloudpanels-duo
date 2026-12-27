@@ -11,6 +11,7 @@ import android.widget.*;
 import java.io.File;
 import java.util.*;
 import os.cloudpanels.duo.lite.R;
+import os.cloudpanels.notes.Store;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Shelves;
 import os.cloudpanels.reader.Together;
@@ -28,6 +29,7 @@ public final class Desk extends Activity {
   private TextView clock, date, news;
   private Read read;
   private Draw draw;
+  private Write write;
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -46,13 +48,14 @@ public final class Desk extends Activity {
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     Health.watch(this);
+    os.cloudpanels.notes.Pictures.ready();
     k = new Kit(this);
     pref = getSharedPreferences("prefs", MODE_PRIVATE);
     reading = getSharedPreferences("independent", MODE_PRIVATE);
     together = Together.of(this);
     if (!reading.contains("vol")) reading.edit().putBoolean("vol", true).apply();
     if (!pref.contains("dedicated")) pref.edit().putBoolean("dedicated", true).apply();
-    if (!pref.getBoolean("tour050", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
+    if (!pref.getBoolean("tour060", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
     else if (state != null && state.getInt("page") == SETTINGS) settings();
     else start();
     Health.wake(this);
@@ -151,9 +154,12 @@ public final class Desk extends Activity {
   /** The tutorial: by itself the first time, and whenever it is asked for. */
   private void tour() {
     page = TOUR;
-    pref.edit().putBoolean("tour050", true).apply();
+    // Who already saw the first one goes straight to what is new.
+    boolean seen = pref.getBoolean("tour050", false) && !pref.getBoolean("tour060", false);
+    pref.edit().putBoolean("tour050", true).putBoolean("tour060", true).apply();
     tour = new Tour(k, this::start);
     root(tour.view());
+    if (seen) tour.go(5);
   }
 
   private void go(String activity, String where) {
@@ -169,8 +175,10 @@ public final class Desk extends Activity {
     go("os.cloudpanels.reader.Home", where);
   }
 
-  private void toDraw(String where) {
-    go("os.cloudpanels.studio.Easel", where);
+  /** art: the drawing to go on with. Null: all of them. */
+  private void toDraw(File art) {
+    startActivity(new Intent().setClassName(this, art == null ? "os.cloudpanels.brisa.Gallery" : "os.cloudpanels.brisa.Atelier").putExtra("arquivo", art == null ? null : art.getName()));
+    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
   }
 
   // ---- The first screen ----------------------------------------------------------------
@@ -221,7 +229,11 @@ public final class Desk extends Activity {
     }
     k.add(doors, read = new Read(), Kit.FILL, 0, 1.16f);
     k.gap(doors, 16);
-    k.add(doors, draw = new Draw(), Kit.FILL, 0, 1);
+    LinearLayout two = k.row();
+    k.add(two, draw = new Draw(), 0, Kit.FILL, 1);
+    k.gap(two, 16);
+    k.add(two, write = new Write(), 0, Kit.FILL, 1);
+    k.add(doors, two, Kit.FILL, 0, 1);
     if (!land) k.gap(all, 16);
     k.add(first, quick(), Kit.FILL, land ? 88 : 96);
     root(all);
@@ -262,6 +274,7 @@ public final class Desk extends Activity {
     if (page != START || read == null || !active) return;
     read.fill();
     draw.fill();
+    write.fill();
     String s = Health.calm()
         ? "O app fechou sozinho 2 vezes. Toque para ver."
         : Care.fresh != null ? "Versão nova do CLOUDE OS. Toque para atualizar." : together.on() ? "Junto com o iPad   ·   " + together.state() : "";
@@ -379,42 +392,48 @@ public final class Desk extends Activity {
     }
   }
 
-  /** Back to the drawing, or into the gallery. */
-  private final class Draw extends FrameLayout {
-    private final Pic pic = new Pic(Desk.this, k.dp(20));
-    private final TextView what;
+  /** What the two doors below have in common: a picture, a name, a line, and a button to the rest. */
+  private abstract class Door extends FrameLayout {
+    final TextView what;
 
-    Draw() {
+    Door(View picture, String name, String icon, String all, Runnable open, Runnable rest) {
       super(Desk.this);
-      pic.shade = .62f;
-      pic.fy = .22f;
-      addView(pic, new LayoutParams(-1, -1));
-      LinearLayout foot = k.pad(k.row(), 20, 16);
+      addView(picture, new LayoutParams(-1, -1));
+      LinearLayout foot = k.pad(k.row(), 16, 14, 12, 13);
+      foot.setGravity(Gravity.BOTTOM);
       LinearLayout copy = k.col();
-      k.put(copy, k.title("Desenhar", 27));
+      k.put(copy, k.title(name, k.width() < 420 ? 20 : 24));
       k.gap(copy, 3);
-      what = k.put(copy, k.one(k.text("", 15, 0xffe3dfe6)));
+      what = k.put(copy, k.most(k.text("", 13.5f, 0xffe3e3ea), 2));
       k.add(foot, copy, 0, -2, 1);
-      TextView all = k.button("Galeria", "grid", Kit.SECOND, () -> toDraw("galeria"));
-      all.setBackground(Ink.touch(k.density, 0xcc1b1420, 11, 0x40ffffff));
-      k.add(foot, all, -2, 46);
+      k.gap(foot, 6);
+      ImageView v = k.icon(icon, all, 21, Ink.TEXT, 0, rest);
+      v.setBackground(Ink.touch(k.density, 0xb8141a24, 13, 0x40ffffff));
+      k.add(foot, v, 46, 46);
       addView(foot, new LayoutParams(-1, -2, Gravity.BOTTOM));
       View press = new View(Desk.this);
       press.setBackground(Ink.touch(k.density, 0, 20, 0));
       addView(press, 1, new LayoutParams(-1, -1));
-      k.act(press, this::open);
-      press.setContentDescription("Desenhar");
+      k.act(press, open);
+      press.setContentDescription(name);
     }
 
-    private File art() {
-      String id = pref.getString("lastArt", "");
-      if (!id.endsWith(".cpstudio") || id.indexOf('/') >= 0) return null;
-      File f = new File(new File(getFilesDir(), "desenhos"), id);
-      return f.isFile() ? f : null;
+    abstract void fill();
+  }
+
+  /** Back to the drawing, or into the gallery. */
+  private final class Draw extends Door {
+    private final Pic pic;
+
+    Draw() {
+      this(new Pic(Desk.this, k.dp(20)));
     }
 
-    private void open() {
-      toDraw(art() != null ? "continuar" : "galeria");
+    private Draw(Pic p) {
+      super(p, "Desenhar", "grid", "Galeria", () -> toDraw(Health.calm() ? null : art()), () -> toDraw(null));
+      pic = p;
+      pic.shade = .62f;
+      pic.fy = .22f;
     }
 
     void fill() {
@@ -422,6 +441,111 @@ public final class Desk extends Activity {
       what.setText(art == null ? "Comece um desenho novo" : pref.getString("lastArtName", "Continuar o desenho"));
       boolean mine = art != null && !Health.calm() && art.getName().equals(pref.getString("lookOf", "")) && look.isFile();
       pic.load(mine ? look : null, "capa-desenhar.jpg", 380);
+    }
+  }
+
+  /** The last drawing. Null: there is none. */
+  private File art() {
+    String id = pref.getString("lastArt", "");
+    if (!id.endsWith(".cpstudio") || id.indexOf('/') >= 0 || Health.stuck(this, id)) return null;
+    File f = new File(new File(getFilesDir(), "desenhos"), id);
+    return f.isFile() ? f : null;
+  }
+
+  private void toWrite(int part) {
+    startActivity(new Intent().setClassName(this, "os.cloudpanels.notes.Planner").putExtra("parte", part));
+    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+  }
+
+  /** The agenda, with the leaf of today, and the notebooks. */
+  private final class Write extends Door {
+    Write() {
+      super(new Day(), "Escrever", "notebook", "Cadernos", () -> toWrite(0), () -> toWrite(1));
+    }
+
+    void fill() {
+      String[] s = Store.of(Desk.this).next();
+      what.setText(s == null ? "Nada marcado para hoje" : s[1].isEmpty() ? s[0] : s[1] + ": " + s[0]);
+      getChildAt(0).invalidate();
+    }
+  }
+
+  /** A leaf of a calendar with the day of today, on a table at night. Painted once for each day. */
+  private final class Day extends View {
+    private final android.graphics.Paint p = new android.graphics.Paint(3);
+    private final android.graphics.RectF r = new android.graphics.RectF();
+    private android.graphics.Bitmap pic;
+    private int day;
+
+    Day() {
+      super(Desk.this);
+    }
+
+    protected void onDraw(android.graphics.Canvas c) {
+      int w = getWidth(), h = getHeight(), today = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+      if (w == 0 || h == 0) return;
+      if (pic == null || day != today || pic.getWidth() != w || pic.getHeight() != h) {
+        pic = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        day = today;
+        paint(new android.graphics.Canvas(pic), w, h);
+        p.reset();
+        p.setFlags(3);
+        p.setShader(new android.graphics.BitmapShader(pic, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP));
+      }
+      r.set(0, 0, w, h);
+      c.drawRoundRect(r, 20 * k.density, 20 * k.density, p);
+    }
+
+    private void paint(android.graphics.Canvas c, float w, float h) {
+      float u = k.density, side = Math.min(w * .62f, h * .58f), round = 9 * u;
+      p.reset();
+      p.setFlags(3);
+      p.setShader(new android.graphics.LinearGradient(0, 0, w * .5f, h, 0xff2a5877, 0xff0d1a27, android.graphics.Shader.TileMode.CLAMP));
+      c.drawPaint(p);
+      p.setShader(null);
+      p.setColor(0x14ffffff);
+      c.drawCircle(w * .82f, h * .16f, w * .34f, p);
+      Calendar t = Calendar.getInstance();
+      c.save();
+      c.translate(w * .5f, h * .07f + side * .5f);
+      for (int i = 0; i < 2; i++) {
+        // The leaf of tomorrow, a little turned, and over it the one of today.
+        c.save();
+        c.rotate(i == 0 ? 7 : -3);
+        r.set(-side * .46f, -side * .5f, side * .46f, side * .5f);
+        p.setColor(0x33000000);
+        c.save();
+        c.translate(0, 4 * u);
+        c.drawRoundRect(r, round, round, p);
+        c.restore();
+        p.setColor(i == 0 ? 0xffd9cfb8 : 0xfff8f2e4);
+        c.drawRoundRect(r, round, round, p);
+        if (i == 1) {
+          android.graphics.Path head = new android.graphics.Path();
+          float left = r.left, up = r.top, right = r.right;
+          head.addRoundRect(new android.graphics.RectF(left, up, right, up + side * .235f), new float[] {round, round, round, round, 0, 0, 0, 0}, android.graphics.Path.Direction.CW);
+          p.setColor(0xffe2583e);
+          c.drawPath(head, p);
+          p.setTextAlign(android.graphics.Paint.Align.CENTER);
+          p.setTypeface(k.semi);
+          p.setTextSize(side * .115f);
+          p.setColor(0xfffff4ea);
+          c.drawText(MONTHS[t.get(Calendar.MONTH)].toUpperCase(new Locale("pt")), 0, up + side * .16f, p);
+          p.setTypeface(Ink.title(Desk.this));
+          p.setTextSize(side * .47f);
+          p.setColor(0xff22262f);
+          c.drawText("" + t.get(Calendar.DAY_OF_MONTH), 0, up + side * .69f, p);
+          p.setTypeface(k.medium);
+          p.setTextSize(side * .1f);
+          p.setColor(0xff8a7f69);
+          c.drawText(DAYS[t.get(Calendar.DAY_OF_WEEK) - 1].replace("-feira", ""), 0, up + side * .87f, p);
+        }
+        c.restore();
+      }
+      c.restore();
+      p.setShader(new android.graphics.LinearGradient(0, h * .52f, 0, h, 0x000d1a27, 0xf00a141e, android.graphics.Shader.TileMode.CLAMP));
+      c.drawPaint(p);
+      p.setShader(null);
     }
   }
 

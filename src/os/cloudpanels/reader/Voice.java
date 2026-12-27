@@ -55,7 +55,7 @@ final class Voice {
       if (ready) listen();
       buttons();
     }));
-    page();
+    if (!r.sides()) page(); // Otherwise the page comes again alone, and then it is read.
   }
 
   private boolean into() {
@@ -133,6 +133,14 @@ final class Voice {
     }));
     k.gap(s.body, 8);
     k.setting(s.body, null, "Virar a página sozinho", "Ao fim de cada página, vira e continua lendo.", k.flip("Virar sozinho", a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
+    k.setting(s.body, null, "Música de fundo", "Acompanha o clima de cada página: calma, tensa, de ação. Feita aqui no tablet.", k.flip("Música de fundo", music(), yes -> {
+      a.p.edit().putBoolean("vozMusica", yes).apply();
+      scene();
+    }));
+    k.setting(s.body, null, "Sons e efeitos", "Chuva, cidade, vento, e as letras grandes viram som: BOOM, CRASH, TOC TOC.", k.flip("Sons e efeitos", effects(), yes -> {
+      a.p.edit().putBoolean("vozSons", yes).apply();
+      scene();
+    }));
     s.go("Vozes do Android", "sound", Kit.SECOND, () -> {
       try {
         a.startActivity(new android.content.Intent("com.android.settings.TTS_SETTINGS"));
@@ -144,11 +152,58 @@ final class Voice {
     s.show();
   }
 
+  // ---- Music and sounds ------------------------------------------------------------------------------
+
+  private Band band;
+
+  private boolean music() {
+    return a.p.getBoolean("vozMusica", false);
+  }
+
+  private boolean effects() {
+    return a.p.getBoolean("vozSons", false);
+  }
+
+  /** What is heard behind the voice now. Only while it reads. */
+  private void scene() {
+    boolean on = playing && (music() || effects());
+    if (band == null && !on) return;
+    if (band == null) band = new Band();
+    band.set(music(), effects());
+    if (!on || script == null) {
+      band.hush();
+      return;
+    }
+    band.scene(script.optString("mood", guess()), strength(), script.optString("ambience", "none"));
+  }
+
+  private int strength() {
+    return script == null ? 2 : Math.max(1, Math.min(3, script.optInt("intensity", 2)));
+  }
+
+  /** A page read before there was music: from the way they talk. */
+  private String guess() {
+    int all = 0, loud = 0, sad = 0, glad = 0, big = 0;
+    for (int i = 0; i < lines.length(); i++) {
+      JSONObject l = lines.optJSONObject(i);
+      if (l == null) continue;
+      String tone = l.optString("tone");
+      all++;
+      if (tone.equals("shout") || tone.equals("angry") || tone.equals("scared")) loud++;
+      if (tone.equals("sad")) sad++;
+      if (tone.equals("laugh")) glad++;
+      if (l.optString("kind").equals("sfx")) big++;
+    }
+    return all == 0 ? "calm" : big > 0 && loud > 0 ? "action" : loud * 2 >= all ? "tense" : sad * 2 >= all ? "sad" : glad * 2 >= all ? "happy" : "calm";
+  }
+
   void close() {
     if (closed) return;
     closed = true;
     ticket++;
     quiet();
+    if (band != null) band.close();
+    band = null;
     if (speech != null) speech.shutdown();
     speech = null;
     r.voice = null;
@@ -157,6 +212,7 @@ final class Voice {
     FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) r.paper.getLayoutParams();
     at.rightMargin = at.bottomMargin = 0;
     r.paper.setLayoutParams(at);
+    r.sides();
   }
 
   // ---- The page -----------------------------------------------------------------------------
@@ -165,7 +221,8 @@ final class Voice {
   void page() {
     if (closed || !r.ready || page == r.page) return;
     boolean on = playing;
-    quiet();
+    if (on) still();
+    else quiet();
     page = r.page;
     script = null;
     lines = new JSONArray();
@@ -178,6 +235,7 @@ final class Voice {
     fetch(n, r.paper.leaf.pic, (o, bad) -> {
       if (closed || mine != ticket) return;
       if (o == null) {
+        quiet();
         state.setText(bad);
         state.setOnClickListener(v -> {
           page = -1;
@@ -191,7 +249,15 @@ final class Voice {
       show();
       if (lines.length() == 0) {
         state.setText("Esta página não tem falas.");
-        if (on) next();
+        if (on) {
+          // Nobody talks here: some time to look at it, with its music.
+          playing = true;
+          buttons();
+          scene();
+          a.handler.postDelayed(() -> {
+            if (!closed && playing && mine == ticket) next();
+          }, 3500);
+        }
       } else if (on) speak(0);
       ahead();
     });
@@ -235,7 +301,7 @@ final class Voice {
   private void ahead() {
     if (!playing || !a.p.getBoolean("vozVira", true)) return;
     int n = page + 1;
-    Pages.Leaf leaf = r.pages.at(n);
+    Pages.Leaf leaf = r.pages.at(n, 1);
     if (leaf == null || !asked.add(n) || file(n).exists()) return;
     fetch(n, leaf.pic, (o, bad) -> asked.remove(n));
   }
@@ -250,7 +316,7 @@ final class Voice {
         "You transcribe comic book pages for the read-aloud feature of a comic reader app.\n"
             + "List the text a reader would read, in reading order: panel by panel, and within each panel balloon by balloon.\n"
             + "Reply with JSON only (no other text, no code fence) in exactly this shape:\n"
-            + "{\"language\":\"en-US\",\"lines\":[{\"x\":0.42,\"y\":0.18,\"kind\":\"speech\",\"speaker\":\"Batman\",\"voice\":\"man\",\"tone\":\"normal\",\"text\":\"We need to go.\",\"translation\":\"Precisamos ir.\"}]}\n"
+            + "{\"language\":\"en-US\",\"mood\":\"tense\",\"intensity\":2,\"ambience\":\"city\",\"lines\":[{\"x\":0.42,\"y\":0.18,\"kind\":\"speech\",\"speaker\":\"Batman\",\"voice\":\"man\",\"tone\":\"normal\",\"text\":\"We need to go.\",\"translation\":\"Precisamos ir.\"}]}\n"
             + "Rules:\n"
             + "- kind: speech, thought, caption (narration box) or sfx (sound effect lettering such as BOOM).\n"
             + "- text: the exact words, but in normal sentence case instead of ALL CAPITALS, joining words split across lines. Keep the language of the page.\n"
@@ -261,7 +327,11 @@ final class Voice {
             + "- language: the BCP 47 code of the lettering, such as en-US, pt-BR or es-ES.\n"
             + "- translation: the line in natural Brazilian Portuguese as a professional comics translator would write it, keeping the character's way of speaking; the same text when it already is in Portuguese.\n"
             + "- Leave out page numbers, credits, logos, signs and background writing that is not dialogue, a caption or a sound effect.\n"
-            + "- A page without text: \"lines\":[].";
+            + "- sound (sfx lines only): what it sounds like, one of explosion, punch, slash, gunshot, gunfire, laser, zap, whoosh, web, crash, glass, thud, footsteps, knock, door, metal, thunder, splash, roar, alarm, beep, ring, engine, screech, magic, boing, pop, snap, heartbeat, fire, rumble, crunch.\n"
+            + "- mood: the feeling of the page for its music, one of calm, happy, funny, romantic, sad, mystery, tense, action, scary, heroic.\n"
+            + "- intensity: 1 (gentle), 2 or 3 (strongest).\n"
+            + "- ambience: the background sound of the place, one of none, city, night, rain, storm, wind, indoors, fire, water, forest, space.\n"
+            + "- A page without text still gets mood, intensity and ambience, with \"lines\":[].";
     JSONObject image = new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)));
     JSONObject ask = new JSONObject().put("type", "text").put("text", r.rtl() ? "The page reads from right to left (manga)." : "The page reads from left to right.");
     JSONObject reply = Oracle.ask(a, new JSONObject().put("max_tokens", 8192).put("system", rules).put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", new JSONArray().put(image).put(ask)))));
@@ -334,8 +404,15 @@ final class Voice {
   }
 
   private void quiet() {
+    still();
+    scene();
+  }
+
+  /** The voice stops, and what is behind it goes on. */
+  private void still() {
     playing = false;
     if (speech != null) speech.stop();
+    if (band != null) band.duck(false);
     buttons();
   }
 
@@ -356,6 +433,7 @@ final class Voice {
 
   private void after(String id) {
     if (closed || !playing || !id.equals(ticket + "/" + line)) return;
+    if (band != null) band.duck(false);
     if (line + 1 < lines.length()) speak(line + 1);
     else next();
   }
@@ -382,6 +460,15 @@ final class Voice {
     at(n);
     playing = true;
     buttons();
+    scene();
+    if (l.optString("kind").equals("sfx")) {
+      // The big letters are a sound, not a word that somebody says.
+      float time = band == null || !effects() ? 0 : band.play(l.has("sound") ? l.optString("sound") : Band.heard(l.optString("text")), strength());
+      String id = ticket + "/" + n;
+      a.handler.postDelayed(() -> after(id), time == 0 ? 60 : (long) Math.min(1400, 150 + time * 550));
+      return;
+    }
+    if (band != null) band.duck(true);
     String lang = into() || l.optString("translation").equals(l.optString("text")) ? "pt-BR" : script.optString("language", "en-US");
     Locale to = lang.startsWith("pt") ? new Locale("pt", "BR") : Locale.forLanguageTag(lang);
     int has = speech.isLanguageAvailable(to);
