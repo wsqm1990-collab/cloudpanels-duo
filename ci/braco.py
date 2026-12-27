@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""O instalador do tablet, num Android 4.4 com processador ARM: abre, desenha, lê um PDF e se conecta."""
+"""O instalador do tablet, com o código ARM dele: abre, desenha, lê um PDF e se conecta. Roda num Android 4.4
+com processador ARM simulado, ou num Android mais novo que traduz o ARM."""
 import mao
 from mao import *
 
@@ -76,10 +77,11 @@ def _():
         fs.append(im)
     fs[0].save(f'{OUT}/teste.pdf', save_all=True, append_images=fs[1:])
     d = f'/data/data/{PKG}/files/Imports'
-    dono = [l.split()[1] for l in sh(f'ls -l /data/data').split('\n') if l.strip().endswith(PKG)][0]
+    dono = [c for l in sh('ls -l /data/data').split('\n') if l.strip().endswith(PKG) for c in l.split() if re.match(r'u\d+_a\d+$', c)][0]
     sh(f'mkdir -p {d}')
     adb('push', f'{OUT}/teste.pdf', f'{d}/Teste no ARM.pdf')
     sh(f"chown {dono}:{dono} {d} '{d}/Teste no ARM.pdf'; chmod 700 {d}; chmod 600 '{d}/Teste no ARM.pdf'")
+    sh(f'restorecon -R {d}')
     fecha()
     intenta('os.cloudpanels.studio.Studio')
     toca('Biblioteca', S, exato=True, depois=8)

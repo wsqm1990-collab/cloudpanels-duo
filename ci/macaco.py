@@ -15,6 +15,8 @@ def olha(onde):
     novo = log[visto[0]:]
     visto[0] = len(log)
     for m in re.finditer(r'FATAL EXCEPTION|Fatal signal|ANR in ' + re.escape(PKG), novo):
+        if '(app_process)' in novo[m.start():m.start() + 120]:  # É o próprio macaco, não o app.
+            continue
         trecho = novo[max(0, m.start() - 120):m.start() + 2600]
         # Uma queda, uma vez: pelas primeiras linhas de código que são nossas.
         chave = ' < '.join(re.findall(r'at (os\.cloudpanels[^\n]+)', trecho)[:3]) or trecho[120:260]
@@ -24,10 +26,10 @@ def olha(onde):
 
 
 def macaco(onde, n=1500, s=1):
-    r = sh(f'monkey -p {PKG} -s {s} --throttle 25 --pct-touch 62 --pct-motion 30 --pct-pinchzoom 8 --pct-trackball 0 --pct-rotation 0 --pct-syskeys 0 --pct-nav 0 --pct-majornav 0 --pct-appswitch 0 --pct-flip 0 --pct-anyevent 0 --kill-process-after-error {n} 2>&1 | tail -4', timeout=400)
+    r = sh(f'monkey -p {PKG} -s {s} --throttle 25 --pct-touch 62 --pct-motion 30 --pct-pinchzoom 8 --pct-trackball 0 --pct-rotation 0 --pct-syskeys 0 --pct-nav 0 --pct-majornav 0 --pct-appswitch 0 --pct-flip 0 --pct-anyevent 0 --kill-process-after-error {n} > /data/local/tmp/macaco.txt 2>&1; cat /data/local/tmp/macaco.txt', timeout=400)
     time.sleep(1.5)
     foto(f'{onde}-{s}')
-    print(f'      {onde} {s}: ' + ' | '.join(l.strip() for l in r.split('\n') if l.strip())[-160:], flush=True)
+    print(f'      {onde} {s}: ' + ' | '.join([l.strip() for l in r.split('\n') if l.strip()][-3:])[-200:], flush=True)
     olha(f'{onde} (semente {s})')
 
 
@@ -111,7 +113,9 @@ def caderno():
 
 def pasta():
     toca('Biblioteca', exato=True, depois=1.5)
-    if not acha('Pasta Quadrinhos'):
+    if acha('Pastas', exato=True):
+        toca('Pastas', exato=True, depois=1)
+    if not acha('Pasta Quadrinhos') and not acha('Pasta Omnibus'):
         toca('Adicionar')
         toca('Colar link')
         espera('Abrir no tablet')

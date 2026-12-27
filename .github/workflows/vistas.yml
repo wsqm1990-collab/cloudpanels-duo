@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p test-out apk
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
-          ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
+          BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
           cp out-mesa/Duo*.apk apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
       - name: KVM

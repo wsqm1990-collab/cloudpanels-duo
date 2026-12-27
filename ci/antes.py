@@ -75,10 +75,16 @@ def passos(passo):
         r = adb('install', '-r', nova, timeout=240)
         assert 'Success' in r, r
         abre()
-        espera('Página 40 de 60', 40)
+        # Quem já usava vê só as páginas do que é novo, uma vez.
+        espera('Página 6 de 9', 40)
+        time.sleep(1)
+        foto('depois-novidades')
+        while acha('Avançar', exato=True):
+            toca('Avançar', exato=True, depois=.8)
+        toca('Começar', exato=True)
+        espera('Página 40 de 60', 20)
         time.sleep(1.5)
         foto('depois-inicio')
-        assert not acha('Este é o CLOUDE OS')
         toca('Ler', exato=True, depois=2)
         aberta(40)
         foto('depois-leitura')

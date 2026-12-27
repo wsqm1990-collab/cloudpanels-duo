@@ -177,7 +177,10 @@ public final class Desk extends Activity {
 
   /** art: the drawing to go on with. Null: all of them. */
   private void toDraw(File art) {
-    startActivity(new Intent().setClassName(this, art == null ? "os.cloudpanels.brisa.Gallery" : "os.cloudpanels.brisa.Atelier").putExtra("arquivo", art == null ? null : art.getName()));
+    // The gallery waits below the drawing: the button that says Galeria leads to it.
+    Intent all = new Intent().setClassName(this, "os.cloudpanels.brisa.Gallery");
+    if (art == null) startActivity(all);
+    else startActivities(new Intent[] {all, new Intent().setClassName(this, "os.cloudpanels.brisa.Atelier").putExtra("arquivo", art.getName())});
     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
   }
 
