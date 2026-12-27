@@ -193,6 +193,10 @@ final class Leaf extends View {
     return Math.round(x * 16) * 31 + Math.round(y * 16) + 7;
   }
 
+  private int seen(int kind, int color) {
+    return kind == Page.MARKER ? color : Paper.seen(color, page.tint);
+  }
+
   /** A stroke that is already in the page. */
   private void paint(Page.Mark m) {
     int n = m.count();
@@ -203,7 +207,7 @@ final class Leaf extends View {
       q[i + 2] = m.p[i + 2];
       q[i + 3] = m.p[i + 3];
     }
-    Engine.strokeBegin(doc, m.kind == Page.MARKER ? bright : ink, Engine.PAINT, numbers(m.kind, m.size), m.color, false, scale / Math.max(.01f, m.zoom), seed(m.p[0], m.p[1]));
+    Engine.strokeBegin(doc, m.kind == Page.MARKER ? bright : ink, Engine.PAINT, numbers(m.kind, m.size), seen(m.kind, m.color), false, scale / Math.max(.01f, m.zoom), seed(m.p[0], m.p[1]));
     Engine.strokeTo(doc, q, n, box);
     Engine.strokeEnd(doc, true, box);
     Engine.patchFree(doc, Engine.patchEnd(doc));
@@ -315,7 +319,7 @@ final class Leaf extends View {
     color = tool == MARK ? a.markColor : a.color;
     size = tool == MARK ? a.markSize : a.size;
     count = total = 0;
-    Engine.strokeBegin(doc, tool == MARK ? bright : ink, Engine.PAINT, numbers(kind, size), color, false, 1, seed((x - ox) / scale, (y - oy) / scale));
+    Engine.strokeBegin(doc, tool == MARK ? bright : ink, Engine.PAINT, numbers(kind, size), seen(kind, color), false, 1, seed((x - ox) / scale, (y - oy) / scale));
     live = true;
     add(x, y, force, 0);
     send();
@@ -620,7 +624,7 @@ final class Leaf extends View {
   private StaticLayout layout(Page.Words w) {
     type.setTypeface(Ink.text(a));
     type.setTextSize(w.size);
-    type.setColor(w.color);
+    type.setColor(Paper.seen(w.color, page.tint));
     return new StaticLayout(w.text, type, Math.max(20, Math.round(w.w)), Layout.Alignment.ALIGN_NORMAL, 1.12f, 0, false);
   }
 
@@ -720,7 +724,7 @@ final class Leaf extends View {
         q.moveTo(m.p[0], m.p[1]);
         for (int i = 1; i < m.count(); i++) q.lineTo(m.p[4 * i], m.p[4 * i + 1]);
         p.setStrokeWidth(m.size * .85f);
-        p.setColor(m.kind == Page.MARKER ? m.color & 0xffffff | 0x66000000 : m.color);
+        p.setColor(m.kind == Page.MARKER ? m.color & 0xffffff | 0x66000000 : seen(m.kind, m.color));
         c.drawPath(q, p);
       }
       for (Page.Words w : chosenWords) {

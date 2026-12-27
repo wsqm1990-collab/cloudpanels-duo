@@ -296,20 +296,18 @@ final class Lists {
         k.gap(r, 8);
         k.add(r, k.select(v[1] < 0 ? "Sem hora" : Days.hour(v[1]), () -> Editor.clock(k, "A que horas", v[1], true, m -> {
           v[1] = m;
+          v[2] = Editor.suits(v[2], m);
           fill[0].run();
         })), 0, 44, 1);
       }
       k.put(in, r);
       if (v[0] != 0) {
         k.gap(in, 9);
-        int at = 0;
-        for (int n = 0; n < Editor.WARNS.length; n++) if (Editor.WARNS[n] == v[2]) at = n;
-        int now = at;
         LinearLayout q = k.row();
-        k.add(q, k.select(Editor.WARN[at], () -> k.choose("Lembrar", Arrays.asList(Editor.WARN), now, n -> {
-          v[2] = Editor.WARNS[n];
+        k.add(q, Editor.warn(k, v[2], v[1], n -> {
+          v[2] = n;
           fill[0].run();
-        })), 0, 44, 1);
+        }), 0, 44, 1);
         k.gap(q, 8);
         k.add(q, k.button("Tirar a data", Kit.SECOND, () -> {
           v[0] = 0;

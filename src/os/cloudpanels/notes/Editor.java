@@ -10,12 +10,17 @@ import os.cloudpanels.cloude.*;
 /** Writing something down in the agenda, and changing it later. */
 final class Editor {
   static final int[] WARNS = {-1, 0, 5, 10, 15, 30, 60, 120, 1440, 2880};
+  /** Without an hour it rings at nine in the morning. */
+  static final int[] EARLY = {-1, 0, 1440, 2880};
+  static final String[] EARLIER = {"Sem lembrete", "No dia, às 9 h", "1 dia antes, às 9 h", "2 dias antes, às 9 h"};
   static final String[] WARN = {"Sem lembrete", "Na hora", "5 minutos antes", "10 minutos antes", "15 minutos antes", "30 minutos antes", "1 hora antes", "2 horas antes", "1 dia antes", "2 dias antes"};
   private final Planner a;
   private final Kit k;
   private final Store store;
   private Store.Item i, old;
   private int seen;
+  /** He chose the reminder himself. */
+  private boolean asked;
   private Kit.Sheet s;
   private EditText name, note;
   private LinearLayout rest;
@@ -31,8 +36,8 @@ final class Editor {
     i = new Store.Item();
     i.day = seen = day;
     i.color = a.p.getInt("agendaCor", Store.COLORS[0]);
-    i.warn = a.p.getInt("agendaAviso", -1);
     if (from >= 0) {
+      i.warn = a.p.getInt("agendaAviso", -1);
       i.from = from;
       i.to = Math.min(1439, from + 60);
     }
@@ -104,6 +109,9 @@ final class Editor {
     k.gap(d, 8);
     k.add(d, k.select(i.from < 0 ? "Dia inteiro" : Days.hour(i.from), () -> clock(k, "Começa às", i.from, true, x -> {
       int long_ = i.to > i.from && i.from >= 0 ? i.to - i.from : 60;
+      // What he usually asks for, as soon as there is an hour; and without one, only whole days count.
+      if (i.from < 0 && x >= 0 && i.warn < 0 && old == null && !asked) i.warn = a.p.getInt("agendaAviso", -1);
+      i.warn = suits(i.warn, x);
       i.from = x;
       i.to = x < 0 ? -1 : Math.min(1439, x + long_);
       fill();
@@ -125,13 +133,11 @@ final class Editor {
       fill();
     })), 0, 44, 1);
     k.gap(q, 8);
-    int at = 0;
-    for (int n = 0; n < WARNS.length; n++) if (WARNS[n] == i.warn) at = n;
-    int now = at;
-    k.add(q, k.select(WARN[at], () -> k.choose("Lembrar", Arrays.asList(WARN), now, n -> {
-      i.warn = WARNS[n];
+    k.add(q, warn(k, i.warn, i.from, n -> {
+      i.warn = n;
+      asked = true;
       fill();
-    })), 0, 44, 1);
+    }), 0, 44, 1);
     k.put(rest, q);
     if (i.repeat != 0) {
       k.gap(rest, 9);
@@ -158,6 +164,21 @@ final class Editor {
     s.fit();
   }
 
+  /** The reminder that stays when the hour comes or goes. */
+  static int suits(int warn, int from) {
+    return from < 0 && warn > 0 && warn < 1440 ? 0 : warn;
+  }
+
+  /** How long before it is remembered. */
+  static View warn(Kit k, int warn, int from, Day then) {
+    int[] when = from < 0 ? EARLY : WARNS;
+    String[] said = from < 0 ? EARLIER : WARN;
+    int at = warn < 0 ? 0 : 1;
+    for (int n = 0; n < when.length; n++) if (when[n] == warn) at = n;
+    int now = at;
+    return k.select(said[at], () -> k.choose("Lembrar", Arrays.asList(said), now, n -> then.is(when[n])));
+  }
+
   private void save() {
     String t = name.getText().toString().trim();
     if (t.isEmpty()) {
@@ -166,7 +187,8 @@ final class Editor {
     }
     i.title = t;
     i.note = note.getText().toString().trim();
-    a.p.edit().putInt("agendaCor", i.color).putInt("agendaAviso", i.warn).apply();
+    a.p.edit().putInt("agendaCor", i.color).apply();
+    if (i.from >= 0) a.p.edit().putInt("agendaAviso", i.warn).apply();
     s.close();
     if (old == null) {
       store.items.add(i);
@@ -214,7 +236,6 @@ final class Editor {
 
   private void done() {
     store.changed();
-    if (i.warn >= 0 && i.from < 0) k.toast("Sem hora marcada, o lembrete toca às 9 da manhã.");
   }
 
   private void remove() {

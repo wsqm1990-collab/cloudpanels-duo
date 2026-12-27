@@ -91,17 +91,21 @@ public final class Writer extends Table {
     int w = narrow ? 38 : 43;
     k.add(top, icon("back", "Voltar", v -> leave()), w, 46);
     if (!book.days()) {
-      if (!narrow) k.add(top, icon("previous", "Página anterior", v -> turn(-1)), 34, 46);
+      // The pages in a place of their own: two arrows to the left side by side would be a riddle.
+      LinearLayout book = k.row();
+      book.setBackground(Ink.box(k.density, 0xff182432, 12, 0));
+      if (!narrow) k.add(book, icon("previous", "Página anterior", v -> turn(-1)), 34, 38);
       count = k.strong("", 13.5f, Ink.TEXT);
       count.setGravity(Gravity.CENTER);
       count.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
       k.act(count, this::pages);
-      k.add(top, count, 58, 46);
-      if (!narrow) k.add(top, icon("next", "Próxima página", v -> turn(1)), 34, 46);
+      k.add(book, count, 56, 38);
+      if (!narrow) k.add(book, icon("next", "Próxima página", v -> turn(1)), 34, 38);
+      k.add(top, book, -2, 38);
     } else {
       count = null;
       int day = Integer.parseInt(book.pages.get(at).substring(1));
-      TextView t = k.one(k.strong(narrow ? Days.near(day) : Days.whole(day), 14.5f, Ink.TEXT));
+      TextView t = k.one(k.strong(narrow ? Days.near(day) : Days.SHORT[Days.week(day)] + ", " + Days.date(day)[2] + " de " + Days.MONTHS[Days.date(day)[1] - 1], 14.5f, Ink.TEXT));
       k.add(top, t, narrow ? 90 : 170, -2);
     }
     k.push(top);
@@ -163,7 +167,7 @@ public final class Writer extends Table {
     protected void onDraw(Canvas c) {
       float r = k.dp(13), x = getWidth() / 2f, y = getHeight() / 2f;
       q.setStyle(Paint.Style.FILL);
-      q.setColor(tool == Leaf.MARK ? markColor : color);
+      q.setColor(tool == Leaf.MARK ? markColor : Paper.seen(color, leaf.page.tint));
       c.drawCircle(x, y, r, q);
       q.setStyle(Paint.Style.STROKE);
       q.setStrokeWidth(k.dp(1.5f));
@@ -236,7 +240,7 @@ public final class Writer extends Table {
         q.setStyle(Paint.Style.STROKE);
         q.setStrokeCap(Paint.Cap.ROUND);
         q.setStrokeWidth((mark ? markSize : size) * leaf.scale);
-        q.setColor(mark ? markColor & 0xffffff | 0x99000000 : color);
+        q.setColor(mark ? markColor & 0xffffff | 0x99000000 : Paper.seen(color, leaf.page.tint));
         if (kind == Page.PENCIL && !mark) q.setAlpha(190);
         c.drawPath(g, q);
       }
@@ -253,7 +257,7 @@ public final class Writer extends Table {
     for (int c : mark ? LIGHTS : INKS) {
       FrameLayout f = new FrameLayout(this);
       View v = new View(this);
-      v.setBackground(Ink.box(k.density, c, 16, 0x66ffffff));
+      v.setBackground(Ink.box(k.density, mark ? c : Paper.seen(c, leaf.page.tint), 16, 0x66ffffff));
       f.addView(v, new FrameLayout.LayoutParams(k.dp(30), k.dp(30), Gravity.CENTER));
       if (c == (mark ? markColor : color)) f.setBackground(Ink.box(k.density, 0x228fd3ff, 12, 0x998fd3ff));
       f.setContentDescription("Tinta");
@@ -268,7 +272,7 @@ public final class Writer extends Table {
     k.put(w.body, r);
     if (!mark) {
       k.gap(w.body, 8);
-      k.put(w.body, k.button("Mais cores", "image", Kit.SECOND, () -> {
+      k.put(w.body, k.button("Mais cores", "palette", Kit.SECOND, () -> {
         w.close();
         colors(from);
       }));
@@ -355,7 +359,7 @@ public final class Writer extends Table {
         leaf.copy();
         leaf.paste();
       }},
-      {"image", "Cor", (Runnable) () -> colors(null)},
+      {"palette", "Cor", (Runnable) () -> colors(null)},
       {"trash", "Apagar", (Runnable) leaf::remove},
       {"check", "Pronto", (Runnable) leaf::let}
     };
@@ -401,15 +405,8 @@ public final class Writer extends Table {
       g.tint = book.tint;
     }
     leaf.open(g);
-    // Dark ink does not show on dark paper, nor the other way around.
-    if ((g.tint & 3) == 3 && bright(color) < 90) color = Paper.ink(3);
-    else if ((g.tint & 3) != 3 && bright(color) > 200) color = INKS[0];
     if (!book.days()) book.at = at;
     update();
-  }
-
-  private static int bright(int c) {
-    return (Color.red(c) * 77 + Color.green(c) * 151 + Color.blue(c) * 28) >> 8;
   }
 
   /** False: there is no page there. At the end, a new one. */
@@ -789,6 +786,7 @@ public final class Writer extends Table {
   }
 
   protected void onPause() {
+    Health.at(this, null);
     if (leaf != null) {
       leaf.stop();
       keepTools();
@@ -799,6 +797,7 @@ public final class Writer extends Table {
 
   protected void onResume() {
     super.onResume();
+    Health.at(this, "caderno");
     Kit.whole(this);
     Light.warm(this);
   }

@@ -47,7 +47,7 @@ final class Books {
     }
     if (all.isEmpty()) {
       k.gap(in, 24);
-      k.put(in, k.text("Um caderno tem as páginas que você quiser, no papel que você quiser. O primeiro toque com dois dedos desfaz; o botão de volume vira a página.", 14.5f, Ink.MUTED));
+      k.put(in, k.text("Um caderno tem as páginas que você quiser, no papel que você quiser. Lá dentro, um toque com dois dedos desfaz, e o botão de volume vira a página.", 14.5f, Ink.MUTED));
     }
     return v;
   }

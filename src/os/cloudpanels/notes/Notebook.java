@@ -153,14 +153,14 @@ final class Notebook {
         }
         q.lineTo(x + .01f, y);
         p.setStrokeWidth(m.size * (m.kind == Page.INK ? .8f : m.kind == Page.PENCIL ? .75f : .95f));
-        p.setColor(m.kind == Page.MARKER ? m.color & 0xffffff | 0x70000000 : m.color);
+        p.setColor(m.kind == Page.MARKER ? m.color & 0xffffff | 0x70000000 : Paper.seen(m.color, tint));
         o.drawPath(q, p);
       }
     TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     t.setTypeface(Ink.text(c));
     for (Page.Words w : words) {
       t.setTextSize(w.size);
-      t.setColor(w.color);
+      t.setColor(Paper.seen(w.color, tint));
       o.save();
       o.translate(w.x, w.y);
       new StaticLayout(w.text, t, Math.max(20, Math.round(w.w)), Layout.Alignment.ALIGN_NORMAL, 1.12f, 0, false).draw(o);

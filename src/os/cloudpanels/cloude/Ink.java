@@ -190,7 +190,9 @@ public final class Ink {
   }
 
   public static synchronized void icon(String name, String d) {
-    if (!ICONS.containsKey(name)) ICONS.put(name, d);
+    if (ICONS.containsKey(name)) return;
+    ICONS.put(name, d);
+    paths.remove(name); // Somebody may have asked for it before.
   }
 
   /** An icon as a picture that goes anywhere. */

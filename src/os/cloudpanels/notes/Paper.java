@@ -23,6 +23,19 @@ final class Paper {
     return tint == 3 ? 0xffe9eef5 : 0xff1c2a44;
   }
 
+  /** An ink as it is seen on this paper: the dark ones turn light on a dark page, and white turns gray on a light one. */
+  static int seen(int c, int tint) {
+    float r = Color.red(c) / 255f, g = Color.green(c) / 255f, b = Color.blue(c) / 255f;
+    float top = Math.max(r, Math.max(g, b)), low = Math.min(r, Math.min(g, b)), l = (top + low) / 2, chroma = top - low, to;
+    boolean plain = chroma < .25f;
+    if ((tint & 3) == 3 && l < .62f) to = plain ? 1 - l * .5f : .67f;
+    else if ((tint & 3) != 3 && l > .8f && plain) to = .42f;
+    else return c;
+    float rich = chroma <= 0 ? 0 : Math.min(plain ? .32f : .88f, chroma / (1 - Math.abs(2 * l - 1)));
+    float span = (1 - Math.abs(2 * to - 1)) * rich, from = to - span / 2, k = chroma <= 0 ? 0 : span / chroma;
+    return Color.argb(Color.alpha(c), Math.round((from + (r - low) * k) * 255), Math.round((from + (g - low) * k) * 255), Math.round((from + (b - low) * k) * 255));
+  }
+
   /** On a canvas where one point is one of the page. */
   static void draw(Canvas c, int kind, int tint, Typeface face) {
     tint &= 3;
@@ -93,7 +106,7 @@ final class Paper {
         break;
       }
       case WEEK: {
-        String[] d = {"segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo", "notas"};
+        String[] d = {"domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado", "notas"};
         float cw = (w - 60) / 2f, ch = (h - 70) / 4f;
         for (int i = 0; i < 8; i++) {
           float x = 22 + (i % 2) * (cw + 16), y = 36 + (i / 2) * ch;

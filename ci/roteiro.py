@@ -610,69 +610,10 @@ def main():
         time.sleep(1)
         return 'marcada como lida e de volta'
 
-    @passo('desenhar: a mão apoiada não apaga nem risca', 'desenho')
+    @passo('deitado também funciona', 'deitado')
     def _():
         fecha()
         abre()
-        toca('Galeria', exato=True)
-        espera('Galeria')
-        time.sleep(1)
-        foto('galeria')
-        toca('Novo desenho')
-        toca('Retrato leve')
-        espera('Salvar e voltar')
-        time.sleep(1)
-        foto('folha')
-        # Quatro traços comuns, para o app aprender a largura do toque.
-        for k in range(4):
-            y = 220 + k * 40
-            dedos((0, 'D', 0, [(0, 150, y, 14)]), *[(16 * j, 'M', 0, [(0, 150 + 12 * j, y, 14)]) for j in range(1, 20)], (330, 'U', 0, [(0, 378, y, 14)]))
-        # Um traço longo; no meio dele, a palma encosta e fica.
-        passos = [(0, 'D', 0, [(0, 120, 450, 14)])]
-        for j in range(1, 40):
-            ponta = (0, 120 + 9 * j, 450, 14)
-            if j == 15:
-                passos.append((16 * j, 'P', 1, [ponta, (1, 420, 640, 70)]))
-            passos.append((16 * j + 4, 'M', 0, [ponta] + ([(1, 420, 640, 70)] if j >= 15 else [])))
-        passos += [(660, 'L', 0, [(0, 471, 450, 14), (1, 420, 640, 70)]), (760, 'U', 0, [(1, 420, 640, 70)])]
-        dedos(*passos)
-        # A palma vem antes; depois a caneta desenha com ela apoiada.
-        passos = [(0, 'D', 0, [(0, 430, 700, 75)]), (300, 'P', 1, [(0, 430, 700, 75), (1, 130, 560, 13)])]
-        for j in range(1, 30):
-            passos.append((300 + 16 * j, 'M', 0, [(0, 430, 700, 75), (1, 130 + 9 * j, 560, 13)]))
-        passos += [(800, 'L', 1, [(0, 430, 700, 75), (1, 391, 560, 13)]), (900, 'U', 0, [(0, 430, 700, 75)])]
-        dedos(*passos)
-        f = foto('tracos-com-a-palma')
-        longo, antes, palma1, palma2 = tinta(f, (120, 440, 475, 460)), tinta(f, (130, 550, 395, 570)), tinta(f, (380, 600, 470, 680)), tinta(f, (390, 665, 475, 740))
-        assert longo > 900, f'o traço longo foi cortado: {longo}'
-        assert antes > 600, f'a caneta não riscou com a palma apoiada: {antes}'
-        assert palma1 == 0 and palma2 == 0, f'a palma riscou: {palma1} {palma2}'
-        return f'traço inteiro ({longo} pontos), palma sem riscar'
-
-    @passo('dois dedos: um toque desfaz, e a pinça aproxima sem riscar', 'desenho')
-    def _():
-        dedos((0, 'D', 0, [(0, 200, 600, 14)]), (40, 'P', 1, [(0, 200, 600, 14), (1, 330, 620, 14)]), (120, 'L', 1, [(0, 200, 600, 14), (1, 330, 620, 14)]), (140, 'U', 0, [(0, 200, 600, 14)]))
-        f = foto('desfeito')
-        assert tinta(f, (130, 550, 395, 570)) < 60, 'o toque com dois dedos não desfez'
-        assert tinta(f, (120, 440, 475, 460)) > 900, 'desfez demais'
-        dedos((0, 'D', 0, [(0, 260, 600, 14)]), (50, 'P', 1, [(0, 260, 600, 14), (1, 340, 600, 14)]), *[(60 + 16 * j, 'M', 0, [(0, 260 - 5 * j, 600, 14), (1, 340 + 5 * j, 600, 14)]) for j in range(1, 24)], (460, 'L', 1, [(0, 145, 600, 14), (1, 455, 600, 14)]), (480, 'U', 0, [(0, 145, 600, 14)]))
-        foto('aproximado')
-        z = [t for t in textos() if re.fullmatch(r'\d+%', t)]
-        assert any(int(t[:-1]) > 200 for t in z), z
-        return 'zoom ' + max(z, key=lambda t: int(t[:-1]))
-
-    @passo('o desenho fica salvo e aparece no início', 'desenho')
-    def _():
-        tecla(4, 2)
-        espera('Galeria  ·  1', 15)
-        foto('galeria-com-desenho')
-        tecla(4, 2.5)
-        espera('Suas HQs') if acha('Suas HQs') else espera('Biblioteca')
-        foto('inicio-com-desenho')
-        assert not acha('Comece um desenho novo'), textos()[:20]
-
-    @passo('deitado também funciona', 'desenho')
-    def _():
         sh('content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0')
         sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1')
         time.sleep(3)

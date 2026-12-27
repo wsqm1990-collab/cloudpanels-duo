@@ -30,7 +30,22 @@
     <activity-alias android:name=".Inicio" android:targetActivity="os.cloudpanels.cloude.Desk" android:enabled="false" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity-alias>
-    <activity android:name="os.cloudpanels.brisa.Gallery" android:exported="false" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.brisa.Gallery" android:label="Brisa, desenhar" android:exported="true" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+      <!-- Um PSD, um projeto ou uma foto que chegou por Bluetooth abre direto no estúdio. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.psd"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.PSD"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.cpstudio"/>
+        <data android:scheme="content" android:mimeType="image/vnd.adobe.photoshop"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="image/*"/>
+      </intent-filter>
+    </activity>
     <activity android:name="os.cloudpanels.brisa.Atelier" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.notes.Planner" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.notes.Writer" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>

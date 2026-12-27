@@ -99,7 +99,7 @@ final class Agenda {
     int[] d = Days.date(at), t = Days.date(Days.today());
     if (mode == MONTH) return big(Days.MONTHS[d[1] - 1]) + " de " + d[0];
     if (mode == WEEK) {
-      int[] f = Days.date(monday(at)), l = Days.date(monday(at) + 6);
+      int[] f = Days.date(sunday(at)), l = Days.date(sunday(at) + 6);
       return f[2] + (f[1] == l[1] ? "" : " de " + Days.MONTHS[f[1] - 1]) + " a " + l[2] + " de " + Days.MONTHS[l[1] - 1] + (l[0] == t[0] ? "" : " de " + l[0]);
     }
     return big(Days.whole(at)) + (d[0] == t[0] ? "" : " de " + d[0]);
@@ -109,8 +109,8 @@ final class Agenda {
     return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
   }
 
-  private static int monday(int d) {
-    return d - (Days.week(d) + 6) % 7;
+  private static int sunday(int d) {
+    return d - Days.week(d);
   }
 
   private static final int DAYOFF = 0xffff9f8f;
@@ -238,7 +238,7 @@ final class Agenda {
 
   private View week() {
     boolean land = k.land();
-    int columns = land ? 4 : 2, from = monday(at);
+    int columns = land ? 4 : 2, from = sunday(at);
     LinearLayout v = k.pad(k.col(), 14, 0, 14, 12);
     LinearLayout r = null;
     for (int i = 0; i < 8; i++) {

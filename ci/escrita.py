@@ -152,7 +152,7 @@ def passos(passo):
         f = foto('escrita-desfeita')
         assert tinta(f, (110, 300, 440, 345), 90) > tinta(antes, (110, 300, 440, 345), 90) * .7, 'não voltou o que foi apagado'
         toca('Laço', exato=True)
-        risca(roda(280, 530, 0, n=2) if False else [(90, 480), (300, 470), (510, 480), (520, 530), (510, 585), (300, 590), (90, 580), (85, 530), (90, 482)], passo_ms=30)
+        risca([(90, 480), (300, 470), (510, 480), (520, 530), (510, 585), (300, 590), (90, 580), (85, 530), (90, 482)], passo_ms=30)
         time.sleep(.5)
         foto('laco')
         espera('Repetir', exato=True)
@@ -215,8 +215,8 @@ def passos(passo):
             tecla(66, .8)
         tecla(4)
         time.sleep(.5)
-        if not acha('nanquim preto'):
-            toca('Lista Compras')
+        if acha('Lista Compras', exato=True):
+            toca('Lista Compras', exato=True)
         toca('Por fazer: borracha')
         time.sleep(.5)
         foto('lista')
@@ -242,7 +242,7 @@ def passos(passo):
         toca('Hora 10', exato=True)
         toca('Minuto 5', exato=True)
         toca('Pronto', exato=True)
-        toca('30 minutos antes' if acha('30 minutos antes', exato=True) else 'Sem lembrete', exato=True)
+        toca('30 minutos antes', exato=True)
         toca('Na hora', exato=True)
         toca('Salvar', exato=True, depois=1)
         tecla(4, 1)
@@ -256,6 +256,22 @@ def passos(passo):
         time.sleep(.5)
         foto('inicio-com-agenda')
         return hoje
+
+    @passo('escrever: deitado', 'escrita')
+    def _():
+        escrever('Agenda')
+        gira(1)
+        for m in ('Mês', 'Semana', 'Dia'):
+            toca(m, exato=True)
+            time.sleep(.8)
+            foto('deitado-' + m.lower().replace('ê', 'e'))
+        toca('Página do dia', exato=True, depois=2)
+        foto('deitado-pagina')
+        toca('Voltar', exato=True, depois=1)
+        toca('Listas', exato=True)
+        time.sleep(.6)
+        foto('deitado-listas')
+        gira(0)
 
     @passo('escrever: tudo continua lá depois de fechar', 'escrita')
     def _():

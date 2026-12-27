@@ -38,7 +38,7 @@ public final class Atelier extends Table {
   private ImageView undo, redo;
   private final ImageView[] tools = new ImageView[3];
   private Bar sizeBar, strongBar;
-  private boolean hidden;
+  private boolean hidden, front;
   boolean ended;
   final Handler handler = new Handler();
   final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -292,6 +292,71 @@ public final class Atelier extends Table {
     k.toast("Este tablet não tem de onde escolher arquivos.");
   }
 
+  /** The drawing as it was before its sheet was cut, while this drawing is open. */
+  private boolean cut;
+
+  private File before() {
+    return new File(getCacheDir(), "antes-do-corte" + Work.EXT);
+  }
+
+  private static void copy(File from, File to) throws IOException {
+    try (FileInputStream in = new FileInputStream(from); FileOutputStream out = new FileOutputStream(to)) {
+      Work.copy(in, out, Long.MAX_VALUE);
+    }
+  }
+
+  /** The sheet as it was before, and the drawing with it. */
+  private void uncut() {
+    Kit.Sheet s = k.sheet("Voltar a folha de antes?");
+    s.say("A folha volta ao tamanho que tinha. O que foi desenhado depois da mudança sai junto.");
+    s.go("Voltar", "undo", Kit.MAIN, () -> {
+      busy("Voltando a folha…");
+      save(() -> io.execute(() -> {
+        File part = new File(d.file + ".part");
+        boolean ok = true;
+        try {
+          copy(before(), part);
+        } catch (IOException e) {
+          ok = false;
+        }
+        ok = ok && part.renameTo(d.file);
+        if (!ok) part.delete();
+        boolean done = ok;
+        handler.post(() -> {
+          if (ended) return;
+          if (done) again();
+          else {
+            idle();
+            k.toast("Não foi possível voltar. O desenho ficou como está.");
+          }
+        });
+      }));
+    });
+    s.go("Deixar como está", null, Kit.SECOND, () -> {});
+    s.show();
+  }
+
+  /** The same file, opened from the start. What is in memory goes first: both at once may not fit. */
+  private void again() {
+    String name = d.file.getName();
+    Work w = d;
+    if (reel != null) reel.close();
+    reel = null;
+    slate.d = null;
+    d = null;
+    root.removeAllViews();
+    wait = null;
+    busy("Abrindo…");
+    io.execute(() -> {
+      w.close();
+      handler.post(() -> {
+        startActivity(new Intent(this, Atelier.class).putExtra("arquivo", name));
+        overridePendingTransition(0, 0);
+        finish();
+      });
+    });
+  }
+
   /** The sheet gets another size. What it was stays in the file until it is done. */
   void reshape(Callable<Boolean> how, int w, int h) {
     quiet();
@@ -303,7 +368,13 @@ public final class Atelier extends Table {
           slate.frozen = true;
           io.execute(
               () -> {
-                boolean ok;
+                boolean ok, kept = true;
+                try {
+                  copy(d.file, before());
+                } catch (IOException e) {
+                  kept = false; // It will not be possible to undo it.
+                }
+                boolean can = kept;
                 try {
                   ok = how.call();
                 } catch (Exception | OutOfMemoryError e) {
@@ -317,11 +388,10 @@ public final class Atelier extends Table {
                       if (!done) {
                         // Back to how it was in the file.
                         k.toast("Não coube na memória. O desenho ficou como estava.");
-                        startActivity(new Intent(this, Atelier.class).putExtra("arquivo", d.file.getName()));
-                        d.version = d.saved;
-                        finish();
+                        again();
                         return;
                       }
+                      cut = can;
                       d.resized(w, h);
                       slate.frozen = false;
                       d.refresh();
@@ -353,7 +423,7 @@ public final class Atelier extends Table {
       tools[i].setImageDrawable(k.glyph(icons[i], 23, on ? Ink.WARM : 0xffd5dde8));
       tools[i].setBackground(Ink.touch(k.density, on ? 0x26ffa06a : 0x00101010, 11, 0));
     }
-    undo.setAlpha(d.undoes() ? 1 : .32f);
+    undo.setAlpha(d.undoes() || cut ? 1 : .32f);
     redo.setAlpha(d.redoes() ? 1 : .32f);
     swatch.invalidate();
     sizeBar.invalidate();
@@ -499,6 +569,10 @@ public final class Atelier extends Table {
   void step(boolean back) {
     quiet();
     if (!d.step(back)) {
+      if (back && cut) {
+        uncut();
+        return;
+      }
       flash(back ? "Nada para desfazer" : "Nada para refazer");
       return;
     }
@@ -722,7 +796,14 @@ public final class Atelier extends Table {
 
   void remember() {
     if (d == null || d.file == null) return;
+    noted();
     p.edit().putString("lastArt", d.file.getName()).putString("lastArtName", d.title).apply();
+  }
+
+  /** What is on the screen, for the day in which the engine closes the app without a word. */
+  private void noted() {
+    String s = d != null && d.file != null ? d.file.getName() : getIntent().getStringExtra("arquivo");
+    if (front) Health.at(this, s == null ? "novo" : s);
   }
 
   /** Writes down what changed, apart; then runs what comes next. */
@@ -847,6 +928,8 @@ public final class Atelier extends Table {
   }
 
   protected void onPause() {
+    front = false;
+    Health.at(this, null);
     if (d != null) {
       quiet();
       keepTools();
@@ -857,6 +940,8 @@ public final class Atelier extends Table {
 
   protected void onResume() {
     super.onResume();
+    front = true;
+    noted();
     Kit.whole(this);
     Light.warm(this);
   }
@@ -874,9 +959,11 @@ public final class Atelier extends Table {
     if (reel != null) reel.close();
     if (slate != null) slate.d = null;
     d = null;
+    boolean gone = cut;
     // After what is still being written.
     io.execute(() -> {
       if (w != null) w.close();
+      if (gone) before().delete();
     });
     io.shutdown();
     super.onDestroy();

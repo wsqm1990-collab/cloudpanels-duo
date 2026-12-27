@@ -226,14 +226,16 @@ final class Reel {
       setClickable(true);
       view = new ImageView(a);
       view.setScaleType(ImageView.ScaleType.FIT_CENTER);
-      addView(view, new LayoutParams(-1, -1));
+      // Between the two bars, so that nothing is written over a white sheet.
+      LayoutParams between = new LayoutParams(-1, -1);
+      between.setMargins(0, k.dp(60), 0, k.dp(66));
+      addView(view, between);
       LinearLayout top = k.pad(k.row(), 8, 6);
       k.add(top, k.icon("close", "Fechar o filme", this::end), 48, 48);
       k.gap(top, 6);
       k.add(top, k.strong("O desenho sendo feito", 16, Ink.TEXT), 0, -2, 1);
       addView(top, new LayoutParams(-1, -2, Gravity.TOP));
       LinearLayout low = k.pad(k.row(), 10, 8, 16, 14);
-      low.setBackgroundColor(0xcc0b1118);
       go = k.icon("pause", "Tocar ou parar", 26, Ink.TEXT, 0, () -> {
         if (!run && now >= all.size() - 1) now = 0;
         run = !run;

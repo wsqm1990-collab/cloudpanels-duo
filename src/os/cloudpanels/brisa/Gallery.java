@@ -14,6 +14,7 @@ import java.util.concurrent.*;
 import java.util.zip.ZipFile;
 import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.Health;
+import os.cloudpanels.reader.Home;
 
 /** All the drawings, side by side. */
 public final class Gallery extends Activity {
@@ -57,6 +58,23 @@ public final class Gallery extends Activity {
     setContentView(root);
     build();
     Health.wake(this);
+    if (b == null) sent(getIntent());
+  }
+
+  protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    setIntent(i);
+    sent(i);
+  }
+
+  /** A file that another app opens here, or sends. */
+  private void sent(Intent i) {
+    String what = i.getAction() == null ? "" : i.getAction();
+    Uri u = what.equals(Intent.ACTION_VIEW) ? i.getData() : what.equals(Intent.ACTION_SEND) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : null;
+    if (u == null || !"file".equals(u.getScheme()) && !"content".equals(u.getScheme())) return;
+    // Nothing that is ours already goes in by this door.
+    if ("file".equals(u.getScheme()) && String.valueOf(u.getPath()).contains(getPackageName())) return;
+    handler.post(() -> file(u));
   }
 
   protected void onResume() {
@@ -121,6 +139,15 @@ public final class Gallery extends Activity {
         picked = null;
         build();
         twin(some);
+      }), -2, 44);
+      k.gap(top, 8);
+      k.add(top, k.button("Virar HQ", Kit.SECOND, () -> {
+        List<Art> some = chosen();
+        if (some.isEmpty()) return;
+        picked = null;
+        build();
+        grid.setAdapter(cells);
+        comic(some);
       }), -2, 44);
       k.gap(top, 8);
       k.add(top, k.button("Apagar", Kit.DANGER, () -> {
@@ -308,6 +335,17 @@ public final class Gallery extends Activity {
   }
 
   private void open(Art a) {
+    if (Health.stuck(this, a.file.getName())) {
+      Kit.Sheet s = k.sheet("Este desenho fechou o app");
+      s.say("Foi assim nas duas últimas vezes em que ele estava aberto. Talvez peça mais memória do que o tablet tem livre: feche outros apps, ou desligue e ligue o tablet, e tente de novo. Nada foi apagado.");
+      s.go("Abrir mesmo assim", "brush", Kit.MAIN, () -> {
+        Health.at(this, null);
+        open(a);
+      });
+      s.go("Agora não", null, Kit.SECOND, () -> {});
+      s.show();
+      return;
+    }
     startActivity(new Intent(this, Atelier.class).putExtra("arquivo", a.file.getName()));
   }
 
@@ -383,6 +421,69 @@ public final class Gallery extends Activity {
       grid.setAdapter(cells);
       load();
     });
+  }
+
+  /** The drawings, one after the other, become a comic of the library. */
+  private void comic(List<Art> some) {
+    // In the order they were made, the way pages are drawn; the first one is the cover.
+    List<Art> pages = new ArrayList<>(some);
+    Collections.sort(pages, (a, b) -> a.name.compareToIgnoreCase(b.name));
+    StringBuilder s = new StringBuilder("As páginas entram pela ordem do nome:\n");
+    for (int i = 0; i < Math.min(8, pages.size()); i++) s.append("\n").append(i + 1).append(". ").append(pages.get(i).name);
+    if (pages.size() > 8) s.append("\n… e mais ").append(pages.size() - 8);
+    Kit.Sheet q = k.sheet("Virar uma HQ");
+    q.say(s);
+    q.go("Escolher o título", "book", Kit.MAIN, () -> k.ask("Título da HQ", "Título", "Minha HQ", "Criar", name -> {
+      Kit.Sheet w = k.sheet("Montando a HQ…");
+      w.dialog.setCancelable(false);
+      TextView t = w.say("Página 1 de " + pages.size());
+      w.show();
+      io.execute(() -> {
+        File to = Home.shelf(this, name);
+        boolean ok = to != null;
+        File part = new File(to + ".part");
+        Engine.start();
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new BufferedOutputStream(new FileOutputStream(part)))) {
+          z.setLevel(0);
+          for (int i = 0; i < pages.size(); i++) {
+            int n = i + 1;
+            handler.post(() -> t.setText("Página " + n + " de " + pages.size()));
+            Work d = Work.read(this, pages.get(i).file, false);
+            Bitmap b = null;
+            try {
+              d.refresh();
+              b = Bitmap.createBitmap(d.w, d.h, Bitmap.Config.ARGB_8888);
+              Engine.some(d.doc, 0, d.layers.size(), d.paper ? d.color | 0xff000000 : Color.WHITE, b);
+              z.putNextEntry(new java.util.zip.ZipEntry(String.format(Locale.US, "%03d.jpg", n)));
+              Work.ok(b.compress(Bitmap.CompressFormat.JPEG, 92, z));
+              z.closeEntry();
+            } finally {
+              d.close();
+              if (b != null) b.recycle();
+            }
+          }
+        } catch (Exception | OutOfMemoryError e) {
+          ok = false;
+        }
+        ok = ok && part.renameTo(to);
+        if (!ok) part.delete();
+        boolean done = ok;
+        handler.post(() -> {
+          w.close();
+          if (isDestroyed()) return;
+          if (!done) {
+            k.toast("Não foi possível montar a HQ. Veja se há espaço no tablet.");
+            return;
+          }
+          Kit.Sheet r = k.sheet("Sua HQ está na biblioteca");
+          r.say("“" + name + "” aparece no CloudPanels, junto das que estão neste tablet.");
+          r.go("Ler agora", "library", Kit.MAIN, () -> startActivity(new Intent(this, Home.class).putExtra("destino", "biblioteca")));
+          r.go("Continuar aqui", null, Kit.SECOND, () -> {});
+          r.show();
+        });
+      });
+    }));
+    q.show();
   }
 
   // ---- New ones -------------------------------------------------------------------------------------------

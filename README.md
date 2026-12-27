@@ -1,6 +1,6 @@
 # CLOUDE OS
 
-App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem duas portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels) e **desenhar** (camadas, sem internet).
+App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem três portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels), **desenhar** (a Brisa, um estúdio com pincéis, camadas e animação) e **escrever** (agenda, cadernos à mão e listas). Desenhar e escrever não usam internet.
 
 Ele não troca o Android: é um app que ocupa a tela inteira e pode ser a tela inicial. Não mexe no sistema, e dá para voltar ao início da Samsung nos Ajustes.
 
@@ -24,9 +24,12 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 - **Início**: tocar na HQ ou no desenho continua de onde parou. **Biblioteca** e **Galeria** mostram o resto. Embaixo ficam Wi-Fi, brilho, som e Ajustes; a tecla Menu abre o painel rápido.
 - **Pasta do MEGA**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Senha do MEGA não é usada. Quem tem o link completo pode abrir a pasta: guarde em particular.
 - **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
+- **Desenhar**: a **Galeria** guarda as folhas. Dois dedos desfazem, três refazem, e a pinça aproxima; esperar no fim do traço acerta a forma; arrastar a cor para a folha preenche. **Ações** tem texto e balões, guias, animação, o filme do desenho e as saídas em PNG, JPG, PSD, PDF, GIF e MP4. O que sai fica em `Pictures`, `Download` ou `Movies`, na pasta `CLOUDE OS`. Um PSD que chega por Bluetooth abre com as camadas.
+- **Escrever**: a agenda por dia, semana e mês, com compromissos, tarefas e aniversários que se repetem e avisam; a página do dia, para escrever à mão; cadernos com vários papéis; e listas. A caneta, a mão apoiada e a pinça funcionam como no desenho.
 - **Sem internet**: salve uma HQ ou uma pasta no cartão, ou ligue a **Leitura offline automática**.
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad.
 - **Assistente**: usa a API da Anthropic com a chave do dono. A chave entra por QR ou digitada, fica trancada no cofre do Android e só vai para a própria Anthropic.
+- **Passar a limpo**: no caderno, a mesma chave da IA lê a letra da página e devolve o texto. Só sai do tablet a página escolhida, e só quando o dono toca.
 - **Se algo der errado**: **Ajustes → Manutenção**. Lá estão as medidas, o teste das conexões e, se o app fechou sozinho, o ponto do código onde parou (nunca títulos, pastas ou links).
 
 ## O que abre
@@ -49,15 +52,17 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
 | `src/.../reader/Saver` | HQs salvas no cartão |
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
-| `src/.../studio` | Galeria e desenho |
+| `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |
+| `src/.../notes` | A agenda, os cadernos, as listas e os lembretes |
+| `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros e o filme (H.264 e GIF próprios). Vai em duas versões, com e sem NEON |
 
 ```bash
-export ANDROID_HOME=...          # plataforma 34 e build-tools 34.0.0
+export ANDROID_HOME=...          # plataforma 34, build-tools 34.0.0 e NDK 25.2.9519653
 bash build.sh                    # out/CloudPanels_Duo_Lite_teste.apk, com chave descartável
 bash tests/pc.sh                 # ensaios sem Android
 ```
 
-Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro num Android 4.4.2 simulado com a memória do Tab 3 (`ci/roteiro.py`) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
+Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]` ou `[tudo]` na mensagem do envio). No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
 
 ## Regras
 

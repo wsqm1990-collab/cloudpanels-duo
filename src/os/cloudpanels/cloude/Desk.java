@@ -48,6 +48,7 @@ public final class Desk extends Activity {
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     Health.watch(this);
+    os.cloudpanels.notes.Pictures.ready();
     k = new Kit(this);
     pref = getSharedPreferences("prefs", MODE_PRIVATE);
     reading = getSharedPreferences("independent", MODE_PRIVATE);
@@ -446,7 +447,7 @@ public final class Desk extends Activity {
   /** The last drawing. Null: there is none. */
   private File art() {
     String id = pref.getString("lastArt", "");
-    if (!id.endsWith(".cpstudio") || id.indexOf('/') >= 0) return null;
+    if (!id.endsWith(".cpstudio") || id.indexOf('/') >= 0 || Health.stuck(this, id)) return null;
     File f = new File(new File(getFilesDir(), "desenhos"), id);
     return f.isFile() ? f : null;
   }
@@ -469,21 +470,38 @@ public final class Desk extends Activity {
     }
   }
 
-  /** A leaf of a calendar with the day of today, on a table at night. */
+  /** A leaf of a calendar with the day of today, on a table at night. Painted once for each day. */
   private final class Day extends View {
-    private final android.graphics.Paint p = new android.graphics.Paint(1);
+    private final android.graphics.Paint p = new android.graphics.Paint(3);
     private final android.graphics.RectF r = new android.graphics.RectF();
+    private android.graphics.Bitmap pic;
+    private int day;
 
     Day() {
       super(Desk.this);
     }
 
     protected void onDraw(android.graphics.Canvas c) {
-      float w = getWidth(), h = getHeight(), u = k.density, side = Math.min(w * .62f, h * .58f), round = 20 * u;
-      p.setStyle(android.graphics.Paint.Style.FILL);
-      p.setShader(new android.graphics.LinearGradient(0, 0, w * .5f, h, 0xff2a5877, 0xff0d1a27, android.graphics.Shader.TileMode.CLAMP));
+      int w = getWidth(), h = getHeight(), today = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+      if (w == 0 || h == 0) return;
+      if (pic == null || day != today || pic.getWidth() != w || pic.getHeight() != h) {
+        pic = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        day = today;
+        paint(new android.graphics.Canvas(pic), w, h);
+        p.reset();
+        p.setFlags(3);
+        p.setShader(new android.graphics.BitmapShader(pic, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP));
+      }
       r.set(0, 0, w, h);
-      c.drawRoundRect(r, round, round, p);
+      c.drawRoundRect(r, 20 * k.density, 20 * k.density, p);
+    }
+
+    private void paint(android.graphics.Canvas c, float w, float h) {
+      float u = k.density, side = Math.min(w * .62f, h * .58f), round = 9 * u;
+      p.reset();
+      p.setFlags(3);
+      p.setShader(new android.graphics.LinearGradient(0, 0, w * .5f, h, 0xff2a5877, 0xff0d1a27, android.graphics.Shader.TileMode.CLAMP));
+      c.drawPaint(p);
       p.setShader(null);
       p.setColor(0x14ffffff);
       c.drawCircle(w * .82f, h * .16f, w * .34f, p);
@@ -498,36 +516,35 @@ public final class Desk extends Activity {
         p.setColor(0x33000000);
         c.save();
         c.translate(0, 4 * u);
-        c.drawRoundRect(r, 9 * u, 9 * u, p);
+        c.drawRoundRect(r, round, round, p);
         c.restore();
         p.setColor(i == 0 ? 0xffd9cfb8 : 0xfff8f2e4);
-        c.drawRoundRect(r, 9 * u, 9 * u, p);
+        c.drawRoundRect(r, round, round, p);
         if (i == 1) {
-          c.save();
-          c.clipRect(r.left, r.top, r.right, r.top + side * .235f);
+          android.graphics.Path head = new android.graphics.Path();
+          float left = r.left, up = r.top, right = r.right;
+          head.addRoundRect(new android.graphics.RectF(left, up, right, up + side * .235f), new float[] {round, round, round, round, 0, 0, 0, 0}, android.graphics.Path.Direction.CW);
           p.setColor(0xffe2583e);
-          c.drawRoundRect(r, 9 * u, 9 * u, p);
-          c.restore();
+          c.drawPath(head, p);
           p.setTextAlign(android.graphics.Paint.Align.CENTER);
           p.setTypeface(k.semi);
           p.setTextSize(side * .115f);
           p.setColor(0xfffff4ea);
-          c.drawText(MONTHS[t.get(Calendar.MONTH)].toUpperCase(new Locale("pt")), 0, r.top + side * .16f, p);
+          c.drawText(MONTHS[t.get(Calendar.MONTH)].toUpperCase(new Locale("pt")), 0, up + side * .16f, p);
           p.setTypeface(Ink.title(Desk.this));
           p.setTextSize(side * .47f);
           p.setColor(0xff22262f);
-          c.drawText("" + t.get(Calendar.DAY_OF_MONTH), 0, r.top + side * .69f, p);
+          c.drawText("" + t.get(Calendar.DAY_OF_MONTH), 0, up + side * .69f, p);
           p.setTypeface(k.medium);
           p.setTextSize(side * .1f);
           p.setColor(0xff8a7f69);
-          c.drawText(DAYS[t.get(Calendar.DAY_OF_WEEK) - 1].replace("-feira", ""), 0, r.top + side * .87f, p);
+          c.drawText(DAYS[t.get(Calendar.DAY_OF_WEEK) - 1].replace("-feira", ""), 0, up + side * .87f, p);
         }
         c.restore();
       }
       c.restore();
       p.setShader(new android.graphics.LinearGradient(0, h * .52f, 0, h, 0x000d1a27, 0xf00a141e, android.graphics.Shader.TileMode.CLAMP));
-      r.set(0, 0, w, h);
-      c.drawRoundRect(r, round, round, p);
+      c.drawPaint(p);
       p.setShader(null);
     }
   }

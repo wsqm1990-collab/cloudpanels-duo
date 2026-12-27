@@ -367,6 +367,16 @@ def passos(passo):
         foto('cortar')
         toca('Usar esta folha', exato=True, depois=4)
         foto('cortado')
+        toca('Desfazer', exato=True)
+        toca('Voltar', exato=True, depois=2)
+        espera('Camadas', 40, exato=True)
+        time.sleep(1.2)
+        foto('corte-desfeito')
+        barra('Ações')
+        toca('Folha', exato=True)
+        toca('Cortar ou aumentar a folha', exato=True, depois=1)
+        toca('Quadrado', exato=True)
+        toca('Usar esta folha', exato=True, depois=4)
 
     @passo('desenho: animação quadro a quadro', 'desenho')
     def _():
@@ -429,15 +439,45 @@ def passos(passo):
         assert dif < 900, f'mudou ao abrir de novo: {dif} pontos'
         return f'{dif} pontos diferentes'
 
-    @passo('desenho: trazer de volta o PSD e o projeto', 'desenho')
+    @passo('desenho: o PSD volta com as camadas, vindo de outro app', 'desenho')
     def _():
-        toca('Galeria', exato=True)
-        toca('Trazer um arquivo')
-        toca('Escolher o arquivo', depois=2)
-        foto('escolher-arquivo')
-        print('     seletor:', textos()[:20], flush=True)
+        psd = [l.strip() for l in sh(f'ls {EXTERNO}/Download/CLOUDE*OS/*.psd').split('\n') if l.strip().endswith('.psd')][-1]
+        sh(f"am start -a android.intent.action.VIEW -t application/octet-stream -d 'file://{psd.replace(' ', '%20')}' -n {PKG}/os.cloudpanels.brisa.Gallery")
+        espera('Camadas', 60, exato=True)
+        time.sleep(1.5)
+        foto('psd-de-volta')
+        barra('Camadas')
+        time.sleep(.6)
+        foto('psd-camadas')
+        t = textos()
+        assert 'Camada 2' in t and 'A BRISA CHEGOU' not in t, t[:30]
         tecla(4)
-        tecla(4)
+        toca('Galeria', exato=True, depois=2)
+
+    @passo('desenho: dois desenhos viram uma HQ na biblioteca', 'desenho')
+    def _():
+        espera('Selecionar vários')
+        toca('Selecionar vários')
+        for x in [x for x in dict.fromkeys(textos()) if x.startswith('Desenho 1')][:2]:
+            toca(x, exato=True)
+        time.sleep(.4)
+        foto('selecionados')
+        toca('Virar HQ', exato=True)
+        toca('Escolher o título', exato=True)
+        espera('Título da HQ')
+        for _ in range(12):
+            sh('input keyevent 67')
+        escreve('a raposa')
+        tecla(66, 1)
+        espera('Sua HQ está na biblioteca', 60)
+        foto('virou-hq')
+        toca('Ler agora', exato=True, depois=2)
+        toca('Todas as histórias   ', depois=1)
+        espera('a raposa')
+        foto('hq-na-biblioteca')
+        toca('a raposa', depois=3)
+        foto('hq-aberta')
+        tecla(4, 1.5)
 
     @passo('desenho: a raposa de exemplo, com tudo', 'desenho')
     def _():
@@ -453,5 +493,43 @@ def passos(passo):
         time.sleep(.6)
         foto('raposa-camadas')
         tecla(4)
-        toca('Galeria', exato=True, depois=2)
 
+
+    @passo('desenho: deitado, as barras e as janelas cabem', 'desenho')
+    def _():
+        gira(1)
+        espera('Camadas', exato=True)
+        time.sleep(1)
+        foto('estudio-deitado')
+        for n in ('Pincel', 'Cor', 'Camadas', 'Ajustes', 'Ações'):
+            barra(n)
+            if n == 'Pincel' and not acha('Nanquim', exato=True):
+                barra(n)
+            time.sleep(.6)
+            foto('deitado-' + n.lower())
+            tecla(4)
+        toca('Galeria', exato=True, depois=2)
+        foto('galeria-deitada')
+        gira(0)
+
+    @passo('desenho: se o motor parar duas vezes, o início não insiste no mesmo desenho', 'desenho')
+    def _():
+        fecha()
+        for _ in range(2):
+            abre()
+            toca('Desenhar', exato=True)
+            espera('Camadas', 40, exato=True)
+            time.sleep(1.5)
+            derruba()
+        abre()
+        toca('Desenhar', exato=True, depois=1.5)
+        espera('Selecionar vários')
+        foto('nao-insiste')
+        toca('Brisa, a raposa', depois=1)
+        espera('Este desenho fechou o app')
+        foto('avisa')
+        toca('Abrir mesmo assim', exato=True)
+        espera('Camadas', 40, exato=True)
+        time.sleep(1)
+        toca('Galeria', exato=True, depois=2)
+        tecla(4, 1)

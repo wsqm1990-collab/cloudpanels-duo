@@ -132,7 +132,7 @@ public final class Planner extends Activity {
     LinearLayout all = land ? k.row() : k.col();
     all.setBackgroundColor(Ink.BG);
     body = new FrameLayout(this);
-    nav = land ? k.pad(k.col(), 8, 18) : k.pad(k.row(), 6, 5);
+    nav = land ? k.pad(k.col(), 8, 18) : k.pad(k.row(), 6, 3);
     nav.setBackgroundColor(0xff0b121b);
     if (land) {
       k.add(all, nav, 92, -1);
@@ -140,7 +140,7 @@ public final class Planner extends Activity {
     } else {
       k.add(all, body, -1, 0, 1);
       k.rule(all);
-      k.add(all, nav, -1, 62);
+      k.add(all, nav, -1, 64);
     }
     setContentView(all);
     Light.warm(this);
@@ -159,13 +159,13 @@ public final class Planner extends Activity {
     for (int i = 0; i < NAMES.length; i++) {
       int n = i;
       boolean on = i == page;
-      LinearLayout l = k.pad(k.col(), 4, 6);
+      LinearLayout l = k.pad(k.col(), 4, 3);
       l.setGravity(Gravity.CENTER);
       l.setBackground(Ink.touch(k.density, 0x00101010, 12, 0));
       ImageView v = new ImageView(this);
       v.setImageDrawable(k.glyph(ICONS[i], 23, on ? Ink.SKY : Ink.MUTED));
       k.add(l, v, 24, 24);
-      k.gap(l, 5);
+      k.gap(l, 3);
       k.add(l, on ? k.strong(NAMES[i], 12, Ink.SKY) : k.text(NAMES[i], 12, Ink.MUTED), -2, -2);
       l.setContentDescription(NAMES[i]);
       k.act(l, () -> {
