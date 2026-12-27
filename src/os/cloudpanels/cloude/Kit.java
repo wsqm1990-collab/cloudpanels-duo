@@ -41,6 +41,18 @@ public final class Kit {
     w.getDecorView().setSystemUiVisibility(5894);
   }
 
+  /** When an app takes the whole screen, Android covers it with the keyboard instead of making room. This makes it. */
+  public static void room(Activity a) {
+    View all = a.findViewById(android.R.id.content);
+    Rect r = new Rect();
+    all.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+      all.getWindowVisibleDisplayFrame(r);
+      int h = all.getRootView().getHeight(), under = h - r.bottom;
+      if (under < h / 6) under = 0;
+      if (all.getPaddingBottom() != under) all.setPadding(0, 0, 0, under);
+    });
+  }
+
   public int width() {
     DisplayMetrics m = a.getResources().getDisplayMetrics();
     return (int) (m.widthPixels / m.density);

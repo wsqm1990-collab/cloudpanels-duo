@@ -15,6 +15,9 @@ final class Lists {
   private Store.List_ now;
   private boolean typing;
   private int scrolled;
+  /** Where the new line is written, and what was in it when the screen had to be made again. */
+  private EditText field;
+  private String half = "";
 
   Lists(Planner a) {
     this.a = a;
@@ -25,12 +28,23 @@ final class Lists {
   void open(Store.List_ l) {
     now = l;
     scrolled = 0;
+    field = null;
+    half = "";
+  }
+
+  /** The screen will be made again: a line half written is not lost, nor the keyboard. */
+  void leaving() {
+    if (field == null) return;
+    typing |= field.hasFocus() && a.findViewById(android.R.id.content).getPaddingBottom() > 0; // The keyboard is open.
+    half = field.getText().toString();
+    field = null;
   }
 
   /** True when a list was open. */
   boolean back() {
     if (now == null) return false;
     now = null;
+    field = null;
     a.show();
     return true;
   }
@@ -139,7 +153,7 @@ final class Lists {
     l.name = name.length() > 60 ? name.substring(0, 60) : name;
     l.color = color;
     store.lists.add(0, l);
-    store.changed();
+    store.changed(false);
     open(l);
     typing = true;
     a.show();
@@ -209,7 +223,7 @@ final class Lists {
     p.setImageDrawable(k.glyph("plus", 20, now.color));
     k.add(add, p, 22, 22);
     k.gap(add, 8);
-    EditText e = k.field("Mais uma linha", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
+    EditText e = field = k.field("Mais uma linha", half, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
     e.setSingleLine();
     e.setBackgroundColor(0);
     k.add(add, e, 0, 50, 1);
@@ -219,12 +233,28 @@ final class Lists {
       if (t.isEmpty()) return;
       Store.Row w = new Store.Row();
       w.text = t;
-      now.rows.add(open.size(), w);
-      typing = true;
-      store.changed();
+      int last = 0;
+      for (int i = 0; i < now.rows.size(); i++) if (!now.rows.get(i).done) last = i + 1;
+      now.rows.add(last, w);
+      store.changed(false);
+      // Only the new line comes in: the field stays where it is, with the keyboard open for the next one.
+      View r = k.put(in, line(w));
+      k.gap(in, 6);
+      View g = in.getChildAt(in.getChildCount() - 1);
+      in.removeView(r);
+      in.removeView(g);
+      int here = in.indexOfChild(add);
+      in.addView(r, here);
+      in.addView(g, here + 1);
+      e.setText("");
+      s.post(() -> {
+        int low = add.getBottom() + k.dp(14) - s.getHeight();
+        if (low > s.getScrollY()) s.smoothScrollTo(0, low);
+      });
     });
     if (typing) {
       typing = false;
+      e.setSelection(e.length());
       k.keyboard(e);
     }
     if (!done.isEmpty()) {

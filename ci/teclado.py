@@ -17,11 +17,9 @@ def ve(nome, botao=None):
     print(f"     {nome}: teclado {'na tela' if teclado() else 'fora'}" + (f'; {botao} em y={p[1]}' if p else f'; {botao} não se vê' if botao else ''), flush=True)
 
 
-def arvore():
-    """As telas do app por dentro: cada peça, onde está e se aparece."""
-    t = sh('dumpsys activity top')
-    i = t.find('View Hierarchy')
-    print(t[i:i + 5200], flush=True)
+def ok_do_teclado():
+    """A tecla Done do teclado da tela, com o dedo."""
+    ponto(565, 834, .7)
 
 
 def passos(passo):
@@ -56,18 +54,18 @@ def passos(passo):
         toca('Voltar', exato=True, depois=1.5)
         toca('Listas', exato=True)
         toca('Compras', exato=True, depois=1)
-        ve('lista-0')
-        toca('Mais uma linha')
-        ve('lista-1')
-        escreve('papel')
-        ve('lista-2')
-        tecla(66, 1.5)
-        ve('lista-3')
-        arvore()
-        escreve('nanquim')
-        ve('lista-4')
-        arvore()
-        print(textos()[:30], flush=True)
+        ve('lista-nova')
+        for l in ('papel', 'nanquim', 'borracha', 'cafe', 'pao', 'leite', 'queijo', 'fita', 'cola', 'regua', 'lapis', 'caneta'):
+            escreve(l)
+            ok_do_teclado()
+        ve('lista-cheia')
+        escreve('meia li')
+        toca('Por fazer: caneta', exato=True, depois=1)
+        ve('lista-riscada')
+        t = textos()
+        assert 'meia li' in t and 'Feito: caneta' in t, t[:40]
+        tecla(4, 1)
+        ve('lista-sem-teclado')
 
     @passo('teclado: desenho', 'teclado')
     def _():
