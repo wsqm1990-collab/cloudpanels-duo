@@ -1,0 +1,49 @@
+emulador 5395263: ./emulator/emulator64-arm ./emulator/qemu/linux-x86_64/qemu-system-armel-headless ./emulator/qemu/linux-x86_64/qemu-system-armel 
+total 1130284
+-rw-r--r-- 1 runner runner   1205637 Dec 27 17:23 NOTICE.txt
+-rw-r--r-- 1 runner runner      1506 Dec 27 17:23 build.prop
+-rwxr-xr-x 1 runner runner   2407928 Dec 27 17:23 kernel-qemu
+-rw-r--r-- 1 runner runner     18765 Dec 27 17:23 package.xml
+-rw-r--r-- 1 runner runner    323371 Dec 27 17:23 ramdisk.img
+-rw-r--r-- 1 runner runner       178 Dec 27 17:23 source.properties
+-rw-r--r-- 1 runner runner 576716800 Dec 27 17:23 system.img
+-rw-r--r-- 1 runner runner 576716800 Dec 27 17:23 userdata.img
+/home/runner/velho/5395263/emulator -engine classic
+60 s: emulator-5554	offline   
+120 s: emulator-5554	offline   
+180 s: emulator-5554	offline   
+240 s: emulator-5554	offline   
+300 s: emulator-5554	offline   
+360 s: emulator-5554	offline   
+420 s: emulator-5554	offline   
+o emulador parou
+    Inode size: 256
+    Journal blocks: 1024
+    Label: 
+    Blocks: 16896
+    Block groups: 1
+    Reserved block group size: 7
+Created filesystem with 11/4224 inodes and 1302/16896 blocks
+emulator: nand_add_dev: cache,size=0x4200000,file=/home/runner/.android/avd/arm.avd/cache.img,pagesize=512,extrasize=0
+emulator: Adding boot property: 'dalvik.vm.heapsize' = '128m'
+emulator: Adding boot property: 'qemu.sf.lcd_density' = '160'
+emulator: Adding boot property: 'qemu.hw.mainkeys' = '1'
+emulator: Adding boot property: 'qemu.sf.fake_camera' = 'none'
+emulator: Found 1 DNS servers: 127.0.0.53
+emulator: Kernel parameters: qemu=1 no_timer_check androidboot.hardware=goldfish androidboot.serialno=EMULATOR28X0X25X0 android.qemud=1 console=0 android.checkjni=1 android.bootanim=0 qemu.gles=0 qemu.opengles.version=131072 loop.max_part=7 qemu.dalvik.vm.heapsize=128m
+emulator: control console listening on port 5554, ADB on port 5555
+Not using any http proxy
+emulator: Adding boot property: 'qemu.timezone' = 'Etc/UTC'
+emulator: android_hw_fingerprint_init: fingerprint qemud listen service initialized
+
+VERBOSE: AdbHostServer.cpp:49: Send [0012host:emulator:5555] to adb daemon.
+Your emulator is out of date, please update by launching Android Studio:
+ - Start Android Studio
+ - Select menu "Tools > Android > SDK Manager"
+ - Click "SDK Tools" tab
+ - Check "Android Emulator" checkbox
+ - Click "OK"
+
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms

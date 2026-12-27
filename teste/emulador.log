@@ -1,0 +1,170 @@
+emulator: Android virtual device file at: /home/runner/.android/avd/arm.ini
+emulator: virtual device content at /home/runner/.android/avd/arm.avd
+emulator: virtual device config file: /home/runner/.android/avd/arm.avd/config.ini
+emulator: using core hw config path: /home/runner/.android/avd/arm.avd/hardware-qemu.ini
+emulator: using snapshot lock path: /home/runner/.android/avd/arm.avd/snapshot.lock
+emulator: using multi-instance lock path: /home/runner/.android/avd/arm.avd/multiinstance.lock
+emulator: Found AVD target API level: 19
+emulator: Read property file at /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//build.prop
+emulator: No boot.prop property file found.
+emulator: Warning: config.ini contains invalid skin.path entry: (null)
+emulator: autoconfig: -skindir (null)
+emulator: autoconfig: -kernel /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//kernel-qemu
+emulator: Auto-detect: Kernel image requires legacy device naming scheme.
+emulator: Auto-detect: Kernel does support YAFFS2 partitions.
+emulator: autoconfig: -ramdisk /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//ramdisk.img
+emulator: Using initial system image: /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//system.img
+emulator: No vendor image
+emulator: autoconfig: -initdata /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//userdata.img
+emulator: autoconfig: -cache /home/runner/.android/avd/arm.avd/cache.img
+emulator: Physical RAM size: 1024MB
+
+emulator: System image is read only
+emulator: Found 1 DNS servers: 127.0.0.53
+emulator: found magic skin width=600 height=1024 bpp=16
+
+emulator: GPU emulation is disabled
+emulator: Found 1 DNS servers: 127.0.0.53
+emulator: WARNING: Classic qemu does not support SMP. The hw.cpu.ncore option from your config file is ignored.
+Content of hardware configuration file:
+  hw.cpu.arch = arm
+  hw.cpu.model = cortex-a8
+  hw.cpu.ncore = 2
+  hw.ramSize = 1024
+  hw.screen = touch
+  hw.mainKeys = true
+  hw.trackBall = true
+  hw.keyboard = true
+  hw.keyboard.lid = false
+  hw.keyboard.charmap = qwerty2
+  hw.dPad = true
+  hw.rotaryInput = false
+  hw.gsmModem = true
+  hw.gps = true
+  hw.battery = true
+  hw.accelerometer = true
+  hw.gyroscope = true
+  hw.audioInput = true
+  hw.audioOutput = true
+  hw.sdCard = true
+  disk.cachePartition = true
+  disk.cachePartition.path = /home/runner/.android/avd/arm.avd/cache.img
+  disk.cachePartition.size = 66m
+  test.quitAfterBootTimeOut = -1
+  hw.lcd.width = 600
+  hw.lcd.height = 1024
+  hw.lcd.depth = 16
+  hw.lcd.density = 160
+  hw.lcd.backlight = true
+  hw.gpu.enabled = false
+  hw.gpu.mode = off
+  hw.initialOrientation = portrait
+  hw.camera.back = none
+  hw.camera.front = none
+  vm.heapSize = 128
+  hw.sensors.light = true
+  hw.sensors.pressure = true
+  hw.sensors.humidity = true
+  hw.sensors.proximity = true
+  hw.sensors.magnetic_field = true
+  hw.sensors.magnetic_field_uncalibrated = true
+  hw.sensors.gyroscope_uncalibrated = true
+  hw.sensors.orientation = true
+  hw.sensors.temperature = true
+  hw.useext4 = true
+  hw.arc = false
+  hw.arc.autologin = false
+  kernel.path = /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//kernel-qemu
+  kernel.newDeviceNaming = no
+  kernel.supportsYaffs2 = yes
+  disk.ramdisk.path = /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//ramdisk.img
+  disk.systemPartition.initPath = /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//system.img
+  disk.systemPartition.size = 800m
+  disk.vendorPartition.size = 0
+  disk.dataPartition.path = /home/runner/.android/avd/arm.avd/userdata-qemu.img
+  disk.dataPartition.initPath = /usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//userdata.img
+  disk.dataPartition.size = 1500m
+  PlayStore.enabled = false
+  avd.name = arm
+  fastboot.forceColdBoot = false
+.
+emulator: WARNING: CPU acceleration only works with x86/x86_64 system images.
+QEMU options list:
+emulator: argv[00] = "/home/runner/velho/5395263/emulator/emulator64-arm"
+emulator: argv[01] = "-audio"
+emulator: argv[02] = "none"
+emulator: argv[03] = "-dns-server"
+emulator: argv[04] = "127.0.0.53"
+emulator: argv[05] = "-serial"
+emulator: argv[06] = "null"
+emulator: argv[07] = "-serial"
+emulator: argv[08] = "null"
+emulator: argv[09] = "-android-hw"
+emulator: argv[10] = "/home/runner/.android/avd/arm.avd/hardware-qemu.ini"
+emulator: argv[11] = "-append"
+emulator: argv[12] = "qemu=1 no_timer_check androidboot.hardware=goldfish androidboot.serialno=EMULATOR28X0X25X0 android.qemud=1 console=0 android.checkjni=1 android.bootanim=0 qemu.gles=0 qemu.opengles.version=131072 loop.max_part=7 qemu.dalvik.vm.heapsize=128m"
+Concatenated QEMU options:
+ /home/runner/velho/5395263/emulator/emulator64-arm -audio none -dns-server 127.0.0.53 -serial null -serial null -android-hw /home/runner/.android/avd/arm.avd/hardware-qemu.ini -append 'qemu=1 no_timer_check androidboot.hardware=goldfish androidboot.serialno=EMULATOR28X0X25X0 android.qemud=1 console=0 android.checkjni=1 android.bootanim=0 qemu.gles=0 qemu.opengles.version=131072 loop.max_part=7 qemu.dalvik.vm.heapsize=128m'
+VERBOSE: AdbInterface.cpp:129:  no root specified: 
+VERBOSE: AdbInterface.cpp:159: Found: 2 adb executables
+VERBOSE: AdbInterface.cpp:161: Adb: /usr/local/lib/android/sdk/platform-tools/adb
+VERBOSE: AdbInterface.cpp:161: Adb: /usr/local/lib/android/sdk/platform-tools/adb
+VERBOSE: AdbInterface.cpp:180: Path:/usr/local/lib/android/sdk/platform-tools/adb protocol version: 41
+VERBOSE: AdbInterface.cpp:180: Path:/usr/local/lib/android/sdk/platform-tools/adb protocol version: 41
+VERBOSE: AdbHostServer.cpp:49: Send [000chost:version] to adb daemon.
+VERBOSE: AdbHostServer.cpp:69: ReadResponse: [OKAY]
+VERBOSE: AdbHostServer.cpp:69: ReadResponse: [0004]
+VERBOSE: AdbHostServer.cpp:69: ReadResponse: [0029]
+VERBOSE: AdbHostServer.cpp:115:  Server version: 41
+emulator: Starting QEMU main loop
+emulator: registered 'boot-properties' qemud service
+emulator: Using kernel serial device prefix: ttyS
+emulator: AVD Name: arm
+emulator: Ramdisk image contains fstab.goldfish file
+emulator: Found format of system partition: 'ext4'
+emulator: Could not extract format of vendor partition!
+emulator: Found format of userdata partition: 'ext4'
+emulator: Found format of cache partition: 'ext4'
+emulator: system partition format: ext4
+emulator: nand_add_dev: system,size=0x32000000,file=/usr/local/lib/android/sdk/system-images/android-19/default/armeabi-v7a//system.img,pagesize=512,extrasize=0,readonly
+emulator: userdata partition format: ext4
+emulator: nand_add_dev: userdata,size=0x5dc00000,file=/home/runner/.android/avd/arm.avd/userdata-qemu.img,pagesize=512,extrasize=0
+emulator: userdata partition is resized from 550 M to 1500 M
+
+emulator: cache partition format: ext4
+emulator: Creating empty cache partition image at: /home/runner/.android/avd/arm.avd/cache.img
+Creating filesystem with parameters:
+    Size: 69206016
+    Block size: 4096
+    Blocks per group: 32768
+    Inodes per group: 4224
+    Inode size: 256
+    Journal blocks: 1024
+    Label: 
+    Blocks: 16896
+    Block groups: 1
+    Reserved block group size: 7
+Created filesystem with 11/4224 inodes and 1302/16896 blocks
+emulator: nand_add_dev: cache,size=0x4200000,file=/home/runner/.android/avd/arm.avd/cache.img,pagesize=512,extrasize=0
+emulator: Adding boot property: 'dalvik.vm.heapsize' = '128m'
+emulator: Adding boot property: 'qemu.sf.lcd_density' = '160'
+emulator: Adding boot property: 'qemu.hw.mainkeys' = '1'
+emulator: Adding boot property: 'qemu.sf.fake_camera' = 'none'
+emulator: Found 1 DNS servers: 127.0.0.53
+emulator: Kernel parameters: qemu=1 no_timer_check androidboot.hardware=goldfish androidboot.serialno=EMULATOR28X0X25X0 android.qemud=1 console=0 android.checkjni=1 android.bootanim=0 qemu.gles=0 qemu.opengles.version=131072 loop.max_part=7 qemu.dalvik.vm.heapsize=128m
+emulator: control console listening on port 5554, ADB on port 5555
+Not using any http proxy
+emulator: Adding boot property: 'qemu.timezone' = 'Etc/UTC'
+emulator: android_hw_fingerprint_init: fingerprint qemud listen service initialized
+
+VERBOSE: AdbHostServer.cpp:49: Send [0012host:emulator:5555] to adb daemon.
+Your emulator is out of date, please update by launching Android Studio:
+ - Start Android Studio
+ - Select menu "Tools > Android > SDK Manager"
+ - Click "SDK Tools" tab
+ - Check "Android Emulator" checkbox
+ - Click "OK"
+
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms
+emulator: ERROR: detected a hanging thread 'QEMU1 main loop'. No response for 105001 ms
