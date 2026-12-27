@@ -11,7 +11,8 @@ import os.cloudpanels.cloude.Kit;
 
 /** His own MEGA in the library: entering with the e-mail and the password, choosing a folder, leaving. */
 final class Mine {
-  private static final int MOST = 300;
+  /** Up to so many folders as plain lines. With more, only the ones on the screen exist. */
+  private static final int FEW = 24;
   private final Home a;
   private final Kit k;
 
@@ -110,6 +111,7 @@ final class Mine {
           on[0] =
               new Thread("mega") {
                 public void run() {
+                  Library.polite(); // The sum that MEGA asks for takes all that the processor gives.
                   boolean kept = false;
                   Throwable bad = null;
                   try {
@@ -200,6 +202,7 @@ final class Mine {
 
   /** Goes into a folder. way: the ones above it, from the top. id: null is the top. */
   private void show(Kit.Sheet s, String id, List<Account.Folder> way, boolean fresh) {
+    s.single();
     s.body.removeAllViews();
     k.gap(s.body, 8);
     LinearLayout r = k.row();
@@ -214,6 +217,7 @@ final class Mine {
     if (fresh) counting(s, say, busy);
     new Thread("mega") {
       public void run() {
+        Library.polite();
         Account.Folder found = null;
         Throwable bad = null;
         try {
@@ -285,18 +289,25 @@ final class Mine {
     List<Account.Folder> up = new ArrayList<>(way);
     up.add(here);
     // The ones with comics first: the others are the photos and the papers of his life.
-    int rows = 0;
-    for (int pass = 0; pass < 2; pass++)
-      for (Account.Folder f : here.inside)
-        if (f.comics > 0 == (pass == 0) && rows++ < MOST)
-          k.line(s.body, "folder", f.name, f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics), () -> show(s, f.id, up, false));
-    if (rows > MOST) s.say("Aqui há " + rows + " pastas, e esta lista mostra as primeiras " + MOST + ".");
+    final List<Account.Folder> rows = new ArrayList<>();
+    for (int pass = 0; pass < 2; pass++) for (Account.Folder f : here.inside) if (f.comics > 0 == (pass == 0)) rows.add(f);
+    if (rows.size() <= FEW) for (Account.Folder f : rows) row(s, s.body, f, up);
     if (!top) {
       Account.Folder above = way.get(way.size() - 1);
       s.stay("Voltar", "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
     }
+    if (rows.size() > FEW)
+      s.rows(rows.size(), (i, old) -> {
+        LinearLayout l = k.pad(k.col(), 0, 6);
+        row(s, l, rows.get(i), up);
+        return l;
+      });
     s.fit();
-    ((ScrollView) s.body.getParent()).scrollTo(0, 0);
+    s.to(-1);
+  }
+
+  private void row(Kit.Sheet s, LinearLayout in, Account.Folder f, List<Account.Folder> up) {
+    k.line(in, "folder", f.name, f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics), () -> show(s, f.id, up, false));
   }
 
   private void use(Account.Folder f) {

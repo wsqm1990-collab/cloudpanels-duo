@@ -9,15 +9,47 @@ import java.util.zip.*;
 public final class ArchiveIndex {
   public static final int MB = 1024 * 1024, MAX = 24 * MB, LIMIT = 10000;
 
+  /** Without accents, in small letters. Asked for thousands of names in a row: no regular expressions. */
   public static String norm(String s) {
-    return Normalizer.normalize(s, Normalizer.Form.NFD)
-        .replaceAll("\\p{M}+", "")
-        .toLowerCase(Locale.US);
+    int n = s.length(), i = 0;
+    while (i < n && s.charAt(i) < 0x80 && (s.charAt(i) < 'A' || s.charAt(i) > 'Z')) i++;
+    if (i == n) return s;
+    boolean plain = true;
+    for (int j = i; j < n && plain; j++) plain = s.charAt(j) < 0x80;
+    if (plain) {
+      char[] t = s.toCharArray();
+      for (; i < n; i++) if (t[i] >= 'A' && t[i] <= 'Z') t[i] += 32;
+      return new String(t);
+    }
+    String d = Normalizer.normalize(s, Normalizer.Form.NFD);
+    StringBuilder b = new StringBuilder(d.length());
+    for (int j = 0, c; j < d.length(); j += Character.charCount(c)) {
+      c = d.codePointAt(j);
+      int type = c < 0x300 ? 0 : Character.getType(c);
+      if (type != Character.NON_SPACING_MARK && type != Character.ENCLOSING_MARK && type != Character.COMBINING_SPACING_MARK) b.appendCodePoint(c);
+    }
+    return b.toString().toLowerCase(Locale.US);
   }
 
   /** Zero when both names count as the same: the order they already have is then kept. */
   public static int order(String a, String b) {
-    return Names.compare(Names.key(a), Names.key(b));
+    return Names.order(a, b);
+  }
+
+  /** In order, each one once: names that count as the same are the same one, as it was written first. */
+  static List<String> names(Collection<String> all) {
+    final Map<String, int[]> keys = new HashMap<>();
+    List<String> out = new ArrayList<>(all);
+    for (String s : out) if (!keys.containsKey(s)) keys.put(s, Names.key(s));
+    Collections.sort(out, (x, y) -> Names.compare(keys.get(x), keys.get(y)));
+    List<String> once = new ArrayList<>(out.size());
+    int[] before = null;
+    for (String s : out) {
+      int[] k = keys.get(s);
+      if (before == null || Names.compare(before, k) != 0) once.add(s);
+      before = k;
+    }
+    return once;
   }
 
   public static String ext(String s) {

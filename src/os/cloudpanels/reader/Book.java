@@ -99,6 +99,8 @@ final class Book {
 
   private int[] sorted;
   private int place;
+  /** Where it is in the last list of everything that was made. */
+  int order;
 
   /** Its place in the reading order on the screen. */
   int place() {
@@ -120,6 +122,14 @@ final class Book {
     return tag;
   }
 
+  private long bytes;
+
+  /** From the list kept from another day: the card does not have to be asked. */
+  Book sized(long n) {
+    bytes = n;
+    return this;
+  }
+
   String group() {
     return remote == null && local != null && !sample && folder.startsWith("/") ? new File(folder).getName() : folder;
   }
@@ -133,8 +143,11 @@ final class Book {
     return remote != null ? remote.node : node;
   }
 
+  /** Asked by each cover on the screen: the card says it only once. */
   long size() {
-    return local != null ? local.length() : remote.size();
+    if (local == null) return remote.size();
+    if (bytes <= 0) bytes = local.length();
+    return bytes;
   }
 
   // ---- Opening -----------------------------------------------------------------

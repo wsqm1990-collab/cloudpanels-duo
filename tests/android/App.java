@@ -40,6 +40,13 @@ public final class App extends Application implements Application.ActivityLifecy
     registerReceiver(
         new BroadcastReceiver() {
           public void onReceive(Context c, Intent i) {
+            travada(i.getIntExtra("ms", 4000));
+          }
+        },
+        new IntentFilter("duo.trava"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
             bare();
           }
         },
@@ -65,6 +72,11 @@ public final class App extends Application implements Application.ActivityLifecy
     } catch (Exception e) {
       android.util.Log.w("duo", "sem foto desta folha", e);
     }
+  }
+
+  /** A tela sem responder de propósito, para ver se o app anota. */
+  private static void travada(long ms) {
+    SystemClock.sleep(ms);
   }
 
   private volatile long heard;
