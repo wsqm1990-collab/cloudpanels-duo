@@ -84,6 +84,12 @@ final class Mine {
     say.setVisibility(View.GONE);
     final TextView[] go = new TextView[1];
     final boolean[] busy = {false};
+    final Thread[] on = new Thread[1];
+    s.dialog.setCanceledOnTouchOutside(false); // The wait may be long, and a hand may rest there.
+    s.onClose =
+        () -> {
+          if (on[0] != null) on[0].interrupt();
+        };
     Runnable ok =
         () -> {
           if (busy[0]) return;
@@ -101,22 +107,24 @@ final class Mine {
           go[0].setEnabled(false);
           go[0].setText("Entrando…");
           watch(s, say, busy);
-          new Thread("mega") {
-            public void run() {
-              boolean kept = false;
-              Throwable bad = null;
-              try {
-                kept = Account.enter(who, secret, number);
-              } catch (Throwable e) {
-                bad = e;
-              }
-              final boolean stays = kept;
-              final Throwable why = bad;
-              a.main(() -> entered(s, mail, pass, code, two, say, go[0], busy, stays, why));
-            }
-          }.start();
+          on[0] =
+              new Thread("mega") {
+                public void run() {
+                  boolean kept = false;
+                  Throwable bad = null;
+                  try {
+                    kept = Account.enter(who, secret, number);
+                  } catch (Throwable e) {
+                    bad = e;
+                  }
+                  final boolean stays = kept;
+                  final Throwable why = bad;
+                  a.main(() -> entered(s, mail, pass, code, two, say, go[0], busy, stays, why));
+                }
+              };
+          on[0].start();
         };
-    k.enter(mail, pass::requestFocus); // By itself Android goes to what is below the last letter, which may be something else.
+    k.enter(mail, pass::requestFocus); // By itself, Android goes to what is below the last letter, whatever it is.
     k.enter(pass, () -> {
       if (code.getVisibility() == View.VISIBLE && code.length() == 0) code.requestFocus();
       else ok.run();
