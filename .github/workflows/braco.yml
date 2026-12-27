@@ -36,11 +36,14 @@ jobs:
         run: |
           { sudo apt-get update -q; for p in qemu-user-static qemu-user; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; lsb_release -a; nproc; } > test-out/apt.log 2>&1 || true
           bash tests/braco.sh 2>&1 | tee test-out/braco.log
-      - uses: actions/upload-artifact@v4
+      - name: Guardar
         if: always()
-        with:
-          name: motor
-          path: test-out
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "motor ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git add RESUMO.txt teste
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-motor
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
@@ -73,11 +76,14 @@ jobs:
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=yes\n' >> ~/.android/avd/test.avd/config.ini
           script: adb root; sleep 5; adb wait-for-device; adb shell getprop ro.product.cpu.abilist | tee test-out/android.txt; (adb logcat -v time > test-out/logcat.txt 2>/dev/null &) ; python3 -u ci/braco.py apk test-out 2>&1 | tee test-out/saida.log
-      - uses: actions/upload-artifact@v4
+      - name: Guardar
         if: always()
-        with:
-          name: traduzido
-          path: test-out
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "traduzido ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git add RESUMO.txt teste
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-traduzido
   # O próprio Android 4.4 com processador ARM. É lento: cada instrução é traduzida, sem ajuda.
   antigo:
     needs: montar
@@ -97,28 +103,11 @@ jobs:
           { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
           python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
           bash ci/arm.sh 2>&1 | tee test-out/arm.log
-      - uses: actions/upload-artifact@v4
+      - name: Guardar
         if: always()
-        with:
-          name: antigo
-          path: test-out
-  relatar:
-    needs: [montar, traduzido, antigo]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          path: tudo
-      - uses: actions/checkout@v4
-        with:
-          path: site
-      - run: |
-          cd site
-          git checkout -q --orphan r && git rm -rfq .
-          for p in motor traduzido antigo; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
-          echo "arm ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} traduzido=${{ needs.traduzido.result }} antigo=${{ needs.antigo.result }}" > RESUMO.txt
-          git add -A
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "antigo ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-braco
+          git push -qf origin HEAD:resultados-antigo
