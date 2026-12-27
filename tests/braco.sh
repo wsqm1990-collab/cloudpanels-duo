@@ -24,7 +24,7 @@ SO=out-motor/armeabi-v7a/libbrisa.so
 if [ -f "$SO" ]; then
   "$NDK/llvm-objdump" -d --no-show-raw-insn "$SO" > "$T/instrucoes.txt"
   # Os números guardados no meio do código também aparecem como instruções: quase sempre com uma condição.
-  neon() { grep -E '\bq(1[0-5]|[0-9])\b|\bd(1[6-9]|2[0-9]|3[01])\b|\bv(ld|st)[1-4]\.|\.[ius](8|16|32|64)\s+(d|\{)' "$1" | grep -v -E 'vcvt|:\s+v[a-z0-9]+(eq|ne|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)(\.|\s)' || true; }
+  neon() { sed -E 's/^\s*[0-9a-f]+:\s*//' "$1" | grep -E '^v' | grep -E '\bq(1[0-5]|[0-9])\b|\bd(1[6-9]|2[0-9]|3[01])\b|^v(ld|st)[1-4]\.|\.[ius](8|16|32|64)\s+(d|\{)' | grep -v -E 'vcvt|^v[a-z0-9]+(eq|ne|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)(\.|\s)' || true; }
   "$NDK/llvm-objdump" -d --no-show-raw-insn out-motor/armeabi-v7a/libbrisaneon.so > "$T/com.txt"
   n=$(neon "$T/instrucoes.txt" | wc -l); m=$(neon "$T/com.txt" | wc -l)
   echo "instruções NEON: $n em libbrisa.so (de $(wc -l < "$T/instrucoes.txt")), $m em libbrisaneon.so"

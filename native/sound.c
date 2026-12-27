@@ -768,7 +768,7 @@ Sound *sound_new(void) {
 
 void sound_free(Sound *s) { free(s); }
 
-static double seconds(const Sound *s) { return s->now / (double) SOUND_RATE; }
+static double seconds(const Sound *s) { return ((int32_t) (s->now >> 16) * 65536. + (int32_t) (s->now & 65535)) / SOUND_RATE; }
 
 static void fade(Sound *s, Track *k, float time) {
   if (!k->used || k->stop > 0) return;
@@ -872,7 +872,7 @@ static inline float pass(const float *c, float *z, float x) {
 }
 
 static void speak(Voice *v, int64_t now, float *out) {
-  float x[BLOCK], age = (now - v->t0) / (float) SOUND_RATE, half = age + BLOCK * .5f / SOUND_RATE, dt = BLOCK / (float) SOUND_RATE;
+  float x[BLOCK], age = (int32_t) (now - v->t0) / (float) SOUND_RATE, half = age + BLOCK * .5f / SOUND_RATE, dt = BLOCK / (float) SOUND_RATE;
   if (age < 0) age = half = 0;
   float g1 = along(&v->gain, age + dt) * v->amp, f = along(&v->freq, half);
   if (v->trate > 0) {
