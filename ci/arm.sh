@@ -25,11 +25,11 @@ hw.lcd.width=600
 hw.lcd.height=1024
 hw.mainKeys=yes
 hw.keyboard=yes
-hw.ramSize=1024
+hw.ramSize=512
 vm.heapSize=128
 hw.sdCard=yes
 sdcard.size=512M
-disk.dataPartition.size=1500M
+disk.dataPartition.size=800M
 hw.camera.back=none
 hw.camera.front=none
 hw.gpu.enabled=no
@@ -38,7 +38,7 @@ tag.id=default
 FIM
 export ANDROID_SDK_ROOT="$S" ANDROID_HOME="$S"
 echo "$E $M"
-"$E/emulator" -avd arm $M -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 1024 -skin 600x1024 -verbose > test-out/emulador.log 2>&1 &
+"$E/emulator" -avd arm $M -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 512 -skin 600x1024 -show-kernel -verbose > test-out/emulador.log 2>&1 < /dev/null &
 P=$!
 for i in $(seq 1 180); do
   kill -0 $P 2>/dev/null || { echo "o emulador parou"; tail -30 test-out/emulador.log; exit 1; }

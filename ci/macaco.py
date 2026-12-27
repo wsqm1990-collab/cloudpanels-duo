@@ -113,7 +113,9 @@ def caderno():
 
 def pasta():
     toca('Biblioteca', exato=True, depois=1.5)
-    if not acha('Pasta Quadrinhos'):
+    if acha('Pastas', exato=True):
+        toca('Pastas', exato=True, depois=1)
+    if not acha('Pasta Quadrinhos') and not acha('Pasta Omnibus'):
         toca('Adicionar')
         toca('Colar link')
         espera('Abrir no tablet')

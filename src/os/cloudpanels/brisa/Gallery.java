@@ -32,6 +32,10 @@ public final class Gallery extends Activity {
     }
   };
   private List<Art> all = new ArrayList<>();
+  /** What the grid shows: drawings, and piles of them. */
+  private final List<Object> shown = new ArrayList<>();
+  /** The pile that is open. Null: the whole gallery. */
+  private String within;
   private Set<String> picked;
   private int columns, photoW, photoH;
 
@@ -40,6 +44,11 @@ public final class Gallery extends Activity {
     File file;
     String name = "Desenho", about = "";
     int w = 3, h = 4;
+  }
+
+  private static final class Pile {
+    String name;
+    final List<Art> in = new ArrayList<>();
   }
 
   protected void onCreate(Bundle b) {
@@ -53,12 +62,19 @@ public final class Gallery extends Activity {
     folder.mkdirs();
     File[] left = folder.listFiles((d, n) -> n.endsWith(".tmp") || n.endsWith(".part"));
     if (left != null) for (File f : left) f.delete();
+    Piles.clean(p, folder);
+    if (b != null) within = b.getString("pilha");
     root = new FrameLayout(this);
     root.setBackgroundColor(Ink.BG);
     setContentView(root);
     build();
     Health.wake(this);
     if (b == null) sent(getIntent());
+  }
+
+  protected void onSaveInstanceState(Bundle b) {
+    b.putString("pilha", within);
+    super.onSaveInstanceState(b);
   }
 
   protected void onNewIntent(Intent i) {
@@ -105,7 +121,42 @@ public final class Gallery extends Activity {
       picked = null;
       build();
       grid.setAdapter(cells);
-    } else super.onBackPressed();
+    } else if (within != null) into(null);
+    else super.onBackPressed();
+  }
+
+  /** Opens a pile. Null: closes it. */
+  private void into(String name) {
+    within = name;
+    arrange();
+    build();
+    grid.setAdapter(cells);
+  }
+
+  /** The drawings of this place, the newest first; a pile stands where its newest drawing would. */
+  private void arrange() {
+    Map<String, String> m = Piles.all(p);
+    if (within != null) {
+      boolean any = false;
+      for (Art a : all) any |= within.equals(m.get(a.file.getName()));
+      if (!any) within = null;
+    }
+    shown.clear();
+    Map<String, Pile> made = new HashMap<>();
+    for (Art a : all) {
+      String n = m.get(a.file.getName());
+      if (within != null ? within.equals(n) : n == null) shown.add(a);
+      else if (within == null) {
+        Pile q = made.get(n);
+        if (q == null) {
+          q = new Pile();
+          q.name = n;
+          made.put(n, q);
+          shown.add(q);
+        }
+        q.in.add(a);
+      }
+    }
   }
 
   // ---- The screen ------------------------------------------------------------------------------------
@@ -117,9 +168,10 @@ public final class Gallery extends Activity {
     boolean narrow = k.width() < 420;
     LinearLayout top = k.pad(k.row(), narrow ? 6 : 12, 8, narrow ? 10 : 18, 8);
     if (picked == null) {
-      k.add(top, k.icon("back", "Início", this::finish), 46, 48);
+      k.add(top, within == null ? k.icon("back", "Início", this::finish) : k.icon("back", "Todos os desenhos", this::onBackPressed), 46, 48);
       k.gap(top, 4);
-      k.add(top, k.one(k.title("Desenhos", narrow ? 21 : 25)), 0, -2, 1);
+      k.add(top, k.one(k.title(within == null ? "Desenhos" : within, narrow ? 21 : 25)), 0, -2, 1);
+      if (within != null) k.add(top, k.icon("edit", "Mudar o nome da pilha", 21, Ink.MUTED, 0, () -> name(within)), 46, 48);
       k.add(top, k.icon("check", "Selecionar vários", 22, Ink.MUTED, 0, () -> {
         if (all.isEmpty()) return;
         picked = new HashSet<>();
@@ -133,27 +185,14 @@ public final class Gallery extends Activity {
       k.add(top, k.icon("close", "Parar de selecionar", this::onBackPressed), 46, 48);
       k.gap(top, 4);
       k.add(top, k.one(k.strong(picked.isEmpty() ? "Toque nos desenhos" : picked.size() + (picked.size() == 1 ? " escolhido" : " escolhidos"), 17, Ink.TEXT)), 0, -2, 1);
-      k.add(top, k.button("Duplicar", Kit.SECOND, () -> {
-        List<Art> some = chosen();
-        if (some.isEmpty()) return;
-        picked = null;
-        build();
-        twin(some);
-      }), -2, 44);
-      k.gap(top, 8);
-      k.add(top, k.button("Virar HQ", Kit.SECOND, () -> {
-        List<Art> some = chosen();
-        if (some.isEmpty()) return;
-        picked = null;
+      TextView every = k.button("Todos", Kit.SECOND, () -> {
+        Set<String> s = new HashSet<>();
+        for (Object o : shown) for (Art a : of(o)) s.add(a.file.getName());
+        if (!picked.addAll(s)) picked.clear();
         build();
         grid.setAdapter(cells);
-        comic(some);
-      }), -2, 44);
-      k.gap(top, 8);
-      k.add(top, k.button("Apagar", Kit.DANGER, () -> {
-        List<Art> some = chosen();
-        if (!some.isEmpty()) remove(some);
-      }), -2, 44);
+      });
+      k.add(top, every, -2, 44);
     }
     k.put(v, top);
     grid = new GridView(this);
@@ -167,7 +206,55 @@ public final class Gallery extends Activity {
     grid.setSelector(new android.graphics.drawable.ColorDrawable(0));
     grid.setVerticalFadingEdgeEnabled(false);
     k.add(v, grid, -1, 0, 1);
+    if (picked != null) {
+      LinearLayout bar = k.pad(k.row(), narrow ? 6 : 14, 5);
+      bar.setBackgroundColor(0xff141f2c);
+      deed(bar, "layers", "Pilha", Ink.TEXT, this::pile);
+      deed(bar, "book", "Virar HQ", Ink.TEXT, some -> {
+        leave();
+        comic(some);
+      });
+      deed(bar, "copy", "Duplicar", Ink.TEXT, some -> {
+        leave();
+        twin(some);
+      });
+      deed(bar, "trash", "Apagar", Ink.RED, this::remove);
+      k.add(v, bar, -1, 66);
+    }
     Light.warm(this);
+  }
+
+  private interface Deed {
+    void on(List<Art> some);
+  }
+
+  private void deed(LinearLayout bar, String icon, String name, int tint, Deed does) {
+    LinearLayout b = k.pad(k.col(), 4, 5);
+    b.setGravity(Gravity.CENTER);
+    b.setBackground(Ink.touch(k.density, 0, 14, 0));
+    ImageView v = new ImageView(this);
+    v.setImageDrawable(k.glyph(icon, 23, picked.isEmpty() ? Ink.DIM : tint == Ink.TEXT ? Ink.WARM : tint));
+    k.add(b, v, 25, 25);
+    k.gap(b, 3);
+    k.add(b, k.one(k.strong(name, 12.5f, picked.isEmpty() ? Ink.DIM : tint)), -2, -2);
+    b.setContentDescription(name);
+    k.act(b, () -> {
+      List<Art> some = chosen();
+      if (some.isEmpty()) k.toast("Toque nos desenhos primeiro");
+      else does.on(some);
+    });
+    k.add(bar, b, 0, -1, 1);
+  }
+
+  /** No longer choosing. */
+  private void leave() {
+    picked = null;
+    build();
+    grid.setAdapter(cells);
+  }
+
+  private static List<Art> of(Object o) {
+    return o instanceof Pile ? ((Pile) o).in : Collections.singletonList((Art) o);
   }
 
   private List<Art> chosen() {
@@ -177,7 +264,7 @@ public final class Gallery extends Activity {
   }
 
   private boolean sample() {
-    return picked == null && !p.getBoolean("brisaFora", false);
+    return picked == null && within == null && !p.getBoolean("brisaFora", false);
   }
 
   /** The list, the newest first. */
@@ -209,6 +296,9 @@ public final class Gallery extends Activity {
               () -> {
                 if (isDestroyed()) return;
                 all = v;
+                String was = within;
+                arrange();
+                if (was != within) build();
                 if (grid.getAdapter() == null) grid.setAdapter(cells);
                 else cells.notifyDataSetChanged();
               });
@@ -218,11 +308,11 @@ public final class Gallery extends Activity {
   private final BaseAdapter cells =
       new BaseAdapter() {
         public int getCount() {
-          return all.size() + (sample() ? 1 : 0);
+          return shown.size() + (sample() ? 1 : 0);
         }
 
         public Object getItem(int i) {
-          return i < all.size() ? all.get(i) : null;
+          return i < shown.size() ? shown.get(i) : null;
         }
 
         public long getItemId(int i) {
@@ -230,7 +320,9 @@ public final class Gallery extends Activity {
         }
 
         public View getView(int i, View old, ViewGroup in) {
-          return i < all.size() ? cell(all.get(i)) : fox();
+          if (i >= shown.size()) return fox();
+          Object o = shown.get(i);
+          return o instanceof Pile ? heap((Pile) o) : cell((Art) o);
         }
       };
 
@@ -268,6 +360,98 @@ public final class Gallery extends Activity {
     });
     if (picked == null) k.hold(c, () -> options(a));
     return c;
+  }
+
+  /** Up to four of its drawings, two by two. */
+  private View heap(Pile q) {
+    boolean on = picked != null;
+    for (Art a : q.in) on &= picked != null && picked.contains(a.file.getName());
+    LinearLayout c = k.col();
+    FrameLayout f = new FrameLayout(this);
+    f.setBackground(on ? Ink.box(k.density, 0xff33291f, 14, Ink.WARM) : Ink.touch(k.density, 0xff18222f, 14, 0xff2c3d54));
+    int side = side(), tall = Math.round(side * 1.08f), edge = 9, gap = 6, w = (side - 2 * edge - gap) / 2, h = (tall - 2 * edge - gap) / 2;
+    for (int i = 0; i < 4; i++) {
+      ImageView v = new ImageView(this);
+      v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+      v.setBackground(Ink.box(k.density, 0xff0f1823, 6, 0));
+      FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(k.dp(w), k.dp(h));
+      lp.leftMargin = k.dp(edge + (i % 2) * (w + gap));
+      lp.topMargin = k.dp(edge + (i / 2) * (h + gap));
+      f.addView(v, lp);
+      if (i < q.in.size()) picture(q.in.get(i), v);
+    }
+    k.add(c, f, side, tall);
+    k.gap(c, 8);
+    k.put(c, k.one(k.strong(q.name, 14.5f, Ink.TEXT)));
+    k.gap(c, 2);
+    k.put(c, k.one(k.text("Pilha  ·  " + q.in.size() + (q.in.size() == 1 ? " desenho" : " desenhos"), 12, Ink.WARM)));
+    c.setContentDescription("Pilha " + q.name);
+    k.act(c, () -> {
+      if (picked == null) {
+        into(q.name);
+        return;
+      }
+      Set<String> s = new HashSet<>();
+      for (Art a : q.in) s.add(a.file.getName());
+      if (!picked.addAll(s)) picked.removeAll(s);
+      int at = grid.getFirstVisiblePosition();
+      build();
+      grid.setAdapter(cells);
+      grid.setSelection(at);
+    });
+    if (picked == null) k.hold(c, () -> {
+      Kit.Sheet s = k.sheet(q.name);
+      s.go("Abrir", "layers", Kit.MAIN, () -> into(q.name));
+      s.go("Mudar o nome", "edit", Kit.SECOND, () -> name(q.name));
+      s.go("Virar uma HQ", "book", Kit.SECOND, () -> comic(q.in));
+      s.go("Desfazer a pilha", "undo", Kit.SECOND, () -> stack(q.in, null));
+      s.say("Desfazer só separa os desenhos: eles voltam para a galeria.");
+      s.show();
+    });
+    return c;
+  }
+
+  // ---- Piles ---------------------------------------------------------------------------------------------
+
+  private void stack(List<Art> some, String name) {
+    List<String> f = new ArrayList<>();
+    for (Art a : some) f.add(a.file.getName());
+    Piles.put(p, f, name);
+    picked = null;
+    arrange();
+    build();
+    grid.setAdapter(cells);
+  }
+
+  /** Where these go. */
+  private void pile(List<Art> some) {
+    Map<String, String> m = Piles.all(p);
+    boolean in = false;
+    for (Art a : some) in |= m.containsKey(a.file.getName());
+    List<String> names = Piles.names(p);
+    int n = 1;
+    while (names.contains("Pilha " + n)) n++;
+    String usual = "Pilha " + n;
+    Kit.Sheet s = k.sheet("Guardar numa pilha");
+    s.go("Pilha nova", "plus", Kit.MAIN, () -> k.ask("Nome da pilha", "Nome", usual, "Criar", v -> {
+      String t = Piles.tidy(v);
+      stack(some, t.isEmpty() ? usual : t);
+    }));
+    for (String x : names) if (!x.equals(within)) s.go(x, "layers", Kit.SECOND, () -> stack(some, x));
+    if (in) s.go("Tirar da pilha", "undo", Kit.SECOND, () -> stack(some, null));
+    s.show();
+  }
+
+  private void name(String old) {
+    k.ask("Nome da pilha", "Nome", old, "Salvar", v -> {
+      String t = Piles.tidy(v);
+      if (t.isEmpty() || t.equals(old)) return;
+      Piles.rename(p, old, t);
+      if (old.equals(within)) within = t;
+      arrange();
+      build();
+      grid.setAdapter(cells);
+    });
   }
 
   private void picture(Art a, ImageView v) {
@@ -356,6 +540,7 @@ public final class Gallery extends Activity {
     s.go("Abrir", "brush", Kit.MAIN, () -> open(a));
     s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do desenho", "Nome", a.name, "Salvar", n -> rename(a, n)));
     s.go("Duplicar", "copy", Kit.SECOND, () -> twin(Collections.singletonList(a)));
+    s.go(within == null ? "Guardar numa pilha" : "Mudar de pilha", "layers", Kit.SECOND, () -> pile(Collections.singletonList(a)));
     s.go("Guardar uma cópia do projeto", "file", Kit.SECOND, () -> Out.place(this, k, io, a.name, Out.PROJECT, (f, step) -> {
       try (FileInputStream in = new FileInputStream(a.file);
           FileOutputStream o = new FileOutputStream(f)) {
@@ -394,10 +579,13 @@ public final class Gallery extends Activity {
     io.execute(
         () -> {
           boolean ok = true;
+          Map<String, String> m = Piles.all(p);
           for (Art a : some)
             try {
               String n = a.name.length() > 52 ? a.name.substring(0, 52) : a.name;
-              Work.rename(a.file, Work.fresh(folder), n + " cópia");
+              File to = Work.fresh(folder);
+              Work.rename(a.file, to, n + " cópia");
+              if (m.containsKey(a.file.getName())) Piles.put(p, Collections.singleton(to.getName()), m.get(a.file.getName()));
             } catch (Exception e) {
               ok = false;
             }
@@ -414,6 +602,7 @@ public final class Gallery extends Activity {
       for (Art a : some) {
         if (!a.file.delete()) continue;
         Reel.of(a.file).delete();
+        Piles.put(p, Collections.singleton(a.file.getName()), null);
         if (a.file.getName().equals(p.getString("lastArt", ""))) p.edit().remove("lastArt").remove("lastArtName").remove("lookOf").apply();
       }
       picked = null;
@@ -591,7 +780,7 @@ public final class Gallery extends Activity {
   }
 
   private void start(int w, int h, int panels) {
-    startActivity(new Intent(this, Atelier.class).putExtra("w", w).putExtra("h", h).putExtra("quadros", panels).putExtra("nome", next()));
+    startActivity(new Intent(this, Atelier.class).putExtra("w", w).putExtra("h", h).putExtra("quadros", panels).putExtra("nome", next()).putExtra("pilha", within));
   }
 
   private String next() {
@@ -650,7 +839,7 @@ public final class Gallery extends Activity {
           handler.post(
               () -> {
                 if (s == 0 || !Work.size(nw, nh)) k.toast("Esta imagem não abriu. Tente PNG ou JPG.");
-                else startActivity(new Intent(this, Atelier.class).putExtra("w", nw).putExtra("h", nh).putExtra("nome", next()).putExtra("foto", u.toString()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setData(u));
+                else startActivity(new Intent(this, Atelier.class).putExtra("w", nw).putExtra("h", nh).putExtra("nome", next()).putExtra("pilha", within).putExtra("foto", u.toString()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setData(u));
               });
         });
   }
@@ -725,7 +914,10 @@ public final class Gallery extends Activity {
                 s.close();
                 if (pic) photo(u);
                 else if (done == null) k.toast(why);
-                else startActivity(new Intent(this, Atelier.class).putExtra("arquivo", done.getName()));
+                else {
+                  if (within != null) Piles.put(p, Collections.singleton(done.getName()), within);
+                  startActivity(new Intent(this, Atelier.class).putExtra("arquivo", done.getName()));
+                }
               });
         });
   }

@@ -120,6 +120,7 @@ public final class Atelier extends Table {
     Work.ok(Work.size(w, h));
     Work n = new Work(this, w, h, in.getString("nome", "Desenho"));
     n.file = Work.fresh(folder);
+    if (in.getString("pilha") != null) Piles.put(p, Collections.singleton(n.file.getName()), in.getString("pilha"));
     Work.Layer l = n.first("Camada 1");
     int panels = in.getInt("quadros");
     if (panels > 0) {

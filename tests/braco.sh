@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NDK="${DUO_NDK:-${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/25.2.9519653}/toolchains/llvm/prebuilt/linux-x86_64/bin"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-Q=$(command -v qemu-arm-static || command -v qemu-arm); "$Q" --version | head -1
+Q=$(command -v qemu-arm-static || command -v qemu-arm || true); [ -n "$Q" ] || { echo "falta o qemu-user"; exit 1; }
+"$Q" --version | head -1
 W="-std=gnu99 -O3 -ffast-math -fomit-frame-pointer -marm -mfloat-abi=softfp -w -static"
 for v in "brisa vfpv3-d16 cortex-a9,neon=off" "brisaneon neon cortex-a9"; do
   read -r nome fpu cpu <<< "$v"

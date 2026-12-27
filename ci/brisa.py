@@ -454,6 +454,31 @@ def passos(passo):
         tecla(4)
         toca('Galeria', exato=True, depois=2)
 
+    @passo('desenho: uma pilha com dois desenhos, na galeria', 'desenho')
+    def _():
+        espera('Selecionar vários')
+        toca('Selecionar vários')
+        antes = [x for x in dict.fromkeys(textos()) if x.startswith('Desenho 1')]
+        for x in antes[:2]:
+            toca(x, exato=True)
+        toca('Pilha', exato=True)
+        toca('Pilha nova', exato=True)
+        espera('Nome da pilha')
+        toca('Criar', exato=True, depois=1.5)
+        espera('Pilha Pilha 1', exato=True)
+        foto('pilha')
+        t = textos()
+        assert not any(x in t for x in antes[:2]), t[:30]
+        toca('Pilha Pilha 1', exato=True, depois=1.2)
+        foto('pilha-aberta')
+        t = textos()
+        assert all(x in t for x in antes[:2]) and 'Brisa, a raposa' not in t, t[:30]
+        tecla(4, 1)
+        segura('Pilha Pilha 1')
+        toca('Desfazer a pilha', exato=True, depois=1)
+        t = textos()
+        assert all(x in t for x in antes[:2]) and 'Pilha Pilha 1' not in t, t[:30]
+
     @passo('desenho: dois desenhos viram uma HQ na biblioteca', 'desenho')
     def _():
         espera('Selecionar vários')
