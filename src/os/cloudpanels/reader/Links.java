@@ -385,11 +385,10 @@ final class Links {
               say.setText(count + (count == 1 ? " HQ aqui." : " HQs aqui.") + " As pastas de dentro também entram.");
               if (dirs.size() <= 24) for (File f : dirs) way(s, s.body, "folder", f.getName(), null, () -> pick(f, base));
               else
-                s.rows(dirs.size(), (i, old) -> {
-                  LinearLayout l = k.pad(k.col(), 0, 6);
-                  way(s, l, "folder", dirs.get(i).getName(), null, () -> pick(dirs.get(i), base));
-                  return l;
-                });
+                s.rows(dirs.size(), (i, old) -> k.line(old, "folder", dirs.get(i).getName(), null, () -> {
+                  s.close();
+                  pick(dirs.get(i), base);
+                }));
               s.fit();
             });
       }

@@ -44,7 +44,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   private volatile int asked;
   private int shown;
   /** With no more comics than this, a screen is gathered at once, without going to the background. */
-  private static final int FEW = 250;
+  static final int FEW = 250;
   private final java.util.concurrent.ExecutorService helper = java.util.concurrent.Executors.newSingleThreadExecutor();
 
   Hall(Home a) {
@@ -1566,15 +1566,15 @@ final class Hall implements Library.Heard, Grid.Taps {
     Kit.Sheet s = k.sheet("Adicionar à coleção");
     s.go("Nova coleção", "plus", Kit.MAIN, () -> fresh(l));
     for (String name : a.groups()) {
-      ArrayList<String> ids = a.members(name);
+      LinkedHashSet<String> ids = new LinkedHashSet<>(a.members(name));
       boolean has = true;
       for (Book b : l) has &= ids.contains(b.id);
       boolean in = has;
       s.go((in ? "Tirar de " : "") + name, in ? "check" : "collections", Kit.SECOND, () -> {
         for (Book b : l)
           if (in) ids.remove(b.id);
-          else if (!ids.contains(b.id)) ids.add(b.id);
-        a.setMembers(name, ids);
+          else ids.add(b.id);
+        a.setMembers(name, new ArrayList<>(ids));
         picked = null;
         again();
         k.toast(in ? "Tirada de " + name : "Em " + name);
@@ -1589,9 +1589,9 @@ final class Hall implements Library.Heard, Grid.Taps {
       Set<String> all = a.groups();
       all.add(name);
       a.p.edit().putStringSet("groups", all).apply();
-      ArrayList<String> ids = a.members(name);
-      if (l != null) for (Book b : l) if (!ids.contains(b.id)) ids.add(b.id);
-      a.setMembers(name, ids);
+      LinkedHashSet<String> ids = new LinkedHashSet<>(a.members(name));
+      if (l != null) for (Book b : l) ids.add(b.id);
+      a.setMembers(name, new ArrayList<>(ids));
       picked = null;
       if (l == null) {
         keepSpot();
@@ -1606,31 +1606,16 @@ final class Hall implements Library.Heard, Grid.Taps {
   }
 
   private void manage(String name) {
+    manage(name, 0);
+  }
+
+  /** at: the one just touched, to be on the screen again. */
+  private void manage(String name, int at) {
     Kit.Sheet s = k.sheet(name);
     ArrayList<String> ids = a.members(name);
     if (!ids.isEmpty()) s.say("Use as setas para mudar a ordem de leitura.");
-    for (int i = 0; i < ids.size(); i++) {
-      int n = i;
-      Book b = lib.get(ids.get(i));
-      LinearLayout r = k.row();
-      k.add(r, k.strong((i + 1) + "", 13.5f, Ink.LIME), 30, -2);
-      k.add(r, k.most(k.text(b == null ? "Fora do tablet agora" : b.title, 14.5f, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
-      ImageView up = k.icon("up", "Subir", 19, i == 0 ? Ink.FAINT : Ink.MUTED, 0, () -> {
-        Collections.swap(ids, n, n - 1);
-        a.setMembers(name, ids);
-        s.close();
-        manage(name);
-      });
-      up.setEnabled(i > 0);
-      k.add(r, up, 44, 46);
-      k.add(r, k.icon("close", "Tirar da coleção", 18, Ink.MUTED, 0, () -> {
-        ids.remove(n);
-        a.setMembers(name, ids);
-        s.close();
-        manage(name);
-      }), 44, 46);
-      k.put(s.body, r);
-    }
+    boolean few = ids.size() <= 24;
+    if (few) for (int i = 0; i < ids.size(); i++) k.put(s.body, member(s, name, ids, i));
     s.go("Renomear", "edit", Kit.SECOND, () -> k.ask("Renomear coleção", "Nome da coleção", name, "Salvar", v -> {
       Set<String> all = a.groups();
       all.remove(name);
@@ -1649,7 +1634,32 @@ final class Hall implements Library.Heard, Grid.Taps {
           again();
         }));
     s.onClose = this::again;
+    if (!few) s.rows(ids.size(), (i, old) -> member(s, name, ids, i));
     s.show();
+    if (!few && at > 3) s.to(at - 3);
+  }
+
+  /** One of a collection: its place, and what moves it. */
+  private View member(Kit.Sheet s, String name, ArrayList<String> ids, int n) {
+    Book b = lib.get(ids.get(n));
+    LinearLayout r = k.row();
+    k.add(r, k.strong((n + 1) + "", 13.5f, Ink.LIME), n < 999 ? 30 : 40, -2);
+    k.add(r, k.most(k.text(b == null ? "Fora do tablet agora" : b.title, 14.5f, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
+    ImageView up = k.icon("up", "Subir", 19, n == 0 ? Ink.FAINT : Ink.MUTED, 0, () -> {
+      Collections.swap(ids, n, n - 1);
+      a.setMembers(name, ids);
+      s.close();
+      manage(name, n - 1);
+    });
+    up.setEnabled(n > 0);
+    k.add(r, up, 44, 46);
+    k.add(r, k.icon("close", "Tirar da coleção", 18, Ink.MUTED, 0, () -> {
+      ids.remove(n);
+      a.setMembers(name, ids);
+      s.close();
+      manage(name, n);
+    }), 44, 46);
+    return r;
   }
 
   /** The collection being read, or an empty text. */

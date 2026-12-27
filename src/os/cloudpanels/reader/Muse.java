@@ -174,11 +174,6 @@ final class Muse {
   }
 
   private void wheel(LinearLayout in) {
-    int fresh = 0, stopped = 0;
-    for (Wheel.Saga s : Wheel.sagas(a)) {
-      if (s.state == 0) fresh++;
-      if (s.state == 1) stopped++;
-    }
     LinearLayout c = k.pad(k.row(), 18, 16);
     c.setBackground(Ink.touch(k.density, 0xff1b2a3b, 14, 0xff2f4053));
     ImageView v = new ImageView(a);
@@ -190,12 +185,30 @@ final class Muse {
     k.gap(copy, 4);
     k.put(copy, k.text("Na dúvida do que ler? Gire a roleta: sua próxima saga é uma surpresa.", 13.5f, Ink.MUTED));
     k.gap(copy, 4);
-    k.put(copy, k.text(fresh + " não começadas   ·   " + stopped + " começadas e paradas", 13, Ink.LIME));
+    TextView sagas = k.put(copy, k.text("Contando suas sagas…", 13, Ink.LIME));
+    if (a.lib.all().size() <= Hall.FEW) sagas.setText(counted(Wheel.sagas(a)));
+    else
+      new Thread("roleta") {
+        public void run() {
+          Library.polite();
+          final String said = counted(Wheel.sagas(a));
+          a.main(() -> sagas.setText(said));
+        }
+      }.start();
     k.add(c, copy, 0, -2, 1);
     k.gap(c, 12);
     k.add(c, k.button("Girar", Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
     k.act(c, () -> new Wheel(a).open());
     k.put(in, c);
+  }
+
+  private static String counted(List<Wheel.Saga> all) {
+    int fresh = 0, stopped = 0;
+    for (Wheel.Saga s : all) {
+      if (s.state == 0) fresh++;
+      if (s.state == 1) stopped++;
+    }
+    return fresh + " não começadas   ·   " + stopped + " começadas e paradas";
   }
 
   private void setup(LinearLayout in) {
