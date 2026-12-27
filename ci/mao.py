@@ -7,10 +7,14 @@ PASTA, OUT = sys.argv[1], sys.argv[2]
 PKG = 'os.cloudpanels.duo.lite'
 falhas, feitos, linhas = [], 0, []
 so = os.environ.get('SO', '')  # SO=desenho,rede roda só estes blocos
+LENTO = float(os.environ.get('LENTO', '1'))  # Num emulador que traduz ARM, tudo demora mais: LENTO=2.5
+if LENTO != 1:
+    _dorme = time.sleep
+    time.sleep = lambda s: _dorme(s * LENTO)
 
 
 def adb(*a, check=False, timeout=60):
-    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout * LENTO)
     if check and r.returncode:
         raise RuntimeError(r.stdout.decode(errors='replace') + r.stderr.decode(errors='replace'))
     return r.stdout.decode(errors='replace').replace('\r', '')
@@ -65,7 +69,7 @@ def acha(alvo, raiz=None, exato=False):
 
 
 def espera(alvo, s=20, exato=False):
-    fim = time.time() + s
+    fim = time.time() + s * LENTO
     while True:
         p = acha(alvo, exato=exato)
         if p:
@@ -148,7 +152,7 @@ def religa():
     time.sleep(5)
 
 
-COMECO, LIMITE = time.time(), 34 * 60
+COMECO, LIMITE = time.time(), 34 * 60 * LENTO
 
 
 def passo(nome, bloco=''):

@@ -4,7 +4,6 @@ com processador ARM simulado, ou num Android mais novo que traduz o ARM."""
 import mao
 from mao import *
 
-mao.LIMITE = 45 * 60
 S = 300
 
 

@@ -55,12 +55,21 @@ FIM
   done
   echo "não ligou em 20 minutos"; return 1
 }
-liga 5395263 unix -qemu -clock unix || liga 5395263 rtc -qemu -clock rtc || liga 4969155 comum || liga 4969155 unix -qemu -clock unix || liga 4266726 comum || liga 4266726 unix -qemu -clock unix || { echo "nenhum ligou"; exit 1; }
+liga 4969155 comum || liga 4266726 comum || liga 4969155 unix -qemu -clock unix || liga 5395263 unix -qemu -clock unix || { echo "nenhum ligou"; exit 1; }
 adb root > /dev/null 2>&1; sleep 5; timeout 60 adb wait-for-device
 adb shell getprop ro.product.cpu.abi; adb shell cat /proc/cpuinfo | head -12
 sleep 20; adb shell input keyevent 82; adb shell input keyevent 4
 adb logcat -c; adb logcat -v time > test-out/logcat.txt 2>/dev/null &
+LOG=$!
 python3 -u ci/braco.py apk test-out 2>&1 | tee test-out/saida.log
 R=${PIPESTATUS[0]}
+# Depois, o estúdio e a escrita inteiros, com a versão de ensaio, na lentidão de um processador antigo.
+if [ -n "${ARM_TUDO:-}" ]; then
+  mkdir -p test-out/tudo; adb uninstall os.cloudpanels.duo.lite; kill $LOG 2>/dev/null
+  adb logcat -c; adb logcat -v time > test-out/tudo/logcat.txt 2>/dev/null &
+  node tests/e2e/mesa.mjs 8765 > test-out/tudo/servidor.log 2>&1 &
+  LENTO=2 python3 -u ci/partes.py apk test-out/tudo "$ARM_TUDO" 2>&1 | tee test-out/tudo/saida.log
+  [ "${PIPESTATUS[0]}" = 0 ] || R=1
+fi
 kill $P 2>/dev/null
 exit "$R"
