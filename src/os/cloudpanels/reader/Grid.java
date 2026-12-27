@@ -22,13 +22,14 @@ final class Grid extends BaseAdapter {
     String note(Book b);
   }
 
-  private static final int WORDS = 0, PILES = 1, BOOKS = 2;
+  private static final int WORDS = 0, PILES = 1, BOOKS = 2, RACK = 3;
   private static final int GAP = 18;
 
   private static final class Row {
     final int kind;
-    String words, count;
+    String words, count, more;
     List<?> of;
+    Runnable go;
 
     Row(int kind) {
       this.kind = kind;
@@ -53,6 +54,18 @@ final class Grid extends BaseAdapter {
     Row r = new Row(WORDS);
     r.words = s;
     r.count = count;
+    rows.add(r);
+    return this;
+  }
+
+  /** A shelf: some covers, and where the rest of them are. */
+  Grid rack(String s, String count, String more, List<Book> books, Runnable go) {
+    Row r = new Row(RACK);
+    r.words = s;
+    r.count = count;
+    r.more = more;
+    r.of = books;
+    r.go = go;
     rows.add(r);
     return this;
   }
@@ -96,6 +109,7 @@ final class Grid extends BaseAdapter {
     if (list == null || !(list.getAdapter() instanceof HeaderViewListAdapter)) return;
     Grid g = (Grid) ((HeaderViewListAdapter) list.getAdapter()).getWrappedAdapter();
     for (int i = 0; i < list.getChildCount(); i++) {
+      if (list.getChildAt(i) instanceof Rack) ((Rack) list.getChildAt(i)).refresh();
       if (!(list.getChildAt(i) instanceof LinearLayout)) continue;
       LinearLayout row = (LinearLayout) list.getChildAt(i);
       for (int k = 0; k < row.getChildCount(); k++)
@@ -123,7 +137,7 @@ final class Grid extends BaseAdapter {
   }
 
   public int getViewTypeCount() {
-    return 3;
+    return 4;
   }
 
   public int getItemViewType(int n) {
@@ -141,6 +155,13 @@ final class Grid extends BaseAdapter {
   public View getView(int n, View old, ViewGroup parent) {
     Row what = rows.get(n);
     if (what.kind == WORDS) return words(what, (LinearLayout) old);
+    if (what.kind == RACK) {
+      Rack k = old == null ? new Rack(a, taps) : (Rack) old;
+      @SuppressWarnings("unchecked")
+      List<Book> books = (List<Book>) what.of;
+      k.show(what.words, what.count, what.more, books, what.go);
+      return k;
+    }
     LinearLayout row = (LinearLayout) old;
     if (row == null) {
       row = new LinearLayout(a);

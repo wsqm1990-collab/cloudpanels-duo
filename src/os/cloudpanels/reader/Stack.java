@@ -12,6 +12,8 @@ final class Stack extends View {
     int count, done, going;
     /** The ones on top, in order. */
     final List<Book> top = new ArrayList<>();
+    /** For the shelves: some more of them. */
+    final List<Book> front = new ArrayList<>();
     Object what;
   }
 

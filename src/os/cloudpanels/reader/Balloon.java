@@ -47,6 +47,27 @@ final class Balloon {
     return b;
   }
 
+  /** The one that holds this lettering: by its shape, or else a plain box around it. */
+  static Balloon of(Bitmap page, Speech s) {
+    Balloon b = null;
+    try {
+      b = find(page, s.text.centerX(), s.text.centerY());
+    } catch (RuntimeException | OutOfMemoryError e) {
+      // The plain one, then.
+    }
+    float m = .012f;
+    if (b != null && b.at.left <= s.text.left + m && b.at.right >= s.text.right - m && b.at.top <= s.text.top + m && b.at.bottom >= s.text.bottom - m) return b;
+    float pw = page.getWidth() * s.at.width(), ph = page.getHeight() * s.at.height(), k = 220 / Math.max(1, Math.max(pw, ph));
+    int w = Math.max(8, Math.round(pw * k)), h = Math.max(8, Math.round(ph * k));
+    Bitmap mask = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+    float r = Math.min(w, h) * .16f;
+    new Canvas(mask).drawRoundRect(new RectF(0, 0, w, h), r, r, new Paint(Paint.ANTI_ALIAS_FLAG));
+    b = new Balloon(mask);
+    b.at.set(s.at);
+    b.letter = s.letter;
+    return b;
+  }
+
   private static int light(int c) {
     return ((c >> 16 & 255) * 77 + (c >> 8 & 255) * 151 + (c & 255) * 28) >> 8;
   }

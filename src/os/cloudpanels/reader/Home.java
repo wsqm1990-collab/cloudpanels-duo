@@ -175,6 +175,7 @@ public final class Home extends Activity {
   /** The first page of a comic is on the screen. */
   void opened(Reader r) {
     if (!lib.loaded) lib.load(null);
+    handler.postDelayed(this::ahead, 6000);
     if (r.page == 0 && r.paper.leaf != null) {
       Bitmap first = r.paper.leaf.pic;
       work.execute(() -> covers.made(r.book, first));
@@ -454,26 +455,53 @@ public final class Home extends Activity {
 
   // ---- How one reads -----------------------------------------------------------------------------------
 
-  private static final String[] TURNS = {"Deslizar e tocar", "Só deslizar", "Só tocar nos lados"};
+  private static final String[] TURNS = {"Deslizar e tocar", "Só deslizar", "Só tocar nos lados"},
+      MOTIONS = {"Deslizar", "Suave", "Sem animação"},
+      PACES = {"Rápida", "Normal", "Lenta"},
+      FIRM = {"Muito leve", "Leve", "Equilibrada", "Firme", "Muito firme"},
+      TALKS = {"Desligado", "Ao tocar", "Sozinho"},
+      SLOW = {"Devagar", "Normal", "Rápido"};
+
+  /** One of a few, in a line of its own. */
+  private void one(LinearLayout c, String icon, String name, String about, String[] of, int now, Kit.Pick pick) {
+    TextView[] v = new TextView[1];
+    int[] at = {now};
+    v[0] =
+        k.select(
+            of[now],
+            () ->
+                k.choose(
+                    name,
+                    Arrays.asList(of),
+                    at[0],
+                    n -> {
+                      at[0] = n;
+                      v[0].setText(of[n]);
+                      pick.at(n);
+                    }));
+    k.setting(c, icon, name, about, v[0]);
+  }
+
+  private void put(String key, int n) {
+    p.edit().putInt(key, n).apply();
+    if (reader != null) reader.changed();
+  }
+
+  /** How balloons are read. */
+  void balloonOptions(LinearLayout c) {
+    k.setting(c, "zoomin", "Ampliar ao tocar", "Toque num balão e ele vem para perto.", k.flip("Ampliar balões", p.getBoolean("baloes", true), yes -> set("baloes", yes)));
+    one(c, "speak", "Balão por balão", "Avançar mostra o próximo balão, ampliado, antes de virar a página. Sozinho, ele segue no seu ritmo.", TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
+    one(c, "clock", "Ritmo sozinho", null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
+  }
 
   void readingOptions(LinearLayout c) {
     k.setting(c, "rotate", "Direção de leitura", "Mangá se lê da direita para a esquerda.", k.flip("Mangá, da direita para a esquerda", p.getBoolean("rtl", false), yes -> set("rtl", yes)));
-    TextView[] turn = new TextView[1];
-    turn[0] =
-        k.select(
-            TURNS[bound(p.getInt("turn", 0), 0, 2)],
-            () ->
-                k.choose(
-                    "Virar a página com",
-                    Arrays.asList(TURNS),
-                    p.getInt("turn", 0),
-                    n -> {
-                      p.edit().putInt("turn", n).apply();
-                      turn[0].setText(TURNS[n]);
-                    }));
-    k.setting(c, "arrow", "Virar a página com", null, turn[0]);
+    one(c, "arrow", "Virar a página com", null, TURNS, bound(p.getInt("turn", 0), 0, 2), n -> p.edit().putInt("turn", n).apply());
     k.setting(c, "sound", "Botões de volume viram a página", null, k.flip("Virar com o volume", p.getBoolean("vol", false), yes -> set("vol", yes)));
-    k.setting(c, "image", "Página desliza ao virar", null, k.flip("Página desliza", p.getBoolean("slide", true), yes -> set("slide", yes)));
+    one(c, "image", "Animação da página", null, MOTIONS, p.contains("vira") ? bound(p.getInt("vira", 0), 0, 2) : p.getBoolean("slide", true) ? 0 : 2, n -> p.edit().putInt("vira", n).apply());
+    one(c, "clock", "Velocidade da animação", null, PACES, bound(p.getInt("ritmo", 1), 0, 2), n -> p.edit().putInt("ritmo", n).apply());
+    one(c, "diag", "Força para virar", "Quanto o dedo precisa andar para trocar de página.", FIRM, bound(p.getInt("peso", 2), 1, 5) - 1, n -> p.edit().putInt("peso", n + 1).apply());
+    k.setting(c, "grid", "Menu rápido", "Um toque com dois dedos ao mesmo tempo abre botões grandes do que você mais usa.", k.flip("Menu rápido com dois dedos", p.getBoolean("rapido", false), yes -> set("rapido", yes)));
     k.setting(c, "sun", "Tela acesa enquanto você lê", "Por 15 minutos sem tocar.", k.flip("Tela acesa", p.getBoolean("stay", true), yes -> set("stay", yes)));
     k.setting(c, "tool", "Páginas mais leves", "Menos memória, viradas mais rápidas.", k.flip("Páginas leves", p.getBoolean("eco", false), yes -> set("eco", yes)));
   }
@@ -508,6 +536,7 @@ public final class Home extends Activity {
     if (!hall.own.isEmpty()) p.edit().putString(b.key("collection"), hall.own).apply();
     else if (!resuming && !places.get(b.id).started()) p.edit().remove(b.key("collection")).apply();
     reader = new Reader(this, b);
+    reader.tip = hall.tip(b);
     setContentView(reader.frame);
     Light.warm(this);
     Meter.end(Meter.HOME);
@@ -542,9 +571,18 @@ public final class Home extends Activity {
 
   /** The same, following the order made on the iPad when it was opened from there. */
   void following(Book b, Next then) {
+    after(b, 1, all -> then.is(all.isEmpty() ? null : all.get(0)));
+  }
+
+  interface Chain {
+    void are(List<Book> all);
+  }
+
+  /** The next ones, up to so many, in the order they are being read. */
+  void after(Book b, int many, Chain then) {
     String name = shelves.access.getString("ultimaOrdem", "");
     if (name.isEmpty()) {
-      then.is(next(b));
+      then.are(chain(b, many));
       return;
     }
     work.execute(
@@ -555,22 +593,51 @@ public final class Home extends Activity {
                 for (Orders.Order o : all) {
                   if (!o.name.equals(name)) continue;
                   boolean past = false;
+                  List<Book> out = new ArrayList<>();
                   for (Orders.Part x : o.parts) {
                     Book n = Hall.find(lib.known(), x);
                     if (n == null) continue;
-                    if (past && !n.id.equals(b.id)) {
-                      then.is(n);
-                      return;
-                    }
+                    if (past && !n.id.equals(b.id) && out.size() < many) out.add(n);
                     past |= n.id.equals(b.id);
                   }
                   if (past) {
-                    then.is(null);
+                    then.are(out);
                     return;
                   }
                 }
-                then.is(next(b));
+                then.are(chain(b, many));
               });
+        });
+  }
+
+  private List<Book> chain(Book b, int many) {
+    List<Book> out = new ArrayList<>();
+    for (Book n = next(b); n != null && out.size() < many && !out.contains(n); n = next(n)) out.add(n);
+    return out;
+  }
+
+  /** Reading without internet, by itself: the comic being read and the next two stay on the tablet. */
+  void ahead() {
+    long limit = p.getLong("adiante", 0);
+    if (ended || !lib.loaded) return;
+    Book now = reader != null ? reader.book : null;
+    if (now == null) for (Book x : lib.all()) if (active(x) && (now == null || at(x) > at(now))) now = x;
+    if (limit <= 0) {
+      if (Saver.own(this) > 0) Saver.ahead(this, new ArrayList<Cloud>(), x -> true, 0);
+      return;
+    }
+    if (now == null) return;
+    Book first = now;
+    after(
+        first,
+        2,
+        next -> {
+          List<Cloud> keep = new ArrayList<>();
+          if (first.remote != null && !(has(first, "done") && reader == null)) keep.add(first.remote);
+          for (Book n : next) if (n.remote != null) keep.add(n.remote);
+          Set<String> over = new HashSet<>();
+          for (Book x : lib.all()) if (x.node() != null && has(x, "done")) over.add(x.node());
+          Saver.ahead(this, keep, over::contains, limit);
         });
   }
 
@@ -630,6 +697,7 @@ public final class Home extends Activity {
           } else if (Net.online(c)) {
             together.visit();
             lib.online();
+            handler.postDelayed(Home.this::ahead, 9000);
           }
         }
       };

@@ -11,7 +11,7 @@ import javax.net.ssl.HttpsURLConnection;
 import org.json.*;
 
 /**
- * Looks for a newer Duo Lite in the page where it is published, brings it and hands it to Android,
+ * Looks for a newer CLOUDE OS in the page where it is published, brings it and hands it to Android,
  * which asks before installing and only accepts the same signature. No more passing it by Bluetooth.
  */
 public final class Updater {

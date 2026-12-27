@@ -6,6 +6,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
+import java.util.concurrent.*;
 import org.json.*;
 import os.cloudpanels.cloude.*;
 
@@ -34,6 +35,14 @@ final class Reader implements Pages.Screen {
   /** The page asked for that is not here yet, or -1. */
   int waiting = -1, waitPanel, waitWay;
   ArrayList<RectF> boxes = new ArrayList<>();
+  /** The balloons of what is on the screen, and the one that is out. */
+  private List<Speech> mine = new ArrayList<>();
+  private int said = -1;
+  /** The next balloon was asked for before they were found. */
+  private boolean pending;
+  private final ExecutorService eyes = Executors.newSingleThreadExecutor();
+  /** What the reading order of the iPad says about this comic. */
+  Orders.Part tip;
   final Runnable sleep =
       () -> {
         if (!stopped) frame.setKeepScreenOn(false);
@@ -50,6 +59,11 @@ final class Reader implements Pages.Screen {
 
   boolean rtl() {
     return p.getBoolean("rtl", false);
+  }
+
+  /** Balloon by balloon. 0: off, 1: by touch, 2: by itself. */
+  int steps() {
+    return p.getInt("falas", 0);
   }
 
   Reader(Home app, Book b) {
@@ -159,7 +173,8 @@ final class Reader implements Pages.Screen {
   private void tools() {
     tools.removeAllViews();
     tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? "Quadro " + (which + 1) + " / " + boxes.size() : "Página toda") : "Por quadro", guided, this::togglePanels);
-    tool("speak", "Balões", p.getBoolean("baloes", true), this::balloons);
+    tool("speak", steps() == 0 ? "Balões" : said >= 0 ? "Balão " + (said + 1) + " / " + mine.size() : steps() == 1 ? "Balão a balão" : "Sozinho", steps() != 0 || p.getBoolean("baloes", true), this::balloons);
+    if (tip != null && !tip.tip.isEmpty()) tool("assistant", "Dica", false, this::hint);
     tool("grid", "Páginas", false, this::navigator);
     tool("reading", "Marcar", false, this::bookmarks);
     tool("sun", "Aparência", false, this::options);
@@ -200,6 +215,10 @@ final class Reader implements Pages.Screen {
     }
     update();
     paper.reset(false);
+    hush();
+    gather();
+    listen(paper.leaf);
+    pace();
   }
 
   /** One step back that is not leaving. */
@@ -209,6 +228,7 @@ final class Reader implements Pages.Screen {
       return true;
     }
     if (paper.balloon != null) {
+      hush();
       paper.shut();
       return true;
     }
@@ -260,6 +280,7 @@ final class Reader implements Pages.Screen {
       banner.setVisibility(View.GONE);
       tools();
     }
+    pace();
   }
 
   /** Whether the number of pages is known for sure. */
@@ -317,6 +338,8 @@ final class Reader implements Pages.Screen {
     a.handler.removeCallbacks(sleep);
     a.handler.removeCallbacks(patience);
     a.handler.removeCallbacks(again);
+    a.handler.removeCallbacks(beat);
+    eyes.shutdownNow();
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (pages != null) pages.stop();
     if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.pic);
@@ -430,7 +453,7 @@ final class Reader implements Pages.Screen {
   private void present(int n, int panel, Pages.Leaf leaf, int way) {
     Meter.end(Meter.TURN);
     boolean near = ready && Math.abs(n - page) == 1 && paper.leaf != null && !guided;
-    if (near && p.getBoolean("slide", true)) paper.bring(leaf, way, () -> arrive(n, panel, leaf, way < 0));
+    if (near && motion() < 2) paper.bring(leaf, way, () -> arrive(n, panel, leaf, way < 0));
     else arrive(n, panel, leaf, way < 0);
   }
 
@@ -447,10 +470,18 @@ final class Reader implements Pages.Screen {
     boxes = !guided ? new ArrayList<RectF>() : leaf.boxes != null ? leaf.boxes : Panels.detect(leaf.pic, rtl());
     which = !guided || boxes.isEmpty() || panel < 0 ? -1 : Math.min(panel, boxes.size() - 1);
     paper.reset(backwards);
+    hush();
+    gather();
     pages.settle(n);
     update();
     remember();
     if (voice != null) voice.page();
+    listen(leaf);
+    pace();
+    if (tip != null && !first) {
+      if (n == tip.page - 1) k.toast("✦ O trecho da dica começa aqui");
+      else if (tip.end > 0 && n == tip.end) k.toast("✦ Fim do trecho da dica");
+    }
     if (first) {
       Meter.end(Meter.OPEN);
       a.opened(this);
@@ -468,7 +499,26 @@ final class Reader implements Pages.Screen {
     ask(n, panel, 1);
   }
 
+  /** 0: the page slides, 1: it fades into the next, 2: it just changes. */
+  private int motion() {
+    return p.contains("vira") ? p.getInt("vira", 0) : p.getBoolean("slide", true) ? 0 : 2;
+  }
+
+  /** One step: the next balloon when going balloon by balloon, the next panel, or the next page. */
   void step(int delta) {
+    if (ready && !interaction && waiting < 0 && steps() != 0) {
+      paper.hurry();
+      if (talk(delta)) {
+        wake();
+        untouched = false;
+        return;
+      }
+    }
+    turn(delta);
+  }
+
+  /** The next panel or page, whatever is still to be said in this one. */
+  private void turn(int delta) {
     if (!ready || interaction) return;
     wake();
     untouched = false;
@@ -485,16 +535,12 @@ final class Reader implements Pages.Screen {
       if (delta > 0 && which >= 0) {
         which++;
         if (which == boxes.size()) which = -1;
-        paper.travel();
-        remember();
-        update();
+        moved();
         return;
       }
       if (delta < 0 && (which > 0 || which == -1)) {
         which = which < 0 ? boxes.size() - 1 : which - 1;
-        paper.travel();
-        remember();
-        update();
+        moved();
         return;
       }
     }
@@ -509,6 +555,179 @@ final class Reader implements Pages.Screen {
     }
     Meter.begin(Meter.TURN);
     ask(next, delta < 0 ? -1 : 0, delta);
+  }
+
+  /** To another panel of the same page. */
+  private void moved() {
+    hush();
+    paper.travel();
+    gather();
+    remember();
+    update();
+    pace();
+  }
+
+  // ---- Balloon by balloon --------------------------------------------------------------------
+
+  private void hush() {
+    said = -1;
+    if (pending) loading.setVisibility(View.GONE);
+    pending = false;
+  }
+
+  /** Finds the balloons of a page that is here, and then those of the page after it. */
+  private void listen(Pages.Leaf leaf) {
+    if (steps() == 0 || leaf == null || leaf.words != null || leaf.looking || stopped) return;
+    leaf.looking = true;
+    boolean rtl = rtl();
+    eyes.execute(
+        () -> {
+          android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+          List<Speech> l;
+          try {
+            l = Speech.ordered(Speech.find(leaf.pic), Panels.detect(leaf.pic, rtl), rtl);
+          } catch (Throwable e) {
+            l = new ArrayList<>(); // The page left in the meantime, or there is no memory for it now.
+          }
+          leaf.words = l;
+          a.main(() -> heard(leaf));
+          for (Speech s : l) {
+            if (stopped) return;
+            try {
+              s.cut = Balloon.of(leaf.pic, s);
+            } catch (Throwable e) {
+              return;
+            }
+          }
+        });
+  }
+
+  private void heard(Pages.Leaf leaf) {
+    if (stopped || paper.leaf != leaf) return;
+    gather();
+    boolean asked = pending;
+    hush();
+    if (asked) step(1);
+    else pace();
+    listen(pages.at(page + 1));
+  }
+
+  /** The balloons of the page, or only those of the panel. */
+  private void gather() {
+    mine = new ArrayList<>();
+    if (steps() == 0 || paper.leaf == null || paper.leaf.words == null) return;
+    RectF in = guided && which >= 0 && which < boxes.size() ? boxes.get(which) : null;
+    for (Speech s : paper.leaf.words) if (in == null || in.contains(s.text.centerX(), s.text.centerY())) mine.add(s);
+  }
+
+  /** One more balloon, or one less. False: nothing is left to say here, it is time to turn. */
+  private boolean talk(int delta) {
+    Pages.Leaf leaf = paper.leaf;
+    if (leaf == null) return false;
+    if (leaf.words == null) {
+      if (delta < 0 || pending) {
+        hush();
+        return false;
+      }
+      pending = true;
+      listen(leaf);
+      loading.setOnClickListener(null);
+      loading.setClickable(false);
+      loading.setText("Procurando os balões…");
+      loading.setVisibility(View.VISIBLE);
+      return true;
+    }
+    int n = said + delta;
+    if (n < -1 || n >= mine.size() || n == -1 && said < 0) {
+      hush();
+      paper.shut();
+      return false;
+    }
+    said = n;
+    if (n < 0) paper.shut();
+    else paper.lift(mine.get(n));
+    if (controls) tools();
+    pace();
+    return true;
+  }
+
+  /** Going by itself: when this one had time to be read, the next. */
+  private final Runnable beat = this::beat;
+
+  private void beat() {
+    if (stopped || !ready || steps() != 2 || controls || voice != null || !k.open.isEmpty() || waiting >= 0) return;
+    if (known() && page + 1 >= total && said + 1 >= mine.size() && which < 0) return;
+    step(1);
+  }
+
+  private void pace() {
+    a.handler.removeCallbacks(beat);
+    if (steps() != 2 || controls || stopped) return;
+    float slow = new float[] {1.6f, 1, .65f}[Math.max(0, Math.min(2, p.getInt("falasRitmo", 1)))];
+    long ms = said >= 0 && said < mine.size() ? 900 + 62L * mine.get(said).letters : mine.isEmpty() ? 4200 : 1900;
+    a.handler.postDelayed(beat, (long) (ms * slow));
+  }
+
+  /** What the reading order says about this one. */
+  private void hint() {
+    Kit.Sheet s = k.sheet("O que ler");
+    s.say(tip.tip);
+    if (tip.page > 0) {
+      String to = tip.end > tip.page ? "Páginas " + tip.page + " a " + tip.end : "Da página " + tip.page + " em diante";
+      s.say(to + (tip.chapter.isEmpty() ? "" : "   ·   " + tip.chapter));
+      s.go("Ir para a página " + tip.page, "reading", Kit.MAIN, () -> jump(tip.page - 1, 0));
+    }
+    s.show();
+  }
+
+  /** What one uses the most, large, at a touch of two fingers. */
+  void quick() {
+    if (!ready) return;
+    paper.hurry();
+    Kit.Sheet s = k.sheet("Menu rápido");
+    String[] by = {"Desligado", "Ao tocar", "Sozinho"};
+    boolean pop = p.getBoolean("baloes", true), cut = p.getBoolean("corte", false);
+    LinearLayout[] row = new LinearLayout[1];
+    big(s, row, 0, "panels", "Por quadro", guided ? "Ligado" : "Desligado", guided, this::togglePanels);
+    big(s, row, 1, "speak", "Balão por balão", by[steps()], steps() != 0, () -> {
+      p.edit().putInt("falas", (steps() + 1) % 3).apply();
+      changed();
+      k.toast("Balão por balão: " + by[steps()].toLowerCase(new Locale("pt")));
+    });
+    big(s, row, 2, "zoomin", "Ampliar balões", pop ? "Ligado" : "Desligado", pop, () -> p.edit().putBoolean("baloes", !pop).apply());
+    big(s, row, 3, "image", "Cortar margens", cut ? "Ligado" : "Desligado", cut, () -> {
+      p.edit().putBoolean("corte", !cut).apply();
+      paper.reset(false);
+    });
+    big(s, row, 4, "grid", "Páginas", number(page), false, this::navigator);
+    big(s, row, 5, "reading", "Marcar", "Esta página", false, this::bookmarks);
+    big(s, row, 6, "sun", "Aparência", "Brilho e fundo", false, this::options);
+    big(s, row, 7, "globe", "Ouvir e traduzir", "Com o assistente", false, () -> new Voice(this).open());
+    s.show();
+  }
+
+  private void big(Kit.Sheet s, LinearLayout[] row, int n, String icon, String name, String now, boolean on, Runnable r) {
+    if (n % 2 == 0) {
+      if (n > 0) k.gap(s.body, 10);
+      k.put(s.body, row[0] = k.row());
+    } else k.gap(row[0], 10);
+    LinearLayout l = k.pad(k.row(), 15, 14);
+    l.setBackground(Ink.touch(k.density, on ? 0xff22312c : Ink.RAISED, 12, on ? 0x66c5ef62 : 0));
+    ImageView v = new ImageView(a);
+    v.setImageDrawable(k.glyph(icon, 24, on ? Ink.LIME : Ink.TEXT));
+    k.add(l, v, 26, 26);
+    k.gap(l, 12);
+    LinearLayout copy = k.col();
+    k.put(copy, k.one(k.strong(name, 15, Ink.TEXT)));
+    k.gap(copy, 3);
+    k.put(copy, k.one(k.text(now, 12.5f, on ? Ink.LIME : Ink.MUTED)));
+    k.add(l, copy, 0, -2, 1);
+    l.setContentDescription(name + ": " + now);
+    k.act(l, () -> {
+      s.close();
+      r.run();
+    });
+    k.add(row[0], l, 0, -2, 1);
   }
 
   /** The other devices went further in this same comic. */
@@ -585,22 +804,18 @@ final class Reader implements Pages.Screen {
     pages.panels(guided, rtl());
     boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : new ArrayList<RectF>();
     which = boxes.isEmpty() ? -1 : 0;
-    paper.travel();
-    update();
-    remember();
+    moved();
     if (guided) {
       bars(false);
       k.toast(boxes.isEmpty() ? "Sem divisões claras: página inteira" : boxes.size() + " quadros");
     }
   }
 
-  /** Whether a balloon that is touched comes closer. */
+  /** How the balloons are read. */
   private void balloons() {
-    boolean on = !p.getBoolean("baloes", true);
-    p.edit().putBoolean("baloes", on).apply();
-    if (!on) paper.shut();
-    tools();
-    k.toast(on ? "Toque num balão e ele vem para perto" : "Os balões ficam no lugar");
+    Kit.Sheet s = k.sheet("Balões");
+    a.balloonOptions(s.body);
+    s.show();
   }
 
   private static final String[] PAPERS = {"Preto", "Papel", "Sépia"}, FITS = {"Página inteira", "Ajustar à largura", "Preencher a tela"};
@@ -896,6 +1111,13 @@ final class Reader implements Pages.Screen {
     private long since;
     private int length;
     private float slideFrom, slideTo;
+    /** The next page comes through this one instead of pushing it. */
+    private boolean fade;
+    private float eased;
+    // Two fingers that only touch.
+    private boolean two;
+    private long twoAt;
+    private final float[] twoXY = new float[4];
     private float[] viewFrom, viewTo;
     private Runnable after;
 
@@ -965,7 +1187,8 @@ final class Reader implements Pages.Screen {
                   if (stopped || multi || moved || touched) return true;
                   int side = side(e);
                   if (side == 0) {
-                    if (controls || !p.getBoolean("baloes", true) || !pop(e.getX(), e.getY())) bars(!controls);
+                    if (balloon != null) shut();
+                    else if (controls || !p.getBoolean("baloes", true) || !pop(e.getX(), e.getY())) bars(!controls);
                   }
                   else if (z > base * 1.03f) step(side);
                   return true;
@@ -1040,6 +1263,11 @@ final class Reader implements Pages.Screen {
       after = null;
       viewFrom = viewTo = null;
       other = null;
+      fade = false;
+    }
+
+    private int at(int ms) {
+      return (int) (ms * new float[] {.65f, 1, 1.9f}[Math.max(0, Math.min(2, p.getInt("ritmo", 1)))]);
     }
 
     /** Whatever is on its way arrives now. */
@@ -1063,31 +1291,40 @@ final class Reader implements Pages.Screen {
     /** The next page pushes this one out. way 1: forward. */
     void bring(Pages.Leaf next, int way, Runnable then) {
       hurry();
+      if (motion() == 1) {
+        slide = slideFrom = slideTo = 0;
+        other = next;
+        fade = true;
+        balloon = null;
+        go(at(230), then);
+        return;
+      }
       int sign = way * (rtl() ? -1 : 1);
       if (slide != 0 && slide * sign > 0) slide = 0;
       slideFrom = slide;
       slideTo = -sign * getWidth();
       other = next;
       // A page already halfway in has less to go.
-      go((int) (90 + 110 * Math.abs(slideTo - slideFrom) / Math.max(1, getWidth())), then);
+      go(at((int) (90 + 110 * Math.abs(slideTo - slideFrom) / Math.max(1, getWidth()))), then);
     }
 
     /** From the panel on the screen to the one wanted now. */
     void travel() {
       hurry();
       if (leaf == null) return;
-      if (!p.getBoolean("slide", true) || getWidth() == 0) {
+      if (motion() == 2 || getWidth() == 0) {
         reset(false);
         return;
       }
       slide = 0;
       patch = null;
+      balloon = null;
       float[] to = place(leaf.pic, which, false);
       viewFrom = new float[] {z, cx, cy};
       viewTo = to;
       base = to[0];
       slideFrom = slideTo = 0;
-      go(190, () -> {});
+      go(at(190), () -> {});
     }
 
     /** The page as it was before the zoom. */
@@ -1104,6 +1341,7 @@ final class Reader implements Pages.Screen {
     private boolean advance() {
       float t = Math.min(1, (SystemClock.uptimeMillis() - since) / (float) length), e = 1 - (1 - t) * (1 - t);
       slide = slideFrom + (slideTo - slideFrom) * e;
+      eased = e;
       if (viewTo != null)
         for (int i = 0; i < 3; i++) {
           float v = viewFrom[i] + (viewTo[i] - viewFrom[i]) * e;
@@ -1155,11 +1393,27 @@ final class Reader implements Pages.Screen {
       } catch (OutOfMemoryError e) {
         return false;
       }
-      if (b == null) return false;
+      return b != null && raise(b, false);
+    }
+
+    /** The one whose turn it is. */
+    void lift(Speech s) {
+      if (leaf == null) return;
+      try {
+        raise(s.cut != null ? s.cut : Balloon.of(leaf.pic, s), true);
+      } catch (OutOfMemoryError e) {
+        balloon = null;
+      }
+    }
+
+    /** always: even when it is large enough where it is, to show that it is its turn. */
+    private boolean raise(Balloon b, boolean always) {
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
       float bw = b.at.width() * w, bh = b.at.height() * h, letter = b.letter * h;
       // Until its letters read well, within the screen.
       float k = Math.min(Math.min(getWidth() * .94f / bw, getHeight() * .8f / bh), Math.max(1.5f, dp(21) / Math.max(2, letter)));
-      if (k < 1.12f) return false;
+      if (k < 1.12f && !always) return false;
+      k = Math.max(k, 1.04f);
       Rect part = new Rect((int) (b.at.left * leaf.pic.getWidth()), (int) (b.at.top * leaf.pic.getHeight()), (int) Math.ceil(b.at.right * leaf.pic.getWidth()), (int) Math.ceil(b.at.bottom * leaf.pic.getHeight()));
       int wide = Math.max(24, Math.round(bw * k));
       b.fill(leaf.pic, part, wide);
@@ -1289,6 +1543,16 @@ final class Reader implements Pages.Screen {
         }
         c.restore();
       }
+      if (fade && other != null && !other.pic.isRecycled()) {
+        float[] v = place(other.pic, -1, false);
+        float sw = other.pic.getWidth() * v[0] / 2, sh = other.pic.getHeight() * v[0] / 2;
+        sideRect.set(v[1] - sw, v[2] - sh, v[1] + sw, v[2] + sh);
+        // The one leaving goes away too, where the new one does not cover it.
+        c.drawColor((frameColor() & 0xffffff) | (int) (255 * eased) << 24);
+        ink.setAlpha((int) (255 * eased));
+        c.drawBitmap(other.pic, null, sideRect, ink);
+        ink.setAlpha(255);
+      }
       if (slide != 0 && !guided) {
         int way = (slide < 0 ? 1 : -1) * (rtl() ? -1 : 1);
         Pages.Leaf side = other != null ? other : pages.at(page + way);
@@ -1325,15 +1589,39 @@ final class Reader implements Pages.Screen {
       }
     }
 
+    private int frameColor() {
+      return new int[] {Color.BLACK, 0xfffaf7ed, 0xffe6d1ac}[Math.max(0, Math.min(2, p.getInt("bg", 0)))];
+    }
+
     // ---- Touch -------------------------------------------------------------------
+
+    /** Two fingers down and up again at once, without going anywhere. */
+    private boolean pair(MotionEvent e) {
+      int act = e.getActionMasked(), n = e.getPointerCount();
+      if (act == MotionEvent.ACTION_POINTER_DOWN) {
+        two = n == 2 && e.getEventTime() - e.getDownTime() < 180;
+        twoAt = e.getEventTime();
+        if (two) for (int i = 0; i < 2; i++) {
+          twoXY[i * 2] = e.getX(i);
+          twoXY[i * 2 + 1] = e.getY(i);
+        }
+      } else if (two && act == MotionEvent.ACTION_MOVE && n == 2) {
+        for (int i = 0; i < 2; i++) two &= Math.abs(e.getX(i) - twoXY[i * 2]) < dp(14) && Math.abs(e.getY(i) - twoXY[i * 2 + 1]) < dp(14);
+      } else if (two && act == MotionEvent.ACTION_POINTER_UP) {
+        two = false;
+        return e.getEventTime() - twoAt < 280;
+      }
+      return false;
+    }
 
     public boolean onTouchEvent(MotionEvent e) {
       wake();
       int act = e.getActionMasked();
       if (act == MotionEvent.ACTION_DOWN) {
-        // With a balloon out, any touch only puts it back.
-        touched = balloon != null;
+        // With a balloon out, any touch only puts it back; unless one goes from balloon to balloon.
+        touched = balloon != null && steps() == 0;
         if (touched) shut();
+        two = false;
         hurry();
         downX = oldX = e.getX();
         downY = oldY = e.getY();
@@ -1344,6 +1632,10 @@ final class Reader implements Pages.Screen {
       }
       if (touched) return true;
       if (e.getPointerCount() > 1) multi = true;
+      if (p.getBoolean("rapido", false) && pair(e)) {
+        quick();
+        return true;
+      }
       scale.onTouchEvent(e);
       gestures.onTouchEvent(e);
       if (multi || pinching || leaf == null || !ready || waiting >= 0 || after != null) {
@@ -1355,6 +1647,7 @@ final class Reader implements Pages.Screen {
       if (act == MotionEvent.ACTION_MOVE) {
         if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) < dp(7)) return true;
         moved = true;
+        if (balloon != null) shut();
         boolean large = leaf.pic.getHeight() * cut.height() * z > getHeight() + 1 || leaf.pic.getWidth() * cut.width() * z > getWidth() + 1;
         if (pan || !guided && large) {
           float before = cx;
@@ -1370,15 +1663,16 @@ final class Reader implements Pages.Screen {
       if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
         float amount = guided ? dx : slide;
         if (!moved && Math.abs(dx) > dp(12) && !pan) amount = dx;
+        int firm = Math.max(1, Math.min(5, p.getInt("peso", 2)));
         boolean turn =
             act == MotionEvent.ACTION_UP
                 && !pan
                 && Math.abs(dx) > Math.abs(dy) * 1.1f
                 && turns
-                && (Math.abs(amount) > getWidth() * .15f
-                    || Math.abs(amount) > dp(28) && e.getEventTime() - e.getDownTime() < 340);
+                && (Math.abs(amount) > getWidth() * new float[] {.08f, .15f, .24f, .34f, .45f}[firm - 1]
+                    || Math.abs(amount) > dp(new int[] {18, 28, 46, 70, 100}[firm - 1]) && e.getEventTime() - e.getDownTime() < 340);
         if (pan) calm();
-        if (turn) step((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
+        if (turn) Reader.this.turn((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
         // Not enough to turn, or nothing there to turn to yet: the page goes back to its place.
         if (after == null && slide != 0) {
           slideFrom = slide;

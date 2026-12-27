@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6D8Ep7NT/62ywXG5aJ5xv0Fa0G4vDKU0uGmkowswxBU='; style-src 'sha256-6sxDlq5mqeMHkN5tk/YcsVtSp5rEQNBWDx+rvk16sZY='; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S1mZ38aLwnzrPLpYNslkd8A002HucLsIbblaD0dWPec='; style-src 'sha256-6sxDlq5mqeMHkN5tk/YcsVtSp5rEQNBWDx+rvk16sZY='; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081422">
@@ -77,8 +77,8 @@ body.ready main{padding-top:12px}
   <section id="entry">
     <div class="step">MEGA · No celular</div>
     <h1>Leve suas HQs<br>para o tablet</h1>
-    <p>Copie o link de uma pasta ou de um arquivo no MEGA. Inclua a chave, que fica depois do <b>#</b>.</p>
-    <label for="link">Link completo do MEGA</label>
+    <p>Copie o link de uma pasta ou de um arquivo no MEGA, com a chave que fica depois do <b>#</b>. A chave da IA do Assistente também passa por aqui.</p>
+    <label for="link">Link do MEGA ou chave da IA</label>
     <div class="field" id="field">
       <input type="password" inputmode="url" id="link" placeholder="Toque e segure para colar" spellcheck="false" autocorrect="off" autocapitalize="none" autocomplete="off" enterkeyhint="done" aria-describedby="error">
       <button id="erase" aria-label="Limpar link" type="button" hidden>×</button>
@@ -90,7 +90,7 @@ body.ready main{padding-top:12px}
     </button>
     <div class="tips">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-3 10 2 2 4-5"/></svg>
-      <p>Esta página gera o código no próprio celular. Não envia seu link nem acessa sua conta. Use apenas links que você queira compartilhar com o tablet.</p>
+      <p>Esta página gera o código no próprio celular. Não envia nada nem acessa suas contas. Use apenas o que você queira passar para o tablet.</p>
     </div>
     <noscript><p>Abra este arquivo no Chrome com JavaScript ativado para gerar o código.</p></noscript>
   </section>
@@ -100,7 +100,7 @@ body.ready main{padding-top:12px}
       <h2 id="stage" tabindex="-1">Aponte o tablet</h2>
       <p id="scan">No tablet, toque em Ler QR Code do celular e encaixe o quadrado branco na moldura. Segure a uns 30 cm, com o brilho do celular alto.</p>
     </div>
-    <canvas id="qr" width="1" height="1" aria-label="QR Code com o link completo do MEGA" role="img"></canvas>
+    <canvas id="qr" width="1" height="1" aria-label="QR Code para o tablet" role="img"></canvas>
     <div id="controls">
       <p id="warning">Quem vê este código pode acessar o conteúdo.</p>
       <button type="button" id="reset">Limpar e voltar</button>
@@ -2486,7 +2486,9 @@ var qrcode = function() {
     const value = input.value.trim();
     if(!value) return error('Cole o link do MEGA antes de gerar o código.');
     if(/#P!/.test(value)) return error('Este link pede senha. Use um link de leitura sem senha, com a chave incluída.');
-    const canonical = normalize(value);
+    const secret = /^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(value);
+    if(/^sk-/.test(value) && !secret) return error('Copie a chave da IA inteira. Ela começa com sk-ant-.');
+    const canonical = secret ? value : normalize(value);
     if(!canonical) return error('Copie o link completo da pasta ou do arquivo, incluindo a chave. Use o link direto, sem caminhos adicionais.');
     try{
       const symbol = qrcode(0,'M');
@@ -2507,7 +2509,10 @@ var qrcode = function() {
     input.value = '';
     clearError();
     input.blur();
-    byId('kind').textContent = canonical.indexOf('/folder/')!==-1?'Pasta do MEGA':'Arquivo do MEGA';
+    byId('kind').textContent = secret?'Chave da IA':canonical.indexOf('/folder/')!==-1?'Pasta do MEGA':'Arquivo do MEGA';
+    byId('scan').textContent = (secret?'No tablet, abra o Assistente e toque em Ler QR da chave.':'No tablet, toque em Adicionar e em Ler QR Code do celular.')+' Encaixe o quadrado branco na moldura. Segure a uns 30 cm, com o brilho do celular alto.';
+    byId('warning').textContent = secret?'Quem vê este código pode usar a sua chave.':'Quem vê este código pode acessar o conteúdo.';
+    byId('fallback').hidden = secret;
     byId('entry').hidden = true;
     byId('showing').hidden = false;
     document.body.classList.add('ready');

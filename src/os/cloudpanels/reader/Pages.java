@@ -35,6 +35,9 @@ final class Pages implements Runnable {
     final Bitmap pic;
     final String name;
     ArrayList<RectF> boxes;
+    /** Its balloons in the order they are read. Null: nobody looked yet. */
+    volatile List<Speech> words;
+    boolean looking;
 
     Leaf(Bitmap pic, String name) {
       this.pic = pic;

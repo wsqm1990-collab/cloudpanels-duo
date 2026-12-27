@@ -21,6 +21,8 @@ final class Hall implements Library.Heard, Grid.Taps {
   private final Library lib;
   int tab, mode, status;
   private int sort, group;
+  /** The folders as shelves of a shop, instead of a grid. */
+  private boolean racks;
   String path = "", publisher = "", series = "", character = "", query = "";
   /** The collection open: of the iPad, or one made here. */
   Orders.Order order;
@@ -45,6 +47,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     sort = a.p.getInt("ordem", 0);
     group = a.p.getInt("grupo", 0);
     mode = a.p.getInt("modo", FOLDERS);
+    racks = a.p.getBoolean("estante", false);
   }
 
   private boolean narrow() {
@@ -500,23 +503,25 @@ final class Hall implements Library.Heard, Grid.Taps {
       if (at.done) p.done++;
       if (at.started()) p.going++;
       if (p.top.size() < 3) p.top.add(b);
+      if (racks && p.front.size() < Rack.MOST) p.front.add(b);
     }
     boolean asked = status != 0 || !publisher.isEmpty() || !series.isEmpty() || !character.isEmpty();
     List<Book> out = new ArrayList<>();
     for (Book b : in) if (fits(b)) out.add(b);
     order(out);
 
-    LinearLayout h;
+    boolean shop = folders && racks && picked == null && !asked && !lib.all().isEmpty();
+    LinearLayout h, beside = k.row();
+    if (folders && !lib.all().isEmpty()) k.add(beside, views(), -2, -2);
+    if (!in.isEmpty() && !shop) {
+      if (beside.getChildCount() > 0) k.gap(beside, 9);
+      k.add(beside, small(picked != null ? "Pronto" : "Selecionar", () -> {
+        picked = picked != null ? null : new HashSet<String>();
+        again();
+      }), -2, -2);
+    }
     if (finding) h = head("Busca", "“" + query + "” em toda a biblioteca.", null);
-    else
-      h =
-          head(
-              "Biblioteca",
-              mode == FOLDERS ? "Suas pastas, do jeito que você organizou no MEGA." : "Cada história, exatamente onde você parou.",
-              in.isEmpty() ? null : small(picked != null ? "Pronto" : "Selecionar", () -> {
-                picked = picked != null ? null : new HashSet<String>();
-                again();
-              }));
+    else h = head("Biblioteca", mode == FOLDERS ? "Suas pastas, do jeito que você organizou no MEGA." : "Cada história, exatamente onde você parou.", beside);
     if (!finding) {
       String[] names = {"Pastas", "Todas as histórias   " + lib.all().size(), "Favoritos   " + count(FAVORITES), "Ler depois   " + count(LATER), "No tablet   " + count(HERE)};
       k.put(h, along(k.tabs(names, new String[] {"folder", null, "heart", "reading", "tablet"}, mode, n -> {
@@ -550,6 +555,10 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.put(h, crumbs());
       k.gap(h, 8);
     }
+    if (shop) {
+      shop(h, out, new ArrayList<>(piles.values()));
+      return;
+    }
     if (!in.isEmpty()) filters(h, in, asked);
     Grid g = new Grid(a, room(), this);
     g.picked = picked;
@@ -561,6 +570,58 @@ final class Hall implements Library.Heard, Grid.Taps {
     }
     if (!out.isEmpty() || !in.isEmpty() || finding) shelves(g, out, finding);
     if (out.isEmpty() && (!in.isEmpty() || finding || !folders)) nothing(h, finding, asked);
+    body(g, h);
+  }
+
+  /** Grid or shelves. */
+  private View views() {
+    LinearLayout r = k.pad(k.row(), 3, 3);
+    r.setBackground(Ink.box(k.density, Ink.DEEP, 10, 0xff303d50));
+    String[] icons = {"grid", "rack"}, names = {"Ver em grade", "Ver como estante"};
+    for (int i = 0; i < 2; i++) {
+      boolean mine = i == 1, on = racks == mine;
+      ImageView v = new ImageView(a);
+      v.setScaleType(ImageView.ScaleType.CENTER);
+      v.setImageDrawable(k.glyph(icons[i], 19, on ? Ink.LIME : Ink.MUTED));
+      v.setBackground(Ink.touch(k.density, on ? 0xff2a3a2e : 0x00101010, 8, on ? 0x66c5ef62 : 0));
+      v.setContentDescription(names[i]);
+      k.act(v, () -> {
+        if (racks == mine) return;
+        racks = mine;
+        a.p.edit().putBoolean("estante", mine).apply();
+        fill();
+      });
+      k.add(r, v, 42, 34);
+    }
+    return r;
+  }
+
+  /** The library as the shelves of a comic shop. */
+  private void shop(LinearLayout h, List<Book> here, List<Stack.Pile> piles) {
+    Grid g = new Grid(a, room(), this);
+    if (path.isEmpty()) {
+      List<Book> now = new ArrayList<>(), done = new ArrayList<>();
+      for (Book b : lib.all()) {
+        Places.Place at = a.places.get(b.id);
+        if (at.started()) now.add(b);
+        else if (at.done && at.time > 0) done.add(b);
+      }
+      Comparator<Book> late = (x, y) -> Long.compare(a.at(y), a.at(x));
+      Collections.sort(now, late);
+      Collections.sort(done, late);
+      if (now.size() > 1) g.rack("Continuar lendo", many(now.size() - 1), "Ver tudo", now.subList(1, now.size()), () -> go(READING));
+      List<Book> next = next(now, done);
+      if (!next.isEmpty()) g.rack("Próxima leitura", null, null, next, null);
+    }
+    if (!here.isEmpty())
+      g.rack("Nesta pasta", many(here.size()), "Ver tudo", here, () -> {
+        keepSpot();
+        racks = false;
+        a.p.edit().putBoolean("estante", false).apply();
+        fill();
+      });
+    for (Stack.Pile p : piles)
+      g.rack(p.name, many(p.count) + (p.done == p.count ? "   ·   todas lidas" : p.done > 0 ? "   ·   " + p.done + (p.done == 1 ? " lida" : " lidas") : ""), "Abrir pasta", p.front, () -> open(p));
     body(g, h);
   }
 
@@ -979,6 +1040,11 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.put(s.body, marks);
     k.gap(s.body, 3);
     String node = b.remote == null ? null : b.remote.node;
+    if (b.node() != null && Saver.auto(a, b.node()))
+      s.go("Manter no tablet", "tablet", Kit.SECOND, () -> {
+        Saver.keep(a, b.node());
+        k.toast("Fica no tablet até você apagar");
+      });
     if (b.node != null || node != null && Saver.has(a, node))
       s.go("Apagar a cópia do tablet", "trash", Kit.SECOND, () ->
           k.confirm(b.title, "Apaga só a cópia deste tablet. A HQ continua no MEGA, e a página em que você parou continua lembrada.", "Apagar", Kit.DANGER, () -> {
@@ -1230,7 +1296,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   private Map<String, Orders.Part> tips;
 
   /** What the iPad says about reading this one, in the collection that is open. */
-  private Orders.Part tip(Book b) {
+  Orders.Part tip(Book b) {
     return order == null || tips == null ? null : tips.get(b.id);
   }
 
@@ -1408,10 +1474,14 @@ final class Hall implements Library.Heard, Grid.Taps {
     in.addView(head("Ajustes", "Mais conforto para muitas histórias.", null));
     LinearLayout c = part(in, "Leitura");
     a.readingOptions(c);
+    c = part(in, "Balões");
+    a.balloonOptions(c);
     c = part(in, "Biblioteca");
     k.line(c, "folder", "Pastas da biblioteca", "MEGA, tablet e cartão.", () -> a.links.folders());
     toggle(c, "image", "Capas das HQs do MEGA", "Cada capa nova traz a primeira página da HQ.", "covers", true, () -> a.covers.fetch = a.p.getBoolean("covers", true));
     toggle(c, "wifi", "Salvar HQs só pelo Wi-Fi", null, "wifi", true, null);
+    ahead(c);
+    k.line(c, "folder", "Organizar o MEGA", "As HQs que você já leu e ainda estão fora da pasta de lidas.", this::tidy);
     toggle(c, "book", "Esconder a HQ de amostra", null, "hide", false, () -> lib.load(null));
     k.line(c, "tablet", "Copiando agora", Saver.jobs(a).isEmpty() ? "Nada na fila." : Saver.jobs(a).size() + " na fila.", () -> a.links.jobs());
     c = part(in, "Sincronizar entre aparelhos");
@@ -1422,6 +1492,79 @@ final class Hall implements Library.Heard, Grid.Taps {
     c = part(in, "Tablet");
     k.line(c, "settings", "Ajustes do CLOUDE OS", "Wi-Fi, tela, som, atualização e manutenção.", a::system);
     k.line(c, "info", "Licenças", "CloudPanels no CLOUDE OS " + Care.version(a), this::licenses);
+  }
+
+  private static final int[] ROOM = {0, 500, 2048, 5120, 10240, 20480};
+
+  private static String room(int mega) {
+    return mega == 0 ? "Desligada" : "Até " + (mega < 1024 ? mega + " MB" : mega / 1024 + " GB");
+  }
+
+  /** The comic being read and the next two, kept here by themselves. */
+  private void ahead(LinearLayout c) {
+    int now = 0;
+    long limit = a.p.getLong("adiante", 0) / ArchiveIndex.MB;
+    List<String> names = new ArrayList<>();
+    for (int i = 0; i < ROOM.length; i++) {
+      names.add(room(ROOM[i]));
+      if (ROOM[i] == limit) now = i;
+    }
+    int at = now, n = Saver.owned(a);
+    TextView v = k.select(names.get(now), () -> k.choose("Leitura offline automática", names, at, i -> {
+      a.p.edit().putLong("adiante", (long) ROOM[i] * ArchiveIndex.MB).apply();
+      a.ahead();
+      again();
+      k.toast(i == 0 ? "As cópias automáticas saem do tablet" : "A HQ que você lê e as 2 próximas ficam no tablet");
+    }));
+    k.setting(c, "tablet", "Leitura offline automática", limit > 0 ? "Agora aqui: " + many(n) + "   ·   " + Links.size(Saver.own(a)) : "Guarda sozinha a HQ que você está lendo e as 2 próximas, e apaga as que você terminar.", v);
+  }
+
+  /** What was read and is still out of the folder of the ones read. Only a list. */
+  private void tidy() {
+    Kit.Sheet s = k.sheet("Organizar o MEGA").wide(620);
+    TreeMap<String, List<Book>> by = new TreeMap<>(ArchiveIndex::order);
+    Map<String, Integer> whole = new HashMap<>();
+    int total = 0;
+    boolean shelf = false;
+    for (Book b : lib.all()) {
+      if (b.remote == null) continue;
+      String w = b.where == null ? "" : b.where;
+      boolean apart = false;
+      for (String part : w.split(" / ")) apart |= ArchiveIndex.norm(part).trim().matches("lid[oa]s?|read|leid[oa]s?|ja lid[oa]s?");
+      shelf |= apart;
+      if (apart) continue;
+      whole.put(w, (whole.containsKey(w) ? whole.get(w) : 0) + 1);
+      if (!a.has(b, "done")) continue;
+      List<Book> l = by.get(w);
+      if (l == null) by.put(w, l = new ArrayList<>());
+      l.add(b);
+      total++;
+    }
+    s.say("É só uma lista: nada muda no MEGA. Você move as HQs lá quando quiser, e a página em que parou vai junto.");
+    if (total == 0) s.say("Tudo em ordem: " + (shelf ? "as HQs que você terminou já estão na pasta de lidas." : "ainda não há HQs do MEGA lidas até o fim."));
+    else {
+      k.put(s.body, k.strong(total + (total == 1 ? " HQ lida em " : " HQs lidas em ") + by.size() + (by.size() == 1 ? " pasta" : " pastas"), 15.5f, Ink.LIME));
+      if (!shelf) s.say("Não achei uma pasta chamada Lidos ou Lidas, por isso aparece tudo o que você terminou.");
+      int shown = 0;
+      for (Map.Entry<String, List<Book>> e : by.entrySet()) {
+        if (shown++ == 40) {
+          s.say("E mais " + (by.size() - 40) + " pastas.");
+          break;
+        }
+        k.gap(s.body, 12);
+        LinearLayout c = k.put(s.body, k.card());
+        boolean every = e.getValue().size() == whole.get(e.getKey());
+        k.put(c, k.most(k.strong(e.getKey().isEmpty() ? "Pasta principal" : e.getKey(), 14.5f, Ink.TEXT), 2));
+        k.gap(c, 4);
+        k.put(c, k.text(e.getValue().size() + " de " + whole.get(e.getKey()) + " lidas" + (every ? ". Dá para mover a pasta inteira." : "."), 13, every ? Ink.LIME : Ink.MUTED));
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < Math.min(8, e.getValue().size()); i++) names.append(i == 0 ? "" : "\n").append(e.getValue().get(i).title);
+        if (e.getValue().size() > 8) names.append("\ne mais ").append(e.getValue().size() - 8);
+        k.gap(c, 7);
+        k.put(c, k.text(names, 13, Ink.MUTED));
+      }
+    }
+    s.show();
   }
 
   private LinearLayout part(LinearLayout in, String name) {
