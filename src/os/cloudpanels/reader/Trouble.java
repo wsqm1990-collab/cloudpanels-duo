@@ -15,6 +15,32 @@ final class Trouble {
     return Net.offline(e) || m.startsWith("http5") && !m.equals("http509") || m.equals("mega-3") || m.equals("mega-18");
   }
 
+  /** The same, when he was entering in his account. */
+  static String entering(Throwable e) {
+    switch (String.valueOf(e.getMessage())) {
+      case "mega-2":
+      case "mega-9":
+        return "O e-mail ou a senha não conferem. Cuidado com letras maiúsculas e espaços, e tente de novo.";
+      case "mega-26":
+        return "Sua conta usa verificação em duas etapas. Digite o código de 6 números do seu aplicativo de verificação.";
+      case "mega-5":
+        return "O código não confere. Espere aparecer o próximo no seu aplicativo de verificação e digite esse.";
+      case "mega-6":
+        return "Foram muitas tentativas, e o MEGA pede uma pausa. Espere cerca de uma hora e tente de novo.";
+      case "mega-13":
+        return "Esta conta ainda não foi confirmada. Abra o e-mail que o MEGA mandou quando ela foi criada.";
+      case "mega-16":
+        return "O MEGA bloqueou esta conta por enquanto. Veja o motivo no aplicativo do MEGA ou em mega.nz.";
+      case "mega-versao":
+      case "mega-incompleta":
+        return "Esta conta entra no MEGA de um jeito que o tablet não conhece. Use o QR Code ou o link da pasta.";
+      case "mega":
+      case "format":
+        return "O MEGA respondeu de um jeito que o app não esperava. Tente de novo ou, se continuar, use o QR Code da pasta.";
+    }
+    return e instanceof org.json.JSONException ? entering(new IOException("mega")) : of(e);
+  }
+
   static String of(Throwable e) {
     String m = String.valueOf(e.getMessage());
     if (e instanceof OutOfMemoryError)
@@ -39,16 +65,20 @@ final class Trouble {
       case "link":
         return "Use o link completo da pasta ou da HQ no MEGA, com a chave que vem depois do #.";
       case "empty":
-        return "Nenhuma HQ nesta pasta. Confira o link e o que tem dentro dela no MEGA.";
+        return "Nenhuma HQ nesta pasta. Confira o que tem dentro dela no MEGA.";
       case "big":
         return "Esta pasta tem arquivos demais para o tablet. Use o link de uma pasta menor.";
       case "vault":
         return "O Android apagou a chave desta pasta. Ele faz isso quando o bloqueio de tela muda. Abra a pasta"
-            + " de novo com o QR Code ou o link: as páginas continuam marcadas.";
+            + " de novo pela conta do MEGA, pelo QR Code ou pelo link: as páginas continuam marcadas.";
+      case "conta":
+        return "Entre de novo na sua conta do MEGA para abrir as HQs dela.";
+      case "mega-15":
+        return "O MEGA encerrou a entrada deste tablet. Entre de novo na sua conta do MEGA.";
       case "mega-9":
       case "mega-11":
       case "mega-16":
-        return "O MEGA não encontrou. O link pode ter sido desativado, ou o arquivo saiu da pasta.";
+        return "O MEGA não encontrou. A pasta ou o arquivo pode ter saído de lá, ou o link foi desativado.";
       case "http509":
       case "mega-17":
         return "O MEGA chegou ao limite de transferência por agora. Tente mais tarde.";

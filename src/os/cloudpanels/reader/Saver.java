@@ -399,6 +399,7 @@ public final class Saver extends Service {
     super.onCreate();
     Health.watch(this);
     SecureNet.init(this);
+    Shelves.of(this); // The files of his account open with what is kept there.
     notes = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
     awake = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:hqs");
     awake.setReferenceCounted(false);

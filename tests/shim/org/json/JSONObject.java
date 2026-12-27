@@ -11,6 +11,8 @@ public class JSONObject {
   public JSONObject put(String k,long v){ m.put(k,v); return this; }
   public JSONObject put(String k,boolean v){ m.put(k,v); return this; }
   public int length(){ return m.size(); }
+  public boolean has(String k){ return m.containsKey(k); }
+  public JSONObject getJSONObject(String k) throws JSONException { Object o=need(k); if(o instanceof JSONObject) return (JSONObject)o; throw new JSONException(k); }
   public Iterator<String> keys(){ return m.keySet().iterator(); }
   public JSONObject optJSONObject(String k){ Object o=m.get(k); return o instanceof JSONObject?(JSONObject)o:null; }
   public JSONArray optJSONArray(String k){ Object o=m.get(k); return o instanceof JSONArray?(JSONArray)o:null; }

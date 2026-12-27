@@ -635,7 +635,8 @@ def passos(passo):
         toca('Listrado', exato=True, depois=.8)
         risca(onda(140, 460, 700, alto=10))
         f = foto('tracos-de-fora')
-        alto, baixo = tinta(f, (260, 384, 340, 392), 150), tinta(f, (260, 408, 340, 416), 150)
+        # A cor é a que ficou do passo anterior, clara ou escura: conta tudo o que não é o papel.
+        alto, baixo = tinta(f, (260, 384, 340, 392), 246), tinta(f, (260, 408, 340, 416), 246)
         assert baixo > alto * 1.6 > 0, f'a marca não tem a forma do triângulo: {alto} e {baixo}'
         barra('Pincel')
         toca('Ajustar Triângulo ✎', exato=True, depois=1.2)
@@ -688,7 +689,7 @@ def passos(passo):
         espera('Camadas', exato=True)
         dedos((0, 'D', 0, [(0, 470, 330, 14)]), (60, 'U', 0, [(0, 470, 330, 14)]))
         f = foto('carimbo-na-folha')
-        meio, borda = tinta(f, (464, 324, 476, 336), 150), tinta(f, (425, 285, 515, 375), 150)
+        meio, borda = tinta(f, (464, 324, 476, 336), 246), tinta(f, (425, 285, 515, 375), 246)
         assert meio == 0 and borda > 300, f'o anel não saiu: {meio} no meio, {borda} em volta'
         toca('Galeria', exato=True, depois=2)
         tecla(4, 1)

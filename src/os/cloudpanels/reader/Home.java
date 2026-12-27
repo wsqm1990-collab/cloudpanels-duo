@@ -108,7 +108,12 @@ public final class Home extends Activity {
       return;
     }
     hall.show();
-    lib.load("pastas".equals(to) ? links::folders : null);
+    lib.load("pastas".equals(to) ? links::folders : "mega".equals(to) ? links.mine::go : null);
+  }
+
+  public void onTrimMemory(int level) {
+    super.onTrimMemory(level);
+    if (level >= TRIM_MEMORY_RUNNING_LOW) new Thread(Account::rest, "mega").start();
   }
 
   protected void onNewIntent(Intent i) {
@@ -123,6 +128,7 @@ public final class Home extends Activity {
     } else {
       if (reader != null) leaveReader();
       if ("pastas".equals(to)) links.folders();
+      else if ("mega".equals(to)) links.mine.go();
     }
   }
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Roteiro do emulador: usa o app como o dono do tablet usaria, confere e fotografa cada tela."""
+import conta
 import mao
 from mao import *
 
@@ -444,6 +445,8 @@ def main():
         toca('Fechar', exato=True, depois=2)
         assert 'sons' not in sh(f'cat /proc/{pid}/task/*/comm').split(), 'os sons não pararam'
         return f'{len(faixas)} faixa de som'
+
+    conta.passos(passo)
 
     @passo('entrar na conta do iPad', 'conta')
     def _():
@@ -891,8 +894,22 @@ def main():
         foto('conexoes-de-verdade')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
+        # O MEGA de verdade, com uma conta que não existe: ele responde à entrada, e o app entende a resposta.
+        fecha()
+        abre()
+        toca('Biblioteca', exato=True)
+        toca('Adicionar quadrinhos', 25)
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('ensaio-cloudeos@example.com')
+        tecla(66, .5)
+        escreve('esta conta não existe'.replace('ã', 'a'))
+        tecla(66, 1)
+        espera('não conferem', 100)
+        foto('mega-de-verdade')
+        tecla(4)
         sem_queda()
-        return t
+        return t + ' · entrada no MEGA: respondida'
 
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():

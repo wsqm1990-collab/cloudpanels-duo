@@ -13,10 +13,12 @@ for v in "brisa vfpv3-d16" "brisaneon neon"; do
   read -r nome fpu <<< "$v"
   "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor" -lz -lm
   "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/sound.c tests/motor/som.c -o "$T/som" -lm
+  "$NDK/clang" --target=armv7a-linux-androideabi29 $W -mfpu="$fpu" native/key.c tests/motor/chave.c -o "$T/chave"
   mkdir -p "$T/$nome"
   echo "== $nome ($fpu)"
   time "$Q" -cpu cortex-a9 "$T/motor" "$T/$nome" assets/pinceis.txt
   time "$Q" -cpu cortex-a9 "$T/som"
+  time "$Q" -cpu cortex-a9 "$T/chave"
 done
 # A versão para processadores sem NEON não pode ter nenhuma instrução dele: lá ela pararia o app. O programa
 # solto não serve para conferir, porque o resto dele, que vem do NDK, usa NEON.
