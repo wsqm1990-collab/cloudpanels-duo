@@ -19,7 +19,7 @@ final class Tour {
     },
     {
       "Suas HQs vêm do MEGA",
-      "No celular, o arquivo CloudPanels_QR transforma o link da pasta em um QR Code. Mostre para a câmera do tablet. As páginas vêm aos poucos; para ler sem internet, salve no cartão."
+      "Entre com o e-mail e a senha do seu MEGA e escolha a pasta, ou mostre o QR Code de um link para a câmera. As páginas vêm aos poucos; para ler sem internet, salve no cartão."
     },
     {
       "Virar é só tocar",

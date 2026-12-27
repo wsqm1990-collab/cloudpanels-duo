@@ -590,7 +590,7 @@ public final class Desk extends Activity {
     k.line(c, "sync", "Ler junto com o iPad", together.on() ? together.email() + "   ·   " + together.state() : "Desligado", () -> Care.account(k, this::settings));
 
     c = part(in, "Leitura");
-    k.line(c, "cloud", "Pastas do MEGA", "Trazer, trocar ou remover o link de uma pasta.", () -> toRead("pastas"));
+    k.line(c, "cloud", "Pastas do MEGA", "Entrar na conta, escolher pastas ou usar um link.", () -> toRead("pastas"));
     k.setting(c, "sound", "Virar páginas com o volume", "Volume − avança e volume + volta.", k.flip("Virar com o volume", reading.getBoolean("vol", false), yes -> reading.edit().putBoolean("vol", yes).apply()));
 
     c = part(in, "Sistema");

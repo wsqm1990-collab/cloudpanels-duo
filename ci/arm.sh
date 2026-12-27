@@ -39,9 +39,11 @@ hw.gpu.enabled=no
 image.sysdir.1=system-images/android-19/default/armeabi-v7a/
 tag.id=default
 FIM
+  "$(find "$E" -name mksdcard -type f | head -1)" 512M "$A/sdcard.img" > /dev/null || true
+  chmod +x "$E"/* 2>/dev/null
   local log="test-out/emulador-$n-$jeito.log"
   echo "== $n $jeito"
-  "$E/emulator" -avd arm -engine classic -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 512 -skin 600x1024 -show-kernel "$@" > "$log" 2>&1 < /dev/null &
+  "$E/emulator" -avd arm -engine classic -no-window -no-audio -no-boot-anim -gpu off -no-snapshot -memory 512 -skin 600x1024 -sdcard "$A/sdcard.img" -show-kernel "$@" > "$log" 2>&1 < /dev/null &
   P=$!
   local B="" i
   for i in $(seq 1 240); do
@@ -58,6 +60,11 @@ FIM
 liga 4969155 comum || liga 4266726 comum || liga 4969155 unix -qemu -clock unix || liga 5395263 unix -qemu -clock unix || { echo "nenhum ligou"; exit 1; }
 adb root > /dev/null 2>&1; sleep 5; timeout 60 adb wait-for-device
 adb shell getprop ro.product.cpu.abi; adb shell cat /proc/cpuinfo | head -12
+# Com a tela apagada, ele dormiria de verdade e não responderia mais: veja emulador.sh.
+adb shell "chmod 000 /sys/power/state /sys/power/wakeup_count" > /dev/null 2>&1
+adb shell setprop sys.boot_completed 0; adb shell stop; sleep 3; adb shell start
+for i in $(seq 1 120); do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+adb shell mount | grep -i sdcard | head -2
 sleep 20; adb shell input keyevent 82; adb shell input keyevent 4
 adb logcat -c; adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!

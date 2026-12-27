@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Roteiro do emulador: usa o app como o dono do tablet usaria, confere e fotografa cada tela."""
+import conta
 import mao
 from mao import *
 
@@ -444,6 +445,8 @@ def main():
         toca('Fechar', exato=True, depois=2)
         assert 'sons' not in sh(f'cat /proc/{pid}/task/*/comm').split(), 'os sons não pararam'
         return f'{len(faixas)} faixa de som'
+
+    conta.passos(passo)
 
     @passo('entrar na conta do iPad', 'conta')
     def _():

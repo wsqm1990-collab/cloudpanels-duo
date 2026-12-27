@@ -114,15 +114,26 @@ public final class Updater {
     throw new IOException("http302");
   }
 
+  /** Where the file waits for Android to install it: with the downloads or, when there is no way in there, in the app. */
+  private static File place(Context c) {
+    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CloudPanels");
+    if ((dir.isDirectory() || dir.mkdirs()) && dir.canWrite()) return dir;
+    dir = new File(c.getFilesDir(), "versao");
+    dir.mkdirs();
+    dir.setExecutable(true, false);
+    return dir;
+  }
+
   public static void bring(final Context c, final Found f, final Coming then) {
     final Handler main = new Handler(Looper.getMainLooper());
     new Thread("update") {
       public void run() {
-        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CloudPanels");
+        File dir = place(c);
         final File apk = new File(dir, "CloudPanels_Duo_Lite.apk"), part = new File(dir, "CloudPanels_Duo_Lite.apk.part");
         String bad = null;
         try {
-          dir.mkdirs();
+          // The file, the copy that Android makes of it, and what it unpacks from there.
+          if (Math.min(dir.getUsableSpace(), Environment.getDataDirectory().getUsableSpace()) < 4 * f.size) throw new IOException("space");
           HttpsURLConnection h = open(f.url);
           try (InputStream in = h.getInputStream();
               FileOutputStream out = new FileOutputStream(part)) {
@@ -147,11 +158,15 @@ public final class Updater {
           else {
             apk.delete();
             ArchiveIndex.check(part.renameTo(apk));
+            apk.setReadable(true, false);
           }
           if (!ours) bad = "O arquivo chegou, mas não tem a assinatura deste app. Nada foi instalado.";
         } catch (Exception e) {
           part.delete();
-          bad = Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";
+          bad =
+              "space".equals(e.getMessage())
+                  ? "O tablet está quase sem espaço. A versão nova precisa de " + Math.round(4 * f.size / 1e6) + " MB livres: apague algo que não usa mais e tente de novo."
+                  : Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";
         }
         final String said = bad;
         main.post(() -> then.ready(said == null ? apk : null, said));

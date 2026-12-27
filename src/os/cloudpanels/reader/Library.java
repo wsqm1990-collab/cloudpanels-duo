@@ -31,6 +31,11 @@ final class Library {
     boolean mega() {
       return !key.isEmpty();
     }
+
+    /** From his own account, and not from a link. */
+    boolean mine() {
+      return link != null ? Account.mine(link) : !books.isEmpty() && books.get(0).remote != null && Account.MINE.equals(books.get(0).remote.share);
+    }
   }
 
   interface Heard {
@@ -270,7 +275,7 @@ final class Library {
     now.execute(
         () -> {
           try {
-            final String uri = Cloud.normalize(link), key = Book.hash(uri);
+            final String uri = Cloud.known(link), key = Book.hash(uri);
             List<Cloud> files = Cloud.list(uri);
             if (files.isEmpty()) throw new IOException("empty");
             boolean saved = a.shelves.saved(key);

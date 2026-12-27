@@ -9,6 +9,7 @@ import java.net.*;
 import java.security.GeneralSecurityException;
 import java.util.Locale;
 import javax.crypto.Cipher;
+import javax.crypto.Mac;
 import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
 
@@ -62,6 +63,16 @@ final class Net {
       // Android's own, then.
     }
     return Cipher.getInstance("AES/" + mode + "/NoPadding");
+  }
+
+  static Mac mac(String name) throws Exception {
+    try {
+      java.security.Provider ours = SecureNet.provider();
+      if (ours != null) return Mac.getInstance(name, ours);
+    } catch (GeneralSecurityException | LinkageError without) {
+      // Android's own, then.
+    }
+    return Mac.getInstance(name);
   }
 
   static SocketFactory sockets() throws Exception {

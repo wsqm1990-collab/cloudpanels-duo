@@ -1,6 +1,17 @@
-**CLOUDE OS 0.6.0: um estúdio de desenho e um caderno**
+**CLOUDE OS 0.7.0: entrar no MEGA com o e-mail e a senha**
 
-Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: os desenhos antigos abrem no estúdio novo.
+Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
+
+**Novo: sua conta do MEGA**
+- Biblioteca → **Adicionar** → **Entrar no MEGA**. Digite o e-mail, a senha e, se você usa verificação em duas etapas, o código de 6 números.
+- O tablet mostra as suas pastas, com quantas HQs há em cada uma. Abra a que quiser e toque em **Usar esta pasta**.
+- Depois ele entra sozinho, e o que você põe, move, renomeia ou apaga no MEGA aparece quando a biblioteca abre.
+- A senha serve só para entrar e não fica guardada. O app só lê: nada muda no seu MEGA. Para sair: **Ajustes → Pastas do MEGA → Conta do MEGA**.
+- O QR Code e o link continuam funcionando, e uma HQ que vem dos dois jeitos aparece uma vez só, na mesma página.
+
+**Também desde a 0.6.0**
+- Arquivos `.brush`, `.brushset` e `.swatches` do Procreate, e pincéis feitos a partir de qualquer imagem.
+- Se faltar espaço para baixar uma versão nova, o app diz quanto.
 
 **Desenhar: a Brisa**
 - 48 pincéis em 8 conjuntos, do lápis ao nanquim, à aquarela e à retícula, e uma oficina para mudar cada um e guardar os seus.

@@ -16,10 +16,12 @@ final class Links {
   static final String SOLVING = "O MEGA pediu uma verificação. O tablet está respondendo: pode levar um minuto.";
   private final Home a;
   private final Kit k;
+  final Mine mine;
 
   Links(Home a) {
     this.a = a;
     k = a.k;
+    mine = new Mine(a);
   }
 
   static String size(long n) {
@@ -32,8 +34,10 @@ final class Links {
 
   void add() {
     Kit.Sheet s = k.sheet("Adicionar quadrinhos");
-    s.say("Do MEGA, a HQ é lida direto da nuvem. No celular, copie o link da pasta e abra o arquivo CloudPanels_QR: ele vira um QR Code para a câmera do tablet. Não precisa de senha.");
-    s.go("Ler QR Code do celular", "camera", Kit.MAIN, this::camera);
+    s.say("Do MEGA, a HQ é lida direto da nuvem. Entre na sua conta e escolha a pasta, ou abra só uma pasta pelo link dela.");
+    if (Mine.open()) s.go("Escolher uma pasta do meu MEGA", "cloud", Kit.MAIN, mine::choose);
+    else s.go("Entrar no MEGA", "cloud", Kit.MAIN, mine::enter);
+    s.go("Ler QR Code do celular", "camera", Kit.SECOND, this::camera);
     s.go("Colar link do MEGA", "link", Kit.SECOND, () -> paste("", ""));
     s.go("Link do MEGA em um arquivo TXT", "file", Kit.SECOND, this::text);
     if (Build.VERSION.SDK_INT < 30) s.go("Pasta do tablet ou do cartão", "folder", Kit.SECOND, this::browse);
@@ -181,7 +185,8 @@ final class Links {
             return;
           }
           a.hall.into(root);
-          if (root.passing) keep(root);
+          if (root.passing && root.mine()) hold(root, root.name);
+          else if (root.passing) keep(root);
           else k.toast("Esta pasta já está guardada.");
         });
   }
@@ -204,17 +209,21 @@ final class Links {
         () -> {
           String t = name.getText().toString().trim();
           s.close();
-          if (a.lib.roots.size() > 18) {
-            k.toast("Remova uma pasta antes de guardar outra.");
-            return;
-          }
-          k.toast("Guardando com segurança…");
-          a.lib.keep(r, t.isEmpty() ? "Minhas HQs" : Library.cut(t), (x, bad) -> k.toast(bad != null ? bad : "Pasta guardada."));
+          hold(r, t.isEmpty() ? "Minhas HQs" : Library.cut(t));
         };
     k.enter(name, ok);
     s.stay("Guardar no tablet", "lock", Kit.MAIN, ok);
     s.go("Só abrir agora", null, Kit.SECOND, () -> {});
     s.show();
+  }
+
+  private void hold(Library.Root r, String name) {
+    if (a.lib.roots.size() > 18) {
+      k.toast("Remova uma pasta antes de guardar outra.");
+      return;
+    }
+    k.toast("Guardando com segurança…");
+    a.lib.keep(r, name, (x, bad) -> k.toast(bad != null ? bad : "Pasta guardada."));
   }
 
   void probe() {
@@ -238,6 +247,8 @@ final class Links {
   void folders() {
     Kit.Sheet s = k.sheet("Pastas da biblioteca");
     LinearLayout c = s.body;
+    String who = Account.email();
+    way(s, c, "lock", "Conta do MEGA", who == null ? "Entrar com o e-mail e a senha, como no iPad" : who + (Account.over ? "   ·   entre de novo" : ""), mine::manage);
     for (Library.Root r : a.lib.roots) {
       int n = r.books.size();
       way(s, c, "cloud", r.name, (r.passing ? "Aberta só agora   ·   " : "") + n + (n == 1 ? " HQ" : " HQs") + (r.state.isEmpty() ? "" : "   ·   " + r.state), () -> manage(r));
@@ -265,7 +276,8 @@ final class Links {
 
   private void manage(Library.Root r) {
     Kit.Sheet s = k.sheet(r.name);
-    s.say("As HQs originais ficam no MEGA. Aqui fica só a lista, e o link trancado.");
+    s.say(r.mine() ? "As HQs originais ficam no seu MEGA. Aqui fica só a lista." : "As HQs originais ficam no MEGA. Aqui fica só a lista, e o link trancado.");
+    if (r.mine() && !Mine.open()) s.go("Entrar de novo no MEGA", "lock", Kit.MAIN, mine::enter);
     s.go("Abrir", "folder", Kit.MAIN, () -> a.hall.into(r));
     s.go("Atualizar a lista", "sync", Kit.SECOND, () -> a.lib.look(r, (x, bad) -> k.toast(bad != null ? bad : "Lista atualizada: " + x.books.size() + " HQs.")));
     if (r.passing) s.go("Guardar no tablet", "lock", Kit.SECOND, () -> keep(r));
@@ -282,7 +294,7 @@ final class Links {
           }
           k.confirm(
               "Esquecer a pasta?",
-              "Remove o link, a lista e as capas guardadas neste tablet. As HQs salvas no cartão e a pasta no MEGA continuam como estão.",
+              "Remove a pasta, a lista e as capas guardadas neste tablet. As HQs salvas no cartão e a pasta no MEGA continuam como estão.",
               "Esquecer",
               Kit.DANGER,
               () -> {

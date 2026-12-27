@@ -34,6 +34,34 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.vigia"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            bare();
+          }
+        },
+        new IntentFilter("duo.mostra"));
+  }
+
+  /** As folhas em que se escreve uma senha não deixam tirar foto; no ensaio, as fotos são o que se confere. */
+  private void bare() {
+    try {
+      Class<?> g = Class.forName("android.view.WindowManagerGlobal");
+      java.lang.reflect.Field f = g.getDeclaredField("mViews");
+      f.setAccessible(true);
+      for (Object o : new java.util.ArrayList<Object>((java.util.List<?>) f.get(g.getMethod("getInstance").invoke(null)))) {
+        final View v = (View) o;
+        final WindowManager.LayoutParams p = (WindowManager.LayoutParams) v.getLayoutParams();
+        if ((p.flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) continue;
+        p.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        // A proibição só cai quando a janela é feita de novo.
+        v.setVisibility(View.GONE);
+        ((WindowManager) getSystemService(WINDOW_SERVICE)).updateViewLayout(v, p);
+        v.postDelayed(() -> v.setVisibility(View.VISIBLE), 150);
+      }
+    } catch (Exception e) {
+      android.util.Log.w("duo", "sem foto desta folha", e);
+    }
   }
 
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */
