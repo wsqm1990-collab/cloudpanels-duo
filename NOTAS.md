@@ -15,5 +15,6 @@ Primeira versão do **Duo Lite**, para o Galaxy Tab 3 (Android 4.4). Instala ao 
 **Geral**
 - Tutorial ilustrado na primeira vez.
 - As próximas versões chegam pelo próprio app, sem Bluetooth.
+- Se o app fechar sozinho, ele guarda onde foi, sem títulos nem links. Depois de duas vezes seguidas, abre num modo calmo.
 
 Para instalar: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link da pasta do MEGA em QR Code.

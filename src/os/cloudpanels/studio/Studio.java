@@ -51,13 +51,15 @@ public class Studio extends Skin {
     super.onResume();
     active=true;
     together.onChange=this::refreshTiles;
-    together.visit();
-    Shelves.of(this).warm();
+    if(!Health.calm()){
+       together.visit();
+       Shelves.of(this).warm();
+    }
     if(page==HOME){
        refreshTiles();
        watchBattery();
     }
-    if(page!=TOUR)look4news();
+    if(page!=TOUR&&!Health.calm())look4news();
   }
   /** What was read may have changed, here or on the iPad. */
   void refreshTiles(){
@@ -108,6 +110,7 @@ public class Studio extends Skin {
   }
 
   String tipText(){
+    if(Health.calm())return "O app fechou sozinho 2 vezes   ·   Modo calmo: toque para ver";
     if(fresh!=null)return "Versão nova do Duo Lite   ·   Atualizar";
     if(together.on())return "Junto com o iPad   ·   "+together.state();
     return width<425?"Segure uma opção para escolher outra obra":"Segure Ler para a biblioteca ou Desenhar para a galeria";
@@ -135,6 +138,7 @@ public class Studio extends Skin {
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    Health.watch(this);
     reading=getSharedPreferences("independent",MODE_PRIVATE);
     together=Together.of(this);
     if(!reading.contains("vol"))reading.edit().putBoolean("vol",true).apply();
@@ -383,10 +387,28 @@ public class Studio extends Skin {
       net.setVisibility(View.VISIBLE);net.setText("Testando…");p.fitWindow();
       Health.connections(this,(mega,conta)->{if(p.dlg.isShowing()){net.setText("MEGA: "+mega+"\nConta do iPad: "+conta);p.fitWindow();}});
     }),W,48);
+    if(Health.fall(this)!=null)p.action("Ver por que fechou sozinho",this::fell);
     p.action("Limpar o que foi guardado para abrir rápido",()->io.execute(()->{Health.clean(this);main.post(()->toast("Limpo. As HQs salvas no cartão continuam."));}));
     p.action("Configurações do Android",()->system(Settings.ACTION_SETTINGS));
     p.action("Escolher tela inicial",()->system("android.settings.HOME_SETTINGS"));
     p.note("Esta tela pode ser mostrada a outra pessoa: nela não aparecem títulos, pastas nem links.");
+    p.show();
+  }
+
+  /** Where in the code it stopped, to be shown to who takes care of the app. */
+  void fell(){
+    String what=Health.fall(this);
+    if(what==null)return;
+    Pop p=new Pop("Por que fechou");
+    p.note("Tire uma foto desta tela com o celular e mostre a quem cuida do app. Aqui não aparecem títulos, pastas nem links.");
+    TextView t=p.note(what);
+    t.setTypeface(Typeface.MONOSPACE);t.setTextSize(11);t.setTextColor(TXT);
+    p.action("Enviar por Bluetooth ou e-mail",()->{
+      try{startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"Duo Lite").putExtra(Intent.EXTRA_TEXT,what),"Enviar"));}
+      catch(Exception e){toast("Nenhum app para enviar. Tire uma foto da tela.");}
+    });
+    p.action("Procurar versão nova do Duo Lite",this::renew);
+    p.action("Apagar este registro",()->{Health.forget(this);toast("Apagado");});
     p.show();
   }
 
@@ -494,7 +516,7 @@ public class Studio extends Skin {
     if(height>400){
       tip=add(body,one(tipText(),width<425?12:14,DIM,false),W,land?40:48);
       tip.setGravity(Gravity.CENTER);
-      tip.setOnClickListener(v->{if(fresh!=null)renew();else if(together.on())account();});
+      tip.setOnClickListener(v->{if(Health.calm())maintenance();else if(fresh!=null)renew();else if(together.on())account();});
     }else gap(body,10);
     root(body);
   }
@@ -525,6 +547,7 @@ public class Studio extends Skin {
 
   /** Where the picture of a button comes from: what is being read or drawn, or the one of the app. */
   private File source(boolean drawing){
+    if(Health.calm())return null;
     if(!drawing)return Shelves.of(this).picture();
     File f=new File(getFilesDir(),"capa-desenho.jpg"),art=currentArt();
     return art!=null&&art.getName().equals(pref.getString("lookOf",""))&&f.isFile()?f:null;

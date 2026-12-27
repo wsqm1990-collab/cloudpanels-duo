@@ -276,6 +276,7 @@ public final class Saver extends Service {
 
   public void onCreate() {
     super.onCreate();
+    Health.watch(this);
     SecureNet.init(this);
     notes = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
     awake = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:hqs");
@@ -305,6 +306,10 @@ public final class Saver extends Service {
   public int onStartCommand(Intent i, int flags, int id) {
     if (Build.VERSION.SDK_INT >= 29) Channel.front(this, note());
     else startForeground(7, note());
+    if (i == null && Health.calm()) { // Brought back by Android after closing by itself.
+      stopSelf();
+      return START_NOT_STICKY;
+    }
     synchronized (Saver.class) {
       open(this);
       if (worker == null) {

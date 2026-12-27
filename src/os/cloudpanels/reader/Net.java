@@ -43,10 +43,12 @@ final class Net {
   /** AES by the library that came with the app, much faster than this Android's own. */
   static Cipher aes(String mode) throws Exception {
     try {
-      return Cipher.getInstance("AES/" + mode + "/NoPadding", SecureNet.provider());
-    } catch (GeneralSecurityException | LinkageError e) {
-      return Cipher.getInstance("AES/" + mode + "/NoPadding");
+      java.security.Provider ours = SecureNet.provider();
+      if (ours != null) return Cipher.getInstance("AES/" + mode + "/NoPadding", ours);
+    } catch (GeneralSecurityException | LinkageError without) {
+      // Android's own, then.
     }
+    return Cipher.getInstance("AES/" + mode + "/NoPadding");
   }
 
   static SocketFactory sockets() throws Exception {

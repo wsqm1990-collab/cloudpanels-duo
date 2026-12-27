@@ -26,6 +26,8 @@ As versões seguintes o próprio app busca: segure o logotipo no alto da tela e 
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad. Antes da primeira gravação, a lista que estava na conta é guardada no tablet.
 - **Trazer do Duo 0.3.0**: nele, exporte o backup de leitura (Ajustes da biblioteca) e os desenhos (`.cpstudio`); no Duo Lite, importe. Os formatos são os mesmos.
 
+- **Se algo der errado**: segure o logotipo e abra **Manutenção**. Lá estão as medidas, o teste das conexões e, se o app fechou sozinho, o ponto do código onde parou (nunca títulos, pastas ou links).
+
 ## O que abre
 
 CBZ, ZIP, CBR, RAR, CBT, TAR, PDF, JPG, PNG e WebP. CBR e CBZ do MEGA abrem página por página, de qualquer tamanho: RAR 4 e 5, sem compressão ou comprimidos. Não abrem: RAR sólido, com senha ou dividido em partes, e CB7. PDF precisa ser baixado inteiro antes.

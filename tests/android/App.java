@@ -19,6 +19,13 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.toque"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            throw new IllegalStateException("queda de ensaio, com um título que não pode aparecer");
+          }
+        },
+        new IntentFilter("duo.queda"));
   }
 
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */

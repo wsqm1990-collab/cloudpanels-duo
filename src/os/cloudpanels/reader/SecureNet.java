@@ -20,13 +20,21 @@ final class SecureNet extends SSLSocketFactory {
   private static SecureNet instance;
 
   private static Provider provider;
+  private static boolean missing;
 
   static void init(Context c) {
     app = c.getApplicationContext();
   }
 
+  /** The library that came with the app. Null if this tablet does not load it: Android's own does it. */
   static synchronized Provider provider() {
-    if (provider == null) provider = Conscrypt.newProvider();
+    if (provider == null && !missing)
+      try {
+        provider = Conscrypt.newProvider();
+      } catch (LinkageError | RuntimeException unavailable) {
+        android.util.Log.w("duo", "conscrypt", unavailable);
+        missing = true;
+      }
     return provider;
   }
 
@@ -50,13 +58,23 @@ final class SecureNet extends SSLSocketFactory {
     TrustManagerFactory tm =
         TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
     tm.init(anchors);
-    SSLContext tls = SSLContext.getInstance("TLS", provider());
+    SSLContext tls = provider() == null ? SSLContext.getInstance("TLS") : SSLContext.getInstance("TLS", provider());
     tls.init(null, tm.getTrustManagers(), new SecureRandom());
     base = tls.getSocketFactory();
   }
 
   Socket configure(Socket socket, String host) throws IOException {
     SSLSocket ssl = (SSLSocket) socket;
+    if (provider() == null) {
+      ssl.setEnabledProtocols(new String[] {"TLSv1.2"});
+      if (host != null)
+        try {
+          ssl.getClass().getMethod("setHostname", String.class).invoke(ssl, host);
+        } catch (Exception without) {
+          // The connection may still be accepted without the name.
+        }
+      return ssl;
+    }
     if (host != null && Conscrypt.isConscrypt(ssl)) Conscrypt.setHostname(ssl, host);
     ssl.setEnabledProtocols(new String[] {"TLSv1.2", "TLSv1.3"});
     return ssl;
