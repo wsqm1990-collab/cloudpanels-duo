@@ -257,6 +257,37 @@ def passos(passo):
         foto('inicio-com-agenda')
         return hoje
 
+    @passo('escrever: com a tela apagada, o despertador acende o tablet e toca até alguém desligar', 'escrita')
+    def _():
+        def acesa():
+            return 'Awake' in sh('dumpsys power | grep mWakefulness=')
+        escrever('Agenda')
+        relogio('102900')
+        toca('Marcar', exato=True)
+        escreve('acordar')
+        toca('Dia inteiro', exato=True)
+        toca('Hora 10', exato=True)
+        toca('Minuto 30', exato=True)
+        toca('Pronto', exato=True)
+        assert acha('Na hora', exato=True), 'não lembrou o aviso de sempre'
+        toca('Tocar como despertador', exato=True)
+        toca('Salvar', exato=True, depois=1)
+        tecla(4, 1)
+        tecla(26, 2)
+        assert not acesa(), 'a tela não apagou'
+        relogio('102955')
+        time.sleep(9)
+        assert acesa(), 'a tela não acendeu'
+        espera('Entendi', exato=True)
+        foto('despertador')
+        time.sleep(4)
+        assert acha('acordar') and 'STREAM_ALARM' in sh('dumpsys audio'), textos()[:10]
+        toca('Daqui a 10 min', exato=True, depois=1)
+        assert not acha('Entendi', exato=True)
+        relogio('103955')
+        espera('acordar', 25)
+        toca('Entendi', exato=True)
+
     @passo('escrever: deitado', 'escrita')
     def _():
         escrever('Agenda')

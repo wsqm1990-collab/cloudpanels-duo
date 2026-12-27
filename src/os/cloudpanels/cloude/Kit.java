@@ -45,11 +45,17 @@ public final class Kit {
   public static void room(Activity a) {
     View all = a.findViewById(android.R.id.content);
     Rect r = new Rect();
-    all.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+    Runnable look = () -> {
       all.getWindowVisibleDisplayFrame(r);
       int h = all.getRootView().getHeight(), under = h - r.bottom;
       if (under < h / 6) under = 0;
       if (all.getPaddingBottom() != under) all.setPadding(0, 0, 0, under);
+    };
+    all.getViewTreeObserver().addOnGlobalLayoutListener(look::run);
+    // The keyboard may come or go without anything else changing its place.
+    all.getViewTreeObserver().addOnPreDrawListener(() -> {
+      if (all.getPaddingBottom() > 0 || a.getCurrentFocus() instanceof EditText) look.run();
+      return true;
     });
   }
 
