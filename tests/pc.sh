@@ -8,6 +8,9 @@ python3 celular/selar.py --conferir
 # O motor de desenho, com a memória vigiada.
 mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor/motor" -lm -lz -lpthread
 "$T/motor/motor" "$T/motor" assets/pinceis.txt
+# Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
+mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/toque/Toque.java
+java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400
 # As músicas e os efeitos da leitura em voz alta.
 gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/sound.c tests/motor/som.c -o "$T/motor/som" -lm
 "$T/motor/som"

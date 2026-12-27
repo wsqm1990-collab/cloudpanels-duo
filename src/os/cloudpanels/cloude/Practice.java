@@ -348,7 +348,7 @@ public final class Practice extends Activity {
       c.drawRect(r, fill);
       fill.setColor(0xff000000);
       if (art != null) {
-        r.set(W / 2 - 160, 26, W / 2 + 160, 346);
+        r.set(W - 340, 22, W, 362);
         c.drawBitmap(art, null, r, fill);
       }
       line.setColor(0xff14233b);

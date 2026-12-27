@@ -56,7 +56,6 @@ def passos(passo):
         # O de cima fica na folha de treino, entre a barra e o cartão de baixo.
         for i in range(3):
             mexe(caneta(150, 470 + 40 * i, 420, 460 + 40 * i))
-        espera('Isso! Já conheço a sua caneta', 6)
         foto('treino-certo')
         espera('Toque com dois dedos juntos', 8)
         toca('Números', exato=True)

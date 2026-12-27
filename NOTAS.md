@@ -1,15 +1,26 @@
-**CLOUDE OS 0.7.3: sem travar com muitas HQs**
+**CLOUDE OS 0.7.4: dedos, capas e a caneta que vira texto**
 
 Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
-**Corrigido**
-- Com milhares de HQs, a tela parava de responder e o Android mostrava "CLOUDE OS não responde", principalmente em **Todas as histórias** e na **busca**. Agora a lista é organizada em segundo plano, e a tela responde o tempo todo.
-- Listas compridas (séries, pastas do MEGA, pastas do cartão) abrem na hora, com qualquer tamanho.
-- Perguntar ao cartão quanto cabe, apagar uma cópia ou pôr uma pasta inteira na fila também não param mais a tela.
-- O Android do tablet ainda acha que existe horário de verão, e, com a hora automática, o relógio dele fica uma hora adiantado de outubro a fevereiro. No CLOUDE OS, a hora, a agenda e os lembretes agora ficam certos.
+**Desenhar: os gestos com os dedos**
+- Aproximar, afastar e girar com dois dedos, desfazer com um toque de dois e refazer com um toque de três foram refeitos. A caneta fina ensinava o app a tratar o dedo, bem mais largo, como se fosse a palma da mão: por isso eles nunca funcionavam para quem desenha com caneta.
+- Agora conta o que cada toque faz, e não só a largura dele. A mão continua podendo descansar na tela. Vale também nos cadernos.
+- **Treino dos gestos**: um de cada vez, numa folha só para isso, em um minuto. O estúdio convida na primeira vez, e depois fica em **Ações → Ajustes**. Se um gesto não funcionar, o botão **Números** mostra o que a tela informou.
 
-**Se a tela travar de novo**
-- O app anota sozinho em que parte parou. Está em **Ajustes → Manutenção → Ver onde a tela travou**: uma foto dessa tela basta para achar a causa. Nela não aparecem títulos, pastas nem links.
+**Escrever: da caneta para o texto**
+- Na agenda, a caneta azul ao lado de **Marcar** abre uma folha. Escreva "dentista, quinta às 15 h", toque em **Virar texto**, e o compromisso vem preenchido, com o dia e a hora. Várias linhas viram vários compromissos, e você escolhe quais marcar.
+- No formulário, há uma caneta ao lado de cada campo.
+- Na página do dia e nos cadernos, **Virar texto** troca a sua letra pelo texto digitado, no mesmo lugar. Com o laço, só o pedaço que você contornar. Desfazer traz a letra de volta.
+- Quem lê a letra é a IA, com a mesma chave do Assistente e com internet. Sem a chave, o app mostra como usar a escrita à mão do próprio teclado do tablet, que é grátis.
+- Sem internet, o que você escreveu espera na folha.
+
+**Ler: as capas verdadeiras**
+- Muitos CBR guardam as páginas fora de ordem, e a capa saía da primeira que aparecia no arquivo. Agora a capa é sempre a primeira página. As que ficaram erradas são refeitas sozinhas, conforme aparecem na tela.
+- Uma HQ dessas abre direto na página 1. Na primeira vez, o app põe as páginas em ordem antes, e mostra quantas faltam.
+
+**Desde a 0.7.3**
+- Com milhares de HQs, a tela não para mais de responder. Se um dia parar, **Ajustes → Manutenção → Ver onde a tela travou** diz em que parte.
+- O horário de verão que não existe mais não adianta o relógio do CLOUDE OS, a agenda nem os lembretes.
 
 **Sua conta do MEGA, desde a 0.7**
 - Biblioteca → **Adicionar** → **Entrar no MEGA**. Digite o e-mail, a senha e, se você usa verificação em duas etapas, o código de 6 números.
@@ -45,7 +56,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 - Cada dia tem uma página para escrever à mão.
 - Cadernos com capa e dez papéis: pautado, quadriculado, pontilhado, partitura, roteiro de HQ e outros. Caneta, nanquim, lápis, marca-texto, borracha, laço e texto digitado.
 - Listas para riscar. Uma linha com data aparece na agenda.
-- Passar a limpo: a IA lê a sua letra e devolve digitado, com a mesma chave do Assistente. Só quando você pede.
+- Virar texto: a IA lê a sua letra e devolve digitado, com a mesma chave do Assistente. Só quando você pede.
 
 **Ler**
 - Com o tablet deitado, duas páginas lado a lado, como uma revista aberta.
