@@ -15,16 +15,11 @@ import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.Health;
 
 /** Where one draws: the sheet, and around it only what the hand needs. */
-public final class Atelier extends Activity {
+public final class Atelier extends Table {
   static final int BRUSH = 0, SMUDGE = 1, ERASER = 2;
   static final int PHOTO = 61, EXPORT = 62, FONT = 63;
-  Kit k;
-  SharedPreferences p;
   Work d;
   Slate slate;
-  /** What goes over the sheet: bars, windows, hints. */
-  FrameLayout over;
-  Panel panel;
   Reel reel;
   /** Ends the film that is playing over everything. */
   Runnable player;
@@ -48,7 +43,7 @@ public final class Atelier extends Activity {
   final Handler handler = new Handler();
   final ExecutorService io = Executors.newSingleThreadExecutor();
 
-  int tool, color = 0xff14233b, second = 0xffffffff, colorBefore;
+  int tool, colorBefore;
   List<Brush> library, mine;
   final Brush[] held = new Brush[3];
   /** A brush uncovers what was adjusted, or copies from elsewhere. */
@@ -58,7 +53,6 @@ public final class Atelier extends Activity {
   /** Each tap fills. */
   boolean pouring;
   int threshold = 24;
-  final List<Integer> recent = new ArrayList<>();
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -261,6 +255,15 @@ public final class Atelier extends Activity {
     update();
   }
 
+  /** What the bars take from the top and from the bottom of the sheet. */
+  int head() {
+    return hidden ? 0 : k.dp(52);
+  }
+
+  int foot() {
+    return !hidden && d != null && d.frames.on ? k.dp(78) : 0;
+  }
+
   /** The pictures of the animation, below, when it is on. */
   void strip() {
     if (strip != null) over.removeView(strip);
@@ -411,6 +414,7 @@ public final class Atelier extends Activity {
     hidden = !hidden;
     if (panel != null) panel.close();
     over.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+    slate.fit();
     if (hidden) k.toast("Quatro dedos de novo trazem os controles de volta");
   }
 
@@ -437,7 +441,7 @@ public final class Atelier extends Activity {
     update();
   }
 
-  void keepTools() {
+  protected void keepTools() {
     SharedPreferences.Editor e = p.edit();
     for (int i = 0; i < 3; i++) e.putString("pincel" + i, held[i].id()).putFloat("pincelTamanho" + i, held[i].size).putFloat("pincelForca" + i, held[i].strength);
     StringBuilder s = new StringBuilder();
@@ -447,9 +451,19 @@ public final class Atelier extends Activity {
     e.apply();
   }
 
-  void paint(int c) {
+  protected void paint(int c) {
     color = c | 0xff000000;
     if (swatch != null) swatch.invalidate();
+  }
+
+  protected Bitmap glance(int side) {
+    Bitmap b = Bitmap.createBitmap(side, Math.max(8, side * d.h / d.w), Bitmap.Config.ARGB_8888);
+    Engine.shrink(d.doc, 0, b);
+    return b;
+  }
+
+  protected String called() {
+    return d.title;
   }
 
   /** The colour that came from the sheet. */
@@ -457,13 +471,6 @@ public final class Atelier extends Activity {
     paint(c);
     hint(null);
     used();
-  }
-
-  /** It goes among the last ones used. */
-  void used() {
-    recent.remove((Integer) color);
-    recent.add(0, color);
-    while (recent.size() > 14) recent.remove(recent.size() - 1);
   }
 
   /** Why one can not draw now; null when one can. */
@@ -1103,7 +1110,7 @@ public final class Atelier extends Activity {
     protected void onDraw(Canvas c) {
       float w = getWidth(), h = getHeight(), m = a.k.dp(8), v = now(), y = m + (h - 2 * m) * (1 - v);
       p.setStyle(Paint.Style.FILL);
-      p.setColor(0xff263446);
+      p.setColor(0xff43556c);
       if (strong) {
         r.set(w / 2 - a.k.dp(5), m, w / 2 + a.k.dp(5), h - m);
         c.drawRoundRect(r, a.k.dp(5), a.k.dp(5), p);

@@ -58,14 +58,12 @@ def barra(nome):
 
 
 def pincel(conjunto, nome):
+    """Abre a biblioteca da ferramenta em uso e troca o pincel."""
     barra('Pincel')
-    if not acha('Pincéis') and not acha(conjunto, exato=True):
+    if not acha(conjunto, exato=True):
         barra('Pincel')
     toca(conjunto, exato=True)
-    toca_rolando(nome, exato=True) if False else toca(nome, exato=True)
-    time.sleep(.3)
-    if acha('Pincéis', exato=True):
-        tecla(4, .5)
+    toca(nome, exato=True, depois=.8)
 
 
 def novo(tamanho):
@@ -177,27 +175,22 @@ def passos(passo):
         print('     pincéis:', textos()[:60], flush=True)
         toca('Pintura', exato=True, depois=1.5)
         foto('pinceis-pintura')
-        toca('Aquarela', depois=1)
-        t = textos()
-        if 'Aquarela' in t and acha('Pintura', exato=True):
-            toca('Aquarela', depois=1.5)  # O que já está na mão abre a oficina.
-            foto('oficina')
-            print('     oficina:', textos()[:40], flush=True)
-            tecla(4)
+        toca('Ajustar Aquarela', exato=True, depois=1.5)
+        foto('oficina')
+        print('     oficina:', textos()[:40], flush=True)
         tecla(4)
+        assert acha('Camadas', exato=True), textos()[:10]
 
     @passo('desenho: traços com vários pincéis', 'desenho')
     def _():
-        for i, (c, n) in enumerate((('Esboço', None), ('Nanquim', None), ('Pintura', None), ('Aerógrafo', None), ('Texturas', None))):
+        for i, (c, n) in enumerate((('Esboço', 'Lápis 6B'), ('Nanquim', 'Pena'), ('Pintura', 'Óleo'), ('Aerógrafo', 'Macio'), ('Caligrafia', None), ('Texturas', None), ('Luz', None))):
             barra('Pincel')
             if not acha(c, exato=True):
                 barra('Pincel')
-            toca(c, exato=True, depois=1)
-            # O segundo da lista.
-            ponto(400, 260, .6)
-            if acha(c, exato=True):
-                tecla(4, .4)
-            risca(onda(120, 520, 640 + i * 62, 18), passo_ms=11)
+            toca(c, exato=True, depois=.8)
+            nomes = [x[8:] for x in textos() if x.startswith('Ajustar ')]
+            toca(n if n in nomes else nomes[0], exato=True, depois=.6)
+            risca(onda(110, 540, 560 + i * 58, 18), passo_ms=11)
         time.sleep(1.5)
         foto('varios-pinceis')
 

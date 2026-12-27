@@ -12,7 +12,7 @@ final class Colors {
   private static final String[] TABS = {"Disco", "Clássico", "Harmonia", "Valor", "Paletas"};
   private static final String[] RULES = {"Complementar", "Complementar dividida", "Análoga", "Tríade", "Tétrade"};
   private static final int[][] TURNS = {{180}, {150, 210}, {-30, 30}, {120, 240}, {90, 180, 270}};
-  private final Atelier a;
+  private final Table a;
   private final Kit k;
   private Panel w;
   private LinearLayout in;
@@ -22,7 +22,7 @@ final class Colors {
   private Row last;
   private Runnable moved = () -> {};
 
-  Colors(Atelier a) {
+  Colors(Table a) {
     this.a = a;
     k = a.k;
     tab = a.p.getInt("abaCores", 0);
@@ -402,7 +402,7 @@ final class Colors {
     {"Cinzas", new int[] {0xff000000, 0xff17191c, 0xff2e3237, 0xff474c53, 0xff626870, 0xff7e858e, 0xff9aa1aa, 0xffb5bbc3, 0xffced3d9, 0xffe3e6ea, 0xfff3f5f7, 0xffffffff}}
   };
 
-  static JSONArray saved(Atelier a) {
+  static JSONArray saved(Table a) {
     try {
       String s = a.p.getString("paletas", "");
       if (!s.isEmpty()) return new JSONArray(s);
@@ -427,7 +427,7 @@ final class Colors {
     LinearLayout r = k.row();
     k.add(r, k.button("Nova", "plus", Kit.SECOND, () -> k.ask("Nova paleta", "Nome", "Paleta", "Criar", s -> add(s, new ArrayList<>(Collections.singletonList(a.color))))), 0, 44, 1);
     k.gap(r, 9);
-    k.add(r, k.button("Deste desenho", "image", Kit.SECOND, () -> add(a.d.title, drawing())), 0, 44, 1.5f);
+    k.add(r, k.button("Deste desenho", "image", Kit.SECOND, () -> add(a.called(), drawing())), 0, 44, 1.5f);
     k.put(in, r);
     JSONArray all = saved(a);
     for (int i = 0; i < all.length(); i++) {
@@ -486,8 +486,8 @@ final class Colors {
 
   /** The colours that stand out in the drawing. */
   private List<Integer> drawing() {
-    Bitmap b = Bitmap.createBitmap(72, Math.max(8, 72 * a.d.h / a.d.w), Bitmap.Config.ARGB_8888);
-    Engine.shrink(a.d.doc, 0, b);
+    Bitmap b = a.glance(72);
+    if (b == null) return new ArrayList<>();
     Map<Integer, int[]> many = new HashMap<>();
     for (int y = 0; y < b.getHeight(); y++)
       for (int x = 0; x < b.getWidth(); x++) {

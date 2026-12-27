@@ -43,7 +43,7 @@ final class Choose implements Slate.Mode {
   private void build() {
     if (bar != null) a.over.removeView(bar);
     bar = k.pad(k.col(), 10, 9, 10, 9);
-    bar.setBackground(Ink.box(k.density, 0xf5151e2a, 18, 0xff2c3a4d));
+    bar.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
     bar.setClickable(true);
     boolean any = Engine.chosen(a.d.doc);
     LinearLayout r = k.row();

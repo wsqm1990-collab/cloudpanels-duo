@@ -143,6 +143,7 @@ void sel_layer(Doc *d, int layer, int op);
 void sel_invert(Doc *d);
 void sel_feather(Doc *d, float r);
 void sel_grow(Doc *d, int by);
+void sel_box(Doc *d, Box b);
 Box sel_bounds(Doc *d);
 
 enum {

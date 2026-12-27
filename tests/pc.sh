@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Ensaios que não precisam de Android: ordem das páginas, RAR, MEGA e sincronização.
+# Ensaios que não precisam de Android: motor de desenho, ordem das páginas, RAR, MEGA e sincronização.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 LIB=lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar
 python3 celular/selar.py --conferir
+# O motor de desenho, com a memória vigiada.
+mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor/motor" -lm -lz -lpthread
+"$T/motor/motor" "$T/motor" assets/pinceis.txt
 R=src/os/cloudpanels/reader
 javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Hashcash,Meter,Sync}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar

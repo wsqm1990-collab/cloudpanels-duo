@@ -255,6 +255,15 @@ void sel_grow(Doc *d, int by) {
   free(t);
 }
 
+/* Only inside of this box, without the stripes: for mending a part of the sheet. */
+void sel_box(Doc *d, Box b) {
+  b = meet(b, all_of(d));
+  if (!d->sel) d->sel = malloc((size_t) d->w * d->h);
+  if (!d->sel) return;
+  memset(d->sel, 0, (size_t) d->w * d->h);
+  for (int y = b.t; y < b.b; y++) if (b.r > b.l) memset(d->sel + (size_t) y * d->w + b.l, 255, (size_t) (b.r - b.l));
+}
+
 Box sel_bounds(Doc *d) {
   if (!d->sel) return all_of(d);
   int l = d->w, r = 0, t = -1, b = 0;

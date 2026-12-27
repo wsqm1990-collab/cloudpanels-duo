@@ -401,7 +401,7 @@ final class Letter implements Slate.Mode {
   private void build() {
     if (bar != null) a.over.removeView(bar);
     bar = k.pad(k.col(), 12, 9, 12, 10);
-    bar.setBackground(Ink.box(k.density, 0xf5151e2a, 18, 0xff2c3a4d));
+    bar.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
     bar.setClickable(true);
     LinearLayout r = k.row();
     HorizontalScrollView h = new HorizontalScrollView(a);

@@ -91,7 +91,7 @@ final class Tune {
     void card() {
       if (bar != null) a.over.removeView(bar);
       bar = k.pad(k.col(), 14, 8, 14, 10);
-      bar.setBackground(Ink.box(k.density, 0xf5151e2a, 18, 0xff2c3a4d));
+      bar.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
       bar.setClickable(true);
       in = k.col();
       ScrollView v = new ScrollView(a);

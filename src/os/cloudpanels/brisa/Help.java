@@ -34,6 +34,7 @@ final class Help {
     TextView name = k.put(s.body, k.title("", 22)), about = k.put(s.body, k.text("", 15, Ink.MUTED));
     k.pad(about, 0, 7, 0, 0);
     about.setMinLines(k.width() < 420 ? 5 : 4);
+    about.setGravity(Gravity.TOP);
     k.gap(s.body, 14);
     LinearLayout r = k.row();
     TextView skip = k.button("Pular", Kit.GHOST, s::close);

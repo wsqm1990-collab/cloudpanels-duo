@@ -121,6 +121,7 @@ F(jint, pick)(JNIEnv *e, jclass k, jlong doc, jint x, jint y, jint layer) { retu
 
 F(jboolean, chosen)(JNIEnv *e, jclass k, jlong doc) { return D->sel != 0; }
 F(void, selNone)(JNIEnv *e, jclass k, jlong doc) { sel_none(D); }
+F(void, selBox)(JNIEnv *e, jclass k, jlong doc, jint l, jint t, jint r, jint b) { sel_box(D, box(l, t, r, b)); }
 F(void, selInvert)(JNIEnv *e, jclass k, jlong doc) { sel_invert(D); }
 F(void, selFeather)(JNIEnv *e, jclass k, jlong doc, jfloat r) { sel_feather(D, r); }
 F(void, selGrow)(JNIEnv *e, jclass k, jlong doc, jint by) { sel_grow(D, by); }

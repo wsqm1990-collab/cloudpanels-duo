@@ -5,22 +5,21 @@ import android.view.*;
 import android.widget.*;
 import os.cloudpanels.cloude.*;
 
-/** A window that hangs from a button of the studio, with the sheet still in sight around it. */
-final class Panel {
-  final Atelier a;
+/** A window that hangs from a button, with the sheet still in sight around it. */
+public final class Panel {
+  final Table a;
   final Kit k;
-  final LinearLayout body;
-  final LinearLayout head;
+  public final LinearLayout body, head;
   private final FrameLayout veil;
   private final LinearLayout card;
-  final ScrollView scroll;
+  public final ScrollView scroll;
   private final View from;
   private final int wide;
-  Runnable onClose;
+  public Runnable onClose;
   private boolean on;
 
   /** from: the button it comes from; null: the middle of the screen. */
-  Panel(Atelier a, String title, View from, int wide) {
+  public Panel(Table a, String title, View from, int wide) {
     this.a = a;
     this.from = from;
     k = a.k;
@@ -28,7 +27,7 @@ final class Panel {
     veil = new FrameLayout(a);
     veil.setOnClickListener(v -> close());
     card = k.col();
-    card.setBackground(Ink.box(k.density, 0xf5151e2a, 18, 0xff2c3a4d));
+    card.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
     card.setClickable(true);
     head = k.pad(k.row(), 18, 6, 8, 2);
     if (title != null) {
@@ -43,7 +42,7 @@ final class Panel {
   }
 
   /** Without the scroll of its own: what goes inside scrolls by itself. */
-  LinearLayout fixed(int height) {
+  public LinearLayout fixed(int height) {
     card.removeView(scroll);
     LinearLayout in = k.pad(k.col(), 10, 2, 10, 10);
     k.add(card, in, -1, height);
@@ -53,7 +52,7 @@ final class Panel {
 
   private int tall = -3;
 
-  Panel show() {
+  public Panel show() {
     if (a.panel != null) a.panel.close();
     a.panel = this;
     on = true;
@@ -89,15 +88,15 @@ final class Panel {
   }
 
   /** What is inside changed its size. */
-  void fit() {
+  public void fit() {
     if (on) place();
   }
 
-  boolean on() {
+  public boolean on() {
     return on;
   }
 
-  void close() {
+  public void close() {
     if (!on) return;
     on = false;
     if (a.panel == this) a.panel = null;
@@ -106,7 +105,7 @@ final class Panel {
   }
 
   /** A line that does something. */
-  LinearLayout line(LinearLayout in, String icon, String name, String about, Runnable r) {
+  public LinearLayout line(LinearLayout in, String icon, String name, String about, Runnable r) {
     LinearLayout l = k.pad(k.row(), 10, 9);
     l.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
     if (icon != null) {
@@ -129,7 +128,7 @@ final class Panel {
     return l;
   }
 
-  LinearLayout line(String icon, String name, String about, Runnable r) {
+  public LinearLayout line(String icon, String name, String about, Runnable r) {
     return line(body, icon, name, about, () -> {
       close();
       r.run();
@@ -137,7 +136,7 @@ final class Panel {
   }
 
   /** The same, with something at the end of the line. */
-  LinearLayout with(LinearLayout in, String icon, String name, String about, View end) {
+  public LinearLayout with(LinearLayout in, String icon, String name, String about, View end) {
     LinearLayout l = line(in, icon, name, about, () -> {});
     l.setClickable(false);
     l.setBackground(null);
@@ -147,7 +146,7 @@ final class Panel {
   }
 
   /** A slider with its name and its number. */
-  Kit.Slider dial(LinearLayout in, String name, int least, int most, int now, String unit, Kit.Slid slid) {
+  public Kit.Slider dial(LinearLayout in, String name, int least, int most, int now, String unit, Kit.Slid slid) {
     LinearLayout r = k.pad(k.row(), 4, 3, 4, 0);
     k.add(r, k.text(name, 13.5f, Ink.TEXT), 0, -2, 1);
     TextView v = k.text(now + unit, 13.5f, Ink.MUTED);
@@ -167,7 +166,7 @@ final class Panel {
     return s;
   }
 
-  void title(LinearLayout in, String s) {
+  public void title(LinearLayout in, String s) {
     k.gap(in, 8);
     k.put(in, k.strong(s, 13, Ink.WARM));
     k.gap(in, 6);

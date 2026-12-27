@@ -82,14 +82,16 @@ final class Slate extends View {
   // ---- Where the sheet is ----------------------------------------------------------------------
 
   void fit() {
-    fit(dp(10));
+    fit(dp(8));
   }
 
+  /** The whole sheet, between the bars. */
   void fit(int margin) {
     if (getWidth() == 0 || getHeight() == 0 || d == null) return;
-    float s = Math.min((getWidth() - 2 * margin) / (float) d.w, (getHeight() - 2 * margin) / (float) d.h);
+    int top = a.head(), room = getHeight() - top - a.foot();
+    float s = Math.min((getWidth() - 2 * margin) / (float) d.w, (room - 2 * margin) / (float) d.h);
     to.setScale(flip ? -s : s, s);
-    to.postTranslate((getWidth() - (flip ? -1 : 1) * d.w * s) / 2, (getHeight() - d.h * s) / 2);
+    to.postTranslate((getWidth() - (flip ? -1 : 1) * d.w * s) / 2, top + (room - d.h * s) / 2);
     placed();
     render();
   }
@@ -495,7 +497,7 @@ final class Slate extends View {
   }
 
   private float fitZoom() {
-    return Math.min((getWidth() - dp(20)) / (float) d.w, (getHeight() - dp(20)) / (float) d.h);
+    return Math.min((getWidth() - dp(16)) / (float) d.w, (getHeight() - a.head() - a.foot() - dp(16)) / (float) d.h);
   }
 
   private static boolean pen(MotionEvent e, int i) {

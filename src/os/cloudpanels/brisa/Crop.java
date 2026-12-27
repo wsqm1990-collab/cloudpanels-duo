@@ -36,7 +36,7 @@ final class Crop implements Slate.Mode {
     // Room around the sheet, so that it can be pulled outwards.
     s.fit(k.dp(46));
     bar = k.pad(k.col(), 12, 10, 12, 10);
-    bar.setBackground(Ink.box(k.density, 0xf5151e2a, 18, 0xff2c3a4d));
+    bar.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
     bar.setClickable(true);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(k.dp(560), a.over.getWidth() - k.dp(16)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     lp.bottomMargin = k.dp(10);

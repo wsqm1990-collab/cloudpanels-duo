@@ -462,13 +462,13 @@ static void whole(Film *v, Bits *b, int mx, int my, int first) {
     int q[4] = {a + h, e + l, a - h, e - l};
     for (int j = 0; j < 4; j++) {
       int s = q[j] * u[0];
-      dc[4 * j + i] = qp >= 12 ? s << (qp / 6 - 2) : (s + (1 << (1 - qp / 6))) >> (2 - qp / 6);
+      dc[4 * j + i] = qp >= 12 ? s * (1 << (qp / 6 - 2)) : (s + (1 << (1 - qp / 6))) >> (2 - qp / 6);
     }
   }
   for (int y = 0; y < 16; y++) memcpy(rec + y * ys, best + y * 16, 16);
   for (int i = 0; i < 16; i++) {
     int *d = c[i];
-    for (int q = 1; q < 16; q++) d[q] = (d[q] * u[kind(q)]) << (qp / 6);
+    for (int q = 1; q < 16; q++) d[q] = d[q] * u[kind(q)] * (1 << (qp / 6));
     d[0] = dc[i];
     backward(d, rec + i / 4 * 4 * ys + i % 4 * 4, ys);
   }
@@ -478,8 +478,8 @@ static void whole(Film *v, Bits *b, int mx, int my, int first) {
     for (int y = 0; y < 8; y++) memcpy(cr[p] + y * cs, cbest[p] + y * 8, 8);
     for (int i = 0; i < 4; i++) {
       int *d = cc[p][i];
-      for (int k = 1; k < 16; k++) d[k] = (d[k] * u[kind(k)]) << (qp / 6);
-      d[0] = ((r[i] * 16 * u[0]) << (qp / 6)) >> 5;
+      for (int k = 1; k < 16; k++) d[k] = d[k] * u[kind(k)] * (1 << (qp / 6));
+      d[0] = r[i] * 16 * u[0] * (1 << (qp / 6)) >> 5;
       backward(d, cr[p] + i / 2 * 4 * cs + i % 2 * 4, cs);
     }
   }
