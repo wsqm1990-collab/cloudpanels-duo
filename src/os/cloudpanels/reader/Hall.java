@@ -540,7 +540,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       })));
       k.gap(h, 12);
     }
-    state = k.put(h, k.text("", 13, Ink.DIM));
+    state = k.pad(k.put(h, k.text("", 13, Ink.DIM)), 0, 6);
     if (!Saver.jobs(a).isEmpty()) {
       k.gap(h, 4);
       LinearLayout card = k.pad(k.row(), 15, 12);

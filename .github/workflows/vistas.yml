@@ -31,6 +31,10 @@ jobs:
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
           cp out-mesa/Duo*.apk apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
+      - name: O MEGA de verdade, com uma conta que não existe
+        run: |
+          pede() { curl -sS -m 60 -D - -X POST -H 'Content-Type: application/json' "https://g.api.mega.co.nz/cs?id=$RANDOM" -d "$1" | cut -c1-400; echo; }
+          { pede '[{"a":"us0","user":"ensaio-cloudeos@example.com"}]'; pede '[{"a":"us","user":"ensaio-cloudeos@example.com","uh":"AAAAAAAAAAAAAAAAAAAAAA"}]'; } 2>&1 | tee test-out/mega.txt || true
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

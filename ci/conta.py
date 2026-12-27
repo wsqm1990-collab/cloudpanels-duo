@@ -42,6 +42,28 @@ def quantas():
 def passos(passo):
     visto[0] = len(anotado())
 
+    @passo('do tutorial, a página do MEGA leva direto à entrada', 'mega')
+    def _():
+        fecha()
+        sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk --es destino tutorial')
+        espera('Este é o CLOUDE OS')
+        for _ in range(2):
+            toca('Avançar', exato=True, depois=1)
+        espera('Suas HQs vêm do MEGA')
+        for _ in range(5):
+            time.sleep(1)
+            foto('tutorial-mega')
+        toca('Entrar no MEGA agora')
+        espera('Mostrar a senha', 30)
+        tecla(4)
+        tecla(4)
+        espera('Suas HQs vêm do MEGA', 10)
+        toca('Voltar', exato=True)
+        toca('Voltar', exato=True)
+        toca('Pular', exato=True)
+        espera('Desenhar', exato=True)
+        sem_queda()
+
     @passo('entrar no MEGA: senha errada, duas etapas, e as pastas da conta', 'mega')
     def _():
         biblioteca()
@@ -52,6 +74,16 @@ def passos(passo):
         espera('Mostrar a senha')
         mostra()
         foto('mega-entrar')
+        # Um e-mail comprido: do fim dele, a tecla Enter tem de descer para a senha, e não para o olho.
+        escreve('um-leitor-de-nome-comprido@example.com')
+        tecla(66, .5)
+        escreve('errada')
+        tecla(66, 1)
+        espera('não conferem', 25)
+        apaga(8)
+        toca('um-leitor-de-nome-comprido@example.com')
+        tecla(123, .2)
+        apaga(40)
         escreve('leitor@example.com')
         tecla(66, .5)
         escreve('errada')
@@ -220,6 +252,33 @@ def passos(passo):
         assert acha('Entrar no MEGA', exato=True), textos()[:12]
         tecla(4)
         sem_queda()
+
+    @passo('uma conta de antes de 2018, que guarda a senha de outro jeito, também entra', 'mega')
+    def _():
+        mesa(conta={'codigo': None, 'v': 1})
+        toca('Adicionar quadrinhos')
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('leitor@example.com')
+        tecla(66, .5)
+        escreve(SENHA)
+        t = time.time()
+        tecla(66, .5)
+        espera('contando as pastas de dentro', 60)
+        t = time.time() - t
+        tecla(4)
+        fecha()
+        abre()
+        toca('Ajustes', exato=True)
+        toca_rolando('Pastas do MEGA')
+        toca('Conta do MEGA', 30)
+        toca('Sair da conta neste tablet')
+        toca('Sair', exato=True)
+        time.sleep(3)
+        assert mesa(get=1)['sessoes'] == 0
+        mesa(conta={'codigo': '123456', 'v': 2})
+        sem_queda()
+        return f'{t:.0f} s até as pastas'
 
 
 if __name__ == '__main__':

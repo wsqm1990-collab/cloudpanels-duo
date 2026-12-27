@@ -905,11 +905,17 @@ def main():
         tecla(66, .5)
         escreve('esta conta não existe'.replace('ã', 'a'))
         tecla(66, 1)
-        espera('não conferem', 100)
+        # O que ele responde depende do dia; o que não pode é o app não entender.
+        fim, disse = time.time() + 150, ''
+        while not disse:
+            v = textos()
+            disse = next((x for x in v if re.search('não conferem|muitas tentativas|ocupado|Sem resposta|não terminou', x)), '')
+            assert not any('não esperava' in x or 'não conhece' in x for x in v), v
+            assert time.time() < fim, v
         foto('mega-de-verdade')
         tecla(4)
         sem_queda()
-        return t + ' · entrada no MEGA: respondida'
+        return t + ' · entrada no MEGA: ' + disse[:60]
 
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():

@@ -61,6 +61,7 @@ final class Mine {
           eye.setImageDrawable(k.glyph(seen[0] ? "noeye" : "eye", 21, seen[0] ? k.accent : Ink.MUTED));
           eye.setContentDescription(seen[0] ? "Esconder a senha" : "Mostrar a senha");
         });
+    eye.setFocusable(false); // From a long e-mail, the key that goes down has to find the password, and not this.
     k.add(r, eye, 48, 50);
     k.put(s.body, r);
     k.gap(s.body, 9);
