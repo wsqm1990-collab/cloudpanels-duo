@@ -30,6 +30,6 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 **O que é diferente do iPad**
 - O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.
 - As folhas vão até 9 milhões de pontos, com menos camadas quanto maior a folha.
-- Desenhos em 3D e pintura sobre objetos ficaram de fora.
+- Pintar objetos em 3D e abrir arquivos de pincel do Procreate ficaram de fora.
 
 Para instalar pela primeira vez: baixe `CloudPanels_Duo_Lite_Bluetooth.zip` no celular, mande por Bluetooth para o tablet, abra o ZIP e toque no APK. `CloudPanels_QR.html` fica no celular e transforma o link do MEGA, ou a chave da IA, em QR Code.

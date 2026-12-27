@@ -110,7 +110,7 @@ def passos(passo):
         ve('chave', 'Salvar chave')
         toca('Salvar chave', exato=True)
         espera('Experimente perguntar', 15)
-        p = espera('Pergunte')
+        p = espera('Pergunte sobre sua biblioteca')
         ponto(p[0], p[1], 1.2)
         ve('conversa')
         escreve('o que eu leio agora')
