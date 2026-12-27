@@ -47,7 +47,7 @@ jobs:
   # Um Android mais novo, que traduz os programas ARM: rápido, e é o instalador de verdade.
   traduzido:
     needs: montar
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -87,7 +87,7 @@ jobs:
   # O próprio Android 4.4 com processador ARM. É lento: cada instrução é traduzida, sem ajuda.
   antigo:
     needs: montar
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 80
     steps:
