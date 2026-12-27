@@ -6,6 +6,7 @@ import antes
 import brisa
 import conta
 import escrita
+import peso
 import teclado
 
 quais = sys.argv[3].split(',')
@@ -35,6 +36,8 @@ if 'escrita' in quais:
     escrita.passos(mao.passo)
 if 'conta' in quais:
     conta.passos(mao.passo)
+if 'peso' in quais:
+    peso.passos(mao.passo)
 if 'teclado' in quais:
     teclado.passos(mao.passo)
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
