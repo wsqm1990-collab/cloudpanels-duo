@@ -20,13 +20,15 @@ public final class Saver extends Service {
     String node, name, dir;
     File file;
     long size, time;
+    /** Brought by itself, to read ahead: it may go by itself too. */
+    boolean auto;
   }
 
   static final class Job {
     Cloud file;
     String path = "", why = "";
     long order, done;
-    boolean failed;
+    boolean failed, auto;
 
     int percent() {
       return (int) (done * 100 / Math.max(1, file.size()));
@@ -67,6 +69,7 @@ public final class Saver extends Service {
           k.file = new File(o.getString("p"));
           k.size = o.getLong("s");
           k.time = o.optLong("t");
+          k.auto = o.optBoolean("a");
           copies.put(k.node, k);
         } else if (e.getKey().startsWith("ask-")) {
           DataInputStream in =
@@ -79,6 +82,7 @@ public final class Saver extends Service {
           j.file = new Cloud(share.isEmpty() ? null : share, node, name, dir, size, secret);
           j.path = o.optString("p");
           j.order = o.optLong("o");
+          j.auto = o.optBoolean("a");
           j.why = o.optString("w");
           j.failed = !j.why.isEmpty();
           if (!j.path.isEmpty()) j.done = new File(j.path + ".part").length();
@@ -162,24 +166,133 @@ public final class Saver extends Service {
   }
 
   static void add(Context c, List<Cloud> files) {
+    add(c, files, false);
+  }
+
+  private static void add(Context c, List<Cloud> files, boolean auto) {
     synchronized (Saver.class) {
       open(c);
       long now = System.currentTimeMillis();
       for (Cloud f : files) {
-        if (saved(c, f.node) != null) continue;
+        if (saved(c, f.node) != null) {
+          if (!auto) keep(c, f.node);
+          continue;
+        }
         Job j = jobs.get(f.node);
         if (j == null) {
           j = new Job();
           j.file = f.twin();
           j.order = now++;
+          j.auto = auto;
           jobs.put(f.node, j);
         }
+        j.auto &= auto;
         j.failed = false;
         j.why = "";
         write(c, j);
       }
     }
     wake(c);
+  }
+
+  // ---- Reading ahead ---------------------------------------------------------------
+
+  static synchronized boolean auto(Context c, String node) {
+    open(c);
+    Copy k = copies.get(node);
+    return k != null && k.auto;
+  }
+
+  /** A copy that came by itself is his now: it stays. */
+  static synchronized void keep(Context c, String node) {
+    open(c);
+    Copy k = copies.get(node);
+    if (k == null || !k.auto) return;
+    k.auto = false;
+    write(c, k);
+  }
+
+  /** How much the ones that came by themselves take. */
+  static synchronized long own(Context c) {
+    open(c);
+    long sum = 0;
+    for (Copy k : copies.values()) if (k.auto) sum += k.size;
+    for (Job j : jobs.values()) if (j.auto) sum += j.file.size();
+    return sum;
+  }
+
+  static synchronized int owned(Context c) {
+    open(c);
+    int n = 0;
+    for (Copy k : copies.values()) if (k.auto) n++;
+    return n;
+  }
+
+  interface Done {
+    boolean is(String node);
+  }
+
+  /**
+   * Keeps these, the most wanted first, within so many bytes. Only copies that came by themselves
+   * ever go: first the ones read to the end, then the oldest that are not wanted now.
+   */
+  static void ahead(Context c, List<Cloud> keep, Done over, long limit) {
+    List<Cloud> bring = new ArrayList<>();
+    List<String> drop = new ArrayList<>(), stop = new ArrayList<>();
+    synchronized (Saver.class) {
+      open(c);
+      Set<String> wanted = new HashSet<>();
+      for (Cloud f : keep) wanted.add(f.node);
+      List<Copy> mine = new ArrayList<>();
+      long used = 0;
+      for (Copy k : copies.values()) {
+        if (!k.auto) continue;
+        if (!wanted.contains(k.node) && over.is(k.node)) drop.add(k.node);
+        else {
+          mine.add(k);
+          used += k.size;
+        }
+      }
+      for (Job j : jobs.values()) if (j.auto && !wanted.contains(j.file.node)) stop.add(j.file.node);
+      final List<String> order = new ArrayList<>();
+      for (Cloud f : keep) order.add(f.node);
+      // The first to give way comes first: not wanted, oldest; then the least wanted.
+      Collections.sort(
+          mine,
+          (x, y) -> {
+            int a = order.indexOf(x.node), b = order.indexOf(y.node);
+            return a < 0 && b < 0 ? Long.compare(x.time, y.time) : a < 0 ? -1 : b < 0 ? 1 : b - a;
+          });
+      while (used > limit && !mine.isEmpty()) {
+        Copy k = mine.remove(0);
+        drop.add(k.node);
+        used -= k.size;
+      }
+      for (Cloud f : keep) {
+        if (copies.containsKey(f.node) && !drop.contains(f.node) || jobs.containsKey(f.node)) continue;
+        while (used + f.size() > limit && !mine.isEmpty() && !wanted.contains(mine.get(0).node)) {
+          Copy k = mine.remove(0);
+          drop.add(k.node);
+          used -= k.size;
+        }
+        if (f.size() <= 0 || used + f.size() > limit || room(c, f.size()) == null) continue;
+        used += f.size();
+        bring.add(f);
+      }
+    }
+    for (String n : stop) cancel(c, n);
+    for (String n : drop) remove(c, n);
+    if (!bring.isEmpty()) add(c, bring, true);
+  }
+
+  private static void write(Context c, Copy k) {
+    try {
+      JSONObject o = new JSONObject().put("n", k.name).put("d", k.dir).put("p", k.file.getPath()).put("s", k.size).put("t", k.time);
+      if (k.auto) o.put("a", true);
+      prefs(c).edit().putString("ok-" + k.node, o.toString()).apply();
+    } catch (JSONException never) {
+      // Plain words and numbers.
+    }
   }
 
   static void again(Context c) {
@@ -257,6 +370,7 @@ public final class Saver extends Service {
               .put("b", Vault.lockText(c, bytes.toByteArray()))
               .put("p", j.path)
               .put("o", j.order)
+              .put("a", j.auto)
               .put("w", j.why);
       prefs(c).edit().putString("ask-" + j.file.node, o.toString()).apply();
     } catch (Exception withoutVault) {
@@ -486,11 +600,11 @@ public final class Saver extends Service {
       k.file = target;
       k.size = size;
       k.time = System.currentTimeMillis();
+      k.auto = j.auto;
       copies.put(k.node, k);
       jobs.remove(k.node);
-      JSONObject o =
-          new JSONObject().put("n", k.name).put("d", k.dir).put("p", target.getPath()).put("s", size).put("t", k.time);
-      prefs(this).edit().putString("ok-" + k.node, o.toString()).remove("ask-" + k.node).commit();
+      write(this, k);
+      prefs(this).edit().remove("ask-" + k.node).commit();
     }
   }
 

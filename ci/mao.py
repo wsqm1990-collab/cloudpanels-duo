@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""As mãos e os olhos dos testes: tocar, escrever, ler a tela e fotografar o emulador."""
+import glob, json, os, re, subprocess, sys, time, traceback, urllib.request
+import xml.etree.ElementTree as ET
+
+PASTA, OUT = sys.argv[1], sys.argv[2]
+PKG = 'os.cloudpanels.duo.lite'
+falhas, feitos, linhas = [], 0, []
+so = os.environ.get('SO', '')  # SO=desenho,rede roda só estes blocos
+
+
+def adb(*a, check=False, timeout=60):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    if check and r.returncode:
+        raise RuntimeError(r.stdout.decode(errors='replace') + r.stderr.decode(errors='replace'))
+    return r.stdout.decode(errors='replace').replace('\r', '')
+
+
+def sh(c, **k):
+    return adb('shell', c, **k)
+
+
+def mesa(**q):
+    r = urllib.request.Request('http://127.0.0.1:8765/mesa', json.dumps(q).encode(), method='POST')
+    return json.loads(urllib.request.urlopen(r, timeout=20).read())
+
+
+n_foto = 0
+
+
+def foto(nome):
+    global n_foto
+    n_foto += 1
+    f = f'{OUT}/{n_foto:02d}-{nome}.png'
+    sh('screencap -p /data/local/tmp/f.png')
+    adb('pull', '/data/local/tmp/f.png', f)
+    return f
+
+
+def tela():
+    for _ in range(5):
+        sh('rm -f /data/local/tmp/u.xml; uiautomator dump /data/local/tmp/u.xml')
+        x = sh('cat /data/local/tmp/u.xml')
+        i = x.find('<hierarchy')
+        if i >= 0:
+            try:
+                return ET.fromstring(x[i:x.rindex('>') + 1])
+            except ET.ParseError:
+                pass
+        time.sleep(.6)
+    return ET.fromstring('<hierarchy/>')
+
+
+def acha(alvo, raiz=None, exato=False):
+    raiz = tela() if raiz is None else raiz
+    for e in raiz.iter('node'):
+        for k in ('text', 'content-desc'):
+            v = e.get(k) or ''
+            if (v == alvo) if exato else (alvo.lower() in v.lower()):
+                x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
+                if x2 > x1 and y2 > y1:
+                    return ((x1 + x2) // 2, (y1 + y2) // 2, x1, y1, x2, y2, v)
+    return None
+
+
+def espera(alvo, s=20, exato=False):
+    fim = time.time() + s
+    while True:
+        p = acha(alvo, exato=exato)
+        if p:
+            return p
+        if time.time() > fim:
+            raise AssertionError(f'não apareceu: {alvo!r}. Na tela: {textos()[:22]}')
+        time.sleep(.4)
+
+
+def textos():
+    return [v for e in tela().iter('node') for v in (e.get('text'), e.get('content-desc')) if v]
+
+
+def toca(alvo, s=20, exato=False, depois=.6):
+    p = espera(alvo, s, exato)
+    sh(f'input tap {p[0]} {p[1]}')
+    time.sleep(depois)
+    return p
+
+
+def ponto(x, y, depois=.5):
+    sh(f'input tap {x} {y}')
+    time.sleep(depois)
+
+
+def segura(alvo, s=20):
+    p = espera(alvo, s)
+    sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
+    time.sleep(.8)
+    return p
+
+
+def tecla(k, depois=.6):
+    sh(f'input keyevent {k}')
+    time.sleep(depois)
+
+
+def escreve(t):
+    sh("input text '" + t.replace(' ', '%s') + "'")
+    time.sleep(.4)
+
+
+def abre():
+    sh(f'am start -W -n {PKG}/os.cloudpanels.studio.Studio')
+    time.sleep(1)
+
+
+def fecha():
+    sh(f'am force-stop {PKG}')
+    time.sleep(.6)
+
+
+def frente():
+    return sh('dumpsys window windows | grep mCurrentFocus').strip()
+
+
+def religa():
+    """O Android recomeça como ao ligar o tablet, e ninguém abre app nenhum."""
+    sh('setprop sys.boot_completed 0; stop; sleep 2; start')
+    fim = time.time() + 150
+    while sh('getprop sys.boot_completed').strip() != '1':
+        assert time.time() < fim, 'o Android não voltou'
+        time.sleep(2)
+    time.sleep(5)
+
+
+COMECO, LIMITE = time.time(), 21 * 60
+
+
+def passo(nome, bloco=''):
+    def d(f):
+        global feitos
+        if so and bloco and bloco not in so.split(','):
+            return f
+        if time.time() - COMECO > LIMITE:
+            falhas.append(nome)
+            linhas.append(f'SEM TEMPO {nome}')
+            return f
+        t = time.time()
+        try:
+            extra = f()
+            feitos += 1
+            linha = f'ok    {nome}' + (f' · {extra}' if extra else '') + f'  [{time.time() - t:.0f} s]'
+        except Exception as e:
+            falhas.append(nome)
+            linha = f'FALHA {nome} - {type(e).__name__}: {str(e)[:900]}'
+            try:
+                foto('FALHA-' + re.sub(r'\W+', '-', nome)[:40])
+            except Exception:
+                pass
+            if not isinstance(e, AssertionError):
+                traceback.print_exc()
+        print(linha, flush=True)
+        linhas.append(linha)
+        open(f'{OUT}/roteiro.txt', 'w').write('\n'.join(linhas) + '\n')
+        return f
+    return d
+
+
+def dedos(*passos):
+    """Cada passo: (ms, ação, índice, [(id, x, y, largura)…])."""
+    p = ';'.join(f"{ms},{a},{i}," + '/'.join(f'{q}:{x}:{y}:{w}' for q, x, y, w in fs) for ms, a, i, fs in passos)
+    sh(f"am broadcast -a duo.toque --es p '{p}'")
+    time.sleep(passos[-1][0] / 1000 + .7)
+
+
+def tinta(f, caixa, escuro=110):
+    """Quantos pontos escuros há numa parte da foto."""
+    from PIL import Image
+    im = Image.open(f).convert('L').crop(caixa)
+    return sum(1 for v in im.getdata() if v < escuro)
+
+
+def pagina():
+    """A página que o leitor diz estar mostrando, pelos controles."""
+    if not acha('Marcar', exato=True):
+        ponto(300, 500, .9)
+    m = None
+    t = textos()
+    for x in t:
+        m = m or re.fullmatch(r'(\d+) / (\d+|…)', x)
+    assert m, f'sem número de página: {t[:20]}'
+    ponto(300, 500, .9)
+    return int(m.group(1)), m.group(2)
+
+
+def toca_ultimo(alvo, depois=.6):
+    """O mesmo nome pode estar no título e num botão: toca no que está mais embaixo."""
+    melhor = None
+    for e in tela().iter('node'):
+        if alvo in ((e.get('text') or ''), (e.get('content-desc') or '')):
+            x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
+            if melhor is None or y1 > melhor[1]:
+                melhor = ((x1 + x2) // 2, (y1 + y2) // 2)
+    assert melhor, f'não achei {alvo!r}: {textos()[:20]}'
+    ponto(*melhor, depois)
+
+
+def rola(vezes=1):
+    for _ in range(vezes):
+        sh('input swipe 300 850 300 330 260')
+        time.sleep(.7)
+
+
+def acha_rolando(alvo, vezes=5, exato=False):
+    for i in range(vezes + 1):
+        p = acha(alvo, exato=exato)
+        if p and p[1] < 940:
+            return p
+        rola()
+    raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
+
+
+def toca_rolando(alvo, vezes=5, exato=False, depois=.6):
+    p = acha_rolando(alvo, vezes, exato)
+    sh(f'input tap {p[0]} {p[1]}')
+    time.sleep(depois)
+    return p

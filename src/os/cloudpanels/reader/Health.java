@@ -24,17 +24,17 @@ public final class Health {
     Runtime r = Runtime.getRuntime();
     long mb = ArchiveIndex.MB;
     out.add(new String[] {"Memória do app", (r.totalMemory() - r.freeMemory()) / mb + " de " + r.maxMemory() / mb + " MB"});
-    out.add(new String[] {"Livre no tablet", MegaDesk.size(c.getFilesDir().getUsableSpace())});
+    out.add(new String[] {"Livre no tablet", Links.size(c.getFilesDir().getUsableSpace())});
     Saver.Room room = Saver.room(c, 0);
-    out.add(new String[] {"Livre no cartão", room != null && room.card ? MegaDesk.size(room.free) : "sem cartão"});
+    out.add(new String[] {"Livre no cartão", room != null && room.card ? Links.size(room.free) : "sem cartão"});
     long saved = 0;
     int n = 0;
     for (Saver.Copy k : Saver.copies(c)) {
       saved += k.size;
       n++;
     }
-    out.add(new String[] {"HQs salvas", n == 0 ? "nenhuma" : n + "   ·   " + MegaDesk.size(saved)});
-    out.add(new String[] {"Guardado para abrir rápido", MegaDesk.size(new Stash(c).size())});
+    out.add(new String[] {"HQs salvas", n == 0 ? "nenhuma" : n + "   ·   " + Links.size(saved)});
+    out.add(new String[] {"Guardado para abrir rápido", Links.size(new Stash(c).size())});
     String speed = Meter.speed();
     if (!speed.isEmpty()) out.add(new String[] {"Velocidade do MEGA", speed});
     for (String[] l : Meter.lines()) out.add(new String[] {l[0], l[1] + "   ·   até " + l[2]});

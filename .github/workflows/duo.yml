@@ -1,4 +1,4 @@
-name: Duo
+name: CLOUDE OS
 # Cada envio monta o app, testa num Android 4.4 simulado e, no main, publica o instalador.
 on:
   push:
@@ -130,7 +130,7 @@ jobs:
           V=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
           cp celular/CloudPanels_QR.html apk/
           (cd apk && zip -q CloudPanels_Duo_Lite_Bluetooth.zip CloudPanels_Duo_Lite.apk)
-          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "Duo Lite $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
+          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "CLOUDE OS $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
   relatar:
     needs: [montar, testar, publicar]
     if: always()
@@ -151,5 +151,5 @@ jobs:
           [ -d ../tudo/teste ] && cp -r ../tudo/teste teste
           echo "run ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} assinado=${{ needs.montar.outputs.assinado }} testar=${{ needs.testar.result }} publicar=${{ needs.publicar.result }}" > RESUMO.txt
           git add -A
-          git -c user.name="CloudPanels Duo" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-${{ github.ref_name }}

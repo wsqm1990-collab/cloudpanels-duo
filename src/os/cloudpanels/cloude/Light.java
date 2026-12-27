@@ -1,0 +1,113 @@
+package os.cloudpanels.cloude;
+
+import android.app.Activity;
+import android.content.*;
+import android.graphics.*;
+import android.os.Build;
+import android.provider.Settings;
+import android.view.*;
+
+/** How bright the screen is, and how warm. */
+public final class Light {
+  private Light() {}
+
+  static SharedPreferences pref(Context c) {
+    return c.getSharedPreferences("sistema", Context.MODE_PRIVATE);
+  }
+
+  static boolean may(Context c) {
+    return Build.VERSION.SDK_INT < 23 || Settings.System.canWrite(c);
+  }
+
+  /** From 0 to 100, in steps the eye sees as equal. */
+  public static int get(Context c) {
+    int raw = 128;
+    if (!may(c)) return pref(c).getInt("luz", 60);
+    try {
+      raw = Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS);
+    } catch (Settings.SettingNotFoundException e) {
+      // As if in the middle.
+    }
+    return Math.max(0, Math.min(100, (int) Math.round(100 * Math.pow(Math.max(0, raw - 5) / 250.0, 1 / 1.8))));
+  }
+
+  private static int raw(int percent) {
+    return (int) Math.round(5 + 250 * Math.pow(percent / 100.0, 1.8));
+  }
+
+  public static void set(Activity a, int percent, boolean keep) {
+    WindowManager.LayoutParams w = a.getWindow().getAttributes();
+    w.screenBrightness = raw(percent) / 255f;
+    a.getWindow().setAttributes(w);
+    if (!keep) return;
+    pref(a).edit().putInt("luz", percent).apply();
+    if (!may(a)) return;
+    try {
+      Settings.System.putInt(a.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+      Settings.System.putInt(a.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, raw(percent));
+      w.screenBrightness = -1; // Android has it now, and the volume and power keys keep it.
+      a.getWindow().setAttributes(w);
+    } catch (RuntimeException e) {
+      // It stays for this screen only.
+    }
+  }
+
+  public static int warmth(Context c) {
+    return pref(c).getInt("quente", 0);
+  }
+
+  public static void warmth(Activity a, int percent) {
+    pref(a).edit().putInt("quente", percent).apply();
+    warm(a);
+  }
+
+  /**
+   * Less blue, as in the light of a lamp: black stays black. For screens drawn by the graphics chip;
+   * where one paints it is never used, not to change the colours.
+   */
+  public static void warm(Activity a) {
+    View all = a.findViewById(android.R.id.content);
+    if (all == null) return;
+    int w = warmth(a);
+    if (w == 0 || !all.isHardwareAccelerated() && all.isAttachedToWindow()) {
+      if (all.getLayerType() != View.LAYER_TYPE_NONE) all.setLayerType(View.LAYER_TYPE_NONE, null);
+      return;
+    }
+    float t = w / 100f;
+    Paint p = new Paint();
+    p.setColorFilter(
+        new ColorMatrixColorFilter(
+            new float[] {
+              1, 0, 0, 0, 0,
+              0, 1 - .27f * t, 0, 0, 0,
+              0, 0, 1 - .68f * t, 0, 0,
+              0, 0, 0, 1, 0
+            }));
+    all.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+  }
+
+  /** How long until the screen goes dark by itself, in seconds. */
+  public static int rest(Context c) {
+    return Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 60000) / 1000;
+  }
+
+  public static boolean rest(Context c, int seconds) {
+    try {
+      return may(c) && Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, seconds * 1000);
+    } catch (RuntimeException e) {
+      return false;
+    }
+  }
+
+  public static boolean turns(Context c) {
+    return Settings.System.getInt(c.getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 1) != 0;
+  }
+
+  public static boolean turns(Context c, boolean yes) {
+    try {
+      return may(c) && Settings.System.putInt(c.getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, yes ? 1 : 0);
+    } catch (RuntimeException e) {
+      return false;
+    }
+  }
+}

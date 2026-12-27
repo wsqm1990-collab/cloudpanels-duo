@@ -182,6 +182,7 @@ public final class Shelves {
         .putInt("ultimaPagina", page + 1)
         .putInt("ultimaTotal", total)
         .putString("ultimaFonte", b.remote == null ? "local" : "mega")
+        .remove("ultimaLonge")
         .apply();
     if (written.equals(b.id)) return;
     written = b.id;
@@ -269,6 +270,7 @@ public final class Shelves {
   /** Something newer was read on another device: "Ler" goes to it. */
   void follow(Book b, Places.Place at) {
     remember(b, at.page, at.total);
+    reading.edit().putBoolean("ultimaLonge", true).apply();
   }
 
   // ---- For the first screen --------------------------------------------------------
@@ -302,6 +304,14 @@ public final class Shelves {
     if (id.equals(reading.getString("ultimaCapa", "")) && picture.isFile()) return picture;
     File cover = new File(new File(app.getFilesDir(), "capas"), id);
     return cover.length() > 100 ? cover : null;
+  }
+
+  /** The cover of that same comic, or the page where it stopped while there is no cover yet. */
+  public File cover() {
+    String id = reading.getString("ultimaId", "");
+    if (id.isEmpty()) return null;
+    File cover = new File(new File(app.getFilesDir(), "capas"), id);
+    return cover.length() > 100 ? cover : picture();
   }
 
   /** Gets the vault open ahead of time: the first use is slow. */

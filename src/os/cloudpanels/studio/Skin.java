@@ -10,14 +10,14 @@ import android.view.*;
 import android.widget.*;
 
 abstract class Skin extends Activity {
-  static final int BG = 0xff091422,
-      BAR = 0xff101f31,
-      BLOCK = 0xff1a3047,
-      DIM = 0xff9eb5cb,
-      TXT = 0xfff7f8f4,
-      LIME = 0xffc6f65a,
-      LINE = 0xff2d455c,
-      PEACH = 0xffffa577;
+  static final int BG = 0xff0e151f,
+      BAR = 0xff172230,
+      BLOCK = 0xff243346,
+      DIM = 0xffa6b3c4,
+      TXT = 0xfff3f5f8,
+      LIME = 0xffffa06a,
+      LINE = 0xff34445a,
+      PEACH = 0xffffa06a;
   static final int W = -1, H = -2, C = Gravity.CENTER;
   Typeface bold, normal;
   SharedPreferences pref;
@@ -40,13 +40,13 @@ abstract class Skin extends Activity {
     super.onCreate(b);
     pref = getSharedPreferences("prefs", 0);
     dims();
-    normal = Typeface.createFromAsset(getAssets(), "regular.ttf");
-    bold = Typeface.createFromAsset(getAssets(), "bold.ttf");
+    normal = os.cloudpanels.cloude.Ink.text(this);
+    bold = os.cloudpanels.cloude.Ink.semi(this);
     immersive();
   }
 
   void immersive() {
-    getWindow().getDecorView().setSystemUiVisibility(5894);
+    os.cloudpanels.cloude.Kit.whole(this);
   }
 
   public void onWindowFocusChanged(boolean focus) {
@@ -84,7 +84,7 @@ abstract class Skin extends Activity {
     StateListDrawable list = new StateListDrawable();
     list.addState(
         new int[] {android.R.attr.state_pressed},
-        shape(fill == LIME ? 0xff95c93b : 0xff33536e, radius, 0));
+        shape(fill == LIME ? 0xffd9824f : 0xff3a4d66, radius, 0));
     list.addState(new int[0], shape(fill, radius, 0));
     v.setBackground(list);
     v.setOnClickListener(z -> r.run());

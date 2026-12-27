@@ -22,10 +22,12 @@ final class Covers {
   private static final class Ask {
     final Book book;
     final Frame frame;
+    final boolean make;
 
-    Ask(Book b, Frame f) {
+    Ask(Book b, Frame f, boolean make) {
       book = b;
       frame = f;
+      this.make = make;
     }
   }
 
@@ -54,11 +56,16 @@ final class Covers {
 
   /** The cover if it is at hand. Otherwise it goes to the frame later, if there is one. */
   Bitmap get(Book b, Frame f) {
+    return get(b, f, true);
+  }
+
+  /** make: whether it is worth making one, when there is none yet. */
+  Bitmap get(Book b, Frame f, boolean make) {
     Bitmap hit = memory.get(b.id);
     if (hit != null) return hit;
     synchronized (this) {
       if (hopeless.contains(b.id)) return null;
-      quick.addFirst(new Ask(b, f));
+      quick.addFirst(new Ask(b, f, make));
       notifyAll();
     }
     return null;
@@ -115,7 +122,7 @@ final class Covers {
         while (quick.isEmpty() && !ended) rest();
         if (ended) return;
         a = quick.pollFirst();
-        while (quick.size() > 40) quick.pollLast(); // Gone by while scrolling.
+        while (quick.size() > 60) quick.pollLast(); // Gone by while scrolling.
       }
       if (!a.frame.wants(a.book.id)) continue;
       File f = stash.cover(a.book.id);
@@ -130,7 +137,7 @@ final class Covers {
       if (b != null) give(a, b);
       else
         synchronized (this) {
-          if (!paused) slow.addFirst(a);
+          if (!paused && a.make) slow.addFirst(a);
           while (slow.size() > 24) slow.pollLast();
           notifyAll();
         }

@@ -23,13 +23,13 @@ final class Trouble {
       case "rar-solid":
         return "Este CBR foi fechado de um jeito (sólido) que não deixa abrir uma página por vez. Em CBZ ele abre.";
       case "rar-password":
-        return "Este CBR tem senha, e o Duo não abre arquivos com senha.";
+        return "Este CBR tem senha, e o CloudPanels não abre arquivos com senha.";
       case "rar-parts":
         return "Este CBR é só uma parte de um arquivo dividido em vários.";
       case "rar-version":
-        return "Este CBR foi feito com um RAR mais novo do que o Duo conhece. Em CBZ ele abre.";
+        return "Este CBR foi feito com um RAR mais novo do que o tablet conhece. Em CBZ ele abre.";
       case "7z":
-        return "Este arquivo é um CB7 (7-Zip), que o Duo não abre. Use CBZ ou CBR.";
+        return "Este arquivo é um CB7 (7-Zip), que o tablet não abre. Use CBZ ou CBR.";
       case "bigpage":
         return "Esta página é grande demais para a memória do tablet.";
       case "space":

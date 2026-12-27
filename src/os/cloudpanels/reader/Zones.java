@@ -3,6 +3,7 @@ package os.cloudpanels.reader;
 import android.graphics.*;
 import android.view.*;
 import android.widget.FrameLayout;
+import os.cloudpanels.cloude.Ink;
 
 /** Shown once over the first comic: where to touch. */
 final class Zones extends View {
@@ -26,31 +27,32 @@ final class Zones extends View {
   protected void onDraw(Canvas c) {
     int w = getWidth(), h = getHeight();
     float side = w * .25f;
-    c.drawColor(0xb8060f1a);
+    c.drawColor(0xc40a1018);
     p.setStyle(Paint.Style.FILL);
-    p.setColor(0x38c5f659);
+    p.setColor(0x30c5ef62);
     c.drawRect(0, 0, side, h, p);
     c.drawRect(w - side, 0, w, h, p);
-    p.setColor(0x80c5f659);
+    p.setColor(0x70c5ef62);
     p.setStrokeWidth(a.dp(1));
     c.drawLine(side, 0, side, h, p);
     c.drawLine(w - side, 0, w - side, h, p);
     arrow(c, side / 2, h * .4f, -1);
     arrow(c, w - side / 2, h * .4f, 1);
-    text(c, "Voltar", side / 2, h * .4f + a.dp(50), 17, true, Home.INK);
-    text(c, "Avançar", w - side / 2, h * .4f + a.dp(50), 17, true, Home.INK);
+    text(c, "Voltar", side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
+    text(c, "Avançar", w - side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(a.dp(3));
-    p.setColor(Home.LIME);
+    p.setColor(Ink.LIME);
     float x = w / 2f, y = h * .4f;
     for (int i = -1; i <= 1; i++) c.drawLine(x - a.dp(15), y + i * a.dp(9), x + a.dp(15), y + i * a.dp(9), p);
     p.setStyle(Paint.Style.FILL);
-    text(c, "Controles", x, y + a.dp(50), 17, true, Home.INK);
+    text(c, "Controles", x, y + a.dp(50), 17, true, Ink.TEXT);
     y = h * .62f;
-    text(c, "Deslize para virar a página.", x, y, 15, false, Home.INK);
-    text(c, "Dois toques, ou dois dedos: zoom.", x, y + a.dp(25), 15, false, Home.INK);
-    text(c, "Botões de volume também viram.", x, y + a.dp(50), 15, false, Home.INK);
-    text(c, "Toque para começar", x, h - a.dp(46), 16, true, Home.LIME);
+    text(c, "Deslize para virar a página.", x, y, 15, false, Ink.TEXT);
+    text(c, "Dois toques, ou dois dedos: zoom.", x, y + a.dp(25), 15, false, Ink.TEXT);
+    text(c, "Botões de volume também viram.", x, y + a.dp(50), 15, false, Ink.TEXT);
+    text(c, "Toque num balão e ele vem para perto.", x, y + a.dp(75), 15, false, Ink.TEXT);
+    text(c, "Toque para começar", x, h - a.dp(46), 16, true, Ink.LIME);
   }
 
   private void arrow(Canvas c, float x, float y, int way) {
@@ -63,7 +65,7 @@ final class Zones extends View {
     p.setStrokeCap(Paint.Cap.ROUND);
     p.setStrokeJoin(Paint.Join.ROUND);
     p.setStrokeWidth(a.dp(4));
-    p.setColor(Home.LIME);
+    p.setColor(Ink.LIME);
     c.drawPath(arrow, p);
     p.setStyle(Paint.Style.FILL);
   }

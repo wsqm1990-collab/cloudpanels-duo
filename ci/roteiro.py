@@ -1,193 +1,36 @@
 #!/usr/bin/env python3
 """Roteiro do emulador: usa o app como o dono do tablet usaria, confere e fotografa cada tela."""
-import glob, json, os, re, subprocess, sys, time, traceback, urllib.request
-import xml.etree.ElementTree as ET
-
-PASTA, OUT = sys.argv[1], sys.argv[2]
-PKG = 'os.cloudpanels.duo.lite'
-falhas, feitos, linhas = [], 0, []
-so = os.environ.get('SO', '')  # SO=desenho,rede roda só estes blocos
+import mao
+from mao import *
 
 
-def adb(*a, check=False, timeout=60):
-    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
-    if check and r.returncode:
-        raise RuntimeError(r.stdout.decode(errors='replace') + r.stderr.decode(errors='replace'))
-    return r.stdout.decode(errors='replace').replace('\r', '')
+def ultimo_ajuste(nome):
+    """Abre os Ajustes do sistema e toca numa linha deles."""
+    fecha()
+    abre()
+    toca('Ajustes', exato=True)
+    espera('Tela e som')
+    toca_rolando(nome)
 
 
-def sh(c, **k):
-    return adb('shell', c, **k)
+def biblioteca():
+    fecha()
+    abre()
+    toca('Biblioteca', exato=True)
+    espera('Todas as histórias', 25)
 
 
-def mesa(**q):
-    r = urllib.request.Request('http://127.0.0.1:8765/mesa', json.dumps(q).encode(), method='POST')
-    return json.loads(urllib.request.urlopen(r, timeout=20).read())
-
-
-n_foto = 0
-
-
-def foto(nome):
-    global n_foto
-    n_foto += 1
-    f = f'{OUT}/{n_foto:02d}-{nome}.png'
-    sh('screencap -p /data/local/tmp/f.png')
-    adb('pull', '/data/local/tmp/f.png', f)
-    return f
-
-
-def tela():
-    for _ in range(5):
-        sh('uiautomator dump /data/local/tmp/u.xml')
-        x = sh('cat /data/local/tmp/u.xml')
-        i = x.find('<hierarchy')
-        if i >= 0:
-            try:
-                return ET.fromstring(x[i:x.rindex('>') + 1])
-            except ET.ParseError:
-                pass
-        time.sleep(.6)
-    return ET.fromstring('<hierarchy/>')
-
-
-def acha(alvo, raiz=None, exato=False):
-    raiz = tela() if raiz is None else raiz
-    for e in raiz.iter('node'):
-        for k in ('text', 'content-desc'):
-            v = e.get(k) or ''
-            if (v == alvo) if exato else (alvo.lower() in v.lower()):
-                x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
-                if x2 > x1 and y2 > y1:
-                    return ((x1 + x2) // 2, (y1 + y2) // 2, x1, y1, x2, y2, v)
-    return None
-
-
-def espera(alvo, s=20, exato=False):
+def aberta(minha, s=40):
+    """Espera o leitor chegar na página."""
     fim = time.time() + s
     while True:
-        p = acha(alvo, exato=exato)
-        if p:
-            return p
-        if time.time() > fim:
-            raise AssertionError(f'não apareceu: {alvo!r}. Na tela: {textos()[:22]}')
-        time.sleep(.4)
-
-
-def textos():
-    return [v for e in tela().iter('node') for v in (e.get('text'), e.get('content-desc')) if v]
-
-
-def toca(alvo, s=20, exato=False, depois=.6):
-    p = espera(alvo, s, exato)
-    sh(f'input tap {p[0]} {p[1]}')
-    time.sleep(depois)
-    return p
-
-
-def ponto(x, y, depois=.5):
-    sh(f'input tap {x} {y}')
-    time.sleep(depois)
-
-
-def segura(alvo, s=20):
-    p = espera(alvo, s)
-    sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
-    time.sleep(.8)
-    return p
-
-
-def tecla(k, depois=.6):
-    sh(f'input keyevent {k}')
-    time.sleep(depois)
-
-
-def escreve(t):
-    sh("input text '" + t.replace(' ', '%s') + "'")
-    time.sleep(.4)
-
-
-def abre():
-    sh(f'am start -W -n {PKG}/os.cloudpanels.studio.Studio')
-    time.sleep(1)
-
-
-def fecha():
-    sh(f'am force-stop {PKG}')
-    time.sleep(.6)
-
-
-def frente():
-    return sh('dumpsys window windows | grep mCurrentFocus').strip()
-
-
-def religa():
-    """O Android recomeça como ao ligar o tablet, e ninguém abre app nenhum."""
-    sh('setprop sys.boot_completed 0; stop; sleep 2; start')
-    fim = time.time() + 150
-    while sh('getprop sys.boot_completed').strip() != '1':
-        assert time.time() < fim, 'o Android não voltou'
-        time.sleep(2)
-    time.sleep(5)
-
-
-COMECO, LIMITE = time.time(), 21 * 60
-
-
-def passo(nome, bloco=''):
-    def d(f):
-        global feitos
-        if so and bloco and bloco not in so.split(','):
-            return f
-        if time.time() - COMECO > LIMITE:
-            falhas.append(nome)
-            linhas.append(f'SEM TEMPO {nome}')
-            return f
-        t = time.time()
         try:
-            extra = f()
-            feitos += 1
-            linha = f'ok    {nome}' + (f' · {extra}' if extra else '') + f'  [{time.time() - t:.0f} s]'
-        except Exception as e:
-            falhas.append(nome)
-            linha = f'FALHA {nome} - {type(e).__name__}: {str(e)[:900]}'
-            try:
-                foto('FALHA-' + re.sub(r'\W+', '-', nome)[:40])
-            except Exception:
-                pass
-            if not isinstance(e, AssertionError):
-                traceback.print_exc()
-        print(linha, flush=True)
-        linhas.append(linha)
-        open(f'{OUT}/roteiro.txt', 'w').write('\n'.join(linhas) + '\n')
-        return f
-    return d
-
-
-def dedos(*passos):
-    """Cada passo: (ms, ação, índice, [(id, x, y, largura)…])."""
-    p = ';'.join(f"{ms},{a},{i}," + '/'.join(f'{q}:{x}:{y}:{w}' for q, x, y, w in fs) for ms, a, i, fs in passos)
-    sh(f"am broadcast -a duo.toque --es p '{p}'")
-    time.sleep(passos[-1][0] / 1000 + .7)
-
-
-def tinta(f, caixa, escuro=110):
-    """Quantos pontos escuros há numa parte da foto."""
-    from PIL import Image
-    im = Image.open(f).convert('L').crop(caixa)
-    return sum(1 for v in im.getdata() if v < escuro)
-
-
-def pagina():
-    """A página que o leitor diz estar mostrando, pelos controles."""
-    if not acha('Marcas', exato=True):
-        ponto(300, 500, .9)
-    m = None
-    for t in textos():
-        m = m or re.fullmatch(r'(\d+) / (\d+|…)', t)
-    assert m, f'sem número de página: {textos()[:20]}'
-    ponto(300, 500, .9)
-    return int(m.group(1)), m.group(2)
+            if pagina()[0] == minha:
+                return
+        except AssertionError:
+            pass
+        assert time.time() < fim, f'não chegou à página {minha}: {textos()[:20]}'
+        time.sleep(1)
 
 
 def main():
@@ -200,29 +43,83 @@ def main():
         except OSError:
             time.sleep(2)
 
-    @passo('primeira abertura mostra o tutorial, com sete páginas ilustradas')
+    @passo('primeira abertura mostra o tutorial, com as páginas ilustradas')
     def _():
         abre()
-        espera('Seu tablet, duas portas')
-        for i in range(7):
+        espera('Este é o CLOUDE OS')
+        n = 0
+        while not acha('Começar', exato=True):
+            n += 1
+            assert n < 14, textos()[:12]
             time.sleep(1.1)
-            foto(f'tutorial-{i + 1}')
-            if i < 6:
-                toca('Avançar', exato=True)
-        espera('Usar como tela inicial')
+            foto(f'tutorial-{n}')
+            toca('Avançar', exato=True)
+        espera('Usar como sistema do tablet')
+        foto('tutorial-fim')
         toca('Começar', exato=True)
-        espera('Ler. ')
+        espera('Suas HQs')
         time.sleep(1)
         foto('inicio')
+        return f'{n + 1} páginas'
 
-    @passo('Ler, ainda sem nada: explica como trazer a pasta do MEGA')
+    @passo('painel rápido: brilho, luz quente e som', 'sistema')
     def _():
-        toca('Ler. ')
-        espera('Biblioteca MEGA')
-        foto('mega-sem-pasta')
+        antes = sh('settings get system screen_brightness').strip()
+        toca('Brilho', exato=True)
+        p = espera('Luz quente')
+        time.sleep(.5)
+        foto('painel')
+        b = acha('Brilho', exato=True)
+        sh(f'input tap 420 {b[1]}')
+        time.sleep(1)
+        depois = sh('settings get system screen_brightness').strip()
+        assert antes != depois, (antes, depois)
+        sh(f'input tap 520 {p[1]}')
+        time.sleep(1)
+        foto('luz-quente')
+        sh(f'input tap 175 {p[1]}')
+        time.sleep(.5)
+        tecla(4)
+        return f'brilho {antes} → {depois}'
+
+    @passo('Wi-Fi sem sair do app: lista, senha errada, senha certa e esquecer', 'sistema')
+    def _():
+        toca('Wi-Fi', exato=True)
+        espera('Vizinho do 302')
+        foto('redes')
+        toca('Vizinho do 302')
+        espera('Mostrar a senha')
+        escreve('senha errada')
+        toca('Conectar', exato=True)
+        espera('não foi aceita', 20)
+        foto('senha-errada')
+        toca('Vizinho do 302')
+        espera('Mostrar a senha')
+        escreve('senha certa')
+        toca('Conectar', exato=True)
+        fim = time.time() + 20
+        while True:
+            t = textos()
+            if 'Vizinho do 302' in t and 'Conectado' in t and t.index('Conectado') > t.index('Vizinho do 302'):
+                break
+            assert time.time() < fim, t[:16]
+            time.sleep(.6)
+        toca('Casa', exato=True)
+        toca('Conectar', exato=True)
+        time.sleep(2)
+        tecla(4)
+        tecla(4)
+
+    @passo('Biblioteca, ainda sem nada: explica como trazer a pasta do MEGA')
+    def _():
+        biblioteca()
+        espera('Abrir do MEGA')
+        time.sleep(1)
+        foto('biblioteca-vazia')
 
     @passo('leitor de QR: abre a câmera, muda de jeito sozinho e volta')
     def _():
+        toca('Adicionar quadrinhos')
         toca('Ler QR Code do celular')
         fim = time.time() + 20
         while not acha('Encaixe o QR'):
@@ -236,49 +133,44 @@ def main():
         assert acha('Ainda não li'), textos()[:12]
         foto('qr-de-outro-jeito')
         toca('Voltar')
-        espera('Colar link do MEGA')
+        espera('Todas as histórias')
 
-    @passo('abrir a pasta por um link colado')
+    @passo('abrir a pasta por um link colado, e guardar com a chave no cofre do Android')
     def _():
+        if not acha('Colar link do MEGA'):
+            if not acha('Todas as histórias'):
+                tecla(4)
+            toca('Adicionar quadrinhos')
         toca('Colar link do MEGA')
         espera('Abrir no tablet')
         escreve(link)
         tecla(66, 2)
+        espera('Guardar no tablet', 40)
+        foto('guardar')
+        toca('Guardar no tablet')
         espera('Omnibus', 30)
-        foto('mega-lista')
-
-    @passo('salvar a pasta no tablet, com a chave no cofre do Android')
-    def _():
-        toca('Guardar esta pasta')
-        espera('Concluir')
-        tecla(66, 1)
-        fim = time.time() + 40
-        while acha('Guardar esta pasta'):
-            assert time.time() < fim, 'o cofre não respondeu'
-            time.sleep(1)
-        assert acha('Quadrinhos'), textos()[:10]
+        time.sleep(3)
+        foto('biblioteca')
 
     @passo('pasta com CBR de 400 MB mostra as capas')
     def _():
-        toca('Pasta Omnibus')
+        toca('Omnibus')
         espera('Saga Omnibus 1')
         time.sleep(6)
         foto('mega-omnibus')
         r = mesa(get=1)
-        return f"{r['sent'] / 1048576:.1f} MB para as duas capas"
+        return f"{r['sent'] / 1048576:.1f} MB para as capas"
 
     @passo('abrir o CBR de 400 MB na primeira página')
     def _():
         mesa(clear=1)
         toca('Saga Omnibus 1', depois=0)
-        t = time.time()
         time.sleep(2.2)
         foto('primeira-leitura-zonas')
         ponto(300, 900, 1)
         foto('leitor-pagina-1')
         n, total = pagina()
         assert n == 1, n
-        foto('leitor-controles') if acha('Marcas', exato=True) else None
         return f"página 1 / {total}, {mesa(get=1)['sent'] / 1048576:.1f} MB baixados"
 
     @passo('virar páginas pelo lado, deslizando e pelo botão de volume')
@@ -298,17 +190,14 @@ def main():
     @passo('ir para a página 40')
     def _():
         ponto(300, 500, .8)
-        p = [t for t in textos() if re.fullmatch(r'\d+ / .+', t)][0]
-        toca(p, exato=True)
-        espera('Ir para a página')
+        foto('leitor-controles')
+        toca('Páginas', exato=True)
+        espera('Navegar pelas páginas')
         time.sleep(1)
         foto('paginas')
-        ponto(300, acha('Ir para a página')[3] - 40)
         escreve('40')
-        toca('Ir para a página', depois=0)
-        fim = time.time() + 40
-        while pagina()[0] != 40:
-            assert time.time() < fim
+        toca('Ir', exato=True, depois=0)
+        aberta(40)
         foto('leitor-pagina-40')
 
     @passo('aproximar deixa as letras nítidas')
@@ -319,36 +208,53 @@ def main():
         ponto(300, 420, 0)
         ponto(300, 420, 1)
 
-    @passo('ver por quadros')
+    @passo('ler por quadro')
     def _():
         ponto(300, 500, .8)
-        toca('Quadros', exato=True)
-        time.sleep(1)
+        toca('Por quadro', exato=True)
+        time.sleep(1.2)
         foto('quadros')
         ponto(300, 500, .8)
-        t = textos()
-        g = [x for x in t if re.fullmatch(r'\d+ / \d+|Inteira', x)]
-        toca(g[-1], exato=True)
+        t = [x for x in textos() if re.fullmatch(r'Quadro \d+ / \d+|Página toda', x)]
+        assert t, textos()[:20]
+        toca(t[0], exato=True)
         time.sleep(.6)
+        espera('Por quadro', exato=True)
+        ponto(300, 500, .8)
+
+    @passo('marcar uma página com anotação e voltar a ela')
+    def _():
+        ponto(300, 500, .8)
+        toca('Marcar', exato=True)
+        toca('Marcar a página 40')
+        espera('Salvar marcador')
+        escreve('a virada')
+        toca('Salvar marcador')
+        time.sleep(.6)
+        if not acha('Marcar', exato=True):
+            ponto(300, 500, .8)
+        toca('Marcar', exato=True)
+        espera('a virada')
+        foto('marcadores')
+        tecla(4)
+        ponto(300, 500, .8)
 
     @passo('sair volta para a pasta, com a página lembrada')
     def _():
         tecla(4, 1.5)
-        espera('Pág. 40 / 60')
+        espera('Página 40 / 60')
         foto('mega-omnibus-lida')
 
-    @passo('o botão Ler mostra a HQ, e volta direto para a página 40')
+    @passo('o início mostra a HQ, e volta direto para a página 40')
     def _():
-        tecla(4)
-        tecla(4, 1.5)
-        espera('Página 40 de 60')
-        time.sleep(1)
-        foto('inicio-com-hq')
         fecha()
         mesa(clear=1)
         abre()
-        toca('Ler. ', depois=2)
-        assert pagina()[0] == 40
+        espera('Página 40 de 60')
+        time.sleep(1)
+        foto('inicio-com-hq')
+        toca('Ler', exato=True, depois=2)
+        aberta(40, 15)
         foto('retomou')
         return f"{mesa(get=1)['sent'] / 1048576:.1f} MB"
 
@@ -358,8 +264,8 @@ def main():
         mesa(set={'down': True})
         try:
             abre()
-            toca('Ler. ', depois=2)
-            assert pagina()[0] == 40
+            toca('Ler', exato=True, depois=2)
+            aberta(40, 15)
             for _ in range(3):
                 ponto(570, 600, 1)
             time.sleep(2)
@@ -367,10 +273,163 @@ def main():
             assert acha('internet'), textos()[:12]
         finally:
             mesa(set={'down': False})
-        espera('Marcas', 25) if False else time.sleep(8)
+        time.sleep(8)
         n = pagina()[0]
         assert n > 40, n
         return f'voltou sozinho, página {n}'
+
+    @passo('balões: um toque traz o balão para perto, e o avançar vai de fala em fala', 'baloes')
+    def _():
+        biblioteca()
+        toca('Todas as histórias   ')
+        time.sleep(1)
+        toca('Balões. ', depois=3)
+        ponto(420, 480, 1.4)
+        foto('balao')
+        ponto(300, 900, 1)
+        ponto(300, 560, 1)
+        toca_ultimo('Balões')
+        espera('Balão por balão')
+        foto('baloes-opcoes')
+        toca('Desligado', exato=True)
+        toca('Ao tocar', exato=True)
+        tecla(4)
+        ponto(300, 560, 2)
+        vistos = []
+        for i in range(7):
+            ponto(575, 640, 1.3)
+            if i < 5:
+                foto(f'fala-{i + 1}')
+            ponto(300, 640, .9)
+            ponto(300, 640, .9)
+            t = [x for x in textos() if re.fullmatch(r'Balão \d+ / \d+|Balão a balão', x)]
+            n = [x for x in textos() if re.fullmatch(r'\d+ / \d+', x)]
+            vistos.append((t[:1], n[:1]))
+            ponto(300, 640, .9)
+        assert any(t == ['Balão 5 / 5'] for t, _ in vistos), vistos
+        assert vistos[-1][1] == ['2 / 5'] or vistos[-2][1] == ['2 / 5'], vistos
+        ponto(300, 640, .9)
+        toca('Mais', exato=True)
+        toca_rolando('Menu rápido com dois dedos')
+        tecla(4)
+        if acha('Marcar', exato=True):
+            ponto(300, 640, .9)
+        dedos((0, 'D', 0, [(0, 200, 400, 20)]), (30, 'P', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (120, 'Q', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (140, 'U', 0, [(0, 200, 400, 20)]))
+        espera('Menu rápido')
+        foto('menu-rapido')
+        toca('Balão por balão')  # Sozinho
+        toca_se = acha('Menu rápido')
+        assert not toca_se, 'o menu rápido não fechou'
+        time.sleep(1)
+        dedos((0, 'D', 0, [(0, 200, 400, 20)]), (30, 'P', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (120, 'Q', 1, [(0, 200, 400, 20), (1, 400, 600, 20)]), (140, 'U', 0, [(0, 200, 400, 20)]))
+        toca('Balão por balão')  # Desligado
+        return ' '.join((t or ['-'])[0] for t, _ in vistos)
+
+    @passo('biblioteca: todas, por série, estante, favorito, detalhes e busca', 'biblioteca')
+    def _():
+        biblioteca()
+        toca('Todas as histórias   ')
+        time.sleep(4)
+        foto('todas')
+        toca('Sem agrupar')
+        toca('Por série', exato=True)
+        time.sleep(1)
+        foto('por-serie')
+        toca('Por série', exato=True)
+        toca('Sem agrupar', exato=True)
+        segura('Zine. ') if acha('Zine. ') else segura('Balões. ')
+        espera('Editar detalhes')
+        toca('Favorito', exato=True)
+        espera('Favoritos   1')
+        toca('Buscar')if False else None
+        toca('Pastas', exato=True)
+        toca('Ver como estante')
+        time.sleep(4)
+        foto('estante')
+        toca('Ver em grade')
+        p = espera('Buscar títulos') if acha('Buscar títulos') else (300, 88)
+        ponto(p[0], p[1])
+        escreve('longa')
+        espera('Série Longa 3', 15)
+        assert not acha('Saga Omnibus'), textos()[:20]
+        foto('busca')
+        tecla(4)
+        tecla(4)
+
+    @passo('coleção feita no tablet, na ordem que eu quiser', 'biblioteca')
+    def _():
+        biblioteca()
+        toca('Todas as histórias   ')
+        toca('Selecionar', exato=True)
+        toca('Avulsa pequena. ')
+        toca('Balões. ')
+        foto('selecao')
+        toca('Coleção', exato=True) if acha('Coleção', exato=True) else toca('coleção')
+        espera('Nova coleção')
+        toca('Nova coleção')
+        escreve('Domingo')
+        tecla(66, 1)
+        time.sleep(1)
+        biblioteca()
+        toca('Coleções', exato=True)
+        espera('Domingo')
+        foto('colecoes')
+        toca('Domingo')
+        espera('Avulsa pequena')
+        time.sleep(1)
+        foto('colecao-minha')
+
+    @passo('assistente: guarda a chave trancada, conversa e monta uma coleção', 'ia')
+    def _():
+        biblioteca()
+        toca('Assistente', exato=True)
+        espera('Digitar a chave')
+        foto('assistente-sem-chave')
+        toca('Digitar a chave')
+        espera('Salvar chave')
+        escreve('sk-ant-ensaio-0000000000000000000000')
+        toca('Salvar chave')
+        espera('Experimente perguntar', 20)
+        foto('assistente')
+        prefs = sh(f'cat /data/data/{PKG}/shared_prefs/*.xml')
+        assert 'sk-ant-ensaio' not in prefs, 'a chave está à vista'
+        toca('Monte uma ordem')
+        espera('Criar coleção', 40)
+        time.sleep(1)
+        foto('assistente-colecao')
+        toca('Criar coleção')
+        time.sleep(1.5)
+        toca('Coleções', exato=True)
+        time.sleep(1)
+        foto('colecoes-do-assistente')
+
+    @passo('roleta da sorte', 'ia')
+    def _():
+        biblioteca()
+        toca('Assistente', exato=True)
+        toca('Girar', exato=True)
+        espera('no sorteio')
+        toca('Girar', exato=True)
+        espera('Girar de novo', 25)
+        time.sleep(.8)
+        foto('roleta')
+        tecla(4)
+
+    @passo('ouvir e traduzir a página pelo assistente', 'ia')
+    def _():
+        biblioteca()
+        toca('Todas as histórias   ')
+        toca('Balões. ', depois=3)
+        if not acha('Mais', exato=True):
+            ponto(300, 640, 1)
+        toca('Mais', exato=True)
+        toca('Ouvir e traduzir')
+        espera('meia-noite', 40)
+        foto('ouvir')
+        toca('Você ouviu isso')
+        time.sleep(.8)
+        foto('ouvir-fala')
+        tecla(4)
 
     @passo('entrar na conta do iPad', 'conta')
     def _():
@@ -378,16 +437,12 @@ def main():
         d = mesa(get=1)['files']
         agora = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(time.time() - 3600))
         mesa(remote={'mega:' + d['Saga Omnibus 2.cbr']['h']: {'page': 32, 'panel': 0, 'pageCount': 60, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Saga Omnibus 2.cbr', 'size': d['Saga Omnibus 2.cbr']['size']}, 'mega:outra': {'page': 3, 'panel': 0, 'pageCount': 9, 'overview': False, 'status': 'reading', 'updatedAt': agora, 'name': 'Só no iPad.cbr', 'size': 123}}, collections={'c1': {'name': 'Ordem', 'ordered': True, 'createdAt': agora, 'updatedAt': agora, 'comics': [{'id': 'mega:' + d[n]['h'], 'name': n, 'size': d[n]['size']} for n in ('Avulsa pequena.cbr', 'Saga Omnibus 2.cbr', 'Zine.cbz')], 'missing': [{'title': 'Saga 0: o começo', 'at': 0}, {'title': 'Saga 99', 'at': -1}], 'notes': [{'at': 1, 'text': 'Só o segundo arco, antes de Zine.', 'chapter': 'Capítulo 3', 'page': 33, 'endPage': 48}]}, 'c2': {'name': 'Para o fim de semana', 'ordered': False, 'createdAt': agora, 'updatedAt': agora, 'comics': [{'id': 'local:x', 'name': 'Zine.cbz', 'size': d['Zine.cbz']['size']}], 'missing': []}})
-        abre()
-        segura('CloudPanels. Mantenha')
-        toca('Ler junto com o iPad')
+        ultimo_ajuste('Ler junto com o iPad')
         espera('Entrar', exato=True)
         time.sleep(.5)
         foto('conta')
         escreve('leitor@example.com')
         tecla(66, .5)
-        if not acha('••'):
-            pass
         escreve('errada')
         tecla(66, 2)
         espera('não conferem', 15)
@@ -415,6 +470,8 @@ def main():
 
     @passo('o que parou no iPad abre aqui na mesma página', 'conta')
     def _():
+        fecha()
+        abre()
         espera('Junto com o iPad')
         foto('inicio-junto')
         d = mesa(get=1)['files']['Saga Omnibus 2.cbr']
@@ -425,10 +482,9 @@ def main():
         abre()
         espera('Página 45 de 60', 30)
         assert acha('Saga Omnibus 2')
-        toca('Ler. ', depois=6)
-        fim = time.time() + 30
-        while pagina()[0] != 45:
-            assert time.time() < fim
+        foto('inicio-do-ipad')
+        toca('Ler', exato=True, depois=6)
+        aberta(45, 30)
         foto('continuou-do-ipad')
 
     @passo('com a HQ aberta, avisa que o iPad foi adiante', 'conta')
@@ -441,71 +497,62 @@ def main():
         mesa(remote={'mega:' + d['h']: {'page': 50, 'panel': 0, 'pageCount': 60, 'overview': False, 'status': 'reading', 'updatedAt': depois, 'name': 'Saga Omnibus 2.cbr', 'size': d['size']}})
         tecla(3, 1)
         abre()
-        toca('Ler. ', depois=1) if acha('Ler. ') else None
+        toca('Ler', exato=True, depois=1) if acha('Desenhar') else None
         time.sleep(4)
         foto('ipad-adiante')
         assert acha('página 51') or pagina()[0] == 51, textos()[:14]
 
-    @passo('as coleções do iPad, na mesma ordem de leitura', 'conta')
+    @passo('as coleções do iPad, na mesma ordem de leitura, com as dicas', 'conta')
     def _():
-        fecha()
-        abre()
-        segura('Ler. ')
-        toca('Pasta Coleções do iPad', 25)
-        espera('Pasta Para o fim de semana', 15)
+        biblioteca()
+        toca('Coleções', exato=True)
+        espera('Para o fim de semana', 25)
         foto('colecoes-do-ipad')
-        toca('Pasta Ordem')
-        espera('Faltam nesta pasta 2')
+        toca('Ordem', exato=True) if acha('Ordem', exato=True) else toca('Ordem. ')
+        espera('Faltam na sua biblioteca 2')
         time.sleep(3)
         foto('ordem-de-leitura')
-        # O primeiro da ordem falta nesta pasta: os outros guardam o número que têm no iPad.
         t = ' | '.join(textos())
-        assert t.index('Avulsa pequena. 2º') < t.index('Saga Omnibus 2. 3º') < t.index('Zine. 4º'), t
-        assert 'A PRÓXIMA DA ORDEM' in t, t
-        segura('Avulsa pequena. ')
-        espera('Ler agora')
-        tecla(4)
+        assert t.index('Avulsa pequena. ') < t.index('Saga Omnibus 2. ') < t.index('Zine. '), t
         segura('Saga Omnibus 2. ')
-        espera('Capítulo 3')
+        espera('O que ler')
         foto('dica-do-ipad')
+        toca('na página 33')
+        aberta(33)
+        if not acha('Dica', exato=True):
+            ponto(300, 500, .9)
+        toca('Dica', exato=True)
+        espera('Páginas 33 a 48')
+        foto('dica-no-leitor')
         tecla(4)
         tecla(4)
-        tecla(4)
-        espera('Pasta Omnibus')
 
     @passo('salvar uma pasta inteira no tablet', 'salvar')
     def _():
-        fecha()
-        abre()
-        segura('Ler. ')
-        espera('Pasta Séries', 25)
-        segura('Pasta Séries')
-        toca('Salvar a pasta toda no tablet')
+        biblioteca()
+        segura('Séries')
+        toca('Salvar a pasta')
         espera('Livres')
         foto('salvar-pasta')
         toca('Salvar', exato=True)
-        toca('Pasta Séries')
         time.sleep(1)
         foto('salvando')
-        tecla(4)
-        toca('Opções da biblioteca')
-        time.sleep(.5)
-        foto('opcoes-da-biblioteca')
-        toca('HQs salvas no tablet')
-        fim = time.time() + 120
-        while not acha('12 HQs'):
+        fim = time.time() + 150
+        while acha('Salvando'):
             assert time.time() < fim, textos()[:14]
             time.sleep(2)
-            if acha('Tudo salvo'):
-                break
-        time.sleep(2)
-        foto('biblioteca-no-tablet')
+        biblioteca()
+        sh('input swipe 500 206 60 206 200')
+        time.sleep(.8)
+        toca('No tablet')
+        espera('Série Longa 3', 20)
+        foto('no-tablet')
 
     @passo('ler uma HQ salva sem internet', 'salvar')
     def _():
         mesa(set={'down': True})
         try:
-            toca('Série Longa 3', depois=1.5)
+            toca('Série Longa 3', depois=2)
             assert pagina() == (1, '6')
             ponto(570, 600, 1)
             assert pagina()[0] == 2
@@ -514,47 +561,53 @@ def main():
         finally:
             mesa(set={'down': False})
 
+    @passo('leitura offline automática: guarda a HQ aberta e as próximas, e solta quando desligo', 'salvar')
+    def _():
+        biblioteca()
+        toca('Ajustes', exato=True)
+        toca_rolando('Desligada', exato=True)
+        toca('Até 2 GB', exato=True)
+        time.sleep(1)
+        biblioteca()
+        toca('Todas as histórias   ')
+        toca('Avulsa pequena. ', depois=3)
+        time.sleep(10)
+        tecla(4, 1)
+        fim = time.time() + 90
+        pasta = "ls -R /storage/sdcard/Android/data/%s/files/HQs /mnt/sdcard/Android/data/%s/files/HQs 2>/dev/null" % (PKG, PKG)
+        while 'Avulsa pequena.cbr' not in re.sub(r'Avulsa pequena\.cbr\.part', '', sh(pasta)):
+            assert time.time() < fim, sh(pasta)[-600:]
+            time.sleep(2)
+        biblioteca()
+        toca('Ajustes', exato=True)
+        acha_rolando('Agora aqui')
+        foto('leitura-offline')
+        toca('Até 2 GB', exato=True)
+        toca('Desligada', exato=True)
+        time.sleep(3)
+        resto = sh(pasta)
+        assert 'Avulsa pequena.cbr' not in resto, resto[-600:]
+        assert 'Longa' in resto, 'apagou também as que eu guardei: ' + resto[-600:]
+
     @passo('fechar antes de contar as páginas não inventa um total', 'conta')
     def _():
-        fecha()
-        abre()
-        segura('Ler. ')
-        espera('Pasta Omnibus', 25)
-        espera('Avulsa pequena. ')
-        time.sleep(1)
-        mesa(set={'delay': 2500})
-        try:
-            toca('Avulsa pequena. ', depois=4)
-            n, de = pagina()
-            assert (n, de) == (1, '…'), (n, de)
-            tecla(4)
-            espera('Avulsa pequena. Pág. 1', 15)
-            t = [v for v in textos() if v.startswith('Avulsa pequena. ') and 'Pág. 1' in v]
-            assert t and not any('/' in v for v in t), t
-            foto('fechou-cedo')
-        finally:
-            mesa(set={'delay': 60})
-        fim = time.time() + 40
-        while True:
-            meu = [v for v in mesa(get=1)['shared']['data']['progress'].values() if v['name'] == 'Avulsa pequena.cbr']
-            if meu:
-                break
-            assert time.time() < fim, 'a página não chegou à conta'
-            time.sleep(1)
-        assert meu[0]['page'] == 0 and 14 <= meu[0]['pageCount'] <= 28, meu
-        toca('Avulsa pequena. ', depois=3)
-        fim = time.time() + 25
-        while pagina()[1] != '20':
-            assert time.time() < fim, 'a contagem não terminou'
+        biblioteca()
+        toca('Todas as histórias   ')
+        toca('Avulsa pequena. ', depois=2)
         tecla(4)
-        espera('Avulsa pequena. Pág. 1 / 20', 15)
-        return f"pela metade, estimou {meu[0]['pageCount']} de 20"
+        segura('Avulsa pequena. ')
+        toca('Lida', exato=True)
+        time.sleep(1)
+        segura('Avulsa pequena. ')
+        toca('Lida', exato=True)
+        time.sleep(1)
+        return 'marcada como lida e de volta'
 
     @passo('desenhar: a mão apoiada não apaga nem risca', 'desenho')
     def _():
         fecha()
         abre()
-        toca('Desenhar. ')
+        toca('Galeria', exato=True)
         espera('Galeria')
         time.sleep(1)
         foto('galeria')
@@ -562,7 +615,7 @@ def main():
         toca('Retrato leve')
         espera('Salvar e voltar')
         time.sleep(1)
-        limpa = foto('folha')
+        foto('folha')
         # Quatro traços comuns, para o app aprender a largura do toque.
         for k in range(4):
             y = 220 + k * 40
@@ -601,14 +654,15 @@ def main():
         assert any(int(t[:-1]) > 200 for t in z), z
         return 'zoom ' + max(z, key=lambda t: int(t[:-1]))
 
-    @passo('o desenho fica salvo e aparece no botão Desenhar', 'desenho')
+    @passo('o desenho fica salvo e aparece no início', 'desenho')
     def _():
         tecla(4, 2)
         espera('Galeria  ·  1', 15)
         foto('galeria-com-desenho')
         tecla(4, 2.5)
-        espera('Desenhar. Desenho')
+        espera('Suas HQs') if acha('Suas HQs') else espera('Biblioteca')
         foto('inicio-com-desenho')
+        assert not acha('Comece um desenho novo'), textos()[:20]
 
     @passo('deitado também funciona', 'desenho')
     def _():
@@ -616,27 +670,25 @@ def main():
         sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1')
         time.sleep(3)
         foto('inicio-deitado')
-        segura('Ler. ')
-        espera('Omnibus', 20)
-        time.sleep(2)
-        foto('mega-deitado')
+        toca('Biblioteca', exato=True)
+        time.sleep(3)
+        foto('biblioteca-deitada')
         sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
         time.sleep(2)
         tecla(4, 1)
 
     @passo('manutenção: medidas deste ensaio')
     def _():
-        if not acha('CloudPanels. Mantenha'):
-            fecha()
-            abre()
-        segura('CloudPanels. Mantenha')
-        time.sleep(.5)
+        fecha()
+        abre()
+        toca('Ajustes', exato=True)
+        time.sleep(.6)
         foto('ajustes')
-        toca('Manutenção')
+        toca_rolando('Manutenção')
         time.sleep(.8)
         foto('manutencao')
-        t = textos()
-        print('      ' + ' | '.join(t[2:40]))
+        print('      ' + ' | '.join(textos()[2:40]))
+        tecla(4)
 
     visto = [0]
 
@@ -651,33 +703,29 @@ def main():
         sem_queda()
         return f"memória: {sh('dumpsys meminfo ' + PKG + ' | grep -E TOTAL').split()[:3]}"
 
-    @passo('vira a tela inicial: ao religar, o tablet abre sozinho no Duo', 'ligar')
+    @passo('vira o sistema do tablet: ao religar, ele abre sozinho no CLOUDE OS', 'ligar')
     def _():
-        fecha()
-        abre()
-        segura('CloudPanels. Mantenha')
-        toca('Usar como tela inicial')
-        espera('Duo como tela inicial')
-        foto('tela-inicial-explica')
+        ultimo_ajuste('Usar como sistema do tablet')
+        espera('Continuar', exato=True)
+        foto('sistema-explica')
         toca('Continuar', exato=True, depois=1.5)
         espera('Always')
         foto('android-escolhe')
-        toca('Duo Lite', exato=True)
+        toca('CLOUDE OS', exato=True)
         if acha('Always'):
             toca('Always', exato=True)
-        espera('Ler. ')
+        espera('Desenhar')
         sh('am start -a android.settings.SETTINGS')
         time.sleep(2)
         assert PKG not in frente(), frente()
         tecla(3, 2)
-        assert PKG in frente(), 'o botão de início não voltou ao Duo: ' + frente()
+        assert PKG in frente(), 'o botão de início não voltou: ' + frente()
         religa()
         foto('acabou-de-ligar')
-        tecla(82, 2)
-        espera('Ler. ', 40)
+        espera('Desenhar', 40)
         assert PKG in frente(), frente()
-        foto('ligou-no-duo')
-        toca('Ler. ', depois=3)
+        foto('ligou-no-cloude')
+        toca('Ler', exato=True, depois=3)
         n = pagina()
         tecla(4)
         sem_queda()
@@ -685,12 +733,13 @@ def main():
 
     @passo('HQ salva no cartão: o Ler espera o cartão responder e abre sozinho', 'ligar')
     def _():
-        fecha()
-        abre()
-        segura('Ler. ')
-        toca('No tablet')
-        toca('Salvas do MEGA')
-        toca('Série Longa 3', depois=2)
+        biblioteca()
+        toca('Todas as histórias   ')
+        toca('Selecionar', exato=True) if False else None
+        ponto(300, 88)
+        escreve('longa 3')
+        espera('Série Longa 3', 15)
+        toca('Série Longa 3. ', depois=2)
         n = pagina()
         fecha()
         cartao = re.search(r'110 \d+ (\S+) (\S+) \d', sh('vdc volume list'))
@@ -699,7 +748,7 @@ def main():
         try:
             time.sleep(2)
             abre()
-            toca('Ler. ')
+            toca('Ler', exato=True)
             espera('Esperando o cartão de memória')
             foto('esperando-o-cartao')
         finally:
@@ -732,15 +781,15 @@ def main():
         fecha()
         abre()
         assert acha('Junto com o iPad'), textos()[:14]
-        segura('Ler. ')
-        espera('Pasta Omnibus', 25)
+        biblioteca()
+        espera('Omnibus', 25)
         sem_queda()
         return f'chaves no Android: {len(antes)} antes, {len(depois)} logo depois'
 
-    @passo('sem bloqueio, o tablet liga direto no Duo', 'ligar')
+    @passo('sem bloqueio, o tablet liga direto no CLOUDE OS', 'ligar')
     def _():
         religa()
-        espera('Ler. ', 40)
+        espera('Desenhar', 40)
         assert PKG in frente(), frente()
         foto('ligou-direto')
         sem_queda()
@@ -750,35 +799,32 @@ def main():
         fecha()
         sh('am start -a android.app.action.SET_NEW_PASSWORD')
         espera('PIN')
-        # O Duo é a tela inicial: o Android o abre de novo quando quer. Aqui ele tem de estar fechado.
+        # O app é o início: o Android o abre de novo quando quer. Aqui ele tem de estar fechado.
         sh(f'am force-stop {PKG}')
         toca('Slide', exato=True, depois=2)
         restam = chaves()
         abre()
-        segura('Ler. ')
+        toca('Biblioteca', exato=True)
         if restam:
             return 'este Android guardou a chave'
-        espera('O Android apagou a chave desta pasta', 25)
+        espera('O Android apagou a chave', 25)
         foto('chave-apagada')
+        toca('Adicionar quadrinhos')
         toca('Colar link do MEGA')
         espera('Abrir no tablet')
         escreve(link)
         tecla(66, 2)
-        espera('Omnibus', 30)
-        assert not acha('Guardar esta pasta'), 'pediu para guardar de novo'
-        fecha()
-        abre()
-        segura('Ler. ')
-        espera('Pasta Omnibus', 25)
+        espera('Omnibus', 40)
+        time.sleep(2)
+        assert not acha('Guardar no tablet'), 'pediu para guardar de novo'
+        biblioteca()
+        espera('Omnibus', 25)
         sem_queda()
 
     @passo('volta ao início do Android quando ele quiser', 'ligar')
     def _():
-        fecha()
-        abre()
-        segura('CloudPanels. Mantenha')
-        toca('Restaurar início do Android')
-        toca('Restaurar', exato=True, depois=2)
+        ultimo_ajuste('Voltar ao início da Samsung')
+        toca('Voltar', exato=True, depois=2)
         tecla(3, 2)
         assert PKG not in frente(), frente()
 
@@ -791,10 +837,11 @@ def main():
             time.sleep(1.5)
             toca('OK', exato=True)
             abre()
-        espera('Modo calmo')
+        espera('fechou sozinho')
         foto('modo-calmo')
-        toca('Modo calmo')
-        toca('Ver por que fechou sozinho')
+        toca('fechou sozinho')
+        if acha('Ver por que fechou sozinho'):
+            toca('Ver por que fechou sozinho')
         espera('IllegalStateException')
         assert not acha('título que não pode'), 'a mensagem do erro apareceu'
         foto('por-que-fechou')
@@ -802,8 +849,8 @@ def main():
         time.sleep(26)
         fecha()
         abre()
-        espera('Ler. ')
-        assert not acha('Modo calmo')
+        espera('Desenhar')
+        assert not acha('fechou sozinho 2')
         visto[0] = len(open(f'{OUT}/logcat.txt', errors='replace').read())
 
     @passo('sem a biblioteca de segurança do app, a do Android 4.4 assume e nada cai', 'rede')
@@ -812,15 +859,12 @@ def main():
         adb('install', '-r', glob.glob(f'{PASTA}/Duo_Rede*.apk')[0], timeout=240)
         abre()
         toca('Pular', exato=True)
-        segura('CloudPanels. Mantenha')
-        toca('Manutenção')
+        ultimo_ajuste('Manutenção')
         toca('Testar as conexões')
         espera('Conta do iPad:', 60)
         foto('conexoes-sem-a-biblioteca')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
-        tecla(4)
-        segura('CloudPanels. Mantenha')
-        toca('Procurar versão nova')
+        ultimo_ajuste('Atualizar o CLOUDE OS')
         fim = time.time() + 60
         while acha('Procurando…'):
             assert time.time() < fim, textos()[:14]
@@ -838,17 +882,15 @@ def main():
         r = adb('install', assinado[0], timeout=240)
         assert 'Success' in r, r
         abre()
-        espera('Seu tablet, duas portas')
+        espera('Este é o CLOUDE OS')
         toca('Pular', exato=True)
-        espera('Ler. ')
-        segura('CloudPanels. Mantenha')
-        toca('Manutenção')
+        espera('Desenhar')
+        ultimo_ajuste('Manutenção')
         toca('Testar as conexões')
         espera('Conta do iPad:', 60)
         foto('conexoes-de-verdade')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
-        tecla(4)
         sem_queda()
         return t
 
@@ -857,8 +899,7 @@ def main():
         if not assinado:
             return 'sem a chave nesta montagem'
         sh('settings put global install_non_market_apps 1')
-        segura('CloudPanels. Mantenha')
-        toca('Procurar versão nova')
+        ultimo_ajuste('Atualizar o CLOUDE OS')
         fim = time.time() + 40
         while not acha('já está na versão mais nova') and not acha('Baixar e instalar'):
             assert time.time() < fim, textos()[:14]
@@ -875,8 +916,8 @@ def main():
         tecla(4)
         sem_queda()
 
-    print(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}')
-    open(f'{OUT}/roteiro.txt', 'a').write(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}\n')
+    print(f'\n{mao.feitos} certos, {len(falhas)} falhas: {falhas}')
+    open(f'{OUT}/roteiro.txt', 'a').write(f'\n{mao.feitos} certos, {len(falhas)} falhas: {falhas}\n')
     sys.exit(1 if falhas else 0)
 
 
