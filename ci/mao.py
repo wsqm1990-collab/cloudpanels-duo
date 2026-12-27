@@ -188,7 +188,13 @@ def passo(nome, bloco=''):
 def dedos(*passos):
     """Cada passo: (ms, ação, índice, [(id, x, y, largura)…])."""
     p = ';'.join(f"{ms},{a},{i}," + '/'.join(f'{q}:{x}:{y}:{w}' for q, x, y, w in fs) for ms, a, i, fs in passos)
-    sh(f"am broadcast -a duo.toque --es p '{p}'")
+    if len(p) < 3000:
+        sh(f"am broadcast -a duo.toque --es p '{p}'")
+    else:  # O adb deste Android não aceita um comando tão comprido.
+        with open('/tmp/filme.txt', 'w') as f:
+            f.write(p)
+        adb('push', '/tmp/filme.txt', '/data/local/tmp/filme.txt')
+        sh('chmod 666 /data/local/tmp/filme.txt; am broadcast -a duo.toque --es f /data/local/tmp/filme.txt')
     time.sleep(passos[-1][0] / 1000 + .7)
 
 

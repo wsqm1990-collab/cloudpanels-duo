@@ -51,12 +51,6 @@ final class Pages implements Runnable {
       this.name = name;
     }
 
-    /** The picture of only the first page. */
-    Bitmap face() {
-      if (span == 1) return pic;
-      int at = Math.round(pic.getWidth() * fold);
-      return manga ? Bitmap.createBitmap(pic, at, 0, pic.getWidth() - at, pic.getHeight()) : Bitmap.createBitmap(pic, 0, 0, at, pic.getHeight());
-    }
   }
 
   /** With two at a time, what is wanted is a page and the side from which one comes to it. */
@@ -90,6 +84,8 @@ final class Pages implements Runnable {
   /** The same by the size of the file, before all were found. */
   volatile int about;
   volatile boolean complete;
+  /** The pages of this file are in no order: all of them are being found, to know which one is the first. */
+  volatile boolean sorting;
 
   Pages(Context c, Book book, Stash stash, Screen screen, int limit, int first, int total) {
     app = c.getApplicationContext();
@@ -327,6 +323,21 @@ final class Pages implements Runnable {
     main.post(screen::counted);
   }
 
+  /** Page n is found, and its number is sure. False: there is no such page. */
+  private boolean reach(int n) throws Exception {
+    try {
+      while (!book.firm(n)) {
+        boolean more = book.more();
+        sorting = more && book.mixed();
+        counted(false);
+        if (!more) break;
+      }
+    } finally {
+      sorting = false;
+    }
+    return n >= 0 && n < book.count();
+  }
+
   /** The file was not in reading order after all: each page goes to its own number. */
   private void renumber() {
     synchronized (this) {
@@ -385,7 +396,7 @@ final class Pages implements Runnable {
         }
       if (!known) return;
     }
-    boolean there = book.reach(n);
+    boolean there = reach(n);
     counted(there);
     if (!there) {
       // It has fewer pages than the place kept says, or this one is past the end.
@@ -491,7 +502,7 @@ final class Pages implements Runnable {
           stash.forget(book.id);
         }
     }
-    boolean there = book.reach(n);
+    boolean there = reach(n);
     counted(there);
     if (!there) return null;
     if (book.isPdf()) return book.draw(n, side);

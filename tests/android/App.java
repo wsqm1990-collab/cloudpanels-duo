@@ -18,7 +18,14 @@ public final class App extends Application implements Application.ActivityLifecy
     registerReceiver(
         new BroadcastReceiver() {
           public void onReceive(Context c, Intent i) {
-            touch(i.getStringExtra("p"));
+            String p = i.getStringExtra("p");
+            if (p == null)
+              try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader(i.getStringExtra("f")))) {
+                p = in.readLine();
+              } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+              }
+            touch(p);
           }
         },
         new IntentFilter("duo.toque"));

@@ -371,7 +371,6 @@ final class Reader implements Pages.Screen {
     eyes.shutdownNow();
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (pages != null) pages.stop();
-    if (ready && paper.leaf != null && !book.sample) a.shelves.picture(paper.leaf.face());
     paper.leaf = paper.other = null;
     paper.patch = null;
     paper.balloon = null;
@@ -406,6 +405,7 @@ final class Reader implements Pages.Screen {
     int percent = book.percent();
     boolean looking = book.away() && !known() && waiting >= pages.count;
     if (Cloud.solving && book.away()) loading.setText(Links.SOLVING);
+    else if (pages.sorting) loading.setText("Pondo as páginas em ordem   ·   " + pages.count + " de " + Math.max(pages.count, pages.about));
     else if (book.monitor == null || ready || !book.isPdf())
       loading.setText(
           looking && waiting > 1

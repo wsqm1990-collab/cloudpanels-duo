@@ -11,13 +11,26 @@ import java.util.*;
  */
 final class Stash {
   private static final long MB = 1024 * 1024;
-  private final File pages, indexes, covers;
+  private final File pages, indexes, covers, older;
   private long total = -1;
 
   Stash(Context c) {
-    pages = folder(new File(c.getCacheDir(), "paginas"));
+    // Until 0.7.3, the first picture found in a CBR was taken for its first page, and often it was not. What was
+    // kept then has other names, and is not trusted.
+    pages = folder(new File(c.getCacheDir(), "folhas"));
     indexes = folder(new File(c.getFilesDir(), "indices"));
-    covers = folder(new File(c.getFilesDir(), "capas"));
+    covers = folder(new File(c.getFilesDir(), COVERS));
+    older = new File(c.getFilesDir(), "capas");
+    final File was = new File(c.getCacheDir(), "paginas");
+    if (was.isDirectory()) new Thread(() -> empty(was), "stash-old").start();
+  }
+
+  static final String COVERS = "capas2";
+
+  private static void empty(File folder) {
+    File[] all = folder.listFiles();
+    if (all != null) for (File f : all) f.delete();
+    folder.delete();
   }
 
   private static File folder(File f) {
@@ -119,12 +132,24 @@ final class Stash {
 
   void keepCover(String id, byte[] jpeg) {
     write(cover(id), jpeg);
+    new File(older, id).delete();
+  }
+
+  /** A cover from before 0.7.4: right for a CBZ or a PDF, and not to be trusted for a CBR. */
+  File olderCover(String id) {
+    return new File(older, id);
+  }
+
+  /** It was right after all. */
+  boolean trust(String id) {
+    File f = new File(older, id);
+    return f.length() > 0 && f.renameTo(cover(id));
   }
 
   // ----------------------------------------------------------------------------
 
   void clear() {
-    for (File folder : new File[] {pages, indexes, covers}) {
+    for (File folder : new File[] {pages, indexes, covers, older}) {
       File[] all = folder.listFiles();
       if (all != null) for (File f : all) f.delete();
     }
@@ -135,7 +160,7 @@ final class Stash {
 
   long size() {
     long n = 0;
-    for (File folder : new File[] {pages, indexes, covers}) {
+    for (File folder : new File[] {pages, indexes, covers, older}) {
       File[] all = folder.listFiles();
       if (all != null) for (File f : all) n += f.length();
     }

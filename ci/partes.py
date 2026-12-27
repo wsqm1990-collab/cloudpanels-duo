@@ -4,6 +4,7 @@ import mao
 from mao import *
 import antes
 import brisa
+import capas
 import conta
 import escrita
 import gestos
@@ -39,6 +40,8 @@ if 'escrita' in quais:
     escrita.passos(mao.passo)
 if 'conta' in quais:
     conta.passos(mao.passo)
+if 'capas' in quais:
+    capas.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

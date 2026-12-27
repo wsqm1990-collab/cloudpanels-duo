@@ -9,7 +9,8 @@ import java.util.*;
 
 /**
  * The covers on the shelves. Each one is made once, from the first page, and kept small on the
- * tablet. They are made one at a time, the ones on the screen first, and never while reading.
+ * tablet, the ones on the screen first, and never while reading. A few are looked for at the same
+ * time: in a CBR with its pages in no order, all of them have to be found to know which one is the cover.
  */
 final class Covers {
   interface Frame {
@@ -42,8 +43,14 @@ final class Covers {
       };
   private final ArrayDeque<Ask> quick = new ArrayDeque<>(), slow = new ArrayDeque<>();
   private final Set<String> hopeless = new HashSet<>();
+  private final List<Book> making = new ArrayList<>();
+  /** The ones being made, and who else asked for each. */
+  private final Map<String, List<Ask>> busy = new HashMap<>();
+  /** Big ones with the pages in no order, left half looked through when they went off the screen. */
+  private final Map<String, Book> aside = new LinkedHashMap<>();
+  private final Object brush = new Object();
   private boolean paused, ended;
-  private Book making;
+  private static final int HANDS = 3;
   /** Whether covers may be brought from MEGA (each one is a whole page). */
   volatile boolean fetch = true;
 
@@ -51,7 +58,7 @@ final class Covers {
     app = c.getApplicationContext();
     this.stash = stash;
     new Thread(this::reading, "covers").start();
-    new Thread(this::making, "covers-new").start();
+    for (int i = 0; i < HANDS; i++) new Thread(this::making, "covers-new").start();
   }
 
   /** The cover if it is at hand. Otherwise it goes to the frame later, if there is one. */
@@ -75,7 +82,7 @@ final class Covers {
     paused = yes;
     if (yes) {
       slow.clear();
-      if (making != null) making.drop();
+      for (Book b : making) b.drop();
     }
     notifyAll();
   }
@@ -84,11 +91,40 @@ final class Covers {
     ended = true;
     pause(true);
     memory.evictAll();
+    final List<Book> all = new ArrayList<>(aside.values());
+    aside.clear();
+    new Thread(
+            () -> {
+              for (Book b : all) b.release();
+            },
+            "covers-end")
+        .start();
   }
 
   synchronized void clear() {
     memory.evictAll();
     hopeless.clear();
+  }
+
+  /** Whether this comic has its true cover here. Looks at the card: not on the main thread. */
+  boolean has(Book b) {
+    return b.sample || stash.cover(b.id).length() > 0;
+  }
+
+  /** The cover of the comic being read, for when it was opened in the middle. Not on the main thread. */
+  void now(Book b) {
+    if (has(b)) return;
+    Book own = b.own();
+    try {
+      boolean here = here(own);
+      if (!here && !(fetch && Net.free(app))) return;
+      own.ready();
+      make(own, here, null);
+    } catch (Throwable another) {
+      return; // Another time: this one was not asked for.
+    } finally {
+      own.release();
+    }
   }
 
   /** The first page was read anyway. */
@@ -126,6 +162,9 @@ final class Covers {
       }
       if (!a.frame.wants(a.book.id)) continue;
       File f = stash.cover(a.book.id);
+      // One from before may be another page of it, when it is a CBR. Any other kind shows it until it is looked at again.
+      boolean doubt = f.length() == 0;
+      if (doubt && !a.book.ext.matches("cbr|rar")) f = stash.olderCover(a.book.id);
       Bitmap b = null;
       if (f.length() > 0)
         try {
@@ -135,7 +174,7 @@ final class Covers {
         } catch (Throwable ignored) {
         }
       if (b != null) give(a, b);
-      else
+      if (b == null || doubt)
         synchronized (this) {
           if (!paused && a.make) slow.addFirst(a);
           while (slow.size() > 24) slow.pollLast();
@@ -162,32 +201,30 @@ final class Covers {
         while ((slow.isEmpty() || paused) && !ended) rest();
         if (ended) return;
         a = slow.pollFirst();
+        if (busy.containsKey(a.book.id)) {
+          busy.get(a.book.id).add(a); // Another hand has it, and will give it to this one too.
+          continue;
+        }
       }
       if (!a.frame.wants(a.book.id)) continue;
-      Book own = a.book.own();
-      boolean here = own.local != null || Saver.saved(app, own.remote.node) != null || stash.hasPage(own.id, 0);
+      boolean here = here(a.book);
       if (!here && !(fetch && Net.free(app))) continue;
+      Book own;
       synchronized (this) {
         if (paused) continue;
-        making = own;
+        if (busy.containsKey(a.book.id)) {
+          busy.get(a.book.id).add(a);
+          continue;
+        }
+        own = aside.remove(a.book.id);
+        if (own == null) own = a.book.own();
+        busy.put(own.id, new ArrayList<>());
+        making.add(own);
         own.ready();
       }
+      Bitmap cover = null;
       try {
-        byte[] data = own.local == null ? stash.page(own.id, 0, false) : null;
-        Bitmap page;
-        if (data != null) page = Book.decode(data, 310, false, null);
-        else {
-          if (own.isPdf() && !here) continue; // The whole file only for its cover: no.
-          own.open(app, stash);
-          if (own.isPdf()) page = own.reach(0) ? own.draw(0, 400) : null;
-          else {
-            if (!own.reach(0)) continue;
-            data = own.bytes(0);
-            if (own.away()) stash.keepPage(own.id, 0, data); // Opening it will be immediate too.
-            page = Book.decode(data, 310, false, null);
-          }
-        }
-        if (page != null) give(a, keep(own.id, page));
+        cover = make(own, here, a);
       } catch (Throwable e) {
         synchronized (this) {
           // Without a connection, another time. A file that can not be read has no cover.
@@ -195,11 +232,71 @@ final class Covers {
         }
         if (Trouble.passes(e)) SystemClock.sleep(3000);
       } finally {
+        List<Ask> all;
         synchronized (this) {
-          making = null;
+          making.remove(own);
+          all = busy.remove(own.id);
         }
-        own.release();
+        if (cover != null || !shelve(own)) own.release();
+        if (cover != null) {
+          give(a, cover);
+          for (Ask o : all) give(o, cover);
+        }
       }
+    }
+  }
+
+  /** Whether anybody still shows this one and has no cover for it. */
+  private boolean wanted(Ask a) {
+    if (a.frame.wants(a.book.id)) return true;
+    List<Ask> all;
+    synchronized (this) {
+      List<Ask> q = busy.get(a.book.id);
+      all = q == null ? new ArrayList<>() : new ArrayList<>(q);
+    }
+    for (Ask o : all) if (o.frame.wants(o.book.id)) return true;
+    return false;
+  }
+
+  /** What was found of a long one is kept for when it is on the screen again. */
+  private boolean shelve(Book own) {
+    if (!own.mixed()) return false;
+    Book old = null;
+    synchronized (this) {
+      if (ended) return false;
+      aside.put(own.id, own);
+      if (aside.size() > 8) old = aside.remove(aside.keySet().iterator().next());
+    }
+    if (old != null) old.release();
+    return true;
+  }
+
+  private boolean here(Book b) {
+    return b.local != null || Saver.saved(app, b.remote.node) != null || stash.hasPage(b.id, 0);
+  }
+
+  /** The true first page, small, and kept. Null: it is not worth it now. a: who asked for it. */
+  private Bitmap make(Book own, boolean here, Ask a) throws Exception {
+    byte[] data = own.local == null ? stash.page(own.id, 0, false) : null;
+    if (data == null) {
+      if (own.isPdf() && !here) return null; // The whole file only for its cover: no.
+      own.open(app, stash);
+      if (!own.isRar() && stash.trust(own.id)) return null; // The one from before was right, and is on the shelf already.
+      if (own.isPdf()) {
+        synchronized (brush) {
+          return own.reach(0) ? keep(own.id, own.draw(0, 400)) : null;
+        }
+      }
+      for (int n = 1; !own.firm(0) && own.more(); n++)
+        if (a != null && n % 6 == 0 && !wanted(a)) return null; // It went off the screen: the others first.
+      if (own.count() == 0) return null;
+      synchronized (brush) {
+        data = own.bytes(0);
+      }
+      if (own.away()) stash.keepPage(own.id, 0, data); // Opening it will be immediate too.
+    }
+    synchronized (brush) { // One picture in memory at a time.
+      return keep(own.id, Book.decode(data, 310, false, null));
     }
   }
 

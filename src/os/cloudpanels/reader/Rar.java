@@ -30,10 +30,12 @@ final class Rar {
   private static final class Page {
     String name;
     long head, data, crc = -1;
-    int headSize, packed, size, method; // method: how it is compressed, and the version in the high byte.
+    int headSize, packed, size, method; // method: how it is compressed, the version in the second byte, and ALONE.
     int[] key;
   }
 
+  /** In a solid archive: this one does not need the ones before it. */
+  private static final int ALONE = 1 << 30;
   private static final int HOP = 512, MOST = ArchiveIndex.LIMIT + 2000;
   private static final byte[] OLD = {0x52, 0x61, 0x72, 0x21, 0x1a, 7, 0};
   private static final byte[] NEW = {0x52, 0x61, 0x72, 0x21, 0x1a, 7, 1, 0};
@@ -43,9 +45,12 @@ final class Rar {
   private final ArrayList<Page> pages = new ArrayList<>();
   private Map<Long, byte[]> quick; // RAR 5 may keep a copy of all the headers in one place.
   private long at;
-  private int blocks;
+  private int blocks, files;
   private boolean solid, inOrder = true;
   private int firm; // How many of the first pages have a sure number before the list is complete.
+  /** 1: the first one found is the first page of all. -1: only the whole list tells which one is. 0: not known yet. */
+  private int opening;
+  private String title = "";
   private volatile boolean complete;
   private byte[] window = {};
   private long windowAt;
@@ -91,6 +96,7 @@ final class Rar {
     solid = in.readBoolean();
     int n = in.readInt();
     check(n > 0 && n <= ArchiveIndex.LIMIT);
+    boolean free = false;
     for (int i = 0; i < n; i++) {
       Page p = new Page();
       p.name = in.readUTF();
@@ -103,7 +109,9 @@ final class Rar {
       p.crc = in.readLong();
       check(p.data > 0 && p.packed > 0 && p.data + p.packed <= source.size());
       pages.add(p);
+      free |= (p.method & ALONE) != 0;
     }
+    check(!solid || free); // From before it was known which one stands alone: found again.
     complete = true;
   }
 
@@ -138,17 +146,23 @@ final class Rar {
     return complete;
   }
 
-  /**
-   * Whether page i will still be page i when the list is complete. Folders are saved in the order of
-   * Windows, where 10 comes right after 1: until 2 is found, 10 looks like the second page.
-   */
-  synchronized boolean firm(int i) {
-    return complete || inOrder && i < firm;
+  /** What the comic is called: a folder inside it with the same numbers is its own, and not a chapter. */
+  synchronized void titled(String s) {
+    title = s;
   }
 
-  /** Whether page numbers may still change for the pages already found. */
-  synchronized boolean inOrder() {
-    return complete || inOrder;
+  /**
+   * Whether page i will still be page i when the list is complete. Folders are saved in the order of
+   * Windows, where 10 comes right after 1: until 2 is found, 10 looks like the second page. And many a
+   * CBR has its pages in no order at all: the first one in the file is the cover only when the names say so.
+   */
+  synchronized boolean firm(int i) {
+    return complete || opening > 0 && inOrder && i < firm;
+  }
+
+  /** Its pages are in no order: nothing is sure before all of them are found. */
+  synchronized boolean mixed() {
+    return !complete && pages.size() > 1 && (opening < 0 || !inOrder);
   }
 
   synchronized String name(int i) {
@@ -213,8 +227,69 @@ final class Rar {
     p.key = Names.key(p.name);
     Page before = pages.isEmpty() ? null : pages.get(pages.size() - 1);
     if (before != null && Names.compare(before.key, p.key) > 0) inOrder = false;
+    if (before != null && opening == 0) opening = opening(pages.get(0).name, before.name, p.name, pages.size());
     if (firm == pages.size() && (before == null || !leaps(before.name, p.name))) firm++;
     pages.add(p);
+  }
+
+  /** What is known of the first page once one more is found, the n-th (from zero), after before. */
+  private int opening(String first, String before, String next, int n) {
+    if (n == 1 && !opens(file(first), file(next)) && folder(first).equals(folder(next))) return -1;
+    String own = folder(first), other = folder(next);
+    if (!own.equals(other)) return n == 1 ? -1 : opens(own, other) ? 1 : -1; // Chapters: from 0 or 1, and one after the other.
+    // A folder with a number that is not in the name of the comic may be a chapter, with others before it.
+    return own.isEmpty() || known(own) || n >= 40 ? 1 : 0;
+  }
+
+  private static String file(String name) {
+    return name.substring(cut(name));
+  }
+
+  private static String folder(String name) {
+    return name.substring(0, cut(name));
+  }
+
+  private static int cut(String name) {
+    return Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1;
+  }
+
+  /** Every number in it above 1 is in the title too. */
+  private boolean known(String folder) {
+    for (int i = 0; i < folder.length(); i++) {
+      if (!digit(folder.charAt(i))) continue;
+      long v = number(folder, i);
+      while (i + 1 < folder.length() && digit(folder.charAt(i + 1))) i++;
+      if (v < 2) continue;
+      boolean there = false;
+      for (int j = 0; j < title.length() && !there; j++) {
+        if (!digit(title.charAt(j))) continue;
+        there = number(title, j) == v;
+        while (j + 1 < title.length() && digit(title.charAt(j + 1))) j++;
+      }
+      if (!there) return false;
+    }
+    return true;
+  }
+
+  /** The number that starts at i. */
+  private static long number(String s, int i) {
+    long v = 0;
+    for (; i < s.length() && digit(s.charAt(i)); i++) v = Math.min(v * 10 + s.charAt(i) - '0', Long.MAX_VALUE / 100);
+    return v;
+  }
+
+  /** Whether a, with b right after it, can only be the first of all: 0 and 1, 1 and 2, 00a and 00b. */
+  static boolean opens(String a, String b) {
+    int n = Math.min(a.length(), b.length()), i = 0;
+    while (i < n && Character.toLowerCase(a.charAt(i)) == Character.toLowerCase(b.charAt(i))) i++;
+    int s = i;
+    while (s > 0 && digit(a.charAt(s - 1))) s--;
+    if (s >= a.length() || s >= b.length() || !digit(a.charAt(s)) || !digit(b.charAt(s))) return false;
+    long x = number(a, s), y = number(b, s);
+    if (x != y) return x == 0 || x == 1 && y == 2;
+    if (x > 1 || i >= n) return false;
+    char p = Character.toLowerCase(a.charAt(i)), q = Character.toLowerCase(b.charAt(i));
+    return !digit(p) && !digit(q) && q >= 'a' && q <= 'z' && (p < 'a' || p == 'a' && q == 'b');
   }
 
   /** From 1 to 10: numbers of different lengths that do not follow each other. */
@@ -288,11 +363,12 @@ final class Rar {
           p.head = at;
           p.headSize = length;
           p.data = at + length;
-          p.method = h[25] & 255 | (h[24] & 255) << 8;
+          p.method = h[25] & 255 | (h[24] & 255) << 8 | (((h[24] & 255) > 15 ? (flags & 0x10) == 0 : files == 0) ? ALONE : 0);
           p.crc = word(h, 16);
           fits(p, packed, unpacked);
           add(p);
         }
+        files++;
       }
     }
     at += length + packed;
@@ -383,7 +459,7 @@ final class Rar {
           p.head = at;
           p.headSize = end;
           p.data = at + end;
-          p.method = (int) (how >> 7 & 7);
+          p.method = (int) (how >> 7 & 7) | ((how & 0x40) == 0 ? ALONE : 0);
           p.crc = sum;
           fits(p, packed, unpacked);
           add(p);
@@ -474,8 +550,7 @@ final class Rar {
       check(p.packed == p.size);
       return sound(whole(p.data, p.packed), p);
     }
-    // The first file of a solid archive stands alone. The others need all the ones before.
-    if (solid && !(blocks <= 3 && i == 0 && pages.size() == 1)) throw new Unread("solid");
+    if (solid && (p.method & ALONE) == 0) throw new Unread("solid"); // It needs all the ones before it.
     if (five) {
       byte[] in = Arrays.copyOf(whole(p.data, p.packed), p.packed + 8);
       return sound(Unrar.five(in, 0, p.packed, p.size), p);
@@ -507,7 +582,7 @@ final class Rar {
 
   private byte[] old(Page p) throws Exception {
     byte[] page = whole(p.head, p.headSize + p.packed);
-    int version = p.method >> 8;
+    int version = p.method >> 8 & 255;
     if (version == 29 || version == 36)
       try {
         byte[] in = Arrays.copyOf(page, page.length + 8);

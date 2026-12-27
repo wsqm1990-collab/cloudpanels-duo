@@ -186,11 +186,18 @@ public final class Home extends Activity {
     if (r.page == 0 && r.paper.leaf != null) {
       Bitmap first = r.paper.leaf.pic;
       work.execute(() -> covers.made(r.book, first));
-    }
+    } else handler.postDelayed(() -> cover(r, 0), 9000);
     if (!p.getBoolean("zonas", false)) {
       p.edit().putBoolean("zonas", true).apply();
       Zones.over(this, r.frame);
     }
+  }
+
+  /** Opened in the middle: the first screen and the shelves want its cover all the same. Once its pages are all known, it is one page more. */
+  private void cover(Reader r, int times) {
+    if (ended || reader != r) return;
+    if (r.known()) work.execute(() -> covers.now(r.book));
+    else if (times < 40) handler.postDelayed(() -> cover(r, times + 1), 9000);
   }
 
   static void copy(InputStream in, File file, long limit) throws Exception {
