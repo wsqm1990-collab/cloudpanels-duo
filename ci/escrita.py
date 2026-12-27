@@ -228,6 +228,9 @@ def passos(passo):
         toca('Caderno novo', exato=True)
         espera('Capa')
         escreve('roteiros')
+        toca('Papel: ')
+        toca('Pautado', exato=True)
+        toca('Usar este papel', exato=True)
         toca('Criar', exato=True, depois=2)
         espera('Caneta', exato=True)
         linhas = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'letras.json')))
@@ -331,11 +334,15 @@ def passos(passo):
         toca('Tocar como despertador', exato=True)
         toca('Salvar', exato=True, depois=1)
         tecla(4, 1)
+        # O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
+        sh('echo ensaio > /sys/power/wake_lock')
         tecla(26, 2)
         assert not acesa(), 'a tela não apagou'
         relogio('102955')
         time.sleep(9)
-        assert acesa(), 'a tela não acendeu'
+        acendeu = acesa()
+        sh('echo ensaio > /sys/power/wake_unlock')
+        assert acendeu, 'a tela não acendeu'
         espera('Entendi', exato=True)
         foto('despertador')
         time.sleep(4)

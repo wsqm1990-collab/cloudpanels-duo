@@ -55,6 +55,10 @@ final class Leaf extends View {
     pens[Page.MARKER] = Pens.of(a, "Nanquim/Marcador");
     pens[Page.PEN][Engine.SMOOTH] = .32f;
     pens[Page.INK][Engine.SMOOTH] = .38f;
+    // Letters are short: with the long points of the drawings, they would come apart.
+    pens[Page.INK][Engine.TIN] = 2;
+    pens[Page.INK][Engine.TOUT] = 3;
+    pens[Page.INK][Engine.TSIZE] = .3f;
     pens[Page.MARKER][Engine.OPACITY] = 1;
     pens[Page.MARKER][Engine.FLOW] = 1;
     pens[Page.MARKER][Engine.BLEND] = 0;

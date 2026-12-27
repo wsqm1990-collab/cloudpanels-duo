@@ -1,6 +1,6 @@
 # CLOUDE OS
 
-App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem três portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels), **desenhar** (a Brisa, um estúdio com pincéis, camadas e animação) e **escrever** (agenda, cadernos à mão e listas). Desenhar e escrever não usam internet.
+App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem três portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels), **desenhar** (a Brisa, um estúdio com pincéis, camadas e animação) e **escrever** (agenda, cadernos à mão e listas). Desenhar e escrever funcionam sem internet.
 
 Ele não troca o Android: é um app que ocupa a tela inteira e pode ser a tela inicial. Não mexe no sistema, e dá para voltar ao início da Samsung nos Ajustes.
 
@@ -8,6 +8,7 @@ O pacote continua `os.cloudpanels.duo.lite`, para atualizar por cima do Duo Lite
 
 <p><img src="telas/01-Inicio.png" width="195"> <img src="telas/02-Tutorial.png" width="195"> <img src="telas/03-Biblioteca.png" width="195"> <img src="telas/04-Estante.png" width="195"></p>
 <p><img src="telas/05-Leitor.png" width="195"> <img src="telas/06-Balao.png" width="195"> <img src="telas/07-Colecoes.png" width="195"> <img src="telas/08-Desenhar.png" width="195"></p>
+<p><img src="telas/09-Pinceis.png" width="195"> <img src="telas/10-Camadas.png" width="195"> <img src="telas/11-Agenda.png" width="195"> <img src="telas/12-Caderno.png" width="195"></p>
 
 *Telas do Android 4.4 simulado, com HQs de teste.*
 

@@ -17,7 +17,7 @@ import os.cloudpanels.reader.Health;
 /** Where one draws: the sheet, and around it only what the hand needs. */
 public final class Atelier extends Table {
   static final int BRUSH = 0, SMUDGE = 1, ERASER = 2;
-  static final int PHOTO = 61, EXPORT = 62, FONT = 63;
+  static final int PHOTO = 61, EXPORT = 62, FONT = 63, MIRROR = 64;
   Work d;
   Slate slate;
   Reel reel;
@@ -251,8 +251,27 @@ public final class Atelier extends Table {
     FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     at.topMargin = k.dp(62);
     over.addView(chip, at);
+    if (mirror != null) {
+      if (mirror.getParent() != null) ((ViewGroup) mirror.getParent()).removeView(mirror);
+      mirror.enter();
+    }
     Light.warm(this);
     update();
+  }
+
+  /** The window of reference. Null: it is closed. */
+  Mirror mirror;
+
+  void mirror(boolean on) {
+    if (on == (mirror != null)) return;
+    if (on) {
+      mirror = new Mirror(this);
+      mirror.enter();
+    } else {
+      over.removeView(mirror);
+      mirror.shut();
+      mirror = null;
+    }
   }
 
   /** What the bars take from the top and from the bottom of the sheet. */
@@ -561,6 +580,7 @@ public final class Atelier extends Table {
   void did() {
     if (tool == BRUSH && !revealing) used();
     update();
+    if (mirror != null) mirror.later();
     reel.tick();
     handler.removeCallbacks(later);
     handler.postDelayed(later, 40000);
@@ -577,6 +597,7 @@ public final class Atelier extends Table {
       return;
     }
     slate.render();
+    if (mirror != null) mirror.later();
     flash(back ? "Desfeito" : "Refeito");
     update();
     handler.removeCallbacks(later);
@@ -957,6 +978,7 @@ public final class Atelier extends Table {
     k.closeAll();
     Work w = d;
     if (reel != null) reel.close();
+    if (mirror != null) mirror.shut();
     if (slate != null) slate.d = null;
     d = null;
     boolean gone = cut;
@@ -1042,7 +1064,7 @@ public final class Atelier extends Table {
                 });
           });
     } else if (what == EXPORT) Out.finish(this, i.getData());
-    else if (what == FONT && back != null) {
+    else if ((what == FONT || what == MIRROR) && back != null) {
       Got g = back;
       back = null;
       g.it(i.getData());
