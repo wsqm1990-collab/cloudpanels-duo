@@ -1,0 +1,259 @@
+package os.cloudpanels.notes;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.res.Configuration;
+import android.graphics.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import java.util.concurrent.*;
+import os.cloudpanels.brisa.Out;
+import os.cloudpanels.cloude.*;
+import os.cloudpanels.reader.Health;
+
+/** The part of the tablet for writing things down: the agenda, the notebooks and the lists. */
+public final class Planner extends Activity {
+  static final int AGENDA = 0, BOOKS = 1, LISTS = 2;
+  private static final String[] NAMES = {"Agenda", "Cadernos", "Listas"}, ICONS = {"agenda", "notebook", "list"};
+  Kit k;
+  SharedPreferences p;
+  Store store;
+  final Handler handler = new Handler();
+  final ExecutorService io = Executors.newSingleThreadExecutor();
+  int page = AGENDA;
+  Agenda agenda;
+  Books books;
+  Lists lists;
+  private FrameLayout body;
+  private LinearLayout nav;
+  private boolean active;
+
+  protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    Health.watch(this);
+    Pictures.ready();
+    p = getSharedPreferences("prefs", MODE_PRIVATE);
+    k = new Kit(this);
+    k.accent = Ink.SKY;
+    Kit.whole(this);
+    store = Store.of(this);
+    agenda = new Agenda(this);
+    books = new Books(this);
+    lists = new Lists(this);
+    page = b != null ? b.getInt("parte") : where(getIntent());
+    frame();
+    Bell.plan(this);
+    Health.wake(this);
+    if (!p.getBoolean("escreverPrimeira", false)) {
+      p.edit().putBoolean("escreverPrimeira", true).apply();
+      handler.postDelayed(() -> {
+        if (active && k.open.isEmpty()) welcome();
+      }, 500);
+    }
+  }
+
+  private int where(Intent i) {
+    int n = i.getIntExtra("parte", -1);
+    return n >= 0 && n < 3 ? n : p.getInt("escreverParte", AGENDA);
+  }
+
+  protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    setIntent(i);
+    go(where(i));
+  }
+
+  protected void onSaveInstanceState(Bundle b) {
+    b.putInt("parte", page);
+    super.onSaveInstanceState(b);
+  }
+
+  protected void onResume() {
+    super.onResume();
+    Kit.whole(this);
+    Light.warm(this);
+    active = true;
+    store.heard = () -> {
+      if (active && page != BOOKS) show();
+    };
+    show();
+  }
+
+  protected void onPause() {
+    active = false;
+    store.heard = null;
+    super.onPause();
+  }
+
+  protected void onDestroy() {
+    handler.removeCallbacksAndMessages(null);
+    k.closeAll();
+    io.shutdown();
+    super.onDestroy();
+  }
+
+  public void onConfigurationChanged(Configuration c) {
+    super.onConfigurationChanged(c);
+    k.turned();
+    Kit.whole(this);
+    frame();
+    show();
+  }
+
+  public void onBackPressed() {
+    if (page == LISTS && lists.back()) return;
+    super.onBackPressed();
+  }
+
+  public boolean onKeyDown(int key, KeyEvent e) {
+    if (key == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0) {
+      if (k.open.isEmpty()) Quick.panel(k, null);
+      else k.closeAll();
+      return true;
+    }
+    if (page == AGENDA && (key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP)) {
+      if (e.getRepeatCount() == 0) agenda.move(key == KeyEvent.KEYCODE_VOLUME_DOWN ? 1 : -1);
+      return true;
+    }
+    return super.onKeyDown(key, e);
+  }
+
+  protected void onActivityResult(int what, int result, Intent i) {
+    super.onActivityResult(what, result, i);
+    if (what == Out.ASKED && result == RESULT_OK && i != null && i.getData() != null) Out.finish(this, k, io, i.getData());
+  }
+
+  // ---- The frame -------------------------------------------------------------------------------------
+
+  private void frame() {
+    boolean land = k.land();
+    LinearLayout all = land ? k.row() : k.col();
+    all.setBackgroundColor(Ink.BG);
+    body = new FrameLayout(this);
+    nav = land ? k.pad(k.col(), 8, 18) : k.pad(k.row(), 6, 5);
+    nav.setBackgroundColor(0xff0b121b);
+    if (land) {
+      k.add(all, nav, 92, -1);
+      k.add(all, body, 0, -1, 1);
+    } else {
+      k.add(all, body, -1, 0, 1);
+      k.rule(all);
+      k.add(all, nav, -1, 62);
+    }
+    setContentView(all);
+    Light.warm(this);
+  }
+
+  void go(int n) {
+    page = n;
+    p.edit().putInt("escreverParte", n).apply();
+    show();
+  }
+
+  void show() {
+    if (body == null) return;
+    nav.removeAllViews();
+    boolean land = k.land();
+    for (int i = 0; i < NAMES.length; i++) {
+      int n = i;
+      boolean on = i == page;
+      LinearLayout l = k.pad(k.col(), 4, 6);
+      l.setGravity(Gravity.CENTER);
+      l.setBackground(Ink.touch(k.density, 0x00101010, 12, 0));
+      ImageView v = new ImageView(this);
+      v.setImageDrawable(k.glyph(ICONS[i], 23, on ? Ink.SKY : Ink.MUTED));
+      k.add(l, v, 24, 24);
+      k.gap(l, 5);
+      k.add(l, on ? k.strong(NAMES[i], 12, Ink.SKY) : k.text(NAMES[i], 12, Ink.MUTED), -2, -2);
+      l.setContentDescription(NAMES[i]);
+      k.act(l, () -> {
+        if (page == LISTS && n == LISTS) lists.back();
+        go(n);
+      });
+      if (land) k.add(nav, l, -1, 78);
+      else k.add(nav, l, 0, -1, 1);
+    }
+    body.removeAllViews();
+    body.addView(page == AGENDA ? agenda.view() : page == BOOKS ? books.view() : lists.view(), new FrameLayout.LayoutParams(-1, -1));
+  }
+
+  /** The line at the top of each part. Gives where its own buttons go. */
+  LinearLayout head(LinearLayout in, String name, Runnable back) {
+    boolean narrow = k.width() < 460;
+    LinearLayout top = k.pad(k.row(), narrow ? 8 : 14, 8, narrow ? 12 : 20, 4);
+    k.add(top, k.icon("back", back == null ? "Início" : "Voltar", back == null ? this::finish : back), 46, 48);
+    k.gap(top, 4);
+    k.add(top, k.one(k.title(name, narrow ? 21 : 25)), 0, -2, 1);
+    LinearLayout mine = k.row();
+    k.add(top, mine, -2, -2);
+    if (!narrow && back == null) {
+      k.gap(top, 12);
+      Bits bits = new Bits(k, true);
+      k.act(bits, () -> Quick.panel(k, null));
+      k.add(top, bits, -2, -2);
+    }
+    k.put(in, top);
+    return mine;
+  }
+
+  // ---- Looking for something ----------------------------------------------------------------------------
+
+  void find() {
+    k.ask("Procurar", "Uma palavra", "", "Procurar", s -> {
+      List<Store.Item> v = store.find(s);
+      List<Notebook> n = new ArrayList<>();
+      for (Notebook b : Notebook.all(this)) if (Store.plain(b.name).contains(Store.plain(s))) n.add(b);
+      Kit.Sheet q = k.sheet("“" + s + "”");
+      if (v.isEmpty() && n.isEmpty()) q.say("Nada com esta palavra. O que está escrito à mão não entra na busca, só o nome do caderno.");
+      for (Notebook b : n) k.line(q.body, "notebook", b.name, "Caderno, " + b.pages.size() + (b.pages.size() == 1 ? " página" : " páginas"), () -> {
+        q.close();
+        books.open(b);
+      });
+      int shown = 0;
+      for (Store.Item i : v) {
+        if (++shown > 40) break;
+        k.line(q.body, i.list != null ? "list" : i.task ? "check" : "agenda", i.title, i.list != null ? "Lista " + i.list.name : Days.near(i.day) + (i.from >= 0 ? ", " + i.when() : "") + (i.repeat != 0 ? "   ·   " + Store.REPEATS[i.repeat].toLowerCase(new Locale("pt")) : ""), () -> {
+          q.close();
+          if (i.list != null) {
+            lists.open(i.list);
+            go(LISTS);
+          } else {
+            agenda.day(i.day);
+            go(AGENDA);
+          }
+        });
+      }
+      q.show();
+    });
+  }
+
+  private void welcome() {
+    Kit.Sheet s = k.sheet("Escrever").wide(500);
+    String[][] all = {
+      {"agenda", "Agenda", "Dia, semana e mês, com os feriados. Toque num horário para marcar; o que repete e o que avisa também entram."},
+      {"pen", "Página do dia", "Cada dia tem uma folha para escrever à mão. Ela fica ao lado dos horários."},
+      {"notebook", "Cadernos", "Folhas pautadas, quadriculadas, de partitura e até de roteiro de HQ. Escreva com a caneta ou com o dedo."},
+      {"list", "Listas", "Para riscar: compras, o que ler, o que desenhar. Uma linha com data aparece na agenda."},
+      {"bell", "Lembretes", "Um cartão discreto ou um despertador, mesmo com o tablet dormindo."}
+    };
+    for (String[] x : all) {
+      LinearLayout r = k.pad(k.row(), 0, 9);
+      ImageView v = new ImageView(this);
+      v.setScaleType(ImageView.ScaleType.CENTER);
+      v.setImageDrawable(k.glyph(x[0], 23, Ink.SKY));
+      v.setBackground(Ink.box(k.density, 0x1c8fd3ff, 12, 0));
+      k.add(r, v, 46, 46);
+      k.gap(r, 14);
+      LinearLayout t = k.col();
+      k.put(t, k.strong(x[1], 16, Ink.TEXT));
+      k.gap(t, 3);
+      k.put(t, k.text(x[2], 13.5f, Ink.MUTED));
+      k.add(r, t, 0, -2, 1);
+      k.put(s.body, r);
+    }
+    s.go("Começar", null, Kit.MAIN, () -> {});
+    s.show();
+  }
+}

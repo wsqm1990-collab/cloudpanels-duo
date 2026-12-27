@@ -425,8 +425,12 @@ public final class Kit {
       setContentDescription(name);
     }
 
+    /** Who writes its number down. */
+    public Slid shown;
+
     public void set(int v) {
       now = Math.max(from, Math.min(to, v));
+      if (shown != null) shown.to(now, false);
       invalidate();
     }
 

@@ -24,7 +24,7 @@ final class Actions {
 
   void show(View from) {
     a.quiet();
-    w = new Panel(a, "Ações", from, 400);
+    w = new Panel(a, "Ações", from, 452);
     fill();
     w.show();
   }

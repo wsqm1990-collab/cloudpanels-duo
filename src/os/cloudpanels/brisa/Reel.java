@@ -147,13 +147,8 @@ final class Reel {
     }
   }
 
-  interface Step {
-    /** False: he does not want it any more. */
-    boolean at(int part, int of);
-  }
-
   /** Writes the film: all of it, or in half a minute. Not on the main thread. */
-  static boolean film(File reel, File to, boolean gif, boolean brief, Step step) throws IOException {
+  static boolean film(File reel, File to, boolean gif, boolean brief, Out.Step step) throws IOException {
     List<long[]> all = index(reel);
     if (all.isEmpty()) return false;
     int fps = gif ? 10 : 24, most = brief ? (gif ? 90 : 24 * 28) : gif ? 200 : MOST * 2;

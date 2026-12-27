@@ -19,5 +19,8 @@ adb logcat -c || true
 adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!
 trap 'kill $SERVER $LOG 2>/dev/null || true' EXIT
-if [ "${SO_TELAS:-}" = desenho ]; then python3 -u ci/brisa.py apk test-out 2>&1 | tee test-out/saida.log
-elif [ -n "${SO_TELAS:-}" ]; then python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log; else python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log; fi
+case "${SO_TELAS:-}" in
+  "") python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log ;;
+  1) python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log ;;
+  *) python3 -u ci/partes.py apk test-out "$SO_TELAS" 2>&1 | tee test-out/saida.log ;;
+esac

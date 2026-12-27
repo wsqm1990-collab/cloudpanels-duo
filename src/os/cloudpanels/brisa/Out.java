@@ -15,15 +15,21 @@ import java.util.concurrent.*;
 import os.cloudpanels.cloude.*;
 
 /** Drawings that leave the studio: as pictures, with their layers, as films. */
-final class Out {
-  static final int PNG = 0, JPG = 1, PSD = 2, PROJECT = 3, PDF = 4, LAYERS = 5, GIF = 6, FILM = 7, BRIEF = 8, REELGIF = 9, MP4 = 10;
+public final class Out {
+  public static final int PNG = 0, JPG = 1, PSD = 2, PROJECT = 3, PDF = 4, LAYERS = 5, GIF = 6, FILM = 7, BRIEF = 8, REELGIF = 9, MP4 = 10;
+  public static final int ASKED = Atelier.EXPORT;
   private static final String[] ENDS = {".png", ".jpg", ".psd", Work.EXT, ".pdf", "", ".gif", ".mp4", ".mp4", ".gif", ".mp4"};
   private static final String[] TYPES = {"image/png", "image/jpeg", "image/vnd.adobe.photoshop", "application/octet-stream", "application/pdf", "", "image/gif", "video/mp4", "video/mp4", "image/gif", "video/mp4"};
   static final String FOLDER = "CLOUDE OS";
 
-  interface Maker {
+  /** How far it went. False: he does not want it any more. */
+  public interface Step {
+    boolean at(int part, int of);
+  }
+
+  public interface Maker {
     /** Writes the file. False: he gave up. Not on the main thread. */
-    boolean to(File f, Reel.Step step) throws Exception;
+    boolean to(File f, Step step) throws Exception;
   }
 
   /** What waits for him to say where it goes, on the newer tablets. */
@@ -42,7 +48,7 @@ final class Out {
         });
   }
 
-  private static boolean write(Atelier a, int kind, File f, Reel.Step step) throws Exception {
+  private static boolean write(Atelier a, int kind, File f, Out.Step step) throws Exception {
     Work d = a.d;
     switch (kind) {
       case PNG: {
@@ -126,7 +132,7 @@ final class Out {
   }
 
   /** Makes the file and puts it where he finds it. */
-  static void place(Activity a, Kit k, Executor io, String title, int kind, Maker m) {
+  public static void place(Activity a, Kit k, Executor io, String title, int kind, Maker m) {
     boolean old = Build.VERSION.SDK_INT <= 22;
     String base = clean(title) + " " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     boolean[] stop = {false};
@@ -138,7 +144,7 @@ final class Out {
     q.dialog.setCanceledOnTouchOutside(false);
     q.onClose = () -> stop[0] |= !over[0];
     q.show();
-    Reel.Step step = (n, of) -> {
+    Out.Step step = (n, of) -> {
       int part = of <= 0 ? 0 : Math.min(100, n * 100 / of);
       h.post(() -> t.setText(part + "%"));
       return !stop[0];
@@ -211,7 +217,7 @@ final class Out {
     finish(a, a.k, a.io, to);
   }
 
-  static void finish(Activity a, Kit k, Executor io, Uri to) {
+  public static void finish(Activity a, Kit k, Executor io, Uri to) {
     File f = waiting;
     waiting = null;
     if (f == null) return;

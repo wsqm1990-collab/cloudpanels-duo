@@ -92,7 +92,7 @@ final class Frames {
   }
 
   /** The animation in a file. Not on the main thread, and with nobody drawing. */
-  static boolean film(Work d, File f, boolean gif, Reel.Step step) throws IOException {
+  static boolean film(Work d, File f, boolean gif, Out.Step step) throws IOException {
     Frames m = d.frames;
     List<int[]> all = m.all();
     List<Integer> order = m.order(true);

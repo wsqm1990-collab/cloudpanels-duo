@@ -17,6 +17,8 @@ final class Choose implements Slate.Mode {
   private LinearLayout bar;
   private final Path path = new Path();
   private boolean drawing;
+  /** How far the finger went since it came down, on the screen. */
+  private float far;
   private float x0, y0, x1, y1, lastX, lastY, fromX;
   private int fromT;
   private byte[] before;
@@ -161,6 +163,7 @@ final class Choose implements Slate.Mode {
 
   public void down(float x, float y) {
     drawing = true;
+    far = 0;
     x0 = x1 = lastX = x;
     y0 = y1 = lastY = y;
     downAt = android.os.SystemClock.uptimeMillis();
@@ -188,6 +191,7 @@ final class Choose implements Slate.Mode {
 
   public void move(float x, float y) {
     if (!drawing) return;
+    far = Math.max(far, (float) Math.hypot(x - x0, y - y0) * s.zoom);
     x1 = x;
     y1 = y;
     if (way == 0) {
@@ -221,7 +225,7 @@ final class Choose implements Slate.Mode {
     }
     if (way == 1) {
       float[] f = corners.get(0);
-      boolean tap = Math.hypot(x - corners.get(corners.size() - 1)[0], y - corners.get(corners.size() - 1)[1]) * s.zoom < s.dp(9);
+      boolean tap = far < s.dp(9);
       boolean home = corners.size() > 1 && Math.hypot(x - f[0], y - f[1]) * s.zoom < s.dp(22);
       if (tap && !home) {
         a.hint("Toque no ponto do começo para fechar");

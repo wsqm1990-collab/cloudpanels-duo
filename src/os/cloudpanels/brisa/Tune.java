@@ -151,10 +151,8 @@ final class Tune {
       k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
       TextView v = k.text(now + unit, 13, Ink.MUTED);
       v.setGravity(Gravity.RIGHT);
-      Kit.Slider q = k.slider(name, least, most, now, (n, up) -> {
-        v.setText(n + unit);
-        slid.to(n, up);
-      });
+      Kit.Slider q = k.slider(name, least, most, now, slid);
+      q.shown = (n, up) -> v.setText(n + unit);
       k.add(r, q, 0, 40, 1);
       k.add(r, v, 52, -2);
       k.put(in, r);

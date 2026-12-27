@@ -110,7 +110,7 @@ final class Psd {
     extra.writeTo(o);
   }
 
-  static void write(Work d, File to, Reel.Step step) throws IOException {
+  static void write(Work d, File to, Out.Step step) throws IOException {
     int w = d.w, h = d.h, n = d.layers.size(), done = 0;
     int[] all = {0, 0, w, h}, none = {0, 0, 0, 0};
     File part = new File(to + ".canais");

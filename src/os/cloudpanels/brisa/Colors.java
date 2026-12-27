@@ -30,7 +30,7 @@ final class Colors {
   }
 
   void show(View from) {
-    w = new Panel(a, "Cores", from, 372);
+    w = new Panel(a, "Cores", from, 398);
     now = new View(a) {
       private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -586,7 +586,7 @@ final class Colors {
         boolean on = (of.get(i) & 0xffffff) == (a.color & 0xffffff);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(k.dp(on ? 2.4f : 1));
-        p.setColor(on ? Ink.WARM : 0x33ffffff);
+        p.setColor(on ? k.accent : 0x33ffffff);
         c.drawRoundRect(r, k.dp(7), k.dp(7), p);
       }
     }

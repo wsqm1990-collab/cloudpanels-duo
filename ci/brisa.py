@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """O estúdio de desenho, do jeito que o dono usaria: cada ferramenta, com fotos e conferência.
-Sozinho, só fotografa e confere (ramo vistas, com [desenho] na mensagem); no roteiro, entra como os outros passos."""
+No ramo vistas, com [desenho] na mensagem, roda só esta parte; no roteiro, entra como os outros passos."""
 import math
 import mao
 from mao import *
@@ -73,10 +73,10 @@ def novo(tamanho):
 
 def traz(padrao):
     """Copia para fora do emulador o que o app exportou, e devolve o caminho."""
-    achados = [l.strip() for l in sh(f'ls -t {EXTERNO}/{padrao} 2>/dev/null').split('\n') if l.strip() and 'No such' not in l]
+    achados = [l.strip() for l in sh(f'ls {EXTERNO}/{padrao}').split('\n') if l.strip() and 'No such' not in l]
     assert achados, f'nada em {padrao}: ' + sh(f'ls -R {EXTERNO}/Pictures {EXTERNO}/Movies {EXTERNO}/Download')[:600]
-    para = f'{OUT}/exp-' + re.sub(r'[^A-Za-z0-9.]+', '-', achados[0].split('/')[-1])
-    adb('pull', achados[0], para, timeout=120)
+    para = f'{OUT}/exp-' + re.sub(r'[^A-Za-z0-9.]+', '-', achados[-1].split('/')[-1])
+    adb('pull', achados[-1], para, timeout=120)
     assert os.path.getsize(para) > 100, para
     return para
 
@@ -375,9 +375,10 @@ def passos(passo):
         tecla(4)
         time.sleep(1)
         foto('animacao')
-        toca('Tocar a animação', depois=1)
+        p = espera('Tocar a animação')
+        ponto(p[0], p[1], 1.2)
         foto('animacao-tocando')
-        toca('Tocar a animação', depois=.6)
+        ponto(p[0], p[1], .8)
         toca('Ajustes da animação', depois=.6)
         foto('animacao-ajustes')
         toca('Fechar a animação', exato=True)
@@ -454,15 +455,3 @@ def passos(passo):
         tecla(4)
         toca('Galeria', exato=True, depois=2)
 
-
-if __name__ == '__main__':
-    adb('install', '-r', glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0], timeout=240)
-    sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
-    espera('Este é o CLOUDE OS', 40)
-    toca('Pular', exato=True)
-    espera('Desenhar')
-    passos(mao.passo)
-    tecla(4)
-    toca('Ajustes', exato=True) if acha('Ajustes', exato=True) else abre()
-    print('\n'.join(mao.linhas[-1:]))
-    print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')

@@ -110,7 +110,7 @@ public final class Panel {
     l.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
     if (icon != null) {
       ImageView v = new ImageView(a);
-      v.setImageDrawable(k.glyph(icon, 21, Ink.WARM));
+      v.setImageDrawable(k.glyph(icon, 21, k.accent));
       k.add(l, v, 24, 24);
       k.gap(l, 13);
     }
@@ -158,17 +158,15 @@ public final class Panel {
             least,
             most,
             now,
-            (n, up) -> {
-              v.setText(n + unit);
-              slid.to(n, up);
-            });
+            slid);
+    s.shown = (n, up) -> v.setText(n + unit);
     k.add(in, s, -1, 40);
     return s;
   }
 
   public void title(LinearLayout in, String s) {
     k.gap(in, 8);
-    k.put(in, k.strong(s, 13, Ink.WARM));
+    k.put(in, k.strong(s, 13, k.accent));
     k.gap(in, 6);
   }
 }

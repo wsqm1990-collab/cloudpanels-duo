@@ -71,7 +71,7 @@ final class Slate extends View {
     this.d = d;
     guide = new Guide(this);
     setFocusable(true);
-    setContentDescription("Folha");
+    setContentDescription("Folha de desenho");
     to.reset();
   }
 
