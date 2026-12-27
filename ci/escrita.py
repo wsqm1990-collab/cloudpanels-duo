@@ -303,7 +303,7 @@ def passos(passo):
         toca('Hora 10', exato=True)
         toca('Minuto 5', exato=True)
         toca('Pronto', exato=True)
-        toca('30 minutos antes', exato=True)
+        toca('30 minutos antes' if acha('30 minutos antes', exato=True) else 'Sem lembrete', exato=True)
         toca('Na hora', exato=True)
         toca('Salvar', exato=True, depois=1)
         tecla(4, 1)
