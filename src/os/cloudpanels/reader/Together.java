@@ -257,7 +257,7 @@ public final class Together {
           Places.Place m = places.get(i.id);
           if (m.change <= 0) return null;
           Sync.Place p = new Sync.Place();
-          p.count = Math.max(1, m.total);
+          p.count = Math.max(1, m.about());
           p.page = Math.min(m.page, p.count - 1);
           p.panel = Math.max(0, m.panel);
           p.whole = m.panel < 0;

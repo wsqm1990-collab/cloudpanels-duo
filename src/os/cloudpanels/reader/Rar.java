@@ -201,6 +201,13 @@ final class Rar {
     return false;
   }
 
+  /** About how many pages, while the list goes on: by how much of the file those found take. */
+  synchronized int guess() {
+    int n = pages.size();
+    if (complete || n < 1 || at < 1) return n;
+    return (int) Math.max(n + 1, Math.min(ArchiveIndex.LIMIT, Math.round(n * (double) source.size() / at)));
+  }
+
   private void add(Page p) throws IOException {
     check(pages.size() < ArchiveIndex.LIMIT);
     p.key = Names.key(p.name);

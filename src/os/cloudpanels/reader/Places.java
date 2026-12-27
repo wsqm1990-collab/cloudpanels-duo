@@ -12,7 +12,8 @@ import java.util.concurrent.*;
 public final class Places {
   /** Never changed once given out: a new one takes its place. */
   static final class Place {
-    int page, total, panel; // From zero. Panel -1: the whole page.
+    int page, panel; // From zero. Panel -1: the whole page.
+    int total; // Pages in the comic. Below zero: about that many, by the size of the file.
     boolean done, fav, later;
     long time; // When it was last read, here or on another device. Zero: not started.
     long change; // When the place itself last changed, for the other devices.
@@ -28,6 +29,15 @@ public final class Places {
       p.time = time;
       p.change = change;
       return p;
+    }
+
+    int about() {
+      return Math.abs(total);
+    }
+
+    /** From 0 to 1, for the bar on the cover. */
+    float part() {
+      return !started() ? 0 : total == 0 ? .03f : Math.min(1, (page + 1f) / about());
     }
 
     boolean started() {

@@ -68,6 +68,8 @@ final class Pages implements Runnable {
 
   /** How many pages, as far as known. Until complete, it only grows. */
   volatile int count;
+  /** The same by the size of the file, before all were found. */
+  volatile int about;
   volatile boolean complete;
 
   Pages(Context c, Book book, Stash stash, Screen screen, int limit, int first, int total) {
@@ -240,6 +242,7 @@ final class Pages implements Runnable {
     boolean whole = book.complete(), ended = whole && !complete;
     int n = book.count();
     if (whole || n > count) count = n;
+    about = book.guess();
     if (whole) complete = true;
     long t = SystemClock.elapsedRealtime();
     if (ended && book.name(0).length() > 0) renumber();

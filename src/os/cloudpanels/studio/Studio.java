@@ -539,9 +539,9 @@ public class Studio extends Skin {
          subtitle=currentArt()==null?"Meus desenhos":pref.getString("lastArtName","Último desenho");
        }else{
          n=reading.getInt("ultimaPagina",0);total=reading.getInt("ultimaTotal",0);
-         subtitle=n<1||total<1?"Minha biblioteca do MEGA":reading.getString("ultimaTitulo","Última leitura");
+         subtitle=n<1||total==0?"Minha biblioteca do MEGA":reading.getString("ultimaTitulo","Última leitura");
        }
-       setContentDescription((drawing?"Desenhar. ":"Ler. ")+subtitle+(!drawing&&n>0&&total>0?". Página "+n+" de "+total:"")+(drawing?". Segure para a galeria.":". Segure para a biblioteca."));
+       setContentDescription((drawing?"Desenhar. ":"Ler. ")+subtitle+(!drawing&&n>0&&total!=0?". Página "+n+(total>0?" de "+total:""):"")+(drawing?". Segure para a galeria.":". Segure para a biblioteca."));
        picture();
        invalidate();
     }
@@ -654,17 +654,18 @@ public class Studio extends Skin {
       paint.setTypeface(normal);
       paint.setTextSize(dp(width < 420 ? 14 : 16));
       paint.setColor(0xffebf1ff);
-      String tail=!drawing&&n>0&&total>0?"   ·   "+n+" / "+total:"";
+      // Below zero: the comic was closed before all its pages were counted, and this is a guess.
+      String tail=drawing||n<1||total==0?"":total>0?"   ·   "+n+" / "+total:"   ·   Pág. "+n;
       float room=Math.max(dp(20),w-2*x-dp(62)-paint.measureText(tail));
       int fit=paint.breakText(subtitle,true,room,null);
       String label=fit<subtitle.length()?subtitle.substring(0,Math.max(0,paint.breakText(subtitle,true,Math.max(1,room-paint.measureText("…")),null)))+"…":subtitle;
       c.drawText(label+tail,x,y,paint);
-      if(!drawing&&n>0&&total>0&&h>dp(125)){
+      if(!drawing&&n>0&&total!=0&&h>dp(125)){
          float end=w-x-dp(66),dy=h-dp(11);
          paint.setColor(0x60445264);
          c.drawRect(x,dy,end,dy+dp(3),paint);
          paint.setColor(LIME);
-         c.drawRect(x,dy,x+(end-x)*Math.min(1f,n/(float)total),dy+dp(3),paint);
+         c.drawRect(x,dy,x+(end-x)*Math.min(1f,n/(float)Math.abs(total)),dy+dp(3),paint);
       }
       float cx = w - x - dp(22), cy = y - dp(25);
       paint.setColor(tone);

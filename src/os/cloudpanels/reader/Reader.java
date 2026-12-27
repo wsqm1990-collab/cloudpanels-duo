@@ -156,7 +156,7 @@ final class Reader implements Pages.Screen {
     wake();
     Places.Place at = places.get(book.id);
     page = at.page;
-    total = at.total;
+    total = Math.max(0, at.total);
     int panel = guided ? at.panel : 0;
     // Read to the end before: again from the start.
     if (at.done && total > 0 && page >= total - 1) page = panel = 0;
@@ -215,10 +215,17 @@ final class Reader implements Pages.Screen {
     guide.setBackground(a.shape(guided ? LIME : RAISED, 12, 0));
   }
 
+  /** The number to write down. Below zero while it is a guess: the file is still being looked through. */
+  private int count(Places.Place old) {
+    if (known()) return pages.count;
+    if (old.total > 1 && old.total >= total) return old.total;
+    return -Math.max(page + 2, pages.about > 0 ? pages.about : -old.total);
+  }
+
   void remember() {
     if (!ready || stopped || finished) return;
     Places.Place old = places.get(book.id);
-    int panel = guided ? which : 0, count = known() ? pages.count : Math.max(old.total, total);
+    int panel = guided ? which : 0, count = count(old);
     boolean moved = old.page != page || old.panel != panel || old.time == 0;
     if (moved || old.total != count) {
       Places.Place now = old.copy();

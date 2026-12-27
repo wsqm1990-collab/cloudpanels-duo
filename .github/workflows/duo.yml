@@ -51,7 +51,7 @@ jobs:
         run: |
           export BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
           ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/ensaio.log
-          ENSAIO=rede bash build.sh 2>&1 | tee ci-out/rede.log
+          BUILD_NUMBER=5 ENSAIO=rede bash build.sh 2>&1 | tee ci-out/rede.log
           if [ "$ASSINADO" = true ]; then export KEYSTORE="$PWD/chave.p12"; fi
           bash build.sh 2>&1 | tee ci-out/montar.log
           rm -f chave.p12

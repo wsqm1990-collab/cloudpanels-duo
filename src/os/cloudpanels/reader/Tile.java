@@ -67,7 +67,7 @@ final class Tile extends View implements Covers.Frame {
     Places.Place p = a.places.get(book.id);
     done = p.done;
     fav = p.fav;
-    read = p.started() ? Math.min(1, (p.page + 1f) / Math.max(1, p.total)) : 0;
+    read = p.part();
     String node = book.remote != null ? book.remote.node : null;
     saved = node != null && Saver.has(a, node);
     int before = percent;

@@ -137,9 +137,14 @@ public final class Updater {
           } finally {
             h.disconnect();
           }
-          ArchiveIndex.check(part.length() == f.size && ours(c, part));
-          apk.delete();
-          ArchiveIndex.check(part.renameTo(apk));
+          ArchiveIndex.check(part.length() == f.size);
+          boolean ours = ours(c, part);
+          if (!ours) part.delete();
+          else {
+            apk.delete();
+            ArchiveIndex.check(part.renameTo(apk));
+          }
+          if (!ours) bad = "O arquivo chegou, mas não tem a assinatura deste app. Nada foi instalado.";
         } catch (Exception e) {
           part.delete();
           bad = Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";

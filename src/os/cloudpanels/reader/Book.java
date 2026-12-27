@@ -265,6 +265,11 @@ final class Book {
     return single ? 1 : zip != null ? zip.count() : rar != null ? rar.count() : pdf != null ? pdf.pages : 0;
   }
 
+  /** The number of pages, or about how many while they are still being found. */
+  synchronized int guess() {
+    return rar != null ? rar.guess() : count();
+  }
+
   synchronized boolean complete() {
     return rar == null || rar.complete();
   }

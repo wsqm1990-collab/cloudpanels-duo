@@ -445,6 +445,7 @@ def main():
         assert t.index('Avulsa pequena. 2º') < t.index('Saga Omnibus 2. 3º') < t.index('Zine. 4º'), t
         assert 'A PRÓXIMA DA ORDEM' in t, t
         segura('Avulsa pequena. ')
+        espera('Ler agora')
         tecla(4)
         segura('Saga Omnibus 2. ')
         espera('Capítulo 3')
@@ -494,6 +495,42 @@ def main():
             tecla(4, 1)
         finally:
             mesa(set={'down': False})
+
+    @passo('fechar antes de contar as páginas não inventa um total', 'conta')
+    def _():
+        fecha()
+        abre()
+        segura('Ler. ')
+        espera('Pasta Omnibus', 25)
+        espera('Avulsa pequena. ')
+        time.sleep(1)
+        mesa(set={'delay': 2500})
+        try:
+            toca('Avulsa pequena. ', depois=4)
+            n, de = pagina()
+            assert (n, de) == (1, '…'), (n, de)
+            tecla(4)
+            espera('Avulsa pequena. Pág. 1', 15)
+            t = [v for v in textos() if v.startswith('Avulsa pequena. ') and 'Pág. 1' in v]
+            assert t and not any('/' in v for v in t), t
+            foto('fechou-cedo')
+        finally:
+            mesa(set={'delay': 60})
+        fim = time.time() + 40
+        while True:
+            meu = [v for v in mesa(get=1)['shared']['data']['progress'].values() if v['name'] == 'Avulsa pequena.cbr']
+            if meu:
+                break
+            assert time.time() < fim, 'a página não chegou à conta'
+            time.sleep(1)
+        assert meu[0]['page'] == 0 and 14 <= meu[0]['pageCount'] <= 28, meu
+        toca('Avulsa pequena. ', depois=3)
+        fim = time.time() + 25
+        while pagina()[1] != '20':
+            assert time.time() < fim, 'a contagem não terminou'
+        tecla(4)
+        espera('Avulsa pequena. Pág. 1 / 20', 15)
+        return f"pela metade, estimou {meu[0]['pageCount']} de 20"
 
     @passo('desenhar: a mão apoiada não apaga nem risca', 'desenho')
     def _():
@@ -612,8 +649,17 @@ def main():
         tecla(4)
         segura('CloudPanels. Mantenha')
         toca('Procurar versão nova')
-        espera('já está na versão mais nova', 40)
+        fim = time.time() + 40
+        while not acha('já está na versão mais nova') and not acha('Baixar e instalar'):
+            assert time.time() < fim, textos()[:14]
         foto('atualizar')
+        if not acha('Baixar e instalar'):
+            return 'nada publicado ainda'
+        # A do ensaio é velha de propósito e tem outra assinatura: tem de baixar inteira e recusar.
+        toca('Baixar e instalar')
+        espera('não tem a assinatura deste app', 120)
+        foto('atualizar-recusada')
+        return 'baixou inteira; com outra assinatura, não instala'
 
     print(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}')
     open(f'{OUT}/roteiro.txt', 'a').write(f'\n{feitos} certos, {len(falhas)} falhas: {falhas}\n')

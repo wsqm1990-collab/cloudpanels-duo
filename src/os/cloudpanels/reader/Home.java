@@ -1621,7 +1621,7 @@ public final class Home extends Activity {
                 String id = en.getKey();
                 Places.Place at = en.getValue();
                 if (at.time > 0 || at.page > 0)
-                  data.put(id + ".time", at.time).put(id + ".page", at.page).put(id + ".total", at.total).put(id + ".panel", at.panel);
+                  data.put(id + ".time", at.time).put(id + ".page", at.page).put(id + ".total", Math.max(0, at.total)).put(id + ".panel", at.panel);
                 if (at.done) data.put(id + ".done", true);
                 if (at.fav) data.put(id + ".fav", true);
                 if (at.later) data.put(id + ".later", true);

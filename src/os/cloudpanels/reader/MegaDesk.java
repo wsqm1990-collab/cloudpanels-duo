@@ -796,7 +796,9 @@ final class MegaDesk {
     LinearLayout head = a.stack();
     if (search.isEmpty() && path.equals(root) && last != null) {
       Book resume = last;
-      a.put(head, a.resume(resume, () -> a.start(resume)));
+      View card = a.resume(resume, () -> a.start(resume));
+      held(card, () -> options(resume));
+      a.put(head, card);
       a.space(head, 14);
     }
     a.space(head, 4);
@@ -925,7 +927,9 @@ final class MegaDesk {
       count.setText("‹  Coleções   ·   " + files.size() + (files.size() == 1 ? " HQ" : " HQs"));
       if (next != null) {
         final Book go = next;
-        a.put(head, a.resume(go, order.ordered ? "A PRÓXIMA DA ORDEM" : "PARA LER AGORA", () -> a.start(go)));
+        View card = a.resume(go, order.ordered ? "A PRÓXIMA DA ORDEM" : "PARA LER AGORA", () -> a.start(go));
+        held(card, () -> options(go, tips.get(go.id)));
+        a.put(head, card);
         a.space(head, 14);
       }
       if (missing > 0)
@@ -969,6 +973,14 @@ final class MegaDesk {
     a.add(body, listView, -1, 0, 1);
     int[] at = spots.get(spot());
     if (at != null) listView.setSelectionFromTop(at[0], at[1]);
+  }
+
+  private void held(View v, Runnable what) {
+    v.setOnLongClickListener(
+        x -> {
+          what.run();
+          return true;
+        });
   }
 
   private static String plain(String file) {
