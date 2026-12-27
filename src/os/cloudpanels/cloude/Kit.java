@@ -652,6 +652,7 @@ public final class Kit {
       many.removeHeaderView(body);
       outer.removeView(many);
       many = null;
+      body.setAccessibilityDelegate(null); // The list spoke for it, and who hears the screen would find it empty.
       body.setPadding(body.getPaddingLeft(), body.getPaddingTop(), body.getPaddingRight(), dp(20));
       scroll.addView(body, new ScrollView.LayoutParams(-1, -2));
       add(outer, scroll, FILL, WRAP, 1);

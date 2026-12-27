@@ -55,20 +55,18 @@ final class Library {
     private final Map<String, Book> ids = new HashMap<>(), nodes = new HashMap<>();
     private Map<Long, Book> names;
 
+    /** from: the comics of each place, and then the ones of the tablet. Each of them is in order already. */
     Stock(List<List<Book>> from) {
-      int some = 0;
       boolean none = true;
-      for (List<Book> l : from) {
-        if (!l.isEmpty()) some++;
+      for (List<Book> l : from)
         for (Book b : l)
           if (!ids.containsKey(b.id)) {
             ids.put(b.id, b);
             all.add(b);
             none &= b.sample;
           }
-      }
       empty = none;
-      if (some > 1) Book.sort(all);
+      if (from.size() > 2 || from.size() == 2 && !from.get(1).isEmpty()) Book.sort(all);
       for (int i = 0; i < all.size(); i++) {
         Book b = all.get(i);
         b.order = i;
