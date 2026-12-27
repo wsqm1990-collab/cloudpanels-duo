@@ -4,7 +4,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam: 
 
 **Desenhar: a Brisa**
 - 48 pincéis em 8 conjuntos, do lápis ao nanquim, à aquarela e à retícula, e uma oficina para mudar cada um e guardar os seus.
-- Pincéis do Procreate: um arquivo `.brush` ou `.brushset` que chega por Bluetooth abre direto no estúdio. E qualquer imagem pode virar um carimbo, a forma de um pincel ou o papel dele.
+- Pincéis e paletas do Procreate: um arquivo `.brush`, `.brushset` ou `.swatches` que chega por Bluetooth abre direto no estúdio. E qualquer imagem pode virar um carimbo, a forma de um pincel ou o papel dele.
 - Camadas com 26 jeitos de misturar, máscara, máscara de recorte, travar a transparência e referência.
 - Seleção automática, à mão livre, retângulo e elipse. Transformar com distorção e deformação.
 - Cores em disco, clássico, harmonia, valores e paletas. Arraste a cor para a folha e ela preenche.

@@ -644,6 +644,24 @@ def passos(passo):
         tecla(4)
         return f'triângulo: {alto} pontos em cima, {baixo} embaixo'
 
+    @passo('desenho: uma paleta do Procreate entra nas cores', 'desenho')
+    def _():
+        import pincel as fora
+        fora.paleta(f'{OUT}/Ensaio.swatches')
+        adb('push', f'{OUT}/Ensaio.swatches', f'{EXTERNO}/Download/Ensaio.swatches')
+        toca('Galeria', exato=True, depois=2)
+        sh(f"am start -W -a android.intent.action.VIEW -t application/octet-stream -d 'file://{EXTERNO}/Download/Ensaio.swatches' -n {PKG}/os.cloudpanels.brisa.Gallery")
+        espera('Pôr do sol, com 3 cores', 40)
+        foto('paleta-de-fora')
+        toca('Entendi', exato=True)
+        toca([x for x in textos() if x.startswith('Desenho ')][0], exato=True)
+        espera('Camadas', 30, exato=True)
+        barra('Cor')
+        toca('Paletas', exato=True)
+        espera('Pôr do sol')
+        foto('paletas')
+        tecla(4)
+
     @passo('desenho: um carimbo feito de uma imagem do tablet', 'desenho')
     def _():
         from PIL import Image, ImageDraw
@@ -658,7 +676,11 @@ def passos(passo):
         foto('novo-pincel')
         toca('Um carimbo, a partir de uma imagem', exato=True, depois=3)
         foto('android-escolher-imagem')
-        toca('carimbo', 15, depois=3)
+        # Entre as recentes, o Android 4.4 só escreve a hora de cada imagem.
+        fim = time.time() + 20
+        while not [x for x in textos() if re.fullmatch(r'\d+:\d\d [AP]M', x)]:
+            assert time.time() < fim, textos()[:14]
+        toca([x for x in textos() if re.fullmatch(r'\d+:\d\d [AP]M', x)][0], exato=True, depois=3)
         espera('Risque aqui para experimentar', 30)
         time.sleep(1)
         foto('oficina-carimbo')

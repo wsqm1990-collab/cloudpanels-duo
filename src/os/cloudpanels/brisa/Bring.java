@@ -45,6 +45,36 @@ final class Bring {
     return out;
   }
 
+  /** A palette made for Procreate goes among his own. Null: this file is not one. Otherwise, what to tell him. */
+  static String palette(File f, android.content.SharedPreferences p) {
+    try (ZipFile z = new ZipFile(f)) {
+      byte[] b = bytes(z, "Swatches.json", 4 << 20);
+      if (b == null) return null;
+      Object o = new org.json.JSONTokener(new String(b, "UTF-8")).nextValue();
+      org.json.JSONArray all = o instanceof org.json.JSONArray ? (org.json.JSONArray) o : new org.json.JSONArray().put(o);
+      StringBuilder said = new StringBuilder();
+      for (int i = Math.min(all.length(), 30) - 1; i >= 0; i--) {
+        org.json.JSONObject one = all.optJSONObject(i);
+        org.json.JSONArray s = one == null ? null : one.optJSONArray("swatches");
+        List<Integer> colors = new ArrayList<>();
+        for (int k = 0; s != null && k < Math.min(s.length(), 200); k++) {
+          org.json.JSONObject c = s.optJSONObject(k);
+          if (c == null || !c.has("hue")) continue; // An empty place.
+          float[] hsv = {(float) (c.optDouble("hue", 0) * 360) % 360, in((float) c.optDouble("saturation", 0), 0, 1), in((float) c.optDouble("brightness", 0), 0, 1)};
+          colors.add(Color.HSVToColor(hsv));
+        }
+        if (colors.isEmpty()) continue;
+        String name = one.optString("name", "Paleta");
+        if (name.length() > 40) name = name.substring(0, 40);
+        Colors.join(p, name, colors);
+        said.insert(0, (said.length() > 0 ? name + ", com " + colors.size() + " cores; " : name + ", com " + colors.size() + " cores"));
+      }
+      return said.length() == 0 ? null : said.toString();
+    } catch (IOException | org.json.JSONException | RuntimeException no) {
+      return null;
+    }
+  }
+
   private static String order(ZipFile z) {
     try {
       byte[] b = bytes(z, "brushset.plist", 1 << 20);

@@ -40,6 +40,7 @@
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.cpstudio"/>
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brush"/>
         <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brushset"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.swatches"/>
         <data android:scheme="content" android:mimeType="image/vnd.adobe.photoshop"/>
       </intent-filter>
       <intent-filter>

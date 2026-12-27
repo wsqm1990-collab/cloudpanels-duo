@@ -793,7 +793,7 @@ public final class Gallery extends Activity {
 
   private void bring() {
     Kit.Sheet s = k.sheet("Trazer");
-    s.say("Projetos da Brisa (.cpstudio), arquivos PSD do Procreate ou do Photoshop, com as camadas, imagens e pincéis do Procreate (.brush e .brushset).");
+    s.say("Projetos da Brisa (.cpstudio), arquivos PSD do Procreate ou do Photoshop, com as camadas, imagens, pincéis (.brush e .brushset) e paletas (.swatches) do Procreate.");
     s.go("Escolher o arquivo", "file", Kit.MAIN, () -> ask("*/*", FILE));
     s.show();
   }
@@ -870,6 +870,7 @@ public final class Gallery extends Activity {
           File got = null, t = null;
           boolean picture = false;
           List<Brush> more = new ArrayList<>();
+          String palette = null;
           try {
             android.database.Cursor q = getContentResolver().query(u, new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
             if (q != null) {
@@ -902,6 +903,8 @@ public final class Gallery extends Activity {
               } finally {
                 w.close();
               }
+            } else if (head[0] == 'P' && head[1] == 'K' && (palette = Bring.palette(t, p)) != null) {
+              got = null;
             } else if (head[0] == 'P' && head[1] == 'K' && Bring.is(t)) {
               Tips.home(this);
               more.addAll(Bring.read(t));
@@ -928,11 +931,19 @@ public final class Gallery extends Activity {
           File done = got;
           String why = bad;
           boolean pic = picture;
+          String colors = palette;
           handler.post(
               () -> {
                 s.close();
                 if (!more.isEmpty()) {
                   brushes(more);
+                  return;
+                }
+                if (colors != null) {
+                  Kit.Sheet q = k.sheet("Paleta nova");
+                  q.say(colors + ".\n\nEstá no estúdio: toque na cor, no alto, e em Paletas.");
+                  q.go("Entendi", null, Kit.MAIN, () -> {});
+                  q.show();
                   return;
                 }
                 if (pic) photo(u);

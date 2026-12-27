@@ -36,6 +36,13 @@ def conjunto(para):
         z.writestr('C/Brush.archive', b'bplist00 estragado de proposito, para os outros entrarem assim mesmo')
 
 
+def paleta(para):
+    import json
+    cor = lambda h, s, b: {'hue': h, 'saturation': s, 'brightness': b, 'alpha': 1, 'colorSpace': 0}
+    with zipfile.ZipFile(para, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('Swatches.json', json.dumps([{'name': 'Pôr do sol', 'swatches': [cor(.05, .8, .95), cor(.1, .6, 1), None, cor(.72, .5, .3)]}]))
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 2:
         open(sys.argv[2], 'wb').write(arquivo('Triângulo ✎', dynamicsJitterHue=.25, shapeCount=3))
