@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ${{ 'velha' }}
+  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || 'telas' }}
   cancel-in-progress: true
 defaults:
   run:
@@ -66,4 +66,4 @@ jobs:
           git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Vistas ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-trabalho
+          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || 'vistas' }}

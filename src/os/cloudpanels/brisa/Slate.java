@@ -6,6 +6,7 @@ import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
 import os.cloudpanels.reader.Meter;
+import os.cloudpanels.cloude.Hand;
 
 /**
  * The sheet on the screen, and the hand over it. One finger or the pen draws; two move, turn and bring
@@ -59,17 +60,18 @@ final class Slate extends View {
   Guide guide;
 
   // Settings, kept by Atelier.
-  boolean penOnly, guard = true, holdPick = true, holdShape = true;
+  boolean penOnly, holdPick = true, holdShape = true;
   /** The sheet is changing its size: nobody looks at it meanwhile. */
   boolean frozen;
-  float usual;
-  int known;
+  /** Who is on the sheet: the pen, the fingers or the side of the hand. */
+  final Hand hand;
 
   Slate(Atelier a, Work d) {
     super(a);
     this.a = a;
     this.d = d;
     guide = new Guide(this);
+    hand = new Hand(new Fingers(), a.k.density);
     setFocusable(true);
     setContentDescription("Folha de desenho");
     to.reset();
@@ -383,7 +385,8 @@ final class Slate extends View {
       }
     } else finish(commit);
     picking = false;
-    hand = hand == NONE ? NONE : GONE;
+    busy = false;
+    hand.stop();
     settle();
   }
 
@@ -393,7 +396,7 @@ final class Slate extends View {
   private float restX, restY;
 
   private void still() {
-    if (hand != DRAW && hand != MAYBE) return;
+    if (!busy) return;
     if (travel < dp(9)) {
       if (!holdPick || mode != null || picker || a.revealing) return;
       finish(false);
@@ -426,28 +429,19 @@ final class Slate extends View {
 
   // ---- Who touches the sheet -----------------------------------------------------------------------------------
 
-  /** DRAW: one pointer draws. TWO: the sheet moves. MAYBE: a second one came, not clear for what. GONE: nothing more until all are up. */
-  private static final int NONE = 0, DRAW = 1, TWO = 2, MAYBE = 3, REST = 4, GONE = 5, MORE = 6;
-  private int hand = NONE, drawer = -1, other = -1, most;
-  private long came, twoAt, touched;
-  private float farX, farY, lastX, lastY, travel, atX, atY, thenX, thenY, sizes, midX, midY, dist, angle, startDist;
-  private int counted;
-  private boolean moved, perfect;
+  /** One of them is doing something on the sheet. */
+  private boolean busy;
+  private long touched;
+  private float farX, farY, lastX, lastY, travel, midX, midY, dist, angle, startDist;
+  private boolean perfect;
   private final Matrix grip = new Matrix();
 
   private static float len(float x, float y) {
     return (float) Math.sqrt(x * x + y * y);
   }
 
-  private void two(MotionEvent e, int i, int j) {
-    if (mode != null && hand == DRAW) mode.cancel();
-    finish(false);
-    picking = false;
-    hand = TWO;
-    drawer = e.getPointerId(i);
-    other = e.getPointerId(j);
-    moved = false;
-    twoAt = e.getEventTime();
+  private void grip(MotionEvent e, int i, int j) {
+    hold();
     midX = (e.getX(i) + e.getX(j)) / 2;
     midY = (e.getY(i) + e.getY(j)) / 2;
     dist = startDist = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
@@ -455,20 +449,8 @@ final class Slate extends View {
     grip.set(to);
   }
 
-  private void pinch(MotionEvent e) {
-    int i = e.findPointerIndex(drawer), j = e.findPointerIndex(other);
-    if (i < 0 || j < 0) return;
+  private void pinch(MotionEvent e, int i, int j) {
     float x = (e.getX(i) + e.getX(j)) / 2, y = (e.getY(i) + e.getY(j)) / 2, span = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
-    if (!moved) {
-      if (len(x - midX, y - midY) <= dp(8) && Math.abs(span - dist) <= dp(10)) return;
-      moved = true;
-      hold();
-      // From here on, so that it does not jump.
-      midX = x;
-      midY = y;
-      dist = span;
-      angle = (float) Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i));
-    }
     float s = span / dist, now = (float) Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i));
     float[] v = new float[9];
     grip.getValues(v);
@@ -504,65 +486,50 @@ final class Slate extends View {
     return e.getToolType(i) == MotionEvent.TOOL_TYPE_STYLUS;
   }
 
-  /** Much wider than what draws here: the side of the hand. Only once that is known. */
-  private boolean palm(MotionEvent e, int i) {
-    return guard && known >= 3 && !pen(e, i) && e.getTouchMajor(i) > Math.max(dp(45), usual * 2.1f);
-  }
-
   private float pressure(MotionEvent e, int i, int h) {
     if (!pen(e, i)) return 1;
     float p = h < 0 ? e.getPressure(i) : e.getHistoricalPressure(i, h);
     return p <= 0 ? 1 : Math.min(1, p);
   }
 
-  /** Pointer i starts to draw. */
-  private void start(MotionEvent e, int i) {
-    hand = REST;
-    if (penOnly && !pen(e, i)) return;
-    float[] p = at(e.getX(i), e.getY(i));
+  /** Pointer i starts to draw, at sx, sy. False: it does not. */
+  private boolean start(MotionEvent e, int i, float sx, float sy, long time) {
+    busy = false;
+    if (penOnly && !pen(e, i)) return false;
+    float[] p = at(sx, sy);
     float x = p[0], y = p[1];
-    drawer = e.getPointerId(i);
-    came = e.getEventTime();
-    t0 = came;
-    farX = lastX = restX = e.getX(i);
-    farY = lastY = restY = e.getY(i);
-    travel = sizes = 0;
-    counted = 0;
+    t0 = time;
+    farX = lastX = restX = sx;
+    farY = lastY = restY = sy;
+    travel = 0;
     if (picker) {
-      hand = DRAW;
       picking = true;
       found = a.color;
       a.colorBefore = a.color;
       look(farX, farY);
-      return;
+      return busy = true;
     }
     if (mode != null) {
-      hand = DRAW;
       mode.down(x, y);
-      return;
+      return busy = true;
     }
     if (waiting) {
-      if (a.shaping && form.grab(x, y, dp(26) / zoom)) {
-        hand = DRAW;
-        return;
-      }
+      if (a.shaping && form.grab(x, y, dp(26) / zoom)) return busy = true;
       dry();
       if (a.wasShaping) { // The touch that ends the editing does not draw.
         a.wasShaping = false;
-        return;
+        return false;
       }
     }
     if (source != null && Math.hypot(x - source[0], y - source[1]) * zoom < dp(26)) {
-      hand = DRAW;
       ringing = true;
-      return;
+      return busy = true;
     }
     String no = a.forbidden();
     if (no != null) {
       a.k.toast(no);
-      return;
+      return false;
     }
-    hand = DRAW;
     if (source != null) {
       Engine.cloneFrom(d.doc, d.now().target(), Math.round(source[0] - x), Math.round(source[1] - y));
       sourceNow = source.clone();
@@ -571,78 +538,11 @@ final class Slate extends View {
     begin(x, y, pressure(e, i, -1));
     handler.removeCallbacks(still);
     handler.postDelayed(still, 520);
+    return busy = true;
   }
 
-  private void arrive(MotionEvent e, int i) {
-    if (hand == TWO || hand == MAYBE || hand == GONE || palm(e, i)) return;
-    if (hand == DRAW && form != null && !waiting) {
-      // A second finger makes the shape perfect: a circle, a square, a straight angle.
-      perfect = true;
-      form.perfect();
-      redraw();
-      a.formed(form.name());
-      return;
-    }
-    if (hand != DRAW) {
-      start(e, i); // The hand was resting already, and now comes the pen.
-      return;
-    }
-    int first = e.findPointerIndex(drawer);
-    if (first < 0) return;
-    if (!guard || mode != null) {
-      two(e, first, i);
-      return;
-    }
-    if (travel > dp(12)) return; // A stroke under way goes on, whatever else touches the sheet.
-    float wide = e.getTouchMajor(first), narrow = e.getTouchMajor(i);
-    if (narrow > 0 && wide > dp(45) && wide > narrow * 1.7f) {
-      finish(false); // The side of the hand had come first.
-      start(e, i);
-      return;
-    }
-    if (e.getEventTime() - came < 150) {
-      two(e, first, i);
-      return;
-    }
-    hand = MAYBE;
-    other = e.getPointerId(i);
-    atX = e.getX(first);
-    atY = e.getY(first);
-    thenX = e.getX(i);
-    thenY = e.getY(i);
-  }
-
-  private void motion(MotionEvent e) {
-    if (hand == TWO) {
-      pinch(e);
-      return;
-    }
-    int i = e.findPointerIndex(drawer);
-    if (hand == MAYBE) {
-      int k = e.findPointerIndex(other);
-      if (i < 0 || k < 0) return;
-      float p = len(e.getX(i) - atX, e.getY(i) - atY), q = len(e.getX(k) - thenX, e.getY(k) - thenY);
-      if (p > dp(7) && q > dp(7)) {
-        two(e, i, k);
-        return;
-      }
-      if (Math.max(p, q) < dp(13)) return;
-      hand = DRAW;
-      if (q > p) {
-        // The one that came last is the pen. The other one only rests.
-        finish(false);
-        float x = thenX, y = thenY;
-        start(e, k);
-        if (hand != DRAW) return;
-        if (live) {
-          finish(false);
-          float[] w = at(x, y);
-          begin(w[0], w[1], pressure(e, k, -1));
-        }
-        i = k;
-      }
-    }
-    if (hand != DRAW || i < 0) return;
+  private void motion(MotionEvent e, int i) {
+    if (!busy) return;
     float ex = e.getX(i), ey = e.getY(i);
     travel = Math.max(travel, len(ex - farX, ey - farY));
     lastX = ex;
@@ -656,16 +556,6 @@ final class Slate extends View {
       source = new float[] {p[0], p[1]};
       invalidate();
       return;
-    }
-    float wide = e.getTouchMajor(i);
-    if (mode == null && palm(e, i) && travel < dp(12) && e.getEventTime() - came < 160) {
-      finish(false); // A hand landing: it starts small and spreads.
-      hand = REST;
-      return;
-    }
-    if (wide > 0) {
-      sizes += wide;
-      counted++;
     }
     if (mode != null) {
       for (int h = 0; h < e.getHistorySize(); h++) {
@@ -700,8 +590,12 @@ final class Slate extends View {
       invalidate();
     }
     add(p[0], p[1], pressure(e, i, -1), e.getEventTime() - t0);
+    went(ex, ey, e.getEventTime());
+  }
+
+  private void went(float ex, float ey, long time) {
     send();
-    touched = e.getEventTime();
+    touched = time;
     if (len(ex - restX, ey - restY) > dp(6)) {
       restX = ex;
       restY = ey;
@@ -713,6 +607,7 @@ final class Slate extends View {
   /** The one that was drawing goes up. */
   private void lift(MotionEvent e, int i) {
     handler.removeCallbacks(still);
+    busy = false;
     float[] p = at(e.getX(i), e.getY(i));
     if (sourceNow != null) {
       sourceNow = null; // The ring waits where it was.
@@ -746,89 +641,114 @@ final class Slate extends View {
     }
     add(p[0], p[1], pressure(e, i, -1), e.getEventTime() - t0);
     finish(true);
-    if (counted > 3 && !pen(e, i)) {
-      float wide = sizes / counted;
-      usual = known == 0 ? wide : usual + (wide - usual) * Math.max(.1f, 1f / (known + 1));
-      known = Math.min(known + 1, 1000);
-    }
-  }
-
-  private void leave(MotionEvent e, int i) {
-    int id = e.getPointerId(i);
-    if (hand == TWO && (id == drawer || id == other)) {
-      if (!moved && most == 2 && e.getEventTime() - twoAt < 300) a.step(true);
-      else if (moved && e.getEventTime() - twoAt < 260 && dist < startDist * 1.4f && zoomed(e)) fit();
-      settle();
-      hand = GONE;
-    } else if (hand == DRAW && id == drawer) {
-      lift(e, i);
-      hand = REST;
-    } else if (hand == MAYBE) {
-      if (id == drawer) {
-        lift(e, i);
-        hand = REST;
-      } else if (id == other) hand = DRAW;
-    }
   }
 
   /** A quick pinch, all closed: the whole sheet again. */
-  private boolean zoomed(MotionEvent e) {
-    int i = e.findPointerIndex(drawer), j = e.findPointerIndex(other);
+  private boolean zoomed(MotionEvent e, int i, int j) {
     return i >= 0 && j >= 0 && len(e.getX(i) - e.getX(j), e.getY(i) - e.getY(j)) < startDist * .62f;
   }
 
-  // Three and four fingers.
-  private long threeAt;
-  private float threeY, threeX;
-  private boolean threeMoved;
+  /** What the hand means, on this sheet. */
+  private final class Fingers implements Hand.Sheet {
+    public boolean start(MotionEvent e, int i) {
+      return Slate.this.start(e, i, e.getX(i), e.getY(i), e.getEventTime());
+    }
 
-  private float mean(MotionEvent e, boolean x) {
-    float s = 0;
-    for (int i = 0; i < e.getPointerCount(); i++) s += x ? e.getX(i) : e.getY(i);
-    return s / e.getPointerCount();
-  }
-
-  /** True: it was for more than two fingers. */
-  private boolean many(MotionEvent e) {
-    int act = e.getActionMasked(), n = e.getPointerCount();
-    if (act == MotionEvent.ACTION_POINTER_DOWN && n >= 3) {
-      boolean wide = false;
-      for (int i = 0; i < n; i++) wide |= palm(e, i);
-      if (hand == DRAW && travel > dp(12) || wide || e.getEventTime() - came > 500 && hand != MORE) return false;
-      if (hand != MORE) {
-        if (mode != null && hand == DRAW) mode.cancel();
-        finish(false);
-        settle();
-        threeAt = e.getEventTime();
-        threeMoved = false;
-      }
-      hand = MORE;
-      threeX = mean(e, true);
-      threeY = mean(e, false);
+    public boolean from(MotionEvent e, int i, float[] x, float[] y, long[] t, int n) {
+      if (!Slate.this.start(e, i, x[0], y[0], t[0])) return false;
+      more(e, i, x, y, t, 1, n);
       return true;
     }
-    if (hand != MORE) return false;
-    if (act == MotionEvent.ACTION_MOVE && n == most) {
-      float dx = mean(e, true) - threeX, dy = mean(e, false) - threeY;
-      if (!threeMoved && dy > dp(46) && Math.abs(dx) < dy) {
-        threeMoved = true;
-        a.clipboard();
-      } else if (!threeMoved && Math.abs(dx) > dp(40)) threeMoved = true;
-      if (Math.abs(dx) > dp(60) && Math.abs(dx) > Math.abs(dy) * 1.5f) scrub(dx);
-    }
-    if (act == MotionEvent.ACTION_POINTER_UP || act == MotionEvent.ACTION_UP) {
-      if (!threeMoved && e.getEventTime() - threeAt < 420 && most > 0) {
-        if (most == 3) a.step(false);
-        else if (most >= 4) a.alone();
-        most = 0;
+
+    public void more(MotionEvent e, int i, float[] x, float[] y, long[] t, int k, int n) {
+      if (!live || form != null || mode != null) {
+        motion(e, i);
+        return;
       }
-      if (act == MotionEvent.ACTION_UP) hand = NONE;
+      for (; k < n; k++) {
+        float[] p = at(x[k], y[k]);
+        add(p[0], p[1], pressure(e, i, -1), t[k] - t0);
+        travel = Math.max(travel, len(x[k] - farX, y[k] - farY));
+      }
+      lastX = e.getX(i);
+      lastY = e.getY(i);
+      went(lastX, lastY, e.getEventTime());
     }
-    return true;
+
+    public void draw(MotionEvent e, int i) {
+      motion(e, i);
+    }
+
+    public void lift(MotionEvent e, int i) {
+      Slate.this.lift(e, i);
+    }
+
+    public void drop() {
+      if (mode != null && busy) mode.cancel();
+      if (!waiting) finish(false);
+      else if (busy && form != null) form.drop();
+      picking = ringing = busy = false;
+      sourceNow = null;
+      handler.removeCallbacks(still);
+    }
+
+    public void dot(float x, float y) {
+      if (penOnly || picker || mode != null || waiting || source != null || a.forbidden() != null) return;
+      float[] p = at(x, y);
+      t0 = android.os.SystemClock.uptimeMillis();
+      begin(p[0], p[1], 1);
+      finish(true);
+    }
+
+    public boolean second(MotionEvent e, int i) {
+      if (!busy || form == null || waiting) return false;
+      // A second finger makes the shape perfect: a circle, a square, a straight angle.
+      perfect = true;
+      form.perfect();
+      redraw();
+      a.formed(form.name());
+      return true;
+    }
+
+    public boolean open() {
+      return mode != null || !hand.guard;
+    }
+
+    public void grip(MotionEvent e, int i, int j) {
+      Slate.this.grip(e, i, j);
+    }
+
+    public void pinch(MotionEvent e, int i, int j) {
+      Slate.this.pinch(e, i, j);
+    }
+
+    public void loose(MotionEvent e, int i, int j, long ms) {
+      if (ms < 330 && zoomed(e, i, j)) fit();
+      settle();
+    }
+
+    public void tap(int fingers) {
+      if (fingers == 2) a.step(true);
+      else if (fingers == 3) a.step(false);
+      else a.alone();
+    }
+
+    public void swipe(int fingers, float dx, float dy) {
+      if (!pasted && sweeps == 0 && dy > dp(46) && Math.abs(dx) < dy) {
+        pasted = true;
+        a.clipboard();
+      }
+      if (!pasted && Math.abs(dx) > dp(60) && Math.abs(dx) > Math.abs(dy) * 1.5f) scrub(dx);
+    }
+
+    public void wake(long ms) {
+      handler.postDelayed(() -> hand.tick(android.os.SystemClock.uptimeMillis()), ms);
+    }
   }
 
   private int sweeps;
   private float sweep;
+  private boolean pasted;
 
   /** Three fingers rubbing from side to side: the layer is wiped. */
   private void scrub(float dx) {
@@ -844,50 +764,19 @@ final class Slate extends View {
 
   public boolean onTouchEvent(MotionEvent e) {
     if (d == null || d.doc == 0 || frozen) return true;
-    int act = e.getActionMasked();
     try {
-      int i = e.getActionIndex();
-      if (act == MotionEvent.ACTION_DOWN) {
-        most = 1;
+      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
         sweeps = 0;
-        came = e.getEventTime();
-        perfect = false;
+        pasted = perfect = false;
         a.touched();
       }
-      most = most == 0 ? 0 : Math.max(most, e.getPointerCount());
-      if (many(e)) return true;
-      switch (act) {
-        case MotionEvent.ACTION_DOWN:
-          hand = REST;
-          if (!palm(e, i)) start(e, i);
-          break;
-        case MotionEvent.ACTION_POINTER_DOWN:
-          arrive(e, i);
-          break;
-        case MotionEvent.ACTION_MOVE:
-          motion(e);
-          break;
-        case MotionEvent.ACTION_POINTER_UP:
-          leave(e, i);
-          break;
-        case MotionEvent.ACTION_UP:
-          leave(e, i);
-          if (!waiting) finish(false);
-          hand = NONE;
-          break;
-        case MotionEvent.ACTION_CANCEL:
-          if (mode != null) mode.cancel();
-          if (!waiting) finish(false);
-          picking = false;
-          settle();
-          hand = NONE;
-          break;
-      }
+      hand.touch(e);
+      if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) settle();
     } catch (OutOfMemoryError err) {
       live = false;
       Engine.strokeEnd(d.doc, false, box);
       d.forget();
-      hand = GONE;
+      hand.stop();
       a.k.toast("Pouca memória. Junte camadas ou use uma folha menor.");
     }
     return true;

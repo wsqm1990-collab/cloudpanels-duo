@@ -67,9 +67,9 @@ public final class Writer extends Table {
     setContentView(root);
     leaf = new Leaf(this);
     leaf.penOnly = p.getBoolean("soCaneta", false);
-    leaf.guard = p.getBoolean("guard", true);
-    leaf.usual = p.getFloat("touch", 0);
-    leaf.known = p.getInt("touches", 0);
+    leaf.touch.guard = p.getBoolean("guard", true);
+    leaf.touch.usual = p.getFloat("touch", 0);
+    leaf.touch.known = p.getInt("touches", 0);
     build();
     open(at);
     Health.wake(this);
@@ -297,7 +297,7 @@ public final class Writer extends Table {
   }
 
   protected void keepTools() {
-    p.edit().putInt("tinta", color).putInt("tinta3", second).putInt("caneta", kind).putFloat("canetaGrossa", size).putInt("marcaCor", markColor).putFloat("marcaGrossa", markSize).putFloat("touch", leaf.usual).putInt("touches", leaf.known).apply();
+    p.edit().putInt("tinta", color).putInt("tinta3", second).putInt("caneta", kind).putFloat("canetaGrossa", size).putInt("marcaCor", markColor).putFloat("marcaGrossa", markSize).putFloat("touch", leaf.touch.usual).putInt("touches", leaf.touch.known).apply();
   }
 
   // ---- What the page asks for ---------------------------------------------------------------------------------
@@ -555,8 +555,8 @@ public final class Writer extends Table {
       leaf.penOnly = yes;
       p.edit().putBoolean("soCaneta", yes).apply();
     }));
-    w.with(w.body, null, "Ignorar a palma da mão", null, k.flip("Ignorar a palma da mão", leaf.guard, yes -> {
-      leaf.guard = yes;
+    w.with(w.body, null, "Ignorar a palma da mão", null, k.flip("Ignorar a palma da mão", leaf.touch.guard, yes -> {
+      leaf.touch.guard = yes;
       p.edit().putBoolean("guard", yes).apply();
     }));
     w.line("info", "Gestos", "Dois dedos movem e aproximam; para o lado, viram a página. Toque com dois desfaz, com três refaz. O botão de volume também vira.", () -> {});

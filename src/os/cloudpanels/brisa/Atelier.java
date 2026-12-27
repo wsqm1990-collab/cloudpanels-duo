@@ -167,11 +167,11 @@ public final class Atelier extends Table {
     d.refresh();
     slate = new Slate(this, d);
     slate.penOnly = p.getBoolean("soCaneta", false);
-    slate.guard = p.getBoolean("guard", true);
+    slate.hand.guard = p.getBoolean("guard", true);
     slate.holdPick = p.getBoolean("segurarCor", true);
     slate.holdShape = p.getBoolean("segurarForma", true);
-    slate.usual = p.getFloat("touch", 0);
-    slate.known = p.getInt("touches", 0);
+    slate.hand.usual = p.getFloat("touch", 0);
+    slate.hand.known = p.getInt("touches", 0);
     slate.guide.read(d.extra);
     reel = new Reel(this);
     build();
@@ -543,7 +543,7 @@ public final class Atelier extends Table {
     StringBuilder s = new StringBuilder();
     for (int c : recent) s.append(s.length() == 0 ? "" : ",").append(Integer.toHexString(c));
     e.putInt("ink", color).putInt("tinta2", second).putInt("limiar", threshold).putString("coresUsadas", s.toString());
-    if (slate != null) e.putFloat("touch", slate.usual).putInt("touches", slate.known);
+    if (slate != null) e.putFloat("touch", slate.hand.usual).putInt("touches", slate.hand.known);
     e.apply();
   }
 

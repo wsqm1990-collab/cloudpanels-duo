@@ -234,8 +234,8 @@ final class Actions {
       w.close();
       a.rebuild();
     });
-    flip("Ignorar a palma da mão", "A mão descansa na tela sem riscar.", s.guard, yes -> {
-      s.guard = yes;
+    flip("Ignorar a palma da mão", "A mão descansa na tela sem riscar.", s.hand.guard, yes -> {
+      s.hand.guard = yes;
       a.p.edit().putBoolean("guard", yes).apply();
     });
     flip("Só a caneta desenha", "Para canetas que o tablet reconhece como caneta. O dedo só move a folha.", s.penOnly, yes -> {
@@ -253,8 +253,7 @@ final class Actions {
     flip("Volume desfaz e refaz", "Os botões do lado do tablet.", a.p.getBoolean("volumeDesfaz", true), yes -> a.p.edit().putBoolean("volumeDesfaz", yes).apply());
     w.with(in, null, "Ver espelhado", "Só a vista vira, para achar erros. O desenho não muda.", k.flip("Ver espelhado", s.flip, yes -> s.mirror()));
     w.line(in, "reset", "Aprender a minha mão de novo", "Se a palma estiver riscando, ou o dedo falhando.", () -> {
-      s.known = 0;
-      s.usual = 0;
+      s.hand.forget();
       a.keepTools();
       k.toast("Pronto. Desenhe alguns traços normalmente.");
     });
