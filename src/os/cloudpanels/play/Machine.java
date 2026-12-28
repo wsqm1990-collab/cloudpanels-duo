@@ -92,6 +92,32 @@ public enum Machine {
     return size > 0 && size <= 65536 && size % 1024 == 0 ? ATARI : null;
   }
 
+  /** The library that runs this file. light: with the lighter sound, asked for by him. */
+  String engine(java.io.File f, boolean light) {
+    return this == SNES && (light || helped(f)) ? "snes9xleve" : engine;
+  }
+
+  /** Some cartridges of the Super Nintendo have a processor of their own, and they are twice as heavy. */
+  private static boolean helped(java.io.File f) {
+    try (java.io.RandomAccessFile in = new java.io.RandomAccessFile(f, "r")) {
+      long skip = in.length() % 1024 == 512 ? 512 : 0;
+      for (int at : new int[] {0x7fc0, 0xffc0}) {
+        if (in.length() < skip + at + 0x40) continue;
+        byte[] h = new byte[0x40];
+        in.seek(skip + at);
+        in.readFully(h);
+        // The sum of the file and its opposite are written side by side: that is how one knows that this is the place.
+        int a = h[0x1c] & 255 | (h[0x1d] & 255) << 8, b = h[0x1e] & 255 | (h[0x1f] & 255) << 8;
+        if ((a ^ b) != 0xffff) continue;
+        int kind = h[0x16] & 255;
+        return kind >= 0x13 && kind <= 0x1a || kind == 0x34 || kind == 0x35 || kind == 0x43 || kind == 0x45;
+      }
+    } catch (java.io.IOException e) {
+      return false; // Whoever opens it will say.
+    }
+    return false;
+  }
+
   // ---- What it has to press ------------------------------------------------------------------------
 
   /** A button of the console: what is written on it and which one it is. */

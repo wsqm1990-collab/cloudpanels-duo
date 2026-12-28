@@ -23,6 +23,12 @@ jobs:
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1
           { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > test-out/apt.log 2>&1
           time bash motores/monta.sh 2>&1 | tee test-out/montar.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motores
+          path: |
+            out-motores/armeabi-v7a
+            out-motores/ensaio
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -42,7 +48,7 @@ jobs:
           ram-size: 1024M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: RITMO=1 bash tests/jogos/android.sh x86 test-out/x86
+          script: bash tests/jogos/baixa.sh /tmp/mais | tee test-out/mais.log; RITMO=1 MAIS=/tmp/mais bash tests/jogos/android.sh x86 test-out/x86
       - name: Guardar
         if: always()
         run: |
@@ -54,3 +60,29 @@ jobs:
           git add -f RESUMO.txt teste armeabi-v7a x86 licencas 2>/dev/null || git add -A -f
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Motores ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-motores
+  arm:
+    needs: motores
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: motores
+          path: out-motores
+      - name: Android 4.4 ARM
+        run: |
+          mkdir -p test-out
+          bash tests/jogos/baixa.sh /tmp/mais | tee test-out/mais.log
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
+          { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
+          MAIS=/tmp/mais ARM_MOTORES=1 bash ci/arm.sh 2>&1 | tee test-out/arm.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "motoresarm ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdxq -e /tmp && cp -r /tmp/r/. .
+          git add -f RESUMO.txt teste
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Motores ARM ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-motores-arm

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/../.."
 ABI="$1"; O="$2"; L=/data/local/tmp/jogos; mkdir -p "$O"
 adb shell "rm -r $L" > /dev/null 2>&1; adb shell mkdir -p $L/jogos
 for f in out-motores/ensaio/$ABI/* out-motores/$ABI/*.so tests/jogos/pc.sh tests/jogos/lista.txt; do adb push "$f" $L/ > /dev/null 2>&1; done
-for f in assets/jogos/*.*; do adb push "$f" $L/jogos/ > /dev/null 2>&1; done
+for f in assets/jogos/*.* ${MAIS:+"$MAIS"/*}; do adb push "$f" $L/jogos/ > /dev/null 2>&1; done
+if [ -n "${MAIS:-}" ]; then cat tests/jogos/lista.txt tests/jogos/mais.txt > /tmp/lista.txt; adb push /tmp/lista.txt $L/lista.txt > /dev/null 2>&1; fi
 adb shell "chmod 755 $L $L/pc $L/ritmo"
 # O shell do Android 4.4 é pobre: nada de dirname nem de grep.
 adb shell "cd $L && while read m j q b; do case \$m in fceumm|snes9x|snes9xleve|picodrive|gambatte|gpsp|stella) echo == \$m \$j; mkdir -p saida/\$m-\$j; ./pc $L/lib\$m.so $L/jogos/\$j $L/saida/\$m-\$j \$q \$b < /dev/null; echo codigo \$?;; esac; done < lista.txt" 2>&1 | tr -d '\r' | grep -v -E 'ym2413 state|FM polyphase' | tee "$O/motores.txt"
