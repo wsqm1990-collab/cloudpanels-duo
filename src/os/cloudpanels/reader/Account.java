@@ -269,7 +269,7 @@ final class Account {
 
   // ---- What is in it --------------------------------------------------------------------------------
 
-  /** A folder, or a comic. Everything else in the account is passed over. */
+  /** A folder, a comic or a game. Everything else in the account is passed over. */
   private static final class Node {
     String up, name;
     final boolean folder;
@@ -403,7 +403,7 @@ final class Account {
         byte[] key = names.key(wrapped);
         String title = names.name(n.getString("a"), key);
         // A picture alone may be a page in the folder of a link, but in his whole MEGA it is one of his photos.
-        if (kind == 1 || Cloud.valid(title) && !ArchiveIndex.image(title)) all.put(h, new Node(up, title, kind == 1, size, key));
+        if (kind == 1 || Cloud.valid(title) && !ArchiveIndex.image(title) || os.cloudpanels.play.Machine.file(title, size)) all.put(h, new Node(up, title, kind == 1, size, key));
         else all.remove(h);
         return true;
       } catch (Exception another) {
@@ -510,7 +510,7 @@ final class Account {
     try {
       ByteArrayOutputStream bytes = new ByteArrayOutputStream(nodes.size() * 90 + 256);
       try (DataOutputStream out = new DataOutputStream(bytes)) {
-        out.writeByte(1);
+        out.writeByte(2); // The first ones did not have the games.
         out.writeUTF(root);
         out.writeUTF(point);
         out.writeInt(nodes.size());
@@ -536,7 +536,7 @@ final class Account {
       byte[] b = safe.read(TREE);
       if (b == null) return;
       DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
-      ArchiveIndex.check(in.readByte() == 1);
+      ArchiveIndex.check(in.readByte() == 2);
       String r = in.readUTF(), p = in.readUTF();
       Map<String, Node> all = new HashMap<>();
       for (int i = in.readInt(); i > 0; i--) {
@@ -579,7 +579,7 @@ final class Account {
     Map<String, int[]> many = new HashMap<>();
     Map<String, List<String>> ways = new HashMap<>();
     for (Node n : nodes.values()) {
-      if (n.folder) continue;
+      if (n.folder || !Cloud.valid(n.name)) continue;
       List<String> way = ways.get(n.up);
       if (way == null) ways.put(n.up, way = above(n.up));
       for (String h : way) {
@@ -600,7 +600,18 @@ final class Account {
   }
 
   /** The comics of a folder of the account, the same way they come from a link. */
-  static synchronized ArrayList<Cloud> list(String of) throws Exception {
+  static ArrayList<Cloud> list(String of) throws Exception {
+    return list(of, (n, size) -> Cloud.valid(n));
+  }
+
+  /** What is wanted of the whole account, as it is now. */
+  static synchronized ArrayList<Cloud> games(Cloud.Wanted wanted) throws Exception {
+    seen = false;
+    look();
+    return list(root, wanted);
+  }
+
+  private static synchronized ArrayList<Cloud> list(String of, Cloud.Wanted wanted) throws Exception {
     look();
     Node top = nodes.get(of);
     if (!of.equals(root) && (top == null || !top.folder || above(of).isEmpty())) throw new IOException("mega-9");
@@ -608,7 +619,7 @@ final class Account {
     ArrayList<Cloud> files = new ArrayList<>();
     for (Map.Entry<String, Node> e : nodes.entrySet()) {
       Node n = e.getValue();
-      if (n.folder) continue;
+      if (n.folder || !wanted.is(n.name, n.size)) continue;
       String place = places.get(n.up);
       if (place == null) {
         List<String> up = above(n.up);

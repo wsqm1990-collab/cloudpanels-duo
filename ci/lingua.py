@@ -10,7 +10,7 @@ import glob, json, os, re, struct, sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 IDIOMAS = ('en', 'pt', 'es', 'fr', 'it', 'de')
-erros = []
+erros, avisos = [], []
 
 
 def java_hash(s):
@@ -88,9 +88,10 @@ def main():
         quer = ([] if codigo == 'en' else list(pede)) + ([] if codigo == 'pt' else proprios)
         falta, sobra = [k for k in quer if k not in d], [k for k in d if k not in set(quer)]
         if falta:
-            erros.append(f'{codigo}: faltam {len(falta)}: ' + '; '.join(f'{k!r} ({pede[k][0] if k in pede else "pincéis"})' for k in falta[:12]))
+            # FALTA=1, só nos ensaios rápidos: o que ainda não foi traduzido sai em inglês.
+            (avisos if os.environ.get('FALTA') and codigo != 'pt' else erros).append(f'{codigo}: faltam {len(falta)}: ' + '; '.join(f'{k!r} ({pede[k][0] if k in pede else "pincéis"})' for k in falta[:12]))
         if sobra:
-            erros.append(f'{codigo}: sobram {len(sobra)}, que o código não usa mais: ' + '; '.join(map(repr, sobra[:12])))
+            (avisos if os.environ.get('FALTA') and codigo != 'pt' else erros).append(f'{codigo}: sobram {len(sobra)}, que o código não usa mais: ' + '; '.join(map(repr, sobra[:12])))
         for k, v in d.items():
             if k.startswith('=') or k not in pede:
                 continue
@@ -123,6 +124,7 @@ def main():
         todos.add(codigo)
     if erros:
         sys.exit('\n'.join(erros))
+    print('\n'.join(a[:160] for a in avisos), end='\n' if avisos else '')
     print(f'idiomas: {len(todos)}, com {len(pede)} frases e {len(proprios)} nomes')
 
 
