@@ -26,15 +26,23 @@ def _():
     toca('Pular', S, exato=True, depois=4)
     espera('Desenhar', S)
     toca('Galeria', S, exato=True, depois=4)
-    toca('Testar', S, exato=True, depois=6)
-    espera('Salvar e voltar', S)
+    toca('Brisa, a raposa', S, exato=True, depois=8)
+    fim = time.time() + S
+    while not re.search('As três ferramentas|Camadas', ' '.join(textos())):
+        assert time.time() < fim, textos()[:20]
+        time.sleep(2)
+    if acha('As três ferramentas'):
+        tecla(4, 5)
+    espera('Camadas', S, exato=True)
+    time.sleep(6)
     for k in range(3):
         sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
         time.sleep(3)
     foto('pub-antes-desenho')
-    tecla(4, 6)
-    espera('Galeria  ·  1', S)
+    toca('Galeria', S, exato=True, depois=8)
+    foto('pub-antes-galeria')
     tecla(4, 5)
+    espera('Ajustes', S, exato=True)
     foto('pub-antes-inicio')
     return versao()
 
