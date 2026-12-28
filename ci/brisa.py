@@ -673,7 +673,9 @@ def passos(passo):
         im = Image.new('RGB', (600, 600), (255, 255, 255))
         ImageDraw.Draw(im).ellipse((60, 60, 540, 540), outline=(20, 20, 20), width=70)
         im.save(f'{OUT}/carimbo.png')
-        adb('push', f'{OUT}/carimbo.png', f'{EXTERNO}/Pictures/carimbo.png')
+        # Com a hora do tablet, para ser a mais recente: o adb traria a do computador.
+        adb('push', f'{OUT}/carimbo.png', '/data/local/tmp/carimbo.png')
+        sh(f'cat /data/local/tmp/carimbo.png > {EXTERNO}/Pictures/carimbo.png')
         sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://{EXTERNO}/Pictures/carimbo.png')
         time.sleep(2)
         barra('Pincel')

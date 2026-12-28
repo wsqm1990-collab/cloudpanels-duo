@@ -23,10 +23,12 @@ if 'atualizar' in quais:
     antes.passos(mao.passo)
     adb('uninstall', PKG)
 adb('install', '-r', glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0], timeout=240)
-# À meia-noite, o dia mudava no meio do ensaio, e o que era de hoje virava de ontem.
+# À meia-noite, o dia mudava no meio do ensaio, e o que era de hoje virava de ontem. E sem a hora automática, que o traria de volta.
+sh('settings put global auto_time 0')
 sh(f"date -s {sh('date +%Y%m%d').strip()}.100000")
 sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
 espera('Este é o CLOUDE OS', 40)
+print('     hora do tablet:', sh('date').strip())
 toca('Pular', exato=True)
 espera('Desenhar')
 if 'desenho' in quais:
