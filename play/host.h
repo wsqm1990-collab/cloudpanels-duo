@@ -26,6 +26,10 @@ void host_option(const char *key, const char *value);
 int host_open(const char *engine, const char *game, const char *sys, const char *save);
 void host_close(void);
 void host_reset(void);
+/* The games of more than one disc: which one to begin with, said before opening; how many there are; and to change it. */
+void host_first(int i, const char *path);
+int host_discs(int *now);
+int host_disc(int i);
 /* Runs one picture of the game. draw: 0 when nobody will see it. */
 void host_run(int draw);
 void host_hush(int on);

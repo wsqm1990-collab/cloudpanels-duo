@@ -41,6 +41,20 @@ F(void, close)(JNIEnv *e, jclass k) {
 }
 
 F(void, reset)(JNIEnv *e, jclass k) { host_reset(); }
+
+F(void, first)(JNIEnv *e, jclass k, jint i, jstring path) {
+  const char *a = (*e)->GetStringUTFChars(e, path, NULL);
+  if (a) host_first(i, a);
+  if (a) (*e)->ReleaseStringUTFChars(e, path, a);
+}
+
+/* How many, and which one is in, a thousand times each. */
+F(jint, discs)(JNIEnv *e, jclass k) {
+  int now, n = host_discs(&now);
+  return n * 1000 + now;
+}
+
+F(jboolean, disc)(JNIEnv *e, jclass k, jint i) { return (jboolean) host_disc(i); }
 F(jstring, name)(JNIEnv *e, jclass k) { return (*e)->NewStringUTF(e, host_name()); }
 
 F(void, facts)(JNIEnv *e, jclass k, jdoubleArray out) {

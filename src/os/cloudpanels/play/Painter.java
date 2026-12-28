@@ -62,9 +62,11 @@ public final class Painter extends Service {
     List<Bitmap> all = new ArrayList<>();
     List<Float> worth = new ArrayList<>();
     float most = 0;
+    // A disc takes longer to say its name.
+    int last = m.disc() ? LAST * 3 : LAST, step = m.disc() ? STEP * 2 : STEP;
     Engine.run(78, false);
-    for (int n = 78; n < LAST; n += STEP) {
-      Engine.run(STEP, false);
+    for (int n = 78; n < last; n += step) {
+      Engine.run(step, false);
       Engine.facts(f);
       int w = (int) f[3], h = (int) f[4];
       if (w <= 0 || h <= 0) continue;

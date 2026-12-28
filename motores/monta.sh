@@ -41,6 +41,8 @@ monta snes9xleve snes9x jni "armeabi-v7a x86" || R=1
 monta gambatte gambatte libgambatte/libretro/jni "armeabi-v7a x86" || R=1
 monta gpsp gpsp jni "armeabi-v7a x86" || R=1
 monta stella stella jni "armeabi-v7a x86" || R=1
+# O PlayStation 1 já vem escrito para o processador do tablet, com o desenho feito nas instruções dele.
+monta pcsx pcsx jni "armeabi-v7a x86" || R=1
 # O Mega Drive do tablet tem os dois processadores escritos direto na língua do ARM, do tempo dos videogames de mão:
 # é o dobro da velocidade. Essa parte só o montador do GNU entende. O do emulador é o de C, que serve para ensaiar.
 rapido=(CYCLONE_CC=gcc CYCLONE_CXX=g++ HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1
