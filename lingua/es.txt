@@ -2470,13 +2470,13 @@ Look again	Buscar otra vez
 The game closed by itself	El juego se cerró solo
 Only the game closed: everything else is in its place, and so is what was saved. It may work another way.	Solo se cerró el juego: todo lo demás está en su sitio, y lo guardado también. Puede que funcione de otra manera.
 Try the safe way	Probar del modo seguro
-Start over, without the last moment	Empezar de nuevo, sin el último momento
+Start over, without the last moment	Reiniciar, sin el último momento
 Leave it	Dejarlo
 {0} played	{0} de juego
 The file is not in its place.	El archivo no está en su sitio.
 By {0}. Free: {1}.	De {0}. Libre: {1}.
-Start over	Empezar de nuevo
-Start over?	¿Empezar de nuevo?
+Start over	Reiniciar
+Start over?	¿Reiniciar?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	El juego se abre desde el principio. Lo que guarda el propio cartucho sigue, y los momentos que guardaste también.
 Change the name	Cambiar el nombre
 Name of the game	Nombre del juego

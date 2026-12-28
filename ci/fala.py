@@ -110,6 +110,9 @@ def volta(t, n=0):
         return (t,)
     if '\u200a' in t:  # As letras afastadas das linhas pequenas.
         return tuple('\u200a'.join(x) for x in volta(t.replace('\u200a', ''), n))
+    m = re.fullmatch(r'(.*\S)( +›)', t)  # A seta de seguir em frente.
+    if m and t not in exato:
+        return tuple(x + m.group(2) for x in volta(m.group(1), n))
     m = re.match(r'[·•✓✦] +', t)
     if m and t not in exato:
         return tuple(m.group(0) + x for x in volta(t[m.end():], n))
