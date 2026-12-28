@@ -55,7 +55,7 @@ final class Menu {
     scroll.setVerticalFadingEdgeEnabled(false);
     page = k.pad(k.col(), land ? 20 : 24, 14, land ? 20 : 24, 22);
     scroll.addView(page, new ScrollView.LayoutParams(-1, -2));
-    scroll.setBackgroundColor(0xfa0c131d);
+    scroll.setBackgroundColor(0xff0c131d);
     FrameLayout.LayoutParams at;
     if (land) {
       int w = Math.min(k.dp(500), s.all.getWidth() * 58 / 100);
@@ -151,9 +151,7 @@ final class Menu {
     k.put(page, r);
     k.gap(page, 14);
     r = k.row();
-    TextView go = k.button(T.s("Continue"), "play", Kit.MAIN, this::play);
-    go.setGravity(Gravity.CENTER);
-    k.pad(go, 26, 9);
+    TextView go = k.middle(T.s("Continue"), "play", Kit.MAIN, this::play);
     k.add(r, go, 0, 56, 1.5f);
     k.gap(r, 12);
     k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, () -> s.leave(0)), 0, 56, 1);

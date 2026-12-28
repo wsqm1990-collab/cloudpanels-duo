@@ -11,7 +11,7 @@ import os.cloudpanels.cloude.T;
 
 /** Every game of the shelf, and what is known of each. Only of the main part of the app: the one where the game runs has none. */
 public final class Games {
-  /** The ones that came with the app, whose authors let them go free. The licence of each is in assets/jogos/licencas. */
+  /** The ones that came with the app, whose authors let them go free. The licence of each is in assets/licencas. */
   static final String[][] FREE = {
     {"super-tilt-bro.nes", "Super Tilt Bro", "Sylvain Gadrat", "WTFPL"},
     {"ralph-4.nes", "Ralph 4", "Pubby, MovieMovies1", "MIT, CC BY 4.0"},
@@ -23,7 +23,7 @@ public final class Games {
     {"renegade-rush.gb", "Renegade Rush", "Quinn Painter", "MIT"},
     {"shock-lobster.gb", "Shock Lobster", "Dave VanEe", "zlib"},
     {"tobu-tobu-girl-deluxe.gbc", "Tobu Tobu Girl Deluxe", "Tangram Games, potato-tan", "MIT, CC BY 4.0"},
-    {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "agb, Josh Woodward", "MPL 2.0, CC BY 4.0"},
+    {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "Corwin, Gwilym, Otto Halmén", "MPL 2.0, CC BY 3.0"},
     {"2048.a26", "2048 2600", "Carlos Duarte do Nascimento", "MIT"},
   };
 
@@ -77,11 +77,26 @@ public final class Games {
       found.put(g.id, g);
       more = true;
     }
+    for (String[] f : FREE) dress(f[0]);
     all = sorted(found.values());
     look();
     ready = true;
     if (more) write();
     told();
+  }
+
+  /** The ones that came with the app bring their picture too: the first time, it takes its place on the cartridge. */
+  private void dress(String asset) {
+    File f = new File(Game.root(app), "capas/" + new Game(Machine.named(asset), asset, null, size(asset)).id + ".jpg");
+    if (f.isFile()) return;
+    f.getParentFile().mkdirs();
+    try (InputStream in = app.getAssets().open("jogos/capas/" + asset + ".png")) {
+      byte[] b = new byte[in.available()];
+      new DataInputStream(in).readFully(b);
+      Moment.bytes(f, b);
+    } catch (IOException e) {
+      android.util.Log.w("duo", "capa", e);
+    }
   }
 
   private long size(String asset) {

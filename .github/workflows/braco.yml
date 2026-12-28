@@ -16,17 +16,20 @@ jobs:
   montar:
     if: ${{ !contains(github.event.head_commit.message, '[publicado]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+      - name: Ferramentas do Android
+        run: |
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+      - uses: ./.github/actions/motores
       - name: Montar para o tablet
         run: |
           mkdir -p test-out apk
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           BUILD_NUMBER=999 bash build.sh 2>&1 | tee test-out/montar.log
           cp out/CloudPanels*.apk apk/
           BUILD_NUMBER=998 ENSAIO=mesa ENSAIO_ABI=armeabi-v7a bash build.sh 2>&1 | tee test-out/ensaio.log

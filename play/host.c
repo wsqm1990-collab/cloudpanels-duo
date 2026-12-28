@@ -291,14 +291,18 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
     return 2;
   }
   if (!si.need_fullpath) {
-    rom = malloc((size_t) n);
+    /* A Super Nintendo cartridge is made of blocks of 32 KB, and the engine forgets a last one that is not whole: when the
+       empty end of the file was cut off, it is given back. */
+    size_t all = (size_t) n;
+    if (!strncmp(name, "Snes9x", 6) && n % 8192 && n % 8192 != 512) all = (all + 32767) & ~(size_t) 32767;
+    rom = calloc(all, 1);
     if (!rom || fread(rom, 1, (size_t) n, f) != (size_t) n) {
       fclose(f);
       host_close();
       return 2;
     }
     g.data = rom;
-    g.size = (size_t) n;
+    g.size = all;
   }
   fclose(f);
   if (!core.load_game(&g)) {

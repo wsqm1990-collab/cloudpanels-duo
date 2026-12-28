@@ -1,0 +1,4 @@
+Super Tilt Bro, by Sylvain Gadrat.
+Source code: github.com/sgadrat/super-tilt-bro
+
+Its licence is the WTFPL, version 2 (www.wtfpl.net): the author asks for nothing in return.

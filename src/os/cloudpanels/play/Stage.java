@@ -48,7 +48,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   private final Handler main = new Handler(Looper.getMainLooper());
   /** The disk: what is kept goes there in order, and the last thing before leaving is to wait for it. */
   final ExecutorService disk = Executors.newSingleThreadExecutor(r -> new Thread(r, "guarda"));
-  private boolean opened, gone, broken;
+  private boolean opened, gone, broken, again;
   /** The picture of the cartridge was chosen here. */
   volatile boolean chosen;
   private long since, played;
@@ -71,6 +71,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
     Intent i = getIntent();
     id = i.getStringExtra(ID);
     m = Machine.of(i.getStringExtra(MACHINE));
@@ -167,7 +168,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (clock != null) Engine.remind(1, clock);
     sum = Engine.sum(0);
     Engine.run(1, true);
-    if (!getIntent().getBooleanExtra(FRESH, false)) {
+    if (again || !getIntent().getBooleanExtra(FRESH, false)) {
       byte[] state = Moment.read(new File(folder, "auto.mom"), engine);
       if (state != null && Engine.back(state)) Engine.run(1, true);
     }

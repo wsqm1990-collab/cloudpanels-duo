@@ -104,7 +104,7 @@ def passos(passo):
         assert pid() and pid() != antes, 'o app não abriu de novo'
         foto('tutorial-em-portugues')
         toca('Avançar', exato=True, depois=1)
-        espera('Página 2 de 10')
+        espera('Página 2 de 11')
         toca('Voltar', exato=True, depois=1)
         toca('Pular', exato=True, depois=1)
         espera('Desenhar', exato=True)

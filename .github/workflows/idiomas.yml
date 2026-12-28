@@ -14,7 +14,7 @@ defaults:
 jobs:
   montar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     outputs:
       plano: ${{ steps.plano.outputs.plano }}
     steps:
@@ -28,10 +28,13 @@ jobs:
         env:
           DISSE: ${{ github.event.head_commit.message }}
         run: echo "plano=$(python3 ci/plano.py "$DISSE")" >> "$GITHUB_OUTPUT"
+      - name: Ferramentas do Android
+        run: |
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+      - uses: ./.github/actions/motores
       - name: Montar
         run: |
           mkdir -p ci-out apk
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/montar.log
           cp out-mesa/Duo*.apk apk/
           if ${{ contains(steps.plano.outputs.plano, 'atualizar') }}; then bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log; fi

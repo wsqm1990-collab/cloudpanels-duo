@@ -91,6 +91,7 @@ public final class Arcade extends Activity {
     games.again();
     if (lesson == null) fill();
     watch();
+    entered();
     main.postDelayed(paint, 900);
   }
 
@@ -346,9 +347,7 @@ public final class Arcade extends Activity {
       k.gap(copy, 5);
       k.put(copy, k.one(k.text(g.machine.title() + (g.seconds >= 60 ? "   ·   " + time(g.seconds) : ""), 13.5f, 0xffd3dce6)));
       k.push(copy);
-      TextView go = k.button(T.s("Continue"), "play", Kit.MAIN, () -> launch(g, false));
-      go.setGravity(Gravity.CENTER);
-      k.add(copy, go, -1, 48);
+      k.add(copy, k.middle(T.s("Continue"), "play", Kit.MAIN, () -> launch(g, false)), -1, 48);
       k.add(r, copy, 0, -1, 1);
       View press = new View(Arcade.this);
       press.setBackground(Ink.touch(k.density, 0, 20, 0));
@@ -959,7 +958,23 @@ public final class Arcade extends Activity {
   }
 
   private void mega() {
-    fetch(T.s("Your games in MEGA"), () -> Depot.mine(this), () -> startActivity(new Intent().setClassName(this, "os.cloudpanels.reader.Home").putExtra("destino", "mega")));
+    fetch(T.s("Your games in MEGA"), () -> Depot.mine(this), () -> {
+      entering = true;
+      startActivity(new Intent().setClassName(this, "os.cloudpanels.reader.Home").putExtra("destino", "mega").putExtra("volta", true));
+    });
+  }
+
+  /** He went to sign in: with the account open, he comes back to the list. */
+  private boolean entering;
+
+  private void entered() {
+    if (!entering) return;
+    entering = false;
+    games.disk.execute(() -> {
+      if (Depot.open()) main.post(() -> {
+        if (active) mega();
+      });
+    });
   }
 
   private void link() {

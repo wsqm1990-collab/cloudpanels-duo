@@ -34,6 +34,11 @@ final class Mine {
 
   // ---- Entering ---------------------------------------------------------------------------------
 
+  /** The shelf of games sent him here only to enter: then it is back to it, and not to the comics. */
+  private boolean passing() {
+    return a.getIntent().getBooleanExtra("volta", false);
+  }
+
   void enter() {
     final String before = Account.email();
     final Kit.Sheet s = k.sheet(before == null ? T.s("Sign in to MEGA") : T.s("Sign in to MEGA again")).guarded();
@@ -91,6 +96,7 @@ final class Mine {
     s.onClose =
         () -> {
           if (on[0] != null) on[0].interrupt();
+          if (passing()) a.finish();
         };
     Runnable ok =
         () -> {
@@ -173,6 +179,7 @@ final class Mine {
           a.lib.look(r, null);
         }
       a.hall.changed(false);
+      if (passing()) return;
       if (!any) choose();
       else if (kept) k.toast(T.s("Account open. Your folders are being updated."));
       return;
