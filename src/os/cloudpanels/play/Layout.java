@@ -223,13 +223,18 @@ final class Layout {
   }
 
   /** The button goes to where he left it. False: he never touched this one. */
-  private static boolean back(Key k, JSONObject kept) {
+  private boolean back(Key k, JSONObject kept) {
     JSONArray a = kept == null ? null : kept.optJSONArray(k.id);
     if (a == null || a.length() < 4) return false;
     k.x = bound((float) a.optDouble(0, .5), 0, 1);
     k.y = bound((float) a.optDouble(1, .5), 0, 1);
-    k.size = bound((float) a.optDouble(2, 90), 30, 420);
     k.on = a.optInt(3, 1) != 0;
+    if (k.combo == null || k.combo.wide == (a.optInt(4, 0) == 1)) k.size = bound((float) a.optDouble(2, 90), 30, 420);
+    else {
+      // It was round and is long now, or the other way round: it has the size of its kind, whole on the screen.
+      k.x = bound(k.x, (k.size / 2 + 6) / w, 1 - (k.size / 2 + 6) / w);
+      k.y = bound(k.y, (k.high() / 2 + 4) / h, 1 - (k.high() / 2 + 4) / h);
+    }
     return true;
   }
 
@@ -238,7 +243,7 @@ final class Layout {
     try {
       JSONObject o = kept(p);
       if (o == null) o = new JSONObject();
-      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0));
+      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0));
       p.edit().putString(name(), o.toString()).commit();
     } catch (JSONException never) {
       throw new IllegalStateException(never);

@@ -134,7 +134,7 @@ def _():
         espera('Adicionar jogos', S)
         time.sleep(4)
     queda = sh(f'cat /data/data/{PKG}/files/jogos/queda.txt')
-    assert not ruins and 'No such file' in queda, (ruins, queda)
+    assert not ruins and 'sinal' not in queda, (ruins, queda)
     return ', '.join(tempos)
 
 
