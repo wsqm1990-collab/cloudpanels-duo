@@ -2728,6 +2728,7 @@ Start saving at	Inizia a risparmiare al
 What it does	Che cosa fa
 Less light on the screen	Meno luce sullo schermo
 It is what uses the most battery.	È ciò che consuma più batteria.
+It is what uses the most battery. Choose how bright it stays:	È ciò che consuma più batteria. Scegli quanta luminosità tenere:
 Brightness while saving	Luminosità durante il risparmio
 The screen goes dark sooner	Lo schermo si spegne prima
 After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Dopo 1 minuto senza toccare. Leggendo, disegnando o scrivendo, dopo 3. In un gioco, dopo 6.

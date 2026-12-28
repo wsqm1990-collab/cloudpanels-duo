@@ -2670,6 +2670,7 @@ Start saving at	Começar a economizar em
 What it does	O que ela faz
 Less light on the screen	Menos luz na tela
 It is what uses the most battery.	É o que mais gasta bateria.
+It is what uses the most battery. Choose how bright it stays:	É o que mais gasta bateria. Escolha com quanto brilho ela fica:
 Brightness while saving	Brilho durante a economia
 The screen goes dark sooner	A tela apaga mais cedo
 After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Depois de 1 minuto sem tocar. Lendo, desenhando ou escrevendo, depois de 3. No jogo, depois de 6.

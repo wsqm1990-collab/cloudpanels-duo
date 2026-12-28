@@ -2728,6 +2728,7 @@ Start saving at	Empezar a ahorrar al
 What it does	Qué hace
 Less light on the screen	Menos luz en la pantalla
 It is what uses the most battery.	Es lo que más batería gasta.
+It is what uses the most battery. Choose how bright it stays:	Es lo que más batería gasta. Elige con cuánto brillo se queda:
 Brightness while saving	Brillo durante el ahorro
 The screen goes dark sooner	La pantalla se apaga antes
 After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Tras 1 minuto sin tocar. Al leer, dibujar o escribir, tras 3. En un juego, tras 6.

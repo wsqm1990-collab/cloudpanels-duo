@@ -111,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation')):
+    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria')):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)

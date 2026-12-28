@@ -2728,6 +2728,7 @@ Start saving at	Commencer à économiser à
 What it does	Ce qu'elle fait
 Less light on the screen	Moins de lumière à l'écran
 It is what uses the most battery.	C'est ce qui use le plus la batterie.
+It is what uses the most battery. Choose how bright it stays:	C'est ce qui use le plus la batterie. Choisissez la luminosité :
 Brightness while saving	Luminosité pendant l'économie
 The screen goes dark sooner	L'écran s'éteint plus tôt
 After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Après 1 minute sans toucher. En lisant, dessinant ou écrivant, après 3. Dans un jeu, après 6.

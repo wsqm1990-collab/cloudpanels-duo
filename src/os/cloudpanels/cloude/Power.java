@@ -104,8 +104,9 @@ final class Power {
         k.put(in, from);
       }
       head(k, in, T.s("What it does"));
-      part(k, l, Thrift.LIGHT, "sun", T.s("Less light on the screen"), T.s("It is what uses the most battery."), again);
-      if (Thrift.part(c, Thrift.LIGHT)) {
+      boolean light = Thrift.can(c, Thrift.LIGHT) && Thrift.part(c, Thrift.LIGHT);
+      part(k, l, Thrift.LIGHT, "sun", T.s("Less light on the screen"), light ? T.s("It is what uses the most battery. Choose how bright it stays:") : T.s("It is what uses the most battery."), again);
+      if (light) {
         k.gap(l, 4);
         LinearLayout b = k.row();
         k.gap(b, 54);
@@ -131,6 +132,7 @@ final class Power {
   }
 
   private static void part(Kit k, LinearLayout in, int part, String icon, String name, String about, Runnable again) {
+    if (!Thrift.can(k.a, part)) return;
     k.setting(in, icon, name, about, k.flip(name, Thrift.part(k.a, part), yes -> {
       Thrift.part(k.a, part, yes);
       // The light has a line of its own, that comes and goes.

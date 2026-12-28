@@ -152,6 +152,11 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
     if (one != null) one.decide(true);
   }
 
+  /** On newer Android an app may not touch the radios, and only touches the light when it is let. */
+  static boolean can(Context c, int part) {
+    return part == LIGHT ? Light.may(c) : part == WIFI ? Radio.mine() : part != BLUE || Build.VERSION.SDK_INT < 31;
+  }
+
   static boolean part(Context c, int part) {
     return pref(c).getBoolean(PARTS[part], true);
   }

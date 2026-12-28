@@ -7,7 +7,7 @@ from tranca import comeco, acesa
 from jogos import CASA, arquivos, estante, abre_jogo, sai, segura_em
 
 # Em milissegundos: a soneca dos rádios, o Bluetooth sozinho, a tela de qualquer lugar, a de quem lê ou desenha com a economia, e sem ela.
-TEMPOS = '4000 9000 12000 24000 40000'
+TEMPOS = '4000 9000 25000 45000 60000'
 LUZ = 200  # A de antes, de 0 a 255.
 
 
@@ -95,6 +95,9 @@ def passos(passo):
     @passo('bateria: começa desligada, e a página diz quanto tem', 'bateria')
     def _():
         sh('settings put system screen_off_timeout 1800000')
+        toca('Todos os jogos', exato=True, depois=1.2)
+        toca('Pular', exato=True)
+        espera('Adicionar jogos')
         tempos(False)
         luz(LUZ)
         carga(76)
@@ -232,9 +235,11 @@ def passos(passo):
         espera('O tablet se mede sozinho')
 
         def gasta(de, vezes, cada):
+            p = espera('Bateria', exato=True)
             carga(de)
             for i in range(vezes + 1):
                 t = time.time()
+                ponto(p[0], p[1], 0)  # No título, só para a tela não apagar.
                 carga(de - 1 - i)
                 if i < vezes:
                     time.sleep(max(0, cada * LENTO - (time.time() - t)))
@@ -249,6 +254,9 @@ def passos(passo):
         rola(4)
         time.sleep(.5)
         foto('bateria-medida')
+        onde = espera('Quanto este tablet gasta', exato=True)[1]
+        carga(74)
+        assert espera('Quanto este tablet gasta', exato=True)[1] == onde, 'a página pulou quando a bateria mudou'
         g = [float(x) for x in guardado()['gasto'].split()]
         sem, com = g[0] / g[4], g[1] / g[5]
         t = textos()
@@ -272,11 +280,11 @@ def passos(passo):
         folha()
         ponto(300, 600)
         assert segurando(), 'o desenho não segura a tela acesa'
-        time.sleep(20 * LENTO)
+        time.sleep(35 * LENTO)
         ponto(320, 640)
-        time.sleep(26 * LENTO)
+        time.sleep(35 * LENTO)
         assert segurando(), 'um toque não contou'
-        assert logo(lambda: not segurando(), 24), 'a folha esquecida ficaria acesa para sempre'
+        assert logo(lambda: not segurando(), 40), 'a folha esquecida ficaria acesa para sempre'
         ponto(300, 600)
         assert segurando(), 'o toque não devolveu a tela'
         r = []
@@ -285,13 +293,13 @@ def passos(passo):
         tecla(4, .8)
         espera('Desenhar', exato=True)
         ponto(300, 1010, 0)
-        r.append(f'no início {apagou(24):.0f} s')
+        r.append(f'no início {apagou(45):.0f} s')
         tecla(26, 2)
         assert acesa()
         folha()
         ponto(300, 600, 0)
-        t = apagou(40)
-        assert t > 17, f'no desenho apagou cedo demais: {t:.0f} s'
+        t = apagou(75)
+        assert t > 35, f'no desenho apagou cedo demais: {t:.0f} s'
         r.append(f'desenhando {t:.0f} s')
         tecla(26, 2)
         espera('Camadas', exato=True)
@@ -299,21 +307,25 @@ def passos(passo):
         toca('Escrever', exato=True, depois=1.2)
         if acha('Começar', exato=True):
             toca('Começar', exato=True)
-        toca('Cadernos', exato=True, depois=1)
-        toca('Novo caderno', depois=1) if acha('Novo caderno') else toca('Criar', depois=1)
-        foto('bateria-caderno')
-        print('     no caderno:', textos()[:16], flush=True)
+        toca('Cadernos', exato=True)
+        toca('Novo caderno', depois=.8)
+        toca('Criar caderno', depois=1.5)
+        ponto(300, 600, 0)
+        t = apagou(75)
+        assert t > 35, f'na escrita apagou cedo demais: {t:.0f} s'
+        r.append(f'escrevendo {t:.0f} s')
+        tecla(26, 2)
         estante()
         abre_jogo('Miniplanets')
         time.sleep(1)
         segura_em(368, 938, 160)
         t = time.time()
-        assert logo(lambda: any('Sair do jogo' == x for x in textos_ja()), 60), 'o jogo esquecido não parou sozinho'
+        assert logo(lambda: any('Sair do jogo' == x for x in textos_ja()), 100), 'o jogo esquecido não parou sozinho'
         parou = time.time() - t
-        assert parou > 24, f'parou cedo demais: {parou:.0f} s'
+        assert parou > 55, f'parou cedo demais: {parou:.0f} s'
         foto('jogo-parou-sozinho')
         sh('am broadcast -a duo.vigia')
-        assert logo(lambda: not acesa(), 24), 'a tela do jogo parado não apagou'
+        assert logo(lambda: not acesa(), 45), 'a tela do jogo parado não apagou'
         r.append(f'jogo parado em {parou:.0f} s, escuro em {time.time() - t:.0f} s')
         tecla(26, 3)
         assert acesa()
@@ -381,45 +393,65 @@ def passos(passo):
         link = mesa(get=1)['link']
         comeco()
         toca('Biblioteca', exato=True, depois=1.5)
-        toca('Colar link do MEGA', 30)
+        if not acha('Colar link do MEGA'):
+            toca('Adicionar quadrinhos')
+        toca('Colar link do MEGA')
         espera('Abrir no tablet')
         escreve(link)
         tecla(66, 2)
         toca('Guardar no tablet', 40)
         espera('Omnibus', 40)
         time.sleep(2)
-        segura('Pasta Omnibus')
-        toca('Salvar a pasta')
-        espera('Livres')
-        toca('Salvar', exato=True, depois=2.5)
-        foto('bateria-baixando')
-        assert acha('Salvando'), textos()[:16]
-        sh('am broadcast -a duo.vigia')
-        tecla(26, .5)
-        assert not acesa()
-        time.sleep(12 * LENTO)
-        no_meio = radios()[0]
-        baixando = 'part' in sh(f'ls -R /storage/sdcard/Android/data/{PKG}/files/HQs /mnt/sdcard/Android/data/{PKG}/files/HQs 2>/dev/null')
-        assert no_meio == 1 or not baixando, 'o Wi-Fi dormiu no meio da HQ'
-        assert baixando, 'a HQ chegou antes do tempo: este ensaio não disse nada'
-        assert logo(lambda: radios()[0] == 0, 170, 3), 'o Wi-Fi não dormiu depois que a HQ chegou'
+
+        def prontas():
+            return len(set(re.findall(r'Série Longa \d+\.cbz(?!\.part)', sh(f'ls -R /storage/sdcard/Android/data/{PKG}/files/HQs /mnt/sdcard/Android/data/{PKG}/files/HQs 2>/dev/null'))))
+
+        # Uma internet lenta: doze HQs, uma depois da outra.
+        mesa(set={'delay': 1300})
+        try:
+            segura('Pasta Séries')
+            toca('Salvar a pasta')
+            espera('Livres')
+            toca('Salvar', exato=True, depois=2)
+            foto('bateria-baixando')
+            sh('am broadcast -a duo.vigia')
+            tecla(26, .5)
+            assert not acesa()
+            visto = []
+            fim = time.time() + 170 * LENTO
+            while not visto or visto[-1][1] < 12:
+                assert time.time() < fim, visto
+                time.sleep(2)
+                w = radios()[0]
+                visto.append((w, prontas()))
+                assert w == 1 or visto[-1][1] >= 12, f'o Wi-Fi dormiu no meio: {visto}'
+            assert len(visto) > 6, f'chegaram antes do tempo, e este ensaio não disse nada: {visto}'
+            assert logo(lambda: radios()[0] == 0, 40, 2), 'o Wi-Fi não dormiu depois que tudo chegou'
+        finally:
+            mesa(set={'delay': 60})
         tecla(26, 1.5)
         assert radios()[0] == 1
         foto('bateria-baixou')
+        return f'esperou {2 * len(visto)} s, até a última'
 
     @passo('bateria: o Bluetooth sem nada conectado desliga, e volta com o Jogar', 'bateria')
     def _():
         tempos(True)
-        radios(azul=1)
         bateria('Ligada')
-        radios(azul=1)
-        time.sleep(1)
+        tecla(4, .8)
+        tecla(4, .8)
+        espera('Desenhar', exato=True)
+
+        def liga_azul():
+            """Como quem liga o Bluetooth nos ajustes do tablet: o Android avisa."""
+            radios(azul=1)
+            sh('am broadcast -a android.bluetooth.adapter.action.STATE_CHANGED --ei android.bluetooth.adapter.extra.STATE 12')
+
+        liga_azul()
         assert radios()[1] == 1
         assert logo(lambda: radios()[1] == 0, 20), 'ficou ligado à toa'
-        estante()
-        # O app começou de novo, e o Bluetooth de mentira também: o que vale é ele ter pedido para ligar.
-        assert 'azulMeu' not in guardado(), guardado()
-        radios(azul=1)
+        toca('Todos os jogos', exato=True, depois=1)
+        assert radios()[1] == 1, 'não voltou com o Jogar'
         # Com um controle conectado, ele não desliga.
         sh('am broadcast -a android.bluetooth.device.action.ACL_CONNECTED')
         time.sleep(14 * LENTO)

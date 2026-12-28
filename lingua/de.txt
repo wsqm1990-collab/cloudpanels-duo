@@ -2728,6 +2728,7 @@ Start saving at	Sparen ab
 What it does	Was es macht
 Less light on the screen	Weniger Licht am Bildschirm
 It is what uses the most battery.	Es braucht am meisten Akku.
+It is what uses the most battery. Choose how bright it stays:	Es braucht am meisten Akku. Wähle, wie hell er bleibt:
 Brightness while saving	Helligkeit beim Sparen
 The screen goes dark sooner	Der Bildschirm geht früher aus
 After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Nach 1 Minute ohne Berührung. Beim Lesen, Zeichnen oder Schreiben nach 3. Im Spiel nach 6.
