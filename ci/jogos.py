@@ -357,7 +357,8 @@ def passos(passo):
         espera('Sair do jogo', exato=True)
         gira(0)
         toca('Controle', exato=True, depois=.8)
-        toca_rolando('Ensinar os botões', depois=.8)
+        rola(2)  # É o último da página, e fica no pé dela.
+        toca('Ensinar os botões', exato=True, depois=.8)
         espera('No seu controle, aperte o botão que vai ser:')
         foto('ensinar')
         for _ in range(4):
@@ -449,6 +450,9 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         tecla(4, .6)
         continua()
+        for _ in range(3):  # O menu do jogo está na última linha: volta para a primeira.
+            segura_em(150, 700, 70)
+        time.sleep(.5)
         a = agora()
         c.aperta(c.R1, 70)
         time.sleep(.5)

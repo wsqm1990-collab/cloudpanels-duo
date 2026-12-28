@@ -98,7 +98,7 @@ final class Mixer {
     done = then;
     next = false;
     sheet = k.sheet(fresh ? T.s("New combo button") : T.s("Change the combo")).wide(580);
-    sheet.say(T.s("Tap the buttons that go together. With Then, the next ones are pressed after them."));
+    if (fresh) sheet.say(T.s("Tap the buttons that go together. With Then, the next ones are pressed after them."));
     LinearLayout r = k.pad(k.row(), 14, 0, 4, 0);
     r.setBackground(Ink.box(k.density, 0xff0a111b, 12, 0xff2c394b));
     line = k.most(k.title("", 23), 2);
@@ -202,9 +202,9 @@ final class Mixer {
   // ---- How it does it, and how it looks --------------------------------------------------------------------------
 
   private void head(String name) {
-    k.gap(more, 14);
+    k.gap(more, 11);
     k.put(more, k.strong(name, 13.5f, Ink.LIME));
-    k.gap(more, 7);
+    k.gap(more, 6);
   }
 
   private void rest() {
