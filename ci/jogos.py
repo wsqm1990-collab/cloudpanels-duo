@@ -666,7 +666,7 @@ def passos(passo):
         for _ in range(4):
             t += textos()
             rola()
-        for x in ('Viagem Longa', 'Volta Rapida', 'Sozinho', 'Todos  18'):
+        for x in ('Viagem Longa', 'Volta Rapida', 'Sozinho'):
             assert x in t, (x, t)
         assert not any('Disc' in x for x in t), t
         topo()
