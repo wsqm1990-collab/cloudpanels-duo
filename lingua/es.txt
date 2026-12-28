@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Escribe y marca tus días
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Agenda por día, semana y mes, con recordatorios. Cuadernos para escribir a mano, como en el papel. Y listas para tachar lo que ya está.
 Wi-Fi, light and sound at hand	Wi-Fi, luz y sonido a mano
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Los botones de abajo cuidan de la red, del brillo, de la luz cálida para leer de noche y del sonido. La tecla Menú abre el mismo panel.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	Los botones de abajo cuidan de la red, del brillo, de la luz cálida para leer de noche y del sonido. La tecla Menú abre el mismo panel, donde también ahorras batería.
 Only those you choose get in	Solo entra quien tú quieres
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Elige la imagen de la pantalla de bloqueo y cómo abrir: deslizando, con un código de números o con un patrón dibujado.
 The tablet starts right here	La tableta ya se enciende aquí
@@ -2526,7 +2526,8 @@ How it works	Cómo funciona
 Speed on this tablet	Velocidad en esta tableta
 Who made the engines and the free games	Quién hizo los motores y los juegos libres
 Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Juega un rato con cada consola, y aquí ves a qué velocidad fue cada una en esta tableta. 100% es la velocidad de la verdadera.
-How fast each console ran here, on average. 100% is the speed of the real one.	La velocidad de cada consola aquí, de media. 100% es la de la verdadera.
+How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one.	Cómo funcionó cada consola aquí, de media: cuántas imágenes mostró por segundo, y la velocidad. 100% es la de la verdadera.
+{0} a second	{0} por segundo
 Who made this possible	Quién hizo esto posible
 The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Los motores son proyectos libres, hechos por mucha gente durante muchos años. CLOUDE OS solo les da una estantería, una pantalla y botones, y es gratuito, como ellos piden. El código de todos acompaña a cada versión, en la página de la app.
 non-commercial	no comercial
@@ -2707,3 +2708,53 @@ This disc could not be read.	No se pudo leer este disco.
 Disc {0} is in	El disco {0} está puesto
 Lighter picture and sound	Imagen y sonido más ligeros
 Only for this game. The sound loses its echo, and the colors a little of their softness.	Solo para este juego. El sonido pierde el eco, y los colores, un poco de suavidad.
+# Bateria
+New: battery saving	Nuevo: ahorro de batería
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	La batería dura más y nada va más lento: menos luz, una pantalla que se apaga sola, y Wi-Fi y Bluetooth solo cuando sirven para algo.
+See how it works	Ver cómo funciona
+It starts off. It is in Settings, Battery.	Empieza desactivado. Está en Ajustes, Batería.
+Battery	Batería
+Battery saving	Ahorro de batería
+Off~3	Desactivado
+On~3	Activado
+Automatic~3	Automático
+Automatic, from {0}% down	Automático, a partir del {0}%
+Battery saving off	Ahorro de batería desactivado
+Battery saving on	Ahorro de batería activado
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Actívalo para que la batería dure más. Nada va más lento: el procesador sigue a toda velocidad.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Siempre está ahorrando. Nada va más lento: el procesador sigue a toda velocidad.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Se activa solo cuando la batería baja al {0}% y se desactiva con el cargador. Nada va más lento: el procesador sigue a toda velocidad.
+Start saving at	Empezar a ahorrar al
+What it does	Qué hace
+Less light on the screen	Menos luz en la pantalla
+It is what uses the most battery.	Es lo que más batería gasta.
+It is what uses the most battery. Choose how bright it stays:	Es lo que más batería gasta. Elige con cuánto brillo se queda:
+Brightness while saving	Brillo durante el ahorro
+The screen goes dark sooner	La pantalla se apaga antes
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Tras 1 minuto sin tocar. Al leer, dibujar o escribir, tras 3. En un juego, tras 6.
+Wi-Fi sleeps with the screen	El Wi-Fi duerme con la pantalla
+It wakes when you turn the screen on. While something is downloading, it waits.	Despierta cuando enciendes la pantalla. Si algo se está descargando, espera.
+Bluetooth does not stay on for nothing	El Bluetooth no se queda encendido en vano
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Se apaga tras 10 minutos sin nada conectado y vuelve cuando abres Jugar.
+Hidden work waits for the charger	El trabajo oculto espera al cargador
+Looking for the covers of the games, and saving the next comics.	Buscar las portadas de los juegos y guardar los próximos cómics.
+What this tablet uses	Cuánto gasta esta tableta
+On the charger	Cargando
+Off the charger	Sin el cargador
+At this pace, less than an hour more	A este ritmo, menos de una hora más
+At this pace, about {0} h more of use	A este ritmo, unas {0} h más de uso
+Screen off	Pantalla apagada
+Without saving	Sin ahorro
+Saving	Ahorrando
+measuring	midiendo
+{0}% an hour	{0}% por hora
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	De llena a vacía, la batería da unas {0} h de pantalla sin ahorrar y unas {1} h ahorrando. Solo cuenta lo medido aquí, sin el cargador.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	La tableta se mide sola mientras la usas sin el cargador. Úsala un rato con el ahorro y otro sin él, y aquí aparece la diferencia.
+For this tablet	Para esta tableta
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	La tableta no tiene tarjeta SIM y gasta batería buscando señal. Activa el modo avión y luego vuelve a encender solo el Wi-Fi.
+Open airplane mode	Abrir el modo avión
+Android's location is on, and CLOUDE OS does not use it.	La ubicación de Android está activada, y CLOUDE OS no la usa.
+Open the location settings	Abrir los ajustes de ubicación
+Battery at {0}%: saving from now on	Batería al {0}%: ahorrando a partir de ahora
+Battery saving is off again	El ahorro de batería se desactivó
+Saver	Ahorro

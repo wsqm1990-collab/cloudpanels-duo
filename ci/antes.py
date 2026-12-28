@@ -98,6 +98,10 @@ def passos(passo):
             return 'sem a versão anterior nesta montagem'
         fecha()
         abre()
+        # Quem pulou versões fica sabendo da mais nova na segunda vez que abre.
+        espera('Novo: economia de bateria', 30)
+        foto('depois-novo-bateria')
+        toca('Depois', exato=True)
         toca('Desenhar', exato=True, depois=2)
         if acha('As três ferramentas'):
             for _ in range(4):

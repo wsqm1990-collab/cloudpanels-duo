@@ -69,8 +69,19 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
     raise AssertionError(f'o jogo não apareceu: {t[:20]}')
 
 
-def abre_jogo(nome, vezes=6):
-    p = acha_rolando(nome, vezes, exato=True)
+def na_estante(nome, vezes=10):
+    """Devagar, para a estante não correr sozinha e passar pelo cartucho sem ele ser visto."""
+    for i in range(vezes + 1):
+        p = acha(nome, exato=True)
+        if p and p[1] < 940:
+            return p
+        sh('input swipe 300 820 300 400 900')
+        time.sleep(.5)
+    raise AssertionError(f'não está na estante: {nome!r}. Na tela: {textos()[:30]}')
+
+
+def abre_jogo(nome):
+    p = na_estante(nome)
     if p[3] < 130:  # O cartucho está, no todo ou em parte, debaixo do alto da tela.
         sh('input swipe 300 400 300 700 500')
         time.sleep(1)
@@ -502,7 +513,7 @@ def passos(passo):
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
         ponto(*antes, .6)
-        assert not any('Combo' in x for x in textos()), textos()[:12]
+        assert acha('Toque num botão e arraste', exato=True), textos()[:12]  # Nenhum combo ali.
         toca('Pronto', exato=True, depois=1)
         assert lugar('') == antes, (lugar(''), antes)
         sai()
@@ -560,6 +571,7 @@ def passos(passo):
         foto('jogar-opcoes')
         toca('Velocidade neste tablet', exato=True, depois=.8)
         foto('jogar-velocidade')
+        assert len([x for x in textos() if re.fullmatch(r'\d+ por segundo', x)]) > 6, textos()
         tecla(4, .6)
         toca('Mais opções', exato=True, depois=.8)
         toca('Quem fez os motores e os jogos livres', exato=True, depois=.8)
@@ -657,6 +669,16 @@ def passos(passo):
             z.write('/tmp/ps1/ensaio.bin', 'Volta Rapida (Europe)/Volta Rapida (Europe).bin')
             z.writestr('Volta Rapida (Europe)/Volta Rapida (Europe).cue', cue.replace('ensaio.bin', 'Volta Rapida (Europe).bin'))
         adb('push', '/tmp/z.zip', f'{P}/volta.zip')
+        # Um jogo em dois discos, cada um no seu ZIP, e outro com os dois no mesmo.
+        for zips in ((('Saga CD1.zip', 1),), (('Saga CD2.zip', 2),), (('dupla.zip', 1), ('dupla.zip', 2))):
+            with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+                for zip_, n in zips:
+                    nome = 'faixa' if 'Saga' in zip_ else f'Dupla (Disc {n})'
+                    z.write('/tmp/ps1/ensaio.bin', nome + '.bin')
+                    z.writestr(nome + '.cue', cue.replace('ensaio.bin', nome + '.bin'))
+            adb('push', '/tmp/z.zip', f'{P}/{zips[0][0]}')
+        adb('push', '/tmp/ps1/ensaio.pbp', f'{P}/Aventura.pbp')
+        adb('push', '/tmp/ps1/ensaio.iso', f'{P}/Dados.iso')
         adb('push', '/tmp/ps1/ensaio.bin', f'{P}/sozinho.img')
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
@@ -667,7 +689,9 @@ def passos(passo):
         for _ in range(4):
             t += textos()
             rola()
-        for x in ('Viagem Longa', 'Volta Rapida', 'Sozinho'):
+        fora = lambda: sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1')
+        assert 'zip-' not in fora(), 'um disco saiu do ZIP sem ninguém pedir'
+        for x in ('Aventura', 'Dados', 'Dupla', 'Saga', 'Viagem Longa', 'Volta Rapida', 'Sozinho'):
             assert x in t, (x, t)
         assert not any('Disc' in x for x in t), t
         topo()
@@ -709,6 +733,42 @@ def passos(passo):
         abre_jogo('Volta Rapida')
         foto('ps1-do-zip')
         sai()
+        # Dois discos num arquivo só. Um momento guardado com o segundo disco dentro volta com ele.
+        topo()
+        abre_jogo('Aventura')
+        pausa()
+        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
+        toca('Disco 2', exato=True, depois=2)
+        jogando()
+        pausa()
+        toca('Salvar', exato=True, depois=.8)
+        toca('Lugar 1', depois=2)
+        tecla(4, .6)
+        toca('Disco 2 de 2: trocar', exato=True, depois=.8)
+        toca('Disco 1', exato=True, depois=2)
+        jogando()
+        pausa()
+        espera('Disco 1 de 2: trocar', exato=True)
+        toca('Carregar', exato=True, depois=.8)
+        toca('Lugar 1', depois=2)
+        jogando()
+        pausa()
+        espera('Disco 2 de 2: trocar', exato=True)
+        sai()
+        topo()
+        abre_jogo('Dados')
+        foto('ps1-iso')
+        sai()
+        for nome in ('Saga', 'Dupla'):
+            topo()
+            abre_jogo(nome)
+            pausa()
+            toca('Disco 1 de 2: trocar', exato=True, depois=.8)
+            toca('Disco 2', exato=True, depois=2)
+            jogando()
+            pausa()
+            espera('Disco 2 de 2: trocar', exato=True)
+            sai()
         assert 'pronto.txt' in sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1/*') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1/*'), 'o disco não saiu do ZIP'
         rola(4)
         time.sleep(20)  # As capas dos discos são achadas sem pressa.
@@ -826,14 +886,16 @@ def passos(passo):
     def _():
         fecha()
         estante()
-        abre_jogo('Old Towers')
-        time.sleep(3)
         r = []
-        for fim, nome in ((':jogo', 'o jogo'), ('', 'o resto do app')):
-            for q in processo(fim):
-                m = sh(f'dumpsys meminfo {q}')
-                open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
-                t = re.search(r'TOTAL\s+(\d+)', m)
-                r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
-        sai()
+        for jogo, partes in (('Old Towers', ((':jogo', 'um cartucho'), ('', 'o resto do app'))), ('Viagem Longa', ((':jogo', 'um disco'),))):
+            topo()
+            abre_jogo(jogo)
+            time.sleep(3)
+            for fim, nome in partes:
+                for q in processo(fim):
+                    m = sh(f'dumpsys meminfo {q}')
+                    open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
+                    t = re.search(r'TOTAL\s+(\d+)', m)
+                    r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
+            sai()
         return ', '.join(r)

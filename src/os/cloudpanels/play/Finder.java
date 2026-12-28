@@ -94,6 +94,29 @@ final class Finder {
       }
       out.add(g);
     }
+    // They may also come each one in its ZIP.
+    Map<String, TreeMap<Integer, File>> boxes = new LinkedHashMap<>();
+    for (File f : all) {
+      String n = f.getName();
+      if (!Disc.boxed(n) || !f.isFile() || f.length() > Disc.most("zip")) continue;
+      String k = Disc.same(n).toLowerCase(Locale.US);
+      TreeMap<Integer, File> m = boxes.get(k);
+      if (m == null) boxes.put(k, m = new TreeMap<>());
+      if (!m.containsKey(Disc.number(n))) m.put(Disc.number(n), f);
+    }
+    for (TreeMap<Integer, File> m : boxes.values()) {
+      File f = m.firstEntry().getValue();
+      Game g = zipped(f);
+      if (g == null || g.machine != Machine.PS1) continue;
+      g.title = Game.pretty(Disc.same(f.getName()) + ".");
+      if (m.size() > 1) g.discs = new String[m.size()];
+      int i = 0;
+      for (File x : m.values()) {
+        parts.add(x.getName().toLowerCase(Locale.US));
+        if (g.discs != null) g.discs[i++] = x.getPath();
+      }
+      out.add(g);
+    }
     return out;
   }
 
@@ -101,7 +124,7 @@ final class Finder {
   static Game of(File f, boolean likely) {
     String n = f.getName(), e = Machine.ending(n);
     long size = f.length();
-    if (e.equals("zip")) return likely && size > 512 && size < Disc.MOST ? zipped(f) : null;
+    if (e.equals("zip")) return likely && size > 512 && size <= Disc.most(e) ? zipped(f) : null;
     if (size < 512 || size > 64L << 20) return null;
     Machine m = Machine.named(n);
     if (m == null && !e.equals("bin") && !e.equals("rom") || m == Machine.PS1) return null;

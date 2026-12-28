@@ -282,6 +282,11 @@ public final class Games {
     return new File(Game.root(c), "queda.txt");
   }
 
+  /** Whether games are coming from MEGA now. */
+  public static boolean bringing() {
+    return Carrier.on();
+  }
+
   /** From the process of the game, before the engine begins: whatever happens next has where to be written. */
   static void watch(Context c, Machine m, String engine) {
     File f = fell(c);

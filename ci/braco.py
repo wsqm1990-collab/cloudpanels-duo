@@ -169,7 +169,7 @@ def _():
         time.sleep(15)
         foto('arm-jogo-ps1')
         a = quadrado()
-        sh('input swipe 215 793 215 793 4000', timeout=120)  # O lado direito do direcional.
+        sh('input swipe 215 793 215 793 700', timeout=120)  # O lado direito do direcional.
         time.sleep(2)
         foto('arm-jogo-ps1-andou')
         b = quadrado()

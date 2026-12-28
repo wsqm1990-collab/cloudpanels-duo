@@ -171,7 +171,7 @@ final class Menu {
       k.put(page, l);
       k.gap(page, 10);
     }
-    if (s.discs.size() > 1) k.put(page, k.button(T.s("Disc {0} of {1}: change it", s.disc + 1, s.discs.size()), "disc", Kit.SECOND, this::discs));
+    if (s.discs > 1) k.put(page, k.button(T.s("Disc {0} of {1}: change it", s.disc + 1, s.discs), "disc", Kit.SECOND, this::discs));
     go.requestFocus();
   }
 
@@ -197,7 +197,7 @@ final class Menu {
     head(T.s("Discs"));
     k.put(page, k.text(T.s("When the game asks for another disc, choose it here."), 14, Ink.MUTED));
     k.gap(page, 12);
-    for (int i = 0; i < s.discs.size(); i++) {
+    for (int i = 0; i < s.discs; i++) {
       int n = i;
       boolean in = i == s.disc;
       k.put(page, k.button(T.s("Disc {0}", i + 1) + (in ? "   ·   " + T.s("it is in") : ""), "disc", in ? Kit.MAIN : Kit.SECOND, () -> {
@@ -274,10 +274,11 @@ final class Menu {
     s.loop.post(() -> {
       byte[] state = s.state();
       Bitmap b = s.shot();
+      String kind = s.kind();
       s.disk.execute(() -> {
         boolean ok = state != null;
         try {
-          if (ok) Moment.write(f, s.engine, state, b);
+          if (ok) Moment.write(f, kind, state, b);
         } catch (IOException full) {
           ok = false;
         }
@@ -293,12 +294,14 @@ final class Menu {
   private void load(File f) {
     s.disk.execute(() -> {
       byte[] state = Moment.read(f, s.engine);
+      int disc = Moment.disc(f);
       if (state == null) {
         s.runOnUiThread(() -> s.say(T.s("This moment could not be opened.")));
         return;
       }
       s.loop.post(() -> {
-        boolean ok = Engine.back(state);
+        // It was with another disc in: that one goes in first.
+        boolean ok = (disc < 0 || disc == s.disc || s.change(disc)) && Engine.back(state);
         if (ok) {
           Engine.run(1, true);
           Engine.draw();

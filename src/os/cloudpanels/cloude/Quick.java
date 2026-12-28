@@ -37,7 +37,9 @@ public final class Quick {
   /** settings: null where the panel is opened from the settings themselves. */
   public static Kit.Sheet panel(Kit k, Runnable settings) {
     Kit.Sheet s = k.sheet(T.s("Quick panel"));
-    LinearLayout tiles = k.row();
+    // With all six of them, two lines.
+    boolean two = Gate.on() && settings != null;
+    LinearLayout tiles = k.row(), more = two ? k.row() : tiles;
     boolean wifi = Radio.on(k.a);
     String net = Radio.name(k.a);
     tile(k, tiles, wifi ? "wifi" : "nowifi", net.isEmpty() ? "Wi-Fi" : net, wifi, () -> {
@@ -58,21 +60,30 @@ public final class Quick {
       s.close();
       if (Light.turns(k.a, !turns)) k.toast(turns ? T.s("The screen stays as it is") : T.s("The screen rotates with the tablet"));
     });
+    if (!two) k.gap(tiles, 10);
+    tile(k, more, "leaf", T.s("Saver"), Thrift.on(), () -> {
+      s.close();
+      Power.turn(k, null);
+    });
     if (Gate.on()) {
-      k.gap(tiles, 10);
-      tile(k, tiles, "lock", T.s("Lock~2"), false, () -> {
+      k.gap(more, 10);
+      tile(k, more, "lock", T.s("Lock~2"), false, () -> {
         s.close();
         new Handler().postDelayed(Gate::now, 120);
       });
     }
     if (settings != null) {
-      k.gap(tiles, 10);
-      tile(k, tiles, "settings", T.s("Settings"), false, () -> {
+      k.gap(more, 10);
+      tile(k, more, "settings", T.s("Settings"), false, () -> {
         s.close();
         settings.run();
       });
     }
     k.put(s.body, tiles);
+    if (two) {
+      k.gap(s.body, 10);
+      k.put(s.body, more);
+    }
     k.gap(s.body, 14);
     light(k, s.body);
     sound(k, s.body);

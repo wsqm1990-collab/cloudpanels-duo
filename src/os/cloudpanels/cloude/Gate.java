@@ -297,6 +297,7 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
 
     void on() {
       on = true;
+      Awake.covered(a, true);
       View f = a.getCurrentFocus();
       if (f != null) ((InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0);
       content.setVisibility(View.INVISIBLE);
@@ -308,7 +309,7 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
       bright = (w.getAttributes().flags & WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0;
       if (bright) w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
       Kit.whole(a);
-      rest(20000);
+      Light.rest(w, 20000); // The one of the lock is short, whatever was chosen for the rest.
       porch.requestFocus();
     }
 
@@ -319,7 +320,8 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
       if (was != null) w.setCallback(was);
       content.setVisibility(View.VISIBLE);
       if (bright) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-      rest(-1);
+      Thrift.seat(a);
+      Awake.covered(a, false);
       List<Dialog> l = sheets.get(a);
       if (l != null && !a.isFinishing()) for (Dialog d : new ArrayList<>(l)) if (d.isShowing()) d.show();
     }
@@ -333,17 +335,6 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
     void leave() {
       back();
       porch.leave(this::off);
-    }
-
-    /** How long the screen stays lit with nobody touching it. The one of the lock is short, whatever was chosen for the rest. */
-    private void rest(long ms) {
-      try {
-        WindowManager.LayoutParams p = w.getAttributes();
-        WindowManager.LayoutParams.class.getField("userActivityTimeout").setLong(p, ms);
-        w.setAttributes(p);
-      } catch (Exception unknown) {
-        return; // Then it is the one of the tablet.
-      }
     }
 
     public Object invoke(Object me, Method m, Object[] in) throws Throwable {

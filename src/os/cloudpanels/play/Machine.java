@@ -104,13 +104,13 @@ public enum Machine {
 
   /** Of a file that is far away and is a part of a game in discs: the name that all the parts of that game have. Null: it is not. */
   public static String set(String name, long size) {
-    return Disc.far(name, size) ? Disc.set(name) : null;
+    return Disc.far(name, size) ? Disc.set(name) : Disc.boxed(name) && size > 2 << 20 ? Disc.same(name) : null;
   }
 
   /** Whether it is the part that says that it is a game, and not only a track, that may be of anything. */
   public static boolean head(String name) {
     String e = ending(name);
-    return Disc.list(e) || Disc.whole(e);
+    return Disc.list(e) || Disc.whole(e) || Disc.boxed(name);
   }
 
   /** Of the files that end in .bin, the ones of the Mega Drive say so inside. */

@@ -92,6 +92,7 @@ public final class Arcade extends Activity {
     if (lesson == null) fill();
     watch();
     entered();
+    Thrift.playing();
     main.postDelayed(paint, 900);
   }
 
@@ -643,6 +644,8 @@ public final class Arcade extends Activity {
 
   private void want(Game g) {
     if (g.gone || p.getInt("semcapa-" + g.id, 0) >= 2) return;
+    // A disc comes out of its ZIP when he plays it, and not only for its picture.
+    if (g.machine.disc() && g.inner != null && g.played == 0) return;
     faceless.add(g);
   }
 
@@ -650,7 +653,7 @@ public final class Arcade extends Activity {
   private final Runnable paint = new Runnable() {
     public void run() {
       if (!active || painting != null) return;
-      if (faceless.isEmpty()) {
+      if (faceless.isEmpty() || Thrift.quiet(Arcade.this)) {
         main.postDelayed(this, 1500);
         return;
       }
@@ -664,7 +667,7 @@ public final class Arcade extends Activity {
       p.edit().putInt("semcapa-" + g.id, p.getInt("semcapa-" + g.id, 0) + 1).apply();
       games.disk.execute(() -> {
         try {
-          File f = g.file(Arcade.this);
+          File f = g.machine.disc() && g.inner != null ? Zips.had(Arcade.this, g) : g.file(Arcade.this);
           startService(new Intent(Arcade.this, Painter.class).putExtra(Stage.ID, g.id).putExtra(Stage.MACHINE, g.machine.id).putExtra(Stage.FILE, f.getPath()));
           main.postDelayed(late, g.machine.disc() ? 200000 : 40000);
         } catch (Exception e) {
@@ -818,6 +821,7 @@ public final class Arcade extends Activity {
         k.gap(s.body, 10);
         s.go(T.s("Stop"), null, Kit.SECOND, () -> {});
         s.onClose = () -> gave = true;
+        s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         s.show();
       }
       say.setText(all <= 0 ? "" : T.s("{0} of {1} MB", done >> 20, all >> 20));
@@ -849,7 +853,7 @@ public final class Arcade extends Activity {
         g.chosen = true;
         repaint(g.id);
       }
-      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100));
+      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0));
       games.save();
       games.again();
       if (why == Stage.DARK) {
@@ -1201,11 +1205,15 @@ public final class Arcade extends Activity {
   private void speeds() {
     Kit.Sheet s = k.sheet(T.s("Speed on this tablet"));
     List<String[]> l = Pace.lines(this);
-    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How fast each console ran here, on average. 100% is the speed of the real one."));
+    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one."));
     for (String[] x : l) {
       LinearLayout r = k.pad(k.row(), 0, 6);
       k.add(r, k.text(x[0], 15, Ink.MUTED), 0, -2, 1);
-      k.add(r, k.strong(x[1], 15, Ink.TEXT), -2, -2);
+      k.add(r, k.text(x[2], 13.5f, Ink.DIM), -2, -2);
+      k.gap(r, 12);
+      TextView much = k.strong(x[1], 15, Ink.TEXT);
+      much.setGravity(Gravity.RIGHT);
+      k.add(r, much, 48, -2);
       k.put(s.body, r);
     }
     s.go(T.s("OK"), null, Kit.MAIN, () -> {});

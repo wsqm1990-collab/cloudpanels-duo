@@ -1,6 +1,8 @@
 package os.cloudpanels.play;
 
 import android.content.Context;
+import android.net.wifi.WifiManager;
+import android.os.PowerManager;
 import java.io.*;
 import java.util.*;
 import os.cloudpanels.cloude.T;
@@ -46,9 +48,19 @@ final class Carrier {
         all += i.size;
       }
       if (worker != null) return;
+      PowerManager.WakeLock awake = ((PowerManager) g.app.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:jogos");
+      WifiManager.WifiLock wifi = ((WifiManager) g.app.getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL, "duo:jogos");
       worker = new Thread("jogos do MEGA") {
         public void run() {
-          work(g);
+          // A disc takes a while, and the screen goes dark before it is here.
+          awake.acquire();
+          wifi.acquire();
+          try {
+            work(g);
+          } finally {
+            wifi.release();
+            awake.release();
+          }
         }
       };
       worker.start();

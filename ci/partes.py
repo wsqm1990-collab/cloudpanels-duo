@@ -3,6 +3,7 @@
 import mao
 from mao import *
 import antes
+import bateria
 import brisa
 import caneta
 import capas
@@ -62,6 +63,8 @@ if 'tranca' in quais:
     tranca.passos(mao.passo)
 if 'jogos' in quais:
     jogos.passos(mao.passo)
+if 'bateria' in quais:
+    bateria.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

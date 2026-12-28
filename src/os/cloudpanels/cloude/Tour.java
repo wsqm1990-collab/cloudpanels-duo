@@ -45,7 +45,7 @@ final class Tour {
     },
     {
       T.s("Wi-Fi, light and sound at hand"),
-      T.s("The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.")
+      T.s("The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.")
     },
     {
       T.s("Only those you choose get in"),

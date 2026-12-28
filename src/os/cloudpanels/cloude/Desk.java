@@ -200,13 +200,28 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 110;
+  private static final int NEWS = 120;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
-    pref.edit().putInt("novidade", NEWS).apply();
+    // Who skipped a version hears of that one first, and of this one the next time.
+    pref.edit().putInt("novidade", seen < 110 ? 110 : NEWS).apply();
+    if (seen >= 110) {
+      Kit.Sheet s = k.sheet(T.s("New: battery saving"));
+      k.gap(s.body, 6);
+      LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(k.dp(196), k.dp(102));
+      at.gravity = Gravity.CENTER_HORIZONTAL;
+      s.body.addView(new Power.Cell(k, 78, false, true), at);
+      k.gap(s.body, 12);
+      s.say(T.s("The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use."));
+      s.go(T.s("See how it works"), "leaf", Kit.MAIN, () -> Power.open(k, null));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("It starts off. It is in Settings, Battery."));
+      s.show();
+      return;
+    }
     if (seen >= 80) {
       if (seen >= 100) {
         Kit.Sheet s = k.sheet(T.s("New: PlayStation"));
@@ -691,6 +706,11 @@ public final class Desk extends Activity {
     Quick.sound(k, c);
     k.setting(c, "clock", T.s("Turn the screen off automatically"), T.s("After a while without touching the tablet."), k.select(rest(Light.rest(this)), this::rest));
     k.setting(c, "rotate", T.s("Rotate the screen with the tablet"), null, k.flip(T.s("Rotate the screen"), Light.turns(this), yes -> Light.turns(this, yes)));
+
+    c = part(in, T.s("Battery"));
+    k.line(c, "leaf", T.s("Battery saving"), Power.state(this), () -> Power.open(k, () -> {
+      if (page == SETTINGS) settings();
+    }));
 
     c = part(in, T.s("Lock screen"));
     k.line(c, "lock", T.s("Picture, code or pattern"), Smith.state(this), () -> Smith.open(k, () -> {

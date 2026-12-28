@@ -26,6 +26,7 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 
 - **Idioma**: o app é em inglês e, na primeira vez, pergunta se deve ser em português, espanhol, francês, italiano ou alemão. Depois, em **Ajustes → Idioma · Language**. Os nomes dos botões, aqui, são os do português.
 - **Início**: tocar na HQ ou no desenho continua de onde parou. **Biblioteca** e **Galeria** mostram o resto. Embaixo ficam Wi-Fi, brilho, som e Ajustes; a tecla Menu abre o painel rápido.
+- **Economia de bateria**: em **Ajustes → Bateria** e no painel rápido. Vem desligada; pode ficar ligada ou ligar sozinha com pouca carga. Baixa a luz, apaga a tela mais cedo, põe o Wi-Fi para dormir com a tela, desliga o Bluetooth sem nada conectado e deixa para a tomada o que ninguém pediu. Não mexe no processador. Cada parte tem a sua chave, e tudo volta como estava. Um medidor diz quanto o tablet gasta por hora, com e sem ela.
 - **Tela de bloqueio**: em **Ajustes**. O tablet tranca quando a tela apaga e quando liga, e abre deslizando, com um código de 4 a 8 números ou com um padrão de desenho. A imagem é o Guardião, a das nuvens (com um céu para cada hora) ou uma do dono: na galeria, segure um desenho e toque em **Usar na tela de bloqueio**. Quem esquece usa o código de reserva, fotografado na criação, ou pede e espera 24 horas. É um app que tranca a própria janela, não o Android: com o CLOUDE OS como sistema do tablet, cobre também os outros apps, mas o modo seguro do Android continua existindo. Serve para a casa, não para um cofre.
 - **Entrar no MEGA**: **Biblioteca → Adicionar → Entrar no MEGA**, com o e-mail e a senha da conta e, para quem usa, o código das duas etapas. O tablet mostra as pastas, com quantas HQs há em cada uma; **Usar esta pasta** guarda a escolhida. Na entrada, o MEGA pede uma conta demorada, que o tablet faz sozinho em um ou dois minutos. Depois ele entra sozinho e, a cada vez que a biblioteca abre, pergunta só o que mudou. A senha serve para aquela entrada e não é guardada: fica a sessão, trancada no cofre do Android. **Sair da conta neste tablet** acaba com ela aqui e no MEGA. Se o tablet se perder, a sessão dele pode ser encerrada na página do MEGA, nas sessões da conta.
 - **Uma pasta por link**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Quem tem o link completo pode abrir a pasta: guarde em particular.
@@ -44,7 +45,7 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 
 CBZ, ZIP, CBR, RAR, CBT, TAR, PDF, JPG, PNG e WebP. CBR e CBZ do MEGA abrem página por página, de qualquer tamanho: RAR 4 e 5, sem compressão ou comprimidos. Não abrem: RAR sólido, com senha ou dividido em partes, e CB7. PDF precisa ser baixado inteiro antes.
 
-Jogos: `.nes`, `.unf`, `.sfc`, `.smc`, `.fig`, `.md`, `.gen`, `.smd`, `.sms`, `.sg`, `.gg`, `.gb`, `.gbc`, `.gba`, `.a26` e `.bin`, também dentro de um ZIP. Discos de PlayStation: `.cue` com o `.bin`, `.ccd` com o `.img`, `.chd`, `.pbp` e `.iso`; os que têm `(Disc 1)`, `(Disc 2)` no nome viram um jogo só. Um arquivo `.srm` ou `.sav` com o mesmo nome, ao lado do jogo, traz o que outro programa tinha salvado.
+Jogos: `.nes`, `.unf`, `.sfc`, `.smc`, `.fig`, `.md`, `.gen`, `.smd`, `.sms`, `.sg`, `.gg`, `.gb`, `.gbc`, `.gba`, `.a26` e `.bin`, também dentro de um ZIP. Discos de PlayStation: `.cue` com o `.bin`, `.ccd` com o `.img`, `.chd`, `.pbp` e `.iso`; os que têm `(Disc 1)`, `(Disc 2)` no nome viram um jogo só, também quando cada um está no seu ZIP. Um arquivo `.srm` ou `.sav` com o mesmo nome, ao lado do jogo, traz o que outro programa tinha salvado.
 
 ## Como é feito
 
@@ -65,6 +66,7 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Saver` | HQs salvas no cartão |
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
 | `src/.../cloude/Gate`, `Porch`, `Sky`, `Board` | A tranca: quando fecha e o que cobre, o que se vê, a imagem e o que se mexe nela, o teclado e os pontos |
+| `src/.../cloude/Thrift`, `Power`, `Awake`, `Gauge`, `Nap` | A economia de bateria: o que ela muda e devolve, a página dela, a tela que apaga sem ninguém, o medidor e a soneca dos rádios |
 | `src/.../cloude/Keep`, `Smith` | O código e o padrão, de que só fica o resultado de uma conta sem volta (PBKDF2, com sal), as esperas e os ajustes |
 | `src/.../cloude/Hand`, `Practice` | Quem está na folha: a caneta, os dedos ou a mão que descansa; e o treino dos gestos |
 | `src/.../notes/Quill`, `Scribe` | A folha em que a caneta vira texto, e o pedido que vai para a IA |

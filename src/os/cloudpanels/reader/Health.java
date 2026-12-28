@@ -9,6 +9,7 @@ import java.util.*;
 import os.cloudpanels.cloude.Clock;
 import os.cloudpanels.cloude.Gate;
 import os.cloudpanels.cloude.T;
+import os.cloudpanels.cloude.Thrift;
 
 /**
  * The numbers of the maintenance screen: speed, memory and room. Nothing about what is read: no
@@ -42,6 +43,7 @@ public final class Health {
     if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});
     for (String[] l : Meter.lines()) out.add(new String[] {l[0], T.s("{0}   ·   up to {1}", l[1], l[2])});
     for (String[] l : os.cloudpanels.play.Pace.lines(c)) out.add(new String[] {T.s("Speed of the {0}", l[0]), l[1]});
+    out.add(new String[] {T.s("Battery saving"), Thrift.told(c)});
     File fall = file(c);
     if (fall.isFile()) out.add(new String[] {T.s("Closed by itself on"), T.when(fall.lastModified(), false)});
     return out;
@@ -98,6 +100,7 @@ public final class Health {
         });
     new Handler(Looper.getMainLooper()).postDelayed(() -> p.edit().putInt("cedo", 0).apply(), EARLY);
     Gate.watch(app);
+    Thrift.watch(app);
   }
 
   /** How many times in a row it closed by itself right after opening. */

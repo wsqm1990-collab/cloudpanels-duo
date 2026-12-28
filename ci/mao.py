@@ -184,7 +184,7 @@ def religa():
     time.sleep(5)
 
 
-COMECO, LIMITE = time.time(), 34 * 60 * LENTO
+COMECO, LIMITE = time.time(), 40 * 60 * LENTO
 
 
 def passo(nome, bloco=''):

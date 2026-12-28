@@ -39,6 +39,7 @@ public final class Atelier extends Table {
   private final ImageView[] tools = new ImageView[3];
   private Bar sizeBar, strongBar;
   private boolean hidden, front;
+  private Awake awake;
   boolean ended;
   final Handler handler = new Handler();
   final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -62,7 +63,8 @@ public final class Atelier extends Table {
     k = new Kit(this);
     k.accent = Ink.WARM;
     Kit.whole(this);
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    awake = new Awake(this);
+    awake.busy = () -> wait != null;
     color = p.getInt("ink", color) | 0xff000000;
     second = p.getInt("tinta2", second) | 0xff000000;
     threshold = p.getInt("limiar", 24);
@@ -985,8 +987,14 @@ public final class Atelier extends Table {
     save(this::finish);
   }
 
+  public void onUserInteraction() {
+    super.onUserInteraction();
+    awake.touched();
+  }
+
   protected void onPause() {
     front = false;
+    awake.leave();
     Health.at(this, null);
     if (d != null) {
       quiet();
@@ -999,6 +1007,7 @@ public final class Atelier extends Table {
   protected void onResume() {
     super.onResume();
     front = true;
+    awake.come();
     noted();
     if (slate != null) {
       // What was learned in the practice, or on a page of a notebook.
