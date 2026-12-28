@@ -34,7 +34,9 @@ def _():
     if acha('As três ferramentas'):
         tecla(4, 5)
     espera('Camadas', S, exato=True)
-    time.sleep(6)
+    time.sleep(12)
+    if acha('Treine os gestos com os dedos'):
+        tecla(4, 6)
     for k in range(3):
         sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
         time.sleep(3)

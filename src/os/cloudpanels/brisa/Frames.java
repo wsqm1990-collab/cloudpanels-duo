@@ -311,23 +311,23 @@ final class Frames {
       a.quiet();
       Panel w = new Panel(a, T.s("Animation"), null, 350);
       w.dial(w.body, T.s("Frames per second"), 1, 24, m.fps, "", (n, up) -> m.fps = n);
-      w.dial(w.body, T.s("Neighbors shown"), 0, 6, m.skins, "", (n, up) -> {
+      w.dial(w.body, T.s("Onion skin frames"), 0, 6, m.skins, "", (n, up) -> {
         m.skins = n;
         if (up) a.slate.all();
       });
-      w.dial(w.body, T.s("Strength of the neighbors"), 5, 90, m.strength, "%", (n, up) -> {
+      w.dial(w.body, T.s("Onion skin opacity"), 5, 90, m.strength, "%", (n, up) -> {
         m.strength = n;
         if (up) a.slate.all();
       });
       k.gap(w.body, 8);
       tabs(w.body);
       k.gap(w.body, 6);
-      k.setting(w.body, null, T.s("The first one is the background"), T.s("It stays still behind all of them."), k.flip(T.s("The first one is the background"), m.back, yes -> {
+      k.setting(w.body, null, T.s("First frame is the background"), T.s("It stays still behind the others."), k.flip(T.s("First frame is the background"), m.back, yes -> {
         m.back = yes;
         a.slate.all();
         fill();
       }));
-      k.setting(w.body, null, T.s("The last one stays in front"), T.s("It stays still over all of them."), k.flip(T.s("The last one stays in front"), m.front, yes -> {
+      k.setting(w.body, null, T.s("Last frame stays in front"), T.s("It stays still over the others."), k.flip(T.s("Last frame stays in front"), m.front, yes -> {
         m.front = yes;
         a.slate.all();
         fill();

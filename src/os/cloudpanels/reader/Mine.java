@@ -135,7 +135,7 @@ final class Mine {
     k.enter(code, ok);
     go[0] = s.stay(T.s("Sign in"), null, Kit.MAIN, ok);
     k.gap(s.body, 5);
-    s.say(T.s("The password is used only for this sign-in, straight with MEGA, and is not kept on the tablet. The app only reads: nothing changes in your MEGA."));
+    s.say(T.s("The password is used only for this sign-in, directly with MEGA, and is not kept on the tablet. The app only reads: nothing changes in your MEGA."));
     s.show();
     s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // MEGA may ask for a long sum.
     k.keyboard(before == null ? mail : pass);
@@ -286,7 +286,7 @@ final class Mine {
     s.say(
         here.comics == 0
             ? T.s("No comics in here.")
-            : (here.comics == 1 ? T.s("1 comic here, counting the folders inside.") : String.format(T.locale, T.s("%,d comics here, counting the folders inside."), here.comics)) + (here.inside.isEmpty() ? "" : T.s(" Touch a folder to go into it.")));
+            : (here.comics == 1 ? T.s("1 comic here, counting the folders inside.") : String.format(T.locale, T.s("%,d comics here, counting the folders inside."), here.comics)) + (here.inside.isEmpty() ? "" : T.s(" Tap a folder to go into it.")));
     List<Account.Folder> up = new ArrayList<>(way);
     up.add(here);
     // The ones with comics first: the others are the photos and the papers of his life.
@@ -295,7 +295,7 @@ final class Mine {
     if (rows.size() <= FEW) for (Account.Folder f : rows) k.line(s.body, "folder", f.name, inside(f), () -> show(s, f.id, up, false));
     if (!top) {
       Account.Folder above = way.get(way.size() - 1);
-      s.stay(T.s("Go back"), "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
+      s.stay(T.s("Back"), "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
     }
     if (rows.size() > FEW)
       s.rows(rows.size(), (i, old) -> k.line(old, "folder", rows.get(i).name, inside(rows.get(i)), () -> show(s, rows.get(i).id, up, false)));

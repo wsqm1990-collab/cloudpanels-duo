@@ -37,7 +37,7 @@ public final class Health {
       n++;
     }
     out.add(new String[] {T.s("Saved comics"), n == 0 ? T.s("none") : n + "   ·   " + Links.size(saved)});
-    out.add(new String[] {T.s("Kept to open fast"), Links.size(new Stash(c).size())});
+    out.add(new String[] {T.s("Kept for fast opening"), Links.size(new Stash(c).size())});
     String speed = Meter.speed();
     if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});
     for (String[] l : Meter.lines()) out.add(new String[] {l[0], T.s("{0}   ·   up to {1}", l[1], l[2])});

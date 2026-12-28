@@ -16,22 +16,22 @@ final class Tour {
     },
     {
       T.s("Pick up where you left off"),
-      T.s("Touch the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.")
+      T.s("Tap the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.")
     },
     {
       T.s("Your comics come from MEGA"),
       T.s("Sign in with your MEGA email and password and choose the folder, or show the QR code of a link to the camera. The pages come little by little; to read without internet, save to the card.")
     },
     {
-      T.s("Turning is just a touch"),
-      T.s("Touch the sides, or slide. The controls appear in the middle. With two fingers you zoom in, and the small letters become sharp.")
+      T.s("Turn pages with a tap"),
+      T.s("Tap the sides, or swipe. The controls appear in the middle. With two fingers you zoom in, and the small letters become sharp.")
     },
     {
       T.s("Tablet and iPad on the same page"),
       T.s("Sign in with your CloudPanels sync account. Stop reading on one device and continue on the other, without looking for anything.")
     },
     {
-      T.s("Draw with your hand resting"),
+      T.s("Rest your hand and draw"),
       T.s("One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap with both undoes the last stroke.")
     },
     {
@@ -43,12 +43,12 @@ final class Tour {
       T.s("The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.")
     },
     {
-      T.s("Only who you want gets in"),
+      T.s("Only those you choose get in"),
       T.s("Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.")
     },
     {
-      T.s("The tablet turns on right here"),
-      T.s("Choose CLOUDE OS as the tablet's system. It turns on straight into this screen, and the home button comes back here. You can undo it in Settings.")
+      T.s("The tablet starts right here"),
+      T.s("Choose CLOUDE OS as the tablet's system. It starts straight into this screen, and the home button comes back here. You can undo it in Settings.")
     }
   };
 
@@ -135,7 +135,7 @@ final class Tour {
     title.setText(PAGES[n][0]);
     text.setText(PAGES[n][1]);
     boolean last = n == PAGES.length - 1;
-    set(back, n == 0 ? T.s("Skip") : T.s("Go back"), n == 0 ? end : () -> go(page - 1));
+    set(back, n == 0 ? T.s("Skip") : T.s("Back"), n == 0 ? end : () -> go(page - 1));
     set(next, last ? T.s("Start") : T.s("Next~2"), () -> go(page + 1));
     extra.setVisibility(View.GONE);
     if (n == 2)

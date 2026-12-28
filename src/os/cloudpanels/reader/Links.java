@@ -213,7 +213,7 @@ final class Links {
         };
     k.enter(name, ok);
     s.stay(T.s("Save on the tablet~2"), "lock", Kit.MAIN, ok);
-    s.go(T.s("Only open now"), null, Kit.SECOND, () -> {});
+    s.go(T.s("Open just this once"), null, Kit.SECOND, () -> {});
     s.show();
   }
 
@@ -251,7 +251,7 @@ final class Links {
     way(s, c, "lock", T.s("MEGA account"), who == null ? T.s("Sign in with your email and password, as on the iPad") : who + (Account.over ? T.s("   ·   sign in again") : ""), mine::manage);
     for (Library.Root r : a.lib.roots) {
       int n = r.books.size();
-      way(s, c, "cloud", r.name, (r.passing ? T.s("Open only now   ·   ") : "") + n + (n == 1 ? T.s(" comic~2") : T.s(" comics~2")) + (r.state.isEmpty() ? "" : "   ·   " + r.state), () -> manage(r));
+      way(s, c, "cloud", r.name, (r.passing ? T.s("Open just this once   ·   ") : "") + n + (n == 1 ? T.s(" comic~2") : T.s(" comics~2")) + (r.state.isEmpty() ? "" : "   ·   " + r.state), () -> manage(r));
     }
     Set<String> dirs = new TreeSet<>(a.p.getStringSet("roots", new HashSet<String>()));
     for (String d : dirs) way(s, c, "card", new File(d).getName(), d, () -> source(d));
@@ -359,7 +359,7 @@ final class Links {
           a.hall.into(a.lib.tablet);
           k.toast(T.s("Looking for comics…"));
         });
-    s.go(T.s("Go back"), "back", Kit.GHOST, () -> {
+    s.go(T.s("Back"), "back", Kit.GHOST, () -> {
       if (folder.equals(base)) browse();
       else pick(folder.getParentFile(), base);
     });

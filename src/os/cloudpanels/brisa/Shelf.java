@@ -355,7 +355,7 @@ final class Shelf {
     ImageView[] all = new ImageView[names.length + 1];
     String own = grain ? b.paper : b.tip;
     if (own != null) {
-      ImageView v = all[names.length] = cell(r, T.s("The one it came with"), true);
+      ImageView v = all[names.length] = cell(r, T.s("The original one"), true);
       byte[] px = Tips.read(own);
       if (px != null) {
         int[] c = new int[64 * 64];
@@ -458,7 +458,7 @@ final class Shelf {
     Trial(Brush b) {
       super(a);
       this.b = b;
-      setContentDescription(T.s("Place to try it"));
+      setContentDescription(T.s("Try it here"));
     }
 
     protected void onSizeChanged(int nw, int nh, int ow, int oh) {

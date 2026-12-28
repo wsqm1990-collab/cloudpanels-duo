@@ -47,6 +47,8 @@ jobs:
       - name: Android 4.4
         if: "!contains(github.event.head_commit.message, '[mega]')"
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          IDIOMA: ${{ contains(github.event.head_commit.message, '[em en]') && 'en' || contains(github.event.head_commit.message, '[em es]') && 'es' || contains(github.event.head_commit.message, '[em fr]') && 'fr' || contains(github.event.head_commit.message, '[em it]') && 'it' || contains(github.event.head_commit.message, '[em de]') && 'de' || '' }}
         with:
           api-level: 19
           arch: x86

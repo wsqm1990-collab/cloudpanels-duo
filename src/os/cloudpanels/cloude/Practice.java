@@ -89,8 +89,8 @@ public final class Practice extends Activity {
     LinearLayout top = k.pad(k.row(), 6, 4, 10, 4);
     top.setBackgroundColor(0xe60f1722);
     top.setClickable(true);
-    k.add(top, k.icon("back", T.s("Go back"), this::finish), 46, 46);
-    k.add(top, k.one(k.title(T.s("Gesture practice"), 18)), 0, -2, 1);
+    k.add(top, k.icon("back", T.s("Back"), this::finish), 46, 46);
+    k.add(top, k.fit(k.title(T.s("Gesture practice"), 18)), 0, -2, 1);
     k.add(top, k.button(T.s("Numbers"), "info", Kit.GHOST, () -> figures(!figures)), -2, 46);
     stage.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
     numbers = k.pad(k.text("", 13, 0xffd5e3f2), 14, 11);
@@ -148,7 +148,7 @@ public final class Practice extends Activity {
     about.setText(
         all
             ? T.s("They work in drawings and in notebooks. Four fingers hide the buttons, and three fingers down open copy and paste.")
-            : T.s("Touch Numbers, up there, repeat the gesture on the canvas and send a photo of this screen to Claude. That is what helps fix it."));
+            : T.s("Tap Numbers, up there, repeat the gesture on the canvas and send a photo of this screen to Claude. That is what helps fix it."));
     set(skip, all ? T.s("Start drawing") : T.s("Practice again"), all ? this::finish : this::again);
   }
 

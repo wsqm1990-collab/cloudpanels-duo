@@ -40,7 +40,7 @@ final class Pen {
   /** Many things on the same sheet: he sees all of them, and says which ones go to the agenda. */
   static void several(Kit k, SharedPreferences p, Store store, List<Store.Item> all, Then then) {
     Kit.Sheet s = k.sheet(all.size() == 1 ? T.s("For the planner") : T.s("I found {0} for the planner", all.size())).wide(520);
-    s.say(T.s("Check before adding. To change something, touch it later, in the planner."));
+    s.say(T.s("Check before adding. To change something, tap it later, in the planner."));
     boolean[] on = new boolean[all.size()];
     Arrays.fill(on, true);
     TextView[] go = new TextView[1];
@@ -87,8 +87,8 @@ final class Pen {
     s.say(T.s("There are two ways to write by hand and get typed text."));
     part(k, s, "pen", T.s("With the tablet's keyboard"), T.s("Free and without internet. One word at a time."));
     String[] steps = samsung
-        ? new String[] {T.s("Touch Write now: the keyboard opens."), T.s("Hold the gear key, near the space bar, and touch the handwriting picture."), T.s("Write in the box with the pen. The keyboard stays like this until you change it back.")}
-        : new String[] {T.s("Touch Write now: the keyboard opens."), T.s("Hold the keyboard's options key and look for handwriting. Not every keyboard has it."), T.s("Write in the box with the pen.")};
+        ? new String[] {T.s("Tap Write now: the keyboard opens."), T.s("Hold the gear key, near the space bar, and tap the handwriting picture."), T.s("Write in the box with the pen. The keyboard stays like this until you change it back.")}
+        : new String[] {T.s("Tap Write now: the keyboard opens."), T.s("Hold the keyboard's options key and look for handwriting. Not every keyboard has it."), T.s("Write in the box with the pen.")};
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();
       r.setGravity(Gravity.TOP);

@@ -129,8 +129,8 @@ public final class Quill extends Activity {
     all.setBackgroundColor(0xff0b1118);
     LinearLayout top = k.pad(k.row(), 6, 5, 10, 5);
     top.setBackgroundColor(0xff0f1722);
-    k.add(top, k.icon("back", T.s("Go back"), this::finish), 44, 46);
-    k.add(top, k.one(k.title(k.width() < 460 ? T.s("With the pen") : T.s("Write with the pen"), 17.5f)), 0, -2, 1);
+    k.add(top, k.icon("back", T.s("Back"), this::finish), 44, 46);
+    k.add(top, k.fit(k.title(k.width() < 460 ? T.s("With the pen") : T.s("Write with the pen"), 17.5f)), 0, -2, 1);
     undo = k.add(top, k.icon("undo", T.s("Undo"), () -> sheet.step(true)), 44, 46);
     redo = k.add(top, k.icon("redo", T.s("Redo"), () -> sheet.step(false)), 44, 46);
     clean = k.add(top, k.icon("trash", T.s("Clear"), () -> sheet.wipe()), 44, 46);
@@ -138,7 +138,7 @@ public final class Quill extends Activity {
     k.put(all, top);
     LinearLayout bar = k.pad(k.row(), 18, 0, 10, 9);
     bar.setBackgroundColor(0xff0f1722);
-    TextView hint = k.text(day < 0 ? T.s("One line or several, your way. Then touch Turn into text.") : T.s("What it is, the day and the time, your way. The day and the time go to their place by themselves."), 14, Ink.MUTED);
+    TextView hint = k.text(day < 0 ? T.s("One line or several, your way. Then tap Turn into text.") : T.s("What it is, the day and the time, your way. The day and the time go to their place by themselves."), 14, Ink.MUTED);
     k.add(bar, hint, 0, -2, 1);
     k.gap(bar, 12);
     go = k.button(T.s("Turn into text"), "text", Kit.MAIN, this::read);

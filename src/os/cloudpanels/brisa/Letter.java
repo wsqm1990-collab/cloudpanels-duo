@@ -541,7 +541,7 @@ final class Letter implements Slate.Mode {
 
   private void dial(String name, int least, int most, int now, Num x) {
     LinearLayout r = k.row();
-    k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
+    k.add(r, k.fit(k.text(name, 13, Ink.TEXT)), 112, -2);
     TextView v = k.text("" + now, 13, Ink.MUTED);
     v.setGravity(Gravity.RIGHT);
     k.add(r, k.slider(name, least, most, now, (n, up) -> {
@@ -563,7 +563,7 @@ final class Letter implements Slate.Mode {
     }
     k.put(bar, r);
     k.gap(bar, 6);
-    k.put(bar, k.text(T.s("Touch one of them to give it the color in your hand. Choose the color in the circle up there."), 12, Ink.DIM));
+    k.put(bar, k.text(T.s("Tap one of them to give it the color in your hand. Choose the color in the circle up there."), 12, Ink.DIM));
   }
 
   private void swatch(LinearLayout r, String name, int now, Num x) {

@@ -72,7 +72,7 @@ public final class Updater {
             else found = page(c);
           } catch (Exception again) {
             android.util.Log.w("duo", "atualização", again);
-            bad = Net.offline(again) ? T.s("No internet at the moment.") : T.s("Could not look now. Try again in a few minutes.");
+            bad = Net.offline(again) ? T.s("No internet at the moment.") : T.s("Could not check now. Try again in a few minutes.");
           }
         }
         final Found f = found;

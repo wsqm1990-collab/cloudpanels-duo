@@ -432,7 +432,7 @@ final class Stack {
       again();
       k.toast(T.s("Paint in black what you want to hide"));
     });
-    if (l.group != 0) does(s, row, n, "group", T.s("Take out of the group"), () -> {
+    if (l.group != 0) does(s, row, n, "group", T.s("Remove from the group"), () -> {
       d.move(l, i, 0);
       again();
     });

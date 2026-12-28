@@ -136,8 +136,63 @@ public final class Kit {
 
   // ---- Words ------------------------------------------------------------------------
 
+  /**
+   * Some letters, such as the r and the y, are drawn a little past their own room, and Android cuts what passes the edge: this
+   * one has a little more. And the name of a button gets smaller before it is cut: each language has it in its own size.
+   */
+  private static final class Words extends TextView {
+    private final int more;
+    /** The size it was given, for the ones that may get smaller; and in how many lines they may be. */
+    private float full;
+    private int lines;
+    private boolean mine;
+
+    Words(Context c, float density) {
+      super(c);
+      more = Math.max(3, Math.round(2 * density));
+    }
+
+    void fit(int most) {
+      full = getTextSize();
+      lines = most;
+    }
+
+    public void setTextSize(int unit, float size) {
+      super.setTextSize(unit, size);
+      if (full > 0 && !mine) full = getTextSize();
+    }
+
+    protected void onTextChanged(CharSequence s, int start, int before, int after) {
+      super.onTextChanged(s, start, before, after);
+      if (full > 0) requestLayout();
+    }
+
+    protected void onMeasure(int w, int h) {
+      int how = MeasureSpec.getMode(w);
+      boolean tall = MeasureSpec.getMode(h) == MeasureSpec.EXACTLY;
+      if (full > 0 && (lines == 1 ? how != MeasureSpec.UNSPECIFIED : how == MeasureSpec.EXACTLY && tall)) {
+        float room = MeasureSpec.getSize(w) - getCompoundPaddingLeft() - getCompoundPaddingRight() - 1.5f, now = getTextSize();
+        float all = getPaint().measureText(getText().toString()) * full / now, size = full;
+        if (all > room && room > 0) {
+          size = Math.max(full * .8f, full * room / all);
+          // Still too long for one line: two small ones.
+          if (lines > 1 && size * all > full * room * 1.01f) size = Math.min(size, (MeasureSpec.getSize(h) - getCompoundPaddingTop() - getCompoundPaddingBottom()) / 2.46f);
+        }
+        if (Math.abs(size - now) > .1f) {
+          mine = true;
+          setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+          mine = false;
+        }
+      }
+      super.onMeasure(w, h);
+      if (how == MeasureSpec.EXACTLY) return;
+      int wide = getMeasuredWidth() + more;
+      setMeasuredDimension(how == MeasureSpec.AT_MOST ? Math.min(wide, MeasureSpec.getSize(w)) : wide, getMeasuredHeight());
+    }
+  }
+
   private TextView words(CharSequence s, float size, int color, Typeface face) {
-    TextView v = new TextView(a);
+    TextView v = new Words(a, density);
     v.setTypeface(face);
     v.setText(s);
     v.setTextSize(size);
@@ -183,6 +238,13 @@ public final class Kit {
     return v;
   }
 
+  /** One line, in smaller letters when it does not fit: for the names of the buttons, which each language has in its size. */
+  public TextView fit(TextView v) {
+    one(v);
+    if (v instanceof Words) ((Words) v).fit(1);
+    return v;
+  }
+
   public TextView most(TextView v, int lines) {
     v.setMaxLines(lines);
     v.setEllipsize(TextUtils.TruncateAt.END);
@@ -221,6 +283,7 @@ public final class Kit {
   public TextView button(String s, String icon, int style, Runnable r) {
     int ink = style == MAIN ? Ink.ONLIME : style == DANGER ? Ink.RED : Ink.TEXT;
     TextView v = words(s, 14.5f, ink, semi);
+    ((Words) v).fit(2);
     v.setGravity(Gravity.CENTER);
     v.setMaxLines(2);
     v.setMinHeight(dp(46));

@@ -168,7 +168,7 @@ final class Mirror extends FrameLayout {
         p.setTypeface(k.medium);
         p.setTextSize(k.dp(12.5f));
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText(T.s("Touch Image to choose"), getWidth() / 2f, getHeight() / 2f, p);
+        c.drawText(T.s("Tap Image to choose"), getWidth() / 2f, getHeight() / 2f, p);
       }
       if (picked) {
         float r = k.dp(20), cy = Math.max(r * 1.2f, y - k.dp(46));

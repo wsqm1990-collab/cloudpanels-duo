@@ -184,7 +184,7 @@ public final class Gallery extends Activity {
     } else {
       k.add(top, k.icon("close", T.s("Stop selecting"), this::onBackPressed), 46, 48);
       k.gap(top, 4);
-      k.add(top, k.one(k.strong(picked.isEmpty() ? T.s("Touch the drawings") : picked.size() + (picked.size() == 1 ? T.s(" chosen") : T.s(" chosen~2")), 17, Ink.TEXT)), 0, -2, 1);
+      k.add(top, k.one(k.strong(picked.isEmpty() ? T.s("Tap the drawings") : picked.size() + (picked.size() == 1 ? T.s(" chosen") : T.s(" chosen~2")), 17, Ink.TEXT)), 0, -2, 1);
       TextView every = k.button(T.s("All"), Kit.SECOND, () -> {
         Set<String> s = new HashSet<>();
         for (Object o : shown) for (Art a : of(o)) s.add(a.file.getName());
@@ -240,7 +240,7 @@ public final class Gallery extends Activity {
     b.setContentDescription(name);
     k.act(b, () -> {
       List<Art> some = chosen();
-      if (some.isEmpty()) k.toast(T.s("Touch the drawings first"));
+      if (some.isEmpty()) k.toast(T.s("Tap the drawings first"));
       else does.on(some);
     });
     k.add(bar, b, 0, -1, 1);
@@ -438,7 +438,7 @@ public final class Gallery extends Activity {
       stack(some, t.isEmpty() ? usual : t);
     }));
     for (String x : names) if (!x.equals(within)) s.go(x, "layers", Kit.SECOND, () -> stack(some, x));
-    if (in) s.go(T.s("Take out of the stack"), "undo", Kit.SECOND, () -> stack(some, null));
+    if (in) s.go(T.s("Remove from the stack"), "undo", Kit.SECOND, () -> stack(some, null));
     s.show();
   }
 
@@ -562,7 +562,7 @@ public final class Gallery extends Activity {
       return true;
     }));
     s.go(T.s("Delete"), "trash", Kit.DANGER, () -> remove(Collections.singletonList(a)));
-    s.say(T.s("To share it as PNG, PSD or video, open the drawing and touch the wrench, at the top."));
+    s.say(T.s("To share it as PNG, PSD or video, open the drawing and tap the wrench, at the top."));
     s.show();
   }
 
@@ -611,7 +611,7 @@ public final class Gallery extends Activity {
   }
 
   private void remove(List<Art> some) {
-    k.confirm(some.size() == 1 ? T.s("Delete “{0}”?", some.get(0).name) : T.s("Delete {0} drawings?", some.size()), T.s("There is no way back. To keep it, make a copy of the project first."), T.s("Delete"), Kit.DANGER, () -> {
+    k.confirm(some.size() == 1 ? T.s("Delete “{0}”?", some.get(0).name) : T.s("Delete {0} drawings?", some.size()), T.s("This cannot be undone. To keep it, make a copy of the project first."), T.s("Delete"), Kit.DANGER, () -> {
       for (Art a : some) {
         if (!a.file.delete()) continue;
         Reel.of(a.file).delete();
@@ -744,7 +744,7 @@ public final class Gallery extends Activity {
       v.setImageBitmap(b);
       k.add(c, v, 78, 120);
       k.gap(c, 7);
-      k.add(c, k.one(k.text(Pages.NAMES[i], 12.5f, Ink.TEXT)), -2, -2);
+      k.add(c, k.fit(k.text(Pages.NAMES[i], 12.5f, Ink.TEXT)), -2, -2);
       c.setContentDescription(Pages.NAMES[i]);
       k.act(c, () -> {
         s.close();
@@ -954,7 +954,7 @@ public final class Gallery extends Activity {
                 }
                 if (colors != null) {
                   Kit.Sheet q = k.sheet(T.s("New palette~2"));
-                  q.say(T.s("{0}.\n\nIt is in the studio: touch the color, at the top, and then Palettes.", colors));
+                  q.say(T.s("{0}.\n\nIt is in the studio: tap the color, at the top, and then Palettes.", colors));
                   q.go(T.s("Got it"), null, Kit.MAIN, () -> {});
                   q.show();
                   return;

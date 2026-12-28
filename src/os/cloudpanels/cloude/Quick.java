@@ -93,7 +93,7 @@ public final class Quick {
     i.setImageDrawable(k.glyph(icon, 25, ink));
     k.add(l, i, 28, 28);
     k.gap(l, 8);
-    TextView t = k.one(on ? k.strong(name, 13.5f, ink) : k.text(name, 13.5f, ink));
+    TextView t = k.fit(on ? k.strong(name, 13.5f, ink) : k.text(name, 13.5f, ink));
     t.setGravity(Gravity.CENTER);
     k.pad(t, 6, 0);
     k.add(l, t, -1, -2);
@@ -215,7 +215,7 @@ public final class Quick {
     public void onReceive(Context c, Intent i) {
       if (!going.isEmpty() && Radio.refused(i)) {
         for (Radio.Spot x : Radio.around(c)) if (x.name.equals(going)) Radio.forget(c, x);
-        wrong = T.s("The password for {0} was not accepted. Touch the network to try again.", going);
+        wrong = T.s("The password for {0} was not accepted. Tap the network to try again.", going);
         going = "";
       }
       if (!going.isEmpty() && going.equals(Radio.name(c))) {
@@ -235,7 +235,7 @@ public final class Quick {
           !wrong.isEmpty() ? wrong
               : !on ? T.s("Off~2")
               : !going.isEmpty() ? T.s("Connecting to {0}…", going)
-              : all.isEmpty() ? T.s("Looking for networks…") : T.s("Touch a network to connect."));
+              : all.isEmpty() ? T.s("Looking for networks…") : T.s("Tap a network to connect."));
       say.setTextColor(wrong.isEmpty() ? Ink.MUTED : Ink.WARM);
       for (Radio.Spot x : all) {
         LinearLayout r = k.pad(k.row(), 10, 0);

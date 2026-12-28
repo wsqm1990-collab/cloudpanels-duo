@@ -327,8 +327,8 @@ public final class Desk extends Activity {
     draw.fill();
     write.fill();
     String s = Health.calm()
-        ? T.s("The app closed by itself twice. Touch to see.")
-        : Care.fresh != null ? T.s("New version of CLOUDE OS. Touch to update.") : together.on() ? T.s("Along with the iPad   ·   {0}", together.state()) : "";
+        ? T.s("The app closed by itself twice. Tap to see.")
+        : Care.fresh != null ? T.s("New version of CLOUDE OS. Tap to update.") : together.on() ? T.s("Along with the iPad   ·   {0}", together.state()) : "";
     news.setText(s);
     news.setTextColor(Health.calm() || Care.fresh != null ? Ink.LIME : Ink.DIM);
     boolean on = Radio.level(this) >= 0;
@@ -612,7 +612,7 @@ public final class Desk extends Activity {
     LinearLayout all = k.col();
     boolean narrow = k.width() < 420;
     LinearLayout top = k.pad(k.row(), narrow ? 6 : 14, 10, narrow ? 14 : 24, 4);
-    k.add(top, k.icon("back", T.s("Go back"), this::start), 46, 46);
+    k.add(top, k.icon("back", T.s("Back"), this::start), 46, 46);
     k.gap(top, 4);
     k.add(top, k.title(T.s("Settings"), 27), 0, -2, 1);
     k.add(top, new Bits(k, true), -2, -2);
@@ -626,7 +626,7 @@ public final class Desk extends Activity {
     LinearLayout c = part(in, T.s("Screen and sound"));
     Quick.light(k, c);
     Quick.sound(k, c);
-    k.setting(c, "clock", T.s("Turn the screen off by itself"), T.s("After a while without touching the tablet."), k.select(rest(Light.rest(this)), this::rest));
+    k.setting(c, "clock", T.s("Turn the screen off automatically"), T.s("After a while without touching the tablet."), k.select(rest(Light.rest(this)), this::rest));
     k.setting(c, "rotate", T.s("Rotate the screen with the tablet"), null, k.flip(T.s("Rotate the screen"), Light.turns(this), yes -> Light.turns(this, yes)));
 
     c = part(in, T.s("Lock screen"));
@@ -650,7 +650,7 @@ public final class Desk extends Activity {
     c = part(in, T.s("System"));
     boolean home = Care.home(this);
     if (home) k.line(c, "home", T.s("Back to the Samsung home"), T.s("CLOUDE OS stops opening by itself."), () -> Care.leave(k));
-    else k.line(c, "home", T.s("Use as the tablet's system"), T.s("It turns on straight into CLOUDE OS, and the home button comes back here."), () -> Care.settle(k));
+    else k.line(c, "home", T.s("Use as the tablet's system"), T.s("It starts straight into CLOUDE OS, and the home button comes back here."), () -> Care.settle(k));
     if (Updater.possible()) k.line(c, "sync", T.s("Update CLOUDE OS"), Care.fresh != null ? T.s("Version {0} ready to download.", Care.fresh.name) : T.s("You are on {0}.", Care.version(this)), () -> Care.renew(k));
     rooms(c);
     // In English too: whoever chose a language by mistake has to find the way back.
@@ -683,7 +683,7 @@ public final class Desk extends Activity {
       names.add(rest(RESTS[i]));
       if (RESTS[i] == Light.rest(this)) on = i;
     }
-    k.choose(T.s("Turn the screen off by itself"), names, on, n -> {
+    k.choose(T.s("Turn the screen off automatically"), names, on, n -> {
       if (!Light.rest(this, RESTS[n])) Quick.system(k, Settings.ACTION_DISPLAY_SETTINGS);
       settings();
     });

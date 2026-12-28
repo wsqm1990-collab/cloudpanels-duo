@@ -504,11 +504,11 @@ public final class Home extends Activity {
 
   // ---- How one reads -----------------------------------------------------------------------------------
 
-  private static final String[] TURNS = {T.s("Slide and touch"), T.s("Only slide"), T.s("Only touch the sides")},
+  private static final String[] TURNS = {T.s("Swipe and tap"), T.s("Only swipe"), T.s("Only tap the sides")},
       MOTIONS = {T.s("Slide"), T.s("Smooth~2"), T.s("No animation")},
       PACES = {T.s("Fast"), T.s("Normal"), T.s("Slow")},
       FIRM = {T.s("Very light"), T.s("Light"), T.s("Balanced"), T.s("Firm"), T.s("Very firm")},
-      TALKS = {T.s("Off~2"), T.s("On touch"), T.s("By itself")},
+      TALKS = {T.s("Off~2"), T.s("On tap"), T.s("Automatic~2")},
       SLOW = {T.s("Slow~2"), T.s("Normal"), T.s("Fast~2")};
 
   /** One of a few, in a line of its own. */
@@ -538,9 +538,9 @@ public final class Home extends Activity {
 
   /** How balloons are read. */
   void balloonOptions(LinearLayout c) {
-    k.setting(c, "zoomin", T.s("Enlarge on touch"), T.s("Touch a balloon and it comes closer."), k.flip(T.s("Enlarge balloons"), p.getBoolean("baloes", true), yes -> set("baloes", yes)));
-    one(c, "speak", T.s("Balloon by balloon"), T.s("Going forward shows the next balloon, enlarged, before turning the page. By itself, it follows your pace."), TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
-    one(c, "clock", T.s("Pace by itself"), null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
+    k.setting(c, "zoomin", T.s("Enlarge on tap"), T.s("Tap a balloon and it comes closer."), k.flip(T.s("Enlarge balloons"), p.getBoolean("baloes", true), yes -> set("baloes", yes)));
+    one(c, "speak", T.s("Balloon by balloon"), T.s("Going forward shows the next balloon, enlarged, before turning the page. On Automatic, it follows your pace."), TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
+    one(c, "clock", T.s("Automatic pace"), null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
   }
 
   void readingOptions(LinearLayout c) {
@@ -549,9 +549,9 @@ public final class Home extends Activity {
     k.setting(c, "sound", T.s("Volume buttons turn the page"), null, k.flip(T.s("Turn with the volume"), p.getBoolean("vol", false), yes -> set("vol", yes)));
     one(c, "image", T.s("Page animation"), null, MOTIONS, p.contains("vira") ? bound(p.getInt("vira", 0), 0, 2) : p.getBoolean("slide", true) ? 0 : 2, n -> p.edit().putInt("vira", n).apply());
     one(c, "clock", T.s("Animation speed"), null, PACES, bound(p.getInt("ritmo", 1), 0, 2), n -> p.edit().putInt("ritmo", n).apply());
-    one(c, "diag", T.s("Effort to turn"), T.s("How far the finger has to go to change pages."), FIRM, bound(p.getInt("peso", 2), 1, 5) - 1, n -> p.edit().putInt("peso", n + 1).apply());
+    one(c, "diag", T.s("Swipe force"), T.s("How far the finger has to go to change pages."), FIRM, bound(p.getInt("peso", 2), 1, 5) - 1, n -> p.edit().putInt("peso", n + 1).apply());
     k.setting(c, "grid", T.s("Quick menu"), T.s("A tap with two fingers at once opens large buttons for what you use most."), k.flip(T.s("Quick menu with two fingers"), p.getBoolean("rapido", false), yes -> set("rapido", yes)));
-    k.setting(c, "sun", T.s("Screen on while you read"), T.s("For 15 minutes without a touch."), k.flip(T.s("Screen on"), p.getBoolean("stay", true), yes -> set("stay", yes)));
+    k.setting(c, "sun", T.s("Keep the screen on while reading"), T.s("For 15 minutes without a touch."), k.flip(T.s("Screen on"), p.getBoolean("stay", true), yes -> set("stay", yes)));
     k.setting(c, "tool", T.s("Lighter pages"), T.s("Less memory, faster turns."), k.flip(T.s("Light pages"), p.getBoolean("eco", false), yes -> set("eco", yes)));
   }
 

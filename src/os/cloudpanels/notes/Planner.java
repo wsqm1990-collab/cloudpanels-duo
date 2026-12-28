@@ -217,9 +217,9 @@ public final class Planner extends Activity {
   LinearLayout head(LinearLayout in, String name, Runnable back) {
     boolean narrow = k.width() < 460;
     LinearLayout top = k.pad(k.row(), narrow ? 8 : 14, 8, narrow ? 12 : 20, 4);
-    k.add(top, k.icon("back", back == null ? T.s("Home") : T.s("Go back"), back == null ? this::finish : back), 46, 48);
+    k.add(top, k.icon("back", back == null ? T.s("Home") : T.s("Back"), back == null ? this::finish : back), 46, 48);
     k.gap(top, 4);
-    k.add(top, k.one(k.title(name, narrow ? 21 : 25)), 0, -2, 1);
+    k.add(top, k.fit(k.title(name, narrow ? 21 : 25)), 0, -2, 1);
     LinearLayout mine = k.row();
     k.add(top, mine, -2, -2);
     if (!narrow && back == null) {
@@ -266,8 +266,8 @@ public final class Planner extends Activity {
   private void welcome() {
     Kit.Sheet s = k.sheet(T.s("Write")).wide(500);
     String[][] all = {
-      {"agenda", T.s("Planner"), T.s("Day, week and month, with the holidays. Touch a time to add something; what repeats and what reminds you goes in too.")},
-      {"text", T.s("From the pen to text"), T.s("Touch the blue pen and write: dentist, Thursday at 3 pm. It becomes text, on the right day and time.")},
+      {"agenda", T.s("Planner"), T.s("Day, week and month, with the holidays. Tap a time to add something; what repeats and what reminds you goes in too.")},
+      {"text", T.s("From the pen to text"), T.s("Tap the blue pen and write: dentist, Thursday at 3 pm. It becomes text, on the right day and time.")},
       {"pen", T.s("Page of the day"), T.s("Each day has a sheet to write by hand. It is next to the hours.")},
       {"notebook", T.s("Notebooks"), T.s("Ruled, grid, music and even comic script sheets. Write with the pen or with your finger.")},
       {"list", T.s("Lists"), T.s("To cross off: shopping, what to read, what to draw. A line with a date shows up in the planner.")},

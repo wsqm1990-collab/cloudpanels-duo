@@ -303,7 +303,7 @@ final class Editor {
   private void remove() {
     s.close();
     if (old.repeat == 0) {
-      k.confirm(T.s("Delete “{0}”?", old.title), T.s("There is no way back."), T.s("Delete"), Kit.DANGER, () -> {
+      k.confirm(T.s("Delete “{0}”?", old.title), T.s("This cannot be undone."), T.s("Delete"), Kit.DANGER, () -> {
         store.items.remove(old);
         store.changed();
       });

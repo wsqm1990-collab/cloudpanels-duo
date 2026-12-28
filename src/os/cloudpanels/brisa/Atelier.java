@@ -255,7 +255,7 @@ public final class Atelier extends Table {
     ImageView mid = icon("picker", T.s("Eyedropper"), v -> {
       quiet();
       slate.picker = !slate.picker;
-      hint(slate.picker ? T.s("Touch the color you want") : null);
+      hint(slate.picker ? T.s("Tap the color you want") : null);
     });
     k.hold(mid, fast::show);
     k.add(side, mid, 40, 40);
@@ -362,7 +362,7 @@ public final class Atelier extends Table {
   private void uncut() {
     Kit.Sheet s = k.sheet(T.s("Go back to the previous canvas?"));
     s.say(T.s("The canvas returns to the size it had. What was drawn after the change goes away with it."));
-    s.go(T.s("Go back"), "undo", Kit.MAIN, () -> {
+    s.go(T.s("Back"), "undo", Kit.MAIN, () -> {
       busy(T.s("Restoring the canvas…"));
       save(() -> io.execute(() -> {
         File part = new File(d.file + ".part");
@@ -678,7 +678,7 @@ public final class Atelier extends Table {
       shaping = !shaping;
       if (shaping) {
         wasShaping = true;
-        hint(T.s("Pull the points. Touch outside to finish"));
+        hint(T.s("Pull the points. Tap outside to finish"));
       }
       slate.invalidate();
     });
@@ -714,7 +714,7 @@ public final class Atelier extends Table {
   /** Taps fill, one after the other. */
   void pourMore() {
     pouring = true;
-    hint(T.s("Touch to fill. Here to finish"), "bucket", () -> {
+    hint(T.s("Tap to fill. Here to finish"), "bucket", () -> {
       mode(null);
       pouring = false;
       hint(null);

@@ -67,7 +67,7 @@ final class Rule implements Slate.Mode {
     }
     if (g.kind == Guide.FLIGHT) {
       k.gap(bar, 7);
-      k.put(bar, k.text(T.s("Touch the canvas to place a vanishing point, up to three. Drag to move them."), 12.5f, Ink.MUTED));
+      k.put(bar, k.text(T.s("Tap the canvas to place a vanishing point, up to three. Drag to move them."), 12.5f, Ink.MUTED));
       if (g.at.length > 2) {
         k.gap(bar, 4);
         k.put(bar, k.button(T.s("Remove the last point"), "close", Kit.GHOST, () -> {
@@ -112,7 +112,7 @@ final class Rule implements Slate.Mode {
 
   private void dial(String name, int least, int most, int now, Num x) {
     LinearLayout r = k.row();
-    k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
+    k.add(r, k.fit(k.text(name, 13, Ink.TEXT)), 112, -2);
     TextView v = k.text("" + now, 13, Ink.MUTED);
     v.setGravity(Gravity.RIGHT);
     k.add(r, k.slider(name, least, most, now, (n, up) -> {

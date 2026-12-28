@@ -136,7 +136,7 @@ final class Move implements Slate.Mode {
     v.setImageDrawable(k.glyph(icon, 20, on ? Ink.WARM : Ink.TEXT));
     k.add(l, v, 21, 21);
     k.gap(l, 4);
-    TextView t = k.one(k.text(name, 11, on ? Ink.WARM : Ink.MUTED));
+    TextView t = k.fit(k.text(name, 11, on ? Ink.WARM : Ink.MUTED));
     t.setGravity(Gravity.CENTER);
     k.add(l, t, -2, -2);
     l.setContentDescription(name);

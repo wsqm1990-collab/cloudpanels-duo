@@ -97,7 +97,7 @@ final class Tune {
       ScrollView v = new ScrollView(a);
       v.addView(in);
       LinearLayout h = k.row();
-      k.add(h, k.one(k.strong(name, 15, Ink.TEXT)), 0, 40, 1).setGravity(Gravity.CENTER_VERTICAL);
+      k.add(h, k.fit(k.strong(name, 15, Ink.TEXT)), 0, 40, 1).setGravity(Gravity.CENTER_VERTICAL);
       head(h);
       k.put(bar, h);
       k.add(bar, v, -1, -2);
@@ -148,7 +148,7 @@ final class Tune {
     /** One slider, that changes a number. */
     Kit.Slider dial(String name, int least, int most, int now, String unit, Kit.Slid slid) {
       LinearLayout r = k.row();
-      k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
+      k.add(r, k.fit(k.text(name, 13, Ink.TEXT)), 112, -2);
       TextView v = k.text(now + unit, 13, Ink.MUTED);
       v.setGravity(Gravity.RIGHT);
       Kit.Slider q = k.slider(name, least, most, now, slid);
@@ -260,7 +260,7 @@ final class Tune {
           if (curve.getParent() != null) ((ViewGroup) curve.getParent()).removeView(curve);
           k.add(in, curve, -1, 210);
           k.gap(in, 4);
-          k.put(in, k.text(T.s("Touch the line to add a point. Two taps on a point remove it."), 12, Ink.DIM));
+          k.put(in, k.text(T.s("Tap the line to add a point. Two taps on a point remove it."), 12, Ink.DIM));
           lut = curve.lut();
           break;
         }
@@ -297,7 +297,7 @@ final class Tune {
           break;
         }
         case Engine.RECOLOR:
-          k.put(in, k.text(T.s("Touch the color on the canvas that should change. It becomes the color in your hand."), 13, Ink.MUTED));
+          k.put(in, k.text(T.s("Tap the color on the canvas that should change. It becomes the color in your hand."), 13, Ink.MUTED));
           one(0, T.s("Similar ones"), 0, 100, 18, .01f, "%");
           v[1] = v[2] = v[3] = -999;
           break;
