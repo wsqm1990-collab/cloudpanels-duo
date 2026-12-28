@@ -347,7 +347,7 @@ def passos(passo):
         # Com o controle na mão, os botões saem de cima do jogo; o primeiro toque só os traz de volta.
         ponto(60, 300, .8)
         d = agora()
-        assert muda(b, d, (380, 640, 560, 1000)) > .05 or muda(b, d, (380, 20, 560, 200)) > .05, 'os botões da tela não voltaram'
+        assert muda(b, d, (70, 30, 290, 230)) > .05, 'os botões da tela não voltaram'  # O direcional, na foto que sai de lado.
         c.juntos(c.SELECT, c.START)
         espera('Sair do jogo', exato=True)
         foto('controle-abre-o-menu')
@@ -403,7 +403,7 @@ def passos(passo):
         toca('Salvar', exato=True, depois=.8)
         toca_rolando('Cor 5', exato=True, depois=.5)
         foto('combo-montar-embaixo')
-        toca_rolando('Criar o botão', exato=True, depois=1)
+        toca('Criar o botão', exato=True, depois=1)
         espera('Combo Dois')
         foto('combo-dois')
         toca('Pronto', exato=True, depois=1)
@@ -444,7 +444,7 @@ def passos(passo):
         espera('No controle Bluetooth: R1', 8)
         toca_rolando('Comprido', exato=True, depois=.5)
         foto('combo-mudado')
-        toca_rolando('Pronto', exato=True, depois=1)
+        toca('Pronto', exato=True, depois=1)
         foto('combo-comprido')
         toca('Pronto', exato=True, depois=1)
         tecla(4, .6)
@@ -470,6 +470,18 @@ def passos(passo):
         c.desliga()
         x = sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml')
         assert 'combos-gb-' in x and 'Dois' not in x, x[:1500]
+        antes = lugar('')
+        sai()
+        # Noutro jogo do mesmo videogame ele não aparece, e mexer nos botões de lá não tira o lugar dele aqui.
+        abre_jogo('Shock Lobster')
+        foto('combo-so-no-outro')
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca('Mudar o lugar e o tamanho dos botões', depois=1)
+        ponto(*antes, .6)
+        assert not any('Combo' in x for x in textos()), textos()[:12]
+        toca('Pronto', exato=True, depois=1)
+        assert lugar('') == antes, (lugar(''), antes)
         sai()
 
     @passo('jogar: sair, e continuar do mesmo ponto pela tela inicial', 'jogos')

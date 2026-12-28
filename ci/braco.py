@@ -5,6 +5,7 @@ import mao
 from mao import *
 
 S = 300
+mao.LIMITE = 115 * 60  # Aqui tudo demora: cada instrução é traduzida.
 
 
 def intenta(c):
@@ -19,6 +20,10 @@ def _():
     assert 'Success' in r, r
     n = time.time() - t
     intenta('os.cloudpanels.studio.Studio')
+    # Na primeira vez, ele pergunta o idioma, fecha e abre de novo.
+    espera('Choose your language', S)
+    foto('arm-idioma')
+    toca('Português', S, exato=True, depois=15)
     espera('Este é o CLOUDE OS', S)
     time.sleep(6)
     foto('arm-abertura')

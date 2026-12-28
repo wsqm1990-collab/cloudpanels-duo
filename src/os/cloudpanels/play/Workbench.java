@@ -122,6 +122,7 @@ final class Workbench implements Pad.Bench {
           break;
         }
       renew(c == null ? null : c.id, c != null && c.wide != was.wide);
+      if (c == null) Layout.forget(s.p, was.id);
     });
   }
 
