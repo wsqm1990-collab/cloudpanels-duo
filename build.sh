@@ -25,34 +25,17 @@ if [ -n "$ENSAIO" ]; then
     cp tests/android/Radio.java "$OUT/src/os/cloudpanels/cloude/Radio.java"
   fi
 fi
-# O motor de desenho, em C. O NDK r25 é o último que ainda faz para o Android 4.4.
-NDK="${DUO_NDK:-$SDK/ndk/25.2.9519653}/toolchains/llvm/prebuilt/linux-x86_64/bin"
-motor() { # alvo, pasta, nome, opções da máquina
-  local to="$PWD/out-motor/$2/lib$3.so"
-  if [ ! -f "$to" ] || [ -n "$(find native -newer "$to" -print -quit)" ]; then
-    mkdir -p "$(dirname "$to")"
-    "$NDK/clang" --target="$1" ${@:4} -std=gnu99 -O3 -ffast-math -fomit-frame-pointer -fPIC -fvisibility=hidden -ffunction-sections -Wall -Wno-misleading-indentation -Wno-parentheses -Wno-unused-value \
-      -shared -Wl,-soname,"lib$3.so" -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -o "$to" native/*.c -ljnigraphics -lz -lm
-  fi
-  cp "$to" "$OUT/stage/lib/$2/"
-}
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
   mkdir -p "$OUT/stage/lib/$abi"
   unzip -joq lib/pdfium.aar "jni/$abi/*.so" -d "$OUT/stage/lib/$abi/"
   unzip -joq lib/conscrypt-android-2.5.3.aar "jni/$abi/*.so" -d "$OUT/stage/lib/$abi/"
-  case "$abi" in
-    armeabi-v7a) # O segundo é para os processadores com NEON, que são quase todos; o app olha antes de escolher.
-      motor armv7a-linux-androideabi19 "$abi" brisa -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
-      motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon ;;
-    x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse ;;
-  esac
   # Na versão da rede, falta de propósito a biblioteca de segurança do app: a do Android 4.4 tem de assumir.
   if [ "$ENSAIO" = rede ]; then rm "$OUT/stage/lib/$abi/libconscrypt_jni.so"; fi
 done
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
-"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg -0 otf -0 ttf \
+"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg -0 otf \
   ${BUILD_NUMBER:+--replace-version --version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"

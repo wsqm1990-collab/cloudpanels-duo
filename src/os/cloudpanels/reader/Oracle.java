@@ -10,7 +10,7 @@ import org.json.*;
  * Talks to Claude with his own key, as CloudPanels does on the iPad. The key stays locked on this
  * tablet and goes nowhere but to Anthropic.
  */
-public final class Oracle {
+final class Oracle {
   /** The same one as on the iPad, and the ones after it, should it be retired. */
   private static final String[] MODELS = {"claude-sonnet-5-5", "claude-sonnet-5-6"};
 
@@ -20,7 +20,7 @@ public final class Oracle {
     return c.getSharedPreferences("assistente", Context.MODE_PRIVATE);
   }
 
-  public static boolean on(Context c) {
+  static boolean on(Context c) {
     return prefs(c).contains("chave");
   }
 
@@ -38,7 +38,7 @@ public final class Oracle {
   }
 
   /** Not on the main thread. body: without the model. */
-  public static JSONObject ask(Context c, JSONObject body) throws Exception {
+  static JSONObject ask(Context c, JSONObject body) throws Exception {
     String box = prefs(c).getString("chave", "");
     if (box.isEmpty()) throw new IOException("ia-sem-chave");
     String key;
@@ -80,7 +80,7 @@ public final class Oracle {
     throw last == null ? new IOException("ia") : last;
   }
 
-  public static String text(JSONObject reply) {
+  static String text(JSONObject reply) {
     StringBuilder s = new StringBuilder();
     JSONArray all = reply.optJSONArray("content");
     for (int i = 0; all != null && i < all.length(); i++) {
@@ -90,7 +90,7 @@ public final class Oracle {
     return s.toString();
   }
 
-  public static String trouble(Throwable e) {
+  static String trouble(Throwable e) {
     String m = String.valueOf(e.getMessage());
     if (m.equals("ia-sem-chave")) return "Falta a chave da IA. Guarde a sua na aba Assistente.";
     if (m.equals("ia-cofre")) return "O Android apagou a chave guardada, porque o bloqueio de tela mudou. Guarde a sua chave de novo.";

@@ -41,24 +41,6 @@ public final class Kit {
     w.getDecorView().setSystemUiVisibility(5894);
   }
 
-  /**
-   * When an app takes the whole screen, Android does not make room for its keyboard: it pushes the
-   * screen up. This makes the room, before anything is drawn, so that nothing has to be pushed.
-   */
-  public static void room(Activity a) {
-    View all = a.findViewById(android.R.id.content);
-    Rect r = new Rect();
-    all.getViewTreeObserver().addOnPreDrawListener(() -> {
-      if (all.getPaddingBottom() == 0 && !(a.getCurrentFocus() instanceof EditText)) return true;
-      all.getWindowVisibleDisplayFrame(r);
-      int h = all.getRootView().getHeight(), under = h - r.bottom;
-      if (under < h / 6) under = 0;
-      if (all.getPaddingBottom() == under) return true;
-      all.setPadding(0, 0, 0, under);
-      return false; // Not yet: first everything takes its new place.
-    });
-  }
-
   public int width() {
     DisplayMetrics m = a.getResources().getDisplayMetrics();
     return (int) (m.widthPixels / m.density);
@@ -346,8 +328,6 @@ public final class Kit {
           ? (LinearLayout.LayoutParams) control.getLayoutParams()
           : new LinearLayout.LayoutParams(-2, -2);
       r.addView(control, at);
-      // The name of a switch turns it too.
-      if (control instanceof Flip) r.setOnClickListener(x -> control.performClick());
     }
     put(card, r);
     return r;
@@ -445,12 +425,8 @@ public final class Kit {
       setContentDescription(name);
     }
 
-    /** Who writes its number down. */
-    public Slid shown;
-
     public void set(int v) {
       now = Math.max(from, Math.min(to, v));
-      if (shown != null) shown.to(now, false);
       invalidate();
     }
 

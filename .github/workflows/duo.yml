@@ -34,7 +34,7 @@ jobs:
       - name: Ferramentas do Android
         run: |
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tee ci-out/sdk.log
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "platforms;android-19" "build-tools;34.0.0" "ndk;25.2.9519653" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
       - name: Chave
         id: chave
         env:
@@ -58,7 +58,6 @@ jobs:
           fi
           bash build.sh 2>&1 | tee ci-out/montar.log
           rm -f chave.p12
-          python3 tests/antigo.py "$ANDROID_HOME/platforms/android-19/android.jar" out/classes out/pdfium.jar out/cons.jar lib/*.jar | tee ci-out/antigo.log
           mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
           [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
           ls -l apk
@@ -75,15 +74,7 @@ jobs:
   testar:
     needs: montar
     runs-on: ubuntu-latest
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - parte: teste
-            so: ''
-          - parte: estudio
-            so: 'desenho,escrita'
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -116,11 +107,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front none -skin 600x1024
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=yes\n' >> ~/.android/avd/test.avd/config.ini
-          script: SO_TELAS="${{ matrix.so }}" bash ci/emulador.sh
+          script: bash ci/emulador.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.parte }}
+          name: teste
           path: test-out
   publicar:
     needs: [montar, testar]
@@ -157,7 +148,7 @@ jobs:
           cd site
           git checkout -q --orphan r && git rm -rfq .
           [ -d ../tudo/registros ] && cp -r ../tudo/registros montar
-          for p in teste estudio; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
+          [ -d ../tudo/teste ] && cp -r ../tudo/teste teste
           echo "run ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} assinado=${{ needs.montar.outputs.assinado }} testar=${{ needs.testar.result }} publicar=${{ needs.publicar.result }}" > RESUMO.txt
           git add -A
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"

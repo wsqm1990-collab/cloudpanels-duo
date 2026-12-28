@@ -11,11 +11,11 @@ final class Tour {
   private static final String[][] PAGES = {
     {
       "Este é o CLOUDE OS",
-      "O tablet agora só faz o que você gosta: ler seus quadrinhos, desenhar e escrever. Sem lojas, sem avisos, sem distração."
+      "O tablet agora só faz o que você gosta: ler seus quadrinhos e desenhar. Sem lojas, sem avisos, sem distração."
     },
     {
       "Volte de onde parou",
-      "Toque na HQ ou no desenho da tela inicial e continue na mesma página, no mesmo traço. Os botões pequenos abrem todo o resto."
+      "Toque na HQ ou no desenho da tela inicial e continue na mesma página, no mesmo traço. Biblioteca e Galeria mostram todo o resto."
     },
     {
       "Suas HQs vêm do MEGA",
@@ -34,10 +34,6 @@ final class Tour {
       "Um dedo ou a caneta desenha. Dois dedos movem e aproximam a folha. Um toque rápido com os dois desfaz o último traço."
     },
     {
-      "Escreva e marque seus dias",
-      "Agenda por dia, semana e mês, com lembretes. Cadernos para escrever à mão, como no papel. E listas para riscar o que já foi."
-    },
-    {
       "Wi-Fi, luz e som à mão",
       "Os botões de baixo cuidam da rede, do brilho, da luz quente para ler à noite e do som. A tecla Menu abre o mesmo painel."
     },
@@ -46,9 +42,6 @@ final class Tour {
       "Escolha o CLOUDE OS como sistema do tablet. Ele liga direto nesta tela, e o botão de início volta para cá. Dá para desfazer nos Ajustes."
     }
   };
-
-  /** Which film goes with each page. */
-  private static final int[] FILMS = {0, 1, 2, 3, 4, 5, 8, 6, 7};
 
   private final Kit k;
   private final Runnable end;
@@ -134,7 +127,7 @@ final class Tour {
     set(next, last ? "Começar" : "Avançar", () -> go(page + 1));
     extra.setVisibility(View.GONE);
     if (n == 4 && !Together.of(k.a).on()) show("Entrar na conta agora", () -> Care.account(k, () -> go(4)));
-    if (n == 7 && Radio.level(k.a) < 0) show("Conectar ao Wi-Fi agora", () -> Quick.networks(k));
+    if (n == 6 && Radio.level(k.a) < 0) show("Conectar ao Wi-Fi agora", () -> Quick.networks(k));
     if (last && !Care.home(k.a))
       show(
           "Usar como sistema do tablet",
@@ -195,7 +188,7 @@ final class Tour {
     }
 
     void show(int n) {
-      kind = FILMS[n];
+      kind = n;
       since = SystemClock.uptimeMillis();
       setContentDescription(PAGES[n][0]);
       invalidate();

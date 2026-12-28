@@ -61,24 +61,11 @@ public final class Health {
     final long start = SystemClock.elapsedRealtime();
     final Thread.UncaughtExceptionHandler system = Thread.getDefaultUncaughtExceptionHandler();
     calm = p.getInt("cedo", 0) >= 2;
-    String left = p.getString("mesa", null);
-    if (left != null) {
-      int times = left.equals(p.getString("mesaCaiu", "")) ? p.getInt("mesaVezes", 0) : 0;
-      if (!p.getBoolean("disse", false)) {
-        try {
-          Stash.write(file(app), (head(app) + "\nsem aviso, com um desenho ou um caderno na tela: motor de desenho, memória ou bateria\n").getBytes("UTF-8"));
-        } catch (Exception full) {
-          // It is only a note.
-        }
-      }
-      p.edit().remove("mesa").putString("mesaCaiu", left).putInt("mesaVezes", times + 1).commit();
-    }
-    if (p.contains("disse")) p.edit().remove("disse").commit();
     Thread.setDefaultUncaughtExceptionHandler(
         (t, e) -> {
           try {
             long open = SystemClock.elapsedRealtime() - start;
-            p.edit().putInt("cedo", open < EARLY ? p.getInt("cedo", 0) + 1 : 0).putBoolean("disse", true).commit();
+            p.edit().putInt("cedo", open < EARLY ? p.getInt("cedo", 0) + 1 : 0).commit();
             Stash.write(file(app), told(app, t, e, open).getBytes("UTF-8"));
           } catch (Throwable nothing) {
             // It is closing anyway.
@@ -86,24 +73,6 @@ public final class Health {
           if (system != null) system.uncaughtException(t, e);
         });
     new Handler(Looper.getMainLooper()).postDelayed(() -> p.edit().putInt("cedo", 0).apply(), EARLY);
-  }
-
-  /**
-   * The drawing engine is not Java: if it fails, the app closes and nobody up here hears it. So what is
-   * open is written down while it is on the screen, and the next start finds the note still there.
-   * Null: it went out by the door.
-   */
-  public static void at(Context c, String what) {
-    SharedPreferences.Editor e = c.getSharedPreferences("saude", Context.MODE_PRIVATE).edit();
-    if (what != null) e.putString("mesa", what);
-    else e.remove("mesa").remove("mesaCaiu").remove("mesaVezes");
-    e.apply();
-  }
-
-  /** The app closed by itself with this one open, the last two times. */
-  public static boolean stuck(Context c, String what) {
-    SharedPreferences p = c.getSharedPreferences("saude", Context.MODE_PRIVATE);
-    return p.getInt("mesaVezes", 0) >= 2 && what.equals(p.getString("mesaCaiu", ""));
   }
 
   /** It closed by itself twice in a row, right after opening: now nothing starts without being asked. */
@@ -123,8 +92,14 @@ public final class Health {
 
   /** Kinds of error and places in the code. Never the messages: they could carry a title or a folder. */
   private static String told(Context c, Thread t, Throwable e, long open) {
-    StringBuilder s = new StringBuilder(head(c));
+    StringBuilder s = new StringBuilder(new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date()));
+    try {
+      s.append("   versão ").append(c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode);
+    } catch (Exception unknown) {
+      s.append("   versão ?");
+    }
     Runtime r = Runtime.getRuntime();
+    s.append("   Android ").append(Build.VERSION.RELEASE).append("   ").append(Build.MODEL);
     s.append("\naberto havia ").append(open / 1000).append(" s   memória ").append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB);
     s.append(" de ").append(r.maxMemory() / ArchiveIndex.MB).append(" MB   linha ").append(t.getName()).append('\n');
     for (int depth = 0; e != null && depth < 4; depth++, e = e.getCause()) {
@@ -134,16 +109,6 @@ public final class Health {
         s.append(' ').append(at[i].getClassName().replace("os.cloudpanels.", "")).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber()).append('\n');
     }
     return s.toString();
-  }
-
-  private static String head(Context c) {
-    String version = "?";
-    try {
-      version = "" + c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
-    } catch (Exception unknown) {
-      // It goes without.
-    }
-    return new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date()) + "   versão " + version + "   Android " + Build.VERSION.RELEASE + "   " + Build.MODEL;
   }
 
   /** Whether MEGA and the sync account answer from here. Nothing is sent. */

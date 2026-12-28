@@ -118,22 +118,6 @@ def fecha():
     time.sleep(.6)
 
 
-def derruba():
-    """O app some de repente, como quando o motor de desenho falha ou a memória acaba."""
-    for l in sh('ps').split('\n'):
-        c = l.split()
-        if c and c[-1] == PKG:
-            sh('kill -9 ' + c[1])
-    time.sleep(1.5)
-
-
-def gira(n):
-    """0: em pé. 1: deitado."""
-    sh('content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0')
-    sh(f'content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:{n}')
-    time.sleep(2.5)
-
-
 def frente():
     return sh('dumpsys window windows | grep mCurrentFocus').strip()
 

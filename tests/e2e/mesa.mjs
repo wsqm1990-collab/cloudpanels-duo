@@ -12,11 +12,10 @@ s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req,
 s.http.listen(port, '0.0.0.0', () => console.log('mesa pronta', pasta.link));
 
 // ---- Uma IA de mentira: usa as ferramentas do app e responde sempre do mesmo jeito ----
-const falas = { language: 'en-US', mood: 'mystery', intensity: 2, ambience: 'rain', lines: [
+const falas = { language: 'en-US', lines: [
   { x: .3, y: .16, kind: 'caption', speaker: 'narrador', voice: 'narrator', tone: 'normal', text: 'The signal came back at midnight.', translation: 'O sinal voltou à meia-noite.' },
   { x: .7, y: .36, kind: 'speech', speaker: 'Lia', voice: 'woman', tone: 'normal', text: 'Did you hear that?', translation: 'Você ouviu isso?' },
-  { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' },
-  { x: .5, y: .84, kind: 'sfx', sound: 'explosion', speaker: '', voice: 'man', tone: 'normal', text: 'Kaboom', translation: 'Cabum' }] };
+  { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' }] };
 async function ia(req, res) {
   const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString());
   s.log.push('ia ' + (req.headers['x-api-key'] ? 'com chave' : 'sem chave') + ' ' + q.model);
