@@ -130,7 +130,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p test-out apk/antes apk/agora
-          gh release download v0.5.0-23 --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/antes
+          gh release download v0.7.2-36 --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/antes
           gh release download --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/agora
           sha256sum apk/*/*.apk | tee test-out/arquivos.txt
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1

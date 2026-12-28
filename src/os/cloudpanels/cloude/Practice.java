@@ -95,7 +95,7 @@ public final class Practice extends Activity {
     numbers = k.pad(k.text("", 13, 0xffd5e3f2), 14, 11);
     numbers.setTypeface(Typeface.MONOSPACE);
     numbers.setLineSpacing(0, 1.25f);
-    numbers.setBackground(Ink.box(k.density, 0xee0f1a26, 12, 0xff38465a));
+    numbers.setBackground(Ink.box(k.density, 0xff0f1a26, 12, 0xff38465a));
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
     lp.setMargins(k.dp(10), k.dp(62), k.dp(10), 0);
     stage.addView(numbers, lp);
@@ -200,7 +200,31 @@ public final class Practice extends Activity {
 
   private void hear(String s) {
     heard.addFirst(s);
-    while (heard.size() > 5) heard.removeLast();
+    while (heard.size() > 6) heard.removeLast();
+  }
+
+  /** What the screen is called and how it says a width, once something touched it. */
+  private String screen = "";
+  /** The widest that each contact of this gesture has been. */
+  private final Map<Integer, Integer> widths = new LinkedHashMap<>();
+
+  /** Each contact of the gesture as it goes; at its end, a line that stays. */
+  private void follow(MotionEvent e) {
+    if (screen.isEmpty()) {
+      InputDevice d = e.getDevice();
+      InputDevice.MotionRange r = d == null ? null : d.getMotionRange(MotionEvent.AXIS_TOUCH_MAJOR);
+      screen = (d == null ? "?" : d.getName()) + (r == null ? ", sem largura" : ", largura até " + Math.round(r.getMax()));
+    }
+    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) widths.clear();
+    for (int i = 0; i < e.getPointerCount(); i++) {
+      Integer was = widths.get(e.getPointerId(i));
+      widths.put(e.getPointerId(i), Math.max(was == null ? 0 : was, Math.round(e.getTouchMajor(i))));
+    }
+    if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) hear("O Android tomou o toque para ele");
+    if (e.getActionMasked() != MotionEvent.ACTION_UP) return;
+    StringBuilder s = new StringBuilder();
+    for (int w : widths.values()) s.append(s.length() == 0 ? "" : ", ").append(w);
+    hear("Encostou: " + widths.size() + (widths.size() == 1 ? " ponto, largura " : " pontos, larguras ") + s + ", " + (e.getEventTime() - e.getDownTime()) + " ms");
   }
 
   /** What the screen says, in numbers. Nothing here says who he is or what he draws. */
@@ -209,10 +233,8 @@ public final class Practice extends Activity {
     StringBuilder s = new StringBuilder();
     Hand h = paper.hand;
     s.append("Caneta: ").append(h.known == 0 ? "ainda não aprendi" : Math.round(h.usual) + " de largura, " + h.known + " riscos");
-    if (e != null) {
-      InputDevice d = e.getDevice();
-      InputDevice.MotionRange r = d == null ? null : d.getMotionRange(MotionEvent.AXIS_TOUCH_MAJOR);
-      s.append("\nTela: ").append(d == null ? "?" : d.getName()).append(r == null ? ", sem largura" : ", largura até " + Math.round(r.getMax()));
+    if (!screen.isEmpty()) s.append("\nTela: ").append(screen);
+    if (e != null && e.getActionMasked() != MotionEvent.ACTION_UP) {
       for (int i = 0; i < e.getPointerCount(); i++)
         s.append("\nToque ").append(i + 1).append(": largura ").append(Math.round(e.getTouchMajor(i))).append(", maior ").append(Math.round(h.wide(e.getPointerId(i)))).append(", ").append(name(h, e.getPointerId(i)));
     }
@@ -378,8 +400,8 @@ public final class Practice extends Activity {
     public boolean onTouchEvent(MotionEvent e) {
       hand.touch(e);
       if (seen != null) seen.recycle();
+      follow(e);
       int act = e.getActionMasked();
-      if (act == MotionEvent.ACTION_CANCEL) hear("O Android tomou o toque para ele");
       seen = act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL ? null : MotionEvent.obtain(e);
       tell(e);
       invalidate();

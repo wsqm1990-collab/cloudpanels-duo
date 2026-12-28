@@ -165,14 +165,7 @@ final class Covers {
       // One from before may be another page of it, when it is a CBR. Any other kind shows it until it is looked at again.
       boolean doubt = f.length() == 0;
       if (doubt && !a.book.ext.matches("cbr|rar")) f = stash.olderCover(a.book.id);
-      Bitmap b = null;
-      if (f.length() > 0)
-        try {
-          BitmapFactory.Options o = new BitmapFactory.Options();
-          o.inPreferredConfig = Bitmap.Config.RGB_565;
-          b = BitmapFactory.decodeFile(f.getPath(), o);
-        } catch (Throwable ignored) {
-        }
+      Bitmap b = small(f);
       if (b != null) give(a, b);
       if (b == null || doubt)
         synchronized (this) {
@@ -181,6 +174,21 @@ final class Covers {
           notifyAll();
         }
     }
+  }
+
+  private static Bitmap small(File f) {
+    if (f.length() == 0) return null;
+    try {
+      BitmapFactory.Options o = new BitmapFactory.Options();
+      o.inPreferredConfig = Bitmap.Config.RGB_565;
+      return BitmapFactory.decodeFile(f.getPath(), o);
+    } catch (Throwable damaged) {
+      return null;
+    }
+  }
+
+  private Bitmap kept(String id) {
+    return small(stash.cover(id));
   }
 
   private void give(Ask a, Bitmap b) {
@@ -281,7 +289,7 @@ final class Covers {
     if (data == null) {
       if (own.isPdf() && !here) return null; // The whole file only for its cover: no.
       own.open(app, stash);
-      if (!own.isRar() && stash.trust(own.id)) return null; // The one from before was right, and is on the shelf already.
+      if (!own.isRar() && stash.trust(own.id)) return kept(own.id); // The one from before was right.
       if (own.isPdf()) {
         synchronized (brush) {
           return own.reach(0) ? keep(own.id, own.draw(0, 400)) : null;

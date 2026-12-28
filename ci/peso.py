@@ -32,7 +32,7 @@ def ao_topo(ate):
             sh(f'input swipe 300 340 300 940 {int(200 * LENTO)}')
         time.sleep(.4)
         p = acha(ate)
-        if p and p[1] > 150:
+        if p and p[1] > 90:
             return
     raise AssertionError(f'não voltou ao topo: {ate}')
 

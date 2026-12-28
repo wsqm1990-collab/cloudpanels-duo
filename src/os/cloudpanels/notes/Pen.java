@@ -16,6 +16,16 @@ final class Pen {
     void is(List<Store.Item> kept);
   }
 
+  /** Each line without what was drawn before it: a dash, a box, a dot. */
+  static List<String> lines(String text) {
+    List<String> out = new ArrayList<>();
+    for (String s : text.split("\n")) {
+      String t = s.replaceAll("^[\\s\\-•*□☐✓·]+", "").trim();
+      if (!t.isEmpty()) out.add(t.length() > 200 ? t.substring(0, 200) : t);
+    }
+    return out;
+  }
+
   /** What each day has, said in a line. */
   static String when(Store.Item i) {
     return Agenda.big(Days.near(i.day)) + (i.from >= 0 ? "  ·  " + i.when() : "") + (i.repeat != 0 ? "  ·  " + Store.REPEATS[i.repeat].toLowerCase(new Locale("pt")) : "");

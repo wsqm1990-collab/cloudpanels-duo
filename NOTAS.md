@@ -9,7 +9,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
 **Escrever: da caneta para o texto**
 - Na agenda, a caneta azul ao lado de **Marcar** abre uma folha. Escreva "dentista, quinta às 15 h", toque em **Virar texto**, e o compromisso vem preenchido, com o dia e a hora. Várias linhas viram vários compromissos, e você escolhe quais marcar.
-- No formulário, há uma caneta ao lado de cada campo.
+- No formulário, há uma caneta ao lado de cada campo. Nas listas, cada linha escrita vira uma linha da lista.
 - Na página do dia e nos cadernos, **Virar texto** troca a sua letra pelo texto digitado, no mesmo lugar. Com o laço, só o pedaço que você contornar. Desfazer traz a letra de volta.
 - Quem lê a letra é a IA, com a mesma chave do Assistente e com internet. Sem a chave, o app mostra como usar a escrita à mão do próprio teclado do tablet, que é grátis.
 - Sem internet, o que você escreveu espera na folha.

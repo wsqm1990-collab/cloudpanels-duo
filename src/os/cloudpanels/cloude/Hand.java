@@ -289,6 +289,8 @@ public final class Hand {
     long now = e.getEventTime();
     switch (act) {
       case MotionEvent.ACTION_DOWN:
+        if (state != NONE) sheet.drop(); // The end of the last one was never told.
+        begun = false;
         most = came = 1;
         first = now;
         one = two = watch = -1;

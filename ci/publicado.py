@@ -74,11 +74,16 @@ def _():
         toca('Open', exato=True, depois=8)
     else:
         cresce()
-    espera('Página 6 de 9', S)
-    foto('pub-novidades')
-    while acha('Avançar', exato=True):
-        toca('Avançar', S, exato=True, depois=3)
-    toca('Começar', S, exato=True, depois=6)
+    # De uma versão antiga, o tutorial abre no que é novo. De uma recente, vem direto o início.
+    fim = time.time() + S
+    while not re.search('Página 6 de 9|Escrever', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(2)
+    if acha('Página 6 de 9'):
+        foto('pub-novidades')
+        while acha('Avançar', exato=True):
+            toca('Avançar', S, exato=True, depois=3)
+        toca('Começar', S, exato=True, depois=6)
     if acha('Novo: o seu MEGA'):
         foto('pub-novo-mega')
         toca('Depois', S, exato=True, depois=4)
@@ -86,12 +91,18 @@ def _():
     foto('pub-depois-inicio')
     toca('Desenhar', S, exato=True, depois=10)
     fim = time.time() + S
-    while not acha('As três ferramentas') and not acha('Camadas', exato=True):
+    while not re.search('As três ferramentas|Treine os gestos|Camadas', ' '.join(textos())):
         assert time.time() < fim, textos()[:20]
         time.sleep(2)
+    time.sleep(6)
     if acha('As três ferramentas'):
         tecla(4, 5)
-    dispensa()
+    if acha('Treine os gestos com os dedos'):
+        foto('pub-convite')
+        toca('Treinar agora', S, exato=True, depois=8)
+        espera('Números', S)
+        foto('pub-treino')
+        tecla(4, 6)
     toca('Camadas', S, exato=True, depois=5)
     foto('pub-depois-desenho')
     t = textos()
@@ -100,6 +111,21 @@ def _():
     tecla(4, 3)
     toca('Galeria', S, exato=True, depois=8)
     foto('pub-depois-galeria')
+
+
+@mao.passo('publicado: a caneta azul da agenda')
+def _():
+    tecla(4, 5)
+    if not acha('Escrever', exato=True):
+        tecla(4, 5)
+    toca('Escrever', S, exato=True, depois=8)
+    if acha('Começar', exato=True):
+        toca('Começar', S, exato=True, depois=5)
+    toca('Agenda', S, exato=True, depois=5)
+    toca('Marcar com a caneta', S, exato=True, depois=6)
+    espera('Pelo teclado do tablet', S)
+    foto('pub-caneta')
+    tecla(4, 4)
 
 
 @mao.passo('publicado: o arquivo baixado agora é o mesmo que o app instalou')

@@ -227,6 +227,7 @@ final class Lists {
     e.setSingleLine();
     e.setBackgroundColor(0);
     k.add(add, e, 0, 50, 1);
+    k.add(add, k.icon("pen", "Escrever a lista com a caneta", 21, now.color, 0, () -> a.quill(-1, now.name, r -> written(now, r.text), () -> k.keyboard(e))), 44, 46);
     k.put(in, add);
     k.enter(e, () -> {
       String t = e.getText().toString().trim();
@@ -305,6 +306,18 @@ final class Lists {
     if (!w.done) drag(d, r, w);
     k.act(r, () -> change(w));
     return r;
+  }
+
+  /** What was written with the pen: each line of it is one of the list. */
+  private void written(Store.List_ l, String text) {
+    int last = 0;
+    for (int i = 0; i < l.rows.size(); i++) if (!l.rows.get(i).done) last = i + 1;
+    for (String s : Pen.lines(text)) {
+      Store.Row w = new Store.Row();
+      w.text = s;
+      l.rows.add(last++, w);
+    }
+    store.changed();
   }
 
   private void change(Store.Row w) {
