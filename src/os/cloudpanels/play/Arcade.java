@@ -92,6 +92,7 @@ public final class Arcade extends Activity {
     if (lesson == null) fill();
     watch();
     entered();
+    Thrift.playing();
     main.postDelayed(paint, 900);
   }
 
@@ -652,7 +653,7 @@ public final class Arcade extends Activity {
   private final Runnable paint = new Runnable() {
     public void run() {
       if (!active || painting != null) return;
-      if (faceless.isEmpty()) {
+      if (faceless.isEmpty() || Thrift.quiet(Arcade.this)) {
         main.postDelayed(this, 1500);
         return;
       }
@@ -820,6 +821,7 @@ public final class Arcade extends Activity {
         k.gap(s.body, 10);
         s.go(T.s("Stop"), null, Kit.SECOND, () -> {});
         s.onClose = () -> gave = true;
+        s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         s.show();
       }
       say.setText(all <= 0 ? "" : T.s("{0} of {1} MB", done >> 20, all >> 20));

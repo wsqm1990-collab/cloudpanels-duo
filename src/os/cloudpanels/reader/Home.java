@@ -668,7 +668,7 @@ public final class Home extends Activity {
       if (Saver.own(this) > 0) Saver.ahead(this, new ArrayList<Cloud>(), x -> true, 0);
       return;
     }
-    if (now == null) return;
+    if (now == null || Thrift.quiet(this)) return;
     Book first = now;
     after(
         first,

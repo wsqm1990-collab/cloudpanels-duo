@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Schreib und plane deine Tage
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Ein Kalender nach Tag, Woche und Monat, mit Erinnerungen. Notizbücher zum Schreiben von Hand wie auf Papier. Und Listen zum Abhaken.
 Wi-Fi, light and sound at hand	WLAN, Licht und Ton griffbereit
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Die Knöpfe unten kümmern sich um Netz, Helligkeit, warmes Licht für die Nacht und Ton. Die Menütaste öffnet dasselbe Feld.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	Die Knöpfe unten kümmern sich um Netz, Helligkeit, warmes Licht für die Nacht und Ton. Die Menütaste öffnet dasselbe Feld, in dem du auch Akku sparst.
 Only those you choose get in	Nur wer soll, kommt hinein
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Wähle das Bild des Sperrbildschirms und wie er sich öffnet: durch Wischen, mit einem Zahlencode oder einem gezeichneten Muster.
 The tablet starts right here	Das Tablet startet gleich hier
@@ -2708,3 +2708,53 @@ This disc could not be read.	Diese Disc konnte nicht gelesen werden.
 Disc {0} is in	Disc {0} ist eingelegt
 Lighter picture and sound	Leichteres Bild und Ton
 Only for this game. The sound loses its echo, and the colors a little of their softness.	Nur für dieses Spiel. Der Ton verliert sein Echo und die Farben etwas von ihrer Weichheit.
+# Bateria
+New: battery saving	Neu: Akku sparen
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	Der Akku hält länger, und nichts wird langsamer: weniger Licht, ein Bildschirm, der von selbst ausgeht, und WLAN und Bluetooth nur, wenn sie gebraucht werden.
+See how it works	Ansehen, wie es geht
+It starts off. It is in Settings, Battery.	Am Anfang ist es aus. Du findest es in Einstellungen, Akku.
+Battery	Akku
+Battery saving	Akku sparen
+Off~3	Aus
+On~3	An
+Automatic~3	Automatisch
+Automatic, from {0}% down	Automatisch, ab {0} %
+Battery saving off	Akku sparen ist aus
+Battery saving on	Akku sparen ist an
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Schalte es ein, damit der Akku länger hält. Nichts wird langsamer: Der Prozessor behält sein volles Tempo.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Es spart die ganze Zeit. Nichts wird langsamer: Der Prozessor behält sein volles Tempo.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Es geht von selbst an, wenn der Akku auf {0} % sinkt, und am Ladegerät wieder aus. Nichts wird langsamer: Der Prozessor behält sein volles Tempo.
+Start saving at	Sparen ab
+What it does	Was es macht
+Less light on the screen	Weniger Licht am Bildschirm
+It is what uses the most battery.	Es braucht am meisten Akku.
+It is what uses the most battery. Choose how bright it stays:	Es braucht am meisten Akku. Wähle, wie hell er bleibt:
+Brightness while saving	Helligkeit beim Sparen
+The screen goes dark sooner	Der Bildschirm geht früher aus
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Nach 1 Minute ohne Berührung. Beim Lesen, Zeichnen oder Schreiben nach 3. Im Spiel nach 6.
+Wi-Fi sleeps with the screen	WLAN schläft mit dem Bildschirm
+It wakes when you turn the screen on. While something is downloading, it waits.	Es wacht auf, wenn du den Bildschirm einschaltest. Wird etwas geladen, wartet es.
+Bluetooth does not stay on for nothing	Bluetooth bleibt nicht umsonst an
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Es geht nach 10 Minuten ohne Verbindung aus und kommt zurück, wenn du Spielen öffnest.
+Hidden work waits for the charger	Verborgene Arbeit wartet aufs Laden
+Looking for the covers of the games, and saving the next comics.	Die Bilder der Spiele suchen und die nächsten Comics sichern.
+What this tablet uses	Was dieses Tablet verbraucht
+On the charger	Am Ladegerät
+Off the charger	Ohne Ladegerät
+At this pace, less than an hour more	So noch weniger als eine Stunde
+At this pace, about {0} h more of use	So noch etwa {0} h Nutzung
+Screen off	Bildschirm aus
+Without saving	Ohne Sparen
+Saving	Beim Sparen
+measuring	wird gemessen
+{0}% an hour	{0} % pro Std.
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	Von voll bis leer reicht der Akku für etwa {0} h Bildschirm ohne Sparen und etwa {1} h mit Sparen. Es zählt nur, was hier ohne Ladegerät gemessen wurde.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	Das Tablet misst sich selbst, während du es ohne Ladegerät nutzt. Nutze es eine Weile mit und eine Weile ohne Sparen, dann erscheint hier der Unterschied.
+For this tablet	Für dieses Tablet
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	Im Tablet steckt keine SIM-Karte, und die Suche nach Empfang kostet Akku. Schalte den Flugmodus ein und danach nur das WLAN wieder an.
+Open airplane mode	Flugmodus öffnen
+Android's location is on, and CLOUDE OS does not use it.	Androids Standort ist an, und CLOUDE OS nutzt ihn nicht.
+Open the location settings	Standort-Einstellungen öffnen
+Battery at {0}%: saving from now on	Akku bei {0} %: Ab jetzt wird gespart
+Battery saving is off again	Akku sparen ist wieder aus
+Saver	Sparen

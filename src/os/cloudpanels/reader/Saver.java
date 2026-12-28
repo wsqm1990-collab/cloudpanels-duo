@@ -51,6 +51,12 @@ public final class Saver extends Service {
   private static volatile Job current;
   private static Thread worker;
 
+  /** Whether something is coming now, and not only waiting for the internet. */
+  public static boolean going() {
+    Job j = current;
+    return j != null && j.why.isEmpty();
+  }
+
   /** Told on the main thread, about once a second at most, while there is something new. */
   static volatile Runnable onChange;
 
