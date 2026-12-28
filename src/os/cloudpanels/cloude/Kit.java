@@ -197,8 +197,8 @@ public final class Kit {
   }
 
   /** Each sign inside a text, and the drawing that takes its place. */
-  private static final String SIGNS = "\u23ea\u23e9\ue010";
-  private static final String[] DRAWN = {"rewind", "fast", "play"};
+  private static final String SIGNS = "\u23ea\u23e9\ue010\u25a1\u2715\u25cb\u25b3";
+  private static final String[] DRAWN = {"rewind", "fast", "play", "square", "cross", "circle", "triangle"};
 
   static CharSequence signs(CharSequence s) {
     android.text.SpannableString o = null;

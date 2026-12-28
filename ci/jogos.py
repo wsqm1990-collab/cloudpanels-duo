@@ -709,7 +709,8 @@ def passos(passo):
         foto('ps1-do-zip')
         sai()
         assert 'pronto.txt' in sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1/*') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1/*'), 'o disco não saiu do ZIP'
-        topo()
+        rola(4)
+        time.sleep(20)  # As capas dos discos são achadas sem pressa.
         foto('ps1-estante')
 
     @passo('jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet', 'jogos')

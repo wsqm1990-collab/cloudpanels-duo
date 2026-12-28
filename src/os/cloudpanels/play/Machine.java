@@ -171,7 +171,7 @@ public enum Machine {
       case SMS:
       case GG: return new Knob[] {new Knob("1", B), new Knob("2", A)};
       case ATARI: return new Knob[] {new Knob("●", B)};
-      case PS1: return new Knob[] {new Knob("□", Y), new Knob("×", B), new Knob("○", A), new Knob("△", X)};
+      case PS1: return new Knob[] {new Knob("□", Y), new Knob("✕", B), new Knob("○", A), new Knob("△", X)};
       default: return new Knob[] {new Knob("B", B), new Knob("A", A)};
     }
   }
