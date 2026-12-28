@@ -8,6 +8,24 @@ import android.view.*;
 /** Só no ensaio: toques com vários dedos (e a palma da mão), que o adb não sabe fazer. */
 public final class App extends os.cloudpanels.cloude.App implements Application.ActivityLifecycleCallbacks {
   private Activity now;
+  /** O processo do jogo, que só responde quando é ele que está na tela, e aí responde antes do outro. */
+  private boolean apart;
+
+  private abstract class Ear extends BroadcastReceiver {
+    abstract void hear(Intent i);
+
+    public void onReceive(Context c, Intent i) {
+      if (apart && now == null) return;
+      hear(i);
+      if (apart && isOrderedBroadcast()) abortBroadcast();
+    }
+  }
+
+  private void hear(String what, Ear e) {
+    IntentFilter f = new IntentFilter(what);
+    if (apart) f.setPriority(10);
+    registerReceiver(e, f);
+  }
 
   /** Os ensaios são em português, a não ser que /data/local/tmp/idioma peça outro, ou "como veio": sem nenhum escolhido. */
   protected void attachBaseContext(Context c) {
@@ -27,15 +45,16 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
 
   public void onCreate() {
     super.onCreate();
-    // O processo que só abre o app de novo não ouve os ensaios.
-    if (String.valueOf(line("/proc/self/cmdline")).contains(":outra")) return;
+    // O processo que só abre o app de novo não ouve os ensaios, nem o que procura as capas dos jogos.
+    String me = String.valueOf(line("/proc/self/cmdline"));
+    if (me.contains(":outra") || me.contains(":capas")) return;
+    apart = me.contains(":jogo");
     registerActivityLifecycleCallbacks(this);
     Thread eye = new Thread(this::stalls, "olheiro");
     eye.setPriority(Thread.MAX_PRIORITY);
     eye.start();
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+    hear("duo.toque", new Ear() {
+          void hear(Intent i) {
             String p = i.getStringExtra("p");
             if (p == null)
               try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader(i.getStringExtra("f")))) {
@@ -45,63 +64,49 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
               }
             touch(p, i.getBooleanExtra("topo", false) ? top() : null);
           }
-        },
-        new IntentFilter("duo.toque"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.queda", new Ear() {
+          void hear(Intent i) {
             throw new IllegalStateException("queda de ensaio, com um título que não pode aparecer");
           }
-        },
-        new IntentFilter("duo.queda"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.folha", new Ear() {
+          void hear(Intent i) {
             setResultData(sheet());
           }
-        },
-        new IntentFilter("duo.folha"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.textos", new Ear() {
+          void hear(Intent i) {
             StringBuilder s = new StringBuilder();
             for (View v : windows()) words(v, s);
             setResultData(s.toString().replace('\n', ' '));
           }
-        },
-        new IntentFilter("duo.textos"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.cabe", new Ear() {
+          void hear(Intent i) {
             StringBuilder s = new StringBuilder();
             View v = top();
             if (v != null) fits(v, s);
             setResultData(s.toString().replace('\n', ' '));
           }
-        },
-        new IntentFilter("duo.cabe"));
-    // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele. O processo do jogo
+    // acaba quando ela apaga: quem segura é o outro.
+    if (!apart) hear("duo.vigia", new Ear() {
+          void hear(Intent i) {
             ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:ensaio").acquire(180000);
           }
-        },
-        new IntentFilter("duo.vigia"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.trava", new Ear() {
+          void hear(Intent i) {
             travada(i.getIntExtra("ms", 4000));
           }
-        },
-        new IntentFilter("duo.trava"));
-    registerReceiver(
-        new BroadcastReceiver() {
-          public void onReceive(Context c, Intent i) {
+        });
+    hear("duo.mostra", new Ear() {
+          void hear(Intent i) {
             bare();
           }
-        },
-        new IntentFilter("duo.mostra"));
+        });
   }
 
   /** Como está a folha de desenho, ou a página de escrever, que está na tela. */

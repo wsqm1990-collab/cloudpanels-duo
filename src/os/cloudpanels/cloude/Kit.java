@@ -152,6 +152,11 @@ public final class Kit {
       more = Math.max(3, Math.round(2 * density));
     }
 
+    /** The signs that no letter of Android 4.4 has, such as the two arrows of going back, are drawn here. */
+    public void setText(CharSequence s, BufferType type) {
+      super.setText(signs(s), type);
+    }
+
     void fit(int most) {
       full = getTextSize();
       lines = most;
@@ -188,6 +193,46 @@ public final class Kit {
       if (how == MeasureSpec.EXACTLY) return;
       int wide = getMeasuredWidth() + more;
       setMeasuredDimension(how == MeasureSpec.AT_MOST ? Math.min(wide, MeasureSpec.getSize(w)) : wide, getMeasuredHeight());
+    }
+  }
+
+  /** Each sign inside a text, and the drawing that takes its place. */
+  private static final String SIGNS = "\u23ea\u23e9\ue010";
+  private static final String[] DRAWN = {"rewind", "fast", "play"};
+
+  static CharSequence signs(CharSequence s) {
+    android.text.SpannableString o = null;
+    for (int i = 0; s != null && i < s.length(); i++) {
+      int at = SIGNS.indexOf(s.charAt(i));
+      if (at < 0) continue;
+      if (o == null) o = new android.text.SpannableString(s);
+      o.setSpan(new Sign(DRAWN[at]), i, i + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+    return o == null ? s : o;
+  }
+
+  private static final class Sign extends android.text.style.ReplacementSpan {
+    private final String icon;
+    private Ink.Glyph g;
+    private int side;
+
+    Sign(String icon) {
+      this.icon = icon;
+    }
+
+    public int getSize(Paint p, CharSequence s, int from, int to, Paint.FontMetricsInt m) {
+      if (m != null) p.getFontMetricsInt(m);
+      return Math.round(p.getTextSize() * 1.3f);
+    }
+
+    public void draw(Canvas c, CharSequence s, int from, int to, float x, int top, int y, int bottom, Paint p) {
+      int n = Math.round(p.getTextSize() * 1.3f);
+      if (g == null || side != n) g = new Ink.Glyph(icon, side = n, p.getColor(), 2f, false);
+      g.tint(p.getColor());
+      c.save();
+      c.translate(x, y - n * .78f);
+      g.draw(c);
+      c.restore();
     }
   }
 
@@ -300,6 +345,13 @@ public final class Kit {
       v.setGravity(Gravity.CENTER_VERTICAL);
     }
     act(v, r);
+    return v;
+  }
+
+  /** The same, with the icon beside the word, both in the middle: for a wide one. */
+  public TextView middle(String s, String icon, int style, Runnable r) {
+    TextView v = button(SIGNS.charAt(Arrays.asList(DRAWN).indexOf(icon)) + "  " + s, style, r);
+    v.setContentDescription(s);
     return v;
   }
 
@@ -733,6 +785,11 @@ public final class Kit {
       many.setFastScrollEnabled(n > 60);
       add(outer, many, FILL, WRAP, 1);
       return this;
+    }
+
+    /** The lines are asked for again: something in them changed. */
+    public void again() {
+      if (many != null) ((BaseAdapter) ((HeaderViewListAdapter) many.getAdapter()).getWrappedAdapter()).notifyDataSetChanged();
     }
 
     /** Only what is in the body again. */

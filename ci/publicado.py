@@ -88,7 +88,7 @@ def _():
         cresce()
     # A nova pergunta o idioma antes de tudo.
     fim = time.time() + S
-    while not re.search('Choose your language|Página 6 de 10|Escrever', ' '.join(textos())):
+    while not re.search('Choose your language|Página 6 de 11|Escrever', ' '.join(textos())):
         assert time.time() < fim, textos()[:14]
         time.sleep(2)
     if acha('Choose your language', exato=True):
@@ -96,16 +96,16 @@ def _():
         toca('Português', S, exato=True, depois=15)
     # De uma versão antiga, o tutorial abre no que é novo. De uma recente, vem direto o início.
     fim = time.time() + S
-    while not re.search('Página 6 de 10|Escrever', ' '.join(textos())):
+    while not re.search('Página 6 de 11|Escrever', ' '.join(textos())):
         assert time.time() < fim, textos()[:14]
         time.sleep(2)
-    if acha('Página 6 de 10'):
+    if acha('Página 6 de 11'):
         foto('pub-novidades')
         while acha('Avançar', exato=True):
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if acha('Novo: o seu MEGA') or acha('Novo: tela de bloqueio'):
+    if acha('Novo: o seu MEGA') or acha('Novo: tela de bloqueio') or acha('Novo: jogue os clássicos'):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
@@ -182,8 +182,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal'):
+for q in ('Process: os.cloudpanels', 'Fatal signal'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)
+sys.exit(1 if mao.falhas or 'Process: os.cloudpanels' in log or 'Fatal signal' in log else 0)

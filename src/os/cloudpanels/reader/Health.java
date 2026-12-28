@@ -41,6 +41,7 @@ public final class Health {
     String speed = Meter.speed();
     if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});
     for (String[] l : Meter.lines()) out.add(new String[] {l[0], T.s("{0}   ·   up to {1}", l[1], l[2])});
+    for (String[] l : os.cloudpanels.play.Pace.lines(c)) out.add(new String[] {T.s("Speed of the {0}", l[0]), l[1]});
     File fall = file(c);
     if (fall.isFile()) out.add(new String[] {T.s("Closed by itself on"), T.when(fall.lastModified(), false)});
     return out;

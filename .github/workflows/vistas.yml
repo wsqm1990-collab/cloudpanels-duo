@@ -25,13 +25,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Montar
+      - name: Ferramentas do Android
         if: "!contains(github.event.head_commit.message, '[mega]')"
         run: |
-          mkdir -p test-out apk
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+      - uses: ./.github/actions/motores
+        if: "!contains(github.event.head_commit.message, '[mega]')"
+      - name: Montar
+        if: "!contains(github.event.head_commit.message, '[mega]')"
+        env:
+          FALTA: ${{ contains(github.event.head_commit.message, '[sem traduzir]') && '1' || '' }}
+        run: |
+          mkdir -p test-out apk
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
-          cp out-mesa/Duo*.apk apk/
+          cp out-mesa/Duo*.apk out-mesa/controle apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
       - name: O MEGA de verdade, com uma conta que não existe
         if: contains(github.event.head_commit.message, '[mega]')
@@ -61,7 +68,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 600x1024
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=${{ contains(github.event.head_commit.message, '[teclado]') && 'no' || 'yes' }}\n' >> ~/.android/avd/test.avd/config.ini
-          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[fora]') && 'fora' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[conta]') && 'conta' || contains(github.event.head_commit.message, '[peso]') && 'peso' || contains(github.event.head_commit.message, '[gestos]') && 'gestos' || contains(github.event.head_commit.message, '[tranca]') && 'tranca' || contains(github.event.head_commit.message, '[novo]') && 'gestos,caneta,capas' || contains(github.event.head_commit.message, '[caneta]') && 'caneta' || contains(github.event.head_commit.message, '[capas]') && 'gestos,capas' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
+          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[fora]') && 'fora' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[conta]') && 'conta' || contains(github.event.head_commit.message, '[peso]') && 'peso' || contains(github.event.head_commit.message, '[gestos]') && 'gestos' || contains(github.event.head_commit.message, '[tranca]') && 'tranca' || contains(github.event.head_commit.message, '[jogos]') && 'jogos' || contains(github.event.head_commit.message, '[novo]') && 'gestos,caneta,capas' || contains(github.event.head_commit.message, '[caneta]') && 'caneta' || contains(github.event.head_commit.message, '[capas]') && 'gestos,capas' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
       - name: Guardar
         if: always()
         run: |
