@@ -86,6 +86,7 @@ final class Skin {
       case GB: return 0xffa83a72;
       case GBC: return 0xffb44bc0;
       case GBA: return 0xff6f63dd;
+      case PS1: return kind == COMIC ? 0xfffff3d0 : 0xff2b3444;
       default: return 0xffd98a34;
     }
   }
@@ -426,6 +427,16 @@ final class Skin {
       p.setStyle(Paint.Style.FILL);
       p.setShader(null);
     }
+    int shape = s.length() == 1 ? "□×○△".indexOf(s) : -1;
+    if (shape >= 0) {
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(r * .155f);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      p.setStrokeJoin(Paint.Join.ROUND);
+      p.setColor(key != 0 ? letter(face) : (kind == COMIC ? new int[] {0xffcf3f88, 0xff2b6fd6, 0xffe6352b, 0xff1c9464} : new int[] {0xffe88db8, 0xff82abf2, 0xfff26a61, 0xff43cc9e})[shape]);
+      symbol(c, shape, x, y, r * .46f, p);
+      return;
+    }
     float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
     int cut = tall < r * .46f ? cut(s) : 0;
     if (cut == 0) {
@@ -437,6 +448,29 @@ final class Skin {
     tall = Math.min(room(a, r * .54f, r * 1.42f, type, p), room(b, r * .54f, r * 1.42f, type, p));
     write(c, a, x, y - tall * .58f, tall, letter(face), type, down, p);
     write(c, b, x, y + tall * .58f, tall, letter(face), type, down, p);
+  }
+
+  /** The four that have no letter: a square, a cross, a circle and a triangle. */
+  private static void symbol(Canvas c, int shape, float x, float y, float r, Paint p) {
+    if (shape == 2) {
+      c.drawCircle(x, y, r * 1.04f, p);
+      return;
+    }
+    Path t = new Path();
+    float q = r * .88f;
+    if (shape == 0) t.addRect(x - q, y - q, x + q, y + q, Path.Direction.CW);
+    else if (shape == 1) {
+      t.moveTo(x - q, y - q);
+      t.lineTo(x + q, y + q);
+      t.moveTo(x + q, y - q);
+      t.lineTo(x - q, y + q);
+    } else {
+      t.moveTo(x, y - r * 1.12f);
+      t.lineTo(x + r * 1.08f, y + r * .74f);
+      t.lineTo(x - r * 1.08f, y + r * .74f);
+      t.close();
+    }
+    c.drawPath(t, p);
   }
 
   /** Where a long name may be cut in two, the nearest to the middle: before a "+", at a space, or between two arrows. 0: nowhere. */

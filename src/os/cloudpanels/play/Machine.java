@@ -13,7 +13,8 @@ public enum Machine {
   GB("gb", "gambatte", "gb dmg", 0xff8aa04a),
   GBC("gbc", "gambatte", "gbc cgb", 0xffc65fb0),
   GBA("gba", "gpsp", "gba agb", 0xff6a63d6),
-  ATARI("atari", "stella", "a26", 0xffc9853a);
+  ATARI("atari", "stella", "a26", 0xffc9853a),
+  PS1("ps1", "pcsx", "cue chd pbp m3u", 0xff7f8fae);
 
   // The buttons, as the engines know them.
   static final int B = 0, Y = 1, SELECT = 2, START = 3, UP = 4, DOWN = 5, LEFT = 6, RIGHT = 7, A = 8, X = 9, L = 10, R = 11, L2 = 12, R2 = 13;
@@ -42,6 +43,7 @@ public enum Machine {
       case GB: return "Game Boy";
       case GBC: return "Game Boy Color";
       case GBA: return "Game Boy Advance";
+      case PS1: return "PlayStation";
       default: return "Atari 2600";
     }
   }
@@ -57,6 +59,7 @@ public enum Machine {
       case GB: return "GB";
       case GBC: return "Color";
       case GBA: return "Advance";
+      case PS1: return "PS1";
       default: return "Atari";
     }
   }
@@ -64,6 +67,11 @@ public enum Machine {
   /** One that goes in the hand: its screen has a net of points, and not lines. */
   boolean pocket() {
     return this == GB || this == GBC || this == GBA || this == GG;
+  }
+
+  /** One whose games are discs: they are large, more than one file each, and a moment of them is large too. */
+  boolean disc() {
+    return this == PS1;
   }
 
   static Machine of(String id) {
@@ -88,9 +96,21 @@ public enum Machine {
    * people end the name of a text, which is small; and the .dmg of the Game Boy, of the discs of the Mac.
    */
   public static boolean file(String name, long size) {
+    if (Disc.far(name, size)) return true;
     if (size < 1024 || size > 64L << 20 || name.startsWith(".") || named(name) == null) return false;
     String e = ending(name);
     return e.equals("md") ? size >= 65536 && size <= 12 << 20 : !e.equals("dmg") || size <= 8 << 20 && size % 16384 == 0;
+  }
+
+  /** Of a file that is far away and is a part of a game in discs: the name that all the parts of that game have. Null: it is not. */
+  public static String set(String name, long size) {
+    return Disc.far(name, size) ? Disc.set(name) : null;
+  }
+
+  /** Whether it is the part that says that it is a game, and not only a track, that may be of anything. */
+  public static boolean head(String name) {
+    String e = ending(name);
+    return Disc.list(e) || Disc.whole(e);
   }
 
   /** Of the files that end in .bin, the ones of the Mega Drive say so inside. */
@@ -151,11 +171,14 @@ public enum Machine {
       case SMS:
       case GG: return new Knob[] {new Knob("1", B), new Knob("2", A)};
       case ATARI: return new Knob[] {new Knob("●", B)};
+      case PS1: return new Knob[] {new Knob("□", Y), new Knob("×", B), new Knob("○", A), new Knob("△", X)};
       default: return new Knob[] {new Knob("B", B), new Knob("A", A)};
     }
   }
 
+  /** One for each side: the first is of the left hand, the second of the right. The other two are above these. */
   Knob[] shoulders() {
+    if (this == PS1) return new Knob[] {new Knob("L1", L), new Knob("R1", R), new Knob("L2", L2), new Knob("R2", R2)};
     return this == SNES || this == GBA ? new Knob[] {new Knob("L", L), new Knob("R", R)} : new Knob[0];
   }
 
@@ -192,6 +215,14 @@ public enum Machine {
         break;
       case ATARI:
         o.put("stella2014_mix_frames", "ghost_65"); // Many of its games draw half of the things in each picture.
+        break;
+      case PS1:
+        o.put("pcsx_rearmed_frameskip_type", "auto");
+        o.put("pcsx_rearmed_memcard2", "none");
+        o.put("pcsx_rearmed_vibration", "disabled");
+        // The sound is worked out by the other processor, when there is one.
+        o.put("pcsx_rearmed_spu_thread", Runtime.getRuntime().availableProcessors() > 1 ? "enabled" : "disabled");
+        if (System.getProperty("os.arch", "").matches("i.86|x86.*")) o.put("pcsx_rearmed_drc", "disabled");
         break;
       default:
         o.put("gambatte_gb_colorization", "auto");

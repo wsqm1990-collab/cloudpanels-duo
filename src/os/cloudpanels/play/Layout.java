@@ -107,7 +107,8 @@ final class Layout {
   /** Beside the right hand first, then beside the left one, and then below. air: how far from the others at least. */
   private boolean room(Key k, float air, float s) {
     float half = k.size / 2, tall = k.high() / 2, edge = 12 * s, step = 8 * s, best = Float.MAX_VALUE;
-    float above = land ? 214 * s : top + (machine.shoulders().length > 0 ? 106 : 46) * s, below = h - (land ? 40 : 46) * s;
+    int up = machine.shoulders().length;
+    float above = land ? (up > 2 ? 226 : 214) * s : top + (up > 2 ? 150 : up > 0 ? 106 : 46) * s, below = h - (land ? 40 : 46) * s;
     for (float y = (land ? 0 : top) + tall + 4 * s; y <= h - tall - 6 * s; y += 2 * s)
       for (int side = 0; side < 2; side++)
         for (float in = 0; in <= w / 2; in += step) {
@@ -165,11 +166,11 @@ final class Layout {
   private void standing() {
     float room = h - top, y = top + room * .47f, s = Math.min(1, w / 600);
     boolean shoulders = machine.shoulders().length > 0;
-    if (shoulders) y += 14 * s;
+    Machine.Knob[] l = machine.shoulders();
+    if (shoulders) y += (l.length > 2 ? 42 : 14) * s;
     put(new Key("cruz", CROSS, "", null, 0, 0), 150 * s, y, 232 * s);
     face(w - 152 * s, y, s);
-    Machine.Knob[] l = machine.shoulders();
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i == 0 ? 92 * s : w - 92 * s, top + 40 * s, 150 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 92 * s : w - 92 * s, top + (l.length > 2 && i < 2 ? 96 : 40) * s, 150 * s);
     middle(w / 2, h - 86 * s, 128 * s, 112 * s);
     small(w / 2, top + 40 * s, 62 * s, 48 * s, false);
   }
@@ -179,7 +180,7 @@ final class Layout {
     put(new Key("cruz", CROSS, "", null, 0, 0), 132 * s, y, 216 * s);
     face(w - 138 * s, y, s * .94f);
     Machine.Knob[] l = machine.shoulders();
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i == 0 ? 84 * s : w - 84 * s, 112 * s, 142 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 84 * s : w - 84 * s, (l.length > 2 && i < 2 ? 160 : l.length > 2 ? 104 : 112) * s, 142 * s);
     Machine.Knob[] m = machine.middle(six);
     for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0), m.length == 1 || i == 1 ? w - 72 * s : 72 * s, h - 32 * s, 106 * s);
     small(w - 44 * s, 38 * s, 58 * s, 46 * s, true);
@@ -188,7 +189,12 @@ final class Layout {
   /** The ones of the app: back in time, the menu, faster; and a quick save, for who wants it. */
   private void small(float x, float y, float apart, float size, boolean corner) {
     Key back = new Key("volta", SMALL, "", "tras", 0, BACK), menu = new Key("menu", SMALL, "", "menu", 0, MENU), fast = new Key("rapido", SMALL, "", "frente", 0, FAST), keep = new Key("salva", SMALL, "", "salva", 0, KEEP);
-    if (corner) {
+    if (machine.disc()) {
+      // Here time does not go back.
+      put(menu, corner ? x : x - apart / 2, y, size);
+      put(fast, corner ? x - apart : x + apart / 2, y, size);
+      put(keep, corner ? 44 * size / 46 : x, corner ? y : y + apart, size);
+    } else if (corner) {
       put(menu, x, y, size);
       put(fast, x - apart, y, size);
       put(back, 44 * size / 46, y, size);
@@ -223,13 +229,18 @@ final class Layout {
   }
 
   /** The button goes to where he left it. False: he never touched this one. */
-  private static boolean back(Key k, JSONObject kept) {
+  private boolean back(Key k, JSONObject kept) {
     JSONArray a = kept == null ? null : kept.optJSONArray(k.id);
     if (a == null || a.length() < 4) return false;
     k.x = bound((float) a.optDouble(0, .5), 0, 1);
     k.y = bound((float) a.optDouble(1, .5), 0, 1);
-    k.size = bound((float) a.optDouble(2, 90), 30, 420);
     k.on = a.optInt(3, 1) != 0;
+    if (k.combo == null || k.combo.wide == (a.optInt(4, 0) == 1)) k.size = bound((float) a.optDouble(2, 90), 30, 420);
+    else {
+      // It was round and is long now, or the other way round: it has the size of its kind, whole on the screen.
+      k.x = bound(k.x, (k.size / 2 + 6) / w, 1 - (k.size / 2 + 6) / w);
+      k.y = bound(k.y, (k.high() / 2 + 4) / h, 1 - (k.high() / 2 + 4) / h);
+    }
     return true;
   }
 
@@ -238,7 +249,7 @@ final class Layout {
     try {
       JSONObject o = kept(p);
       if (o == null) o = new JSONObject();
-      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0));
+      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0));
       p.edit().putString(name(), o.toString()).commit();
     } catch (JSONException never) {
       throw new IllegalStateException(never);

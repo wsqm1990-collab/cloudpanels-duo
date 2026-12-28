@@ -55,6 +55,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** For how long it was played before today, in seconds. */
   private int before;
   private int touch, touchMade, sum;
+  /** The files of the discs, when there is more than one, and which one is in. */
+  List<String> discs = new ArrayList<>();
+  volatile int disc;
   /** The buttons that he made, for this console and for this game. */
   List<Combo> combos = new ArrayList<>();
   private boolean backing, hurry, stay;
@@ -165,6 +168,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     for (Map.Entry<String, String> e : wishes.entrySet()) Engine.option(e.getKey(), e.getValue());
     File sys = new File(Game.root(this), "sistema");
     sys.mkdirs();
+    if (m.disc()) which();
     int bad = Engine.open(getApplicationInfo().nativeLibraryDir + "/lib" + engine + ".so", game.getPath(), sys.getPath(), folder.getPath());
     if (bad != 0) {
       main.post(() -> refused(bad));
@@ -184,15 +188,49 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Engine.facts(facts);
     AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
     int rate = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE), 44100), burst = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER), 1024);
-    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) ? 8 : 0);
+    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) && !m.disc() ? 8 : 0);
     Engine.rest(true);
     main.post(this::opened);
+  }
+
+  /** Which are the discs, and the one that was in when he left. */
+  private void which() {
+    List<String> l = new ArrayList<>();
+    byte[] list = game.getName().endsWith(".m3u") ? Games.read(game) : null, at = Games.read(new File(folder, "disco.txt"));
+    try {
+      if (list != null) for (String s : new String(list, "UTF-8").split("\n")) if (!s.isEmpty()) l.add(s);
+      int i = at == null || getIntent().getBooleanExtra(FRESH, false) && !again ? 0 : Integer.parseInt(new String(at, "UTF-8"));
+      discs = l;
+      disc = i > 0 && i < l.size() ? i : 0;
+      Engine.first(disc, disc < l.size() ? l.get(disc) : "");
+    } catch (UnsupportedEncodingException | NumberFormatException broken) {
+      disc = 0;
+    }
+  }
+
+  /** Another disc goes in. */
+  void insert(int i) {
+    loop.post(() -> {
+      if (!Engine.disc(i)) {
+        main.post(() -> say(T.s("This disc could not be read.")));
+        return;
+      }
+      disc = i;
+      disk.execute(() -> {
+        try {
+          Moment.bytes(new File(folder, "disco.txt"), String.valueOf(i).getBytes("UTF-8"));
+        } catch (IOException full) {
+          main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
+        }
+      });
+      main.post(() -> say(T.s("Disc {0} is in", i + 1)));
+    });
   }
 
   /** What another program had saved of this game, when it is beside the file, with the same name. */
   private byte[] other() {
     String name = game.getPath(), bare = name.substring(0, Math.max(name.lastIndexOf('/') + 1, name.lastIndexOf('.')));
-    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV"}) {
+    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV", ".mcr", ".mcd", ".MCR", ".MCD"}) {
       File f = new File(bare + e);
       if (f.length() >= 128 && f.length() <= 1 << 18) return Games.read(f);
     }
@@ -254,6 +292,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.lamp(true);
     main.removeCallbacks(tick);
     main.postDelayed(tick, 1000);
+    // How fast it goes is counted from now, and not from before it stopped.
+    loop.post(() -> {
+      Engine.meter(numbers);
+      measured = SystemClock.elapsedRealtime();
+    });
   }
 
   private final AudioManager.OnAudioFocusChangeListener focus = what -> {
@@ -531,7 +574,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       pause();
       return;
     }
-    if (m != Machine.ATARI) {
+    if (m != Machine.ATARI && !m.disc()) {
       back((n >> Machine.L2 & 1) != 0);
       hurry((n >> Machine.R2 & 1) != 0);
     }

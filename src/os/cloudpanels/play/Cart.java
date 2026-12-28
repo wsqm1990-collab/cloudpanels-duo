@@ -19,6 +19,7 @@ final class Cart {
       case SMS: return 1.12f;
       case GG: return .98f;
       case GBA: return 1.5f;
+      case PS1: return 1.12f;
       case ATARI: return .92f;
       default: return .9f;
     }
@@ -34,6 +35,7 @@ final class Cart {
       case GB: return 0xffb4b7bd;
       case GBC: return 0xff7b55b8;
       case GBA: return 0xff565c6e;
+      case PS1: return 0xff23262e;
       default: return 0xff38302b;
     }
   }
@@ -164,6 +166,9 @@ final class Cart {
       case SMS:
         p.addRoundRect(r, new float[] {k, k, k, k, k * .4f, k * .4f, k * .4f, k * .4f}, Path.Direction.CW);
         return p;
+      case PS1:
+        p.addRoundRect(r, k * .7f, k * .7f, Path.Direction.CW);
+        return p;
       case ATARI:
         p.addRoundRect(r, new float[] {k * .5f, k * .5f, k * .5f, k * .5f, 0, 0, 0, 0}, Path.Direction.CW);
         return p;
@@ -216,6 +221,14 @@ final class Cart {
       case GBA:
         groove(c, x + w * .3f, y + h * .87f, w * .4f, 3 * u, deep, high, p);
         return new RectF(x + w * .075f, y + h * .095f, x + w * .925f, y + h * .75f);
+      case PS1: {
+        // The hinge of the box of the disc, and the light on its lid.
+        p.setColor(0xff14161c);
+        c.drawRect(x, y, x + w * .115f, y + h, p);
+        for (int i = 0; i < 22; i++) groove(c, x + w * .03f, y + h * (.05f + i * .0415f), w * .055f, 2 * u, 0xff0a0b0f, 0x30ffffff, p);
+        for (int s = 0; s < 2; s++) groove(c, x + w * .3f + s * w * .4f, y + h * .985f, w * .14f, 2 * u, deep, high, p);
+        return new RectF(x + w * .135f, y + h * .03f, x + w * .98f, y + h * .97f);
+      }
       default:
         for (int i = 0; i < 9; i++) groove(c, x + w * (.09f + i * .092f), y + h * .02f, w * .05f, h * .045f, deep, 0x18ffffff, p);
         return new RectF(x + w * .075f, y + h * .115f, x + w * .925f, y + h * .925f);

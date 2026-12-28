@@ -113,7 +113,12 @@ final class Combo {
     List<Combo> l = new ArrayList<>();
     Machine.Knob[] face = m.face(six), up = m.shoulders(), middle = m.middle(six);
     for (Machine.Knob s : up) for (Machine.Knob f : face) l.add(one(1 << s.bit | 1 << f.bit));
-    if (up.length == 2) l.add(one(1 << up[0].bit | 1 << up[1].bit));
+    if (up.length >= 2) l.add(one(1 << up[0].bit | 1 << up[1].bit));
+    if (up.length == 4) {
+      l.add(one(1 << up[2].bit | 1 << up[3].bit));
+      l.add(one(1 << up[0].bit | 1 << up[2].bit));
+      l.add(one(1 << up[1].bit | 1 << up[3].bit));
+    }
     for (int i = 0; i < face.length; i++)
       for (int j = i + 1; j < face.length; j++)
         if (face.length < 5 || j == i + 1 && i != 2 || j == i + 3) l.add(one(1 << face[i].bit | 1 << face[j].bit));
