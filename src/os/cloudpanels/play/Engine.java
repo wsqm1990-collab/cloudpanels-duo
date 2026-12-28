@@ -25,6 +25,15 @@ final class Engine {
 
   static native void close();
 
+  /** The disc to begin with, of a list of them. Before open. */
+  static native void first(int i, String path);
+
+  /** How many discs the game has, times a thousand, and the one that is in. */
+  static native int discs();
+
+  /** Opens the drawer, changes the disc and closes it. */
+  static native boolean disc(int i);
+
   static native void reset();
 
   static native String name();

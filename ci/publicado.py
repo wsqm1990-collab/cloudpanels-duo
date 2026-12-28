@@ -22,6 +22,12 @@ def _():
     r = adb('install', ANTES, timeout=900)
     assert 'Success' in r, r
     cresce()
+    fim = time.time() + S
+    while not re.search('Choose your language|Este é o CLOUDE OS', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(2)
+    if acha('Choose your language', exato=True):  # Desde a 0.9.0, ela pergunta o idioma antes de tudo.
+        toca('Português', S, exato=True, depois=15)
     espera('Este é o CLOUDE OS', S)
     toca('Pular', S, exato=True, depois=4)
     espera('Desenhar', S)
@@ -105,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if acha('Novo: o seu MEGA') or acha('Novo: tela de bloqueio') or acha('Novo: jogue os clássicos'):
+    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation')):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)

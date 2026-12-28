@@ -55,6 +55,10 @@ static int kind = RETRO_PIXEL_FORMAT_0RGB1555, drawing = 1, hush;
 static retro_audio_buffer_status_callback_t late;
 static void *rom;
 static uint32_t pressed[4];
+/* The drawer of the discs, when the console has one; and the disc to begin with. */
+static struct retro_disk_control_ext_callback drawer;
+static unsigned first;
+static char first_path[1024];
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -170,6 +174,14 @@ static bool world(unsigned cmd, void *d) {
       facts.rate = a->timing.sample_rate;
       return true;
     }
+    case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION: *(unsigned *) d = 1; return true;
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE:
+      memset(&drawer, 0, sizeof drawer);
+      if (d) memcpy(&drawer, d, sizeof(struct retro_disk_control_callback));
+      return true;
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE:
+      if (d) drawer = *(const struct retro_disk_control_ext_callback *) d;
+      return true;
     case RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK: late = d ? ((const struct retro_audio_buffer_status_callback *) d)->callback : NULL; return true;
     case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE: *(int *) d = (drawing ? 1 : 0) | (hush ? 0 : 2); return true;
     case RETRO_ENVIRONMENT_SET_MINIMUM_AUDIO_LATENCY:
@@ -265,6 +277,7 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   }
   kind = RETRO_PIXEL_FORMAT_0RGB1555;
   late = NULL;
+  memset(&drawer, 0, sizeof drawer);
   facts = (Facts) {60, 48000, 4 / 3.f, 0, 0};
   struct retro_system_info si = {0};
   core.get_system_info(&si);
@@ -277,6 +290,7 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   core.set_input_state(held);
   core.init();
   core.loaded = 1;
+  if (first && drawer.set_initial_image) drawer.set_initial_image(first, first_path);
   struct retro_game_info g = {game, NULL, 0, NULL};
   FILE *f = fopen(game, "rb");
   long n = 0;
@@ -327,6 +341,23 @@ void host_close(void) {
   memset(&core, 0, sizeof core);
   free(rom);
   rom = NULL;
+}
+
+void host_first(int i, const char *path) {
+  first = i > 0 ? (unsigned) i : 0;
+  snprintf(first_path, sizeof first_path, "%s", path);
+}
+
+int host_discs(int *now) {
+  int n = core.open && drawer.get_num_images ? (int) drawer.get_num_images() : 0;
+  *now = n && drawer.get_image_index ? (int) drawer.get_image_index() : 0;
+  return n;
+}
+
+int host_disc(int i) {
+  if (!core.open || !drawer.set_eject_state || !drawer.set_image_index) return 0;
+  int ok = drawer.set_eject_state(true) && drawer.set_image_index((unsigned) i);
+  return drawer.set_eject_state(false) && ok;
 }
 
 void host_reset(void) { if (core.open) core.reset(); }

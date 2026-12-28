@@ -2436,7 +2436,7 @@ Tap to start	Tippe zum Starten
 See why a game closed by itself	Sehen, warum sich ein Spiel geschlossen hat
 Why the game closed	Warum sich das Spiel geschlossen hat
 New: play the classics	Neu: Spiel die Klassiker
-The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Die Konsolen deiner Kindheit sind jetzt in CLOUDE OS: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance und Atari.
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation.	Die Konsolen deiner Kindheit sind jetzt in CLOUDE OS: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari und PlayStation.
 See the shelf	Zum Regal
 It is on the home screen, in Play.	Auf dem Startbildschirm, unter Spielen.
 Play	Spielen
@@ -2492,7 +2492,7 @@ Look on the tablet and on the card	Auf Tablet und Karte suchen
 From my MEGA	Aus meinem MEGA
 From a MEGA link	Über einen MEGA-Link
 From the phone, by Bluetooth	Vom Handy, per Bluetooth
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	Das Regal öffnet die Dateien der Spiele, die dir gehören: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, und diese in einer .zip.
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip.	Das Regal öffnet die Dateien der Spiele, die dir gehören: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba und .a26, und die Discs der PlayStation: .cue mit ihrer .bin, .chd, .pbp und .iso. Sie dürfen in einer .zip liegen.
 Looking for games	Suche nach Spielen
 Going through the folders…	Ordner werden durchsucht …
 1 game found…	1 Spiel gefunden …
@@ -2511,7 +2511,7 @@ The link of a file or of a folder of yours, with the key that comes after the #.
 Games in this link	Spiele in diesem Link
 Asking MEGA…	MEGA wird gefragt …
 Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Melde dich erst bei deinem MEGA an, mit E-Mail und Passwort. Es ist dieselbe Anmeldung wie für die Comics.
-No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	Dort sind keine Spiele. Die Dateien müssen auf .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba oder .a26 enden. Eine .zip wird gefunden, wenn ihr Ordner etwa Spiele heißt.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.	Dort sind keine Spiele. Die Dateien müssen auf .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba oder .a26 enden oder Discs der PlayStation sein: .cue mit ihrer .bin, .chd oder .pbp. Eine .zip wird gefunden, wenn ihr Ordner etwa Spiele heißt.
 All of these are already on the shelf.	Alle stehen schon im Regal.
 They come to the card, and are played without internet. In MEGA nothing changes.	Sie kommen auf die Karte und laufen ohne Internet. Bei MEGA ändert sich nichts.
 Bring it	Holen
@@ -2536,7 +2536,7 @@ Read the licenses	Lizenzen lesen
 There was no game in this file.	In dieser Datei war kein Spiel.
 There is no more room on the card.	Auf der Karte ist kein Platz mehr.
 The consoles you grew up with	Die Konsolen deiner Kindheit
-NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance und Atari, alle in einem Regal. Tippe auf ein Modul und spiel los.
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari und PlayStation, alle in einem Regal. Tippe auf ein Spiel und los.
 A console in your hands	Eine Konsole in der Hand
 Missed the jump? Go back	Sprung verpasst? Geh zurück
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Halte ⏪, und die Zeit läuft rückwärts. Lass los und versuch es noch einmal. Und wenn du gehst, wartet das Spiel an derselben Stelle.
@@ -2691,3 +2691,19 @@ There is no room for another one. Delete one that you do not use.	Für noch eine
 Now drag it to where you want it.	Zieh ihn jetzt, wohin du willst.
 Combo {0}	Kombi {0}
 Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Hochkant hat das Tablet Knöpfe. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, wo jeder Knopf sitzt, und kannst einen machen, der mehrere drückt.
+New: PlayStation	Neu: PlayStation
+The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Auch die Discs der ersten PlayStation laufen im Regal: die .cue mit ihrer .bin, .chd, .pbp oder .iso, von der Karte oder aus deinem MEGA. Ein Spiel mit mehreren Discs ist nur eine Hülle.
+This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Diese Disc muss aus ihrem ZIP heraus, und auf dem Tablet und der Karte ist kein Platz dafür.
+The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes.	Die Disc wird aus ihrem ZIP auf die Karte entpackt. Das passiert nur beim ersten Mal und dauert ein paar Minuten.
+{0} discs	{0} Discs
+Disc {0} of {1}: change it	Disc {0} von {1}: wechseln
+Discs	Discs
+When the game asks for another disc, choose it here.	Wenn das Spiel eine andere Disc verlangt, wähle sie hier.
+Disc {0}	Disc {0}
+it is in	ist eingelegt
+While holding ⏩	Beim Halten von ⏩
+In this console time does not go back: a moment of it is too large. Use Save and Load.	Auf dieser Konsole läuft die Zeit nicht zurück: Ein Moment davon ist zu groß. Nutze Speichern und Laden.
+This disc could not be read.	Diese Disc konnte nicht gelesen werden.
+Disc {0} is in	Disc {0} ist eingelegt
+Lighter picture and sound	Leichteres Bild und Ton
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Nur für dieses Spiel. Der Ton verliert sein Echo und die Farben etwas von ihrer Weichheit.
