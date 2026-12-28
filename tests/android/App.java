@@ -4,6 +4,9 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.view.*;
+import os.cloudpanels.cloude.Awake;
+import os.cloudpanels.cloude.Radio;
+import os.cloudpanels.cloude.Thrift;
 
 /** Só no ensaio: toques com vários dedos (e a palma da mão), que o adb não sabe fazer. */
 public final class App extends os.cloudpanels.cloude.App implements Application.ActivityLifecycleCallbacks {
@@ -49,6 +52,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     String me = String.valueOf(line("/proc/self/cmdline"));
     if (me.contains(":outra") || me.contains(":capas")) return;
     apart = me.contains(":jogo");
+    thrift();
     registerActivityLifecycleCallbacks(this);
     Thread eye = new Thread(this::stalls, "olheiro");
     eye.setPriority(Thread.MAX_PRIORITY);
@@ -110,6 +114,40 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     hear("duo.mostra", new Ear() {
           void hear(Intent i) {
             bare();
+          }
+        });
+  }
+
+  /** O Bluetooth de mentira. */
+  private boolean blue;
+
+  /** A economia de bateria: ninguém espera dez minutos num ensaio, e este Android não tem Bluetooth. */
+  private void thrift() {
+    String s = line("/data/local/tmp/economia");
+    if (s != null) {
+      String[] n = s.trim().split(" ");
+      Thrift.NAP = Long.parseLong(n[0]);
+      Thrift.ALONE = Long.parseLong(n[1]);
+      Thrift.TOUCH = Long.parseLong(n[2]);
+      Awake.SHORT = Long.parseLong(n[3]);
+      Awake.LONG = Long.parseLong(n[4]);
+    }
+    if (apart) return;
+    Thrift.blue = new Thrift.Switch() {
+          public boolean on() {
+            return blue;
+          }
+
+          public boolean turn(boolean yes) {
+            blue = yes;
+            return true;
+          }
+        };
+    hear("duo.radios", new Ear() {
+          void hear(Intent i) {
+            if (i.hasExtra("wifi")) Radio.turn(App.this, i.getStringExtra("wifi").equals("1"));
+            if (i.hasExtra("azul")) blue = i.getStringExtra("azul").equals("1");
+            setResultData("wifi=" + (Radio.on(App.this) ? 1 : 0) + " azul=" + (blue ? 1 : 0));
           }
         });
   }

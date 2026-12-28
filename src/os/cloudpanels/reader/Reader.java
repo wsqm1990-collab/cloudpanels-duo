@@ -297,7 +297,7 @@ final class Reader implements Pages.Screen {
   void wake() {
     a.handler.removeCallbacks(sleep);
     frame.setKeepScreenOn(p.getBoolean("stay", true));
-    if (frame.getKeepScreenOn()) a.handler.postDelayed(sleep, 900000);
+    if (frame.getKeepScreenOn()) a.handler.postDelayed(sleep, os.cloudpanels.cloude.Awake.most(a));
   }
 
   void bars(boolean visible) {

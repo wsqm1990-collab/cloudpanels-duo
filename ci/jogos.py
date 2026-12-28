@@ -502,7 +502,7 @@ def passos(passo):
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
         ponto(*antes, .6)
-        assert not any('Combo' in x for x in textos()), textos()[:12]
+        assert acha('Toque num botão e arraste', exato=True), textos()[:12]  # Nenhum combo ali.
         toca('Pronto', exato=True, depois=1)
         assert lugar('') == antes, (lugar(''), antes)
         sai()

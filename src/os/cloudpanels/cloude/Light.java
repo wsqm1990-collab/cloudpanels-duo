@@ -52,6 +52,43 @@ public final class Light {
     }
   }
 
+  /** The light of the screen is the one that Android keeps, and not one of this screen only. */
+  static void free(Activity a) {
+    WindowManager.LayoutParams w = a.getWindow().getAttributes();
+    if (w.screenBrightness < 0 || !may(a)) return;
+    w.screenBrightness = -1;
+    a.getWindow().setAttributes(w);
+  }
+
+  /** Whether the tablet chooses the light by itself. */
+  static boolean auto(Context c) {
+    return Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC;
+  }
+
+  /** The light of the whole tablet, with no screen of the app in hand. */
+  static void put(Context c, int percent, boolean auto) {
+    if (!may(c)) return;
+    try {
+      Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, raw(percent));
+      Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, auto ? Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC : Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+    } catch (RuntimeException e) {
+      // It stays as it is.
+    }
+  }
+
+  /** How long this window stays lit with nobody touching it, in milliseconds. -1: as long as the rest of the tablet. It never makes it longer. */
+  static void rest(Window w, long ms) {
+    try {
+      WindowManager.LayoutParams p = w.getAttributes();
+      java.lang.reflect.Field f = WindowManager.LayoutParams.class.getField("userActivityTimeout");
+      if (f.getLong(p) == ms) return;
+      f.setLong(p, ms);
+      w.setAttributes(p);
+    } catch (Exception unknown) {
+      return; // Then it is the one of the tablet.
+    }
+  }
+
   public static int warmth(Context c) {
     return pref(c).getInt("quente", 0);
   }

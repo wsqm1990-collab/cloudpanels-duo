@@ -12,10 +12,12 @@ import android.widget.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import os.cloudpanels.cloude.Awake;
 import os.cloudpanels.cloude.Gate;
 import os.cloudpanels.cloude.Ink;
 import os.cloudpanels.cloude.Kit;
 import os.cloudpanels.cloude.T;
+import os.cloudpanels.cloude.Thrift;
 
 /**
  * The game on the screen. It lives in a process of its own: the engines are not Java and not ours, and if one of them falls, only
@@ -60,6 +62,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The buttons that he made, for this console and for this game. */
   List<Combo> combos = new ArrayList<>();
   private boolean backing, hurry, stay;
+  private Awake awake;
   /** Every thing that the engine is told, by the name it has there. */
   final Map<String, String> wishes = new LinkedHashMap<>();
   /** Where the picture is, in points of the screen. */
@@ -99,7 +102,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     turned(p.getInt("girar", 0));
     setVolumeControlStream(AudioManager.STREAM_MUSIC);
     Window w = getWindow();
-    w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    awake = new Awake(this, 2);
+    awake.over = this::pause;
+    awake.come();
+    Thrift.seat(this);
     w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff000000));
     all = new FrameLayout(this) {
       protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -288,7 +294,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (!opened || gone || since > 0) return;
     since = SystemClock.elapsedRealtime();
     ((AudioManager) getSystemService(AUDIO_SERVICE)).requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    awake.come();
     loop.rest(false);
     pad.lamp(true);
     main.removeCallbacks(tick);
@@ -315,7 +321,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     loop.back = backing = hurry = false;
     loop.rest(true);
     pad.lamp(false);
-    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    awake.leave();
     main.removeCallbacks(tick);
     keep();
   }
@@ -545,7 +551,13 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (passes) main.postDelayed(quiet, 1700);
   }
 
+  public boolean dispatchTouchEvent(MotionEvent e) {
+    awake.touched();
+    return super.dispatchTouchEvent(e);
+  }
+
   public boolean dispatchKeyEvent(KeyEvent e) {
+    awake.touched();
     if (gone || !opened) return super.dispatchKeyEvent(e);
     int code = e.getKeyCode();
     if (pad.bench != null) return super.dispatchKeyEvent(e);
@@ -562,6 +574,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   public boolean dispatchGenericMotionEvent(MotionEvent e) {
+    awake.touched();
     if (gone || !opened || pad.bench != null) return super.dispatchGenericMotionEvent(e);
     if (menu.on()) return menu.motion(e) || super.dispatchGenericMotionEvent(e);
     if (keys.motion(e)) {

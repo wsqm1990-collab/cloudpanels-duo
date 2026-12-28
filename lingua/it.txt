@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Scrivi e segna i tuoi giorni
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Agenda per giorno, settimana e mese, con promemoria. Quaderni per scrivere a mano, come sulla carta. E liste da spuntare.
 Wi-Fi, light and sound at hand	Wi-Fi, luce e audio a portata di mano
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	I pulsanti in basso si occupano della rete, della luminosità, della luce calda per leggere di notte e dell'audio. Il tasto Menu apre lo stesso pannello.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	I pulsanti in basso si occupano della rete, della luminosità, della luce calda per leggere di notte e dell'audio. Il tasto Menu apre lo stesso pannello, dove risparmi anche la batteria.
 Only those you choose get in	Entra solo chi vuoi tu
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Scegli l'immagine della schermata di blocco e come aprire: scorrendo, con un codice numerico o con una sequenza disegnata.
 The tablet starts right here	Il tablet si accende già qui
@@ -2708,3 +2708,53 @@ This disc could not be read.	Non è stato possibile leggere questo disco.
 Disc {0} is in	Il disco {0} è inserito
 Lighter picture and sound	Immagine e suono più leggeri
 Only for this game. The sound loses its echo, and the colors a little of their softness.	Solo per questo gioco. Il suono perde l'eco, e i colori un po' della loro morbidezza.
+# Bateria
+New: battery saving	Novità: risparmio della batteria
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	La batteria dura di più e niente rallenta: meno luce, uno schermo che si spegne da solo, e Wi-Fi e Bluetooth solo quando servono.
+See how it works	Guarda come funziona
+It starts off. It is in Settings, Battery.	All'inizio è spento. È in Impostazioni, Batteria.
+Battery	Batteria
+Battery saving	Risparmio della batteria
+Off~3	Spento
+On~3	Acceso
+Automatic~3	Automatico
+Automatic, from {0}% down	Automatico, dal {0}% in giù
+Battery saving off	Risparmio della batteria spento
+Battery saving on	Risparmio della batteria acceso
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Accendilo perché la batteria duri di più. Niente rallenta: il processore resta a piena velocità.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Risparmia sempre. Niente rallenta: il processore resta a piena velocità.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Si accende da solo quando la batteria scende al {0}% e si spegne sotto carica. Niente rallenta: il processore resta a piena velocità.
+Start saving at	Inizia a risparmiare al
+What it does	Che cosa fa
+Less light on the screen	Meno luce sullo schermo
+It is what uses the most battery.	È ciò che consuma più batteria.
+It is what uses the most battery. Choose how bright it stays:	È ciò che consuma più batteria. Scegli quanta luminosità tenere:
+Brightness while saving	Luminosità durante il risparmio
+The screen goes dark sooner	Lo schermo si spegne prima
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Dopo 1 minuto senza toccare. Leggendo, disegnando o scrivendo, dopo 3. In un gioco, dopo 6.
+Wi-Fi sleeps with the screen	Il Wi-Fi dorme con lo schermo
+It wakes when you turn the screen on. While something is downloading, it waits.	Si sveglia quando accendi lo schermo. Se qualcosa si sta scaricando, aspetta.
+Bluetooth does not stay on for nothing	Il Bluetooth non resta acceso per niente
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Si spegne dopo 10 minuti senza niente di collegato e torna quando apri Gioca.
+Hidden work waits for the charger	Il lavoro nascosto aspetta la ricarica
+Looking for the covers of the games, and saving the next comics.	Cercare le copertine dei giochi e salvare i prossimi fumetti.
+What this tablet uses	Quanto consuma questo tablet
+On the charger	Sotto carica
+Off the charger	Non in carica
+At this pace, less than an hour more	Di questo passo, meno di un'ora
+At this pace, about {0} h more of use	Di questo passo, ancora circa {0} h di uso
+Screen off	Schermo spento
+Without saving	Senza risparmio
+Saving	Risparmiando
+measuring	sto misurando
+{0}% an hour	{0}% all'ora
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	Da piena a vuota, la batteria dà circa {0} h di schermo senza risparmiare e circa {1} h risparmiando. Conta solo ciò che è stato misurato qui, non in carica.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	Il tablet si misura da solo mentre lo usi non in carica. Usalo un po' con il risparmio e un po' senza, e la differenza appare qui.
+For this tablet	Per questo tablet
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	Nel tablet non c'è una SIM, e consuma batteria cercando il segnale. Attiva la modalità aereo e poi riaccendi solo il Wi-Fi.
+Open airplane mode	Apri la modalità aereo
+Android's location is on, and CLOUDE OS does not use it.	La posizione di Android è attiva, e CLOUDE OS non la usa.
+Open the location settings	Apri le impostazioni della posizione
+Battery at {0}%: saving from now on	Batteria al {0}%: da ora si risparmia
+Battery saving is off again	Il risparmio della batteria si è spento
+Saver	Risparmio

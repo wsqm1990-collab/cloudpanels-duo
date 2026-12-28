@@ -437,7 +437,7 @@ final class Skin {
       symbol(c, shape, x, y, r * .46f, p);
       return;
     }
-    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
+    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * (s.length() > 4 ? 1.44f : 1.56f), type, p);
     int cut = tall < r * .46f ? cut(s) : 0;
     if (cut == 0) {
       write(c, s, x, y, tall, letter(face), type, down, p);
