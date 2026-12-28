@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.5.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.7.4">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
@@ -6,6 +6,8 @@
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
   <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
@@ -28,7 +30,39 @@
     <activity-alias android:name=".Inicio" android:targetActivity="os.cloudpanels.cloude.Desk" android:enabled="false" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity-alias>
-    <activity android:name="os.cloudpanels.studio.Easel" android:exported="false" android:theme="@style/Studio" android:hardwareAccelerated="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.brisa.Gallery" android:label="Brisa, desenhar" android:exported="true" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+      <!-- Um PSD, um projeto ou uma foto que chegou por Bluetooth abre direto no estúdio. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.psd"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.PSD"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.cpstudio"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brush"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.brushset"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.swatches"/>
+        <data android:scheme="content" android:mimeType="image/vnd.adobe.photoshop"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="image/*"/>
+      </intent-filter>
+    </activity>
+    <activity android:name="os.cloudpanels.brisa.Atelier" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.cloude.Practice" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
+    <activity android:name="os.cloudpanels.notes.Planner" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.notes.Quill" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
+    <activity android:name="os.cloudpanels.notes.Writer" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name="os.cloudpanels.notes.Ring" android:exported="false" android:theme="@style/Card" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="os.cloudpanels.sino" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
+    <receiver android:name="os.cloudpanels.notes.Bell" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+      </intent-filter>
+    </receiver>
     <activity android:name="os.cloudpanels.reader.Home" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.reader.QRScan" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize"/>
     <service android:name="os.cloudpanels.reader.Saver" android:exported="false" android:foregroundServiceType="dataSync"/>

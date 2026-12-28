@@ -75,6 +75,7 @@ public final class Home extends Activity {
     covers.fetch = p.getBoolean("covers", true);
     if (!p.contains("eco")) p.edit().putBoolean("eco", true).apply();
     Kit.whole(this);
+    Kit.room(this);
     sample();
     lib = new Library(this);
     links = new Links(this);
@@ -107,7 +108,13 @@ public final class Home extends Activity {
       return;
     }
     hall.show();
-    lib.load("pastas".equals(to) ? links::folders : null);
+    if ("ia".equals(to)) hall.go(Hall.ASSISTANT);
+    lib.load("pastas".equals(to) ? links::folders : "mega".equals(to) ? links.mine::go : null);
+  }
+
+  public void onTrimMemory(int level) {
+    super.onTrimMemory(level);
+    if (level >= TRIM_MEMORY_RUNNING_LOW) new Thread(Account::rest, "mega").start();
   }
 
   protected void onNewIntent(Intent i) {
@@ -122,6 +129,8 @@ public final class Home extends Activity {
     } else {
       if (reader != null) leaveReader();
       if ("pastas".equals(to)) links.folders();
+      else if ("mega".equals(to)) links.mine.go();
+      else if ("ia".equals(to)) hall.go(Hall.ASSISTANT);
     }
   }
 
@@ -179,11 +188,18 @@ public final class Home extends Activity {
     if (r.page == 0 && r.paper.leaf != null) {
       Bitmap first = r.paper.leaf.pic;
       work.execute(() -> covers.made(r.book, first));
-    }
+    } else handler.postDelayed(() -> cover(r, 0), 9000);
     if (!p.getBoolean("zonas", false)) {
       p.edit().putBoolean("zonas", true).apply();
       Zones.over(this, r.frame);
     }
+  }
+
+  /** Opened in the middle: the first screen and the shelves want its cover all the same. Once its pages are all known, it is one page more. */
+  private void cover(Reader r, int times) {
+    if (ended || reader != r) return;
+    if (r.known()) work.execute(() -> covers.now(r.book));
+    else if (times < 40) handler.postDelayed(() -> cover(r, times + 1), 9000);
   }
 
   static void copy(InputStream in, File file, long limit) throws Exception {
@@ -238,6 +254,11 @@ public final class Home extends Activity {
     if (key.equals("done") && yes) over(b.id);
   }
 
+  /** Many at once. The ones that are like that already stay as they are. */
+  void mark(List<Book> all, String key, boolean yes) {
+    for (Book b : all) if (yes ? !has(b, key) : has(b, key) || key.equals("done") && active(b)) mark(b, key, yes);
+  }
+
   /** This one is finished: the first screen goes back to what he was reading before it. */
   void over(String id) {
     boolean was = id.equals(p.getString("ultimaId", ""));
@@ -288,6 +309,18 @@ public final class Home extends Activity {
     File d = new File(getFilesDir(), "Imports");
     d.mkdirs();
     return d;
+  }
+
+  /** A place in the library for a comic made on this tablet. Null: there is no room for it. */
+  public static File shelf(android.content.Context c, String title) {
+    File d = new File(c.getFilesDir(), "Imports");
+    d.mkdirs();
+    if (d.getUsableSpace() < 60L * ArchiveIndex.MB) return null;
+    String base = title.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", " ").replaceAll(" +", " ").trim();
+    if (base.isEmpty()) base = "Minha HQ";
+    File f = new File(d, base + ".cbz");
+    for (int i = 2; f.exists(); i++) f = new File(d, base + " " + i + ".cbz");
+    return f;
   }
 
   void fileIntent(boolean restore) {
@@ -562,6 +595,10 @@ public final class Home extends Activity {
 
   /** What comes after it: in its collection, or in its folder. */
   Book next(Book b) {
+    return next(b, lib.stock());
+  }
+
+  Book next(Book b, Library.Stock stock) {
     if (b.sample) return null;
     String key = p.getString(b.key("collection"), "");
     if (!key.isEmpty() && groups().contains(key)) {
@@ -569,20 +606,13 @@ public final class Home extends Activity {
       int pos = ids.indexOf(b.id);
       if (pos >= 0) {
         for (int i = pos + 1; i < ids.size(); i++) {
-          Book n = lib.known().get(ids.get(i));
+          Book n = stock.get(ids.get(i));
           if (n != null) return n;
         }
         return null;
       }
     }
-    boolean past = false;
-    String w = null;
-    for (Book x : lib.all()) if (x.id.equals(b.id)) w = x.where;
-    for (Book x : lib.all()) {
-      if (past && x.where != null && x.where.equals(w)) return x;
-      past |= x.id.equals(b.id);
-    }
-    return null;
+    return stock.after(b.id);
   }
 
   /** The same, following the order made on the iPad when it was opened from there. */
@@ -603,26 +633,22 @@ public final class Home extends Activity {
     }
     work.execute(
         () -> {
-          List<Orders.Order> all = Orders.all(this);
-          main(
-              () -> {
-                for (Orders.Order o : all) {
-                  if (!o.name.equals(name)) continue;
-                  boolean past = false;
-                  List<Book> out = new ArrayList<>();
-                  for (Orders.Part x : o.parts) {
-                    Book n = Hall.find(lib.known(), x);
-                    if (n == null) continue;
-                    if (past && !n.id.equals(b.id) && out.size() < many) out.add(n);
-                    past |= n.id.equals(b.id);
-                  }
-                  if (past) {
-                    then.are(out);
-                    return;
-                  }
-                }
-                then.are(chain(b, many));
-              });
+          final Library.Stock stock = lib.stock();
+          List<Book> found = null;
+          for (Orders.Order o : Orders.all(this)) {
+            if (found != null || !o.name.equals(name)) continue;
+            boolean past = false;
+            List<Book> out = new ArrayList<>();
+            for (Orders.Part x : o.parts) {
+              Book n = stock.find(x);
+              if (n == null) continue;
+              if (past && !n.id.equals(b.id) && out.size() < many) out.add(n);
+              past |= n.id.equals(b.id);
+            }
+            if (past) found = out;
+          }
+          final List<Book> all = found;
+          main(() -> then.are(all != null ? all : chain(b, many)));
         });
   }
 
@@ -749,6 +775,7 @@ public final class Home extends Activity {
     if (reader != null) reader.stop();
     ended = true;
     lib.close();
+    hall.close();
     k.closeAll();
     together.reading(null);
     together.session = new ArrayList<>();

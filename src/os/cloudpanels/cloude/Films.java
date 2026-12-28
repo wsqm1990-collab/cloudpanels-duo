@@ -37,6 +37,7 @@ final class Films {
     if (kind == 5) sketch(c, t);
     if (kind == 6) panel(c, t);
     if (kind == 7) start(c, t);
+    if (kind == 8) write(c, t);
     c.restore();
   }
 
@@ -96,12 +97,24 @@ final class Films {
     box(c, 20.5f, 38.4f, 6, 1.2f, .6f, LIME);
     p.setColor(LIME);
     c.drawCircle(w - 7.4f, 39.6f, 3, p);
-    box(c, 3, 46.5f, w - 6, 14.6f, 2.4f, lit == 1 ? 0xfff29a6b : 0xffd97c52);
+    float half = (w - 7.4f) / 2, right = 4.4f + half;
+    box(c, 3, 46.5f, half, 14.6f, 2.4f, lit == 1 ? 0xfff29a6b : 0xffd97c52);
     p.setColor(0xfffff0c8);
-    c.drawCircle(w - 13, 52.6f, 4.8f, p);
-    fox(c, w - 13, 54);
-    word(c, "Desenhar", 6, 57.4f, 4.4f, 0xffffffff, false);
+    c.drawCircle(3 + half / 2, 52, 4.4f, p);
+    fox(c, 3 + half / 2, 53.4f);
+    box(c, right, 46.5f, half, 14.6f, 2.4f, lit == 3 ? 0xff3d7ba3 : 0xff2a5877);
+    leaf(c, right + half / 2, 53, 9.5f);
     for (int i = 0; i < 4; i++) box(c, 3 + i * (w - 4.6f) / 4, 63, (w - 4.6f) / 4 - 1.4f, 6.4f, 1.6f, i == 0 || lit == 2 && i == 1 ? LIME : CARD);
+    c.restore();
+  }
+
+  /** A leaf of a calendar, its middle at x, y. */
+  private void leaf(Canvas c, float x, float y, float side) {
+    c.save();
+    c.rotate(-4, x, y);
+    box(c, x - side * .46f, y - side * .5f, side * .92f, side, side * .1f, 0xfff8f2e4);
+    box(c, x - side * .46f, y - side * .5f, side * .92f, side * .24f, side * .1f, 0xffe2583e);
+    word(c, "27", x, y + side * .3f, side * .5f, 0xff22262f, true);
     c.restore();
   }
 
@@ -256,6 +269,63 @@ final class Films {
     hand(c, 52, 44 + 20 * go, down, false);
   }
 
+  /** A page written by hand, and the day that gets a mark in the month. */
+  private void write(Canvas c, float t) {
+    tablet(c, 8, 9, 48, 72);
+    box(c, 8, 9, 48, 72, 1.2f, 0xfff7f1e3);
+    p.setColor(0xffd9cdb2);
+    for (float y = 22; y < 78; y += 7) c.drawRect(8, y, 56, y + .5f, p);
+    p.setColor(0xffeab5ab);
+    c.drawRect(14, 9, 14.6f, 81, p);
+    // Three lines of writing, one after the other.
+    float go = part(t, .06f, .62f) * 3, px = 0, py = 0;
+    for (int i = 0; i < 3; i++) {
+      float k = Math.max(0, Math.min(1, go - i)), len = i == 1 ? 34 : i == 2 ? 24 : 30, y = 21 + 14 * i;
+      if (k <= 0) continue;
+      path.rewind();
+      for (int j = 0; j <= 60 * k; j++) {
+        float u = j / 60f, x = 17 + len * u, h = (float) (Math.sin(u * 34 + i * 2) * 2.1 + Math.sin(u * 15 + i) * 1.1);
+        px = x;
+        py = y - 2.6f + h;
+        if (j == 0) path.moveTo(px, py);
+        else path.lineTo(px, py);
+      }
+      line(c, 0xff24508f, 1.1f);
+    }
+    // The month, with the day that lights up.
+    float in = part(t, .5f, .66f) - part(t, .95f, 1), lit = part(t, .72f, .8f);
+    if (in > 0) {
+      c.save();
+      c.translate(0, 8 * (1 - in));
+      box(c, 58.8f, 27.8f, 38.4f, 38.4f, 3.6f, INK);
+      box(c, 60, 29, 36, 36, 3, 0xff172838);
+      word(c, "dezembro", 63, 36, 4.6f, 0xfff3f5f8, false);
+      for (int i = 0; i < 28; i++) {
+        boolean day = i == 17;
+        float x = 63 + i % 7 * 4.6f, y = 40 + i / 7 * 6;
+        box(c, x, y, 3.6f, 4.6f, .8f, day && lit > 0 ? 0xff8fd3ff : 0xff2b3f55);
+      }
+      if (lit > 0) ripple(c, 63 + 3 * 4.6f + 1.8f, 54.3f, part(t, .72f, .94f), 0x8fd3ff);
+      c.restore();
+    }
+    if (t < .64f && go > 0) {
+      // The pen, with its tip where the ink is.
+      c.save();
+      c.translate(px, py);
+      c.rotate(38);
+      box(c, -1.9f, -26.9f, 3.8f, 24, 1.6f, INK);
+      box(c, -1.2f, -26.2f, 2.4f, 21, 1, LIME);
+      path.rewind();
+      path.moveTo(-1.6f, -4);
+      path.lineTo(1.6f, -4);
+      path.lineTo(0, 0);
+      path.close();
+      p.setColor(INK);
+      c.drawPath(path, p);
+      c.restore();
+    }
+  }
+
   private void panel(Canvas c, float t) {
     tablet(c, 26, 9, 48, 72);
     home(c, 26, 9, 48, 72, t < .3f ? 2 : -1);
@@ -287,62 +357,53 @@ final class Films {
     }
   }
 
+  /** He enters in his MEGA, opens a folder, and the comics come down. */
   private void cloud(Canvas c, float t) {
-    // The phone, with its code.
-    box(c, 6.2f, 29.2f, 29.6f, 52.6f, 4.8f, INK);
-    box(c, 7, 30, 28, 51, 4, 0xfff1f3ee);
-    box(c, 9, 33.5f, 24, 43, 1.5f, 0xff16304a);
-    box(c, 11.5f, 39, 19, 19, 1, 0xffffffff);
-    java.util.Random random = new java.util.Random(5);
-    p.setColor(INK);
-    for (int i = 0; i < 64; i++)
-      if (random.nextInt(100) < 52)
-        c.drawRect(12.6f + i % 8 * 2.1f, 40.1f + i / 8 * 2.1f, 14.8f + i % 8 * 2.1f, 42.3f + i / 8 * 2.1f, p);
-    for (int i = 0; i < 3; i++) {
-      float x = i == 1 ? 24.4f : 12.6f, y = i == 2 ? 51.9f : 40.1f;
-      box(c, x - .5f, y - .5f, 6, 6, .2f, 0xffffffff);
-      box(c, x, y, 5, 5, .4f, INK);
-      box(c, x + 1, y + 1, 3, 3, .2f, 0xffffffff);
-      box(c, x + 1.7f, y + 1.7f, 1.6f, 1.6f, .1f, INK);
-    }
-    word(c, "MEGA", 21, 69, 5.6f, 0xffff6b5e, true);
-    // The tablet looks at it, and then the covers come.
-    tablet(c, 51, 25, 40, 58);
-    float seen = part(t, .28f, .36f), come = part(t, .4f, .84f);
-    if (come <= 0) {
-      float k = 1 + .05f * (float) Math.sin(t * 40), a = 12 * k, b = 5;
-      box(c, 63, 46, 16, 16, 1, 0xff223c56);
-      for (int i = 0; i < 9; i++) if (i != 5) box(c, 65 + i % 3 * 4.4f, 48 + i / 3 * 4.4f, 3.2f, 3.2f, .4f, 0xff56718c);
-      path.rewind();
-      for (int i = 0; i < 4; i++) {
-        float sx = i % 2 == 0 ? -1 : 1, sy = i < 2 ? -1 : 1;
-        path.moveTo(71 + sx * a, 54 + sy * (a - b));
-        path.lineTo(71 + sx * a, 54 + sy * a);
-        path.lineTo(71 + sx * (a - b), 54 + sy * a);
+    tablet(c, 29, 24, 42, 58);
+    float mail = part(t, .04f, .14f), pass = part(t, .17f, .3f), go = part(t, .33f, .38f) * (1 - part(t, .41f, .46f));
+    float pick = part(t, .55f, .6f) * (1 - part(t, .63f, .68f)), come = part(t, .66f, .92f);
+    if (t < .44f) {
+      word(c, "MEGA", 50, 38, 6.4f, 0xffff6b5e, true);
+      box(c, 33, 42.5f, 34, 7.4f, 1.6f, CARD);
+      box(c, 35.6f, 45.3f, 23 * mail, 1.9f, .9f, 0xfff3f5f8);
+      box(c, 33, 52, 34, 7.4f, 1.6f, CARD);
+      p.setColor(0xfff3f5f8);
+      for (int i = 0; i < (int) (8 * pass + .01f); i++) c.drawCircle(37 + 3.1f * i, 55.7f, 1, p);
+      box(c, 33, 63, 34, 8.6f, 2, go > .4f ? 0xffe2f7a8 : LIME);
+      word(c, "Entrar", 50, 69.6f, 4.6f, INK, true);
+      if (go > 0) hand(c, 57, 68, go, false);
+    } else if (come <= 0) {
+      String[] names = {"HQs", "Fotos", "Trabalho"};
+      for (int i = 0; i < 3; i++) {
+        float y = 32 + 13 * i;
+        box(c, 32, y, 36, 11, 2, i == 0 && pick > .4f ? 0xff35506c : CARD);
+        box(c, 34.6f, y + 3, 3.4f, 2, .6f, i == 0 ? LIME : 0xff56718c);
+        box(c, 34.6f, y + 3.8f, 7, 4.6f, .8f, i == 0 ? LIME : 0xff56718c);
+        word(c, names[i], 44.5f, y + 7.2f, 4.6f, 0xfff3f5f8, false);
       }
-      line(c, seen > .5f ? LIME : 0xffffffff, 1.6f);
+      if (pick > 0) hand(c, 58, 38, pick, false);
     } else {
       for (int i = 0; i < 6; i++) {
         float k = Math.max(0, Math.min(1, come * 7 - i));
-        if (k > 0) comic(c, 54 + i % 3 * 12, 30 + i / 3 * 20 + 6 * (1 - k), 10.4f, 16, i % 2);
+        if (k > 0) comic(c, 32 + i % 3 * 12.6f, 30 + i / 3 * 20 + 6 * (1 - k), 10.8f, 16.6f, i % 2);
       }
-      box(c, 54, 74.5f, 34, 2, 1, 0xff28405a);
-      box(c, 54, 74.5f, 34 * come, 2, 1, LIME);
+      box(c, 32, 74.5f, 36, 2, 1, 0xff28405a);
+      box(c, 32, 74.5f, 36 * come, 2, 1, LIME);
     }
     // The cloud, and the pages coming down.
     p.setColor(LIME);
     for (int i = 0; i < 4 && come > 0 && come < 1; i++) {
       float k = (t * 4 + i / 4f) % 1;
-      c.drawCircle(56 + 13 * k, 19 + 8 * k * k, 1.1f, p);
+      c.drawCircle(50 + (i % 2 == 0 ? -5 : 5), 20 + 9 * k, 1.1f, p);
     }
-    for (int pass = 0; pass < 2; pass++) {
-      float o = pass == 0 ? .8f : 0;
-      int color = pass == 0 ? INK : 0xffdfeaf3;
+    for (int pass0 = 0; pass0 < 2; pass0++) {
+      float o = pass0 == 0 ? .8f : 0;
+      int color = pass0 == 0 ? INK : 0xffdfeaf3;
       p.setColor(color);
-      c.drawCircle(34, 15.5f, 6 + o, p);
-      c.drawCircle(42.5f, 11.5f, 8 + o, p);
-      c.drawCircle(51.5f, 15.5f, 6 + o, p);
-      box(c, 28 - o, 14.6f - o, 29.5f + 2 * o, 7 + 2 * o, 3.5f + o, color);
+      c.drawCircle(41.2f, 14, 6 + o, p);
+      c.drawCircle(49.7f, 10, 8 + o, p);
+      c.drawCircle(58.7f, 14, 6 + o, p);
+      box(c, 35.2f - o, 13.1f - o, 29.5f + 2 * o, 7 + 2 * o, 3.5f + o, color);
     }
   }
 

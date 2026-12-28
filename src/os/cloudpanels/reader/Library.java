@@ -31,6 +31,11 @@ final class Library {
     boolean mega() {
       return !key.isEmpty();
     }
+
+    /** From his own account, and not from a link. */
+    boolean mine() {
+      return link != null ? Account.mine(link) : !books.isEmpty() && books.get(0).remote != null && Account.MINE.equals(books.get(0).remote.share);
+    }
   }
 
   interface Heard {
@@ -38,15 +43,91 @@ final class Library {
     void changed(boolean whole);
   }
 
+  /**
+   * Everything there is as one list, put together away from the main thread and never changed after: with thousands of
+   * comics, each time that all of them are gone through there costs the screen a while without answering.
+   */
+  static final class Stock {
+    /** In order of name. A comic of MEGA that was saved here shows once. */
+    final List<Book> all = new ArrayList<>();
+    /** Nothing but the sample. */
+    final boolean empty;
+    private final Map<String, Book> ids = new HashMap<>(), nodes = new HashMap<>();
+    private Map<Long, Book> names;
+
+    /** from: the comics of each place, and then the ones of the tablet. Each of them is in order already. */
+    Stock(List<List<Book>> from) {
+      boolean none = true;
+      for (List<Book> l : from)
+        for (Book b : l)
+          if (!ids.containsKey(b.id)) {
+            ids.put(b.id, b);
+            all.add(b);
+            none &= b.sample;
+          }
+      empty = none;
+      if (from.size() > 2 || from.size() == 2 && !from.get(1).isEmpty()) Book.sort(all);
+      for (int i = 0; i < all.size(); i++) {
+        Book b = all.get(i);
+        b.order = i;
+        if (b.node() != null) nodes.put(b.node(), b);
+      }
+    }
+
+    Book get(String id) {
+      return ids.get(id);
+    }
+
+    /** Where it is in the list, or below zero. */
+    int place(String id) {
+      Book b = ids.get(id);
+      if (b == null) return -1;
+      int i = b.order; // Of the last list that was made, which may be a newer one.
+      return i < all.size() && all.get(i) == b ? i : all.indexOf(b);
+    }
+
+    private static long name(String name, long size) {
+      return (long) name.hashCode() << 32 ^ size;
+    }
+
+    /** By how the lists of the iPad know it: the file in MEGA, or its name and size. */
+    synchronized Book find(Orders.Part x) {
+      if (!x.missing.isEmpty()) return null;
+      Book b = x.key.startsWith("mega:") ? nodes.get(x.key.substring(5)) : ids.get(x.key);
+      if (b != null) return b;
+      if (names == null) {
+        names = new HashMap<>();
+        for (Book y : all) if (y.remote != null) names.put(name(y.remote.name, y.remote.size()), y);
+      }
+      b = names.get(name(x.name, x.size));
+      return b != null && b.remote.name.equals(x.name) && b.remote.size() == x.size ? b : null;
+    }
+
+    /** The one that comes after it in its folder. */
+    Book after(String id) {
+      int i = place(id);
+      if (i < 0) return null;
+      String w = all.get(i).where;
+      while (w != null && ++i < all.size()) {
+        String x = all.get(i).where;
+        if (x != null && (x == w || x.equals(w))) return all.get(i);
+      }
+      return null;
+    }
+  }
+
   final Home a;
   final List<Root> roots = new ArrayList<>();
   final Root tablet = new Root("", TABLET);
   Heard heard;
+  /** What was kept from the last time is in place. */
   boolean loaded;
-  private final ExecutorService line = Executors.newSingleThreadExecutor(), now = Executors.newSingleThreadExecutor();
-  private List<Book> all;
-  private Map<String, Book> known;
+  private boolean brought;
+  private final ExecutorService line = Executors.newSingleThreadExecutor(), now = Executors.newSingleThreadExecutor(), sums = Executors.newSingleThreadExecutor();
+  private final List<Runnable> waiting = new ArrayList<>();
+  private volatile Stock stock = new Stock(new ArrayList<List<Book>>());
   private int scan;
+  private volatile int turn;
   private volatile boolean closed;
 
   Library(Home a) {
@@ -57,46 +138,61 @@ final class Library {
     closed = true;
     line.shutdownNow();
     now.shutdownNow();
+    sums.shutdownNow();
   }
 
-  private void tell(boolean whole) {
-    if (whole) {
-      all = null;
-      known = null;
-    }
-    if (heard != null) heard.changed(whole);
+  /** Only what is said about them. */
+  private void tell() {
+    if (heard != null) heard.changed(false);
+  }
+
+  /** The comics changed: the list is put together in the background, and shows when it is ready. then: after that. */
+  private void restock(Runnable then) {
+    final int mine = ++turn;
+    if (then != null) waiting.add(then);
+    final List<List<Book>> from = new ArrayList<>();
+    for (Root r : roots) from.add(r.books);
+    from.add(tablet.books);
+    sums.execute(
+        () -> {
+          if (mine != turn) return;
+          polite();
+          final Stock s = new Stock(from);
+          a.main(
+              () -> {
+                if (closed || mine != turn) return;
+                stock = s;
+                loaded |= brought;
+                List<Runnable> now = new ArrayList<>(waiting);
+                waiting.clear();
+                if (heard != null) heard.changed(true);
+                for (Runnable r : now) r.run();
+              });
+        });
+  }
+
+  /** A long job in the background, which gives way to whoever is touching the screen. */
+  static void polite() {
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT + 5);
   }
 
   // ---- What there is -------------------------------------------------------------------------
 
-  /** Everything, in order of name. A comic of MEGA that was saved here shows once. */
+  Stock stock() {
+    return stock;
+  }
+
+  /** Everything, in order of name. */
   List<Book> all() {
-    if (all != null) return all;
-    List<Book> list = new ArrayList<>();
-    Set<String> ids = new HashSet<>();
-    for (Root r : roots) for (Book b : r.books) if (ids.add(b.id)) list.add(b);
-    for (Book b : tablet.books) if (ids.add(b.id)) list.add(b);
-    if (roots.size() + (tablet.books.isEmpty() ? 0 : 1) > 1) Book.sort(list);
-    return all = list;
+    return stock.all;
   }
 
   boolean empty() {
-    for (Book b : all()) if (!b.sample) return false;
-    return true;
+    return stock.empty;
   }
 
-  /** By what each comic is known by, here and in the lists of the iPad. */
-  Map<String, Book> known() {
-    if (known != null) return known;
-    Map<String, Book> m = new HashMap<>();
-    for (Book b : all()) {
-      m.put(b.id, b);
-      String node = b.node();
-      if (node == null) continue;
-      m.put("mega:" + node, b);
-      if (b.remote != null) m.put(b.remote.name + "/" + b.remote.size(), b);
-    }
-    return known = m;
+  Book get(String id) {
+    return stock.get(id);
   }
 
   /** The places comics come from that have any. */
@@ -106,31 +202,24 @@ final class Library {
     return u;
   }
 
-  /** Where a comic is, from the top of the library: folders apart by " / ". */
-  static String where(Root r, Book b, String cut) {
-    if (r.mega()) return b.folder.equals(cut) ? r.name : b.folder.startsWith(cut + " / ") ? r.name + b.folder.substring(cut.length()) : r.name;
-    if (b.sample) return TABLET;
-    if (b.node != null) return TABLET + " / Salvas do MEGA";
-    return b.where != null ? b.where : TABLET;
-  }
-
   /** The part of the path that all the comics of a folder of MEGA share. */
-  private static String shared(Root r) {
-    if (r.books.isEmpty()) return "MEGA";
-    String[] parts = r.books.get(0).folder.split(" / ", 3);
+  private static String shared(List<Book> books) {
+    if (books.isEmpty()) return "MEGA";
+    String[] parts = books.get(0).folder.split(" / ", 3);
     if (parts.length < 2) return "MEGA";
-    String s = "MEGA / " + parts[1];
-    for (Book b : r.books) if (!b.folder.equals(s) && !b.folder.startsWith(s + " / ")) return "MEGA";
+    String s = "MEGA / " + parts[1], deep = s + " / ";
+    for (Book b : books) if (!b.folder.equals(s) && !b.folder.startsWith(deep)) return "MEGA";
     return s;
   }
 
-  private static void place(Root r) {
-    String cut = r.mega() ? shared(r) : "";
+  /** Not on the main thread. */
+  private static void place(List<Book> books, String name, boolean mega) {
+    String cut = mega ? shared(books) : "", deep = cut + " / ";
     Map<String, String> same = new HashMap<>();
-    for (Book b : r.books) {
-      String w = where(r, b, cut), one = same.get(w);
-      if (one == null) same.put(w, one = w);
-      b.where = one;
+    for (Book b : books) {
+      String key = mega ? b.folder : b.sample ? TABLET : b.node != null ? TABLET + " / Salvas do MEGA" : b.where != null ? b.where : TABLET, w = same.get(key);
+      if (w == null) same.put(key, w = !mega ? key : key.startsWith(deep) ? name + key.substring(cut.length()) : name);
+      b.where = w;
     }
   }
 
@@ -140,20 +229,23 @@ final class Library {
   void load(final Runnable then) {
     line.execute(
         () -> {
+          polite();
+          Account.email(); // Opens the vault here, and not on the main thread.
           List<Root> kept = new ArrayList<>();
           for (String key : a.shelves.keys()) {
             Root r = new Root(key, a.shelves.access.getString("title-" + key, "MEGA"));
             List<Cloud> files = a.shelves.kept(key);
             if (files != null) r.books = wrap(files, key, false);
             r.old = true;
-            place(r);
+            place(r.books, r.name, true);
             kept.add(r);
           }
           List<Book> here = new ArrayList<>();
           Set<String> sources = sources();
-          for (String path : a.shelves.keptLocal().keySet()) here.add(local(new File(path), sources));
+          for (Map.Entry<String, Long> f : a.shelves.keptLocal().entrySet()) here.add(local(new File(f.getKey()), sources).sized(f.getValue()));
           here.addAll(Saver.books(a));
           Book.sort(here);
+          place(here, TABLET, false);
           a.main(
               () -> {
                 if (closed) return;
@@ -161,19 +253,21 @@ final class Library {
                 roots.clear();
                 roots.addAll(kept);
                 own(here);
-                loaded = true;
-                tell(true);
-                if (then != null) then.run();
-                scan();
-                fresh();
+                brought = true;
+                restock(
+                    () -> {
+                      if (then != null) then.run();
+                      scan();
+                      fresh();
+                    });
               });
         });
   }
 
   private void own(List<Book> here) {
-    tablet.books = here;
     if (!a.p.getBoolean("hide", false) || here.isEmpty() && roots.isEmpty()) here.add(0, a.sample);
-    place(tablet);
+    a.sample.where = TABLET;
+    tablet.books = here;
   }
 
   private static List<Book> wrap(List<Cloud> files, String key, boolean sort) {
@@ -200,33 +294,36 @@ final class Library {
   void look(final Root r, final Told told) {
     r.old = false;
     r.state = r.books.isEmpty() ? "Abrindo a pasta…" : "Atualizando…";
-    tell(false);
+    tell();
+    final List<Book> before = r.books;
+    final String name = r.name, shelf = r.passing ? "" : r.key;
     line.execute(
         () -> {
           try {
+            polite();
             String uri = r.link != null ? r.link : a.shelves.link(r.key);
             Meter.begin(Meter.LIST);
             List<Cloud> files = Cloud.list(uri);
             Meter.end(Meter.LIST);
             if (files.isEmpty()) throw new IOException("empty");
-            List<Book> items = wrap(files, r.passing ? "" : r.key, true);
-            if (!r.passing) {
-              List<Cloud> sorted = new ArrayList<>(items.size());
-              for (Book b : items) sorted.add(b.remote);
-              a.shelves.keep(r.key, sorted);
-            }
+            final List<Book> items = wrap(files, shelf, true);
+            final boolean same = same(before, items);
+            if (!same) place(items, name, true);
+            if (same) a.shelves.seen(shelf);
+            else if (!shelf.isEmpty()) write(shelf, items);
             a.main(
                 () -> {
                   if (closed) return;
-                  boolean same = same(r.books, items);
                   r.state = "";
                   r.link = uri;
-                  if (!same) {
-                    r.books = items;
-                    place(r);
+                  if (same || !roots.contains(r)) {
+                    tell();
+                    if (told != null) told.told(r, null);
+                    return;
                   }
-                  tell(!same);
-                  if (told != null) told.told(r, null);
+                  r.books = items;
+                  if (!name.equals(r.name)) sums.execute(() -> place(items, r.name, true));
+                  restock(told == null ? null : () -> told.told(r, null));
                 });
           } catch (Throwable e) {
             Meter.drop(Meter.LIST);
@@ -236,9 +333,9 @@ final class Library {
                   r.old = Trouble.passes(e);
                   r.state =
                       Trouble.passes(e) && !r.books.isEmpty()
-                          ? "Sem internet · lista de " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(a.shelves.when(r.key)))
+                          ? "Sem internet · lista de " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(a.shelves.fresh(r.key)))
                           : Trouble.of(e);
-                  tell(false);
+                  tell();
                   if (told != null) told.told(r, Trouble.of(e));
                 });
           }
@@ -270,7 +367,8 @@ final class Library {
     now.execute(
         () -> {
           try {
-            final String uri = Cloud.normalize(link), key = Book.hash(uri);
+            polite();
+            final String uri = Cloud.known(link), key = Book.hash(uri);
             List<Cloud> files = Cloud.list(uri);
             if (files.isEmpty()) throw new IOException("empty");
             boolean saved = a.shelves.saved(key);
@@ -278,20 +376,21 @@ final class Library {
             if (saved) restore(key, uri, items);
             String[] parts = items.get(0).folder.split(" / ", 3);
             String name = saved ? a.shelves.access.getString("title-" + key, "MEGA") : cut(parts.length > 1 ? parts[1] : items.get(0).title);
+            place(items, name, true);
             a.main(
                 () -> {
                   if (closed) return;
                   Root r = root(key);
                   if (r == null) roots.add(r = new Root(key, name));
+                  final Root here = r;
+                  r.name = name;
                   r.passing = !saved;
                   r.link = uri;
                   r.books = items;
                   r.state = "";
                   r.old = false;
-                  place(r);
                   session();
-                  tell(true);
-                  then.opened(r, null);
+                  restock(() -> then.opened(here, null));
                 });
           } catch (Throwable e) {
             a.main(
@@ -342,17 +441,18 @@ final class Library {
     now.execute(
         () -> {
           try {
+            final List<Book> books = r.books;
             a.shelves.hold(r.key, name, r.link);
-            write(r.key, r.books);
+            write(r.key, books);
+            for (Book b : books) b.shelf = r.key;
+            place(books, name, true);
+            a.facts.moved();
             a.main(
                 () -> {
                   r.name = name;
                   r.passing = false;
-                  for (Book b : r.books) b.shelf = r.key;
-                  place(r);
                   session();
-                  tell(true);
-                  then.told(r, null);
+                  restock(() -> then.told(r, null));
                 });
           } catch (Throwable e) {
             a.main(() -> then.told(r, "O Android não conseguiu proteger o link. A pasta fica aberta só até você sair."));
@@ -363,16 +463,28 @@ final class Library {
   void rename(Root r, String name) {
     a.shelves.access.edit().putString("title-" + r.key, name).apply();
     r.name = name;
-    place(r);
-    tell(true);
+    final List<Book> books = r.books;
+    sums.execute(
+        () -> {
+          place(books, name, true);
+          a.facts.moved();
+        });
+    restock(null);
+  }
+
+  /** One opened only for now is closed. */
+  void drop(Root r) {
+    roots.remove(r);
+    session();
+    restock(null);
   }
 
   void forget(Root r) {
     roots.remove(r);
     a.shelves.forget(r.key);
-    a.shelves.access.edit().remove("box-" + r.key).remove("title-" + r.key).commit();
+    sums.execute(() -> a.shelves.access.edit().remove("box-" + r.key).remove("title-" + r.key).remove("visto-" + r.key).commit());
     session();
-    tell(true);
+    restock(null);
   }
 
   // ---- The tablet's own files --------------------------------------------------------------------
@@ -404,8 +516,10 @@ final class Library {
   /** Looks through the tablet's folders. What was found the last time shows meanwhile. */
   void scan() {
     final int mine = ++scan;
+    final List<Book> before = tablet.books;
     a.work.execute(
         () -> {
+          polite();
           Set<String> seen = new HashSet<>(), sources = sources();
           Map<String, Book> found = new LinkedHashMap<>();
           boolean bad = false;
@@ -423,21 +537,25 @@ final class Library {
           final List<Book> here = new ArrayList<>(found.values());
           here.addAll(Saver.books(a));
           Book.sort(here);
+          place(here, TABLET, false);
+          Map<String, File> old = new HashMap<>();
+          for (Book b : before) if (!b.sample) old.put(b.id, b.local);
+          boolean each = old.size() == here.size();
+          for (Book b : here) each = each && b.local.equals(old.get(b.id));
+          final boolean same = each;
           a.main(
               () -> {
                 if (closed || mine != scan) return;
                 String state = missed ? "Uma pasta está fora do alcance. Confira o cartão." : here.size() >= 6000 ? "Mostrando 6 mil HQs do tablet." : "";
-                int before = tablet.books.size();
-                Set<String> ids = new HashSet<>();
-                for (Book b : tablet.books) ids.add(b.id);
-                own(here);
-                boolean same = before == here.size();
-                for (Book b : here) same &= ids.contains(b.id);
                 boolean word = !state.equals(tablet.state);
                 tablet.state = state;
-                all = null;
-                known = null;
-                if (!same || word) tell(!same);
+                boolean has = !tablet.books.isEmpty() && tablet.books.get(0).sample, wants = !a.p.getBoolean("hide", false) || here.isEmpty() && roots.isEmpty();
+                if (same && has == wants && tablet.books == before) {
+                  if (word) tell();
+                  return;
+                }
+                own(here);
+                restock(null);
               });
         });
   }

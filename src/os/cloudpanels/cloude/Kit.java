@@ -41,6 +41,24 @@ public final class Kit {
     w.getDecorView().setSystemUiVisibility(5894);
   }
 
+  /**
+   * When an app takes the whole screen, Android does not make room for its keyboard: it pushes the
+   * screen up. This makes the room, before anything is drawn, so that nothing has to be pushed.
+   */
+  public static void room(Activity a) {
+    View all = a.findViewById(android.R.id.content);
+    Rect r = new Rect();
+    all.getViewTreeObserver().addOnPreDrawListener(() -> {
+      if (all.getPaddingBottom() == 0 && !(a.getCurrentFocus() instanceof EditText)) return true;
+      all.getWindowVisibleDisplayFrame(r);
+      int h = all.getRootView().getHeight(), under = h - r.bottom;
+      if (under < h / 6) under = 0;
+      if (all.getPaddingBottom() == under) return true;
+      all.setPadding(0, 0, 0, under);
+      return false; // Not yet: first everything takes its new place.
+    });
+  }
+
   public int width() {
     DisplayMetrics m = a.getResources().getDisplayMetrics();
     return (int) (m.widthPixels / m.density);
@@ -328,6 +346,8 @@ public final class Kit {
           ? (LinearLayout.LayoutParams) control.getLayoutParams()
           : new LinearLayout.LayoutParams(-2, -2);
       r.addView(control, at);
+      // The name of a switch turns it too.
+      if (control instanceof Flip) r.setOnClickListener(x -> control.performClick());
     }
     put(card, r);
     return r;
@@ -344,6 +364,32 @@ public final class Kit {
     l.setBackground(Ink.touch(density, 0x00101010, 10, 0));
     act(l, r);
     return l;
+  }
+
+  private static final class Line {
+    LinearLayout row;
+    TextView name, about;
+    Runnable go;
+  }
+
+  /** The same line for a list of many. old: one that is not on the screen any more, which now speaks of this. */
+  public View line(View old, String icon, String name, String about, Runnable r) {
+    if (old == null) {
+      final Line l = new Line();
+      LinearLayout c = pad(col(), 0, 6);
+      l.row = line(c, icon, name, about, () -> l.go.run());
+      LinearLayout copy = (LinearLayout) l.row.getChildAt(2);
+      l.name = (TextView) copy.getChildAt(0);
+      if (about != null) l.about = (TextView) copy.getChildAt(2);
+      c.setTag(l);
+      old = c;
+    }
+    Line l = (Line) old.getTag();
+    l.name.setText(name);
+    if (l.about != null) l.about.setText(about);
+    l.row.setContentDescription(name);
+    l.go = r;
+    return old;
   }
 
   // ---- Yes or no ----------------------------------------------------------------------
@@ -425,8 +471,12 @@ public final class Kit {
       setContentDescription(name);
     }
 
+    /** Who writes its number down. */
+    public Slid shown;
+
     public void set(int v) {
       now = Math.max(from, Math.min(to, v));
+      if (shown != null) shown.to(now, false);
       invalidate();
     }
 
@@ -511,7 +561,8 @@ public final class Kit {
   public void enter(EditText v, Runnable r) {
     v.setOnEditorActionListener(
         (t, i, e) -> {
-          if (e == null || e.getAction() == KeyEvent.ACTION_DOWN) r.run();
+          // When the key comes up: at the way down, whoever got the focus would take the rest of it, and pass it on.
+          if (e == null || e.getAction() == KeyEvent.ACTION_UP) r.run();
           return true;
         });
   }
@@ -522,11 +573,18 @@ public final class Kit {
     return new Sheet(title);
   }
 
+  public interface Rows {
+    /** old: one that is not on the screen any more, to be used again if it helps. */
+    View row(int i, View old);
+  }
+
   public final class Sheet {
     public final Dialog dialog;
     public final LinearLayout body;
     public Runnable onClose;
     private final LinearLayout outer;
+    private final ScrollView scroll;
+    private ListView many;
     private int widest = 520;
 
     Sheet(String name) {
@@ -541,7 +599,7 @@ public final class Kit {
         add(head, icon("close", "Fechar", 20, Ink.MUTED, 0, this::close), 46, 46);
         put(outer, head);
       }
-      ScrollView scroll = new ScrollView(a);
+      scroll = new ScrollView(a);
       scroll.setVerticalFadingEdgeEnabled(false);
       body = pad(col(), 20, name == null ? 18 : 4, 20, 20);
       scroll.addView(body, new ScrollView.LayoutParams(-1, -2));
@@ -553,6 +611,83 @@ public final class Kit {
       w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
       w.setDimAmount(.62f);
       dialog.setCanceledOnTouchOutside(true);
+    }
+
+    /** A line for each of many things, under what is in the body. Only the ones on the screen exist. */
+    public Sheet rows(final int n, final Rows of) {
+      single();
+      scroll.removeView(body);
+      outer.removeView(scroll);
+      many = new ListView(a);
+      many.setCacheColorHint(Color.TRANSPARENT);
+      many.setSelector(new ColorDrawable(Color.TRANSPARENT));
+      many.setDivider(null);
+      many.setItemsCanFocus(true);
+      many.setVerticalFadingEdgeEnabled(false);
+      body.setPadding(body.getPaddingLeft(), body.getPaddingTop(), body.getPaddingRight(), dp(4));
+      body.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+      many.addHeaderView(body, null, false);
+      View end = new View(a);
+      end.setLayoutParams(new AbsListView.LayoutParams(-1, dp(18)));
+      many.addFooterView(end, null, false);
+      many.setAdapter(
+          new BaseAdapter() {
+            public int getCount() {
+              return n;
+            }
+
+            public Object getItem(int i) {
+              return i;
+            }
+
+            public long getItemId(int i) {
+              return i;
+            }
+
+            public boolean areAllItemsEnabled() {
+              return false;
+            }
+
+            public boolean isEnabled(int i) {
+              return false; // Each line answers for itself.
+            }
+
+            public View getView(int i, View old, ViewGroup parent) {
+              FrameLayout f = (FrameLayout) old;
+              if (f == null) {
+                f = new FrameLayout(a);
+                f.setPadding(dp(20), 0, dp(20), 0);
+              }
+              View v = of.row(i, f.getChildAt(0));
+              if (v.getParent() != f) {
+                f.removeAllViews();
+                f.addView(v, new FrameLayout.LayoutParams(-1, -2));
+              }
+              return f;
+            }
+          });
+      many.setFastScrollEnabled(n > 60);
+      add(outer, many, FILL, WRAP, 1);
+      return this;
+    }
+
+    /** Only what is in the body again. */
+    public void single() {
+      if (many == null) return;
+      many.setAdapter(null); // Lets go of the body.
+      many.removeHeaderView(body);
+      outer.removeView(many);
+      many = null;
+      body.setAccessibilityDelegate(null); // The list spoke for it, and who hears the screen would find it empty.
+      body.setPadding(body.getPaddingLeft(), body.getPaddingTop(), body.getPaddingRight(), dp(20));
+      scroll.addView(body, new ScrollView.LayoutParams(-1, -2));
+      add(outer, scroll, FILL, WRAP, 1);
+    }
+
+    /** To line i. Below zero: to the top of everything. */
+    public void to(int i) {
+      if (many != null) many.setSelection(i < 0 ? 0 : i + 1);
+      else if (i < 0) scroll.scrollTo(0, 0);
     }
 
     public Sheet wide(int most) {
@@ -684,22 +819,33 @@ public final class Kit {
   /** One out of a list. */
   public Sheet choose(String name, List<String> names, int on, Pick pick) {
     Sheet s = sheet(name);
-    for (int i = 0; i < names.size(); i++) {
-      int n = i;
-      TextView v = words(names.get(i), 15.5f, i == on ? accent : Ink.TEXT, i == on ? semi : regular);
-      v.setMinHeight(dp(48));
-      pad(v, 12, 9);
-      v.setBackground(Ink.touch(density, i == on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
-      if (i == on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
-      act(
-          v,
-          () -> {
-            s.close();
-            pick.at(n);
-          });
-      put(s.body, v);
+    if (names.size() > 30) {
+      // Some hundreds of series, or thousands.
+      s.rows(names.size(), (i, old) -> option(s, old, names.get(i), i, i == on, pick)).show();
+      if (on > 6) s.to(on - 3);
+      return s;
     }
+    for (int i = 0; i < names.size(); i++) put(s.body, option(s, null, names.get(i), i, i == on, pick));
     return s.show();
+  }
+
+  private TextView option(Sheet s, View old, String name, int n, boolean on, Pick pick) {
+    TextView v = (TextView) old;
+    if (v == null || on || v.isSelected()) {
+      v = words(name, 15.5f, on ? accent : Ink.TEXT, on ? semi : regular);
+      v.setMinHeight(dp(48));
+      v.setBackground(Ink.touch(density, on ? Ink.alpha(accent, .1f) : 0x00101010, 9, 0));
+      pad(v, 12, 9);
+      if (on) v.setCompoundDrawables(null, null, glyph("check", 18, accent), null);
+      v.setSelected(on);
+    } else v.setText(name);
+    act(
+        v,
+        () -> {
+          s.close();
+          pick.at(n);
+        });
+    return v;
   }
 
   // ---- A word that comes and goes ---------------------------------------------------------

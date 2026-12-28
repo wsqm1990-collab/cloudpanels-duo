@@ -10,7 +10,7 @@ import javax.crypto.spec.*;
 import javax.net.ssl.*;
 import org.json.*;
 
-/** File/folder links only. No account login, write command, analytics or persistent link store. */
+/** A comic in MEGA: from the link of a file or of a folder, or from his own account. Only reads: no command here writes. */
 final class Cloud implements ArchiveIndex.Source {
   private static final Pattern LINK =
       Pattern.compile(
@@ -80,7 +80,7 @@ final class Cloud implements ArchiveIndex.Source {
   }
 
   /** Opens the names in a folder: one of each cipher does for all of them. */
-  private static final class Titles {
+  static final class Titles {
     private final Cipher wrap, attributes;
     private static final IvParameterSpec ZERO = new IvParameterSpec(new byte[16]);
 
@@ -143,8 +143,15 @@ final class Cloud implements ArchiveIndex.Source {
     return uri;
   }
 
+  /** The same, when it may be a folder of his account too: only for what this app wrote itself. */
+  static String known(String uri) throws IOException {
+    return Account.mine(uri) ? uri : normalize(uri);
+  }
+
   static ArrayList<Cloud> list(String raw) throws Exception {
-    Matcher m = LINK.matcher(normalize(raw));
+    String uri = known(raw);
+    if (Account.mine(uri)) return Account.list(uri.substring(Account.HERE.length()));
+    Matcher m = LINK.matcher(uri);
     if (!m.matches()) throw new IOException("link");
     boolean folder = m.group(1).equals("folder");
     String id = m.group(2);
@@ -215,14 +222,26 @@ final class Cloud implements ArchiveIndex.Source {
       new java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis() % 1000000000L);
 
   private static JSONObject query(String folder, String handle, boolean bytes) throws Exception {
-    // The number stays the same when the request is repeated with the sum: MEGA checks it.
-    String path = Net.MEGA + "cs?id=" + serial.incrementAndGet() + (folder == null ? "" : "&n=" + folder);
     JSONObject request = new JSONObject();
     if (handle == null) request.put("a", "f").put("c", 1).put("ca", 1).put("r", 1);
     else {
       request.put("a", "g").put(folder == null ? "p" : "n", handle);
       if (bytes) request.put("g", 1).put("ssl", 2);
     }
+    Object o = ask(folder == null ? "" : folder.equals(Account.MINE) ? "&sid=" + Account.sid() : "&n=" + folder, request, null);
+    if (o instanceof JSONObject) return (JSONObject) o;
+    throw new IOException("mega");
+  }
+
+  /** Reads an answer that is too long to have at once. Gives back the number, when it is only one. */
+  interface Taker {
+    Integer take(InputStream in) throws Exception;
+  }
+
+  /** One request. where: what goes in the address besides its number. */
+  static Object ask(String where, JSONObject request, Taker taker) throws Exception {
+    // The number stays the same when the request is repeated with the sum: MEGA checks it.
+    String path = Net.MEGA + "cs?id=" + serial.incrementAndGet() + where;
     byte[] body = new JSONArray().put(request).toString().getBytes("UTF-8");
     String sum = null;
     for (int i = 0, wait = 400; ; i++, wait *= 2) {
@@ -231,7 +250,8 @@ final class Cloud implements ArchiveIndex.Source {
         c.setDoOutput(true);
         c.setRequestMethod("POST");
         c.setRequestProperty("Content-Type", "application/json");
-        c.setRequestProperty("Accept-Encoding", "identity");
+        if (taker == null) c.setRequestProperty("Accept-Encoding", "identity");
+        else c.setReadTimeout(120000); // MEGA puts the whole list together before the first word.
         if (sum != null) c.setRequestProperty("X-Hashcash", sum);
         c.setFixedLengthStreamingMode(body.length);
         try (OutputStream s = c.getOutputStream()) {
@@ -250,13 +270,22 @@ final class Cloud implements ArchiveIndex.Source {
           continue;
         }
         if (status != 200) throw new IOException("http" + status);
-        String reply = new String(ArchiveIndex.read(c.getInputStream(), 8 * ArchiveIndex.MB), "UTF-8");
-        Object values = new JSONTokener(reply).nextValue();
-        Object result = values instanceof JSONArray ? ((JSONArray) values).opt(0) : values;
-        if (result instanceof JSONObject) return (JSONObject) result;
+        Object result;
+        if (taker != null) {
+          result = taker.take(c.getInputStream());
+          if (result == null) return null;
+        } else {
+          String reply = new String(ArchiveIndex.read(c.getInputStream(), 8 * ArchiveIndex.MB), "UTF-8");
+          Object values = new JSONTokener(reply).nextValue();
+          result = values instanceof JSONArray ? ((JSONArray) values).opt(0) : values;
+        }
+        // To leave, MEGA answers only 0, or 1.
+        if (result instanceof JSONObject || result instanceof Number && ((Number) result).intValue() >= 0) return result;
         if (!(result instanceof Number)) throw new IOException("mega");
         // -3 only says that MEGA is busy at this very moment.
-        if (((Number) result).intValue() != -3 || i >= 4) throw new IOException("mega" + result);
+        int code = ((Number) result).intValue();
+        if (code == -15 && where.startsWith("&sid=")) Account.over = true;
+        if (code != -3 || i >= 4) throw new IOException("mega" + code);
       } finally {
         c.disconnect();
       }

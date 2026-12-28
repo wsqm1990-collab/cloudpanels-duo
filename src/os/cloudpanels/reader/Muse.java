@@ -31,22 +31,28 @@ final class Muse {
     final Map<String, Integer> number = new HashMap<>();
     final TreeMap<String, int[]> folders = new TreeMap<>(ArchiveIndex::order);
 
+    /** Not on the main thread. */
     Index() {
+      Map<String, int[]> by = new HashMap<>();
       for (Book b : a.lib.all()) {
         if (b.sample) continue;
         books.add(b);
         number.put(b.id, books.size());
         String w = b.where == null ? "" : b.where;
-        boolean done = a.has(b, "done");
-        while (!w.isEmpty()) {
+        int[] n = by.get(w);
+        if (n == null) by.put(w, n = new int[2]);
+        n[0]++;
+        if (a.has(b, "done")) n[1]++;
+      }
+      for (Map.Entry<String, int[]> e : by.entrySet())
+        for (String w = e.getKey(); !w.isEmpty(); ) {
           int[] n = folders.get(w);
           if (n == null) folders.put(w, n = new int[2]);
-          n[0]++;
-          if (done) n[1]++;
+          n[0] += e.getValue()[0];
+          n[1] += e.getValue()[1];
           int i = w.lastIndexOf(" / ");
           w = i < 0 ? "" : w.substring(0, i);
         }
-      }
     }
 
     Book of(String ref) {
@@ -168,11 +174,6 @@ final class Muse {
   }
 
   private void wheel(LinearLayout in) {
-    int fresh = 0, stopped = 0;
-    for (Wheel.Saga s : Wheel.sagas(a)) {
-      if (s.state == 0) fresh++;
-      if (s.state == 1) stopped++;
-    }
     LinearLayout c = k.pad(k.row(), 18, 16);
     c.setBackground(Ink.touch(k.density, 0xff1b2a3b, 14, 0xff2f4053));
     ImageView v = new ImageView(a);
@@ -184,12 +185,30 @@ final class Muse {
     k.gap(copy, 4);
     k.put(copy, k.text("Na dúvida do que ler? Gire a roleta: sua próxima saga é uma surpresa.", 13.5f, Ink.MUTED));
     k.gap(copy, 4);
-    k.put(copy, k.text(fresh + " não começadas   ·   " + stopped + " começadas e paradas", 13, Ink.LIME));
+    TextView sagas = k.put(copy, k.text("Contando suas sagas…", 13, Ink.LIME));
+    if (a.lib.all().size() <= Hall.FEW) sagas.setText(counted(Wheel.sagas(a)));
+    else
+      new Thread("roleta") {
+        public void run() {
+          Library.polite();
+          final String said = counted(Wheel.sagas(a));
+          a.main(() -> sagas.setText(said));
+        }
+      }.start();
     k.add(c, copy, 0, -2, 1);
     k.gap(c, 12);
     k.add(c, k.button("Girar", Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
     k.act(c, () -> new Wheel(a).open());
     k.put(in, c);
+  }
+
+  private static String counted(List<Wheel.Saga> all) {
+    int fresh = 0, stopped = 0;
+    for (Wheel.Saga s : all) {
+      if (s.state == 0) fresh++;
+      if (s.state == 1) stopped++;
+    }
+    return fresh + " não começadas   ·   " + stopped + " começadas e paradas";
   }
 
   private void setup(LinearLayout in) {
@@ -322,7 +341,7 @@ final class Muse {
     TextView t = k.text(s.mine ? s.text : dress(s), 15.5f, Ink.TEXT);
     t.setLineSpacing(0, 1.34f);
     k.put(c, t);
-    Map<String, Book> known = a.lib.known();
+    Library.Stock known = a.lib.stock();
     int n = 0;
     for (Map.Entry<String, String> e : s.refs.entrySet()) {
       Book b = known.get(e.getValue());
@@ -342,7 +361,7 @@ final class Muse {
   /** The words of the answer, with the names of the comics where their codes were. */
   private CharSequence dress(Said s) {
     String text = s.text;
-    Map<String, Book> known = a.lib.known();
+    Library.Stock known = a.lib.stock();
     Matcher m = Pattern.compile("\\[\\[(c\\d+)\\]\\]").matcher(text);
     StringBuffer out = new StringBuffer();
     while (m.find()) {
@@ -386,7 +405,7 @@ final class Muse {
   private void offer(LinearLayout c, Said s) {
     JSONArray order = s.offer.optJSONArray("order");
     if (order == null) return;
-    Map<String, Book> known = a.lib.known();
+    Library.Stock known = a.lib.stock();
     String name = s.offer.optString("name", "Coleção");
     k.gap(c, 12);
     LinearLayout box = k.pad(k.col(), 14, 13);
@@ -449,7 +468,6 @@ final class Muse {
     draw();
     scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     final int mine = ++ticket;
-    final Index index = new Index();
     final JSONArray turns = new JSONArray();
     try {
       List<Said> last = talk.subList(Math.max(0, talk.size() - 15), talk.size());
@@ -464,13 +482,14 @@ final class Muse {
     } catch (JSONException never) {
       return;
     }
-    final String system = system(index);
     new Thread("assistente") {
       public void run() {
+        Library.polite();
+        final Index index = new Index();
         Said r = new Said();
         String bad = null;
         try {
-          talk(turns, system, index, r);
+          talk(turns, system(index), index, r);
         } catch (Throwable e) {
           bad = Oracle.trouble(e);
         }
@@ -503,7 +522,7 @@ final class Muse {
   }
 
   private String plain(Said s) {
-    Map<String, Book> known = a.lib.known();
+    Library.Stock known = a.lib.stock();
     Matcher m = Pattern.compile("\\[\\[(c\\d+)\\]\\]").matcher(s.text);
     StringBuffer out = new StringBuffer();
     while (m.find()) {
@@ -607,17 +626,16 @@ final class Muse {
     switch (name) {
       case "search_library": {
         String[] words = ArchiveIndex.norm(in.optString("query")).replaceAll("[^a-z0-9]+", " ").trim().split(" ");
+        // A number is that number: 7 is not 17.
+        Pattern[] numbers = new Pattern[words.length];
+        for (int i = 0; i < words.length; i++) if (words[i].matches("\\d+")) numbers[i] = Pattern.compile("(^|[^0-9])0*" + words[i] + "([^0-9]|$)");
         String folder = ArchiveIndex.norm(in.optString("folder"));
         next:
         for (Book b : x.books) {
           if (!status(b, in.optString("status")) || !folder.isEmpty() && !ArchiveIndex.norm(String.valueOf(b.where)).contains(folder)) continue;
           Facts.Fact f = a.facts.get(b);
           String hay = " " + ArchiveIndex.norm(b.title + " " + b.where + " " + f.series + " " + f.publisher + " " + f.year + " " + f.characters + " " + f.tags).replaceAll("[^a-z0-9]+", " ") + " ";
-          for (String w : words) {
-            if (w.isEmpty()) continue;
-            // A number is that number: 7 is not 17.
-            if (w.matches("\\d+") ? !Pattern.compile("(^|[^0-9])0*" + w + "([^0-9]|$)").matcher(hay).find() : !hay.contains(w)) continue next;
-          }
+          for (int i = 0; i < words.length; i++) if (!words[i].isEmpty() && (numbers[i] != null ? !numbers[i].matcher(hay).find() : !hay.contains(words[i]))) continue next;
           l.add(b);
         }
         return l.isEmpty() ? "Nada encontrado na biblioteca com esses termos." : page(l, from, x);

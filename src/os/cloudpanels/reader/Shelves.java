@@ -15,7 +15,7 @@ public final class Shelves {
   private static Shelves instance;
   private final Context app;
   final SharedPreferences access, reading;
-  private final File folder, local, picture;
+  private final File folder, local;
   final ExecutorService disk = Executors.newSingleThreadExecutor();
   private String written = "";
 
@@ -31,7 +31,31 @@ public final class Shelves {
     folder = new File(c.getFilesDir(), "estantes");
     folder.mkdirs();
     local = new File(c.getFilesDir(), "estante-local");
-    picture = new File(c.getFilesDir(), "capa-leitura.jpg");
+    new File(c.getFilesDir(), "capa-leitura.jpg").delete(); // Until 0.7.3 the page where the reading stopped was kept here.
+    Account.start(new Locked(), os.cloudpanels.brisa.Engine::stretch);
+    Hashcash.fast = os.cloudpanels.brisa.Engine::cash;
+  }
+
+  /** What is left of having entered in MEGA: in files of this app that only this device opens. */
+  private final class Locked implements Account.Safe {
+    private File at(String what) {
+      return new File(app.getFilesDir(), what);
+    }
+
+    public byte[] read(String what) throws Exception {
+      byte[] box = Stash.read(at(what));
+      return box == null ? null : Vault.unlock(app, box);
+    }
+
+    public void write(String what, byte[] data) throws Exception {
+      byte[] box = Vault.lock(app, data);
+      if (data.length < 4096 && !Arrays.equals(data, Vault.unlock(app, box))) throw new IOException("vault");
+      if (!Stash.write(at(what), box)) throw new IOException("vault");
+    }
+
+    public void drop(String what) {
+      at(what).delete();
+    }
   }
 
   boolean saved(String key) {
@@ -64,7 +88,7 @@ public final class Shelves {
     String box = access.getString("box-" + key, "");
     try {
       if (box.startsWith(SECOND))
-        return Cloud.normalize(new String(Vault.unlockText(app, box.substring(SECOND.length())), "UTF-8"));
+        return Cloud.known(new String(Vault.unlockText(app, box.substring(SECOND.length())), "UTF-8"));
       String uri = Cloud.normalize(Vault.open(box)); // As it was kept before.
       hold(key, null, uri);
       return uri;
@@ -132,6 +156,16 @@ public final class Shelves {
     return new File(folder, key).lastModified();
   }
 
+  /** MEGA was asked, and the list is the same as the one kept. */
+  void seen(String key) {
+    if (!key.isEmpty()) access.edit().putLong("visto-" + key, System.currentTimeMillis()).commit();
+  }
+
+  /** The last time the list was as in MEGA. */
+  long fresh(String key) {
+    return Math.max(when(key), access.getLong("visto-" + key, 0));
+  }
+
   void forget(String key) {
     new File(folder, key).delete();
     if (key.equals(access.getString("ultimaPasta", ""))) forgetLast();
@@ -147,7 +181,7 @@ public final class Shelves {
       out.writeInt(plain.size());
       for (Book b : plain) {
         out.writeUTF(b.local.getPath());
-        out.writeLong(b.local.length());
+        out.writeLong(b.size());
       }
       Stash.write(local, bytes.toByteArray());
     } catch (IOException ignored) {
@@ -275,43 +309,12 @@ public final class Shelves {
 
   // ---- For the first screen --------------------------------------------------------
 
-  /** The page the reading stopped at, for the big button. The bitmap is still being shown. */
-  void picture(Bitmap page) {
-    final String id = reading.getString("ultimaId", "");
-    if (id.isEmpty()) return;
-    disk.execute(
-        () -> {
-          try {
-            float s = Math.min(1, 640f / page.getWidth());
-            int w = Math.round(page.getWidth() * s), h = Math.round(page.getHeight() * s);
-            Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
-            Canvas c = new Canvas(small);
-            c.drawColor(Color.WHITE);
-            c.drawBitmap(page, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            small.compress(Bitmap.CompressFormat.JPEG, 82, out);
-            small.recycle();
-            if (Stash.write(picture, out.toByteArray())) reading.edit().putString("ultimaCapa", id).apply();
-          } catch (Throwable ignored) {
-          }
-        });
-  }
-
-  /** A file with a picture of the comic "Ler" goes back to, or null. */
-  public File picture() {
-    String id = reading.getString("ultimaId", "");
-    if (id.isEmpty()) return null;
-    if (id.equals(reading.getString("ultimaCapa", "")) && picture.isFile()) return picture;
-    File cover = new File(new File(app.getFilesDir(), "capas"), id);
-    return cover.length() > 100 ? cover : null;
-  }
-
-  /** The cover of that same comic, or the page where it stopped while there is no cover yet. */
+  /** The cover of the comic "Ler" goes back to. Null while there is none: another page of it would look like a wrong one. */
   public File cover() {
     String id = reading.getString("ultimaId", "");
     if (id.isEmpty()) return null;
-    File cover = new File(new File(app.getFilesDir(), "capas"), id);
-    return cover.length() > 100 ? cover : picture();
+    File cover = new File(new File(app.getFilesDir(), Stash.COVERS), id);
+    return cover.length() > 100 ? cover : null;
   }
 
   /** Gets the vault open ahead of time: the first use is slow. */
@@ -319,6 +322,7 @@ public final class Shelves {
     disk.execute(
         () -> {
           Vault.heal(app);
+          Account.email();
           last();
         });
   }

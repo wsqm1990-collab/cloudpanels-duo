@@ -40,6 +40,7 @@ public final class Bits extends View {
   }
 
   public static String hour(Context c) {
+    Clock.mend(c);
     Calendar t = Calendar.getInstance();
     return String.format(Locale.US, "%02d:%02d", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE));
   }

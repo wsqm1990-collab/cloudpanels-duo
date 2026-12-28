@@ -1,28 +1,59 @@
 // Os servidores de mentira para o emulador, com uma porta de controle: POST /mesa {comando}.
-import { servidor, Pasta, rar4, rar5, zip } from './servidor.mjs'; import fs from 'node:fs';
+import { servidor, Pasta, Conta, rar4, rar5, zip } from './servidor.mjs'; import fs from 'node:fs';
 const port = Number(process.argv[2] || 8765), here = new URL('.', import.meta.url).pathname;
 const pages = Array.from({ length: 60 }, (_, i) => ({ name: `pag ${i + 1}.jpg`, data: fs.readFileSync(`${here}paginas/${String(i + 1).padStart(3, '0')}.jpg`) }));
 const series = {}; for (let v = 1; v <= 12; v++) series[`Série Longa ${v}.cbz`] = zip(pages.slice(0, 6));
 const pasta = new Pasta('Quadrinhos', { 'Omnibus': { 'Saga Omnibus 1.cbr': rar4(pages, 6_500_000), 'Saga Omnibus 2.cbr': rar5(pages, 6_500_000, true) }, 'Séries': series, 'Avulsa pequena.cbr': rar5(pages.slice(0, 20)), 'Zine.cbz': zip(pages.slice(0, 12)), 'Balões.cbz': zip([{ name: '1.jpg', data: fs.readFileSync(`${here}paginas/baloes.jpg`) }, ...pages.slice(1, 5)]) });
-const s = servidor({ pasta, delay: 60 }), base = s.http.listeners('request')[0]; s.http.removeAllListeners('request');
+// A conta em que essa pasta está, com outras coisas dentro. A senha e o código são de ensaio.
+const nada = [{ n: 3000, get: (a, b) => Buffer.alloc(b - a) }], edicao = a => zip(pages.slice(a, a + 6));
+const conta = new Conta({ email: 'leitor@example.com', senha: 'senha-do-mega', codigo: '123456', pasta, tree: { HQs: { Quadrinhos: 'pasta', 'Só na conta': { 'Especial 1.cbz': edicao(20), 'Especial 2.cbz': edicao(30), 'Lidas': { 'Especial 0.cbz': edicao(10) } } }, Fotos: { 'Viagem': { 'praia.jpg': nada } }, Trabalho: { 'contrato.docx': nada } }, lixo: { 'Jogada fora.cbz': edicao(0) } });
+// Uma biblioteca do tamanho das de verdade: milhares de HQs, em muitas pastas, com nomes de todo jeito.
+const SERIES = { Marvel: ['Amazing Spider-Man', 'Uncanny X-Men', 'Demolidor', 'Homem-Aranha Ultimate', 'Os Vingadores', 'Quarteto Fantástico', 'Thor', 'Hulk', 'Capitão América', 'Homem de Ferro', 'Justiceiro', 'Novos Mutantes', 'Excalibur', 'Wolverine', 'Doutor Estranho', 'Surfista Prateado'], DC: ['Batman', 'Detective Comics', 'Liga da Justiça', 'Lanterna Verde', 'Superman', 'Action Comics', 'Mulher-Maravilha', 'Flash', 'Aquaman', 'Novos Titãs', 'Crise nas Infinitas Terras', 'Monstro do Pântano'], Image: ['Spawn', 'Saga', 'Invencível', 'The Walking Dead', 'Radiant Black'], 'Outras editoras': ['Hellboy', 'Sandman', 'Turma da Mônica Jovem', 'Akira', 'Tex', 'Blade - A Lâmina do Imortal', 'Gen Pés Descalços'] };
+function muitas(n) {
+  const out = {}, folhas = zip(pages.slice(0, 2)), outras = zip(pages.slice(2, 4)), todas = Object.entries(SERIES).flatMap(([e, l]) => l.map(s => [e, s]));
+  const poe = (onde, nome) => { let d = out; for (const p of onde) d = d[p] ||= {}; d[nome] = nome.endsWith('.cbr') ? outras : folhas; };
+  const nome = (s, v, k, i) => { const ano = 1963 + (i * 7) % 60; return i % 3 === 0 ? `${s} v${v} #${String(k).padStart(3, '0')} (${ano}) (Digital) (Zone-Empire).cbz` : i % 3 === 1 ? `${s} ${String(k).padStart(3, '0')} (${ano}) [SQ].cbr` : `${s} - Volume ${v} - Edição ${k}.cbz`; };
+  // Muitas soltas na mesma pasta, e muitas pastas no mesmo lugar.
+  const soltas = Math.floor(n / 4), sos = Math.min(400, Math.floor(n / 10));
+  for (let i = 0; i < soltas; i++) poe(['Tudo solto'], nome(`Herói Número ${1 + i % 260}`, 1, 1 + Math.floor(i / 260), i));
+  for (let i = 0; i < sos; i++) poe(['Arquivo', `Edição Especial ${String(i + 1).padStart(3, '0')}`], nome('Especial', 1, i + 1, i));
+  for (let i = 0; i < n - soltas - sos; i++) { const [e, s] = todas[i % todas.length], v = 1 + Math.floor(i / todas.length / 40), k = 1 + Math.floor(i / todas.length); poe([e, s, `Volume ${v}`], nome(s, v, k, i)); }
+  return out;
+}
+const s = servidor({ pasta, conta, delay: 60 }), base = s.http.listeners('request')[0]; s.http.removeAllListeners('request');
 s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
   if (q.set) Object.assign(s, q.set); if (q.clear) { s.log.length = 0; s.sent = 0; } if (q.remote) { const email = 'leitor@example.com', row = s.rows.get(email) || { data: { v: 1, progress: {} }, revision: 0 }; Object.assign(row.data.progress, q.remote); if (q.collections) row.data.collections = q.collections; row.revision++; s.rows.set(email, row); }
-  if (q.get) r = { link: pasta.link, log: s.log, sent: s.sent, solved: s.solved, shared: s.rows.get('leitor@example.com') || null, files: Object.fromEntries([...pasta.files].map(([h, f]) => [f.name, { h, size: f.parts.reduce((a, p) => a + p.n, 0) }])) };
+  // HQs com as páginas guardadas fora de ordem, como tantos CBR: a capa verdadeira não é a primeira do arquivo.
+  if (q.conta?.embaralhadas) { const de = l => l.map(n => pages[n - 1]), ate = n => Array.from({ length: n }, (_, i) => i + 1), solta = n => ate(n).sort((a, b) => a * 37 % 101 - b * 37 % 101), meio = [...ate(20).slice(4), ...ate(4)];
+    conta.walk({ 'Fora de ordem': { 'Embaralhada 1.cbr': rar4(de(solta(20))), 'Embaralhada 2.cbr': rar5(de(meio)), 'Direita 3.cbr': rar4(de(ate(20))), 'Trocada 4.cbz': rar4(de(solta(24))), 'Zipada 5.cbz': zip(de(solta(12))), 'Grande 6.cbr': rar4(de(solta(60)), 700_000) } }, conta.root, ''); r.ordem = solta(20); }
+  if (q.conta?.peso) { conta.walk({ COMICS: muitas(q.conta.peso) }, conta.root, ''); r.quantas = conta.files.size; }
+  if (q.conta) { const c = q.conta, h = n => [...conta.files].filter(([k, f]) => f.name === n && conta.get(k)).at(-1)?.[0]; if (c.encerrar) conta.sessions.clear(); if (c.nova) conta.put(c.nova, edicao(40), conta.at.get(c.em)); if (c.mover) conta.move(h(c.mover), conta.at.get(c.para)); if (c.renomear) conta.rename(h(c.renomear), c.como); if (c.apagar) conta.drop(h(c.apagar)); if ('codigo' in c) conta.codigo = c.codigo; if (c.v) conta.lock('senha-do-mega', c.v); }
+  if (q.get) r = { sessoes: conta.sessions.size, link: pasta.link, log: s.log, sent: s.sent, solved: s.solved, shared: s.rows.get('leitor@example.com') || null, files: Object.fromEntries([...pasta.files].map(([h, f]) => [f.name, { h, size: f.parts.reduce((a, p) => a + p.n, 0) }])) };
   res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(r)); });
 s.http.listen(port, '0.0.0.0', () => console.log('mesa pronta', pasta.link));
 
 // ---- Uma IA de mentira: usa as ferramentas do app e responde sempre do mesmo jeito ----
-const falas = { language: 'en-US', lines: [
+const falas = { language: 'en-US', mood: 'mystery', intensity: 2, ambience: 'rain', lines: [
   { x: .3, y: .16, kind: 'caption', speaker: 'narrador', voice: 'narrator', tone: 'normal', text: 'The signal came back at midnight.', translation: 'O sinal voltou à meia-noite.' },
   { x: .7, y: .36, kind: 'speech', speaker: 'Lia', voice: 'woman', tone: 'normal', text: 'Did you hear that?', translation: 'Você ouviu isso?' },
-  { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' }] };
+  { x: .32, y: .62, kind: 'speech', speaker: 'Téo', voice: 'man', tone: 'whisper', text: 'Someone is still out there.', translation: 'Ainda tem alguém lá fora.' },
+  { x: .5, y: .84, kind: 'sfx', sound: 'explosion', speaker: '', voice: 'man', tone: 'normal', text: 'Kaboom', translation: 'Cabum' }] };
 async function ia(req, res) {
+  if (s.down) return req.socket.destroy();
   const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString());
   s.log.push('ia ' + (req.headers['x-api-key'] ? 'com chave' : 'sem chave') + ' ' + q.model);
   const reply = (stop_reason, ...content) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'message', role: 'assistant', stop_reason, content })); };
   if (req.headers['x-api-key'] !== 'sk-ant-ensaio-0000000000000000000000') { res.writeHead(401, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"authentication_error"}}'); }
   await new Promise(r => setTimeout(r, 700));
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
+  const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
+  if (/à mão/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
+    const im = last.find(b => b.type === 'image').source; s.folhas = (s.folhas || 0) + 1; fs.writeFileSync(`test-out/ia-folha-${s.folhas}.${im.media_type.split('/')[1]}`, Buffer.from(im.data, 'base64')); fs.writeFileSync(`test-out/ia-pedido-${s.folhas}.txt`, pedido);
+    if (/^Transcreva/.test(pedido)) return reply('end_turn', { type: 'text', text: s.escrita || 'Levar os exames\nRua das Flores, 120' });
+    const hoje = Date.parse(/Hoje é .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1]), aberto = /folha aberta é a de .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1], em = n => new Date(hoje + n * 864e5).toISOString().slice(0, 10), quinta = (11 - new Date(hoje).getUTCDay()) % 7 || 7;
+    const itens = s.agenda === 'varios' ? [{ titulo: 'Feira', dia: em(2), hora: '09:00', ate: '', repete: 'semana', nota: '', tarefa: false }, { titulo: 'Aniversário da mãe', dia: em(12), hora: '', ate: '', repete: 'ano', nota: '', tarefa: false }, { titulo: 'Pagar a luz', dia: '', hora: '', ate: '', repete: '', nota: '', tarefa: true }] : s.agenda === 'nenhum' ? [] : [{ titulo: 'Dentista', dia: em(quinta), hora: '15:00', ate: '', repete: '', nota: 'Levar os exames', tarefa: false }];
+    return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
+  }
   if (Array.isArray(last) && last.some(b => b.type === 'image')) return reply('end_turn', { type: 'text', text: JSON.stringify(falas) });
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];

@@ -16,10 +16,12 @@ final class Links {
   static final String SOLVING = "O MEGA pediu uma verificação. O tablet está respondendo: pode levar um minuto.";
   private final Home a;
   private final Kit k;
+  final Mine mine;
 
   Links(Home a) {
     this.a = a;
     k = a.k;
+    mine = new Mine(a);
   }
 
   static String size(long n) {
@@ -32,8 +34,10 @@ final class Links {
 
   void add() {
     Kit.Sheet s = k.sheet("Adicionar quadrinhos");
-    s.say("Do MEGA, a HQ é lida direto da nuvem. No celular, copie o link da pasta e abra o arquivo CloudPanels_QR: ele vira um QR Code para a câmera do tablet. Não precisa de senha.");
-    s.go("Ler QR Code do celular", "camera", Kit.MAIN, this::camera);
+    s.say("Do MEGA, a HQ é lida direto da nuvem. Entre na sua conta e escolha a pasta, ou abra só uma pasta pelo link dela.");
+    if (Mine.open()) s.go("Escolher uma pasta do meu MEGA", "cloud", Kit.MAIN, mine::choose);
+    else s.go("Entrar no MEGA", "cloud", Kit.MAIN, mine::enter);
+    s.go("Ler QR Code do celular", "camera", Kit.SECOND, this::camera);
     s.go("Colar link do MEGA", "link", Kit.SECOND, () -> paste("", ""));
     s.go("Link do MEGA em um arquivo TXT", "file", Kit.SECOND, this::text);
     if (Build.VERSION.SDK_INT < 30) s.go("Pasta do tablet ou do cartão", "folder", Kit.SECOND, this::browse);
@@ -169,8 +173,7 @@ final class Links {
         (root, bad) -> {
           if (left[0]) {
             if (root != null && root.passing) {
-              a.lib.roots.remove(root);
-              a.hall.changed(true);
+              a.lib.drop(root);
             }
             return;
           }
@@ -181,7 +184,8 @@ final class Links {
             return;
           }
           a.hall.into(root);
-          if (root.passing) keep(root);
+          if (root.passing && root.mine()) hold(root, root.name);
+          else if (root.passing) keep(root);
           else k.toast("Esta pasta já está guardada.");
         });
   }
@@ -204,17 +208,21 @@ final class Links {
         () -> {
           String t = name.getText().toString().trim();
           s.close();
-          if (a.lib.roots.size() > 18) {
-            k.toast("Remova uma pasta antes de guardar outra.");
-            return;
-          }
-          k.toast("Guardando com segurança…");
-          a.lib.keep(r, t.isEmpty() ? "Minhas HQs" : Library.cut(t), (x, bad) -> k.toast(bad != null ? bad : "Pasta guardada."));
+          hold(r, t.isEmpty() ? "Minhas HQs" : Library.cut(t));
         };
     k.enter(name, ok);
     s.stay("Guardar no tablet", "lock", Kit.MAIN, ok);
     s.go("Só abrir agora", null, Kit.SECOND, () -> {});
     s.show();
+  }
+
+  private void hold(Library.Root r, String name) {
+    if (a.lib.roots.size() > 18) {
+      k.toast("Remova uma pasta antes de guardar outra.");
+      return;
+    }
+    k.toast("Guardando com segurança…");
+    a.lib.keep(r, name, (x, bad) -> k.toast(bad != null ? bad : "Pasta guardada."));
   }
 
   void probe() {
@@ -238,6 +246,8 @@ final class Links {
   void folders() {
     Kit.Sheet s = k.sheet("Pastas da biblioteca");
     LinearLayout c = s.body;
+    String who = Account.email();
+    way(s, c, "lock", "Conta do MEGA", who == null ? "Entrar com o e-mail e a senha, como no iPad" : who + (Account.over ? "   ·   entre de novo" : ""), mine::manage);
     for (Library.Root r : a.lib.roots) {
       int n = r.books.size();
       way(s, c, "cloud", r.name, (r.passing ? "Aberta só agora   ·   " : "") + n + (n == 1 ? " HQ" : " HQs") + (r.state.isEmpty() ? "" : "   ·   " + r.state), () -> manage(r));
@@ -265,7 +275,8 @@ final class Links {
 
   private void manage(Library.Root r) {
     Kit.Sheet s = k.sheet(r.name);
-    s.say("As HQs originais ficam no MEGA. Aqui fica só a lista, e o link trancado.");
+    s.say(r.mine() ? "As HQs originais ficam no seu MEGA. Aqui fica só a lista." : "As HQs originais ficam no MEGA. Aqui fica só a lista, e o link trancado.");
+    if (r.mine() && !Mine.open()) s.go("Entrar de novo no MEGA", "lock", Kit.MAIN, mine::enter);
     s.go("Abrir", "folder", Kit.MAIN, () -> a.hall.into(r));
     s.go("Atualizar a lista", "sync", Kit.SECOND, () -> a.lib.look(r, (x, bad) -> k.toast(bad != null ? bad : "Lista atualizada: " + x.books.size() + " HQs.")));
     if (r.passing) s.go("Guardar no tablet", "lock", Kit.SECOND, () -> keep(r));
@@ -276,13 +287,12 @@ final class Links {
         Kit.DANGER,
         () -> {
           if (r.passing) {
-            a.lib.roots.remove(r);
-            a.hall.changed(true);
+            a.lib.drop(r);
             return;
           }
           k.confirm(
               "Esquecer a pasta?",
-              "Remove o link, a lista e as capas guardadas neste tablet. As HQs salvas no cartão e a pasta no MEGA continuam como estão.",
+              "Remove a pasta, a lista e as capas guardadas neste tablet. As HQs salvas no cartão e a pasta no MEGA continuam como estão.",
               "Esquecer",
               Kit.DANGER,
               () -> {
@@ -333,6 +343,7 @@ final class Links {
     s.show();
   }
 
+  /** A folder of the tablet. The card may be slow: it is looked through in the background. */
   private void pick(File folder, File base) {
     Kit.Sheet s = k.sheet(folder.equals(base) ? "Escolha a pasta" : folder.getName());
     s.go(
@@ -351,19 +362,37 @@ final class Links {
       if (folder.equals(base)) browse();
       else pick(folder.getParentFile(), base);
     });
-    File[] in = folder.listFiles();
-    int count = 0;
     k.gap(s.body, 8);
-    if (in != null) {
-      Arrays.sort(in, (x, y) -> ArchiveIndex.order(x.getName(), y.getName()));
-      for (File f : in) {
-        if (f.getName().startsWith(".")) continue;
-        if (f.isDirectory() && f.canRead()) way(s, s.body, "folder", f.getName(), null, () -> pick(f, base));
-        else if (f.isFile() && ArchiveIndex.supported(f.getName())) count++;
-      }
-    }
-    s.say(count + (count == 1 ? " HQ aqui." : " HQs aqui.") + " As pastas de dentro também entram.");
+    TextView say = s.say("Olhando a pasta…");
     s.show();
+    new Thread("pasta") {
+      public void run() {
+        final List<File> dirs = new ArrayList<>();
+        int n = 0;
+        File[] in = folder.listFiles();
+        if (in != null)
+          for (File f : in) {
+            if (f.getName().startsWith(".")) continue;
+            // A comic says it is one by its name: the card is only asked about the others.
+            if (ArchiveIndex.supported(f.getName())) n++;
+            else if (f.isDirectory() && f.canRead()) dirs.add(f);
+          }
+        Collections.sort(dirs, (x, y) -> ArchiveIndex.order(x.getName(), y.getName()));
+        final int count = n;
+        a.main(
+            () -> {
+              if (!s.on()) return;
+              say.setText(count + (count == 1 ? " HQ aqui." : " HQs aqui.") + " As pastas de dentro também entram.");
+              if (dirs.size() <= 24) for (File f : dirs) way(s, s.body, "folder", f.getName(), null, () -> pick(f, base));
+              else
+                s.rows(dirs.size(), (i, old) -> k.line(old, "folder", dirs.get(i).getName(), null, () -> {
+                  s.close();
+                  pick(dirs.get(i), base);
+                }));
+              s.fit();
+            });
+      }
+    }.start();
   }
 
   // ---- Copies to read without internet ------------------------------------------------------------
@@ -380,7 +409,25 @@ final class Links {
       k.toast("Já está tudo salvo no tablet.");
       return;
     }
-    Saver.Room room = Saver.room(a, 0);
+    final long sum = size;
+    room(room -> save(files, sum, room));
+  }
+
+  private interface Told {
+    void told(Saver.Room room);
+  }
+
+  /** The first time that a large card is asked how much is free, it may take some seconds to say. */
+  private void room(Told then) {
+    new Thread("cartão") {
+      public void run() {
+        final Saver.Room room = Saver.room(a, 0);
+        a.main(() -> then.told(room));
+      }
+    }.start();
+  }
+
+  private void save(ArrayList<Cloud> files, long size, Saver.Room room) {
     long free = room == null ? 0 : room.free;
     boolean fits = free > size + 60L * ArchiveIndex.MB;
     k.confirm(
@@ -393,18 +440,19 @@ final class Links {
         () -> {
           Saver.add(a, files);
           k.toast(files.size() == 1 ? "Salvando no tablet…" : "Salvando " + files.size() + " HQs no tablet…");
-          a.hall.changed(false);
         });
   }
 
   /** What is being saved now. */
   void jobs() {
     Kit.Sheet s = k.sheet("Salvando no tablet");
-    Saver.Room room = Saver.room(a, 0);
-    if (room != null) s.say((room.card ? "Livres no cartão: " : "Livres no tablet: ") + size(room.free));
+    final TextView say = s.say("Olhando quanto cabe…");
+    room(room -> say.setText(room == null ? "Sem lugar para salvar agora." : (room.card ? "Livres no cartão: " : "Livres no tablet: ") + size(room.free)));
     boolean failed = false;
+    int shown = 0;
     for (Saver.Job j : Saver.jobs(a)) {
       failed |= j.failed;
+      if (++shown > 40) continue;
       LinearLayout r = k.row(), copy = k.col();
       k.put(copy, k.one(k.strong(j.file.name, 14.5f, Ink.TEXT)));
       k.gap(copy, 3);
@@ -433,6 +481,7 @@ final class Links {
       k.put(s.body, r);
       k.gap(s.body, 5);
     }
+    if (shown > 40) s.say("E mais " + (shown - 40) + " na fila.");
     k.gap(s.body, 6);
     k.setting(s.body, null, "Salvar só pelo Wi-Fi", null, k.flip("Salvar só pelo Wi-Fi", a.p.getBoolean("wifi", true), yes -> a.p.edit().putBoolean("wifi", yes).apply()));
     if (failed) s.go("Tentar de novo", "sync", Kit.MAIN, () -> Saver.again(a));

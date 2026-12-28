@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Roteiro do emulador: usa o app como o dono do tablet usaria, confere e fotografa cada tela."""
+import conta
 import mao
 from mao import *
 
@@ -28,19 +29,6 @@ def dentro():
     if not acha('Pasta Omnibus'):
         toca('Pasta Quadrinhos', 25)
     espera('Pasta Omnibus', 25)
-
-
-def aberta(minha, s=40):
-    """Espera o leitor chegar na página."""
-    fim = time.time() + s
-    while True:
-        try:
-            if pagina()[0] == minha:
-                return
-        except AssertionError:
-            pass
-        assert time.time() < fim, f'não chegou à página {minha}: {textos()[:20]}'
-        time.sleep(1)
 
 
 def main():
@@ -437,7 +425,28 @@ def main():
         toca('Você ouviu isso')
         time.sleep(.8)
         foto('ouvir-fala')
+        toca('Opções de voz', exato=True)
+        toca('Música de fundo', exato=True)
+        toca('Sons e efeitos', exato=True)
+        time.sleep(.4)
+        foto('ouvir-opcoes')
         tecla(4)
+        toca('Português', exato=True)
+        toca('Ouvir', exato=True, depois=2.5)
+        pid = [l.split()[1] for l in sh('ps').split('\n') if l.split() and l.split()[-1] == PKG][0]
+        som = sh(f'cat /proc/{pid}/task/*/comm').split()
+        faixas = [l for l in sh('dumpsys media.audio_flinger').split('\n') if '22050' in l]
+        foto('ouvindo')
+        print('     ', textos()[:6], faixas[:3], flush=True)
+        if acha('Parar', exato=True):
+            assert 'sons' in som, som[:80]
+            toca('Parar', exato=True, depois=5)
+            assert 'sons' in sh(f'cat /proc/{pid}/task/*/comm').split()
+        toca('Fechar', exato=True, depois=2)
+        assert 'sons' not in sh(f'cat /proc/{pid}/task/*/comm').split(), 'os sons não pararam'
+        return f'{len(faixas)} faixa de som'
+
+    conta.passos(passo)
 
     @passo('entrar na conta do iPad', 'conta')
     def _():
@@ -610,69 +619,10 @@ def main():
         time.sleep(1)
         return 'marcada como lida e de volta'
 
-    @passo('desenhar: a mão apoiada não apaga nem risca', 'desenho')
+    @passo('deitado também funciona', 'deitado')
     def _():
         fecha()
         abre()
-        toca('Galeria', exato=True)
-        espera('Galeria')
-        time.sleep(1)
-        foto('galeria')
-        toca('Novo desenho')
-        toca('Retrato leve')
-        espera('Salvar e voltar')
-        time.sleep(1)
-        foto('folha')
-        # Quatro traços comuns, para o app aprender a largura do toque.
-        for k in range(4):
-            y = 220 + k * 40
-            dedos((0, 'D', 0, [(0, 150, y, 14)]), *[(16 * j, 'M', 0, [(0, 150 + 12 * j, y, 14)]) for j in range(1, 20)], (330, 'U', 0, [(0, 378, y, 14)]))
-        # Um traço longo; no meio dele, a palma encosta e fica.
-        passos = [(0, 'D', 0, [(0, 120, 450, 14)])]
-        for j in range(1, 40):
-            ponta = (0, 120 + 9 * j, 450, 14)
-            if j == 15:
-                passos.append((16 * j, 'P', 1, [ponta, (1, 420, 640, 70)]))
-            passos.append((16 * j + 4, 'M', 0, [ponta] + ([(1, 420, 640, 70)] if j >= 15 else [])))
-        passos += [(660, 'L', 0, [(0, 471, 450, 14), (1, 420, 640, 70)]), (760, 'U', 0, [(1, 420, 640, 70)])]
-        dedos(*passos)
-        # A palma vem antes; depois a caneta desenha com ela apoiada.
-        passos = [(0, 'D', 0, [(0, 430, 700, 75)]), (300, 'P', 1, [(0, 430, 700, 75), (1, 130, 560, 13)])]
-        for j in range(1, 30):
-            passos.append((300 + 16 * j, 'M', 0, [(0, 430, 700, 75), (1, 130 + 9 * j, 560, 13)]))
-        passos += [(800, 'L', 1, [(0, 430, 700, 75), (1, 391, 560, 13)]), (900, 'U', 0, [(0, 430, 700, 75)])]
-        dedos(*passos)
-        f = foto('tracos-com-a-palma')
-        longo, antes, palma1, palma2 = tinta(f, (120, 440, 475, 460)), tinta(f, (130, 550, 395, 570)), tinta(f, (380, 600, 470, 680)), tinta(f, (390, 665, 475, 740))
-        assert longo > 900, f'o traço longo foi cortado: {longo}'
-        assert antes > 600, f'a caneta não riscou com a palma apoiada: {antes}'
-        assert palma1 == 0 and palma2 == 0, f'a palma riscou: {palma1} {palma2}'
-        return f'traço inteiro ({longo} pontos), palma sem riscar'
-
-    @passo('dois dedos: um toque desfaz, e a pinça aproxima sem riscar', 'desenho')
-    def _():
-        dedos((0, 'D', 0, [(0, 200, 600, 14)]), (40, 'P', 1, [(0, 200, 600, 14), (1, 330, 620, 14)]), (120, 'L', 1, [(0, 200, 600, 14), (1, 330, 620, 14)]), (140, 'U', 0, [(0, 200, 600, 14)]))
-        f = foto('desfeito')
-        assert tinta(f, (130, 550, 395, 570)) < 60, 'o toque com dois dedos não desfez'
-        assert tinta(f, (120, 440, 475, 460)) > 900, 'desfez demais'
-        dedos((0, 'D', 0, [(0, 260, 600, 14)]), (50, 'P', 1, [(0, 260, 600, 14), (1, 340, 600, 14)]), *[(60 + 16 * j, 'M', 0, [(0, 260 - 5 * j, 600, 14), (1, 340 + 5 * j, 600, 14)]) for j in range(1, 24)], (460, 'L', 1, [(0, 145, 600, 14), (1, 455, 600, 14)]), (480, 'U', 0, [(0, 145, 600, 14)]))
-        foto('aproximado')
-        z = [t for t in textos() if re.fullmatch(r'\d+%', t)]
-        assert any(int(t[:-1]) > 200 for t in z), z
-        return 'zoom ' + max(z, key=lambda t: int(t[:-1]))
-
-    @passo('o desenho fica salvo e aparece no início', 'desenho')
-    def _():
-        tecla(4, 2)
-        espera('Galeria  ·  1', 15)
-        foto('galeria-com-desenho')
-        tecla(4, 2.5)
-        espera('Suas HQs') if acha('Suas HQs') else espera('Biblioteca')
-        foto('inicio-com-desenho')
-        assert not acha('Comece um desenho novo'), textos()[:20]
-
-    @passo('deitado também funciona', 'desenho')
-    def _():
         sh('content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0')
         sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1')
         time.sleep(3)
@@ -683,6 +633,54 @@ def main():
         sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
         time.sleep(2)
         tecla(4, 1)
+
+    @passo('deitado: duas páginas lado a lado, como uma revista aberta', 'deitado')
+    def _():
+        def quais():
+            """O que o leitor diz estar mostrando, com o tablet deitado."""
+            for _ in range(3):
+                if acha('Marcar', exato=True):
+                    break
+                ponto(512, 300, .9)
+            v = [x for x in textos() if re.fullmatch(r'(\d+–)?\d+ / \d+', x)]
+            assert v, textos()[:20]
+            ponto(512, 300, .9)
+            return v[0]
+
+        biblioteca('Todas')
+        toca('Avulsa pequena. ', depois=2.5)
+        gira(1)
+        time.sleep(2)
+        n = quais()
+        toca_paginas = lambda x: (ponto(512, 300, .8), toca('Páginas', exato=True), espera('Navegar pelas páginas'), escreve(x), toca('Ir', exato=True, depois=2.5))
+        toca_paginas('5')
+        assert quais() == '4–5 / 20', quais()
+        foto('duas-paginas')
+        ponto(980, 300, 1.8)
+        assert quais() == '6–7 / 20', quais()
+        ponto(40, 300, 1.8)
+        ponto(40, 300, 1.8)
+        assert quais() == '2–3 / 20', quais()
+        ponto(40, 300, 1.8)
+        assert quais() == '1 / 20', quais()
+        foto('capa-sozinha')
+        ponto(980, 300, 1.8)
+        sh('input swipe 800 300 200 300 250')
+        time.sleep(1.5)
+        assert quais() == '4–5 / 20', quais()
+        ponto(512, 300, 0)
+        ponto(512, 300, 2.5)
+        foto('duas-de-perto')
+        ponto(512, 300, 0)
+        ponto(512, 300, 1.5)
+        toca_paginas('20')
+        assert quais() == '20 / 20', quais()
+        toca_paginas('4')
+        gira(0)
+        time.sleep(1)
+        assert pagina()[0] == 4
+        tecla(4, 1.5)
+        return f'antes de deitar: {n}'
 
     @passo('manutenção: medidas deste ensaio')
     def _():
@@ -896,8 +894,28 @@ def main():
         foto('conexoes-de-verdade')
         t = [x for x in textos() if 'Conta do iPad:' in x][0].replace('\n', ' · ')
         assert t.count('respondeu') == 2, t
+        # O MEGA de verdade, com uma conta que não existe: ele responde à entrada, e o app entende a resposta.
+        fecha()
+        abre()
+        toca('Biblioteca', exato=True)
+        toca('Adicionar quadrinhos', 25)
+        toca('Entrar no MEGA', exato=True)
+        espera('Mostrar a senha')
+        escreve('ensaio-cloudeos@example.com')
+        tecla(66, .5)
+        escreve('esta conta não existe'.replace('ã', 'a'))
+        tecla(66, 1)
+        # O que ele responde depende do dia; o que não pode é o app não entender.
+        fim, disse = time.time() + 150, ''
+        while not disse:
+            v = textos()
+            disse = next((x for x in v if re.search('não conferem|muitas tentativas|ocupado|Sem resposta|não terminou', x)), '')
+            assert not any('não esperava' in x or 'não conhece' in x for x in v), v
+            assert time.time() < fim, v
+        foto('mega-de-verdade')
+        tecla(4)
         sem_queda()
-        return t
+        return t + ' · entrada no MEGA: ' + disse[:60]
 
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():

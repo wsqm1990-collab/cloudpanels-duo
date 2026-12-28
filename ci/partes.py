@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Só algumas partes do app, com fotos e conferência: partes.py apk saída atualizar,desenho,escrita"""
+import mao
+from mao import *
+import antes
+import brisa
+import caneta
+import capas
+import conta
+import escrita
+import gestos
+import peso
+import teclado
+
+quais = sys.argv[3].split(',')
+if 'atualizar' in quais:
+    for i in range(60):
+        try:
+            mesa(get=1)
+            break
+        except OSError:
+            time.sleep(2)
+    antes.passos(mao.passo)
+    adb('uninstall', PKG)
+adb('install', '-r', glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0], timeout=240)
+# À meia-noite, o dia mudava no meio do ensaio, e o que era de hoje virava de ontem.
+sh(f"date -s {sh('date +%Y%m%d').strip()}.100000")
+sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
+espera('Este é o CLOUDE OS', 40)
+toca('Pular', exato=True)
+espera('Desenhar')
+if 'desenho' in quais:
+    brisa.passos(mao.passo)
+if 'gestos' in quais:
+    gestos.passos(mao.passo)
+if 'rapido' in quais:
+    brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
+if 'fora' in quais:
+    brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|do Procreate|um carimbo', nome) else (lambda f: f))
+if 'sino' in quais:
+    escrita.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('a porta nova|o lembrete toca|com a tela apagada', nome) else (lambda f: f))
+if 'escrita' in quais:
+    escrita.passos(mao.passo)
+if 'conta' in quais:
+    conta.passos(mao.passo)
+if 'caneta' in quais:
+    caneta.passos(mao.passo)
+if 'capas' in quais:
+    capas.passos(mao.passo)
+if 'peso' in quais:
+    peso.passos(mao.passo)
+if 'teclado' in quais:
+    teclado.passos(mao.passo)
+log = open(f'{OUT}/logcat.txt', errors='replace').read()
+i = log.find('FATAL EXCEPTION')
+print('QUEDA: ' + log[i:i + 2500] if i >= 0 else 'nenhuma queda')
+i = log.find('Fatal signal')
+print('QUEDA NO MOTOR: ' + log[i - 200:i + 2500] if i >= 0 else 'nenhuma queda no motor')
+print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
+sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)

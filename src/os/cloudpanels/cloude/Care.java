@@ -10,6 +10,7 @@ import android.view.*;
 import android.widget.*;
 import java.io.File;
 import java.util.concurrent.*;
+import java.util.List;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Together;
 import os.cloudpanels.reader.Updater;
@@ -233,13 +234,26 @@ public final class Care {
   public static void maintenance(Kit k) {
     Kit.Sheet s = k.sheet("Manutenção");
     s.say(NAME + " " + version(k.a) + "   ·   Android " + Build.VERSION.RELEASE + "   ·   " + Build.MODEL);
-    for (String[] l : Health.lines(k.a)) {
-      LinearLayout r = k.pad(k.row(), 0, 4);
-      k.add(r, k.text(l[0], 13.5f, Ink.MUTED), 0, -2, 1);
-      k.gap(r, 10);
-      k.add(r, k.strong(l[1], 13.5f, Ink.TEXT), -2, -2);
-      k.put(s.body, r);
-    }
+    final LinearLayout numbers = k.put(s.body, k.col());
+    k.put(numbers, k.text("Olhando o tablet e o cartão…", 13.5f, Ink.MUTED));
+    final Handler main = new Handler(Looper.getMainLooper());
+    new Thread("numeros") {
+      public void run() {
+        final List<String[]> lines = Health.lines(k.a);
+        main.post(() -> {
+          if (!s.on()) return;
+          numbers.removeAllViews();
+          for (String[] l : lines) {
+            LinearLayout r = k.pad(k.row(), 0, 4);
+            k.add(r, k.text(l[0], 13.5f, Ink.MUTED), 0, -2, 1);
+            k.gap(r, 10);
+            k.add(r, k.strong(l[1], 13.5f, Ink.TEXT), -2, -2);
+            k.put(numbers, r);
+          }
+          s.fit();
+        });
+      }
+    }.start();
     TextView net = s.say("");
     net.setVisibility(View.GONE);
     s.stay("Testar as conexões", "wifi", Kit.SECOND, () -> {
@@ -253,8 +267,8 @@ public final class Care {
       });
     });
     if (Health.fall(k.a) != null) s.go("Ver por que fechou sozinho", "info", Kit.SECOND, () -> fell(k));
+    if (Health.stopped(k.a) != null) s.go("Ver onde a tela travou", "info", Kit.SECOND, () -> stopped(k));
     s.go("Limpar o que foi guardado para abrir rápido", "trash", Kit.SECOND, () -> {
-      Handler main = new Handler(Looper.getMainLooper());
       work.execute(() -> {
         Health.clean(k.a);
         main.post(() -> k.toast("Limpo. As HQs salvas no cartão continuam."));
@@ -269,9 +283,16 @@ public final class Care {
 
   /** Where in the code it stopped, to be shown to who takes care of the app. */
   public static void fell(Kit k) {
-    String what = Health.fall(k.a);
+    show(k, "Por que fechou", Health.fall(k.a), () -> Health.forget(k.a));
+  }
+
+  public static void stopped(Kit k) {
+    show(k, "Onde a tela travou", Health.stopped(k.a), () -> Health.restart(k.a));
+  }
+
+  private static void show(Kit k, String title, String what, Runnable forget) {
     if (what == null) return;
-    Kit.Sheet s = k.sheet("Por que fechou");
+    Kit.Sheet s = k.sheet(title).wide(640);
     s.say("Tire uma foto desta tela com o celular e mostre a quem cuida do app. Aqui não aparecem títulos, pastas nem links.");
     TextView t = s.say(what);
     t.setTypeface(Typeface.MONOSPACE);
@@ -286,7 +307,7 @@ public final class Care {
     });
     s.go("Procurar versão nova", "sync", Kit.SECOND, () -> renew(k));
     s.go("Apagar este registro", "trash", Kit.SECOND, () -> {
-      Health.forget(k.a);
+      forget.run();
       k.toast("Apagado");
     });
     s.show();

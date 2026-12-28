@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
-# Ensaios que não precisam de Android: ordem das páginas, RAR, MEGA e sincronização.
+# Ensaios que não precisam de Android: motor de desenho, ordem das páginas, RAR, MEGA e sincronização.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 LIB=lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar
 python3 celular/selar.py --conferir
+# O motor de desenho, com a memória vigiada.
+mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor/motor" -lm -lz -lpthread
+"$T/motor/motor" "$T/motor" assets/pinceis.txt
+# Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
+mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/toque/Toque.java
+java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400
+# As músicas e os efeitos da leitura em voz alta.
+gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/sound.c tests/motor/som.c -o "$T/motor/som" -lm
+"$T/motor/som"
+# A conta da senha do MEGA.
+gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall native/{key,cash}.c tests/motor/chave.c -o "$T/motor/chave"
+"$T/motor/chave"
+# Os pincéis do Procreate, com arquivos feitos aqui no mesmo formato.
+mkdir "$T/lista"; javac -encoding UTF-8 -nowarn -d "$T/lista" src/os/cloudpanels/brisa/Plist.java tests/ListaCheck.java
+python3 tests/pincel.py - "$T/um.archive"; java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/lista" os.cloudpanels.brisa.ListaCheck "$T/um.archive"
 R=src/os/cloudpanels/reader
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Hashcash,Meter,Sync}.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 mkdir "$T/qr"; javac -encoding UTF-8 -nowarn -d "$T/qr" -cp lib/zxing-3.3.3.jar $R/QREye.java tests/QRCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/qr:lib/zxing-3.3.3.jar" os.cloudpanels.reader.QRCheck
 node tests/ordem.mjs "$T:$LIB"
 node tests/e2e/mega.mjs "$T:$LIB"
+node tests/e2e/conta.mjs "$T:$LIB"
 if [ -n "${CLOUDPANELS:-}" ]; then node tests/sync/ensaio.mjs "$CLOUDPANELS" "$T:$LIB"; else echo "(sincronização: informe CLOUDPANELS com uma cópia do original para ensaiar os dois juntos)"; fi

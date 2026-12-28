@@ -11,6 +11,9 @@ adb root >/dev/null 2>&1 || true; sleep 3; adb wait-for-device
 adb shell setprop dalvik.vm.heapgrowthlimit 64m; adb shell setprop dalvik.vm.heapsize 128m
 # Quem cuida da câmera só olha este aviso ao começar, e às vezes começa antes dele: começa outra vez.
 adb shell setprop qemu.sf.fake_camera back
+# Com a tela apagada, este Android simulado dorme de verdade e nunca mais responde. Num tablet, o relógio o acorda.
+adb shell "chmod 000 /sys/power/state /sys/power/wakeup_count /sys/power/autosleep" > /dev/null 2>&1 || true
+adb shell ls -l /sys/power 2>/dev/null | tr -d '\r' > test-out/energia.txt || true
 adb shell setprop sys.boot_completed 0; adb shell stop; adb shell stop media; sleep 2; adb shell start media; sleep 1; adb shell start
 for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 4; adb shell input keyevent 82; adb shell input keyevent 4
@@ -19,4 +22,9 @@ adb logcat -c || true
 adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!
 trap 'kill $SERVER $LOG 2>/dev/null || true' EXIT
-if [ -n "${SO_TELAS:-}" ]; then python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log; else python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log; fi
+case "${SO_TELAS:-}" in
+  "") python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log ;;
+  1) python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log ;;
+  macaco) python3 -u ci/macaco.py apk test-out 2 2>&1 | tee test-out/saida.log ;;
+  *) python3 -u ci/partes.py apk test-out "$SO_TELAS" 2>&1 | tee test-out/saida.log ;;
+esac

@@ -99,6 +99,8 @@ final class Book {
 
   private int[] sorted;
   private int place;
+  /** Where it is in the last list of everything that was made. */
+  int order;
 
   /** Its place in the reading order on the screen. */
   int place() {
@@ -120,6 +122,14 @@ final class Book {
     return tag;
   }
 
+  private long bytes;
+
+  /** From the list kept from another day: the card does not have to be asked. */
+  Book sized(long n) {
+    bytes = n;
+    return this;
+  }
+
   String group() {
     return remote == null && local != null && !sample && folder.startsWith("/") ? new File(folder).getName() : folder;
   }
@@ -133,8 +143,11 @@ final class Book {
     return remote != null ? remote.node : node;
   }
 
+  /** Asked by each cover on the screen: the card says it only once. */
   long size() {
-    return local != null ? local.length() : remote.size();
+    if (local == null) return remote.size();
+    if (bytes <= 0) bytes = local.length();
+    return bytes;
   }
 
   // ---- Opening -----------------------------------------------------------------
@@ -183,7 +196,7 @@ final class Book {
       return;
     }
     byte[] b = s.part(0, (int) Math.min(512, s.size()));
-    if (Rar.is(b)) rar = new Rar(s, b);
+    if (Rar.is(b)) (rar = new Rar(s, b)).titled(title);
     else if (starts(b, "%PDF") || ext.equals("pdf")) pdf = new Pdf(c, f != null ? f : fetch(c));
     else if (starts(b, "7z\u00bc\u00af\u0027\u001c")) throw new IOException("7z");
     else if (ext.matches("tar|cbt") || b.length > 262 && new String(b, 257, 5, "US-ASCII").equals("ustar"))
@@ -292,9 +305,24 @@ final class Book {
   }
 
   /** Looks until page i is found and its number is sure. False: there is no such page. */
-  synchronized boolean reach(int i) throws Exception {
-    while (rar != null && !rar.firm(i) && more()) {}
+  boolean reach(int i) throws Exception {
+    while (!firm(i) && more()) {}
     return i >= 0 && i < count();
+  }
+
+  /** Page i is already found, and its number will not change. */
+  synchronized boolean firm(int i) {
+    return rar == null || rar.firm(i);
+  }
+
+  /** A CBR whose pages are in no order: only after all are found one knows which is the first. */
+  synchronized boolean mixed() {
+    return rar != null && rar.mixed();
+  }
+
+  /** What it is, and not what its name says. After open(). */
+  synchronized boolean isRar() {
+    return rar != null;
   }
 
   /** The file of page i inside the comic, by which it is found again if numbers change. */

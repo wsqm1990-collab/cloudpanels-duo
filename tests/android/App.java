@@ -12,10 +12,20 @@ public final class App extends Application implements Application.ActivityLifecy
   public void onCreate() {
     super.onCreate();
     registerActivityLifecycleCallbacks(this);
+    Thread eye = new Thread(this::stalls, "olheiro");
+    eye.setPriority(Thread.MAX_PRIORITY);
+    eye.start();
     registerReceiver(
         new BroadcastReceiver() {
           public void onReceive(Context c, Intent i) {
-            touch(i.getStringExtra("p"));
+            String p = i.getStringExtra("p");
+            if (p == null)
+              try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader(i.getStringExtra("f")))) {
+                p = in.readLine();
+              } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+              }
+            touch(p);
           }
         },
         new IntentFilter("duo.toque"));
@@ -26,6 +36,121 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.queda"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            setResultData(sheet());
+          }
+        },
+        new IntentFilter("duo.folha"));
+    // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:ensaio").acquire(180000);
+          }
+        },
+        new IntentFilter("duo.vigia"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            travada(i.getIntExtra("ms", 4000));
+          }
+        },
+        new IntentFilter("duo.trava"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            bare();
+          }
+        },
+        new IntentFilter("duo.mostra"));
+  }
+
+  /** Como está a folha de desenho, ou a página de escrever, que está na tela. */
+  private String sheet() {
+    StringBuilder s = new StringBuilder();
+    for (String name : new String[] {"slate", "leaf"})
+      try {
+        java.lang.reflect.Field f = now.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        Object it = f.get(now);
+        for (String n : new String[] {"zoom", "turn", "scale", "ox", "oy"})
+          try {
+            java.lang.reflect.Field g = it.getClass().getDeclaredField(n);
+            g.setAccessible(true);
+            s.append(n).append('=').append(g.getFloat(it)).append(';');
+          } catch (NoSuchFieldException e) {
+            continue;
+          }
+      } catch (Exception e) {
+        continue;
+      }
+    return s.toString();
+  }
+
+  /** As folhas em que se escreve uma senha não deixam tirar foto; no ensaio, as fotos são o que se confere. */
+  private void bare() {
+    try {
+      Class<?> g = Class.forName("android.view.WindowManagerGlobal");
+      java.lang.reflect.Field f = g.getDeclaredField("mViews");
+      f.setAccessible(true);
+      for (Object o : new java.util.ArrayList<Object>((java.util.List<?>) f.get(g.getMethod("getInstance").invoke(null)))) {
+        final View v = (View) o;
+        final WindowManager.LayoutParams p = (WindowManager.LayoutParams) v.getLayoutParams();
+        if ((p.flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) continue;
+        p.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        // A proibição só cai quando a janela é feita de novo.
+        v.setVisibility(View.GONE);
+        ((WindowManager) getSystemService(WINDOW_SERVICE)).updateViewLayout(v, p);
+        v.postDelayed(() -> v.setVisibility(View.VISIBLE), 150);
+      }
+    } catch (Exception e) {
+      android.util.Log.w("duo", "sem foto desta folha", e);
+    }
+  }
+
+  /** A tela sem responder de propósito, para ver se o app anota. */
+  private static void travada(long ms) {
+    SystemClock.sleep(ms);
+  }
+
+  private volatile long heard;
+
+  /** Quanto tempo a linha principal ficou sem responder, e em que parte do app ela estava: vai para o logcat. */
+  private void stalls() {
+    final Handler main = new Handler(Looper.getMainLooper());
+    Thread it = Looper.getMainLooper().getThread();
+    while (true) {
+      final long asked = SystemClock.uptimeMillis();
+      heard = 0;
+      main.post(() -> heard = SystemClock.uptimeMillis());
+      java.util.Map<String, Integer> where = new java.util.HashMap<>();
+      int seen = 0;
+      while (heard == 0) {
+        SystemClock.sleep(seen == 0 ? 60 : 120);
+        if (heard != 0 || SystemClock.uptimeMillis() - asked < 250) continue;
+        seen++;
+        StringBuilder s = new StringBuilder();
+        int n = 0;
+        StackTraceElement[] all = it.getStackTrace();
+        if (all.length > 0 && !all[0].getClassName().startsWith("os.")) s.append(all[0].getClassName().replaceAll(".*\\.", "")).append('.').append(all[0].getMethodName()).append(" < ");
+        for (StackTraceElement e : all)
+          if (e.getClassName().startsWith("os.cloudpanels.") && n++ < 5) s.append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber()).append(" < ");
+        String k = n == 0 ? all.length == 0 ? "?" : s + all[Math.min(all.length - 1, 1)].getClassName() + "." + all[Math.min(all.length - 1, 1)].getMethodName() : s.toString();
+        Integer c = where.get(k);
+        where.put(k, c == null ? 1 : c + 1);
+      }
+      long took = heard - asked;
+      if (took >= 400) {
+        java.util.List<String> keys = new java.util.ArrayList<>(where.keySet());
+        java.util.Collections.sort(keys, (x, y) -> where.get(y) - where.get(x));
+        StringBuilder s = new StringBuilder("PAROU " + took + " ms");
+        for (int i = 0; i < Math.min(4, keys.size()); i++) s.append("\n  ").append(where.get(keys.get(i))).append(" de ").append(seen).append(": ").append(keys.get(i));
+        android.util.Log.w("duo-parou", s.toString());
+      }
+      SystemClock.sleep(80);
+    }
   }
 
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */
