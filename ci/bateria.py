@@ -445,22 +445,24 @@ def passos(passo):
         tecla(4, .8)
         espera('Desenhar', exato=True)
 
-        def liga_azul():
-            """Como quem liga o Bluetooth nos ajustes do tablet: o Android avisa."""
-            radios(azul=1)
-            sh('am broadcast -a android.bluetooth.adapter.action.STATE_CHANGED --ei android.bluetooth.adapter.extra.STATE 12')
-
-        liga_azul()
+        radios(azul=1)
         assert radios()[1] == 1
         assert logo(lambda: radios()[1] == 0, 20), 'ficou ligado à toa'
         toca('Todos os jogos', exato=True, depois=1)
         assert radios()[1] == 1, 'não voltou com o Jogar'
         # Com um controle conectado, ele não desliga.
-        sh('am broadcast -a android.bluetooth.device.action.ACL_CONNECTED')
+        radios(controle=1)
         time.sleep(14 * LENTO)
         assert radios()[1] == 1, 'desligou com um controle conectado'
-        sh('am broadcast -a android.bluetooth.device.action.ACL_DISCONNECTED')
+        radios(controle=0)
         assert logo(lambda: radios()[1] == 0, 20), 'não desligou depois que o controle saiu'
+        # No escuro ele também tem o tempo dele, que não é o do Wi-Fi: dá para mandar um arquivo do celular.
+        sh('am broadcast -a duo.vigia')
+        radios(azul=1, wifi=1)
+        tecla(26, .3)
+        assert logo(lambda: radios()[0] == 0) and radios()[1] == 1, 'o Bluetooth foi junto com o Wi-Fi'
+        assert logo(lambda: radios()[1] == 0, 25), 'no escuro, ficou ligado à toa'
+        tecla(26, 1.5)
         tecla(4, 1)
         toca('Todos os jogos', exato=True, depois=1.5)
         assert radios()[1] == 1, 'não voltou com o Jogar'

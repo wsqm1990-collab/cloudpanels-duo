@@ -146,10 +146,27 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     hear("duo.radios", new Ear() {
           void hear(Intent i) {
             if (i.hasExtra("wifi")) Radio.turn(App.this, i.getStringExtra("wifi").equals("1"));
-            if (i.hasExtra("azul")) blue = i.getStringExtra("azul").equals("1");
+            if (i.hasExtra("azul")) {
+              blue = i.getStringExtra("azul").equals("1");
+              android(new Intent("android.bluetooth.adapter.action.STATE_CHANGED").putExtra("android.bluetooth.adapter.extra.STATE", blue ? 12 : 10));
+            }
+            if (i.hasExtra("controle")) android(new Intent("android.bluetooth.device.action.ACL_" + (i.getStringExtra("controle").equals("1") ? "CONNECTED" : "DISCONNECTED")));
             setResultData("wifi=" + (Radio.on(App.this) ? 1 : 0) + " azul=" + (blue ? 1 : 0));
           }
         });
+  }
+
+  /** O que o Android diria à economia num tablet com Bluetooth. Dito a todos, derruba a barra deste, que não tem. */
+  private static void android(Intent i) {
+    try {
+      java.lang.reflect.Field one = Thrift.class.getDeclaredField("one");
+      one.setAccessible(true);
+      java.lang.reflect.Method hear = Thrift.class.getDeclaredMethod("hear", Intent.class);
+      hear.setAccessible(true);
+      if (one.get(null) != null) hear.invoke(one.get(null), i);
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   /** Como está a folha de desenho, ou a página de escrever, que está na tela. */
