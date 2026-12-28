@@ -155,6 +155,28 @@ def _():
     tecla(4, 4)
 
 
+@mao.passo('publicado: a economia de bateria baixa a luz, e devolve')
+def _():
+    for _ in range(4):
+        if acha('Ajustes', exato=True) and acha('Desenhar', exato=True):
+            break
+        tecla(4, 5)
+    sh('settings put system screen_brightness_mode 0; settings put system screen_brightness 200')
+    toca('Ajustes', S, exato=True, depois=5)
+    espera('Tela e som', S)
+    toca_rolando('Economia de bateria', exato=True, depois=5)
+    espera('Automática', S, exato=True)
+    toca('Ligada', S, exato=True, depois=6)
+    n = int(sh('settings get system screen_brightness'))
+    foto('pub-bateria')
+    toca('Desligada', S, exato=True, depois=6)
+    depois = int(sh('settings get system screen_brightness'))
+    assert 40 < n < 110 and depois == 200, (n, depois)
+    tecla(4, 4)
+    tecla(4, 4)
+    return f'luz 200 → {n} → {depois}'
+
+
 @mao.passo('publicado: o arquivo baixado agora é o mesmo que o app instalou')
 def _():
     import hashlib

@@ -2747,7 +2747,7 @@ Screen off	Bildschirm aus
 Without saving	Ohne Sparen
 Saving	Beim Sparen
 measuring	wird gemessen
-{0}% an hour	{0} % pro Stunde
+{0}% an hour	{0} % pro Std.
 From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	Von voll bis leer reicht der Akku für etwa {0} h Bildschirm ohne Sparen und etwa {1} h mit Sparen. Es zählt nur, was hier ohne Ladegerät gemessen wurde.
 The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	Das Tablet misst sich selbst, während du es ohne Ladegerät nutzt. Nutze es eine Weile mit und eine Weile ohne Sparen, dann erscheint hier der Unterschied.
 For this tablet	Für dieses Tablet
