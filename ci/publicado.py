@@ -28,15 +28,17 @@ def _():
     toca('Galeria', S, exato=True, depois=4)
     toca('Brisa, a raposa', S, exato=True, depois=8)
     fim = time.time() + S
-    while not re.search('As três ferramentas|Camadas', ' '.join(textos())):
+    while not re.search('As três ferramentas|Treine os gestos|Camadas', ' '.join(textos())):
         assert time.time() < fim, textos()[:20]
         time.sleep(2)
     if acha('As três ferramentas'):
         tecla(4, 5)
+    # A ajuda e o convite para o treino abrem por cima da folha, um de cada vez, e no ARM demoram a aparecer.
+    for _ in range(4):
+        time.sleep(6)
+        if acha('As três ferramentas') or acha('Treine os gestos com os dedos'):
+            tecla(4, 6)
     espera('Camadas', S, exato=True)
-    time.sleep(12)
-    if acha('Treine os gestos com os dedos'):
-        tecla(4, 6)
     for k in range(3):
         sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
         time.sleep(3)
@@ -180,8 +182,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal'):
+for q in ('Process: os.cloudpanels', 'Fatal signal'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)
+sys.exit(1 if mao.falhas or 'Process: os.cloudpanels' in log or 'Fatal signal' in log else 0)

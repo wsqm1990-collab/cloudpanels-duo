@@ -11,6 +11,7 @@ import android.widget.*;
 import java.io.File;
 import java.util.concurrent.*;
 import java.util.List;
+import os.cloudpanels.play.Games;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Together;
 import os.cloudpanels.reader.Updater;
@@ -267,6 +268,7 @@ public final class Care {
       });
     });
     if (Health.fall(k.a) != null) s.go(T.s("See why it closed by itself"), "info", Kit.SECOND, () -> fell(k));
+    if (Games.fall(k.a) != null) s.go(T.s("See why a game closed by itself"), "pad", Kit.SECOND, () -> show(k, T.s("Why the game closed"), Games.fall(k.a), () -> Games.forget(k.a)));
     if (Health.stopped(k.a) != null) s.go(T.s("See where the screen froze"), "info", Kit.SECOND, () -> stopped(k));
     s.go(T.s("Clear what was kept for fast opening"), "trash", Kit.SECOND, () -> {
       work.execute(() -> {

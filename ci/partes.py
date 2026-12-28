@@ -10,6 +10,7 @@ import conta
 import escrita
 import gestos
 import idioma
+import jogos
 import peso
 import teclado
 import tranca
@@ -59,6 +60,8 @@ if 'capas' in quais:
     capas.passos(mao.passo)
 if 'tranca' in quais:
     tranca.passos(mao.passo)
+if 'jogos' in quais:
+    jogos.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

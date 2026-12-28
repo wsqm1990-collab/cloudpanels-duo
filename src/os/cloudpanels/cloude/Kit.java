@@ -735,6 +735,11 @@ public final class Kit {
       return this;
     }
 
+    /** The lines are asked for again: something in them changed. */
+    public void again() {
+      if (many != null) ((BaseAdapter) ((HeaderViewListAdapter) many.getAdapter()).getWrappedAdapter()).notifyDataSetChanged();
+    }
+
     /** Only what is in the body again. */
     public void single() {
       if (many == null) return;

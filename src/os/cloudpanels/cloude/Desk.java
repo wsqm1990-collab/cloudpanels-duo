@@ -13,6 +13,9 @@ import java.util.*;
 import os.cloudpanels.duo.lite.R;
 import os.cloudpanels.notes.Days;
 import os.cloudpanels.notes.Store;
+import os.cloudpanels.play.Booth;
+import os.cloudpanels.play.Film;
+import os.cloudpanels.play.Games;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Shelves;
 import os.cloudpanels.reader.Together;
@@ -31,6 +34,7 @@ public final class Desk extends Activity {
   private Read read;
   private Draw draw;
   private Write write;
+  private Play play;
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -91,7 +95,7 @@ public final class Desk extends Activity {
     } else if ("ajustes".equals(i.getStringExtra("destino"))) {
       i.removeExtra("destino");
       settings();
-    } else if (page != START) start();
+    } else if (page != START && !(page == TOUR && i.getBooleanExtra("voltou", false))) start();
     else Kit.whole(this);
   }
 
@@ -107,6 +111,7 @@ public final class Desk extends Activity {
     registerReceiver(ear, f);
     together.onChange = this::fill;
     if (!Health.calm()) {
+      Games.of(this).hear(this::fill);
       together.visit();
       Shelves.of(this).warm();
       if (page < TOUR) Care.news(this, this::fill);
@@ -122,6 +127,7 @@ public final class Desk extends Activity {
     active = false;
     together.onChange = null;
     together.leave();
+    if (!Health.calm()) Games.of(this).hear(null);
     super.onPause();
   }
 
@@ -194,13 +200,24 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 80;
+  private static final int NEWS = 100;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     pref.edit().putInt("novidade", NEWS).apply();
+    if (seen >= 80) {
+      Kit.Sheet s = k.sheet(T.s("New: play the classics"));
+      k.add(s.body, new Film(this, Film.SHELF, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("It is on the home screen, in Play."));
+      s.show();
+      return;
+    }
     if (seen >= 70) {
       Kit.Sheet s = k.sheet(T.s("New: lock screen"));
       Pic p = new Pic(this, k.dp(14));
@@ -234,6 +251,11 @@ public final class Desk extends Activity {
     if (art == null) startActivity(all);
     else startActivities(new Intent[] {all, new Intent().setClassName(this, "os.cloudpanels.brisa.Atelier").putExtra("arquivo", art.getName())});
     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+  }
+
+  /** where: "retomar", to the last game; anything else, the shelf. */
+  private void toPlay(String where) {
+    go("os.cloudpanels.play.Arcade", where);
   }
 
   // ---- The first screen ----------------------------------------------------------------
@@ -286,8 +308,10 @@ public final class Desk extends Activity {
     k.gap(doors, 16);
     LinearLayout two = k.row();
     k.add(two, draw = new Draw(), 0, Kit.FILL, 1);
-    k.gap(two, 16);
+    k.gap(two, narrow ? 10 : 16);
     k.add(two, write = new Write(), 0, Kit.FILL, 1);
+    k.gap(two, narrow ? 10 : 16);
+    k.add(two, play = new Play(), 0, Kit.FILL, 1);
     k.add(doors, two, Kit.FILL, 0, 1);
     if (!land) k.gap(all, 16);
     k.add(first, quick(), Kit.FILL, land ? 88 : 96);
@@ -326,6 +350,7 @@ public final class Desk extends Activity {
     read.fill();
     draw.fill();
     write.fill();
+    play.fill();
     String s = Health.calm()
         ? T.s("The app closed by itself twice. Tap to see.")
         : Care.fresh != null ? T.s("New version of CLOUDE OS. Tap to update.") : together.on() ? T.s("Along with the iPad   ·   {0}", together.state()) : "";
@@ -443,29 +468,35 @@ public final class Desk extends Activity {
     }
   }
 
-  /** What the two doors below have in common: a picture, a name, a line, and a button to the rest. */
+  /** What the doors below have in common: a picture, a name, a line, and a button to the rest. */
   private abstract class Door extends FrameLayout {
     final TextView what;
 
     Door(View picture, String name, String icon, String all, Runnable open, Runnable rest) {
       super(Desk.this);
+      boolean narrow = k.width() < 420;
       addView(picture, new LayoutParams(-1, -1));
-      LinearLayout foot = k.pad(k.row(), 16, 14, 12, 13);
-      foot.setGravity(Gravity.BOTTOM);
-      LinearLayout copy = k.col();
-      k.put(copy, k.title(name, k.width() < 420 ? 20 : 24));
-      k.gap(copy, 3);
-      what = k.put(copy, k.most(k.text("", 13.5f, 0xffe3e3ea), 2));
-      k.add(foot, copy, 0, -2, 1);
-      k.gap(foot, 6);
-      ImageView v = k.icon(icon, all, 21, Ink.TEXT, 0, rest);
-      v.setBackground(Ink.touch(k.density, 0xb8141a24, 13, 0x40ffffff));
-      k.add(foot, v, 46, 46);
+      LinearLayout foot = k.pad(k.col(), narrow ? 10 : 14, 0, narrow ? 8 : 11, 12);
+      LinearLayout r = k.row();
+      k.add(r, k.fit(k.title(name, narrow ? 17 : 23)), 0, -2, 1);
+      if (!narrow) {
+        // The line of the name leads to the last thing; this one, to all of them.
+        ImageView v = k.icon(icon, all, 20, Ink.TEXT, 0, rest);
+        v.setBackground(Ink.touch(k.density, 0xb8141a24, 13, 0x40ffffff));
+        k.gap(r, 4);
+        k.add(r, v, 44, 44);
+      }
+      k.put(foot, r);
+      k.gap(foot, 3);
+      what = k.most(k.text("", narrow ? 12 : 13.5f, 0xffe3e3ea), 2);
+      what.setMinLines(2);
+      k.put(foot, what);
       addView(foot, new LayoutParams(-1, -2, Gravity.BOTTOM));
       View press = new View(Desk.this);
       press.setBackground(Ink.touch(k.density, 0, 20, 0));
       addView(press, 1, new LayoutParams(-1, -1));
       k.act(press, open);
+      if (narrow) k.hold(press, rest);
       press.setContentDescription(name);
     }
 
@@ -518,6 +549,28 @@ public final class Desk extends Activity {
       String[] s = Store.of(Desk.this).next();
       what.setText(s == null ? T.s("Nothing planned for today") : s[1].isEmpty() ? s[0] : s[1] + ": " + s[0]);
       getChildAt(0).invalidate();
+    }
+  }
+
+  /** Back to the last game, or to the shelf with all of them. */
+  private final class Play extends Door {
+    private final Booth booth;
+    private boolean any;
+
+    Play() {
+      this(new Booth(Desk.this, k.dp(20)));
+    }
+
+    private Play(Booth b) {
+      super(b, T.s("Play"), "pad", T.s("All the games"), () -> toPlay(Desk.this.play.any ? "retomar" : ""), () -> toPlay(""));
+      booth = b;
+    }
+
+    void fill() {
+      Games.Last l = Health.calm() ? null : Games.of(Desk.this).last();
+      any = l != null;
+      what.setText(l == null ? T.s("The consoles of before, on one shelf") : l.title);
+      booth.show(l == null ? null : l.picture);
     }
   }
 

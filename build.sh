@@ -36,6 +36,20 @@ motor() { # alvo, pasta, nome, opções da máquina
   fi
   cp "$to" "$OUT/stage/lib/$2/"
 }
+# A tela dos videogames, também em C (pasta play), e os motores deles, que motores/monta.sh deixa prontos em out-motores.
+jogo() { # alvo, pasta, opções da máquina
+  local to="$PWD/out-motor/$2/libjogo.so" m
+  if [ ! -f "$to" ] || [ -n "$(find play -newer "$to" -print -quit)" ]; then
+    mkdir -p "$(dirname "$to")"
+    "$NDK/clang" --target="$1" ${@:3} -std=gnu11 -O3 -fomit-frame-pointer -fPIC -fvisibility=hidden -ffunction-sections -Wall -Wno-unused-parameter \
+      -shared -Wl,-soname,libjogo.so -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -o "$to" play/*.c -lEGL -lGLESv2 -lOpenSLES -ljnigraphics -landroid -ldl -lz -lm
+  fi
+  cp "$to" "$OUT/stage/lib/$2/"
+  for m in fceumm snes9x snes9xleve picodrive gambatte gpsp stella; do
+    [ -f "out-motores/$2/lib$m.so" ] || { echo "Falta o motor $m para $2: rode antes motores/monta.sh"; exit 1; }
+    cp "out-motores/$2/lib$m.so" "$OUT/stage/lib/$2/"
+  done
+}
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
@@ -45,8 +59,10 @@ for abi in $ABIS; do
   case "$abi" in
     armeabi-v7a) # O segundo é para os processadores com NEON, que são quase todos; o app olha antes de escolher.
       motor armv7a-linux-androideabi19 "$abi" brisa -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
-      motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon ;;
-    x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse ;;
+      motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon
+      jogo armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon ;;
+    x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse
+      jogo i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse ;;
   esac
   # Na versão da rede, falta de propósito a biblioteca de segurança do app: a do Android 4.4 tem de assumir.
   if [ "$ENSAIO" = rede ]; then rm "$OUT/stage/lib/$abi/libconscrypt_jni.so"; fi

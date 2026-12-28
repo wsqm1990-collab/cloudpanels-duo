@@ -1202,7 +1202,6 @@ Make a pattern~2	Criar um padrão
 
 # cloude/Tour
 This is CLOUDE OS	Este é o CLOUDE OS
-The tablet now only does what you like: read your comics, draw and write. No stores, no notifications, no distractions.	O tablet agora só faz o que você gosta: ler seus quadrinhos, desenhar e escrever. Sem lojas, sem avisos, sem distração.
 Pick up where you left off	Volte de onde parou
 Tap the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.	Toque na HQ ou no desenho da tela inicial e continue na mesma página, no mesmo traço. Os botões pequenos abrem todo o resto.
 Your comics come from MEGA	Suas HQs vêm do MEGA
@@ -2374,3 +2373,231 @@ Swipe to turn the page.	Deslize para virar a página.
 Two taps, or two fingers: zoom.	Dois toques, ou dois dedos: zoom.
 Volume buttons turn the page too.	Botões de volume também viram.
 Tap to start	Toque para começar
+
+# play
+See why a game closed by itself	Ver por que um jogo fechou sozinho
+Why the game closed	Por que o jogo fechou
+New: play the classics	Novo: jogue os clássicos
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Os videogames da sua infância agora estão no CLOUDE OS: Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance e Atari.
+See the shelf	Ver a estante
+It is on the home screen, in Play.	Fica na tela inicial, em Jogar.
+Play	Jogar
+All the games	Todos os jogos
+The consoles of before, on one shelf	Os videogames de antes, numa estante só
+The tablet now only does what you like: read your comics, draw, write and play. No stores, no notifications, no distractions.	O tablet agora só faz o que você gosta: ler seus quadrinhos, desenhar, escrever e jogar. Sem lojas, sem notificações, sem distrações.
+Play the consoles of before	Jogue os videogames de antes
+NES, Super Nintendo, Mega Drive, Game Boy and others. Upright, the tablet has buttons; lying down, the game takes the whole screen. And it always waits where you stopped.	Nintendinho, Super Nintendo, Mega Drive, Game Boy e outros. Em pé, o tablet tem botões; deitado, o jogo ocupa a tela inteira. E ele sempre espera onde você parou.
+Add games	Adicionar jogos
+More options	Mais opções
+Searching for “{0}”	Procurando por “{0}”
+No game with this name.	Nenhum jogo com esse nome.
+Hold a cartridge and choose Favourite to have it here.	Segure um cartucho e escolha Favorito para ele ficar aqui.
+No games here yet.	Ainda não há jogos aqui.
+Favourites	Favoritos
+KEEP PLAYING	CONTINUE JOGANDO
+{0} h {1} min	{0} h {1} min
+{0} min	{0} min
+Pick a cartridge	Escolha um cartucho
+These games came with the app: their authors let them go free. Try one, and then bring yours with the + button.	Estes jogos vieram com o app: os autores deixaram livres. Experimente um, e depois traga os seus com o botão +.
+Bring your games	Traga os seus jogos
+From the card, from MEGA or from the phone.	Do cartão, do MEGA ou do celular.
+OK	OK
+One game did not come. {0}	Um jogo não veio. {0}
+{0} games did not come. {1}	{0} jogos não vieram. {1}
+Bringing from MEGA: {0} of {1}   ·   {2}%	Trazendo do MEGA: {0} de {1}   ·   {2}%
+This device cannot run the games	Este aparelho não consegue rodar os jogos
+Its processor lacks what the engines need.	Falta no processador dele algo de que os motores precisam.
+The game is not in its place	O jogo não está no lugar
+Check that the memory card is in. If the file went to another folder, look for games again.	Veja se o cartão de memória está no tablet. Se o arquivo mudou de pasta, procure os jogos de novo.
+Look again	Procurar de novo
+The game closed by itself	O jogo fechou sozinho
+Only the game closed: everything else is in its place, and so is what was saved. It may work another way.	Só o jogo fechou: todo o resto está no lugar, e o que foi salvo também. Pode funcionar de outro jeito.
+Try the safe way	Tentar do modo seguro
+Start over, without the last moment	Recomeçar, sem o último momento
+Leave it	Deixar para lá
+{0} played	{0} de jogo
+The file is not in its place.	O arquivo não está no lugar.
+By {0}. Free: {1}.	De {0}. Livre: {1}.
+Start over	Recomeçar
+Start over?	Recomeçar?
+The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	O jogo abre do começo. O que o próprio cartucho guarda continua, e os momentos que você salvou também.
+Take out of the favourites	Tirar dos favoritos
+Favourite	Favorito
+Change the name	Mudar o nome
+Name of the game	Nome do jogo
+Look for its picture again	Procurar a capa de novo
+Take off the shelf	Tirar da estante
+Take off the shelf?	Tirar da estante?
+It came with the app: it can come back, in More options.	Ele veio com o app: pode voltar, em Mais opções.
+The file that came from MEGA leaves the card too. In MEGA nothing changes.	O arquivo que veio do MEGA sai do cartão também. No MEGA nada muda.
+The file stays where it is, on the tablet or on the card.	O arquivo continua onde está, no tablet ou no cartão.
+Take it off, and keep what I saved	Tirar, e guardar o que eu salvei
+Take it off, with what I saved	Tirar, com o que eu salvei
+Look on the tablet and on the card	Procurar no tablet e no cartão
+From my MEGA	Do meu MEGA
+From a MEGA link	De um link do MEGA
+From the phone, by Bluetooth	Do celular, por Bluetooth
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	A estante abre os arquivos dos jogos que são seus: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, e estes dentro de um .zip.
+Looking for games	Procurando jogos
+Going through the folders…	Olhando as pastas…
+1 game found…	1 jogo achado…
+{0} games found…	{0} jogos achados…
+1 new game on the shelf	1 jogo novo na estante
+{0} new games on the shelf	{0} jogos novos na estante
+Nothing new	Nada de novo
+No games found	Nenhum jogo achado
+The games that are on the tablet and on the card are already on the shelf.	Os jogos que estão no tablet e no cartão já estão na estante.
+Copy the files of your games to a folder called Jogos, on the memory card or in the memory of the tablet, and look again.	Copie os arquivos dos seus jogos para uma pasta chamada Jogos, no cartão de memória ou na memória do tablet, e procure de novo.
+Bring back the ones I took off	Trazer de volta os que eu tirei
+1. On the phone, open the files, choose the game and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. No celular, abra os arquivos, escolha o jogo e toque em Compartilhar, Bluetooth.\n2. Escolha o tablet, e aceite o arquivo aqui.\n3. Volte a esta tela e toque no botão abaixo.
+I sent it: look for games	Já enviei: procurar jogos
+Your games in MEGA	Os seus jogos no MEGA
+The link of a file or of a folder of yours, with the key that comes after the #.	O link de um arquivo ou de uma pasta sua, com a chave que vem depois do #.
+Games in this link	Jogos deste link
+Asking MEGA…	Perguntando ao MEGA…
+Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Primeiro entre no seu MEGA, com o e-mail e a senha. É a mesma entrada dos quadrinhos.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	Nenhum jogo achado lá. Os arquivos precisam terminar em .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba ou .a26. Um .zip é achado quando a pasta dele tem um nome como Jogos.
+All of these are already on the shelf.	Todos estes já estão na estante.
+They come to the card, and are played without internet. In MEGA nothing changes.	Eles vêm para o cartão, e são jogados sem internet. No MEGA nada muda.
+Bring it	Trazer
+Bring all: {0} games, {1} MB	Trazer todos: {0} jogos, {1} MB
+Or tap the ones you want	Ou toque nos que você quer
+Bring the one chosen	Trazer o escolhido
+Bring the {0} chosen	Trazer os {0} escolhidos
+There is no room	Não há espaço
+The tablet and the card do not have room for all of this. Bring fewer games at a time, or free some space.	O tablet e o cartão não têm espaço para tudo isso. Traga menos jogos de cada vez, ou libere espaço.
+Bring back the free games	Trazer de volta os jogos livres
+How it works	Como funciona
+Speed on this tablet	Velocidade neste tablet
+Who made the engines and the free games	Quem fez os motores e os jogos livres
+Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Jogue um pouco com cada videogame, e aqui você vê a velocidade de cada um neste tablet. 100% é a velocidade do verdadeiro.
+How fast each console ran here, on average. 100% is the speed of the real one.	A velocidade de cada videogame aqui, em média. 100% é a do verdadeiro.
+Who made this possible	Quem tornou isto possível
+The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Os motores são projetos livres, feitos por muita gente durante muitos anos. O CLOUDE OS só dá a eles uma estante, uma tela e botões, e é gratuito, como eles pedem. O código de todos acompanha cada versão, na página do app.
+non-commercial	não comercial
+The games that came with the app:	Os jogos que vieram com o app:
+The names of the consoles belong to their owners, and are here only to say which games each engine opens.	Os nomes dos videogames são dos seus donos, e estão aqui só para dizer que jogos cada motor abre.
+Read the licences	Ler as licenças
+There was no game in this file.	Não havia nenhum jogo neste arquivo.
+There is no more room on the card.	Não há mais espaço no cartão.
+The consoles you grew up with	Os videogames da sua infância
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance e Atari, todos numa estante só. Toque num cartucho e jogue.
+A console in your hands	Um videogame nas mãos
+Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes.	Segure o tablet em pé e ele tem botões. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão.
+Missed the jump? Go back	Errou o pulo? Volte
+Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Segure ⏪ e o tempo volta. Solte e tente de novo. E quando você sai, o jogo espera no mesmo ponto.
+Bring the games you own	Traga os jogos que são seus
+Copy the files to the memory card, bring them from MEGA or send them from the phone. Some free games are already here for you to try.	Copie os arquivos para o cartão de memória, traga do MEGA ou envie do celular. Alguns jogos livres já estão aqui para você experimentar.
+Load~2	Carregar
+Soft~2	Suave
+Crisp	Nítida
+Old TV	TV antiga
+Pocket	De bolso
+As on the console	Como no original
+Exact dots	Pontos exatos
+Whole screen	Tela inteira
+Grey	Cinza
+Night light	Luz noturna
+Brown	Marrom
+Pastel	Pastel
+NES	Nintendinho
+Leave the game	Sair do jogo
+Picture	Imagem
+Controller	Controle
+Save here	Salvar aqui
+Go back to	Voltar para
+Nothing saved yet. The game also saves itself when you leave.	Nada salvo ainda. O jogo também se salva sozinho quando você sai.
+When you left	Quando saiu
+Place {0}	Lugar {0}
+empty	vazio
+Save over this one?	Salvar por cima deste?
+The moment that is in this place goes away.	O momento que está neste lugar vai embora.
+Saved	Salvo
+There is no room on the tablet to save the game.	Não há espaço no tablet para salvar o jogo.
+This moment could not be opened.	Este momento não pôde ser aberto.
+How it looks	O jeito da imagem
+Colours of the Game Boy	Cores do Game Boy
+Around the picture	Em volta da imagem
+Light around the picture	Luz em volta da imagem
+With the tablet lying down, the sides take the colours of the game.	Com o tablet deitado, os lados pegam as cores do jogo.
+Show the speed	Mostrar a velocidade
+How fast the game is running on this tablet.	A velocidade do jogo neste tablet.
+Position of the tablet	Posição do tablet
+Any	Qualquer uma
+Upright	Em pé
+Lying down	Deitado
+While holding ⏩, or the right trigger	Segurando ⏩, ou o gatilho direito
+While holding ⏪, or the left trigger	Segurando ⏪, ou o gatilho esquerdo
+Go back in time	Voltar no tempo
+The last moments of the game are remembered, to undo a mistake. If the game is slow, turn it off. It counts from the next time that the game opens.	Os últimos momentos do jogo ficam lembrados, para desfazer um erro. Se o jogo ficar lento, desligue. Vale a partir da próxima vez que o jogo abrir.
+If it is slow	Se estiver lento
+Lighter sound	Som mais leve
+Only for this game, from the next time that it opens. What was saved with one sound does not open with the other.	Só para este jogo, a partir da próxima vez que ele abrir. O que foi salvo com um som não abre com o outro.
+Move and resize the buttons	Mudar o lugar e o tamanho dos botões
+What it is made of	De que ele é feito
+On the screen	Na tela
+Strength over the picture	Força sobre a imagem
+Vibrate when pressing	Vibrar ao apertar
+Six buttons	Seis botões
+For the games that use X, Y and Z, such as the fighting ones.	Para os jogos que usam X, Y e Z, como os de luta.
+Bluetooth controller	Controle Bluetooth
+None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.	Nenhum conectado. Pareie nos ajustes de Bluetooth do Android, e aperte qualquer botão dele aqui.
+Teach the buttons	Ensinar os botões
+Game	Jogo
+Photo kept	Foto guardada
+It is in the pictures of the tablet, in the CLOUDE OS folder.	Está nas imagens do tablet, na pasta CLOUDE OS.
+Android did not let it be kept in the pictures of the tablet.	O Android não deixou guardar nas imagens do tablet.
+Use on the cartridge	Usar no cartucho
+It is on the cartridge now	Agora está no cartucho
+Draw on it	Desenhar por cima
+The console is turned off and on again. What the cartridge keeps by itself stays, and so do the moments you saved.	O videogame é desligado e ligado de novo. O que o próprio cartucho guarda continua, e os momentos que você salvou também.
+It saves itself	Ele se salva sozinho
+When you leave, or when the screen goes dark, the game stays at the same point. Save is for keeping other moments.	Quando você sai, ou quando a tela apaga, o jogo fica no mesmo ponto. Salvar é para guardar outros momentos.
+Made a mistake?	Errou?
+Hold ⏪ and time goes back. Let go and go on from there.	Segure ⏪ e o tempo volta. Solte e continue dali.
+In a hurry?	Com pressa?
+Hold ⏩ to get through what is slow.	Segure ⏩ para passar pelo que é demorado.
+Turn the tablet	Vire o tablet
+Upright, it is a console in the hands. Lying down, the game takes the whole screen.	Em pé, é um videogame nas mãos. Deitado, o jogo ocupa a tela inteira.
+Your own controller	O controle do seu jeito
+Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.	Mude o lugar e o tamanho dos botões, esconda os que não usa, ou jogue com um controle Bluetooth: L2 volta no tempo, R2 acelera, e Select com Start abre este menu.
+Controller: cross on the left, buttons on the right, menu in the middle	Controle: direcional à esquerda, botões à direita, menu no meio
+Comic book	Gibi
+Crystal	Cristal
+Ruby	Rubi
+Ivory	Marfim
+Cobalt	Cobalto
+This game did not open	Este jogo não abriu
+The file is not in its place, or it could not be read. Check that the memory card is in.	O arquivo não está no lugar, ou não pôde ser lido. Veja se o cartão de memória está no tablet.
+The engine of this console did not start on this device.	O motor deste videogame não ligou neste aparelho.
+The file may be incomplete, or be of another console. Try another copy of the same game.	O arquivo pode estar incompleto, ou ser de outro videogame. Tente outra cópia do mesmo jogo.
+Back to the shelf	Voltar à estante
+{0}%   {1} a second   {2} ms	{0}%   {1} por segundo   {2} ms
+Going back in time	Voltando no tempo
+Going back in time is off, in the menu, Speed.	Voltar no tempo está desligado, no menu, em Velocidade.
+{0} times faster	{0} vezes mais rápido
+Saved in place 1	Salvo no lugar 1
+Up	Para cima
+Down	Para baixo
+Faster	Acelerar
+On your controller, press the button for:	No seu controle, aperte o botão que vai ser:
+Skip this one	Pular este
+Forget what was taught	Esquecer o que foi ensinado
+The controller is as it came	O controle está como veio
+No button was pressed.	Nenhum botão foi apertado.
+Learned. It is good for all the games of the shelf.	Aprendido. Vale para todos os jogos da estante.
+As it came	Como veio
+Size~2	Tamanho
+Put everything back?	Voltar tudo ao lugar?
+The buttons of this console go back to where they came, with the tablet as it is now.	Os botões deste videogame voltam para onde estavam no começo, com o tablet na posição de agora.
+Put back	Voltar ao lugar
+The menu button always stays.	O botão do menu sempre fica.
+Touch a button and drag it	Toque num botão e arraste
+Hide	Esconder
+Show	Mostrar
+Cross	Direcional
+Menu	Menu
+Quick save	Salvar rápido
+{0}: the two at once	{0}: os dois juntos
+{0}: presses by itself	{0}: aperta sozinho
+Speed of the {0}	Velocidade do {0}

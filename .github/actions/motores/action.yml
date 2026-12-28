@@ -1,0 +1,21 @@
+name: Motores dos videogames
+description: Os motores de motores/lista.txt, já montados para o tablet e para o emulador. Só são montados outra vez quando a pasta motores muda.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: guardados
+      with:
+        path: |
+          out-motores/armeabi-v7a
+          out-motores/x86
+          out-motores/licencas
+          out-motores/CLOUDE_OS_motores_fontes.tar.xz
+        key: motores-1-${{ hashFiles('motores/**') }}
+    - if: steps.guardados.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > /tmp/apt-motores.log 2>&1 || { tail -5 /tmp/apt-motores.log; exit 1; }
+        time bash motores/monta.sh
+    - shell: bash
+      run: ls -l out-motores out-motores/*/ | grep -v '^total'
