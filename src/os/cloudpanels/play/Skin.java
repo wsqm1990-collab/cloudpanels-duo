@@ -90,8 +90,15 @@ final class Skin {
     }
   }
 
+  /** Of the ones that he made. 0: one that is of no other button. */
+  int combo(int n) {
+    return n > 0 ? Combo.COLORS[n] : kind == COMIC ? 0xff2b7fe0 : kind == CLEAR ? 0xff27a79a : key != 0 ? mix(top, 0xff14121a, .35f) : 0xff7c5fd0;
+  }
+
   private int letter(int face) {
-    return key != 0 ? ink : 0xffffffff;
+    // On a light one, dark letters.
+    int light = ((face >> 16 & 255) * 3 + (face >> 8 & 255) * 6 + (face & 255)) / 10;
+    return light > 176 ? 0xff1b1a22 : key != 0 && face == key ? ink : 0xffffffff;
   }
 
   /** The strength of a colour also holds back the shades: they are asked for with a full one. */
@@ -419,7 +426,36 @@ final class Skin {
       p.setStyle(Paint.Style.FILL);
       p.setShader(null);
     }
-    write(c, s, x, y, r * (s.length() > 2 ? .5f : s.length() > 1 ? .72f : .98f), letter(face), type, down, p);
+    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
+    int cut = tall < r * .46f ? cut(s) : 0;
+    if (cut == 0) {
+      write(c, s, x, y, tall, letter(face), type, down, p);
+      return;
+    }
+    // Too much for one line: two, that can be read.
+    String a = s.substring(0, cut).trim(), b = s.substring(cut).trim();
+    tall = Math.min(room(a, r * .54f, r * 1.42f, type, p), room(b, r * .54f, r * 1.42f, type, p));
+    write(c, a, x, y - tall * .58f, tall, letter(face), type, down, p);
+    write(c, b, x, y + tall * .58f, tall, letter(face), type, down, p);
+  }
+
+  /** Where a long name may be cut in two, the nearest to the middle: before a "+", at a space, or between two arrows. 0: nowhere. */
+  private static int cut(String s) {
+    int best = 0, n = s.length();
+    for (int i = 1; i < n; i++) {
+      char a = s.charAt(i - 1), b = s.charAt(i);
+      if (b != '+' && b != ' ' && (a == '+' || Character.isLetterOrDigit(a) || Character.isLetterOrDigit(b))) continue;
+      if (best == 0 || Math.abs(2 * i - n) < Math.abs(2 * best - n)) best = i;
+    }
+    return best;
+  }
+
+  /** The size for the words to fit. */
+  private static float room(String s, float size, float wide, Typeface type, Paint p) {
+    p.setTypeface(type);
+    p.setTextSize(size);
+    float w = p.measureText(s);
+    return w > wide ? size * wide / w : size;
   }
 
   private void write(Canvas c, String s, float x, float y, float size, int color, Typeface type, boolean down, Paint p) {
@@ -440,10 +476,15 @@ final class Skin {
 
   /** A long button: the ones of the shoulders and the small ones in the middle. icon: instead of the words. */
   void pill(Canvas c, float x, float y, float w, float h, String s, Path icon, Typeface type, boolean down) {
+    pill(c, x, y, w, h, s, icon, type, down, 0);
+  }
+
+  /** own: a colour of its own. 0: the one of the material. */
+  void pill(Canvas c, float x, float y, float w, float h, String s, Path icon, Typeface type, boolean down, int own) {
     Paint p = new Paint(7);
     RectF r = new RectF(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
     float u = h / 40, k = h * .5f;
-    int face = kind == COMIC ? 0xfffff3d0 : kind == CLEAR ? 0xff4a3a75 : light(plate, .12f);
+    int face = own != 0 ? own : kind == COMIC ? 0xfffff3d0 : kind == CLEAR ? 0xff4a3a75 : light(plate, .12f);
     if (kind == COMIC) {
       p.setColor(0xff14121a);
       r.inset(2 * u, 2 * u);
@@ -454,7 +495,7 @@ final class Skin {
       } else r.offset(2 * u, 3 * u);
       c.drawRoundRect(r, k, k, p);
       r.inset(3.2f * u, 3.2f * u);
-      p.setColor(down ? 0xffffffff : face);
+      p.setColor(down ? own != 0 ? light(face, .3f) : 0xffffffff : face);
       c.drawRoundRect(r, k, k, p);
     } else {
       shade(p, new LinearGradient(x, r.top, x, r.bottom, 0x66000000, 0x34ffffff, Shader.TileMode.CLAMP));
@@ -474,7 +515,7 @@ final class Skin {
       c.drawRoundRect(r, k, k, p);
       p.setStyle(Paint.Style.FILL);
     }
-    int color = kind == COMIC ? 0xff14121a : down ? lamp : 0xe6ffffff;
+    int color = own != 0 ? letter(face) : kind == COMIC ? 0xff14121a : down ? lamp : 0xe6ffffff;
     if (icon != null) {
       p.setStyle(Paint.Style.STROKE);
       p.setStrokeCap(Paint.Cap.ROUND);
@@ -487,7 +528,7 @@ final class Skin {
       c.scale(z, z);
       c.drawPath(icon, p);
       c.restore();
-    } else write(c, s, r.centerX(), r.centerY(), Math.min(h * .4f, w * 1.35f / Math.max(2, s.length())), color, type, down, p);
+    } else write(c, s, r.centerX(), r.centerY(), room(s, h * (own != 0 ? .46f : .4f), r.width() - h * .7f, type, p), color, type, down, p);
   }
 
   /** The light that says that it is on. */

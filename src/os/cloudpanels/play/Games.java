@@ -7,10 +7,11 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /** Every game of the shelf, and what is known of each. Only of the main part of the app: the one where the game runs has none. */
 public final class Games {
-  /** The ones that came with the app, whose authors let them go free. The licence of each is in assets/jogos/licencas. */
+  /** The ones that came with the app, whose authors let them go free. The licence of each is in assets/licencas. */
   static final String[][] FREE = {
     {"super-tilt-bro.nes", "Super Tilt Bro", "Sylvain Gadrat", "WTFPL"},
     {"ralph-4.nes", "Ralph 4", "Pubby, MovieMovies1", "MIT, CC BY 4.0"},
@@ -22,7 +23,7 @@ public final class Games {
     {"renegade-rush.gb", "Renegade Rush", "Quinn Painter", "MIT"},
     {"shock-lobster.gb", "Shock Lobster", "Dave VanEe", "zlib"},
     {"tobu-tobu-girl-deluxe.gbc", "Tobu Tobu Girl Deluxe", "Tangram Games, potato-tan", "MIT, CC BY 4.0"},
-    {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "agb, Josh Woodward", "MPL 2.0, CC BY 4.0"},
+    {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "Corwin, Gwilym, Otto Halmén", "MPL 2.0, CC BY 3.0"},
     {"2048.a26", "2048 2600", "Carlos Duarte do Nascimento", "MIT"},
   };
 
@@ -76,6 +77,7 @@ public final class Games {
       found.put(g.id, g);
       more = true;
     }
+    for (String[] f : FREE) dress(f[0]);
     all = sorted(found.values());
     look();
     ready = true;
@@ -83,12 +85,23 @@ public final class Games {
     told();
   }
 
+  /** The ones that came with the app bring their picture too: the first time, it takes its place on the cartridge. */
+  private void dress(String asset) {
+    File f = new File(Game.root(app), "capas/" + new Game(Machine.named(asset), asset, null, size(asset)).id + ".jpg");
+    if (f.isFile()) return;
+    f.getParentFile().mkdirs();
+    try (InputStream in = app.getAssets().open("jogos/capas/" + asset + ".png")) {
+      byte[] b = new byte[in.available()];
+      new DataInputStream(in).readFully(b);
+      Moment.bytes(f, b);
+    } catch (IOException e) {
+      android.util.Log.w("duo", "capa", e);
+    }
+  }
+
   private long size(String asset) {
     try (InputStream in = app.getAssets().open("jogos/" + asset)) {
-      long n = 0;
-      byte[] b = new byte[1 << 15];
-      for (int k; (k = in.read(b)) > 0; ) n += k;
-      return n;
+      return in.available(); // For one of the app's own files, all of it.
     } catch (IOException e) {
       return 0;
     }
@@ -96,7 +109,24 @@ public final class Games {
 
   /** Whether each file is in its place: the card may be out. */
   private void look() {
-    for (Game g : all) g.gone = !g.free && !new File(g.path).isFile();
+    for (Game g : all) {
+      g.gone = !g.free && !new File(g.path).isFile();
+      if (g.played > 0) g.seconds = time(g.folder(app));
+    }
+  }
+
+  /** For how long it was played, in seconds. It is the game that writes it, now and then: however it ends, it is there. */
+  static int time(File folder) {
+    byte[] b = read(new File(folder, "tempo.txt"));
+    try {
+      return b == null ? 0 : Integer.parseInt(new String(b, "US-ASCII").trim());
+    } catch (UnsupportedEncodingException | NumberFormatException broken) {
+      return 0;
+    }
+  }
+
+  static void time(File folder, int seconds) throws IOException {
+    Moment.bytes(new File(folder, "tempo.txt"), String.valueOf(seconds).getBytes("US-ASCII"));
   }
 
   static List<Game> sorted(Collection<Game> from) {
@@ -243,6 +273,53 @@ public final class Games {
     } catch (Exception full) {
       android.util.Log.w("duo", "estante", full);
     }
+  }
+
+  // ---- When one of them falls -------------------------------------------------------------------------------
+
+  private static File fell(Context c) {
+    return new File(Game.root(c), "queda.txt");
+  }
+
+  /** From the process of the game, before the engine begins: whatever happens next has where to be written. */
+  static void watch(Context c, Machine m, String engine) {
+    File f = fell(c);
+    f.getParentFile().mkdirs();
+    String version = "";
+    try {
+      android.content.pm.PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+      version = p.versionName + " (" + p.versionCode + ")";
+    } catch (android.content.pm.PackageManager.NameNotFoundException never) {
+      // Then without it.
+    }
+    String head = "CLOUDE OS " + version + "   ·   Android " + android.os.Build.VERSION.RELEASE + "   ·   " + android.os.Build.MODEL + "\n" + m.title() + "   ·   " + engine;
+    Engine.fall(f.getPath(), head);
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+      android.util.Log.e("duo", "jogo", e);
+      try {
+        StringBuilder s = new StringBuilder(head).append('\n').append(e.getClass().getName());
+        StackTraceElement[] at = e.getStackTrace();
+        for (int i = 0; i < Math.min(9, at.length); i++) s.append('\n').append(at[i].getClassName().replace("os.cloudpanels.", "")).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber());
+        Moment.bytes(f, s.toString().getBytes("UTF-8"));
+      } catch (Throwable nothing) {
+        // It is closing anyway.
+      }
+      android.os.Process.killProcess(android.os.Process.myPid());
+    });
+  }
+
+  /** Why the last one fell: no titles. Null: none did. */
+  public static String fall(Context c) {
+    byte[] b = read(fell(c));
+    try {
+      return b == null ? null : T.when(fell(c).lastModified(), false) + "\n" + new String(b, "UTF-8");
+    } catch (UnsupportedEncodingException never) {
+      return null;
+    }
+  }
+
+  public static void forget(Context c) {
+    fell(c).delete();
   }
 
   static byte[] read(File f) {

@@ -11,7 +11,7 @@ final class Look {
   static final int CRISP = 0, SOFT = 1, TUBE = 2, POCKET = 3;
 
   static String[] filters() {
-    return new String[] {T.s("Crisp"), T.s("Soft"), T.s("Old TV"), T.s("Pocket")};
+    return new String[] {T.s("Crisp"), T.s("Soft~2"), T.s("Old TV"), T.s("Pocket")};
   }
 
   static String[] shapes() {
@@ -33,7 +33,7 @@ final class Look {
   };
 
   static String[] tints() {
-    return new String[] {T.s("Automatic"), T.s("Green"), T.s("Grey"), T.s("Night light"), T.s("Brown"), T.s("Blue"), T.s("Red"), T.s("Pastel")};
+    return new String[] {T.s("Automatic"), T.s("Green"), T.s("Gray"), T.s("Night light"), T.s("Brown"), T.s("Blue"), T.s("Red"), T.s("Pastel")};
   }
 
   /** What the engine is told because he chose it. */

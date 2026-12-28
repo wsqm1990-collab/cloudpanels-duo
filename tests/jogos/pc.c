@@ -53,6 +53,18 @@ static void foto(const char *nome, int vezes) {
   free(d); free(z);
 }
 
+/* Quantas cores a imagem tem, até 40: uma tela de uma cor só não é um jogo. */
+static int cores(void) {
+  uint16_t v[40];
+  int n = 0;
+  for (int i = 0; i < facts.w * facts.h && n < 40; i++) {
+    int j = 0;
+    while (j < n && v[j] != picture[i]) j++;
+    if (j == n) v[n++] = picture[i];
+  }
+  return n;
+}
+
 static const char *NOMES[] = {"b", "y", "select", "start", "cima", "baixo", "esq", "dir", "a", "x", "l", "r", "l2", "r2"};
 
 static uint32_t botoes(const char *s, size_t n) {
@@ -99,7 +111,7 @@ int main(int c, char **v) {
   int16_t som[2048 * 2];
   double pior = 0, total = 0, energia = 0;
   long tirados = 0;
-  int cada = quadros / 12 ? quadros / 12 : 1, falhas = 0;
+  int cada = quadros / 12 ? quadros / 12 : 1, falhas = 0, mais = 0;
   void *m1 = malloc(n + 8), *m2 = malloc(n + 8);
   for (int q = 0; q < quadros; q++) {
     uint32_t m = 0;
@@ -114,11 +126,13 @@ int main(int c, char **v) {
     k = mix_pull(som, k > 2048 ? 2048 : k);
     for (int i = 0; i < k; i++) energia += (double) som[2 * i] * som[2 * i];
     tirados += k;
+    if (q % 20 == 0 && cores() > mais) mais = cores();
     if (q % cada == cada - 1) { snprintf(nome, sizeof nome, "%s/%05d.png", pasta, q + 1); foto(nome, 1); }
   }
   uint32_t soma = host_sum(picture, (size_t) facts.w * facts.h * 2);
   printf("  a última imagem: %08x\n", soma);
   printf("  %d quadros de %dx%d em %.2f s (%.2f ms cada, pior %.2f), volume %.0f, som seco %d vezes\n", quadros, facts.w, facts.h, total, total / quadros * 1000, pior * 1000, tirados ? __builtin_sqrt(energia / tirados) : 0, mix_dry);
+  if (mais < 3) { printf("  VAZIO: a tela nunca teve mais de %d cores\n", mais); falhas++; }
   /* Salvar, andar, voltar e andar de novo tem de dar no mesmo lugar. */
   if (n) {
     pads[0] = 0;

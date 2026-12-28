@@ -55,7 +55,7 @@ final class Menu {
     scroll.setVerticalFadingEdgeEnabled(false);
     page = k.pad(k.col(), land ? 20 : 24, 14, land ? 20 : 24, 22);
     scroll.addView(page, new ScrollView.LayoutParams(-1, -2));
-    scroll.setBackgroundColor(0xfa0c131d);
+    scroll.setBackgroundColor(0xff0c131d);
     FrameLayout.LayoutParams at;
     if (land) {
       int w = Math.min(k.dp(500), s.all.getWidth() * 58 / 100);
@@ -112,6 +112,7 @@ final class Menu {
     if (c == KeyEvent.KEYCODE_BUTTON_A || c == KeyEvent.KEYCODE_BUTTON_1) {
       View f = s.getCurrentFocus();
       if (!down && f != null && f.isClickable()) f.performClick();
+      else if (!down && f == null && top) play(); // Before any arrow, nothing is chosen: it is the first one, to go on.
       return true;
     }
     if (c == KeyEvent.KEYCODE_BUTTON_B || c == KeyEvent.KEYCODE_BUTTON_2 || c == KeyEvent.KEYCODE_ESCAPE) {
@@ -151,16 +152,14 @@ final class Menu {
     k.put(page, r);
     k.gap(page, 14);
     r = k.row();
-    TextView go = k.button(T.s("Continue"), "play", Kit.MAIN, this::play);
-    go.setGravity(Gravity.CENTER);
-    k.pad(go, 26, 9);
+    TextView go = k.middle(T.s("Continue"), "play", Kit.MAIN, this::play);
     k.add(r, go, 0, 56, 1.5f);
     k.gap(r, 12);
     k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, () -> s.leave(0)), 0, 56, 1);
     k.put(page, r);
     k.gap(page, 14);
     String[] icons = {"save", "load", "screen", "pad", "fast", "camera", "again", "info"};
-    String[] names = {T.s("Save"), T.s("Load"), T.s("Picture"), T.s("Controller"), T.s("Speed"), T.s("Photo"), T.s("Start over"), T.s("Help")};
+    String[] names = {T.s("Save"), T.s("Load~2"), T.s("Picture"), T.s("Controller"), T.s("Speed"), T.s("Photo"), T.s("Start over"), T.s("Help")};
     Runnable[] what = {() -> slots(true), () -> slots(false), this::picture, this::controller, this::speed, this::photo, this::over, this::help};
     for (int row = 0; row < 2; row++) {
       LinearLayout l = k.row();
@@ -308,7 +307,7 @@ final class Menu {
   }
 
   /** A few names side by side, all of the same width. */
-  private View choices(String[] names, int on, Kit.Pick pick) {
+  View choices(String[] names, int on, Kit.Pick pick) {
     LinearLayout l = k.row();
     k.pad(l, 4, 4);
     l.setBackground(Ink.box(k.density, 0xff0a111b, 11, 0xff2c394b));
@@ -340,7 +339,7 @@ final class Menu {
       again();
     }));
     if (s.m == Machine.GB) {
-      c = part(T.s("Colours of the Game Boy"));
+      c = part(T.s("Colors of the Game Boy"));
       String[] t = Look.tints();
       int on = s.p.getInt("cores-gb", 0);
       for (int r = 0; r < 2; r++) {
@@ -359,7 +358,7 @@ final class Menu {
       }
     }
     c = part(T.s("Around the picture"));
-    k.setting(c, null, T.s("Light around the picture"), T.s("With the tablet lying down, the sides take the colours of the game."), k.flip(T.s("Light around the picture"), s.p.getBoolean("luz", true), yes -> {
+    k.setting(c, null, T.s("Light around the picture"), T.s("With the tablet lying down, the sides take the colors of the game."), k.flip(T.s("Light around the picture"), s.p.getBoolean("luz", true), yes -> {
       s.p.edit().putBoolean("luz", yes).commit();
       s.arrange();
     }));
@@ -404,7 +403,9 @@ final class Menu {
   private void controller() {
     show(this::controller, false);
     head(T.s("Controller"));
-    k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.MAIN, this::bench));
+    k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.MAIN, () -> bench(false)));
+    k.gap(page, 9);
+    k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> bench(true)));
     LinearLayout c = part(T.s("What it is made of"));
     LinearLayout l = null;
     String on = s.p.getString("material", "noite");
@@ -500,12 +501,15 @@ final class Menu {
     }
   }
 
-  private void bench() {
+  /** fresh: to make a new button, straight away. */
+  private void bench(boolean fresh) {
     close();
-    new Workbench(s, () -> {
+    Workbench b = new Workbench(s, () -> {
       open();
       controller();
-    }).open();
+    });
+    b.open();
+    if (fresh) b.make();
   }
 
   private void teach() {
@@ -581,6 +585,7 @@ final class Menu {
       {"rewind", T.s("Made a mistake?"), T.s("Hold ⏪ and time goes back. Let go and go on from there.")},
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
+      {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"pad", T.s("Your own controller"), T.s("Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.")}
     };
     LinearLayout c = k.card();

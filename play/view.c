@@ -20,6 +20,10 @@ static EGLContext ctx = EGL_NO_CONTEXT;
 static EGLSurface surf = EGL_NO_SURFACE;
 static ANativeWindow *win;
 static int sw, sh, px, py, pw, ph, filter, glow = 1, ready;
+/* plain: the chip is not to be used, or does not want to be. */
+static int plain;
+/* Whether the chip counts finely enough, inside a picture, to know where each point of the game begins. */
+static int fine;
 static GLuint tex[3], light, prog[5];
 static int turn;
 static float lit[GW * GH * 3];
@@ -90,9 +94,9 @@ static int start(void) {
   dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
   if (dpy == EGL_NO_DISPLAY || !eglInitialize(dpy, NULL, NULL)) return 0;
   EGLint n = 0;
-  const EGLint fine[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+  const EGLint deep[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
   const EGLint plain[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5, EGL_NONE};
-  if ((!eglChooseConfig(dpy, fine, &config, 1, &n) || !n) && (!eglChooseConfig(dpy, plain, &config, 1, &n) || !n)) return 0;
+  if ((!eglChooseConfig(dpy, deep, &config, 1, &n) || !n) && (!eglChooseConfig(dpy, plain, &config, 1, &n) || !n)) return 0;
   const EGLint two[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
   ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, two);
   return ctx != EGL_NO_CONTEXT;
@@ -112,6 +116,9 @@ static void things(void) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     if (i < 3) glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SIDE, ROWS, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
   }
+  GLint range[2] = {0, 0}, bits = 0;
+  glGetShaderPrecisionFormat(GL_FRAGMENT_SHADER, GL_HIGH_FLOAT, range, &bits);
+  fine = bits >= 16;
   glDisable(GL_DEPTH_TEST);
   glDisable(GL_BLEND);
   glEnable(GL_DITHER);
@@ -119,25 +126,77 @@ static void things(void) {
   ready = 1;
 }
 
-int view_window(ANativeWindow *w) {
-  if (surf != EGL_NO_SURFACE) {
-    eglMakeCurrent(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    eglDestroySurface(dpy, surf);
-    surf = EGL_NO_SURFACE;
+void view_plain(int yes) { plain = yes; }
+
+static void leave(void) {
+  if (surf == EGL_NO_SURFACE) return;
+  eglMakeCurrent(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+  eglDestroySurface(dpy, surf);
+  surf = EGL_NO_SURFACE;
+}
+
+/* The picture as it is, with black around for it to have the shape of the window; and whoever puts the windows together makes
+   it larger. */
+static int bw, bh;
+
+static int simple(void) {
+  int w = facts.w, h = facts.h;
+  if (!win || w <= 0 || h <= 0 || !picture) return 0;
+  if (sw <= 0 || pw <= 0 || ph <= 0) return 0;
+  int nw = (int) ((long long) w * sw / pw), nh = (int) ((long long) h * sh / ph);
+  if (nw < w) nw = w;
+  if (nh < h) nh = h;
+  if (nw != bw || nh != bh) {
+    if (ANativeWindow_setBuffersGeometry(win, nw, nh, WINDOW_FORMAT_RGB_565)) return 0;
+    bw = nw;
+    bh = nh;
   }
+  ANativeWindow_Buffer b;
+  if (ANativeWindow_lock(win, &b, NULL)) return 0;
+  int x = (int) ((long long) px * nw / sw), y = (int) ((long long) py * nh / sh);
+  if (x + w > b.width) x = b.width - w;
+  if (y + h > b.height) y = b.height - h;
+  for (int j = 0; j < b.height; j++) {
+    uint16_t *line = (uint16_t *) b.bits + (size_t) j * b.stride;
+    if (x < 0 || y < 0 || j < y || j >= y + h) memset(line, 0, (size_t) b.width * 2);
+    else {
+      memset(line, 0, (size_t) x * 2);
+      memcpy(line + x, picture + (size_t) (j - y) * w, (size_t) w * 2);
+      memset(line + x + w, 0, (size_t) (b.width - x - w) * 2);
+    }
+  }
+  return !ANativeWindow_unlockAndPost(win);
+}
+
+int view_window(ANativeWindow *w) {
+  leave();
   if (win) ANativeWindow_release(win);
   win = w;
   if (!w) return 1;
-  if (!start()) return 0;
+  bw = bh = 0;
+  ANativeWindow_setBuffersGeometry(w, 0, 0, 0); /* first its own size again: the one of before stays in it */
+  sw = ANativeWindow_getWidth(w);
+  sh = ANativeWindow_getHeight(w);
+  if (!plain && !start()) plain = 1;
+  if (plain) return 1;
   EGLint format = 0;
   eglGetConfigAttrib(dpy, config, EGL_NATIVE_VISUAL_ID, &format);
   ANativeWindow_setBuffersGeometry(w, 0, 0, format);
   surf = eglCreateWindowSurface(dpy, config, w, NULL);
-  if (surf == EGL_NO_SURFACE || !eglMakeCurrent(dpy, surf, surf, ctx)) return 0;
+  if (surf == EGL_NO_SURFACE || !eglMakeCurrent(dpy, surf, surf, ctx)) {
+    leave();
+    plain = 1;
+    return 1;
+  }
   eglSwapInterval(dpy, 1);
   eglQuerySurface(dpy, surf, EGL_WIDTH, &sw);
   eglQuerySurface(dpy, surf, EGL_HEIGHT, &sh);
   if (!ready) things();
+  if (!prog[SOFT]) {
+    /* It has a chip, but the chip did not understand not even the simplest thing. */
+    leave();
+    plain = 1;
+  }
   return 1;
 }
 
@@ -194,6 +253,7 @@ static void shine(int w, int h) {
 }
 
 int view_draw(void) {
+  if (plain) return simple();
   if (surf == EGL_NO_SURFACE) return 0;
   int w = facts.w, h = facts.h, room = pw < sw - 8 || ph < sh - 8;
   glViewport(0, 0, sw, sh);
@@ -219,7 +279,10 @@ int view_draw(void) {
     for (int y = 0; y < h; y++) edge[y] = picture[y * w + w - 1];
     glTexSubImage2D(GL_TEXTURE_2D, 0, w, 0, 1, h, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, edge);
   }
-  GLuint p = prog[filter];
+  GLuint p = prog[fine ? filter : SOFT];
+  GLint near = !fine && (filter == CRISP || filter == POCKET) ? GL_NEAREST : GL_LINEAR;
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, near);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, near);
   glUseProgram(p);
   glUniform2f(glGetUniformLocation(p, "all"), SIDE, ROWS);
   glUniform2f(glGetUniformLocation(p, "big"), (float) pw / w, (float) ph / h);

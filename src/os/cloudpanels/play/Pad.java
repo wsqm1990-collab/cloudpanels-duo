@@ -15,8 +15,8 @@ import os.cloudpanels.cloude.T;
  */
 final class Pad extends View {
   interface Ear {
-    /** The buttons of the console that are down now, and the ones that press by themselves. */
-    void held(int bits, int turbo);
+    /** The buttons of the console that are down now, and the ones that he made, one bit each. */
+    void held(int bits, int made);
 
     void act(int what, boolean down);
   }
@@ -33,7 +33,7 @@ final class Pad extends View {
   /** What each finger holds: the cross, for as long as it is down; or whatever is under it. */
   private final Layout.Key[] owner = new Layout.Key[10];
   private final Set<Layout.Key> down = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
-  private int cross, bits, turbo;
+  private int cross, bits, made;
   /** How much the buttons show, from 0 to 1, when they are over the picture. */
   private float strength = .62f;
   private boolean shakes = true, hidden;
@@ -113,7 +113,11 @@ final class Pad extends View {
     Bitmap o = Bitmap.createBitmap(side, tall, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(o);
     float x = side / 2f, y = tall / 2f;
-    if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order, layout.machine.face(layout.six).length), b.name, k.semi, pressed);
+    if (b.combo != null) {
+      int own = skin.combo(b.combo.color);
+      if (b.kind == Layout.ROUND) skin.round(c, x, y, w, own, b.name, k.semi, pressed);
+      else skin.pill(c, x, y, w, h, b.name, null, k.semi, pressed, own);
+    } else if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order, layout.machine.face(layout.six).length), b.name, k.semi, pressed);
     else skin.pill(c, x, y, w, h, b.name, b.icon == null ? null : icon(b.icon), b.kind == Layout.PILL && b.name.length() == 1 ? k.semi : k.medium, pressed);
     return two[i] = o;
   }
@@ -223,7 +227,7 @@ final class Pad extends View {
     for (Layout.Key b : new ArrayList<>(down)) if (b.act != 0) ear.act(b.act, false);
     down.clear();
     cross = 0;
-    if (bits != 0 || turbo != 0) ear.held(bits = 0, turbo = 0);
+    if (bits != 0 || made != 0) ear.held(bits = 0, made = 0);
     invalidate();
   }
 
@@ -244,7 +248,7 @@ final class Pad extends View {
       int id = e.getPointerId(at);
       if (id < owner.length) owner[id] = grabs(e.getX(at), e.getY(at));
     }
-    int now = 0, fast = 0, lean = 0;
+    int now = 0, many = 0, lean = 0;
     Set<Layout.Key> held = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
     for (int i = 0; i < e.getPointerCount(); i++) {
       int id = e.getPointerId(i);
@@ -260,12 +264,12 @@ final class Pad extends View {
     }
     for (Layout.Key b : held) {
       now |= b.bits;
-      fast |= b.turbo;
+      if (b.made >= 0) many |= 1 << b.made;
     }
     now |= (lean & 1) << Machine.UP | (lean >> 1 & 1) << Machine.DOWN | (lean >> 2 & 1) << Machine.LEFT | (lean >> 3 & 1) << Machine.RIGHT;
     // The console first, and only then the screen.
-    if (now != bits || fast != turbo) ear.held(now, fast);
-    boolean more = (now & ~bits) != 0 || (fast & ~turbo) != 0;
+    if (now != bits || many != made) ear.held(now, many);
+    boolean more = (now & ~bits) != 0 || (many & ~made) != 0;
     for (Layout.Key b : held) if (b.act != 0 && !down.contains(b)) {
       more = true;
       ear.act(b.act, true);
@@ -274,7 +278,7 @@ final class Pad extends View {
     boolean changed = lean != cross || !held.equals(down);
     if (more && shakes && buzz != null) buzz.vibrate(12);
     bits = now;
-    turbo = fast;
+    made = many;
     cross = lean;
     if (changed) {
       down.clear();
@@ -328,7 +332,7 @@ final class Pad extends View {
     }
     if (a == null) return;
     held.add(a);
-    if (b != null && a.kind == Layout.ROUND && b.kind == Layout.ROUND && da > .5f && db - da < .42f) held.add(b);
+    if (b != null && a.kind == Layout.ROUND && b.kind == Layout.ROUND && a.made < 0 && b.made < 0 && da > .5f && db - da < .42f) held.add(b);
   }
 
   /** Where the thumb leans on the cross: up 1, down 2, left 4, right 8. */
@@ -357,6 +361,12 @@ final class Pad extends View {
     boolean touch(MotionEvent e);
 
     void draw(Canvas c, Paint p);
+
+    /** Everything stays as it is now, and it closes. */
+    void leave();
+
+    /** The tablet was turned. */
+    void turned();
   }
 
   static int lime() {

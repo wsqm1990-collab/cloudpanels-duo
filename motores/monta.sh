@@ -41,6 +41,8 @@ monta snes9xleve snes9x jni "armeabi-v7a x86" || R=1
 monta gambatte gambatte libgambatte/libretro/jni "armeabi-v7a x86" || R=1
 monta gpsp gpsp jni "armeabi-v7a x86" || R=1
 monta stella stella jni "armeabi-v7a x86" || R=1
+# O PlayStation 1 já vem escrito para o processador do tablet, com o desenho feito nas instruções dele.
+monta pcsx pcsx jni "armeabi-v7a x86" || R=1
 # O Mega Drive do tablet tem os dois processadores escritos direto na língua do ARM, do tempo dos videogames de mão:
 # é o dobro da velocidade. Essa parte só o montador do GNU entende. O do emulador é o de C, que serve para ensaiar.
 rapido=(CYCLONE_CC=gcc CYCLONE_CXX=g++ HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1
@@ -79,8 +81,14 @@ done
 B="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
 for abi in $ABIS; do
   mkdir -p "$OUT/ensaio/$abi"; alvo="--target=i686-linux-android19 -mstackrealign"; [ "$abi" = x86 ] || alvo="--target=armv7a-linux-androideabi19 -marm -mfloat-abi=softfp -mfpu=neon"
-  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,mix,rewind}.c tests/jogos/pc.c -o "$OUT/ensaio/$abi/pc" -ldl -lz -lm || R=1
-  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,mix,rewind,pace}.c tests/jogos/ritmo.c -o "$OUT/ensaio/$abi/ritmo" -ldl -lz -lm || R=1
+  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,combo,mix,rewind}.c tests/jogos/pc.c -o "$OUT/ensaio/$abi/pc" -ldl -lz -lm || R=1
+  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,combo,mix,rewind,pace}.c tests/jogos/ritmo.c -o "$OUT/ensaio/$abi/ritmo" -ldl -lz -lm || R=1
 done
 ls -l "$OUT/licencas"
 [ "$R" = 0 ] || exit 1
+# O código de tudo isto, para acompanhar cada versão publicada, como pedem as licenças: o dos motores, com o que esta
+# montagem mudou neles, e a própria montagem.
+[ -n "$SO" ] || { rm -rf "$OUT/pacote"; mkdir -p "$OUT/pacote/CLOUDE_OS_motores"; cp -r motores "$OUT/pacote/CLOUDE_OS_motores/"
+  for m in $(grep -v '^#' motores/lista.txt | awk '{print $1}'); do ln -s "$F/$m" "$OUT/pacote/CLOUDE_OS_motores/$m"; done
+  tar -C "$OUT/pacote" -chf - --sort=name --mtime='2026-01-01' --owner=0 --group=0 --exclude=.git --exclude='*.o' --exclude=obj CLOUDE_OS_motores | xz -T0 -6 > "$OUT/CLOUDE_OS_motores_fontes.tar.xz"
+  rm -rf "$OUT/pacote"; ls -l "$OUT/CLOUDE_OS_motores_fontes.tar.xz"; }

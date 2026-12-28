@@ -1202,7 +1202,6 @@ Make a pattern~2	Ein Muster machen
 
 # cloude/Tour
 This is CLOUDE OS	Das ist CLOUDE OS
-The tablet now only does what you like: read your comics, draw and write. No stores, no notifications, no distractions.	Das Tablet macht jetzt nur noch, was du magst: deine Comics lesen, zeichnen und schreiben. Keine Shops, keine Meldungen, keine Ablenkung.
 Pick up where you left off	Mach weiter, wo du warst
 Tap the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.	Tippe auf dem Startbildschirm auf den Comic oder die Zeichnung und mach auf derselben Seite, beim selben Strich weiter. Die kleinen Knöpfe öffnen alles andere.
 Your comics come from MEGA	Deine Comics kommen von MEGA
@@ -2432,3 +2431,263 @@ Tap to start	Tippe zum Starten
 =Néon	Neon
 =Faíscas	Funken
 =Raio de sol	Sonnenstrahl
+
+# play
+See why a game closed by itself	Sehen, warum sich ein Spiel geschlossen hat
+Why the game closed	Warum sich das Spiel geschlossen hat
+New: play the classics	Neu: Spiel die Klassiker
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Die Konsolen deiner Kindheit sind jetzt in CLOUDE OS: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance und Atari.
+See the shelf	Zum Regal
+It is on the home screen, in Play.	Auf dem Startbildschirm, unter Spielen.
+Play	Spielen
+All the games	Alle Spiele
+The consoles of before, on one shelf	Die Konsolen von früher in einem Regal
+The tablet now only does what you like: read your comics, draw, write and play. No stores, no notifications, no distractions.	Das Tablet macht jetzt nur noch, was dir gefällt: Comics lesen, zeichnen, schreiben und spielen. Keine Shops, keine Mitteilungen, keine Ablenkung.
+Play the consoles of before	Spiel die Konsolen von früher
+NES, Super Nintendo, Mega Drive, Game Boy and others. Upright, the tablet has buttons; lying down, the game takes the whole screen. And it always waits where you stopped.	NES, Super Nintendo, Mega Drive, Game Boy und andere. Hochkant hat das Tablet Knöpfe, quer füllt das Spiel den Bildschirm. Und es wartet immer da, wo du warst.
+Add games	Spiele hinzufügen
+More options	Weitere Optionen
+Searching for “{0}”	Suche nach „{0}“
+No game with this name.	Kein Spiel mit diesem Namen.
+Hold a cartridge and choose Favorite to have it here.	Halte ein Modul gedrückt und nimm es zu den Favoriten, dann steht es hier.
+No games here yet.	Hier sind noch keine Spiele.
+KEEP PLAYING	WEITERSPIELEN
+{0} h {1} min	{0} Std. {1} Min.
+{0} min	{0} Min.
+Pick a cartridge	Such dir ein Modul aus
+These games came with the app: their authors let them go free. Try one, and then bring yours with the + button.	Diese Spiele sind schon dabei: Ihre Autoren haben sie freigegeben. Probier eins aus und hol dann deine mit der Taste +.
+Bring your games	Hol deine Spiele
+From the card, from MEGA or from the phone.	Von der Karte, von MEGA oder vom Handy.
+OK	OK
+One game did not come. {0}	Ein Spiel ist nicht angekommen. {0}
+{0} games did not come. {1}	{0} Spiele sind nicht angekommen. {1}
+Bringing from MEGA: {0} of {1}   ·   {2}%	Von MEGA: {0} von {1}   ·   {2}%
+This device cannot run the games	Dieses Gerät schafft die Spiele nicht
+Its processor lacks what the engines need.	Seinem Prozessor fehlt etwas, das die Emulatoren brauchen.
+The game is not in its place	Das Spiel ist nicht an seinem Platz
+Check that the memory card is in. If the file went to another folder, look for games again.	Prüfe, ob die Speicherkarte steckt. Liegt die Datei jetzt in einem anderen Ordner, such die Spiele noch einmal.
+Look again	Noch einmal suchen
+The game closed by itself	Das Spiel hat sich geschlossen
+Only the game closed: everything else is in its place, and so is what was saved. It may work another way.	Nur das Spiel ist zu: Alles andere ist an seinem Platz, auch das Gespeicherte. Vielleicht klappt es auf andere Weise.
+Try the safe way	Auf die sichere Weise
+Start over, without the last moment	Neu anfangen, ohne den letzten Stand
+Leave it	Lassen
+{0} played	{0} gespielt
+The file is not in its place.	Die Datei ist nicht an ihrem Platz.
+By {0}. Free: {1}.	Von {0}. Frei: {1}.
+Start over	Neu anfangen
+Start over?	Neu anfangen?
+The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	Das Spiel beginnt von vorn. Was das Modul selbst speichert, bleibt, und deine gespeicherten Stände auch.
+Change the name	Namen ändern
+Name of the game	Name des Spiels
+Look for its picture again	Bild noch einmal suchen
+Take off the shelf	Aus dem Regal nehmen
+Take off the shelf?	Aus dem Regal nehmen?
+It came with the app: it can come back, in More options.	Es war schon dabei: Unter Weitere Optionen kommt es zurück.
+The file that came from MEGA leaves the card too. In MEGA nothing changes.	Die Datei von MEGA verschwindet auch von der Karte. Bei MEGA ändert sich nichts.
+The file stays where it is, on the tablet or on the card.	Die Datei bleibt, wo sie ist, auf dem Tablet oder auf der Karte.
+Take it off, and keep what I saved	Herausnehmen, Gespeichertes behalten
+Take it off, with what I saved	Herausnehmen, samt Gespeichertem
+Look on the tablet and on the card	Auf Tablet und Karte suchen
+From my MEGA	Aus meinem MEGA
+From a MEGA link	Über einen MEGA-Link
+From the phone, by Bluetooth	Vom Handy, per Bluetooth
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	Das Regal öffnet die Dateien der Spiele, die dir gehören: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, und diese in einer .zip.
+Looking for games	Suche nach Spielen
+Going through the folders…	Ordner werden durchsucht …
+1 game found…	1 Spiel gefunden …
+{0} games found…	{0} Spiele gefunden …
+1 new game on the shelf	1 neues Spiel im Regal
+{0} new games on the shelf	{0} neue Spiele im Regal
+Nothing new	Nichts Neues
+No games found	Keine Spiele gefunden
+The games that are on the tablet and on the card are already on the shelf.	Die Spiele auf dem Tablet und auf der Karte stehen schon im Regal.
+Copy the files of your games to a folder called Games, on the memory card or in the memory of the tablet, and look again.	Kopiere die Dateien deiner Spiele in einen Ordner namens Spiele, auf der Speicherkarte oder im Speicher des Tablets, und such noch einmal.
+Bring back the ones I took off	Die herausgenommenen zurückholen
+1. On the phone, open the files, choose the game and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. Öffne auf dem Handy die Dateien, wähle das Spiel und tippe auf Teilen, Bluetooth.\n2. Wähle das Tablet und nimm die Datei hier an.\n3. Komm hierher zurück und tippe auf die Taste unten.
+I sent it: look for games	Gesendet: Spiele suchen
+Your games in MEGA	Deine Spiele bei MEGA
+The link of a file or of a folder of yours, with the key that comes after the #.	Der Link zu einer Datei oder einem Ordner von dir, mit dem Schlüssel hinter dem #.
+Games in this link	Spiele in diesem Link
+Asking MEGA…	MEGA wird gefragt …
+Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Melde dich erst bei deinem MEGA an, mit E-Mail und Passwort. Es ist dieselbe Anmeldung wie für die Comics.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	Dort sind keine Spiele. Die Dateien müssen auf .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba oder .a26 enden. Eine .zip wird gefunden, wenn ihr Ordner etwa Spiele heißt.
+All of these are already on the shelf.	Alle stehen schon im Regal.
+They come to the card, and are played without internet. In MEGA nothing changes.	Sie kommen auf die Karte und laufen ohne Internet. Bei MEGA ändert sich nichts.
+Bring it	Holen
+Bring all: {0} games, {1} MB	Alle holen: {0} Spiele, {1} MB
+Or tap the ones you want	Oder tippe die an, die du willst
+Bring the one chosen	Das ausgewählte holen
+Bring the {0} chosen	Die {0} ausgewählten holen
+There is no room	Kein Platz
+The tablet and the card do not have room for all of this. Bring fewer games at a time, or free some space.	Auf Tablet und Karte ist dafür kein Platz. Hol weniger Spiele auf einmal oder schaff Platz.
+Bring back the free games	Freie Spiele zurückholen
+How it works	So geht es
+Speed on this tablet	Tempo auf diesem Tablet
+Who made the engines and the free games	Wer die Emulatoren und freien Spiele gemacht hat
+Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Spiel eine Weile mit jeder Konsole, dann siehst du hier, wie schnell sie auf diesem Tablet lief. 100% ist das Tempo der echten.
+How fast each console ran here, on average. 100% is the speed of the real one.	Wie schnell jede Konsole hier im Schnitt lief. 100% ist das Tempo der echten.
+Who made this possible	Wer das möglich gemacht hat
+The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Die Emulatoren sind freie Projekte, von vielen Menschen über viele Jahre gemacht. CLOUDE OS gibt ihnen nur ein Regal, einen Bildschirm und Knöpfe und ist kostenlos, wie sie es verlangen. Der Code von allen liegt bei jeder Version auf der Seite der App.
+non-commercial	nicht kommerziell
+The games that came with the app:	Die Spiele, die schon dabei waren:
+The names of the consoles belong to their owners, and are here only to say which games each engine opens.	Die Namen der Konsolen gehören ihren Inhabern und stehen hier nur, damit klar ist, welche Spiele jeder Emulator öffnet.
+Read the licenses	Lizenzen lesen
+There was no game in this file.	In dieser Datei war kein Spiel.
+There is no more room on the card.	Auf der Karte ist kein Platz mehr.
+The consoles you grew up with	Die Konsolen deiner Kindheit
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance und Atari, alle in einem Regal. Tippe auf ein Modul und spiel los.
+A console in your hands	Eine Konsole in der Hand
+Missed the jump? Go back	Sprung verpasst? Geh zurück
+Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Halte ⏪, und die Zeit läuft rückwärts. Lass los und versuch es noch einmal. Und wenn du gehst, wartet das Spiel an derselben Stelle.
+Bring the games you own	Hol die Spiele, die dir gehören
+Copy the files to the memory card, bring them from MEGA or send them from the phone. Some free games are already here for you to try.	Kopiere die Dateien auf die Speicherkarte, hol sie von MEGA oder schick sie vom Handy. Ein paar freie Spiele zum Ausprobieren sind schon da.
+Load~2	Laden
+Soft~2	Weich
+Crisp	Scharf
+Old TV	Alter TV
+Pocket	Handheld
+As on the console	Wie im Original
+Exact dots	Exakte Punkte
+Whole screen	Ganzer Schirm
+Gray	Grau
+Night light	Nachtlicht
+Brown	Braun
+Pastel	Pastell
+NES	NES
+Leave the game	Spiel verlassen
+Picture	Bild
+Controller	Controller
+Save here	Hier speichern
+Go back to	Zurück zu
+Nothing saved yet. The game also saves itself when you leave.	Noch nichts gespeichert. Das Spiel speichert sich auch selbst, wenn du gehst.
+When you left	Beim Verlassen
+Place {0}	Platz {0}
+empty	leer
+Save over this one?	Diesen überschreiben?
+The moment that is in this place goes away.	Der Stand auf diesem Platz geht verloren.
+Saved	Gespeichert
+There is no room on the tablet to save the game.	Auf dem Tablet ist kein Platz, um das Spiel zu speichern.
+This moment could not be opened.	Dieser Stand ließ sich nicht öffnen.
+How it looks	Wie es aussieht
+Colors of the Game Boy	Farben des Game Boy
+Around the picture	Rund um das Bild
+Light around the picture	Licht rund um das Bild
+With the tablet lying down, the sides take the colors of the game.	Quer gehalten nehmen die Seiten die Farben des Spiels an.
+Show the speed	Tempo anzeigen
+How fast the game is running on this tablet.	Wie schnell das Spiel auf diesem Tablet läuft.
+Position of the tablet	Lage des Tablets
+Any	Beliebig
+Upright	Hochkant
+Lying down	Quer
+While holding ⏩, or the right trigger	Beim Halten von ⏩ oder der rechten Schultertaste
+While holding ⏪, or the left trigger	Beim Halten von ⏪ oder der linken Schultertaste
+Go back in time	In der Zeit zurück
+The last moments of the game are remembered, to undo a mistake. If the game is slow, turn it off. It counts from the next time that the game opens.	Die letzten Momente des Spiels werden behalten, um einen Fehler auszubügeln. Läuft das Spiel langsam, schalte es ab. Es gilt ab dem nächsten Öffnen.
+If it is slow	Wenn es langsam ist
+Lighter sound	Einfacherer Ton
+Only for this game, from the next time that it opens. What was saved with one sound does not open with the other.	Nur für dieses Spiel, ab dem nächsten Öffnen. Was mit dem einen Ton gespeichert wurde, öffnet sich nicht mit dem anderen.
+Move and resize the buttons	Knöpfe verschieben und vergrößern
+What it is made of	Woraus er ist
+On the screen	Auf dem Bildschirm
+Strength over the picture	Stärke über dem Bild
+Vibrate when pressing	Beim Drücken vibrieren
+Six buttons	Sechs Knöpfe
+For the games that use X, Y and Z, such as the fighting ones.	Für Spiele, die X, Y und Z nutzen, etwa Kampfspiele.
+Bluetooth controller	Bluetooth-Controller
+None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.	Keiner verbunden. Kopple ihn in den Bluetooth-Einstellungen von Android und drück hier einen beliebigen Knopf darauf.
+Teach the buttons	Knöpfe anlernen
+Game	Spiel
+Photo kept	Foto behalten
+It is in the pictures of the tablet, in the CLOUDE OS folder.	Es liegt in den Bildern des Tablets, im Ordner CLOUDE OS.
+Android did not let it be kept in the pictures of the tablet.	Android ließ es nicht in den Bildern des Tablets speichern.
+Use on the cartridge	Aufs Modul kleben
+It is on the cartridge now	Klebt jetzt auf dem Modul
+Draw on it	Darauf zeichnen
+The console is turned off and on again. What the cartridge keeps by itself stays, and so do the moments you saved.	Die Konsole wird aus- und wieder eingeschaltet. Was das Modul selbst speichert, bleibt, und deine gespeicherten Stände auch.
+It saves itself	Es speichert sich selbst
+When you leave, or when the screen goes dark, the game stays at the same point. Save is for keeping other moments.	Wenn du gehst oder der Bildschirm ausgeht, bleibt das Spiel an derselben Stelle. Mit Speichern hältst du andere Momente fest.
+Made a mistake?	Fehler gemacht?
+Hold ⏪ and time goes back. Let go and go on from there.	Halte ⏪, und die Zeit läuft zurück. Lass los und mach dort weiter.
+In a hurry?	Eilig?
+Hold ⏩ to get through what is slow.	Halte ⏩, um Langsames zu überspringen.
+Turn the tablet	Dreh das Tablet
+Upright, it is a console in the hands. Lying down, the game takes the whole screen.	Hochkant ist es eine Konsole in der Hand. Quer füllt das Spiel den Bildschirm.
+Your own controller	Der Controller nach deinem Geschmack
+Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.	Verschiebe, vergrößere oder verstecke die Knöpfe, oder nimm einen Bluetooth-Controller: L2 geht zurück, R2 schneller, und Select mit Start öffnet dieses Menü.
+Controller: cross on the left, buttons on the right, menu in the middle	Controller: Steuerkreuz links, Knöpfe rechts, Menü in der Mitte
+Comic book	Comicheft
+Crystal	Kristall
+Ruby	Rubin
+Ivory	Elfenbein
+Cobalt	Kobalt
+This game did not open	Dieses Spiel ließ sich nicht öffnen
+The file is not in its place, or it could not be read. Check that the memory card is in.	Die Datei ist nicht an ihrem Platz oder war nicht lesbar. Prüfe, ob die Speicherkarte steckt.
+The engine of this console did not start on this device.	Der Emulator dieser Konsole startete auf diesem Gerät nicht.
+The file may be incomplete, or be of another console. Try another copy of the same game.	Die Datei ist vielleicht unvollständig oder von einer anderen Konsole. Versuch eine andere Kopie desselben Spiels.
+Back to the shelf	Zurück zum Regal
+{0}%   {1} a second   {2} ms	{0}%   {1} pro Sekunde   {2} ms
+Going back in time	Zurück in der Zeit
+Going back in time is off, in the menu, Speed.	Das Zurückgehen ist aus, im Menü unter Tempo.
+{0} times faster	{0}-mal so schnell
+Saved in place 1	Auf Platz 1 gespeichert
+Up	Hoch
+Down	Runter
+Faster	Schneller
+On your controller, press the button for:	Drück auf deinem Controller den Knopf für:
+Skip this one	Diesen auslassen
+Forget what was taught	Angelerntes vergessen
+The controller is as it came	Der Controller ist wie am Anfang
+No button was pressed.	Kein Knopf wurde gedrückt.
+Learned. It is good for all the games of the shelf.	Gelernt. Es gilt für alle Spiele im Regal.
+As it came	Wie am Anfang
+Size~2	Größe
+Put everything back?	Alles zurücksetzen?
+The buttons of this console go back to where they came, with the tablet as it is now.	Die Knöpfe dieser Konsole gehen an ihren alten Platz zurück, für die jetzige Lage des Tablets.
+Put back	Zurücksetzen
+The menu button always stays.	Der Menüknopf bleibt immer.
+Touch a button and drag it	Berühr einen Knopf und zieh ihn
+Hide	Verstecken
+Show	Zeigen
+Cross	Steuerkreuz
+Menu	Menü
+Quick save	Schnell speichern
+Speed of the {0}	Tempo: {0}
+New combo button	Neuer Kombiknopf
+Several buttons in one	Mehrere Knöpfe in einem
+In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.	Unter Controller macht Neuer Kombiknopf einen, der andere drückt: zusammen, etwa L + A, oder nacheinander.
+One button that presses several at once. Tap a ready one, and drag it to where you want it.	Ein Knopf, der mehrere auf einmal drückt. Tippe auf einen fertigen und zieh ihn, wohin du willst.
+Turbo: presses by itself, over and over	Turbo: drückt von selbst, immer wieder
+In sequence, for fighting games	Nacheinander, für Kampfspiele
+Put together another one	Einen anderen bauen
+Change the combo	Kombi ändern
+Tap the buttons that go together. With Then, the next ones are pressed after them.	Tippe die Knöpfe an, die zusammengehören. Mit Dann kommen die nächsten danach.
+Erase the last one	Den letzten löschen
+Then~2	Dann
+Create the button	Knopf erstellen
+Delete this combo	Diese Kombi löschen
+While the finger is on it	Solange der Finger drauf ist
+Hold the last one	Letzten halten
+Hold them	Alle halten
+Only once	Nur einmal
+Over and over	Immer wieder
+Quick	Schnell
+Turn it to the other side: ← and → change places	Zur anderen Seite: ← und → tauschen
+The button	Der Knopf
+Give it a name	Namen geben
+Name: {0}	Name: {0}
+Name of the button	Name des Knopfs
+Up to 9 letters	Bis zu 9 Buchstaben
+Long	Länglich
+Where it is	Wo er ist
+Only in this game	Nur in diesem Spiel
+In all of {0}	In allen für {0}
+Also on a button of the Bluetooth controller	Auch auf einem Knopf des Bluetooth-Controllers
+On the Bluetooth controller: {0}	Auf dem Bluetooth-Controller: {0}
+Color {0}	Farbe {0}
+Press the button of the controller that will do this combo. It stops doing what it did before.	Drück den Knopf des Controllers, der diese Kombi machen soll. Er macht dann nicht mehr, was er vorher tat.
+Leave it only on the screen	Nur auf dem Bildschirm lassen
+There is no room for another one. Delete one that you do not use.	Für noch einen ist kein Platz. Lösch einen, den du nicht brauchst.
+Now drag it to where you want it.	Zieh ihn jetzt, wohin du willst.
+Combo {0}	Kombi {0}
+Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Hochkant hat das Tablet Knöpfe. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, wo jeder Knopf sitzt, und kannst einen machen, der mehrere drückt.

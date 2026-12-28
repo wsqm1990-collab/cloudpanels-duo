@@ -77,10 +77,20 @@ public enum Machine {
   }
 
   /** The one that a file is for, by its name. Null: it is not a game, or it may be of more than one. */
-  static Machine named(String file) {
+  public static Machine named(String file) {
     String e = ending(file);
     for (Machine m : values()) if (m.endings.contains(e)) return m;
     return null;
+  }
+
+  /**
+   * Whether a file that is far away is a game, as far as its name and its size tell. The .md of the Mega Drive is also how many
+   * people end the name of a text, which is small; and the .dmg of the Game Boy, of the discs of the Mac.
+   */
+  public static boolean file(String name, long size) {
+    if (size < 1024 || size > 64L << 20 || name.startsWith(".") || named(name) == null) return false;
+    String e = ending(name);
+    return e.equals("md") ? size >= 65536 && size <= 12 << 20 : !e.equals("dmg") || size <= 8 << 20 && size % 16384 == 0;
   }
 
   /** Of the files that end in .bin, the ones of the Mega Drive say so inside. */
@@ -177,6 +187,8 @@ public enum Machine {
       case GBA:
         o.put("gpsp_frameskip", "auto");
         o.put("gpsp_rtc_time_source", "system");
+        // The fast way is made for ARM; in the emulator, which is of another kind, nothing would show.
+        if (System.getProperty("os.arch", "").matches("i.86|x86.*")) o.put("gpsp_drc", "disabled");
         break;
       case ATARI:
         o.put("stella2014_mix_frames", "ghost_65"); // Many of its games draw half of the things in each picture.

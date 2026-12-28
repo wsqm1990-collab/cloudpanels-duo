@@ -52,7 +52,6 @@ final class Game {
     chosen = o.optBoolean("capa");
     added = o.optLong("a");
     played = o.optLong("j");
-    seconds = o.optInt("seg");
     falls = o.optInt("q");
   }
 
@@ -71,7 +70,6 @@ final class Game {
     if (loved) o.put("fav", true);
     if (chosen) o.put("capa", true);
     if (played > 0) o.put("j", played);
-    if (seconds > 0) o.put("seg", seconds);
     if (falls > 0) o.put("q", falls);
     return o;
   }
@@ -97,7 +95,7 @@ final class Game {
     String bare = s.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]", "").trim();
     if (!bare.isEmpty()) s = bare;
     if (s.indexOf(' ') < 0) s = s.replaceAll("[_.]+", " ").replaceAll("(?<=\\p{L})-(?=\\p{L}|\\d)", " ").trim();
-    s = s.replaceFirst("^(.+?), (The|A|An|O|Os|As|El|La|Los|Las|Le|Les|Der|Die|Das|Il)( - .+)?$", "$2 $1$3");
+    s = s.replaceFirst("^(.+?), (The|A|An|O|Os|As|El|La|Los|Las|Le|Les|Der|Die|Das|Il)( - .+|)$", "$2 $1$3");
     s = s.replaceAll("\\s+", " ").trim();
     if (s.isEmpty()) return file;
     boolean low = s.equals(s.toLowerCase(Locale.US)), high = s.length() > 4 && s.equals(s.toUpperCase(Locale.US));

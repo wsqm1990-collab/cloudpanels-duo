@@ -27,6 +27,13 @@ F(jint, open)(JNIEnv *e, jclass k, jstring engine, jstring game, jstring sys, js
   return r;
 }
 
+F(void, fall)(JNIEnv *e, jclass k, jstring file, jstring first) {
+  const char *a = (*e)->GetStringUTFChars(e, file, NULL), *b = (*e)->GetStringUTFChars(e, first, NULL);
+  if (a && b) fall_watch(a, b);
+  if (a) (*e)->ReleaseStringUTFChars(e, file, a);
+  if (b) (*e)->ReleaseStringUTFChars(e, first, b);
+}
+
 F(void, close)(JNIEnv *e, jclass k) {
   out_stop();
   pace_stop();
@@ -62,14 +69,30 @@ F(void, run)(JNIEnv *e, jclass k, jint n, jboolean draw) {
 }
 
 F(jboolean, window)(JNIEnv *e, jclass k, jobject surface) { return (jboolean) view_window(surface ? ANativeWindow_fromSurface(e, surface) : NULL); }
+F(void, plain)(JNIEnv *e, jclass k, jboolean yes) { view_plain(yes); }
 F(void, place)(JNIEnv *e, jclass k, jint x, jint y, jint w, jint h) { view_place(x, y, w, h); }
 F(void, look)(JNIEnv *e, jclass k, jint filter, jboolean glow) { view_look(filter, glow); }
 F(jboolean, draw)(JNIEnv *e, jclass k) { return (jboolean) view_draw(); }
 
-F(void, pad)(JNIEnv *e, jclass k, jint port, jint held, jint fast) {
+F(void, pad)(JNIEnv *e, jclass k, jint port, jint held, jint made) {
   if (port < 0 || port > 3) return;
   pads[port] = (uint32_t) held;
-  turbo[port] = (uint32_t) fast;
+  combos[port] = (uint32_t) made;
+}
+
+/* One after the other: how many steps, how long each lasts, what happens while it is held, and the buttons of each step. */
+F(void, combos)(JNIEnv *e, jclass k, jintArray from) {
+  jint v[COMBOS * (COMBO_STEPS + 3)];
+  jsize n = (*e)->GetArrayLength(e, from);
+  if (n > (jsize) (sizeof v / sizeof *v)) n = sizeof v / sizeof *v;
+  (*e)->GetIntArrayRegion(e, from, 0, n, v);
+  combo_clear();
+  for (int i = 0, c = 0; i + 3 <= n && c < COMBOS; c++) {
+    int many = v[i];
+    if (many < 0 || many > COMBO_STEPS || i + 3 + many > n) return;
+    combo_set(c, (const uint32_t *) v + i + 3, many, v[i + 1], v[i + 2]);
+    i += 3 + many;
+  }
 }
 
 F(void, point)(JNIEnv *e, jclass k, jint v) { point = (uint32_t) v; }

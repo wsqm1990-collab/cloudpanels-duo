@@ -16,7 +16,7 @@
 Facts facts;
 uint16_t *picture;
 volatile unsigned picture_no;
-volatile uint32_t pads[4], turbo[4], point;
+volatile uint32_t pads[4], point;
 
 static struct {
   void *lib;
@@ -54,7 +54,7 @@ static char sys_dir[1024], save_dir[1024], name[80];
 static int kind = RETRO_PIXEL_FORMAT_0RGB1555, drawing = 1, hush;
 static retro_audio_buffer_status_callback_t late;
 static void *rom;
-static unsigned beat;
+static uint32_t pressed[4];
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -223,7 +223,7 @@ static void poll(void) {}
 
 static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id) {
   if (port >= 4) return 0;
-  uint32_t now = pads[port] | (beat & 2 ? turbo[port] : 0); /* two pictures yes, two no */
+  uint32_t now = pressed[port];
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
     case RETRO_DEVICE_POINTER: {
@@ -291,14 +291,18 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
     return 2;
   }
   if (!si.need_fullpath) {
-    rom = malloc((size_t) n);
+    /* A Super Nintendo cartridge is made of blocks of 32 KB, and the engine forgets a last one that is not whole: when the
+       empty end of the file was cut off, it is given back. */
+    size_t all = (size_t) n;
+    if (!strncmp(name, "Snes9x", 6) && n % 8192 && n % 8192 != 512) all = (all + 32767) & ~(size_t) 32767;
+    rom = calloc(all, 1);
     if (!rom || fread(rom, 1, (size_t) n, f) != (size_t) n) {
       fclose(f);
       host_close();
       return 2;
     }
     g.data = rom;
-    g.size = (size_t) n;
+    g.size = all;
   }
   fclose(f);
   if (!core.load_game(&g)) {
@@ -330,7 +334,7 @@ void host_reset(void) { if (core.open) core.reset(); }
 void host_run(int draw) {
   if (!core.open) return;
   drawing = draw;
-  beat++;
+  for (int i = 0; i < 4; i++) pressed[i] = combo_beat(i, pads[i]);
   core.run();
 }
 

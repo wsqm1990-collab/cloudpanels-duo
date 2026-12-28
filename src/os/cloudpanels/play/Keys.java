@@ -13,7 +13,9 @@ final class Keys {
   private final List<String> order = new ArrayList<>();
   private final Map<String, Map<Integer, Integer>> maps = new HashMap<>();
   /** What each one holds: with its keys, and with its sticks. */
-  private final int[] keyed = new int[PLAYERS], leaned = new int[PLAYERS];
+  private final int[] keyed = new int[PLAYERS], leaned = new int[PLAYERS], made = new int[PLAYERS];
+  /** The buttons that he made: some of them are also on a button of the controller. */
+  List<Combo> combos = new ArrayList<>();
   /** The last one heard, and its name for whoever reads. */
   String last, lastName = "";
 
@@ -25,7 +27,13 @@ final class Keys {
     return keyed[port] | leaned[port];
   }
 
+  /** The ones he made that are down now, one bit each. */
+  int made(int port) {
+    return made[port];
+  }
+
   void release() {
+    Arrays.fill(made, 0);
     Arrays.fill(keyed, 0);
     Arrays.fill(leaned, 0);
   }
@@ -112,10 +120,26 @@ final class Keys {
     return key >= KeyEvent.KEYCODE_DPAD_UP && key <= KeyEvent.KEYCODE_DPAD_RIGHT;
   }
 
+  /** The combo that is on this button of the controller. -1: none. */
+  private int combo(int key) {
+    for (int i = 0; i < combos.size(); i++) if (combos.get(i).button == key) return i;
+    return -1;
+  }
+
+  private void made(int port, int which, boolean down) {
+    if (down) made[port] |= 1 << which;
+    else made[port] &= ~(1 << which);
+  }
+
   /** True: it was for the game. */
   boolean key(KeyEvent e) {
     InputDevice d = e.getDevice();
     if (!outside(d, e.getKeyCode())) return false;
+    int c = combo(e.getKeyCode());
+    if (c >= 0) {
+      made(port(d), c, e.getAction() != KeyEvent.ACTION_UP);
+      return true;
+    }
     int b = bit(d, e.getKeyCode());
     if (b < 0) return false;
     int n = port(d);
@@ -132,10 +156,30 @@ final class Keys {
     float x = e.getAxisValue(MotionEvent.AXIS_X), y = e.getAxisValue(MotionEvent.AXIS_Y);
     if (Math.hypot(x, y) > .38) m |= two(x, .34f, Machine.LEFT, Machine.RIGHT) | two(y, .34f, Machine.UP, Machine.DOWN);
     // The triggers, where they are not buttons.
-    if (Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > .5f) m |= 1 << Machine.L2;
-    if (Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > .5f) m |= 1 << Machine.R2;
+    m |= trigger(n, left(e), KeyEvent.KEYCODE_BUTTON_L2, Machine.L2) | trigger(n, right(e), KeyEvent.KEYCODE_BUTTON_R2, Machine.R2);
     leaned[n] = m;
     return true;
+  }
+
+  private static boolean left(MotionEvent e) {
+    return Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > .5f;
+  }
+
+  private static boolean right(MotionEvent e) {
+    return Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > .5f;
+  }
+
+  private int trigger(int port, boolean down, int key, int bit) {
+    int c = combo(key);
+    if (c < 0) return down ? 1 << bit : 0;
+    made(port, c, down);
+    return 0;
+  }
+
+  /** The trigger that this movement presses, as the button it would be. 0: none. */
+  static int trigger(MotionEvent e) {
+    if ((e.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) == 0) return 0;
+    return left(e) ? KeyEvent.KEYCODE_BUTTON_L2 : right(e) ? KeyEvent.KEYCODE_BUTTON_R2 : 0;
   }
 
   private static int two(float v, float from, int less, int more) {

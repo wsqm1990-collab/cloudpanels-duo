@@ -18,7 +18,7 @@ final class Workbench implements Pad.Bench {
   private LinearLayout bar;
   private TextView name;
   private Kit.Slider size;
-  private TextView seen;
+  private TextView seen, change;
   private float dx, dy, reach, was;
   private boolean moved;
   /** The lines that the button fell in with. */
@@ -35,7 +35,7 @@ final class Workbench implements Pad.Bench {
     pad.bench = this;
     pad.hide(false);
     bar = k.pad(k.col(), 16, 12, 16, 12);
-    bar.setBackground(Ink.box(k.density, 0xf2101926, 16, 0xff35445a));
+    bar.setBackground(Ink.box(k.density, 0xff101926, 16, 0xff35445a));
     bar.setClickable(true);
     LinearLayout r = k.row();
     name = k.one(k.strong("", 15.5f, Ink.TEXT));
@@ -43,7 +43,7 @@ final class Workbench implements Pad.Bench {
     k.gap(r, 8);
     k.add(r, k.button(T.s("As it came"), Kit.GHOST, this::reset), -2, 44);
     k.gap(r, 6);
-    k.add(r, k.button(T.s("Done"), "check", Kit.MAIN, this::close), -2, 44);
+    k.add(r, k.button(T.s("Done"), "check", Kit.MAIN, this::leave), -2, 44);
     k.put(bar, r);
     r = k.row();
     k.add(r, k.text(T.s("Size~2"), 14, Ink.MUTED), -2, -2);
@@ -58,15 +58,28 @@ final class Workbench implements Pad.Bench {
     seen = k.button("", Kit.SECOND, this::flip);
     k.add(r, seen, 132, 44);
     k.put(bar, r);
+    k.gap(bar, 8);
+    r = k.row();
+    k.add(r, k.button(T.s("New combo button"), "plus", Kit.SECOND, this::make), 0, 46, 1);
+    k.gap(r, 8);
+    change = k.button(T.s("Change the combo"), "edit", Kit.SECOND, this::change);
+    k.add(r, change, 0, 46, 1);
+    k.put(bar, r);
+    s.all.addView(bar);
+    turned();
+  }
+
+  /** In its place, for the screen as it is now. */
+  public void turned() {
     int w = Math.min(s.all.getWidth() - k.dp(24), k.dp(560));
     FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(w, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
     at.topMargin = k.dp(12);
-    s.all.addView(bar, at);
+    bar.setLayoutParams(at);
     pick(null);
     pad.invalidate();
   }
 
-  private void close() {
+  public void leave() {
     pad.layout.save(s.p);
     pad.bench = null;
     s.all.removeView(bar);
@@ -81,6 +94,51 @@ final class Workbench implements Pad.Bench {
       pick(null);
       pad.invalidate();
     });
+  }
+
+  // ---- The ones that he makes ----------------------------------------------------------------------------------------
+
+  void make() {
+    if (s.combos.size() >= Combo.MANY) {
+      k.toast(T.s("There is no room for another one. Delete one that you do not use."));
+      return;
+    }
+    new Mixer(s).choose(c -> {
+      if (c == null) return;
+      s.combos.add(c);
+      renew(c.id, false);
+      k.toast(T.s("Now drag it to where you want it."));
+    });
+  }
+
+  private void change() {
+    if (on == null || on.combo == null) return;
+    Combo was = on.combo;
+    new Mixer(s).edit(was, c -> {
+      for (int i = 0; i < s.combos.size(); i++)
+        if (s.combos.get(i).id.equals(was.id)) {
+          if (c == null) s.combos.remove(i);
+          else s.combos.set(i, c);
+          break;
+        }
+      renew(c == null ? null : c.id, c != null && c.wide != was.wide);
+      if (c == null) Layout.forget(s.p, was.id);
+    });
+  }
+
+  /** With one more, one less or one that is different, and the others where they are. shape: it became another. */
+  private void renew(String id, boolean shape) {
+    pad.layout.save(s.p);
+    s.combined();
+    s.arrange();
+    Layout.Key b = id == null ? null : pad.layout.get(id);
+    if (b != null && shape) {
+      b.size = Layout.size(b.combo.wide, pad.layout.land);
+      pad.drop();
+    }
+    pad.layout.save(s.p);
+    pick(b);
+    pad.invalidate();
   }
 
   private void flip() {
@@ -101,18 +159,18 @@ final class Workbench implements Pad.Bench {
     size.setEnabled(b != null);
     seen.setEnabled(b != null);
     seen.setText(b == null || b.on ? T.s("Hide") : T.s("Show"));
+    change.setEnabled(b != null && b.combo != null);
     if (b != null) size.set(Math.round(b.size));
   }
 
-  private static String title(Layout.Key b) {
+  private String title(Layout.Key b) {
     switch (b.id) {
       case "cruz": return T.s("Cross");
       case "volta": return T.s("Go back in time");
       case "rapido": return T.s("Faster");
       case "menu": return T.s("Menu");
       case "salva": return T.s("Quick save");
-      case "dois": return T.s("{0}: the two at once", b.name);
-      default: return b.turbo != 0 ? T.s("{0}: presses by itself", b.name.substring(0, 1)) : b.name;
+      default: return b.combo == null ? b.name : T.s("Combo {0}", b.combo.name.isEmpty() ? b.combo.told(s.m, s.six) : b.combo.name);
     }
   }
 
