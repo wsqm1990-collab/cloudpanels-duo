@@ -89,7 +89,7 @@ final class Wheel {
       open(sagas(a));
       return;
     }
-    k.toast("Preparando a roleta…");
+    k.toast(T.s("Getting the wheel ready…"));
     new Thread("roleta") {
       public void run() {
         Library.polite();
@@ -100,8 +100,8 @@ final class Wheel {
   }
 
   private void open(List<Saga> all) {
-    Kit.Sheet s = k.sheet("Roleta da sorte").wide(560);
-    s.say("Uma surpresa: a roleta escolhe sua próxima saga entre tudo o que você ainda não leu.");
+    Kit.Sheet s = k.sheet(T.s("Wheel of fortune")).wide(560);
+    s.say(T.s("A surprise: the wheel chooses your next saga among everything you have not read yet."));
     LinearLayout top = k.col();
     k.put(s.body, top);
     Disc disc = new Disc();
@@ -119,7 +119,7 @@ final class Wheel {
 
   private void chips(Kit.Sheet s, LinearLayout top, LinearLayout under, Disc disc, List<Saga> all) {
     top.removeAllViews();
-    top.addView(k.tabs(new String[] {"Todas", "Não começadas", "Começadas e paradas"}, null, kind, n -> {
+    top.addView(k.tabs(new String[] {T.s("All~3"), T.s("Not started"), T.s("Started and paused")}, null, kind, n -> {
       kind = n;
       chips(s, top, under, disc, all);
     }));
@@ -132,11 +132,11 @@ final class Wheel {
           scopes.put(f, (scopes.containsKey(f) ? scopes.get(f) : 0) + 1);
         }
     List<String> names = new ArrayList<>();
-    names.add("Biblioteca inteira");
+    names.add(T.s("Whole library"));
     for (Map.Entry<String, Integer> e : scopes.entrySet()) if (e.getValue() > 1) names.add(e.getKey());
     if (names.size() > 1) {
       k.gap(top, 9);
-      TextView v = k.select("Sortear em: " + (scope.isEmpty() ? names.get(0) : scope), () -> k.choose("Sortear em", names, Math.max(0, names.indexOf(scope)), n -> {
+      TextView v = k.select(T.s("Draw from: {0}", scope.isEmpty() ? names.get(0) : scope), () -> k.choose(T.s("Draw from"), names, Math.max(0, names.indexOf(scope)), n -> {
         scope = n == 0 ? "" : names.get(n);
         chips(s, top, under, disc, all);
       }));
@@ -146,15 +146,15 @@ final class Wheel {
     List<Saga> pool = pool(all);
     under.removeAllViews();
     k.gap(under, 8);
-    TextView n = k.text(pool.isEmpty() ? "Nenhuma saga para esta escolha. Tente Todas, ou outra pasta." : pool.size() + (pool.size() == 1 ? " saga no sorteio" : " sagas no sorteio, qualquer uma pode sair"), 13.5f, Ink.MUTED);
+    TextView n = k.text(pool.isEmpty() ? T.s("No sagas for this choice. Try All, or another folder.") : pool.size() + (pool.size() == 1 ? T.s(" saga in the draw") : T.s(" sagas in the draw, any of them can come out")), 13.5f, Ink.MUTED);
     n.setGravity(Gravity.CENTER);
     k.put(under, n);
     k.gap(under, 12);
-    TextView go = k.button("Girar", Kit.MAIN, () -> spin(s, under, disc, pool));
+    TextView go = k.button(T.s("Twirl"), Kit.MAIN, () -> spin(s, under, disc, pool));
     go.setEnabled(!pool.isEmpty());
     k.put(under, go);
     k.gap(under, 8);
-    TextView why = k.text("Ficam de fora as sagas que você terminou e as que leu nos últimos 7 dias.", 12.5f, Ink.DIM);
+    TextView why = k.text(T.s("The sagas you finished and the ones you read in the last 7 days are left out."), 12.5f, Ink.DIM);
     why.setGravity(Gravity.CENTER);
     k.put(under, why);
     if (s.on()) s.fit();
@@ -174,7 +174,7 @@ final class Wheel {
     p.edit().putString("sorteadas", android.text.TextUtils.join("\n", late.subList(0, Math.min(12, late.size())))).apply();
     under.removeAllViews();
     k.gap(under, 14);
-    TextView t = k.strong("Girando…", 16, Ink.MUTED);
+    TextView t = k.strong(T.s("Spinning…"), 16, Ink.MUTED);
     t.setGravity(Gravity.CENTER);
     k.put(under, t);
     disc.spin(chance.nextInt(SLICES), chance.nextFloat(), () -> {
@@ -193,21 +193,21 @@ final class Wheel {
     k.add(c, t, 84, 126);
     k.gap(c, 16);
     LinearLayout copy = k.col();
-    k.put(copy, k.strong("Sua próxima saga", 12.5f, Ink.LIME));
+    k.put(copy, k.strong(T.s("Your next saga"), 12.5f, Ink.LIME));
     k.gap(copy, 5);
     k.put(copy, k.most(k.title(x.name, 21), 3));
     k.gap(copy, 6);
     int n = x.books.size();
-    k.put(copy, k.text(x.state == 0 ? "Não começada, " + n + (n == 1 ? " história" : " histórias") : x.done + " de " + n + " lidas", 13.5f, Ink.MUTED));
+    k.put(copy, k.text(x.state == 0 ? T.s("Not started, {0}{1}", n, n == 1 ? T.s(" story") : T.s(" stories")) : T.s("{0} of {1} read", x.done, n), 13.5f, Ink.MUTED));
     k.gap(copy, 3);
-    k.put(copy, k.most(k.text((x.state == 0 ? "Começa com " : "A seguir: ") + x.next.title, 13.5f, Ink.MUTED), 2));
+    k.put(copy, k.most(k.text((x.state == 0 ? T.s("It starts with ") : T.s("Up next: ")) + x.next.title, 13.5f, Ink.MUTED), 2));
     k.add(c, copy, 0, -2, 1);
     k.put(under, c);
     k.gap(under, 11);
     LinearLayout r = k.row();
-    k.add(r, k.button("Girar de novo", Kit.SECOND, () -> spin(s, under, disc, pool)), 0, 48, 1);
+    k.add(r, k.button(T.s("Spin again"), Kit.SECOND, () -> spin(s, under, disc, pool)), 0, 48, 1);
     k.gap(r, 10);
-    k.add(r, k.button(x.state == 0 ? "Começar a ler" : "Continuar", Kit.MAIN, () -> {
+    k.add(r, k.button(x.state == 0 ? T.s("Start reading") : T.s("Continue"), Kit.MAIN, () -> {
       s.close();
       a.start(x.next);
     }), 0, 48, 1.2f);
@@ -226,7 +226,7 @@ final class Wheel {
 
     Disc() {
       super(a);
-      setContentDescription("Roleta");
+      setContentDescription(T.s("Wheel"));
     }
 
     void spin(int slice, float inside, Runnable then) {

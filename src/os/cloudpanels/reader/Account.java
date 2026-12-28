@@ -9,6 +9,7 @@ import javax.crypto.Cipher;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * His own MEGA, opened with the e-mail and the password, as in the CloudPanels of the iPad. The password is used
@@ -21,7 +22,7 @@ final class Account {
   /** What a folder of the account has in the place of a link. */
   static final String HERE = "conta:";
   private static final Pattern FOLDER = Pattern.compile("conta:[A-Za-z0-9_-]{8}");
-  static final String TOP = "Meu MEGA";
+  static final String TOP = T.s("My MEGA");
 
   /** What is left of having entered. */
   private static final class Session {

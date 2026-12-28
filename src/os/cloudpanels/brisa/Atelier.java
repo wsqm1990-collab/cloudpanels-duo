@@ -84,7 +84,7 @@ public final class Atelier extends Table {
     root = new FrameLayout(this);
     root.setBackgroundColor(0xff121a23);
     setContentView(root);
-    busy("Abrindo…");
+    busy(T.s("Opening…"));
     Bundle in = b != null && b.getString("arquivo") != null ? b : getIntent().getExtras() == null ? new Bundle() : getIntent().getExtras();
     File folder = new File(getFilesDir(), "desenhos");
     io.execute(
@@ -121,15 +121,15 @@ public final class Atelier extends Table {
     if (in.getBoolean("brisa")) return Work.demo(this, folder);
     int w = in.getInt("w", 900), h = in.getInt("h", 1536);
     Work.ok(Work.size(w, h));
-    Work n = new Work(this, w, h, in.getString("nome", "Desenho"));
+    Work n = new Work(this, w, h, in.getString("nome", T.s("Drawing")));
     n.file = Work.fresh(folder);
     if (in.getString("pilha") != null) Piles.put(p, Collections.singleton(n.file.getName()), in.getString("pilha"));
-    Work.Layer l = n.first("Camada 1");
+    Work.Layer l = n.first(T.s("Layer 1"));
     int panels = in.getInt("quadros");
     if (panels > 0) {
       // The page of a comic: the frames above, the drawing below.
       Bitmap b = Pages.frames(w, h, panels);
-      Work.Layer up = n.first("Quadros");
+      Work.Layer up = n.first(T.s("Panels"));
       Engine.put(n.doc, up.id, b, 0, 0);
       b.recycle();
       n.at = 0;
@@ -146,8 +146,8 @@ public final class Atelier extends Table {
       Engine.put(n.doc, l.id, q, 0, 0);
       q.recycle();
       b.recycle();
-      l.name = "Foto";
-      n.first("Camada 1");
+      l.name = T.s("Photo");
+      n.first(T.s("Layer 1"));
     }
     return n;
   }
@@ -159,7 +159,7 @@ public final class Atelier extends Table {
       return;
     }
     if (w == null) {
-      k.toast(why instanceof OutOfMemoryError ? "Não há memória livre para este desenho." : "Não foi possível abrir este desenho.");
+      k.toast(why instanceof OutOfMemoryError ? T.s("There is no free memory for this drawing.") : T.s("Could not open this drawing."));
       finish();
       return;
     }
@@ -190,16 +190,16 @@ public final class Atelier extends Table {
     p.edit().putBoolean("treino", true).apply();
     Kit.Sheet s = k.sheet(null).wide(440);
     k.pad(s.body, 22, 20, 22, 18);
-    k.put(s.body, k.eyebrow("Um minuto"));
+    k.put(s.body, k.eyebrow(T.s("One minute")));
     k.gap(s.body, 8);
-    k.put(s.body, k.title("Treine os gestos com os dedos", 23));
+    k.put(s.body, k.title(T.s("Practice the finger gestures"), 23));
     k.gap(s.body, 9);
-    k.put(s.body, k.text("Aproximar e girar com dois dedos, desfazer com dois, refazer com três. No treino o app aprende o tamanho da sua caneta, e deixa de confundi-la com o dedo e com a mão.", 15, Ink.MUTED));
+    k.put(s.body, k.text(T.s("Zoom and rotate with two fingers, undo with two, redo with three. In the practice the app learns the size of your pen, and stops mistaking it for your finger or your hand."), 15, Ink.MUTED));
     k.gap(s.body, 18);
     LinearLayout r = k.row();
-    k.add(r, k.button("Depois", Kit.GHOST, s::close), 0, 50, 1);
+    k.add(r, k.button(T.s("Later"), Kit.GHOST, s::close), 0, 50, 1);
     k.gap(r, 10);
-    k.add(r, k.button("Treinar agora", Kit.MAIN, () -> {
+    k.add(r, k.button(T.s("Practice now"), Kit.MAIN, () -> {
       s.close();
       practice();
     }), 0, 50, 1.5f);
@@ -224,21 +224,21 @@ public final class Atelier extends Table {
     top.setClickable(true);
     boolean narrow = k.width() < 560;
     int w = narrow ? 42 : 46;
-    k.add(top, k.button(narrow ? "" : "Galeria", "back", Kit.GHOST, this::leave), -2, 46).setContentDescription("Galeria");
+    k.add(top, k.button(narrow ? "" : T.s("Gallery"), "back", Kit.GHOST, this::leave), -2, 46).setContentDescription(T.s("Gallery"));
     k.pad(top.getChildAt(0), 6, 6);
     k.gap(top, 2);
-    k.add(top, icon("tool", "Ações", v -> new Actions(this).show(v)), w, 46);
-    k.add(top, icon("wand", "Ajustes", v -> new Tune(this).show(v)), w, 46);
-    k.add(top, icon("lasso", "Seleção", v -> choose()), w, 46);
-    k.add(top, icon("arrowhead", "Transformar", v -> transform()), w, 46);
+    k.add(top, icon("tool", T.s("Actions"), v -> new Actions(this).show(v)), w, 46);
+    k.add(top, icon("wand", T.s("Settings"), v -> new Tune(this).show(v)), w, 46);
+    k.add(top, icon("lasso", T.s("Selection"), v -> choose()), w, 46);
+    k.add(top, icon("arrowhead", T.s("Transform"), v -> transform()), w, 46);
     k.push(top);
-    String[] icons = {"brush", "smudge", "eraser"}, names = {"Pincel", "Borrar", "Borracha"};
+    String[] icons = {"brush", "smudge", "eraser"}, names = {T.s("Brush"), T.s("Smudge"), T.s("Eraser")};
     for (int i = 0; i < 3; i++) {
       int n = i;
       tools[i] = icon(icons[i], names[i], v -> take(n, v));
       k.add(top, tools[i], w, 46);
     }
-    k.add(top, icon("layers", "Camadas", v -> new Stack(this).show(v)), w, 46);
+    k.add(top, icon("layers", T.s("Layers"), v -> new Stack(this).show(v)), w, 46);
     k.gap(top, 3);
     swatch = new Swatch(this);
     k.add(top, swatch, 44, 46);
@@ -252,10 +252,10 @@ public final class Atelier extends Table {
     sizeBar = new Bar(this, false);
     k.add(side, sizeBar, 40, bar);
     k.gap(side, 6);
-    ImageView mid = icon("picker", "Conta-gotas", v -> {
+    ImageView mid = icon("picker", T.s("Eyedropper"), v -> {
       quiet();
       slate.picker = !slate.picker;
-      hint(slate.picker ? "Toque na cor que você quer" : null);
+      hint(slate.picker ? T.s("Touch the color you want") : null);
     });
     k.hold(mid, fast::show);
     k.add(side, mid, 40, 40);
@@ -263,8 +263,8 @@ public final class Atelier extends Table {
     strongBar = new Bar(this, true);
     k.add(side, strongBar, 40, Math.max(100, bar - 20));
     k.gap(side, 8);
-    undo = icon("undo", "Desfazer", v -> step(true));
-    redo = icon("redo", "Refazer", v -> step(false));
+    undo = icon("undo", T.s("Undo"), v -> step(true));
+    redo = icon("redo", T.s("Redo"), v -> step(false));
     k.add(side, undo, 40, 42);
     k.add(side, redo, 40, 42);
     boolean left = !p.getBoolean("barraDireita", false);
@@ -342,7 +342,7 @@ public final class Atelier extends Table {
       } catch (ActivityNotFoundException next) {
         continue;
       }
-    k.toast("Este tablet não tem de onde escolher arquivos.");
+    k.toast(T.s("This tablet has nowhere to choose files from."));
   }
 
   /** The drawing as it was before its sheet was cut, while this drawing is open. */
@@ -360,10 +360,10 @@ public final class Atelier extends Table {
 
   /** The sheet as it was before, and the drawing with it. */
   private void uncut() {
-    Kit.Sheet s = k.sheet("Voltar a folha de antes?");
-    s.say("A folha volta ao tamanho que tinha. O que foi desenhado depois da mudança sai junto.");
-    s.go("Voltar", "undo", Kit.MAIN, () -> {
-      busy("Voltando a folha…");
+    Kit.Sheet s = k.sheet(T.s("Go back to the previous canvas?"));
+    s.say(T.s("The canvas returns to the size it had. What was drawn after the change goes away with it."));
+    s.go(T.s("Go back"), "undo", Kit.MAIN, () -> {
+      busy(T.s("Restoring the canvas…"));
       save(() -> io.execute(() -> {
         File part = new File(d.file + ".part");
         boolean ok = true;
@@ -380,12 +380,12 @@ public final class Atelier extends Table {
           if (done) again();
           else {
             idle();
-            k.toast("Não foi possível voltar. O desenho ficou como está.");
+            k.toast(T.s("Could not go back. The drawing stays as it is."));
           }
         });
       }));
     });
-    s.go("Deixar como está", null, Kit.SECOND, () -> {});
+    s.go(T.s("Leave as it is"), null, Kit.SECOND, () -> {});
     s.show();
   }
 
@@ -399,7 +399,7 @@ public final class Atelier extends Table {
     d = null;
     root.removeAllViews();
     wait = null;
-    busy("Abrindo…");
+    busy(T.s("Opening…"));
     io.execute(() -> {
       w.close();
       handler.post(() -> {
@@ -413,7 +413,7 @@ public final class Atelier extends Table {
   /** The sheet gets another size. What it was stays in the file until it is done. */
   void reshape(Callable<Boolean> how, int w, int h) {
     quiet();
-    busy("Ajustando a folha…");
+    busy(T.s("Adjusting the canvas…"));
     save(
         () -> {
           if (ended || d == null) return;
@@ -440,7 +440,7 @@ public final class Atelier extends Table {
                       idle();
                       if (!done) {
                         // Back to how it was in the file.
-                        k.toast("Não coube na memória. O desenho ficou como estava.");
+                        k.toast(T.s("It did not fit in memory. The drawing stays as it was."));
                         again();
                         return;
                       }
@@ -538,7 +538,7 @@ public final class Atelier extends Table {
     if (panel != null) panel.close();
     over.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
     slate.fit();
-    if (hidden) k.toast("Quatro dedos de novo trazem os controles de volta");
+    if (hidden) k.toast(T.s("Four fingers again bring the controls back"));
   }
 
   // ---- Tools ----------------------------------------------------------------------------------------
@@ -600,8 +600,8 @@ public final class Atelier extends Table {
   String forbidden() {
     Work.Layer l = d.now();
     if (pouring) return null;
-    if (!l.on || d.dark.contains(l.group)) return "A camada “" + l.name + "” está oculta. Abra Camadas para mostrar.";
-    if (l.closed) return "A camada “" + l.name + "” está bloqueada.";
+    if (!l.on || d.dark.contains(l.group)) return T.s("The layer “{0}” is hidden. Open Layers to show it.", l.name);
+    if (l.closed) return T.s("The layer “{0}” is locked.", l.name);
     return null;
   }
 
@@ -627,12 +627,12 @@ public final class Atelier extends Table {
         uncut();
         return;
       }
-      flash(back ? "Nada para desfazer" : "Nada para refazer");
+      flash(back ? T.s("Nothing to undo") : T.s("Nothing to redo"));
       return;
     }
     slate.render();
     if (mirror != null) mirror.later();
-    flash(back ? "Desfeito" : "Refeito");
+    flash(back ? T.s("Undone") : T.s("Redone"));
     update();
     handler.removeCallbacks(later);
     handler.postDelayed(later, 40000);
@@ -662,7 +662,7 @@ public final class Atelier extends Table {
     Engine.eraseAll(d.doc, d.now().target(), b);
     if (d.patched()) {
       slate.changed(b);
-      flash("Camada limpa");
+      flash(T.s("Layer cleared"));
       did();
     }
   }
@@ -674,11 +674,11 @@ public final class Atelier extends Table {
   }
 
   void formReady() {
-    hint("Editar " + slate.form.name().toLowerCase(new Locale("pt")), "edit", () -> {
+    hint(T.s("Edit {0}", slate.form.name().toLowerCase(T.locale)), "edit", () -> {
       shaping = !shaping;
       if (shaping) {
         wasShaping = true;
-        hint("Puxe os pontos. Toque fora para concluir");
+        hint(T.s("Pull the points. Touch outside to finish"));
       }
       slate.invalidate();
     });
@@ -697,7 +697,7 @@ public final class Atelier extends Table {
   /** Fills from this point of the drawing. */
   boolean pour(float x, float y) {
     String no = d.now().closed || !d.now().on ? forbidden() : null;
-    if (pouring && (d.now().closed || !d.now().on)) no = "A camada está oculta ou bloqueada.";
+    if (pouring && (d.now().closed || !d.now().on)) no = T.s("The layer is hidden or locked.");
     if (no != null) {
       k.toast(no);
       return false;
@@ -714,7 +714,7 @@ public final class Atelier extends Table {
   /** Taps fill, one after the other. */
   void pourMore() {
     pouring = true;
-    hint("Toque para preencher. Aqui para terminar", "bucket", () -> {
+    hint(T.s("Touch to fill. Here to finish"), "bucket", () -> {
       mode(null);
       pouring = false;
       hint(null);
@@ -762,15 +762,15 @@ public final class Atelier extends Table {
 
   void clipboard() {
     slate.stop(false);
-    Panel w = new Panel(this, "Copiar e colar", null, 330);
-    w.line("eraser", "Recortar", null, () -> take(true, false));
-    w.line("copy", "Copiar", null, () -> take(false, false));
-    w.line("layers", "Copiar tudo", "Todas as camadas juntas.", () -> take(false, true));
-    if (clip != null) w.line("file", "Colar", null, this::paste);
-    w.line("copy", "Copiar e colar", "Numa camada nova.", () -> {
+    Panel w = new Panel(this, T.s("Copy and paste"), null, 330);
+    w.line("eraser", T.s("Cut"), null, () -> take(true, false));
+    w.line("copy", T.s("Copy"), null, () -> take(false, false));
+    w.line("layers", T.s("Copy all"), T.s("All the layers together."), () -> take(false, true));
+    if (clip != null) w.line("file", T.s("Paste"), null, this::paste);
+    w.line("copy", T.s("Copy and paste"), T.s("On a new layer."), () -> {
       if (take(false, false)) paste();
     });
-    w.line("eraser", "Recortar e colar", "Numa camada nova.", () -> {
+    w.line("eraser", T.s("Cut and paste"), T.s("On a new layer."), () -> {
       if (take(true, false)) paste();
     });
     w.show();
@@ -786,17 +786,17 @@ public final class Atelier extends Table {
         Engine.get(d.doc, 0, q);
         clip = q;
         clipX = clipY = 0;
-        k.toast("Copiado");
+        k.toast(T.s("Copied"));
         return true;
       }
       Work.Layer l = d.now();
       if (cut && l.closed) {
-        k.toast("A camada está bloqueada.");
+        k.toast(T.s("The layer is locked."));
         return false;
       }
       long piece = Engine.lift(d.doc, l.id, cut, b);
       if (piece == 0) {
-        k.toast("Não há nada aqui para copiar.");
+        k.toast(T.s("There is nothing here to copy."));
         return false;
       }
       clip = Bitmap.createBitmap(b[2] - b[0], b[3] - b[1], Bitmap.Config.ARGB_8888);
@@ -808,22 +808,22 @@ public final class Atelier extends Table {
         slate.changed(b);
         did();
       }
-      k.toast(cut ? "Recortado" : "Copiado");
+      k.toast(cut ? T.s("Cut out") : T.s("Copied"));
       return true;
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para copiar.");
+      k.toast(T.s("Not enough memory to copy."));
       return false;
     }
   }
 
   void paste() {
-    if (clip != null) insert(clip, "Colado", clipX, clipY, true);
+    if (clip != null) insert(clip, T.s("Pasted"), clipX, clipY, true);
   }
 
   /** A picture comes in as a layer of its own, ready to be placed. */
   void insert(Bitmap b, String name, int x, int y, boolean move) {
     if (d.full()) {
-      k.toast("Esta folha chegou ao limite de " + d.most() + " camadas. Junte algumas.");
+      k.toast(T.s("This canvas has reached its limit of {0} layers. Merge some.", d.most()));
       return;
     }
     quiet();
@@ -839,7 +839,7 @@ public final class Atelier extends Table {
       if (move) new Move(this).start(null);
     } catch (OutOfMemoryError e) {
       d.end();
-      k.toast("Pouca memória para mais uma camada.");
+      k.toast(T.s("Not enough memory for another layer."));
     }
   }
 
@@ -879,7 +879,7 @@ public final class Atelier extends Table {
       try {
         s = d.new Save();
       } catch (Throwable again) {
-        k.toast("Não foi possível salvar agora: pouca memória.");
+        k.toast(T.s("Could not save now: not enough memory."));
         after();
         return;
       }
@@ -903,7 +903,7 @@ public final class Atelier extends Table {
                   job.done();
                   if (of == d) remember();
                   look();
-                } else if (!ended) k.toast("O desenho não foi salvo. Veja se há espaço no tablet.");
+                } else if (!ended) k.toast(T.s("The drawing was not saved. Check whether there is room on the tablet."));
                 if (then != null && why == null && of.version != of.saved) save(null);
                 else after();
               });
@@ -978,7 +978,7 @@ public final class Atelier extends Table {
       finish();
       return;
     }
-    busy("Guardando…");
+    busy(T.s("Saving…"));
     save(this::finish);
   }
 
@@ -1089,7 +1089,7 @@ public final class Atelier extends Table {
     super.onActivityResult(what, result, i);
     if (result != RESULT_OK || i == null || i.getData() == null || d == null) return;
     if (what == PHOTO) {
-      busy("Trazendo a imagem…");
+      busy(T.s("Bringing the image…"));
       android.net.Uri u = i.getData();
       int most = Math.max(d.w, d.h);
       io.execute(
@@ -1105,8 +1105,8 @@ public final class Atelier extends Table {
                 () -> {
                   if (ended) return;
                   idle();
-                  if (got == null) k.toast("Não foi possível abrir esta imagem.");
-                  else insert(got, "Imagem", (d.w - got.getWidth()) / 2, (d.h - got.getHeight()) / 2, true);
+                  if (got == null) k.toast(T.s("Could not open this image."));
+                  else insert(got, T.s("Image"), (d.w - got.getWidth()) / 2, (d.h - got.getHeight()) / 2, true);
                 });
           });
     } else if (what == EXPORT) Out.finish(this, i.getData());
@@ -1133,7 +1133,7 @@ public final class Atelier extends Table {
     Swatch(Atelier a) {
       super(a);
       this.a = a;
-      setContentDescription("Cor");
+      setContentDescription(T.s("Color"));
       setFocusable(true);
       setClickable(true);
     }
@@ -1181,7 +1181,7 @@ public final class Atelier extends Table {
               a.threshold = t;
               if (a.d.step(true)) a.slate.render();
               a.pour(dropX, dropY);
-              a.hint("Limiar " + t + "%");
+              a.hint(T.s("Threshold {0}%", t));
             }
             return true;
           }
@@ -1208,7 +1208,7 @@ public final class Atelier extends Table {
             if (filled) {
               a.did();
               a.used();
-              a.hint("Continuar preenchendo", "bucket", a::pourMore);
+              a.hint(T.s("Keep filling"), "bucket", a::pourMore);
               postDelayed(() -> {
                 if (!a.ended && !a.pouring && a.slate.mode == null && !a.slate.waiting) a.hint(null);
               }, 3500);
@@ -1233,7 +1233,7 @@ public final class Atelier extends Table {
       if (!filled) return;
       performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
       if (dot != null) dot.setVisibility(View.INVISIBLE);
-      a.hint("Limiar " + a.threshold + "%   ·   deslize para os lados");
+      a.hint(T.s("Threshold {0}%   ·   slide sideways", a.threshold));
     }
   }
 
@@ -1254,7 +1254,7 @@ public final class Atelier extends Table {
       super(a);
       this.a = a;
       this.strong = strong;
-      setContentDescription(strong ? "Opacidade" : "Tamanho");
+      setContentDescription(strong ? T.s("Opacity") : T.s("Size"));
     }
 
     private float now() {
@@ -1354,7 +1354,7 @@ public final class Atelier extends Table {
       p.setTypeface(a.k.semi);
       p.setTextAlign(Paint.Align.CENTER);
       p.setTextSize(a.k.dp(15));
-      c.drawText(strong ? Math.round(b.strength * 100) + "%" : (d < 10 ? String.format(new Locale("pt"), "%.1f", d) : "" + Math.round(d)) + " px", w / 2, h - a.k.dp(12), p);
+      c.drawText(strong ? Math.round(b.strength * 100) + "%" : (d < 10 ? String.format(T.locale, "%.1f", d) : "" + Math.round(d)) + " px", w / 2, h - a.k.dp(12), p);
     }
   }
 }

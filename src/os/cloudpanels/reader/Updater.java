@@ -9,6 +9,7 @@ import java.net.*;
 import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * Looks for a newer CLOUDE OS in the page where it is published, brings it and hands it to Android,
@@ -67,11 +68,11 @@ public final class Updater {
           }
         } catch (Exception e) {
           try {
-            if (Net.offline(e)) bad = "Sem internet no momento.";
+            if (Net.offline(e)) bad = T.s("No internet at the moment.");
             else found = page(c);
           } catch (Exception again) {
             android.util.Log.w("duo", "atualização", again);
-            bad = Net.offline(again) ? "Sem internet no momento." : "Não foi possível procurar agora. Tente de novo em alguns minutos.";
+            bad = Net.offline(again) ? T.s("No internet at the moment.") : T.s("Could not look now. Try again in a few minutes.");
           }
         }
         final Found f = found;
@@ -213,13 +214,13 @@ public final class Updater {
             ArchiveIndex.check(part.renameTo(apk));
             apk.setReadable(true, false);
           }
-          if (!ours) bad = "O arquivo chegou, mas não tem a assinatura deste app. Nada foi instalado.";
+          if (!ours) bad = T.s("The file arrived, but it does not have this app's signature. Nothing was installed.");
         } catch (Exception e) {
           part.delete();
           bad =
               "space".equals(e.getMessage())
-                  ? "O tablet está quase sem espaço. A versão nova precisa de " + Math.round(4 * f.size / 1e6) + " MB livres: apague algo que não usa mais e tente de novo."
-                  : Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";
+                  ? T.s("The tablet is almost out of room. The new version needs {0} MB free: delete something you no longer use and try again.", Math.round(4 * f.size / 1e6))
+                  : Net.offline(e) ? T.s("The internet dropped halfway. Try again.") : T.s("The file did not arrive whole. Try again.");
         }
         final String said = bad;
         main.post(() -> then.ready(said == null ? apk : null, said));

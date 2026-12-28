@@ -16,7 +16,7 @@ import os.cloudpanels.reader.Health;
 /** The part of the tablet for writing things down: the agenda, the notebooks and the lists. */
 public final class Planner extends Activity {
   static final int AGENDA = 0, BOOKS = 1, LISTS = 2;
-  private static final String[] NAMES = {"Agenda", "Cadernos", "Listas"}, ICONS = {"agenda", "notebook", "list"};
+  private static final String[] NAMES = {T.s("Planner"), T.s("Notebooks"), T.s("Lists")}, ICONS = {"agenda", "notebook", "list"};
   Kit k;
   SharedPreferences p;
   Store store;
@@ -217,7 +217,7 @@ public final class Planner extends Activity {
   LinearLayout head(LinearLayout in, String name, Runnable back) {
     boolean narrow = k.width() < 460;
     LinearLayout top = k.pad(k.row(), narrow ? 8 : 14, 8, narrow ? 12 : 20, 4);
-    k.add(top, k.icon("back", back == null ? "Início" : "Voltar", back == null ? this::finish : back), 46, 48);
+    k.add(top, k.icon("back", back == null ? T.s("Home") : T.s("Go back"), back == null ? this::finish : back), 46, 48);
     k.gap(top, 4);
     k.add(top, k.one(k.title(name, narrow ? 21 : 25)), 0, -2, 1);
     LinearLayout mine = k.row();
@@ -235,20 +235,20 @@ public final class Planner extends Activity {
   // ---- Looking for something ----------------------------------------------------------------------------
 
   void find() {
-    k.ask("Procurar", "Uma palavra", "", "Procurar", s -> {
+    k.ask(T.s("Search"), T.s("One word"), "", T.s("Search"), s -> {
       List<Store.Item> v = store.find(s);
       List<Notebook> n = new ArrayList<>();
       for (Notebook b : Notebook.all(this)) if (Store.plain(b.name).contains(Store.plain(s))) n.add(b);
       Kit.Sheet q = k.sheet("“" + s + "”");
-      if (v.isEmpty() && n.isEmpty()) q.say("Nada com esta palavra. O que está escrito à mão não entra na busca, só o nome do caderno.");
-      for (Notebook b : n) k.line(q.body, "notebook", b.name, "Caderno, " + b.pages.size() + (b.pages.size() == 1 ? " página" : " páginas"), () -> {
+      if (v.isEmpty() && n.isEmpty()) q.say(T.s("Nothing with this word. What is written by hand is not searched, only the name of the notebook."));
+      for (Notebook b : n) k.line(q.body, "notebook", b.name, T.s("Notebook, {0}{1}", b.pages.size(), b.pages.size() == 1 ? T.s(" page") : T.s(" pages")), () -> {
         q.close();
         books.open(b);
       });
       int shown = 0;
       for (Store.Item i : v) {
         if (++shown > 40) break;
-        k.line(q.body, i.list != null ? "list" : i.task ? "check" : "agenda", i.title, i.list != null ? "Lista " + i.list.name : Days.near(i.day) + (i.from >= 0 ? ", " + i.when() : "") + (i.repeat != 0 ? "   ·   " + Store.REPEATS[i.repeat].toLowerCase(new Locale("pt")) : ""), () -> {
+        k.line(q.body, i.list != null ? "list" : i.task ? "check" : "agenda", i.title, i.list != null ? T.s("List {0}", i.list.name) : Days.near(i.day) + (i.from >= 0 ? ", " + i.when() : "") + (i.repeat != 0 ? "   ·   " + Store.REPEATS[i.repeat].toLowerCase(T.locale) : ""), () -> {
           q.close();
           if (i.list != null) {
             lists.open(i.list);
@@ -264,14 +264,14 @@ public final class Planner extends Activity {
   }
 
   private void welcome() {
-    Kit.Sheet s = k.sheet("Escrever").wide(500);
+    Kit.Sheet s = k.sheet(T.s("Write")).wide(500);
     String[][] all = {
-      {"agenda", "Agenda", "Dia, semana e mês, com os feriados. Toque num horário para marcar; o que repete e o que avisa também entram."},
-      {"text", "Da caneta para o texto", "Toque na caneta azul e escreva: dentista, quinta às 15 h. Vira texto, no dia e na hora certos."},
-      {"pen", "Página do dia", "Cada dia tem uma folha para escrever à mão. Ela fica ao lado dos horários."},
-      {"notebook", "Cadernos", "Folhas pautadas, quadriculadas, de partitura e até de roteiro de HQ. Escreva com a caneta ou com o dedo."},
-      {"list", "Listas", "Para riscar: compras, o que ler, o que desenhar. Uma linha com data aparece na agenda."},
-      {"bell", "Lembretes", "Um cartão discreto ou um despertador, mesmo com o tablet dormindo."}
+      {"agenda", T.s("Planner"), T.s("Day, week and month, with the holidays. Touch a time to add something; what repeats and what reminds you goes in too.")},
+      {"text", T.s("From the pen to text"), T.s("Touch the blue pen and write: dentist, Thursday at 3 pm. It becomes text, on the right day and time.")},
+      {"pen", T.s("Page of the day"), T.s("Each day has a sheet to write by hand. It is next to the hours.")},
+      {"notebook", T.s("Notebooks"), T.s("Ruled, squared, music and even comic script sheets. Write with the pen or with your finger.")},
+      {"list", T.s("Lists"), T.s("To cross off: shopping, what to read, what to draw. A line with a date shows up in the planner.")},
+      {"bell", T.s("Reminders"), T.s("A discreet card or an alarm clock, even with the tablet asleep.")}
     };
     for (String[] x : all) {
       LinearLayout r = k.pad(k.row(), 0, 9);
@@ -288,7 +288,7 @@ public final class Planner extends Activity {
       k.add(r, t, 0, -2, 1);
       k.put(s.body, r);
     }
-    s.go("Começar", null, Kit.MAIN, () -> {});
+    s.go(T.s("Start"), null, Kit.MAIN, () -> {});
     s.show();
   }
 }

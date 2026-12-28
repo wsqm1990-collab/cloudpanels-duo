@@ -14,15 +14,15 @@ import java.util.*;
  */
 public final class Practice extends Activity {
   private static final String[][] STEPS = {
-    {"Faça três riscos com a caneta", "Assim o app aprende o tamanho da ponta dela e não a confunde mais com o dedo. Sem caneta, use um dedo."},
-    {"Toque com dois dedos juntos", "Um toque rápido, em qualquer lugar da folha. O último risco some: é o desfazer."},
-    {"Agora, com três dedos juntos", "O risco volta: é o refazer."},
-    {"Aproxime com dois dedos", "Encoste os dois e abra, como numa foto. Fechando os dedos, a folha se afasta."},
-    {"Gire com dois dedos", "Encoste os dois e gire, como quem vira um papel na mesa."},
-    {"Belisque bem depressa", "Feche os dois dedos num movimento só. A folha inteira volta para a tela."},
-    {"Apoie a mão e risque", "Descanse a mão na tela, como no papel, e faça um risco com a caneta. Só ela desenha."}
+    {T.s("Make three strokes with the pen"), T.s("This way the app learns the size of its tip and stops mistaking it for a finger. No pen? Use a finger.")},
+    {T.s("Tap with two fingers together"), T.s("A quick tap, anywhere on the canvas. The last stroke goes away: that is undo.")},
+    {T.s("Now, with three fingers together"), T.s("The stroke comes back: that is redo.")},
+    {T.s("Zoom in with two fingers"), T.s("Put both down and spread them, as on a photo. Closing your fingers moves the canvas away.")},
+    {T.s("Rotate with two fingers"), T.s("Put both down and turn, as if turning a sheet of paper on the table.")},
+    {T.s("Pinch very quickly"), T.s("Close both fingers in a single move. The whole canvas comes back to the screen.")},
+    {T.s("Rest your hand and make a stroke"), T.s("Rest your hand on the screen, as on paper, and make a stroke with the pen. Only the pen draws.")}
   };
-  private static final String[] SHORT = {"a caneta", "desfazer com dois dedos", "refazer com três dedos", "aproximar", "girar", "a folha inteira", "a mão apoiada"};
+  private static final String[] SHORT = {T.s("the pen"), T.s("undo with two fingers"), T.s("redo with three fingers"), T.s("zoom"), T.s("rotate"), T.s("the whole canvas"), T.s("the resting hand")};
   private Kit k;
   private SharedPreferences p;
   private Paper paper;
@@ -89,9 +89,9 @@ public final class Practice extends Activity {
     LinearLayout top = k.pad(k.row(), 6, 4, 10, 4);
     top.setBackgroundColor(0xe60f1722);
     top.setClickable(true);
-    k.add(top, k.icon("back", "Voltar", this::finish), 46, 46);
-    k.add(top, k.one(k.title("Treino dos gestos", 18)), 0, -2, 1);
-    k.add(top, k.button("Números", "info", Kit.GHOST, () -> figures(!figures)), -2, 46);
+    k.add(top, k.icon("back", T.s("Go back"), this::finish), 46, 46);
+    k.add(top, k.one(k.title(T.s("Gesture practice"), 18)), 0, -2, 1);
+    k.add(top, k.button(T.s("Numbers"), "info", Kit.GHOST, () -> figures(!figures)), -2, 46);
     stage.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
     numbers = k.pad(k.text("", 13, 0xffd5e3f2), 14, 11);
     numbers.setTypeface(Typeface.MONOSPACE);
@@ -134,22 +134,22 @@ public final class Practice extends Activity {
     card.setBackgroundColor(Ink.SURFACE);
     title.setTextColor(Ink.TEXT);
     if (step < STEPS.length) {
-      eyebrow.setText(Kit.spaced((step + 1) + " DE " + STEPS.length));
+      eyebrow.setText(Kit.spaced(T.s("{0} OF {1}", step + 1, STEPS.length)));
       title.setText(STEPS[step][0]);
       about.setText(STEPS[step][1]);
-      set(skip, "Não funcionou, pular", () -> next(false));
+      set(skip, T.s("It did not work, skip"), () -> next(false));
       return;
     }
     StringBuilder miss = new StringBuilder();
     for (int i = 0; i < good.length; i++) if (!good[i]) miss.append(miss.length() == 0 ? "" : ", ").append(SHORT[i]);
     boolean all = miss.length() == 0;
-    eyebrow.setText(Kit.spaced(all ? "PRONTO" : "QUASE"));
-    title.setText(all ? "Os gestos estão funcionando" : "Faltou: " + miss);
+    eyebrow.setText(Kit.spaced(all ? T.s("READY") : T.s("ALMOST")));
+    title.setText(all ? T.s("The gestures are working") : T.s("Missing: {0}", miss));
     about.setText(
         all
-            ? "Valem no desenho e nos cadernos. Quatro dedos escondem os botões, e três dedos para baixo abrem copiar e colar."
-            : "Toque em Números, lá em cima, repita o gesto na folha e mande uma foto desta tela para o Claude. É com ela que se conserta.");
-    set(skip, all ? "Começar a desenhar" : "Treinar de novo", all ? this::finish : this::again);
+            ? T.s("They work in drawings and in notebooks. Four fingers hide the buttons, and three fingers down open copy and paste.")
+            : T.s("Touch Numbers, up there, repeat the gesture on the canvas and send a photo of this screen to Claude. That is what helps fix it."));
+    set(skip, all ? T.s("Start drawing") : T.s("Practice again"), all ? this::finish : this::again);
   }
 
   private void set(TextView v, String s, Runnable r) {
@@ -182,9 +182,9 @@ public final class Practice extends Activity {
     marks.invalidate();
     card.setBackgroundColor(0xff22301f);
     title.setTextColor(Ink.LIME);
-    title.setText(which == 0 ? "Isso! Já conheço a sua caneta" : "Isso! Funcionou");
-    skip.setText("Próximo");
-    skip.setContentDescription("Próximo");
+    title.setText(which == 0 ? T.s("Yes! Now I know your pen") : T.s("Yes! It worked"));
+    skip.setText(T.s("Next"));
+    skip.setContentDescription(T.s("Next"));
     k.act(skip, () -> {
       handler.removeCallbacks(ahead);
       next(true);
@@ -214,18 +214,18 @@ public final class Practice extends Activity {
     if (screen.isEmpty()) {
       InputDevice d = e.getDevice();
       InputDevice.MotionRange r = d == null ? null : d.getMotionRange(MotionEvent.AXIS_TOUCH_MAJOR);
-      screen = (d == null ? "?" : d.getName()) + (r == null ? ", sem largura" : ", largura até " + Math.round(r.getMax()));
+      screen = (d == null ? "?" : d.getName()) + (r == null ? T.s(", no width") : T.s(", width up to {0}", Math.round(r.getMax())));
     }
     if (e.getActionMasked() == MotionEvent.ACTION_DOWN) widths.clear();
     for (int i = 0; i < e.getPointerCount(); i++) {
       Integer was = widths.get(e.getPointerId(i));
       widths.put(e.getPointerId(i), Math.max(was == null ? 0 : was, Math.round(e.getTouchMajor(i))));
     }
-    if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) hear("O Android tomou o toque para ele");
+    if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) hear(T.s("Android took the touch for itself"));
     if (e.getActionMasked() != MotionEvent.ACTION_UP) return;
     StringBuilder s = new StringBuilder();
     for (int w : widths.values()) s.append(s.length() == 0 ? "" : ", ").append(w);
-    hear("Encostou: " + widths.size() + (widths.size() == 1 ? " ponto, largura " : " pontos, larguras ") + s + ", " + (e.getEventTime() - e.getDownTime()) + " ms");
+    hear(T.s("Touched: {0}{1}{2}, {3} ms", widths.size(), widths.size() == 1 ? T.s(" point, width ") : T.s(" points, widths "), s, e.getEventTime() - e.getDownTime()));
   }
 
   /** What the screen says, in numbers. Nothing here says who he is or what he draws. */
@@ -233,11 +233,11 @@ public final class Practice extends Activity {
     if (!figures) return;
     StringBuilder s = new StringBuilder();
     Hand h = paper.hand;
-    s.append("Caneta: ").append(h.known == 0 ? "ainda não aprendi" : Math.round(h.usual) + " de largura, " + h.known + " riscos");
-    if (!screen.isEmpty()) s.append("\nTela: ").append(screen);
+    s.append(T.s("Pen: ")).append(h.known == 0 ? T.s("I have not learned it yet") : T.s("{0} wide, {1} strokes", Math.round(h.usual), h.known));
+    if (!screen.isEmpty()) s.append(T.s("\nScreen: ")).append(screen);
     if (e != null && e.getActionMasked() != MotionEvent.ACTION_UP) {
       for (int i = 0; i < e.getPointerCount(); i++)
-        s.append("\nToque ").append(i + 1).append(": largura ").append(Math.round(e.getTouchMajor(i))).append(", maior ").append(Math.round(h.wide(e.getPointerId(i)))).append(", ").append(name(h, e.getPointerId(i)));
+        s.append(T.s("\nTouch ")).append(i + 1).append(T.s(": width ")).append(Math.round(e.getTouchMajor(i))).append(T.s(", largest ")).append(Math.round(h.wide(e.getPointerId(i)))).append(", ").append(name(h, e.getPointerId(i)));
     }
     for (String x : heard) s.append("\n· ").append(x);
     numbers.setText(s);
@@ -245,7 +245,7 @@ public final class Practice extends Activity {
 
   private static String name(Hand h, int id) {
     int n = h.looks(id);
-    return n == Hand.PEN ? "caneta" : n == Hand.PALM ? "mão" : "dedo";
+    return n == Hand.PEN ? T.s("pen") : n == Hand.PALM ? T.s("hand") : T.s("finger");
   }
 
   // ---- The steps, in little pieces -------------------------------------------------------------------------
@@ -287,7 +287,7 @@ public final class Practice extends Activity {
 
     Paper(Paper old) {
       super(Practice.this);
-      setContentDescription("Folha de treino");
+      setContentDescription(T.s("Practice canvas"));
       hand.guard = p.getBoolean("guard", true);
       hand.heard = s -> hear(s);
       if (old != null) {
@@ -461,7 +461,7 @@ public final class Practice extends Activity {
       gone.clear();
       now = null;
       while (ink.size() > 40) ink.remove(0);
-      hear("Um risco" + (e.getPointerCount() > 1 ? ", com a mão apoiada" : "") + ", " + Math.round(long_) + " de comprimento");
+      hear(T.s("One stroke{0}, {1} long", e.getPointerCount() > 1 ? T.s(", with the hand resting") : "", Math.round(long_)));
       if (!real) return;
       if (step == 0 && ++lines >= 3) done(0);
       if (step == 6 && e.getPointerCount() > 1) done(6);
@@ -477,7 +477,7 @@ public final class Practice extends Activity {
       ink.add(now);
       now = null;
       gone.clear();
-      hear("Um ponto da caneta");
+      hear(T.s("One dot from the pen"));
       invalidate();
     }
 
@@ -514,7 +514,7 @@ public final class Practice extends Activity {
     }
 
     public void loose(MotionEvent e, int i, int j, long ms) {
-      hear("Pinça de " + ms + " ms: " + Math.round(zoom * 100) + "%, " + Math.round(turn) + "°");
+      hear(T.s("Pinch of {0} ms: {1}%, {2}°", ms, Math.round(zoom * 100), Math.round(turn)));
       boolean quick = i >= 0 && ms < 330 && zoom < .62f;
       if (quick) {
         whole();

@@ -4,6 +4,7 @@ import android.graphics.*;
 import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.T;
 
 /** A folder, or a collection: a pile of its covers, its name, and how much of it was read. */
 final class Stack extends View {
@@ -56,7 +57,7 @@ final class Stack extends View {
   void show(Pile what) {
     if (pile != what) name = new String[0];
     pile = what;
-    setContentDescription("Pasta " + what.name + ". " + what.note);
+    setContentDescription(T.s("Folder {0}. {1}", what.name, what.note));
     for (int i = 0; i < 3; i++) {
       Book b = i < what.top.size() ? what.top.get(i) : null;
       String id = b == null ? "" : b.id;

@@ -35,11 +35,11 @@ final class Mirror extends FrameLayout {
     tabs = k.row();
     k.add(top, tabs, -2, -2);
     k.push(top);
-    k.add(top, a.icon("fliph", "Espelhar a referência", v -> {
+    k.add(top, a.icon("fliph", T.s("Mirror the reference"), v -> {
       flipped = !flipped;
       place();
     }), 34, 36);
-    k.add(top, a.icon("close", "Fechar a referência", v -> a.mirror(false)), 34, 36);
+    k.add(top, a.icon("close", T.s("Close the reference"), v -> a.mirror(false)), 34, 36);
     k.add(all, top, -1, 40);
     look = new Look();
     k.add(all, look, -1, 0, 1);
@@ -50,7 +50,7 @@ final class Mirror extends FrameLayout {
     ImageView corner = new ImageView(a);
     corner.setImageDrawable(k.glyph("corner", 16, 0xb0dfe7f2));
     corner.setScaleType(ImageView.ScaleType.CENTER);
-    corner.setContentDescription("Tamanho da referência");
+    corner.setContentDescription(T.s("Reference size"));
     addView(corner, new LayoutParams(k.dp(34), k.dp(34), Gravity.RIGHT | Gravity.BOTTOM));
     size(corner);
     fresh();
@@ -58,7 +58,7 @@ final class Mirror extends FrameLayout {
 
   private void names() {
     tabs.removeAllViews();
-    tabs.addView(k.tabs(new String[] {"Folha", "Imagem"}, null, which, n -> {
+    tabs.addView(k.tabs(new String[] {T.s("Canvas"), T.s("Image")}, null, which, n -> {
       if (n == 1 && (picture == null || which == 1)) {
         a.back = this::brought;
         a.ask("image/*", Atelier.MIRROR);
@@ -83,7 +83,7 @@ final class Mirror extends FrameLayout {
       a.handler.post(() -> {
         if (a.ended) return;
         if (got == null) {
-          k.toast("Não foi possível abrir esta imagem.");
+          k.toast(T.s("Could not open this image."));
           return;
         }
         picture = got;
@@ -146,7 +146,7 @@ final class Mirror extends FrameLayout {
 
     Look() {
       super(a);
-      setContentDescription("Referência");
+      setContentDescription(T.s("Reference"));
       pinch = new ScaleGestureDetector(a, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
         public boolean onScale(ScaleGestureDetector s) {
           zoom = Math.max(1, Math.min(8, zoom * s.getScaleFactor()));
@@ -169,7 +169,7 @@ final class Mirror extends FrameLayout {
         p.setTypeface(k.medium);
         p.setTextSize(k.dp(12.5f));
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText("Toque em Imagem para escolher", getWidth() / 2f, getHeight() / 2f, p);
+        c.drawText(T.s("Touch Image to choose"), getWidth() / 2f, getHeight() / 2f, p);
       }
       if (picked) {
         float r = k.dp(20), cy = Math.max(r * 1.2f, y - k.dp(46));

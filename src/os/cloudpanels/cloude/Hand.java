@@ -246,7 +246,7 @@ public final class Hand {
       return;
     }
     two = watch = -1;
-    say("A caneta, com a mão ao lado");
+    say(T.s("The pen, with the hand beside it"));
     if (on) {
       sheet.more(e, i, wayX[k], wayY[k], wayT[k], kept, way[k]);
       state = DRAW;
@@ -279,7 +279,7 @@ public final class Hand {
     begun = false;
     state = TWO;
     moved = true;
-    say("Dois dedos seguram a folha");
+    say(T.s("Two fingers hold the canvas"));
     sheet.grip(e, i, j);
   }
 
@@ -565,7 +565,7 @@ public final class Hand {
         for (int n = 0; n < e.getPointerCount(); n++) if (broad(id(e, n))) tapped = -1; // The hand came and went.
       }
       if (last && tapped > 0 && now - tapAt < 420) {
-        say(tapped == 3 ? "Três dedos juntos" : tapped + " dedos juntos");
+        say(tapped == 3 ? T.s("Three fingers together") : T.s("{0} fingers together", tapped));
         sheet.tap(tapped);
       }
     }
@@ -591,7 +591,7 @@ public final class Hand {
   private void settle(boolean both) {
     state = both ? NONE : REST;
     if (both && !brushed) {
-      say("Dois dedos juntos");
+      say(T.s("Two fingers together"));
       sheet.tap(2);
     } else if (dotted) sheet.dot(dotX, dotY); // It was a dot of the pen, beside the hand that rests.
     dotted = false;

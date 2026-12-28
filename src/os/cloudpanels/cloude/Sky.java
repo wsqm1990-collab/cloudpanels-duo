@@ -11,7 +11,7 @@ import java.util.*;
 final class Sky extends View {
   /** The hero of the owner's comics, on guard; the fox and the robot reading on a cloud; a picture of the owner. */
   static final int GUARD = 0, CLOUDS = 1, MINE = 2;
-  static final String[] NAMES = {"O Guardião", "Nas nuvens", "Uma imagem minha"};
+  static final String[] NAMES = {T.s("The Guardian"), T.s("In the clouds"), T.s("A picture of mine")};
   private static final String[] HOURS = {"noite", "manha", "dia", "tarde"};
   /** So long after somebody touches the tablet, it rests too. */
   private static final int LIFE = 16000;

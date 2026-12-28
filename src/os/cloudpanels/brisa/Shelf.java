@@ -9,7 +9,7 @@ import os.cloudpanels.cloude.*;
 
 /** The brushes, by families, each with a stroke of its own. And the workshop where they are made. */
 final class Shelf {
-  private static final String[] TITLES = {"Pincéis", "Borrar", "Borracha"};
+  private static final String[] TITLES = {T.s("Brushes"), T.s("Smudge"), T.s("Eraser")};
   private static final ExecutorService looks = Executors.newSingleThreadExecutor();
   private static final Map<String, Bitmap> kept = new LinkedHashMap<String, Bitmap>(64, .75f, true) {
     protected boolean removeEldestEntry(Map.Entry<String, Bitmap> e) {
@@ -29,7 +29,7 @@ final class Shelf {
 
   void show(View from) {
     w = new Panel(a, TITLES[a.tool], from, 440);
-    k.add(w.head, k.icon("plus", "Novo pincel", 20, Ink.WARM, 0, this::more), 44, 42);
+    k.add(w.head, k.icon("plus", T.s("New brush~2"), 20, Ink.WARM, 0, this::more), 44, 42);
     LinearLayout in = w.fixed(Math.min(620, k.height() - 140)), r = k.row();
     r.setGravity(Gravity.TOP);
     k.add(in, r, -1, 0, 1);
@@ -49,15 +49,15 @@ final class Shelf {
 
   /** Where a new brush comes from. */
   private void more() {
-    Kit.Sheet s = k.sheet("Novo pincel");
-    s.go("Uma cópia do que está em uso", "brush", Kit.MAIN, () -> {
+    Kit.Sheet s = k.sheet(T.s("New brush~2"));
+    s.go(T.s("A copy of the one in use"), "brush", Kit.MAIN, () -> {
       Brush b = a.brush().twin();
-      b.name = "Meu pincel";
+      b.name = T.s("My brush");
       take(Collections.singletonList(b), true);
     });
-    s.go("Um carimbo, a partir de uma imagem", "image", Kit.SECOND, () -> want("image/*", u -> bring(u, true)));
-    s.go("Trazer pincéis do Procreate", "upload", Kit.SECOND, () -> want("*/*", u -> bring(u, false)));
-    s.say("Para o carimbo, serve um desenho escuro num fundo claro, ou com o fundo transparente. Do Procreate, servem os arquivos .brush e .brushset: vêm a forma, o papel e os números principais, e o traço fica parecido.");
+    s.go(T.s("A stamp, made from an image"), "image", Kit.SECOND, () -> want("image/*", u -> bring(u, true)));
+    s.go(T.s("Bring brushes from Procreate"), "upload", Kit.SECOND, () -> want("*/*", u -> bring(u, false)));
+    s.say(T.s("For the stamp, a dark drawing on a light background works, or one with a transparent background. From Procreate, .brush and .brushset files work: the shape, the paper and the main numbers come along, and the stroke is similar."));
     s.show();
   }
 
@@ -69,7 +69,7 @@ final class Shelf {
 
   /** Reads what he chose, away from the screen. */
   private void bring(android.net.Uri u, boolean picture) {
-    a.busy("Trazendo…");
+    a.busy(T.s("Bringing it in…"));
     a.io.execute(() -> {
       List<Brush> got = new ArrayList<>();
       java.io.File t = null;
@@ -96,7 +96,7 @@ final class Shelf {
       a.handler.post(() -> {
         if (a.ended) return;
         a.idle();
-        if (got.isEmpty()) k.toast(picture ? "Não foi possível abrir esta imagem." : "Não achei pincéis neste arquivo.");
+        if (got.isEmpty()) k.toast(picture ? T.s("Could not open this image.") : T.s("I found no brushes in this file."));
         else take(got, got.size() == 1);
       });
     });
@@ -113,7 +113,7 @@ final class Shelf {
     a.hold(some.get(0));
     if (w != null) w.close();
     if (lab) lab(a.brush());
-    else k.toast(n + " pincéis novos em Meus pincéis");
+    else k.toast(T.s("{0} new brushes in My brushes", n));
   }
 
   private String fresh(String base) {
@@ -133,7 +133,7 @@ final class Shelf {
     if (!names.contains(set)) set = names.iterator().next();
     for (String s : names) {
       boolean on = s.equals(set);
-      TextView t = on ? k.strong(s, 13.5f, Ink.WARM) : k.text(s, 13.5f, Ink.TEXT);
+      TextView t = on ? k.strong(T.name(s), 13.5f, Ink.WARM) : k.text(T.name(s), 13.5f, Ink.TEXT);
       k.pad(t, 11, 12);
       t.setBackground(Ink.touch(k.density, on ? 0x22ffa06a : 0x00101010, 9, 0));
       k.act(t, () -> {
@@ -152,8 +152,8 @@ final class Shelf {
     LinearLayout l = k.pad(k.col(), 11, 7, 6, 8);
     l.setBackground(Ink.touch(k.density, on ? 0xff2b2723 : 0xff101925, 11, on ? 0x80ffa06a : 0xff223044));
     LinearLayout r = k.row();
-    k.add(r, k.one(on ? k.strong(b.name, 13.5f, Ink.WARM) : k.text(b.name, 13.5f, Ink.TEXT)), 0, -2, 1);
-    k.add(r, k.icon("settings", "Ajustar " + b.name, 17, on ? Ink.WARM : Ink.DIM, 0, () -> {
+    k.add(r, k.one(on ? k.strong(b.shown(), 13.5f, Ink.WARM) : k.text(b.shown(), 13.5f, Ink.TEXT)), 0, -2, 1);
+    k.add(r, k.icon("settings", T.s("Adjust {0}", b.shown()), 17, on ? Ink.WARM : Ink.DIM, 0, () -> {
       a.hold(b.id().equals(a.brush().id()) ? a.brush() : b);
       w.close();
       lab(a.brush());
@@ -163,7 +163,7 @@ final class Shelf {
     v.setScaleType(ImageView.ScaleType.FIT_XY);
     k.add(l, v, -1, 48);
     look(a, b, v);
-    l.setContentDescription(b.name);
+    l.setContentDescription(b.shown());
     k.act(l, () -> {
       a.hold(b);
       w.close();
@@ -210,80 +210,80 @@ final class Shelf {
 
   // ---- The workshop --------------------------------------------------------------------------------------------
 
-  static final String[] SHAPES = {"Redondo", "Carvão", "Cerdas", "Respingo", "Chato", "Spray", "Folha", "Faísca", "Capim", "Nuvem", "Bolha", "Tinta", "Óleo", "Fios"};
-  static final String[] GRAINS = {"Liso", "Papel", "Papel grosso", "Tecido", "Grão", "Retícula", "Hachura", "Madeira", "Mancha", "Reboco", "Trama"};
+  static final String[] SHAPES = {T.s("Round"), T.s("Charcoal"), T.s("Bristles"), T.s("Splatter"), T.s("Flat"), T.s("Spray"), T.s("Canvas"), T.s("Spark"), T.s("Grass"), T.s("Cloud"), T.s("Bubble"), T.s("Ink~2"), T.s("Oil"), T.s("Strands")};
+  static final String[] GRAINS = {T.s("Smooth"), T.s("Paper"), T.s("Rough paper"), T.s("Fabric"), T.s("Grain"), T.s("Halftone"), T.s("Hatching"), T.s("Wood"), T.s("Stain"), T.s("Plaster"), T.s("Weave")};
 
   /** Every number of a brush, and a place to try it. */
   private void lab(Brush b) {
-    Panel q = new Panel(a, b.name, null, 560);
+    Panel q = new Panel(a, b.shown(), null, 560);
     Brush was = b.twin();
     LinearLayout in = q.body;
     Trial t = new Trial(b);
     k.add(in, t, -1, 150);
     k.gap(in, 6);
-    k.put(in, k.text("Risque aqui para experimentar.", 12.5f, Ink.DIM));
-    q.title(in, "Forma");
+    k.put(in, k.text(T.s("Scribble here to try it."), 12.5f, Ink.DIM));
+    q.title(in, T.s("Shape~2"));
     k.put(in, picks(q, false, b, t));
-    dial(q, b, t, "Dureza", Engine.HARD, 0, 100, 100, "%");
-    dial(q, b, t, "Achatamento", Engine.ROUND, 5, 100, 100, "%");
-    dial(q, b, t, "Ângulo", Engine.ANGLE, -90, 90, 180 / (float) Math.PI, "°");
-    k.setting(in, null, "Seguir o traço", "A forma gira com a direção da mão.", k.flip("Seguir o traço", b.n[Engine.FOLLOW] > 0, yes -> {
+    dial(q, b, t, T.s("Hardness"), Engine.HARD, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Flatness"), Engine.ROUND, 5, 100, 100, "%");
+    dial(q, b, t, T.s("Angle"), Engine.ANGLE, -90, 90, 180 / (float) Math.PI, "°");
+    k.setting(in, null, T.s("Follow the stroke"), T.s("The shape turns with the direction of the hand."), k.flip(T.s("Follow the stroke"), b.n[Engine.FOLLOW] > 0, yes -> {
       b.n[Engine.FOLLOW] = yes ? 1 : 0;
       t.again();
     }));
-    q.title(in, "Traço");
-    dial(q, b, t, "Espaço entre marcas", Engine.SPACING, 1, 200, 100, "%");
-    dial(q, b, t, "Espalhar", Engine.SCATTER, 0, 200, 100, "%");
-    dial(q, b, t, "Estabilizar a mão", Engine.SMOOTH, 0, 100, 100, "%");
-    dial(q, b, t, "Marcas por passo", Engine.COUNT, 1, 8, 1, "");
-    q.title(in, "Pontas");
-    dial(q, b, t, "Afinar no começo", Engine.TIN, 0, 20, 1, "×");
-    dial(q, b, t, "Afinar no fim", Engine.TOUT, 0, 20, 1, "×");
-    dial(q, b, t, "Tamanho na ponta", Engine.TSIZE, 0, 100, 100, "%");
-    dial(q, b, t, "Força na ponta", Engine.TALPHA, 0, 100, 100, "%");
-    q.title(in, "Papel");
+    q.title(in, T.s("Stroke"));
+    dial(q, b, t, T.s("Space between marks"), Engine.SPACING, 1, 200, 100, "%");
+    dial(q, b, t, T.s("Scatter"), Engine.SCATTER, 0, 200, 100, "%");
+    dial(q, b, t, T.s("Steady the hand"), Engine.SMOOTH, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Marks per step"), Engine.COUNT, 1, 8, 1, "");
+    q.title(in, T.s("Tips"));
+    dial(q, b, t, T.s("Taper at the start"), Engine.TIN, 0, 20, 1, "×");
+    dial(q, b, t, T.s("Taper at the end"), Engine.TOUT, 0, 20, 1, "×");
+    dial(q, b, t, T.s("Size at the tip"), Engine.TSIZE, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Strength at the tip"), Engine.TALPHA, 0, 100, 100, "%");
+    q.title(in, T.s("Paper"));
     k.put(in, picks(q, true, b, t));
-    dial(q, b, t, "Quanto aparece", Engine.GDEPTH, 0, 100, 100, "%");
-    dial(q, b, t, "Tamanho do papel", Engine.GSCALE, 20, 400, 100, "%");
-    dial(q, b, t, "Contraste do papel", Engine.GCONTRAST, 0, 100, 100, "%");
-    k.setting(in, null, "Relevo", "A tinta pega só no alto do papel, como lápis e giz.", k.flip("Relevo", b.n[Engine.GHEIGHT] > 0, yes -> {
+    dial(q, b, t, T.s("How much shows"), Engine.GDEPTH, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Paper size"), Engine.GSCALE, 20, 400, 100, "%");
+    dial(q, b, t, T.s("Paper contrast"), Engine.GCONTRAST, 0, 100, 100, "%");
+    k.setting(in, null, T.s("Relief"), T.s("The ink only takes on the high parts of the paper, like pencil and chalk."), k.flip(T.s("Relief"), b.n[Engine.GHEIGHT] > 0, yes -> {
       b.n[Engine.GHEIGHT] = yes ? 1 : 0;
       t.again();
     }));
-    q.title(in, "Tinta");
-    dial(q, b, t, "Fluxo", Engine.FLOW, 1, 100, 100, "%");
-    dial(q, b, t, "Transparência do traço", Engine.OPACITY, 5, 100, 100, "%");
-    k.setting(in, null, "Camada única", "O traço não escurece onde passa duas vezes.", k.flip("Camada única", b.n[Engine.GLAZE] > 0, yes -> {
+    q.title(in, T.s("Ink~2"));
+    dial(q, b, t, T.s("Flow"), Engine.FLOW, 1, 100, 100, "%");
+    dial(q, b, t, T.s("Stroke transparency"), Engine.OPACITY, 5, 100, 100, "%");
+    k.setting(in, null, T.s("Single coat"), T.s("The stroke does not get darker where it passes twice."), k.flip(T.s("Single coat"), b.n[Engine.GLAZE] > 0, yes -> {
       b.n[Engine.GLAZE] = yes ? 1 : 0;
       t.again();
     }));
-    dial(q, b, t, "Misturar com o que está embaixo", Engine.WET, 0, 100, 100, "%");
-    dial(q, b, t, "Puxar a cor de baixo", Engine.PULL, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Mix with what is below"), Engine.WET, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Pull the color from below"), Engine.PULL, 0, 100, 100, "%");
     TextView[] mode = new TextView[1];
-    mode[0] = k.select(Work.MODES[(int) b.n[Engine.BLEND]], () -> k.choose("Mesclagem do pincel", Arrays.asList(Work.MODES), (int) b.n[Engine.BLEND], n -> {
+    mode[0] = k.select(Work.MODES[(int) b.n[Engine.BLEND]], () -> k.choose(T.s("Brush blending"), Arrays.asList(Work.MODES), (int) b.n[Engine.BLEND], n -> {
       b.n[Engine.BLEND] = n;
       mode[0].setText(Work.MODES[n]);
       t.again();
     }));
-    k.setting(in, null, "Mesclagem", null, mode[0]);
-    q.title(in, "Variação");
-    dial(q, b, t, "Tamanho", Engine.JSIZE, 0, 100, 100, "%");
-    dial(q, b, t, "Força", Engine.JALPHA, 0, 100, 100, "%");
-    dial(q, b, t, "Giro", Engine.JANGLE, 0, 100, 100, "%");
-    dial(q, b, t, "Matiz", Engine.HUE, 0, 100, 100, "%");
-    dial(q, b, t, "Saturação", Engine.SAT, 0, 100, 100, "%");
-    dial(q, b, t, "Brilho", Engine.VAL, 0, 100, 100, "%");
-    q.title(in, "Velocidade da mão");
-    k.put(in, k.text("A caneta deste tablet não sente força. A velocidade faz esse papel: para a esquerda, rápido fica mais fino ou mais fraco.", 12.5f, Ink.DIM));
-    dial(q, b, t, "Muda o tamanho", Engine.VSIZE, -100, 100, 100, "%");
-    dial(q, b, t, "Muda a força", Engine.VALPHA, -100, 100, 100, "%");
-    q.title(in, "Limites");
-    q.dial(in, "Menor tamanho", 1, 100, Math.max(1, Math.round(b.least)), " px", (v, up) -> b.least = Math.min(v, b.most - 1));
-    q.dial(in, "Maior tamanho", 5, 800, Math.round(b.most), " px", (v, up) -> b.most = Math.max(v, b.least + 1));
+    k.setting(in, null, T.s("Blending"), null, mode[0]);
+    q.title(in, T.s("Variation"));
+    dial(q, b, t, T.s("Size"), Engine.JSIZE, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Strength"), Engine.JALPHA, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Rotation"), Engine.JANGLE, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Hue"), Engine.HUE, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Saturation"), Engine.SAT, 0, 100, 100, "%");
+    dial(q, b, t, T.s("Brightness"), Engine.VAL, 0, 100, 100, "%");
+    q.title(in, T.s("Hand speed"));
+    k.put(in, k.text(T.s("This tablet's pen does not feel pressure. Speed plays that part: to the left, faster gets thinner or lighter."), 12.5f, Ink.DIM));
+    dial(q, b, t, T.s("Changes the size"), Engine.VSIZE, -100, 100, 100, "%");
+    dial(q, b, t, T.s("Changes the strength"), Engine.VALPHA, -100, 100, 100, "%");
+    q.title(in, T.s("Limits"));
+    q.dial(in, T.s("Smallest size"), 1, 100, Math.max(1, Math.round(b.least)), " px", (v, up) -> b.least = Math.min(v, b.most - 1));
+    q.dial(in, T.s("Largest size"), 5, 800, Math.round(b.most), " px", (v, up) -> b.most = Math.max(v, b.least + 1));
     k.gap(in, 12);
     if (b.own) {
       LinearLayout r = k.row();
-      k.add(r, k.button("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do pincel", "Nome", b.name, "Salvar", s -> {
+      k.add(r, k.button(T.s("Rename"), "edit", Kit.SECOND, () -> k.ask(T.s("Brush name"), T.s("Name"), b.name, T.s("Save"), s -> {
         if (s.trim().isEmpty()) return;
         String old = b.name, id = b.id();
         b.name = "";
@@ -295,7 +295,7 @@ final class Shelf {
         lab(b);
       })), 0, 46, 1);
       k.gap(r, 9);
-      k.add(r, k.button("Apagar", "trash", Kit.DANGER, () -> k.confirm("Apagar “" + b.name + "”?", "Os desenhos feitos com ele não mudam.", "Apagar", Kit.DANGER, () -> {
+      k.add(r, k.button(T.s("Delete"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", b.name), T.s("Drawings made with it do not change."), T.s("Delete"), Kit.DANGER, () -> {
         for (Iterator<Brush> i = a.mine.iterator(); i.hasNext(); ) if (i.next().id().equals(b.id())) i.remove();
         Brush.keep(a.p, a.mine);
         q.onClose = null;
@@ -305,21 +305,21 @@ final class Shelf {
       k.put(in, r);
       k.gap(in, 8);
     }
-    k.put(in, k.button(b.own ? "Fazer outro a partir deste" : "Salvar como pincel meu", "plus", Kit.MAIN, () -> {
+    k.put(in, k.button(b.own ? T.s("Make another from this one") : T.s("Save as my brush"), "plus", Kit.MAIN, () -> {
       Brush c = b.twin();
       c.set = Brush.MINE;
       c.own = true;
-      c.name = fresh(b.name);
+      c.name = fresh(b.shown());
       a.mine.add(c);
       Brush.keep(a.p, a.mine);
       a.hold(c);
       q.onClose = null;
       q.close();
-      k.toast("“" + c.name + "” está em Meus pincéis");
+      k.toast(T.s("“{0}” is in My brushes", c.name));
     }));
     if (!b.own) {
       k.gap(in, 8);
-      k.put(in, k.button("Voltar como era", "reset", Kit.SECOND, () -> {
+      k.put(in, k.button(T.s("Back to how it was"), "reset", Kit.SECOND, () -> {
         for (Brush o : a.library) if (o.id().equals(b.id())) a.hold(o);
         q.onClose = null;
         q.close();
@@ -330,7 +330,7 @@ final class Shelf {
       if (b.own) {
         for (int i = 0; i < a.mine.size(); i++) if (a.mine.get(i).id().equals(b.id())) a.mine.set(i, b.twin());
         Brush.keep(a.p, a.mine);
-      } else if (!Arrays.equals(was.n, b.n) || was.tip != b.tip || was.paper != b.paper) k.toast("Ajustado só até você trocar de pincel. Para guardar, use Salvar como pincel meu.");
+      } else if (!Arrays.equals(was.n, b.n) || was.tip != b.tip || was.paper != b.paper) k.toast(T.s("Adjusted only until you change brushes. To keep it, use Save as my brush."));
       a.keepTools();
       a.update();
     };
@@ -355,7 +355,7 @@ final class Shelf {
     ImageView[] all = new ImageView[names.length + 1];
     String own = grain ? b.paper : b.tip;
     if (own != null) {
-      ImageView v = all[names.length] = cell(r, "A que veio", true);
+      ImageView v = all[names.length] = cell(r, T.s("The one it came with"), true);
       byte[] px = Tips.read(own);
       if (px != null) {
         int[] c = new int[64 * 64];
@@ -384,9 +384,9 @@ final class Shelf {
         t.again();
       });
     }
-    ImageView more = cell(r, "Imagem", false);
+    ImageView more = cell(r, T.s("Image"), false);
     more.setImageDrawable(k.glyph("plus", 24, Ink.WARM));
-    more.setContentDescription(grain ? "Papel de uma imagem" : "Forma de uma imagem");
+    more.setContentDescription(grain ? T.s("Paper from an image") : T.s("Shape from an image"));
     k.act(more, () -> {
       q.onClose = null;
       q.close();
@@ -417,7 +417,7 @@ final class Shelf {
 
   /** The brush gets the shape, or the paper, of a picture. */
   private void dress(Brush b, boolean grain, android.net.Uri u) {
-    a.busy("Trazendo a imagem…");
+    a.busy(T.s("Bringing the image…"));
     a.io.execute(() -> {
       String id = null;
       try {
@@ -431,7 +431,7 @@ final class Shelf {
       a.handler.post(() -> {
         if (a.ended) return;
         a.idle();
-        if (got == null) k.toast("Não foi possível abrir esta imagem.");
+        if (got == null) k.toast(T.s("Could not open this image."));
         else if (grain) {
           b.paper = got;
           if (b.n[Engine.GDEPTH] == 0) b.n[Engine.GDEPTH] = 1;
@@ -458,7 +458,7 @@ final class Shelf {
     Trial(Brush b) {
       super(a);
       this.b = b;
-      setContentDescription("Lugar para experimentar");
+      setContentDescription(T.s("Place to try it"));
     }
 
     protected void onSizeChanged(int nw, int nh, int ow, int oh) {

@@ -5,10 +5,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.*;
 import java.io.*;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import os.cloudpanels.cloude.Clock;
 import os.cloudpanels.cloude.Gate;
+import os.cloudpanels.cloude.T;
 
 /**
  * The numbers of the maintenance screen: speed, memory and room. Nothing about what is read: no
@@ -26,23 +26,23 @@ public final class Health {
     List<String[]> out = new ArrayList<>();
     Runtime r = Runtime.getRuntime();
     long mb = ArchiveIndex.MB;
-    out.add(new String[] {"Memória do app", (r.totalMemory() - r.freeMemory()) / mb + " de " + r.maxMemory() / mb + " MB"});
-    out.add(new String[] {"Livre no tablet", Links.size(c.getFilesDir().getUsableSpace())});
+    out.add(new String[] {T.s("App memory"), T.s("{0} of {1} MB", (r.totalMemory() - r.freeMemory()) / mb, r.maxMemory() / mb)});
+    out.add(new String[] {T.s("Free on the tablet"), Links.size(c.getFilesDir().getUsableSpace())});
     Saver.Room room = Saver.room(c, 0);
-    out.add(new String[] {"Livre no cartão", room != null && room.card ? Links.size(room.free) : "sem cartão"});
+    out.add(new String[] {T.s("Free on the card"), room != null && room.card ? Links.size(room.free) : T.s("no card")});
     long saved = 0;
     int n = 0;
     for (Saver.Copy k : Saver.copies(c)) {
       saved += k.size;
       n++;
     }
-    out.add(new String[] {"HQs salvas", n == 0 ? "nenhuma" : n + "   ·   " + Links.size(saved)});
-    out.add(new String[] {"Guardado para abrir rápido", Links.size(new Stash(c).size())});
+    out.add(new String[] {T.s("Saved comics"), n == 0 ? T.s("none") : n + "   ·   " + Links.size(saved)});
+    out.add(new String[] {T.s("Kept to open fast"), Links.size(new Stash(c).size())});
     String speed = Meter.speed();
-    if (!speed.isEmpty()) out.add(new String[] {"Velocidade do MEGA", speed});
-    for (String[] l : Meter.lines()) out.add(new String[] {l[0], l[1] + "   ·   até " + l[2]});
+    if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});
+    for (String[] l : Meter.lines()) out.add(new String[] {l[0], T.s("{0}   ·   up to {1}", l[1], l[2])});
     File fall = file(c);
-    if (fall.isFile()) out.add(new String[] {"Fechou sozinho em", new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(fall.lastModified()))});
+    if (fall.isFile()) out.add(new String[] {T.s("Closed by itself on"), T.when(fall.lastModified(), false)});
     return out;
   }
 
@@ -76,7 +76,7 @@ public final class Health {
       int times = left.equals(p.getString("mesaCaiu", "")) ? p.getInt("mesaVezes", 0) : 0;
       if (!p.getBoolean("disse", false)) {
         try {
-          Stash.write(file(app), (head(app) + "\nsem aviso, com um desenho ou um caderno na tela: motor de desenho, memória ou bateria\n").getBytes("UTF-8"));
+          Stash.write(file(app), (T.s("{0}\nwithout warning, with a drawing or a notebook on the screen: drawing engine, memory or battery\n", head(app))).getBytes("UTF-8"));
         } catch (Exception full) {
           // It is only a note.
         }
@@ -141,10 +141,10 @@ public final class Health {
   private static String told(Context c, Thread t, Throwable e, long open) {
     StringBuilder s = new StringBuilder(head(c));
     Runtime r = Runtime.getRuntime();
-    s.append("\naberto havia ").append(open / 1000).append(" s   memória ").append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB);
-    s.append(" de ").append(r.maxMemory() / ArchiveIndex.MB).append(" MB   linha ").append(t.getName()).append('\n');
+    s.append(T.s("\nopen for ")).append(open / 1000).append(T.s(" s   memory ")).append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB);
+    s.append(T.s(" of ")).append(r.maxMemory() / ArchiveIndex.MB).append(T.s(" MB   line ")).append(t.getName()).append('\n');
     for (int depth = 0; e != null && depth < 4; depth++, e = e.getCause()) {
-      s.append(depth == 0 ? "\n" : "\ncausa: ").append(e.getClass().getName()).append('\n');
+      s.append(depth == 0 ? "\n" : T.s("\ncause: ")).append(e.getClass().getName()).append('\n');
       StackTraceElement[] at = e.getStackTrace();
       for (int i = 0; i < Math.min(12, at.length); i++)
         s.append(' ').append(at[i].getClassName().replace("os.cloudpanels.", "")).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber()).append('\n');
@@ -246,13 +246,13 @@ public final class Health {
       Runtime r = Runtime.getRuntime();
       long[] now = cpu();
       StringBuilder s = new StringBuilder(first);
-      s.append("\ntela ").append(on).append("   sem responder por ").append(String.format(Locale.US, "%.1f s", ms / 1000f)).append(over ? "" : ", e ainda parada");
-      s.append("\nmemória ").append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB).append(" de ").append(r.maxMemory() / ArchiveIndex.MB).append(" MB   tablet livre ").append(free()).append(" MB");
-      if (now[1] > before[1]) s.append("   processador: app ").append(100 * (now[0] - before[0]) / (now[1] - before[1])).append("%, tudo ").append(100 * (now[2] - before[2]) / (now[1] - before[1])).append('%');
+      s.append(T.s("\nscreen ")).append(on).append(T.s("   not responding for ")).append(String.format(Locale.US, "%.1f s", ms / 1000f)).append(over ? "" : T.s(", and still stuck"));
+      s.append(T.s("\nmemory ")).append((r.totalMemory() - r.freeMemory()) / ArchiveIndex.MB).append(T.s(" of ")).append(r.maxMemory() / ArchiveIndex.MB).append(T.s(" MB   tablet free ")).append(free()).append(" MB");
+      if (now[1] > before[1]) s.append(T.s("   processor: app ")).append(100 * (now[0] - before[0]) / (now[1] - before[1])).append(T.s("%, everything ")).append(100 * (now[2] - before[2]) / (now[1] - before[1])).append('%');
       s.append('\n');
       List<Map.Entry<String, Integer>> all = new ArrayList<>(where.entrySet());
       Collections.sort(all, (x, y) -> y.getValue() - x.getValue());
-      for (int i = 0; i < Math.min(4, all.size()); i++) s.append('\n').append(all.get(i).getValue()).append(" de ").append(looks).append(": ").append(all.get(i).getKey());
+      for (int i = 0; i < Math.min(4, all.size()); i++) s.append('\n').append(all.get(i).getValue()).append(T.s(" of ")).append(looks).append(": ").append(all.get(i).getKey());
       return s.append(others).toString();
     }
 
@@ -281,7 +281,7 @@ public final class Health {
         String where = "";
         for (StackTraceElement x : e.getValue()) if (where.isEmpty() && x.getClassName().startsWith("os.cloudpanels.") && !x.getClassName().contains("$$")) where = x.getClassName().replace("os.cloudpanels.", "") + "." + x.getMethodName() + ":" + x.getLineNumber();
         if (where.isEmpty()) continue;
-        s.append(n++ == 0 ? "\n\nao mesmo tempo:" : "").append("\n").append(t.getName()).append(' ').append(t.getState()).append(' ').append(where);
+        s.append(n++ == 0 ? T.s("\n\nat the same time:") : "").append("\n").append(t.getName()).append(' ').append(t.getState()).append(' ').append(where);
       }
       return s.toString();
     }
@@ -325,7 +325,7 @@ public final class Health {
       p.edit().putLong("reclamou", f.lastModified()).apply();
       try (BufferedReader in = new BufferedReader(new FileReader(f), 32768)) {
         String told = complaint(in, app.getPackageName());
-        if (told != null) write(app, "aviso do Android " + told, Health.stopped(app));
+        if (told != null) write(app, T.s("Android notice {0}", told), Health.stopped(app));
       } catch (IOException | RuntimeException unreadable) {
         // It was only to know more.
       }
@@ -397,7 +397,7 @@ public final class Health {
     } catch (Exception unknown) {
       // It goes without.
     }
-    return new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date()) + "   versão " + version + "   Android " + Build.VERSION.RELEASE + "   " + Build.MODEL;
+    return T.s("{0}   version {1}   Android {2}   {3}", T.when(System.currentTimeMillis(), true), version, Build.VERSION.RELEASE, Build.MODEL);
   }
 
   /** Whether MEGA and the sync account answer from here. Nothing is sent. */
@@ -420,10 +420,10 @@ public final class Health {
     long at = SystemClock.elapsedRealtime();
     try {
       t.run();
-      return "respondeu em " + (SystemClock.elapsedRealtime() - at) + " ms";
+      return T.s("answered in {0} ms", SystemClock.elapsedRealtime() - at);
     } catch (Throwable e) {
       android.util.Log.w("duo", "conexão", e);
-      return Trouble.passes(e) ? "sem resposta" : "falhou (" + e.getClass().getSimpleName() + ")";
+      return Trouble.passes(e) ? T.s("no answer") : T.s("failed ({0})", e.getClass().getSimpleName());
     }
   }
 

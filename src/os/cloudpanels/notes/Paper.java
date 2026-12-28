@@ -2,12 +2,13 @@ package os.cloudpanels.notes;
 
 import android.graphics.*;
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /** The papers: what is printed on a page before anybody writes. */
 final class Paper {
   static final int PLAIN = 0, LINES = 1, SQUARES = 2, DOTS = 3, DAY = 4, LIST = 5, CORNELL = 6, STORY = 7, WEEK = 8, MUSIC = 9;
-  static final String[] NAMES = {"Liso", "Pautado", "Quadriculado", "Pontilhado", "Dia", "Lista", "Estudo", "Roteiro de HQ", "Semana", "Partitura"};
-  static final String[] TINTS = {"Creme", "Branco", "Azul claro", "Noite"};
+  static final String[] NAMES = {T.s("Smooth"), T.s("Ruled"), T.s("Squared"), T.s("Dotted"), T.s("Day"), T.s("List"), T.s("Study"), T.s("Comic script"), T.s("Week"), T.s("Music")};
+  static final String[] TINTS = {T.s("Cream"), T.s("White"), T.s("Light blue"), T.s("Night")};
   private static final int[] BACK = {0xfff7f1e3, 0xffffffff, 0xffeaf2f8, 0xff151d28}, LINE = {0xffd9cdb2, 0xffd3dae3, 0xffc0d3e2, 0xff2d3a4b}, STRONG = {0xffc9ae7c, 0xffaebccc, 0xff95b5cf, 0xff48607b}, WORD = {0xff9c8a62, 0xff8794a5, 0xff6f93b2, 0xff7f93ab};
   /** Between two lines, and where the first one is. */
   static final float GAP = 57, TOP = 128;
@@ -89,9 +90,9 @@ final class Paper {
         c.drawLine(280, 92, 280, h - 300, q);
         c.drawLine(0, 92, w, 92, q);
         c.drawLine(0, h - 300, w, h - 300, q);
-        c.drawText("Assunto", 26, 60, t);
-        c.drawText("Perguntas", 26, 132, t);
-        c.drawText("Resumo", 26, h - 262, t);
+        c.drawText(T.s("Subject"), 26, 60, t);
+        c.drawText(T.s("Questions"), 26, 132, t);
+        c.drawText(T.s("Summary"), 26, h - 262, t);
         break;
       case STORY: {
         q.setStyle(Paint.Style.STROKE);
@@ -99,14 +100,14 @@ final class Paper {
         for (int i = 0; i < 3; i++) {
           float y = 96 + i * 498;
           c.drawRect(34, y, 556, y + 440, q);
-          c.drawText("Quadro", 590, y + 26, t);
+          c.drawText(T.s("Frame"), 590, y + 26, t);
           for (int j = 0; j < 7; j++) c.drawLine(590, y + 82 + j * GAP, w - 30, y + 82 + j * GAP, p);
         }
-        c.drawText("Página", 34, 62, t);
+        c.drawText(T.s("Page"), 34, 62, t);
         break;
       }
       case WEEK: {
-        String[] d = {"domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado", "notas"};
+        String[] d = {T.s("Sunday"), T.s("Monday~3"), T.s("Tuesday~2"), T.s("Wednesday~2"), T.s("Thursday~2"), T.s("Friday~2"), T.s("Saturday"), T.s("notes")};
         float cw = (w - 60) / 2f, ch = (h - 70) / 4f;
         for (int i = 0; i < 8; i++) {
           float x = 22 + (i % 2) * (cw + 16), y = 36 + (i / 2) * ch;

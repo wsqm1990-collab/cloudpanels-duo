@@ -25,10 +25,10 @@ final class Books {
   View view() {
     boolean narrow = k.width() < 460;
     LinearLayout v = k.col();
-    LinearLayout mine = a.head(v, "Cadernos", null);
-    k.add(mine, k.icon("find", "Procurar", 22, Ink.MUTED, 0, a::find), 46, 46);
+    LinearLayout mine = a.head(v, T.s("Notebooks"), null);
+    k.add(mine, k.icon("find", T.s("Search"), 22, Ink.MUTED, 0, a::find), 46, 46);
     k.gap(mine, 6);
-    k.add(mine, k.button(narrow ? "" : "Novo", "plus", Kit.MAIN, this::fresh), -2, 44).setContentDescription("Novo caderno");
+    k.add(mine, k.button(narrow ? "" : T.s("New~2"), "plus", Kit.MAIN, this::fresh), -2, 44).setContentDescription(T.s("New notebook"));
     ScrollView s = new ScrollView(a);
     s.setVerticalFadingEdgeEnabled(false);
     LinearLayout in = k.pad(k.col(), narrow ? 14 : 22, 12, narrow ? 14 : 22, 24);
@@ -47,7 +47,7 @@ final class Books {
     }
     if (all.isEmpty()) {
       k.gap(in, 24);
-      k.put(in, k.text("Um caderno tem as páginas que você quiser, no papel que você quiser. Lá dentro, um toque com dois dedos desfaz, e o botão de volume vira a página.", 14.5f, Ink.MUTED));
+      k.put(in, k.text(T.s("A notebook has as many pages as you want, on the paper you want. Inside, a tap with two fingers undoes, and the volume button turns the page."), 14.5f, Ink.MUTED));
     }
     return v;
   }
@@ -59,8 +59,8 @@ final class Books {
     k.gap(c, 9);
     k.put(c, k.most(k.strong(b.name, 14.5f, Ink.TEXT), 2));
     k.gap(c, 2);
-    k.put(c, k.text(b.pages.size() + (b.pages.size() == 1 ? " página" : " páginas"), 12.5f, Ink.DIM));
-    c.setContentDescription("Caderno " + b.name);
+    k.put(c, k.text(b.pages.size() + (b.pages.size() == 1 ? T.s(" page") : T.s(" pages")), 12.5f, Ink.DIM));
+    c.setContentDescription(T.s("Notebook {0}", b.name));
     k.act(c, () -> open(b));
     k.hold(c, () -> options(b));
     return c;
@@ -75,8 +75,8 @@ final class Books {
     v.setImageDrawable(k.glyph("plus", 30, Ink.SKY));
     k.add(c, v, 32, 32);
     k.gap(c, 9);
-    k.add(c, k.text("Caderno novo", 13.5f, Ink.MUTED), -2, -2);
-    c.setContentDescription("Caderno novo");
+    k.add(c, k.text(T.s("New notebook~2"), 13.5f, Ink.MUTED), -2, -2);
+    c.setContentDescription(T.s("New notebook~2"));
     k.act(c, this::fresh);
     return c;
   }
@@ -140,8 +140,8 @@ final class Books {
   }
 
   private void fresh() {
-    Kit.Sheet s = k.sheet("Caderno novo").wide(500);
-    EditText e = k.field("Nome", "", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 50);
+    Kit.Sheet s = k.sheet(T.s("New notebook~2")).wide(500);
+    EditText e = k.field(T.s("Name"), "", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 50);
     e.setSingleLine();
     k.put(s.body, e);
     k.gap(s.body, 14);
@@ -154,7 +154,7 @@ final class Books {
       k.add(r, new Cover(v[0], "", null), 92, 126);
       k.gap(r, 16);
       LinearLayout c = k.col();
-      k.put(c, k.text("Capa", 13, Ink.DIM));
+      k.put(c, k.text(T.s("Cover"), 13, Ink.DIM));
       k.gap(c, 4);
       LinearLayout q = k.row();
       for (int x : Notebook.COVERS) {
@@ -162,7 +162,7 @@ final class Books {
         View d = new View(a);
         d.setBackground(Ink.box(k.density, x, 12, v[0] == x ? 0xffffffff : 0));
         f.addView(d, new FrameLayout.LayoutParams(k.dp(25), k.dp(25), Gravity.CENTER));
-        f.setContentDescription("Cor da capa");
+        f.setContentDescription(T.s("Cover color"));
         k.act(f, () -> {
           v[0] = x;
           fill[0].run();
@@ -171,7 +171,7 @@ final class Books {
       }
       k.put(c, q);
       k.gap(c, 8);
-      k.put(c, k.select("Papel: " + Paper.NAMES[v[1]] + ", " + Paper.TINTS[v[2]].toLowerCase(new Locale("pt")), () -> Writer.papers(k, "Papel do caderno", v[1], v[2], (kind, tint) -> {
+      k.put(c, k.select(T.s("Paper: {0}, {1}", Paper.NAMES[v[1]], Paper.TINTS[v[2]].toLowerCase(T.locale)), () -> Writer.papers(k, T.s("Notebook paper"), v[1], v[2], (kind, tint) -> {
         v[1] = kind;
         v[2] = tint;
         fill[0].run();
@@ -180,14 +180,14 @@ final class Books {
       k.put(in, r);
     };
     fill[0].run();
-    s.go("Criar", "check", Kit.MAIN, () -> {
+    s.go(T.s("Create"), "check", Kit.MAIN, () -> {
       String n = e.getText().toString().trim();
       try {
         Notebook b = Notebook.fresh(a, n.isEmpty() ? next() : n, v[0], v[1], v[2]);
         a.p.edit().putInt("papel", v[1]).putInt("papelCor", v[2]).apply();
         open(b);
       } catch (IOException x) {
-        k.toast("Não foi possível criar. Veja se há espaço no tablet.");
+        k.toast(T.s("Could not create it. Check whether there is room on the tablet."));
       }
     });
     s.show();
@@ -197,8 +197,8 @@ final class Books {
     int n = 1;
     Set<String> names = new HashSet<>();
     for (Notebook b : Notebook.all(a)) names.add(b.name);
-    while (names.contains("Caderno " + n)) n++;
-    return "Caderno " + n;
+    while (names.contains(T.s("Notebook {0}", n))) n++;
+    return T.s("Notebook {0}", n);
   }
 
   private void options(Notebook b) {
@@ -209,7 +209,7 @@ final class Books {
       View v = new View(a);
       v.setBackground(Ink.box(k.density, c, 14, b.cover == c ? 0xffffffff : 0));
       f.addView(v, new FrameLayout.LayoutParams(k.dp(27), k.dp(27), Gravity.CENTER));
-      f.setContentDescription("Cor da capa");
+      f.setContentDescription(T.s("Cover color"));
       k.act(f, () -> {
         b.cover = c;
         s.close();
@@ -218,13 +218,13 @@ final class Books {
       k.add(r, f, 0, 46, 1);
     }
     k.put(s.body, r);
-    s.go("Abrir", "pen", Kit.MAIN, () -> open(b));
-    s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do caderno", "Nome", b.name, "Salvar", n -> {
+    s.go(T.s("Open"), "pen", Kit.MAIN, () -> open(b));
+    s.go(T.s("Rename"), "edit", Kit.SECOND, () -> k.ask(T.s("Notebook name"), T.s("Name"), b.name, T.s("Save"), n -> {
       b.name = n.length() > 50 ? n.substring(0, 50) : n;
       keep(b);
     }));
-    s.go("Exportar em PDF", "share", Kit.SECOND, () -> Send.pdf(a, k, a.io, b, new ArrayList<>(b.pages)));
-    s.go("Apagar o caderno", "trash", Kit.DANGER, () -> k.confirm("Apagar “" + b.name + "”?", "As " + b.pages.size() + " páginas vão junto, e não dá para trazer de volta. Se quiser guardar, exporte antes em PDF.", "Apagar", Kit.DANGER, () -> {
+    s.go(T.s("Export as PDF"), "share", Kit.SECOND, () -> Send.pdf(a, k, a.io, b, new ArrayList<>(b.pages)));
+    s.go(T.s("Delete the notebook"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", b.name), T.s("Its {0} pages go with it, and there is no way back. To keep them, export as PDF first.", b.pages.size()), T.s("Delete"), Kit.DANGER, () -> {
       b.delete();
       a.show();
     }));
@@ -235,7 +235,7 @@ final class Books {
     try {
       b.save();
     } catch (IOException e) {
-      k.toast("Não foi possível guardar. Veja se há espaço no tablet.");
+      k.toast(T.s("Could not save. Check whether there is room on the tablet."));
     }
     a.show();
   }

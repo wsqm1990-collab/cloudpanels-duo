@@ -164,7 +164,7 @@ public final class Kit {
 
   /** The small line in capitals above a title. */
   public TextView eyebrow(String s) {
-    return words(spaced(s.toUpperCase(new Locale("pt"))), 10.5f, Ink.DIM, semi);
+    return words(spaced(s.toUpperCase(T.locale)), 10.5f, Ink.DIM, semi);
   }
 
   /** Letters a little apart, which Android 4.4 does not know how to do by itself. */
@@ -426,7 +426,7 @@ public final class Kit {
     }
 
     private void say(String name) {
-      setContentDescription(name + ": " + (on ? "ligado" : "desligado"));
+      setContentDescription(name + ": " + (on ? T.s("on") : T.s("off")));
     }
 
     public void set(boolean yes) {
@@ -597,7 +597,7 @@ public final class Kit {
         LinearLayout head = pad(row(), 20, 12, 10, 4);
         add(head, most(title(name, 21), 2), 0, WRAP, 1);
         gap(head, 8);
-        add(head, icon("close", "Fechar", 20, Ink.MUTED, 0, this::close), 46, 46);
+        add(head, icon("close", T.s("Close"), 20, Ink.MUTED, 0, this::close), 46, 46);
         put(outer, head);
       }
       scroll = new ScrollView(a);
@@ -777,7 +777,7 @@ public final class Kit {
     s.say(what);
     gap(s.body, 10);
     LinearLayout two = row();
-    add(two, button("Cancelar", SECOND, s::close), 0, WRAP, 1);
+    add(two, button(T.s("Cancel"), SECOND, s::close), 0, WRAP, 1);
     gap(two, 10);
     add(
         two,

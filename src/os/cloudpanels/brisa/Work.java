@@ -8,6 +8,7 @@ import java.io.*;
 import java.util.*;
 import java.util.zip.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * A drawing: its layers, what was done to them, and how it is kept in a file. The file is the same
@@ -17,11 +18,11 @@ final class Work {
   static final String EXT = ".cpstudio";
   static final int M = 1024 * 1024;
   static final String[] MODES = {
-    "Normal", "Multiplicar", "Escurecer", "Subexposição de cor", "Subexposição linear", "Cor mais escura", "Clarear", "Tela", "Superexposição de cor", "Adicionar",
-    "Cor mais clara", "Sobrepor", "Luz suave", "Luz direta", "Luz viva", "Luz linear", "Luz pontual", "Mistura sólida", "Diferença", "Exclusão",
-    "Subtrair", "Dividir", "Matiz", "Saturação", "Cor", "Luminosidade"
+    T.s("Normal"), T.s("Multiply"), T.s("Darken"), T.s("Color burn"), T.s("Linear burn"), T.s("Darker color"), T.s("Lighten"), T.s("Screen"), T.s("Color dodge"), T.s("Add"),
+    T.s("Lighter color"), T.s("Overlay"), T.s("Soft light"), T.s("Hard light"), T.s("Vivid light"), T.s("Linear light"), T.s("Pin light"), T.s("Hard mix"), T.s("Difference"), T.s("Exclusion"),
+    T.s("Subtract"), T.s("Divide"), T.s("Hue"), T.s("Saturation"), T.s("Color"), T.s("Luminosity")
   };
-  static final String[] SIGNS = {"N", "M", "Es", "Sb", "SL", "CE", "Cl", "T", "Sp", "A", "CC", "So", "LS", "LD", "LV", "LL", "LP", "MS", "D", "Ex", "Su", "Di", "Ma", "Sa", "C", "L"};
+  static final String[] SIGNS = {T.s("N"), T.s("M"), T.s("Dk"), T.s("CB"), T.s("LB"), T.s("DC"), T.s("Lt"), T.s("S"), T.s("CD"), T.s("Ad"), T.s("LC"), T.s("O"), T.s("SL"), T.s("HL"), T.s("VL"), T.s("LL"), T.s("PL"), T.s("HM"), T.s("Df"), T.s("Ex"), T.s("Sb"), T.s("Dv"), T.s("Hu"), T.s("Sa"), T.s("C"), T.s("Lm")};
   /** In the order a person looks for them, by families. */
   static final int[] ORDER = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};
 
@@ -522,8 +523,8 @@ final class Work {
 
   String fresh() {
     int n = 0;
-    for (Layer l : layers) if (l.name.matches("Camada [0-9]+")) n = Math.max(n, Integer.parseInt(l.name.substring(7)));
-    return "Camada " + (n + 1);
+    for (Layer l : layers) if (l.name.matches("(?:Layer|Camada|Capa|Calque|Livello|Ebene) [0-9]{1,6}")) n = Math.max(n, Integer.parseInt(l.name.substring(l.name.lastIndexOf(' ') + 1)));
+    return T.s("Layer {0}", n + 1);
   }
 
   /** The first one of a new drawing. */
@@ -556,7 +557,7 @@ final class Work {
 
   Layer copy(Layer from) {
     order();
-    Layer l = new Layer(room(from.id), from.name.endsWith(" cópia") ? from.name : from.name + " cópia");
+    Layer l = new Layer(room(from.id), from.name.matches(".* (?:copy|cópia|copia|copie|Kopie)") ? from.name : T.s("{0} copy", from.name));
     if (from.mask != 0) {
       l.mask = room(from.mask);
       l.markMask();
@@ -612,7 +613,7 @@ final class Work {
     order();
     int g = 1;
     while (groups.containsKey(g)) g++;
-    groups.put(g, "Grupo " + g);
+    groups.put(g, T.s("Group {0}", g));
     List<Layer> in = new ArrayList<>();
     int top = 0;
     Layer on = now();
@@ -706,7 +707,7 @@ final class Work {
   // ---- Files ---------------------------------------------------------------------------------------
 
   static void ok(boolean x) throws IOException {
-    if (!x) throw new IOException("Arquivo inválido ou muito grande");
+    if (!x) throw new IOException(T.s("Invalid or very large file"));
   }
 
   static boolean size(int w, int h) {
@@ -790,7 +791,7 @@ final class Work {
         JSONObject g = o.optJSONObject("groups");
         for (Iterator<String> i = g == null ? Collections.<String>emptyList().iterator() : g.keys(); i.hasNext(); ) {
           String k = i.next();
-          d.groups.put(Integer.parseInt(k), g.getJSONObject(k).optString("name", "Grupo"));
+          d.groups.put(Integer.parseInt(k), g.getJSONObject(k).optString("name", T.s("Group~2")));
           if (g.getJSONObject(k).optBoolean("off")) d.dark.add(Integer.parseInt(k));
           if (g.getJSONObject(k).optBoolean("shut")) d.shut.add(Integer.parseInt(k));
         }
@@ -847,8 +848,8 @@ final class Work {
 
   /** The fox that comes with the app, in layers. */
   static Work demo(Context c, File folder) throws Exception {
-    Work d = new Work(c, 768, 768, "Brisa");
-    String[] names = {"Cenário", "Cores", "Meus traços", "Contorno"};
+    Work d = new Work(c, 768, 768, T.s("Brisa"));
+    String[] names = {T.s("Scenery"), T.s("Colors"), T.s("My strokes"), T.s("Ink")};
     int[] from = {0, 1, -1, 2};
     for (int i = 0; i < 4; i++) {
       Layer l = d.first(names[i]);

@@ -13,7 +13,7 @@ import os.cloudpanels.cloude.*;
 
 /** The comics assistant: the lucky wheel, and a talk with who knows the whole library. */
 final class Muse {
-  private static final String[] ASKS = {"O que devo ler em seguida?", "O que eu já li?", "O que falta na minha coleção?", "Monte uma ordem de leitura"};
+  private static final String[] ASKS = {T.s("What should I read next?"), T.s("What have I read?"), T.s("What is missing from my collection?"), T.s("Make a reading order")};
   private static final int KEPT = 40;
 
   private static final class Said {
@@ -66,8 +66,7 @@ final class Muse {
     String line(Book b) {
       Facts.Fact f = a.facts.get(b);
       Places.Place at = a.places.get(b.id);
-      return "[[c" + number.get(b.id) + "]] " + f.title + (f.series.equals(f.title) ? "" : " | série: " + f.series) + (f.issue.isEmpty() ? "" : " #" + f.issue) + (f.year.isEmpty() ? "" : " (" + f.year + ")")
-          + " | pasta: " + b.where + " | " + (at.done ? "lida" : at.started() ? "em andamento, página " + (at.page + 1) + (at.total > 0 ? " de " + at.total : "") : "não lida") + (at.fav ? " | favorita" : "");
+      return T.s("[[c{0}]] {1}{2}{3}{4} | folder: {5} | {6}{7}", number.get(b.id), f.title, f.series.equals(f.title) ? "" : T.s(" | series: {0}", f.series), f.issue.isEmpty() ? "" : " #" + f.issue, f.year.isEmpty() ? "" : " (" + f.year + ")", b.where, at.done ? T.s("read") : at.started() ? T.s("in progress, page {0}{1}", at.page + 1, at.total > 0 ? T.s(" of {0}", at.total) : "") : T.s("unread"), at.fav ? T.s(" | favorite") : "");
     }
   }
 
@@ -139,11 +138,11 @@ final class Muse {
     scroll.addView(in);
     k.add(all, scroll, -1, 0, 1);
     k.gap(in, 18);
-    k.put(in, k.eyebrow("Seu universo de quadrinhos"));
+    k.put(in, k.eyebrow(T.s("Your comics universe")));
     k.gap(in, 9);
-    k.put(in, k.title("Assistente", narrow ? 27 : 32));
+    k.put(in, k.title(T.s("Assistant"), narrow ? 27 : 32));
     k.gap(in, 8);
-    k.put(in, k.text("Pergunte o que ler, ordens de leitura, o que falta na sua coleção ou a opinião dele sobre uma série.", 14.5f, Ink.MUTED));
+    k.put(in, k.text(T.s("Ask what to read, for reading orders, what is missing from your collection or its opinion about a series."), 14.5f, Ink.MUTED));
     k.gap(in, 18);
     wheel(in);
     k.gap(in, 18);
@@ -156,12 +155,12 @@ final class Muse {
     draw();
     LinearLayout bar = k.pad(k.row(), edge, 9);
     bar.setBackgroundColor(Ink.DEEP);
-    field = k.field("Pergunte sobre sua biblioteca…", draft, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 2000);
+    field = k.field(T.s("Ask about your library…"), draft, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 2000);
     field.setMaxLines(4);
     field.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
     k.add(bar, field, 0, -2, 1);
     k.gap(bar, 9);
-    ImageView send = k.icon("arrow", "Perguntar", 24, Ink.ONLIME, Ink.LIME, () -> {
+    ImageView send = k.icon("arrow", T.s("Ask"), 24, Ink.ONLIME, Ink.LIME, () -> {
       String s = field.getText().toString().trim();
       if (s.isEmpty() || busy) return;
       field.setText("");
@@ -181,11 +180,11 @@ final class Muse {
     k.add(c, v, 48, 48);
     k.gap(c, 16);
     LinearLayout copy = k.col();
-    k.put(copy, k.strong("Roleta da sorte", 17, Ink.TEXT));
+    k.put(copy, k.strong(T.s("Wheel of fortune"), 17, Ink.TEXT));
     k.gap(copy, 4);
-    k.put(copy, k.text("Na dúvida do que ler? Gire a roleta: sua próxima saga é uma surpresa.", 13.5f, Ink.MUTED));
+    k.put(copy, k.text(T.s("Not sure what to read? Spin the wheel: your next saga is a surprise."), 13.5f, Ink.MUTED));
     k.gap(copy, 4);
-    TextView sagas = k.put(copy, k.text("Contando suas sagas…", 13, Ink.LIME));
+    TextView sagas = k.put(copy, k.text(T.s("Counting your sagas…"), 13, Ink.LIME));
     if (a.lib.all().size() <= Hall.FEW) sagas.setText(counted(Wheel.sagas(a)));
     else
       new Thread("roleta") {
@@ -197,7 +196,7 @@ final class Muse {
       }.start();
     k.add(c, copy, 0, -2, 1);
     k.gap(c, 12);
-    k.add(c, k.button("Girar", Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
+    k.add(c, k.button(T.s("Twirl"), Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
     k.act(c, () -> new Wheel(a).open());
     k.put(in, c);
   }
@@ -208,20 +207,20 @@ final class Muse {
       if (s.state == 0) fresh++;
       if (s.state == 1) stopped++;
     }
-    return fresh + " não começadas   ·   " + stopped + " começadas e paradas";
+    return T.s("{0} not started   ·   {1} started and paused", fresh, stopped);
   }
 
   private void setup(LinearLayout in) {
     LinearLayout c = k.card();
-    k.put(c, k.strong("Ligue o seu assistente", 17, Ink.TEXT));
+    k.put(c, k.strong(T.s("Connect your assistant"), 17, Ink.TEXT));
     k.gap(c, 7);
-    k.put(c, k.text("O assistente usa a IA Claude, da Anthropic, com a sua própria chave: a mesma do CloudPanels do iPad serve. O uso é cobrado pela Anthropic, normalmente alguns centavos por conversa. A roleta acima não precisa dela.", 14, Ink.MUTED));
+    k.put(c, k.text(T.s("The assistant uses Claude, the AI made by Anthropic, with your own key: the same one from CloudPanels on the iPad works. Anthropic charges for the use, usually a few cents per conversation. The wheel above does not need it."), 14, Ink.MUTED));
     k.gap(c, 12);
     String[] steps = {
-      "No celular, abra console.anthropic.com e entre na sua conta.",
-      "Em Billing, veja se há um pouco de crédito.",
-      "Em API Keys, toque em Create Key e copie a chave.",
-      "No arquivo CloudPanels_QR do celular, cole a chave e toque em Gerar QR Code. Depois, toque aqui em Ler QR da chave."
+      T.s("On your phone, open console.anthropic.com and sign in to your account."),
+      T.s("Under Billing, check whether there is some credit."),
+      T.s("Under API Keys, touch Create Key and copy the key."),
+      T.s("In the CloudPanels_QR file on your phone, paste the key and touch Gerar QR Code. Then touch Read the key's QR here.")
     };
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();
@@ -233,31 +232,31 @@ final class Muse {
     }
     k.gap(c, 8);
     LinearLayout r = k.row();
-    k.add(r, k.button("Ler QR da chave", "camera", Kit.MAIN, () -> {
+    k.add(r, k.button(T.s("Read the key's QR"), "camera", Kit.MAIN, () -> {
       try {
         a.startActivityForResult(new Intent(a, QRScan.class).putExtra("chave", true), 93);
       } catch (RuntimeException e) {
-        k.toast("A câmera não abriu. Digite a chave.");
+        k.toast(T.s("The camera did not open. Type the key."));
       }
     }), -2, 48);
     k.gap(r, 10);
-    k.add(r, k.button("Digitar a chave", Kit.SECOND, this::type), -2, 48);
+    k.add(r, k.button(T.s("Type the key"), Kit.SECOND, this::type), -2, 48);
     k.put(c, r);
     k.put(in, c);
   }
 
   private void type() {
-    Kit.Sheet s = k.sheet("Chave da IA").guarded();
-    s.say("A chave começa com sk-ant-. Ela fica trancada neste tablet.");
+    Kit.Sheet s = k.sheet(T.s("AI key")).guarded();
+    s.say(T.s("The key starts with sk-ant-. It stays locked on this tablet."));
     EditText v = k.secret("sk-ant-…");
     v.setFilters(new InputFilter[] {new InputFilter.LengthFilter(320)});
     k.put(s.body, v);
     TextView say = s.say("");
     say.setTextColor(Ink.WARM);
-    s.stay("Salvar chave", "lock", Kit.MAIN, () -> {
+    s.stay(T.s("Save key"), "lock", Kit.MAIN, () -> {
       String key = v.getText().toString().trim();
       if (!Oracle.good(key)) {
-        say.setText("Esta não parece uma chave inteira. Ela começa com sk-ant-.");
+        say.setText(T.s("This does not look like a full key. It starts with sk-ant-."));
         s.fit();
         return;
       }
@@ -286,7 +285,7 @@ final class Muse {
       }
       boolean kept = ok;
       a.main(() -> {
-        k.toast(kept ? "Assistente ligado" : "O Android não conseguiu proteger a chave. Tente de novo.");
+        k.toast(kept ? T.s("Assistant connected") : T.s("Android could not protect the key. Try again."));
         a.hall.again();
       });
     });
@@ -295,7 +294,7 @@ final class Muse {
   private void draw() {
     log.removeAllViews();
     if (talk.isEmpty()) {
-      k.put(log, k.strong("Experimente perguntar", 14, Ink.MUTED));
+      k.put(log, k.strong(T.s("Try asking"), 14, Ink.MUTED));
       k.gap(log, 10);
       for (String s : ASKS) {
         TextView v = k.button(s, Kit.SECOND, () -> ask(s));
@@ -312,14 +311,14 @@ final class Muse {
     k.gap(log, 8);
     LinearLayout foot = k.row();
     if (!talk.isEmpty() && !busy) {
-      k.add(foot, foot("Apagar a conversa", () -> k.confirm("Apagar a conversa?", "Só as mensagens daqui. Suas coleções ficam.", "Apagar", () -> {
+      k.add(foot, foot(T.s("Delete the conversation"), () -> k.confirm(T.s("Delete the conversation?"), T.s("Only the messages here. Your collections stay."), T.s("Delete"), () -> {
         talk.clear();
         save();
         draw();
       })), -2, 44);
       k.gap(foot, 18);
     }
-    if (!busy) k.add(foot, foot("Trocar a chave da IA", () -> k.confirm("Trocar a chave?", "A chave guardada neste tablet será apagada. A do iPad não muda.", "Apagar a chave", () -> {
+    if (!busy) k.add(foot, foot(T.s("Change the AI key"), () -> k.confirm(T.s("Change the key?"), T.s("The key kept on this tablet will be deleted. The one on the iPad does not change."), T.s("Delete the key"), () -> {
       Oracle.forget(a);
       a.hall.again();
     })), -2, 44);
@@ -335,7 +334,7 @@ final class Muse {
   private void draw(Said s) {
     LinearLayout c = k.pad(k.col(), 16, 13);
     c.setBackground(Ink.box(k.density, s.mine ? 0xff24331f : Ink.SURFACE, 14, s.mine ? 0x40c5ef62 : Ink.LINE));
-    TextView who = k.strong(s.mine ? "Você" : "Assistente", 12, s.mine ? Ink.LIME : Ink.DIM);
+    TextView who = k.strong(s.mine ? T.s("You") : T.s("Assistant"), 12, s.mine ? Ink.LIME : Ink.DIM);
     k.put(c, who);
     k.gap(c, 6);
     TextView t = k.text(s.mine ? s.text : dress(s), 15.5f, Ink.TEXT);
@@ -406,7 +405,7 @@ final class Muse {
     JSONArray order = s.offer.optJSONArray("order");
     if (order == null) return;
     Library.Stock known = a.lib.stock();
-    String name = s.offer.optString("name", "Coleção");
+    String name = s.offer.optString("name", T.s("Collection"));
     k.gap(c, 12);
     LinearLayout box = k.pad(k.col(), 14, 13);
     box.setBackground(Ink.box(k.density, Ink.DEEP, 12, 0x40c5ef62));
@@ -424,22 +423,22 @@ final class Muse {
       if (i >= 14) continue;
       LinearLayout r = k.row();
       k.add(r, k.strong((i + 1) + "", 13, b == null ? Ink.DIM : Ink.LIME), 28, -2);
-      k.add(r, k.most(k.text(b != null ? b.title : x.optString("missing", "?") + " (falta)", 14, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
+      k.add(r, k.most(k.text(b != null ? b.title : T.s("{0} (missing)", x.optString("missing", "?")), 14, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
       k.put(box, r);
       if (b != null && !x.optString("note").isEmpty()) k.put(box, k.pad(k.text(x.optString("note"), 12.5f, Ink.MUTED), 28, 2, 0, 0));
       k.gap(box, 6);
     }
-    if (order.length() > 14) k.put(box, k.text("e mais " + (order.length() - 14), 13.5f, Ink.MUTED));
+    if (order.length() > 14) k.put(box, k.text(T.s("and {0} more", order.length() - 14), 13.5f, Ink.MUTED));
     k.gap(box, 6);
     boolean made = a.groups().contains(name) && a.members(name).equals(ids);
-    k.put(box, k.text(ids.size() + (ids.size() == 1 ? " história sua" : " histórias suas") + (missing > 0 ? ", " + missing + (missing == 1 ? " que falta" : " que faltam") : ""), 13, Ink.MUTED));
+    k.put(box, k.text(ids.size() + (ids.size() == 1 ? T.s(" story of yours") : T.s(" stories of yours")) + (missing > 0 ? ", " + missing + (missing == 1 ? T.s(" missing") : T.s(" missing~2")) : ""), 13, Ink.MUTED));
     k.gap(box, 11);
-    TextView go = k.button(made ? "Coleção criada" : a.groups().contains(name) ? "Trocar a coleção" : "Criar coleção", "collections", made ? Kit.SECOND : Kit.MAIN, () -> {
+    TextView go = k.button(made ? T.s("Collection made") : a.groups().contains(name) ? T.s("Replace the collection") : T.s("Make the collection"), "collections", made ? Kit.SECOND : Kit.MAIN, () -> {
       Set<String> all = a.groups();
       all.add(name);
       a.p.edit().putStringSet("groups", all).apply();
       a.setMembers(name, ids);
-      k.toast("Coleção criada: " + name);
+      k.toast(T.s("Collection made: {0}", name));
       draw();
     });
     go.setEnabled(!made && !ids.isEmpty());
@@ -464,7 +463,7 @@ final class Muse {
     q.text = question;
     talk.add(q);
     busy = true;
-    step = "Pensando…";
+    step = T.s("Thinking…");
     draw();
     scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     final int mine = ++ticket;
@@ -559,7 +558,7 @@ final class Muse {
       turns.put(new JSONObject().put("role", "assistant").put("content", content));
       String stop = reply.optString("stop_reason"), text = Oracle.text(reply);
       if (stop.equals("pause_turn")) {
-        say("Pesquisando na web…");
+        say(T.s("Searching the web…"));
         continue;
       }
       if (!stop.equals("tool_use")) {
@@ -570,14 +569,14 @@ final class Muse {
       for (int i = 0; i < content.length(); i++) {
         JSONObject b = content.getJSONObject(i);
         if (!"tool_use".equals(b.optString("type"))) continue;
-        say(b.optString("name").equals("propose_collection") ? "Montando a coleção…" : "Consultando sua biblioteca…");
+        say(b.optString("name").equals("propose_collection") ? T.s("Putting the collection together…") : T.s("Looking in your library…"));
         String said = run(b.optString("name"), b.optJSONObject("input"), index, out);
         results.put(new JSONObject().put("type", "tool_result").put("tool_use_id", b.optString("id")).put("content", said));
       }
       turns.put(new JSONObject().put("role", "user").put("content", results));
-      say("Pensando…");
+      say(T.s("Thinking…"));
     }
-    out.text = "A pesquisa ficou longa demais. Tente uma pergunta mais direta.";
+    out.text = T.s("The search took too long. Try a more direct question.");
   }
 
   private static JSONObject tool(String name, String about, String... fields) throws JSONException {
@@ -588,18 +587,18 @@ final class Muse {
 
   private static JSONArray tools() throws JSONException {
     JSONArray t = new JSONArray();
-    t.put(tool("search_library", "Busca na biblioteca inteira do usuário por título, série, editora, personagem, ano ou pasta. Retorna cada revista com seu código [[cN]], pasta e situação de leitura.",
-        "query", "string", "Palavras para buscar; vazio lista tudo.", "status", "string", "any, unread, reading ou finished.", "folder", "string", "Limitar a uma pasta, pelo caminho.", "offset", "integer", "A partir de qual resultado."));
-    t.put(tool("list_folder", "Mostra uma pasta da biblioteca: subpastas com contagens e as revistas dentro dela. Sem caminho, mostra a raiz.", "path", "string", "Caminho da pasta.", "offset", "integer", "A partir de qual revista."));
-    t.put(tool("series_status", "Situação de uma série na coleção: edições que ele tem, quais leu e quais números faltam entre as que tem.", "series", "string", "Nome da série."));
-    t.put(tool("reading_history", "Histórico de leitura.", "status", "string", "reading, finished ou unread.", "offset", "integer", "A partir de qual resultado."));
-    t.put(tool("my_collections", "As coleções que o usuário já tem no tablet. Com name, mostra o conteúdo dela na ordem.", "name", "string", "Nome de uma coleção."));
-    JSONObject offer = tool("propose_collection", "Propõe ao usuário uma coleção na ordem de leitura, ou a mudança de uma que já existe com o mesmo nome. O app mostra um cartão com a ordem e só o usuário cria, tocando no botão.", "name", "string", "Nome da coleção.");
+    t.put(tool("search_library", T.s("Searches the user's whole library by title, series, publisher, character, year or folder. Returns each comic with its code [[cN]], folder and reading status."),
+        "query", "string", T.s("Words to search for; empty lists everything."), "status", "string", T.s("any, unread, reading or finished."), "folder", "string", T.s("Limit to one folder, by its path."), "offset", "integer", T.s("Which result to start from.")));
+    t.put(tool("list_folder", T.s("Shows a folder of the library: subfolders with counts and the comics inside it. Without a path, shows the root."), "path", "string", T.s("Path of the folder."), "offset", "integer", T.s("Which comic to start from.")));
+    t.put(tool("series_status", T.s("Status of a series in the collection: issues the user has, which ones were read and which numbers are missing among those they have."), "series", "string", T.s("Name of the series.")));
+    t.put(tool("reading_history", T.s("Reading history."), "status", "string", T.s("reading, finished or unread."), "offset", "integer", T.s("Which result to start from.")));
+    t.put(tool("my_collections", T.s("The collections the user already has on the tablet. With name, shows its content in order."), "name", "string", T.s("Name of a collection.")));
+    JSONObject offer = tool("propose_collection", T.s("Proposes to the user a collection in reading order, or a change to one that already exists with the same name. The app shows a card with the order and only the user creates it, by touching the button."), "name", "string", T.s("Name of the collection."));
     JSONObject item = new JSONObject()
-        .put("ref", new JSONObject().put("type", "string").put("description", "Código de uma revista da biblioteca, como c12."))
-        .put("missing", new JSONObject().put("type", "string").put("description", "Edição da ordem que não está na biblioteca, como \"Civil War #3\"."))
-        .put("note", new JSONObject().put("type", "string").put("description", "Só para volumes grandes: o que ler dele, em uma frase curta."));
-    offer.getJSONObject("input_schema").getJSONObject("properties").put("order", new JSONObject().put("type", "array").put("description", "A ordem de leitura completa.").put("items", new JSONObject().put("type", "object").put("properties", item)));
+        .put("ref", new JSONObject().put("type", "string").put("description", T.s("Code of a comic in the library, such as c12.")))
+        .put("missing", new JSONObject().put("type", "string").put("description", T.s("An issue of the order that is not in the library, such as \"Civil War #3\".")))
+        .put("note", new JSONObject().put("type", "string").put("description", T.s("Only for large volumes: what to read from it, in one short sentence.")));
+    offer.getJSONObject("input_schema").getJSONObject("properties").put("order", new JSONObject().put("type", "array").put("description", T.s("The full reading order.")).put("items", new JSONObject().put("type", "object").put("properties", item)));
     offer.getJSONObject("input_schema").put("required", new JSONArray().put("name").put("order"));
     t.put(offer);
     return t;
@@ -609,8 +608,8 @@ final class Muse {
     StringBuilder s = new StringBuilder();
     int to = Math.min(l.size(), from + 50);
     for (Book b : l.subList(Math.min(from, l.size()), to)) s.append(x.line(b)).append('\n');
-    s.append(l.size()).append(" no total.");
-    if (to < l.size()) s.append(" Para ver mais, use offset ").append(to).append('.');
+    s.append(l.size()).append(T.s(" in total."));
+    if (to < l.size()) s.append(T.s(" To see more, use offset ")).append(to).append('.');
     return s.toString();
   }
 
@@ -638,23 +637,23 @@ final class Muse {
           for (int i = 0; i < words.length; i++) if (!words[i].isEmpty() && (numbers[i] != null ? !numbers[i].matcher(hay).find() : !hay.contains(words[i]))) continue next;
           l.add(b);
         }
-        return l.isEmpty() ? "Nada encontrado na biblioteca com esses termos." : page(l, from, x);
+        return l.isEmpty() ? T.s("Nothing found in the library with these terms.") : page(l, from, x);
       }
       case "list_folder": {
         String want = ArchiveIndex.norm(in.optString("path")).trim(), hit = "";
         if (!want.isEmpty()) {
           for (String f : x.folders.keySet()) if (ArchiveIndex.norm(f).equals(want)) hit = f;
           if (hit.isEmpty()) for (String f : x.folders.keySet()) if (ArchiveIndex.norm(f).endsWith(want) && (hit.isEmpty() || f.length() < hit.length())) hit = f;
-          if (hit.isEmpty()) return "Pasta não encontrada. Use search_library.";
+          if (hit.isEmpty()) return T.s("Folder not found. Use search_library.");
         }
-        StringBuilder s = new StringBuilder("Pasta: " + (hit.isEmpty() ? "(raiz)" : hit) + "\n");
+        StringBuilder s = new StringBuilder(T.s("Folder: {0}\n", hit.isEmpty() ? T.s("(root)") : hit));
         for (Map.Entry<String, int[]> e : x.folders.entrySet()) {
           String f = e.getKey();
           if (hit.isEmpty() ? f.contains(" / ") : !f.startsWith(hit + " / ") || f.indexOf(" / ", hit.length() + 3) > 0) continue;
-          s.append("- ").append(f).append(": ").append(e.getValue()[0]).append(" revistas, ").append(e.getValue()[1]).append(" lidas\n");
+          s.append("- ").append(f).append(": ").append(e.getValue()[0]).append(T.s(" comics, ")).append(e.getValue()[1]).append(T.s(" read\n"));
         }
         for (Book b : x.books) if (hit.equals(b.where)) l.add(b);
-        return s + (l.isEmpty() ? "Nenhuma revista direto nela." : "Revistas nesta pasta:\n" + page(l, from, x));
+        return s + (l.isEmpty() ? T.s("No comics directly in it.") : T.s("Comics in this folder:\n{0}", page(l, from, x)));
       }
       case "series_status": {
         String want = ArchiveIndex.norm(in.optString("series")).trim();
@@ -667,30 +666,30 @@ final class Muse {
           if (a.has(b, "done")) done++;
           if (f.issue.matches("\\d{1,4}")) has.add(Integer.parseInt(f.issue));
         }
-        if (l.isEmpty()) return "Essa série não está na biblioteca.";
+        if (l.isEmpty()) return T.s("This series is not in the library.");
         List<Integer> gaps = new ArrayList<>();
         if (!has.isEmpty()) for (int i = has.first(); i < has.last() && gaps.size() < 80; i++) if (!has.contains(i)) gaps.add(i);
-        return l.size() + " edições, " + done + " lidas. Faltando entre as que tem: " + (gaps.isEmpty() ? "nenhuma" : gaps) + ".\n" + page(l, from, x);
+        return T.s("{0} issues, {1} read. Missing among those they have: {2}.\n{3}", l.size(), done, gaps.isEmpty() ? T.s("none") : gaps, page(l, from, x));
       }
       case "reading_history": {
         String s = in.optString("status", "reading");
         for (Book b : x.books) if (status(b, s)) l.add(b);
         if (!s.equals("unread")) Collections.sort(l, (p, q) -> Long.compare(a.at(q), a.at(p)));
-        return l.isEmpty() ? "Nenhuma revista nessa situação." : page(l, from, x);
+        return l.isEmpty() ? T.s("No comics with that status.") : page(l, from, x);
       }
       case "my_collections": {
         String want = in.optString("name").trim();
         StringBuilder s = new StringBuilder();
         for (String g : a.groups()) {
           if (!want.isEmpty() && !g.equalsIgnoreCase(want)) continue;
-          s.append(g).append(": ").append(a.members(g).size()).append(" revistas\n");
+          s.append(g).append(": ").append(a.members(g).size()).append(T.s(" comics\n"));
           if (!want.isEmpty()) for (Book b : x.books) if (a.members(g).contains(b.id)) s.append(x.line(b)).append('\n');
         }
-        return s.length() == 0 ? "Nenhuma coleção com esse nome no tablet." : s.toString();
+        return s.length() == 0 ? T.s("No collection with that name on the tablet.") : s.toString();
       }
       case "propose_collection": {
         JSONArray order = in.optJSONArray("order"), kept = new JSONArray();
-        if (order == null || order.length() == 0) return "A ordem veio vazia.";
+        if (order == null || order.length() == 0) return T.s("The order came empty.");
         int mine = 0;
         for (int i = 0; i < Math.min(400, order.length()); i++) {
           JSONObject o = order.optJSONObject(i);
@@ -701,12 +700,12 @@ final class Muse {
             mine++;
           } else if (!o.optString("missing").isEmpty()) kept.put(new JSONObject().put("missing", o.optString("missing")));
         }
-        if (mine == 0) return "Nenhum código da biblioteca na ordem. Use os códigos cN das ferramentas.";
-        out.offer = new JSONObject().put("name", in.optString("name", "Coleção")).put("order", kept);
-        return "Cartão mostrado: " + mine + " revistas da biblioteca. O usuário decide se cria.";
+        if (mine == 0) return T.s("No library codes in the order. Use the cN codes from the tools.");
+        out.offer = new JSONObject().put("name", in.optString("name", T.s("Collection"))).put("order", kept);
+        return T.s("Card shown: {0} comics from the library. The user decides whether to create it.", mine);
       }
       default:
-        return "Ferramenta desconhecida.";
+        return T.s("Unknown tool.");
     }
   }
 
@@ -725,25 +724,17 @@ final class Muse {
     Comparator<Book> late = (p, q) -> Long.compare(a.at(q), a.at(p));
     Collections.sort(now, late);
     Collections.sort(read, late);
-    s.append("Total: ").append(x.books.size()).append(" revistas, ").append(done).append(" lidas.\nPastas:\n");
+    s.append(T.s("Total: ")).append(x.books.size()).append(T.s(" comics, ")).append(done).append(T.s(" read.\nFolders:\n"));
     int n = 0;
     for (Map.Entry<String, int[]> e : x.folders.entrySet()) {
       if (e.getKey().split(" / ").length > 3 || n++ > 120) continue;
-      s.append("- ").append(e.getKey()).append(": ").append(e.getValue()[0]).append(", ").append(e.getValue()[1]).append(" lidas\n");
+      s.append("- ").append(e.getKey()).append(": ").append(e.getValue()[0]).append(", ").append(e.getValue()[1]).append(T.s(" read\n"));
     }
-    few(s, "Lendo agora", now, 12, x);
-    few(s, "Lidas há pouco", read, 15, x);
-    few(s, "Favoritas", fav, 20, x);
-    if (!a.groups().isEmpty()) s.append("Coleções no tablet: ").append(TextUtils.join("; ", a.groups())).append('\n');
-    return "Você é o assistente pessoal de quadrinhos do usuário, dentro do CloudPanels, um leitor de HQs, agora num tablet de 7 polegadas. Prestativo, entusiasmado com quadrinhos, direto e com um toque de bom humor, sem exagerar.\n\n"
-        + "Responda em português do Brasil, de forma curta e fácil de ler: parágrafos curtos, listas quando ajudar, sem tabelas. O usuário não é técnico.\n\n"
-        + "O que você faz: recomenda o que ler com base no que ele leu, está lendo e favoritou, dizendo em uma frase por que combina com ele; monta ordens de leitura de séries, arcos e eventos, marcando o que ele já tem e já leu; aponta edições que faltam; dá opinião sincera, sem spoilers a menos que ele peça; propõe coleções na ordem de leitura.\n\n"
-        + "Biblioteca: abaixo há só um resumo. Você enxerga a biblioteca inteira pelas ferramentas search_library, list_folder, series_status e reading_history. Use-as sempre que precisar de detalhes, e nunca diga que a lista está incompleta.\n\n"
-        + "Coleções: ache as revistas com as ferramentas, monte a ordem completa e chame propose_collection. Edições que ele não tem entram como missing, no lugar delas. Você não cria coleções sozinho: o app mostra um cartão e só ele confirma. Depois da proposta responda curto, sem repetir a lista.\n\n"
-        + "Precisão: antes de afirmar um dado específico (datas, números de edição, criadores, ordem de lançamento), confirme com web_search quando ela estiver disponível. Prefira catálogos e editoras: Grand Comics Database, wikis da Marvel e da DC, Guia dos Quadrinhos, Universo HQ, Bédéthèque, MangaBaka. Se as fontes discordarem, decida pela mais confiável e diga em uma frase por quê. Nunca invente edições, datas, nomes ou links. Séries de mesmo nome se distinguem pelo ano em que começaram. Em uma resposta com dados pesquisados, termine com uma linha \"Fontes:\" e os nomes das páginas.\n\n"
-        + "Ao citar uma revista que está na biblioteca, use exatamente o código dela entre colchetes duplos, como [[c12]]: o app troca pelo nome e faz um botão. Não invente códigos. Não indique sites, links ou formas de baixar quadrinhos.\n\n"
-        + "Resumo da biblioteca e do histórico de leitura:\n"
-        + s;
+    few(s, T.s("Reading now"), now, 12, x);
+    few(s, T.s("Read recently"), read, 15, x);
+    few(s, T.s("Favorites~2"), fav, 20, x);
+    if (!a.groups().isEmpty()) s.append(T.s("Collections on the tablet: ")).append(TextUtils.join("; ", a.groups())).append('\n');
+    return T.s("You are the user's personal comics assistant, inside CloudPanels, a comic reader, now on a 7-inch tablet. Helpful, enthusiastic about comics, direct and with a touch of good humor, without overdoing it.\n\nAnswer in English, short and easy to read: short paragraphs, lists when they help, no tables. If the user writes in another language, answer in that language. The user is not technical.\n\nWhat you do: recommend what to read based on what they have read, are reading and have marked as favorite, saying in one sentence why it suits them; build reading orders for series, arcs and events, marking what they already have and have read; point out missing issues; give an honest opinion, without spoilers unless they ask; propose collections in reading order.\n\nLibrary: below there is only a summary. You can see the whole library through the tools search_library, list_folder, series_status and reading_history. Use them whenever you need details, and never say the list is incomplete.\n\nCollections: find the comics with the tools, build the full order and call propose_collection. Issues they do not have go in as missing, in their place. You do not create collections on your own: the app shows a card and only the user confirms. After the proposal answer briefly, without repeating the list.\n\nAccuracy: before stating a specific fact (dates, issue numbers, creators, release order), confirm it with web_search when it is available. Prefer catalogs and publishers: Grand Comics Database, the Marvel and DC wikis, Guia dos Quadrinhos, Universo HQ, Bédéthèque, MangaBaka. If the sources disagree, go with the most reliable one and say why in one sentence. Never make up issues, dates, names or links. Series with the same name are told apart by the year they started. In an answer with researched facts, end with a line \"Sources:\" and the names of the pages.\n\nWhen you mention a comic that is in the library, use exactly its code in double brackets, like [[c12]]: the app replaces it with the name and makes a button. Do not make up codes. Do not point to sites, links or ways to download comics.\n\nSummary of the library and of the reading history:\n{0}", s);
   }
 
   private void few(StringBuilder s, String name, List<Book> l, int most, Index x) {

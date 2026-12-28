@@ -7,7 +7,7 @@ import os.cloudpanels.cloude.*;
 
 /** Moving, sizing, turning and bending what is in a layer. It is painted again only once, at the end. */
 final class Move implements Slate.Mode {
-  private static final String[] WAYS = {"Livre", "Uniforme", "Distorcer", "Deformar"};
+  private static final String[] WAYS = {T.s("Free"), T.s("Uniform"), T.s("Distort"), T.s("Warp")};
   private static final int FREE = 0, EVEN = 1, LEAN = 2, BEND = 3, NET = 14;
   private final Atelier a;
   private final Kit k;
@@ -46,7 +46,7 @@ final class Move implements Slate.Mode {
       piece = Engine.lift(d.doc, l.target(), true, box);
       if (piece == 0) {
         Engine.patchFree(d.doc, Engine.patchEnd(d.doc));
-        k.toast(Engine.chosen(d.doc) ? "Não há nada desta camada na seleção." : "Esta camada está vazia.");
+        k.toast(Engine.chosen(d.doc) ? T.s("There is nothing from this layer in the selection.") : T.s("This layer is empty."));
         return;
       }
       w = box[2] - box[0];
@@ -62,7 +62,7 @@ final class Move implements Slate.Mode {
         Engine.some(d.doc, i + 1, d.layers.size(), 0, above);
       }
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para mover isto.");
+      k.toast(T.s("Not enough memory to move this."));
       undo();
       s.all();
       return;
@@ -95,19 +95,19 @@ final class Move implements Slate.Mode {
     k.put(bar, r);
     k.gap(bar, 6);
     LinearLayout t = k.row();
-    tool(t, "fliph", "Virar", false, () -> flip(true));
-    tool(t, "flipv", "De ponta", false, () -> flip(false));
-    tool(t, "turn45", "Girar 45°", false, () -> spin(45));
-    tool(t, "fitin", "Encaixar", false, this::fit);
-    tool(t, "auto", "Encostar", sticky, () -> {
+    tool(t, "fliph", T.s("Flip"), false, () -> flip(true));
+    tool(t, "flipv", T.s("Upside down"), false, () -> flip(false));
+    tool(t, "turn45", T.s("Rotate 45°"), false, () -> spin(45));
+    tool(t, "fitin", T.s("Fit"), false, this::fit);
+    tool(t, "auto", T.s("Snap"), sticky, () -> {
       sticky = !sticky;
       build();
     });
-    tool(t, "grid", pixels ? "Pontos" : "Macio", pixels, () -> {
+    tool(t, "grid", pixels ? T.s("Pixels") : T.s("Soft"), pixels, () -> {
       pixels = !pixels;
       build();
     });
-    tool(t, "reset", "Voltar", false, () -> {
+    tool(t, "reset", T.s("Go back"), false, () -> {
       q = first.clone();
       net = null;
       if (way >= LEAN) way = EVEN;
@@ -117,11 +117,11 @@ final class Move implements Slate.Mode {
     k.put(bar, t);
     k.gap(bar, 8);
     LinearLayout b = k.row();
-    k.add(b, k.button("Cancelar", Kit.SECOND, () -> {
+    k.add(b, k.button(T.s("Cancel"), Kit.SECOND, () -> {
       end(false);
     }), 0, 46, 1);
     k.gap(b, 10);
-    k.add(b, k.button("Pronto", Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
+    k.add(b, k.button(T.s("Done"), Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
     k.put(bar, b);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(k.dp(560), a.over.getWidth() - k.dp(16)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     lp.bottomMargin = k.dp(10);
@@ -512,7 +512,7 @@ final class Move implements Slate.Mode {
       }
       if (masked || l.mask == 0 || net != null || Engine.chosen(d.doc)) d.patched(l, masked);
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para terminar.");
+      k.toast(T.s("Not enough memory to finish."));
     }
     d.end();
     free();

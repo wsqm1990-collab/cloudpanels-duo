@@ -10,6 +10,7 @@ import com.github.junrar.rarfile.*;
 import java.io.*;
 import java.util.*;
 import java.util.zip.CRC32;
+import os.cloudpanels.cloude.T;
 
 /**
  * The pages of a CBR read from where they are, one at a time, also over the network: nothing comes
@@ -178,7 +179,7 @@ final class Rar {
   synchronized String kind() {
     Page p = pages.isEmpty() ? null : pages.get(0);
     boolean stored = p != null && stored(p);
-    return (five ? "RAR 5" : "RAR 4") + (p == null ? "" : stored ? ", sem compressão" : ", comprimido");
+    return (five ? "RAR 5" : "RAR 4") + (p == null ? "" : stored ? T.s(", not compressed") : T.s(", compressed"));
   }
 
   private boolean stored(Page p) {

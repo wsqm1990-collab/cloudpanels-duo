@@ -11,7 +11,7 @@ import os.cloudpanels.cloude.*;
 
 /** Drawings that move: each layer by itself, or each group, is a picture; the neighbours are seen through. */
 final class Frames {
-  static final String[] LOOPS = {"Sem parar", "Vai e volta", "Uma vez"};
+  static final String[] LOOPS = {T.s("Loop"), T.s("Back and forth"), T.s("Once")};
   private final Work d;
   boolean on, back, front;
   int fps = 10, loop, skins = 1, strength = 45;
@@ -148,7 +148,7 @@ final class Frames {
       setClickable(true);
       setBackgroundColor(0xf00f1722);
       k.pad(this, 6, 5);
-      go = k.icon("play", "Tocar a animação", 25, Ink.ONLIME, Ink.WARM, this::play);
+      go = k.icon("play", T.s("Play the animation"), 25, Ink.ONLIME, Ink.WARM, this::play);
       go.setBackground(Ink.touch(k.density, Ink.WARM, 23, 0));
       k.add(this, go, 46, 46);
       k.gap(this, 8);
@@ -158,8 +158,8 @@ final class Frames {
       scroll.addView(row);
       k.add(this, scroll, 0, -1, 1);
       k.gap(this, 6);
-      k.add(this, k.icon("plus", "Novo quadro", 22, Ink.WARM, 0, this::add), 42, 46);
-      k.add(this, k.icon("settings", "Ajustes da animação", 21, Ink.MUTED, 0, this::options), 42, 46);
+      k.add(this, k.icon("plus", T.s("New frame"), 22, Ink.WARM, 0, this::add), 42, 46);
+      k.add(this, k.icon("settings", T.s("Animation settings"), 21, Ink.MUTED, 0, this::options), 42, 46);
       fill();
     }
 
@@ -204,9 +204,9 @@ final class Frames {
         v.setImageBitmap(b);
         k.add(c, v, 48, 44);
         int stay = m.stay(f);
-        TextView t = k.strong(fixed ? (i < r[0] ? "fundo" : "frente") : (i - r[0] + 1) + (stay > 1 ? " ×" + stay : ""), 10.5f, i == now ? Ink.WARM : Ink.DIM);
+        TextView t = k.strong(fixed ? (i < r[0] ? T.s("background") : T.s("foreground")) : (i - r[0] + 1) + (stay > 1 ? T.s(" ×{0}", stay) : ""), 10.5f, i == now ? Ink.WARM : Ink.DIM);
         k.add(c, t, -2, -2);
-        c.setContentDescription("Quadro " + (i + 1));
+        c.setContentDescription(T.s("Frame {0}", i + 1));
         k.act(c, () -> {
           if (m.now() == all.indexOf(f)) {
             one(f);
@@ -239,7 +239,7 @@ final class Frames {
     private void add() {
       a.quiet();
       if (d.full()) {
-        k.toast("Nesta folha cabem " + d.most() + " camadas.");
+        k.toast(T.s("This canvas holds {0} layers.", d.most()));
         return;
       }
       try {
@@ -249,24 +249,24 @@ final class Frames {
         d.end();
       } catch (OutOfMemoryError e) {
         d.end();
-        k.toast("Pouca memória para mais um quadro.");
+        k.toast(T.s("Not enough memory for another frame."));
       }
       changed();
     }
 
     /** What one picture can do. */
     private void one(int[] f) {
-      Panel w = new Panel(a, "Quadro", null, 320);
-      w.dial(w.body, "Fica na tela por", 1, 24, m.stay(f), " tempo(s)", (n, up) -> {
+      Panel w = new Panel(a, T.s("Frame"), null, 320);
+      w.dial(w.body, T.s("Stays on the screen for"), 1, 24, m.stay(f), T.s(" beat(s)"), (n, up) -> {
         if (!up) return;
         d.order();
         for (int i = f[0]; i <= f[1]; i++) d.layers.get(i).stay = n;
         a.did();
         fill();
       });
-      if (f[0] == f[1]) w.line("copy", "Duplicar", null, () -> {
+      if (f[0] == f[1]) w.line("copy", T.s("Duplicate"), null, () -> {
         if (d.full()) {
-          k.toast("Nesta folha cabem " + d.most() + " camadas.");
+          k.toast(T.s("This canvas holds {0} layers.", d.most()));
           return;
         }
         try {
@@ -278,9 +278,9 @@ final class Frames {
         }
         changed();
       });
-      w.line("back", "Uma posição antes", null, () -> shift(f, -1));
-      w.line("next", "Uma posição depois", null, () -> shift(f, 1));
-      if (m.all().size() > 1) w.line("trash", "Apagar", null, () -> {
+      w.line("back", T.s("One place earlier"), null, () -> shift(f, -1));
+      w.line("next", T.s("One place later"), null, () -> shift(f, 1));
+      if (m.all().size() > 1) w.line("trash", T.s("Delete"), null, () -> {
         d.begin();
         for (int i = f[1]; i >= f[0]; i--) d.remove(d.layers.get(i));
         d.end();
@@ -309,33 +309,33 @@ final class Frames {
 
     private void options() {
       a.quiet();
-      Panel w = new Panel(a, "Animação", null, 350);
-      w.dial(w.body, "Quadros por segundo", 1, 24, m.fps, "", (n, up) -> m.fps = n);
-      w.dial(w.body, "Vizinhos que aparecem", 0, 6, m.skins, "", (n, up) -> {
+      Panel w = new Panel(a, T.s("Animation"), null, 350);
+      w.dial(w.body, T.s("Frames per second"), 1, 24, m.fps, "", (n, up) -> m.fps = n);
+      w.dial(w.body, T.s("Neighbors shown"), 0, 6, m.skins, "", (n, up) -> {
         m.skins = n;
         if (up) a.slate.all();
       });
-      w.dial(w.body, "Força dos vizinhos", 5, 90, m.strength, "%", (n, up) -> {
+      w.dial(w.body, T.s("Strength of the neighbors"), 5, 90, m.strength, "%", (n, up) -> {
         m.strength = n;
         if (up) a.slate.all();
       });
       k.gap(w.body, 8);
       tabs(w.body);
       k.gap(w.body, 6);
-      k.setting(w.body, null, "O primeiro é o fundo", "Fica parado atrás de todos.", k.flip("O primeiro é o fundo", m.back, yes -> {
+      k.setting(w.body, null, T.s("The first one is the background"), T.s("It stays still behind all of them."), k.flip(T.s("The first one is the background"), m.back, yes -> {
         m.back = yes;
         a.slate.all();
         fill();
       }));
-      k.setting(w.body, null, "O último fica na frente", "Fica parado sobre todos.", k.flip("O último fica na frente", m.front, yes -> {
+      k.setting(w.body, null, T.s("The last one stays in front"), T.s("It stays still over all of them."), k.flip(T.s("The last one stays in front"), m.front, yes -> {
         m.front = yes;
         a.slate.all();
         fill();
       }));
       k.gap(w.body, 6);
-      w.line("film", "Exportar em vídeo", null, () -> Out.make(a, Out.MP4));
-      w.line("image", "Exportar em GIF", null, () -> Out.make(a, Out.GIF));
-      w.line("close", "Fechar a animação", "Os quadros continuam como camadas.", () -> {
+      w.line("film", T.s("Export as video"), null, () -> Out.make(a, Out.MP4));
+      w.line("image", T.s("Export as GIF"), null, () -> Out.make(a, Out.GIF));
+      w.line("close", T.s("Close the animation"), T.s("The frames stay as layers."), () -> {
         m.on = false;
         d.version++;
         a.slate.all();
@@ -371,14 +371,14 @@ final class Frames {
       a.quiet();
       List<Integer> order = m.order(true);
       if (order.size() < 2) {
-        k.toast("Desenhe pelo menos dois quadros. O + cria o próximo.");
+        k.toast(T.s("Draw at least two frames. The + makes the next one."));
         return;
       }
       try {
         a.mode(new Show(order));
         go.setImageDrawable(k.glyph("pause", 25, Ink.ONLIME));
       } catch (OutOfMemoryError e) {
-        k.toast("Pouca memória para tocar. Exporte em vídeo para ver.");
+        k.toast(T.s("Not enough memory to play. Export as video to watch it."));
       }
     }
 

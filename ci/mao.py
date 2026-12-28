@@ -2,6 +2,7 @@
 """As mãos e os olhos dos testes: tocar, escrever, ler a tela e fotografar o emulador."""
 import glob, json, math, os, re, subprocess, sys, time, traceback, urllib.request
 import xml.etree.ElementTree as ET
+import fala
 
 PASTA, OUT = sys.argv[1], sys.argv[2]
 PKG = 'os.cloudpanels.duo.lite'
@@ -39,7 +40,19 @@ def foto(nome):
     f = f'{OUT}/{n_foto:02d}-{nome}.png'
     sh('screencap -p /data/local/tmp/f.png')
     adb('pull', '/data/local/tmp/f.png', f)
+    confere(os.path.basename(f))
     return f
+
+
+def confere(f):
+    """Em cada foto: nenhuma frase cortada e, noutro idioma, nenhuma que tenha ficado em português."""
+    m = re.search(r'data="(.*)"', sh('am broadcast -a duo.cabe'), re.S)
+    cortes = [x for x in (m.group(1) if m else '').split('|') if x]
+    fora = fala.sobrou([v.visto if isinstance(v, fala.Dito) else v for v in textos_ja()])
+    for nome, lista in (('cortes', cortes), ('sobrou', fora)):
+        if lista:
+            with open(f'{OUT}/{nome}.txt', 'a') as g:
+                g.write(f + ''.join('\n    ' + x for x in lista) + '\n')
 
 
 def tela():
@@ -49,7 +62,13 @@ def tela():
         i = x.find('<hierarchy')
         if i >= 0:
             try:
-                return ET.fromstring(x[i:x.rindex('>') + 1])
+                r = ET.fromstring(x[i:x.rindex('>') + 1])
+                if fala.IDIOMA != 'pt':
+                    for e in r.iter('node'):
+                        for k in ('text', 'content-desc'):
+                            if e.get(k):
+                                e.set(k, fala.dito(e.get(k)))
+                return r
             except ET.ParseError:
                 pass
         time.sleep(.6)
@@ -87,7 +106,7 @@ def textos_ja():
     """O mesmo, perguntado ao próprio app: serve para uma tela que não para de mudar, como a de uma contagem."""
     x = sh('am broadcast -a duo.textos')
     m = re.search(r'data="(.*)"', x, re.S)
-    return [v for v in (m.group(1) if m else '').split('|') if v]
+    return [fala.dito(v) for v in (m.group(1) if m else '').split('|') if v]
 
 
 def toca(alvo, s=20, exato=False, depois=.6):

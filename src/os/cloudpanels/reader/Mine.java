@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
 import os.cloudpanels.cloude.Kit;
+import os.cloudpanels.cloude.T;
 
 /** His own MEGA in the library: entering with the e-mail and the password, choosing a folder, leaving. */
 final class Mine {
@@ -35,11 +36,11 @@ final class Mine {
 
   void enter() {
     final String before = Account.email();
-    final Kit.Sheet s = k.sheet(before == null ? "Entrar no MEGA" : "Entrar de novo no MEGA").guarded();
-    s.say("O mesmo e-mail e a mesma senha do MEGA. Depois você escolhe a pasta, e ela abre sozinha todo dia.");
+    final Kit.Sheet s = k.sheet(before == null ? T.s("Sign in to MEGA") : T.s("Sign in to MEGA again")).guarded();
+    s.say(T.s("The same email and password as in MEGA. Then you choose the folder, and it opens by itself every day."));
     final EditText mail =
-        k.field("E-mail do MEGA", before == null ? "" : before, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 254);
-    final EditText pass = k.secret("Senha do MEGA"), code = k.field("Código de 6 números", "", InputType.TYPE_CLASS_NUMBER, 6);
+        k.field(T.s("MEGA email"), before == null ? "" : before, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 254);
+    final EditText pass = k.secret(T.s("MEGA password")), code = k.field(T.s("6-number code"), "", InputType.TYPE_CLASS_NUMBER, 6);
     for (EditText v : new EditText[] {mail, code}) {
       v.setSingleLine();
       v.setMinimumHeight(k.dp(50));
@@ -51,7 +52,7 @@ final class Mine {
     k.add(r, pass, 0, -2, 1);
     k.gap(r, 6);
     final boolean[] seen = {false};
-    final ImageView eye = k.icon("eye", "Mostrar a senha", 21, Ink.MUTED, 0, null);
+    final ImageView eye = k.icon("eye", T.s("Show the password"), 21, Ink.MUTED, 0, null);
     k.act(
         eye,
         () -> {
@@ -60,7 +61,7 @@ final class Mine {
           pass.setTransformationMethod(seen[0] ? null : PasswordTransformationMethod.getInstance());
           pass.setSelection(Math.min(at, pass.length()));
           eye.setImageDrawable(k.glyph(seen[0] ? "noeye" : "eye", 21, seen[0] ? k.accent : Ink.MUTED));
-          eye.setContentDescription(seen[0] ? "Esconder a senha" : "Mostrar a senha");
+          eye.setContentDescription(seen[0] ? T.s("Hide the password") : T.s("Show the password"));
         });
     eye.setFocusable(false);
     k.add(r, eye, 48, 50);
@@ -68,7 +69,7 @@ final class Mine {
     k.gap(s.body, 9);
     k.put(s.body, code);
     code.setVisibility(View.GONE);
-    final TextView two = k.button("Uso verificação em duas etapas", Kit.GHOST, null);
+    final TextView two = k.button(T.s("I use two-factor authentication"), Kit.GHOST, null);
     two.setTextColor(Ink.MUTED);
     two.setTextSize(13.5f);
     k.act(
@@ -97,8 +98,8 @@ final class Mine {
           String who = mail.getText().toString().trim(), secret = pass.getText().toString(), number = code.getText().toString().trim();
           String wrong =
               who.indexOf('@') < 1 || secret.isEmpty()
-                  ? "Preencha o e-mail e a senha."
-                  : !number.isEmpty() && number.length() != 6 ? "O código tem 6 números." : "";
+                  ? T.s("Fill in the email and the password.")
+                  : !number.isEmpty() && number.length() != 6 ? T.s("The code has 6 numbers.") : "";
           say.setText(wrong);
           say.setTextColor(Ink.WARM);
           say.setVisibility(wrong.isEmpty() ? View.GONE : View.VISIBLE);
@@ -106,7 +107,7 @@ final class Mine {
           if (!wrong.isEmpty()) return;
           busy[0] = true;
           go[0].setEnabled(false);
-          go[0].setText("Entrando…");
+          go[0].setText(T.s("Signing in…"));
           watch(s, say, busy);
           on[0] =
               new Thread("mega") {
@@ -132,9 +133,9 @@ final class Mine {
       else ok.run();
     });
     k.enter(code, ok);
-    go[0] = s.stay("Entrar", null, Kit.MAIN, ok);
+    go[0] = s.stay(T.s("Sign in"), null, Kit.MAIN, ok);
     k.gap(s.body, 5);
-    s.say("A senha serve só para esta entrada, direto com o MEGA, e não fica guardada no tablet. O app só lê: nada muda no seu MEGA.");
+    s.say(T.s("The password is used only for this sign-in, straight with MEGA, and is not kept on the tablet. The app only reads: nothing changes in your MEGA."));
     s.show();
     s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // MEGA may ask for a long sum.
     k.keyboard(before == null ? mail : pass);
@@ -144,7 +145,7 @@ final class Mine {
   private void watch(Kit.Sheet s, TextView say, boolean[] busy) {
     if (!s.on() || !busy[0]) return;
     if (Cloud.solving && say.getVisibility() != View.VISIBLE) {
-      say.setText("O MEGA pede uma verificação de quem entra, e o tablet está respondendo sozinho. Pode levar um ou dois minutos: deixe esta tela aberta.");
+      say.setText(T.s("MEGA asks for a check when someone signs in, and the tablet is answering by itself. It can take a minute or two: leave this screen open."));
       say.setTextColor(Ink.TEXT);
       say.setVisibility(View.VISIBLE);
       s.fit();
@@ -164,7 +165,7 @@ final class Mine {
       code.setText("");
       mail.setText("");
       s.close();
-      if (!kept) k.toast("Entrou. O Android não deixou guardar a entrada: ela vale só até o app fechar.");
+      if (!kept) k.toast(T.s("You are in. Android did not let the sign-in be saved: it is good only until the app closes."));
       boolean any = false;
       for (Library.Root r : a.lib.roots)
         if (r.mine()) {
@@ -173,11 +174,11 @@ final class Mine {
         }
       a.hall.changed(false);
       if (!any) choose();
-      else if (kept) k.toast("Conta aberta. Suas pastas estão sendo atualizadas.");
+      else if (kept) k.toast(T.s("Account open. Your folders are being updated."));
       return;
     }
     go.setEnabled(true);
-    go.setText("Entrar");
+    go.setText(T.s("Sign in"));
     String m = String.valueOf(bad.getMessage());
     boolean steps = m.equals("mega-26") || m.equals("mega-5");
     if (steps) {
@@ -195,7 +196,7 @@ final class Mine {
   // ---- Choosing a folder ----------------------------------------------------------------------------
 
   void choose() {
-    Kit.Sheet s = k.sheet("Escolha a pasta das HQs").wide(600);
+    Kit.Sheet s = k.sheet(T.s("Choose the comics folder")).wide(600);
     show(s, null, new ArrayList<Account.Folder>(), true);
     s.show();
   }
@@ -208,7 +209,7 @@ final class Mine {
     LinearLayout r = k.row();
     k.add(r, new ProgressBar(a), 42, 42);
     k.gap(r, 16);
-    TextView say = k.text("Buscando suas pastas no MEGA…", 14.5f, Ink.MUTED);
+    TextView say = k.text(T.s("Fetching your folders from MEGA…"), 14.5f, Ink.MUTED);
     k.add(r, say, 0, -2, 1);
     k.put(s.body, r);
     k.gap(s.body, 8);
@@ -244,7 +245,7 @@ final class Mine {
         () -> {
           if (!busy[0] || !s.on()) return;
           int n = Account.passed;
-          say.setText(Cloud.solving ? Links.SOLVING : n < 500 ? "Buscando suas pastas no MEGA…" : "Buscando suas pastas no MEGA…\n" + String.format(new Locale("pt", "BR"), "%,d itens vistos", n));
+          say.setText(Cloud.solving ? Links.SOLVING : n < 500 ? T.s("Fetching your folders from MEGA…") : T.s("Fetching your folders from MEGA…\n{0}", String.format(T.locale, T.s("%,d items seen"), n)));
           counting(s, say, busy);
         },
         600);
@@ -253,9 +254,9 @@ final class Mine {
   private void trouble(Kit.Sheet s, String id, List<Account.Folder> way, Throwable why) {
     s.body.removeAllViews();
     s.say(Trouble.of(why));
-    if (!open()) s.go("Entrar de novo", "lock", Kit.MAIN, this::enter);
-    else s.stay("Tentar de novo", "sync", Kit.MAIN, () -> show(s, id, way, true));
-    s.go("Fechar", null, Kit.SECOND, () -> {});
+    if (!open()) s.go(T.s("Sign in again"), "lock", Kit.MAIN, this::enter);
+    else s.stay(T.s("Try again"), "sync", Kit.MAIN, () -> show(s, id, way, true));
+    s.go(T.s("Close"), null, Kit.SECOND, () -> {});
     s.fit();
   }
 
@@ -281,11 +282,11 @@ final class Mine {
     a.main(() -> along.fullScroll(View.FOCUS_RIGHT));
     boolean top = way.isEmpty();
     if (here.comics > 0)
-      s.go(top ? "Usar o MEGA todo" : "Usar esta pasta", "check", top ? Kit.SECOND : Kit.MAIN, () -> use(here));
+      s.go(top ? T.s("Use the whole MEGA") : T.s("Use this folder"), "check", top ? Kit.SECOND : Kit.MAIN, () -> use(here));
     s.say(
         here.comics == 0
-            ? "Nenhuma HQ aqui dentro."
-            : (here.comics == 1 ? "1 HQ aqui, contando as pastas de dentro." : String.format(new Locale("pt", "BR"), "%,d HQs aqui, contando as pastas de dentro.", here.comics)) + (here.inside.isEmpty() ? "" : " Toque em uma pasta para entrar nela."));
+            ? T.s("No comics in here.")
+            : (here.comics == 1 ? T.s("1 comic here, counting the folders inside.") : String.format(T.locale, T.s("%,d comics here, counting the folders inside."), here.comics)) + (here.inside.isEmpty() ? "" : T.s(" Touch a folder to go into it.")));
     List<Account.Folder> up = new ArrayList<>(way);
     up.add(here);
     // The ones with comics first: the others are the photos and the papers of his life.
@@ -294,7 +295,7 @@ final class Mine {
     if (rows.size() <= FEW) for (Account.Folder f : rows) k.line(s.body, "folder", f.name, inside(f), () -> show(s, f.id, up, false));
     if (!top) {
       Account.Folder above = way.get(way.size() - 1);
-      s.stay("Voltar", "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
+      s.stay(T.s("Go back"), "back", Kit.GHOST, () -> show(s, above.id, new ArrayList<>(way.subList(0, way.size() - 1)), false));
     }
     if (rows.size() > FEW)
       s.rows(rows.size(), (i, old) -> k.line(old, "folder", rows.get(i).name, inside(rows.get(i)), () -> show(s, rows.get(i).id, up, false)));
@@ -303,7 +304,7 @@ final class Mine {
   }
 
   private static String inside(Account.Folder f) {
-    return f.comics == 0 ? "Sem HQs" : f.comics == 1 ? "1 HQ" : String.format(new Locale("pt", "BR"), "%,d HQs", f.comics);
+    return f.comics == 0 ? T.s("No comics") : f.comics == 1 ? T.s("1 comic") : String.format(T.locale, T.s("%,d comics"), f.comics);
   }
 
   private void use(Account.Folder f) {
@@ -318,19 +319,19 @@ final class Mine {
       enter();
       return;
     }
-    Kit.Sheet s = k.sheet("Conta do MEGA");
-    s.say(who + "\n" + (Account.over ? "O MEGA encerrou esta entrada. Entre de novo para atualizar as pastas e abrir as HQs." : "Aberta neste tablet. A senha não fica guardada, e o app só lê: nada muda no seu MEGA."));
-    if (Account.over) s.go("Entrar de novo", "lock", Kit.MAIN, this::enter);
-    else s.go("Escolher uma pasta", "folder", Kit.MAIN, this::choose);
+    Kit.Sheet s = k.sheet(T.s("MEGA account"));
+    s.say(who + "\n" + (Account.over ? T.s("MEGA ended this sign-in. Sign in again to update the folders and open the comics.") : T.s("Open on this tablet. The password is not kept, and the app only reads: nothing changes in your MEGA.")));
+    if (Account.over) s.go(T.s("Sign in again"), "lock", Kit.MAIN, this::enter);
+    else s.go(T.s("Choose a folder"), "folder", Kit.MAIN, this::choose);
     s.go(
-        "Sair da conta neste tablet",
+        T.s("Sign out on this tablet"),
         null,
         Kit.DANGER,
         () ->
             k.confirm(
-                "Sair da conta do MEGA?",
-                "As pastas da conta saem da biblioteca deste tablet. Nada muda no MEGA. As HQs salvas no cartão e as páginas em que você parou continuam aqui.",
-                "Sair",
+                T.s("Sign out of MEGA?"),
+                T.s("The folders of the account leave the library on this tablet. Nothing changes in MEGA. The comics saved on the card and the pages where you stopped stay here."),
+                T.s("Sign out"),
                 Kit.DANGER,
                 this::leave));
     s.show();
@@ -345,7 +346,7 @@ final class Mine {
         Account.leave();
         a.main(
             () -> {
-              k.toast("Conta do MEGA desligada deste tablet");
+              k.toast(T.s("Signed out of MEGA on this tablet"));
               a.hall.changed(false);
             });
       }

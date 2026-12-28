@@ -157,7 +157,7 @@ final class Porch extends FrameLayout {
     }
     k.add(foot, new Arrows(), 60, 34);
     k.gap(foot, 7);
-    TextView hint = k.text("Deslize para abrir", 16, 0xffffffff);
+    TextView hint = k.text(T.s("Slide to open"), 16, 0xffffffff);
     hint.setTypeface(k.medium);
     hint.setShadowLayer(k.dp(4), 0, k.dp(1), 0xaa000000);
     k.add(foot, hint, Kit.WRAP, Kit.WRAP);
@@ -175,10 +175,10 @@ final class Porch extends FrameLayout {
     long due = keep.due();
     if (due > 0) {
       icon = "lock";
-      s = keep.ripe() ? "Deslize: já pode abrir sem o código" : "Abre sozinho " + when(due);
+      s = keep.ripe() ? T.s("Slide: it can open without the code now") : T.s("Opens by itself {0}", when(due));
     } else if (keep.tells() > 0) {
       String[] n = Store.of(a).next();
-      if (n != null) s = n[1].isEmpty() ? n[0] : keep.tells() == 2 ? n[1] + ": " + n[0] : n[1].equals("Hoje") ? "1 coisa para hoje" : n[1];
+      if (n != null) s = n[1].isEmpty() ? n[0] : keep.tells() == 2 ? n[1] + ": " + n[0] : n[1].equals(T.s("Today")) ? T.s("1 thing for today") : n[1];
     }
     chip.setText(s);
     chip.setCompoundDrawables(k.glyph(icon, 17, k.accent), null, null, null);
@@ -190,7 +190,7 @@ final class Porch extends FrameLayout {
     Calendar t = Calendar.getInstance(), now = Calendar.getInstance();
     t.setTimeInMillis(at);
     boolean today = t.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR);
-    return (today ? "hoje" : "amanhã") + ", às " + String.format(java.util.Locale.US, "%02d:%02d", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE));
+    return T.s("{0}, at {1}", today ? T.s("today") : T.s("tomorrow"), String.format(java.util.Locale.US, "%02d:%02d", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE)));
   }
 
   /** Which way to slide. */
@@ -285,7 +285,7 @@ final class Porch extends FrameLayout {
   private void enter() {
     if (keep.ripe()) {
       keep.plain(Keep.SLIDE);
-      pass("O tablet abriu sozinho, como foi pedido um dia atrás. O código de antes não vale mais, e agora é só deslizar.");
+      pass(T.s("The tablet opened by itself, as it was asked to a day ago. The old code no longer works, and now you just slide."));
     } else if (keep.secret()) ask();
     else pass(null);
   }
@@ -356,7 +356,7 @@ final class Porch extends FrameLayout {
 
   private LinearLayout foot(String other, Runnable r, Runnable back) {
     LinearLayout f = k.row();
-    TextView v = k.add(f, k.button("Voltar", Kit.GHOST, back), Kit.WRAP, 52);
+    TextView v = k.add(f, k.button(T.s("Go back"), Kit.GHOST, back), Kit.WRAP, 52);
     v.setTextColor(0xffe3eaf6);
     if (other == null) return f;
     if (k.land()) k.gap(f, 14);
@@ -378,7 +378,7 @@ final class Porch extends FrameLayout {
       sky.woke();
       if (done) look(s, false);
     });
-    page(ASK, kind == Keep.CODE ? "Digite o seu código" : comic ? "Desenhe o seu padrão" : "Ligue as estrelas", "", b, foot("Esqueci", this::lost, this::rest));
+    page(ASK, kind == Keep.CODE ? T.s("Enter your code") : comic ? T.s("Draw your pattern") : T.s("Connect the stars"), "", b, foot(T.s("I forgot"), this::lost, this::rest));
     board = b;
     waited();
   }
@@ -388,7 +388,7 @@ final class Porch extends FrameLayout {
     Board b = board;
     if (!spare && keep.kind() == Keep.DRAW && s.length() < Keep.SHORT) {
       b.wrong();
-      tell("Ligue pelo menos 4 pontos.", true);
+      tell(T.s("Connect at least 4 dots."), true);
       return;
     }
     b.busy(true);
@@ -401,13 +401,13 @@ final class Porch extends FrameLayout {
         if (yes) {
           b.right();
           tell("", false);
-          postDelayed(() -> pass(spare ? "Você entrou com o código de reserva. Se esqueceu o de sempre, crie um novo agora." : null), 130);
+          postDelayed(() -> pass(spare ? T.s("You used the spare code. If you forgot your usual one, make a new one now.") : null), 130);
           return;
         }
         b.wrong();
         int n = keep.tries();
         boolean one = spare || keep.kind() == Keep.CODE;
-        tell((one ? "Código errado." : "Não é esse padrão.") + (n <= 3 && keep.pause() == 0 ? n == 1 ? " Mais 1 tentativa." : " Mais " + n + " tentativas." : ""), true);
+        tell((one ? T.s("Wrong code.") : T.s("That is not the pattern.")) + (n <= 3 && keep.pause() == 0 ? n == 1 ? T.s(" 1 more try.") : T.s(" {0} more tries.", n) : ""), true);
         if (keep.pause() > 0) postDelayed(this::waited, 950);
       });
     });
@@ -430,7 +430,7 @@ final class Porch extends FrameLayout {
     }
     if (free) return;
     long s = (ms + 999) / 1000;
-    tell("Muitas tentativas. Espere " + (s >= 60 ? s / 60 + " min " + (s % 60 > 0 ? s % 60 + " s" : "") : s + " s").trim() + ".", true);
+    tell(T.s("Too many tries. Wait {0}.", (s >= 60 ? s / 60 + " min " + (s % 60 > 0 ? s % 60 + " s" : "") : s + " s").trim()), true);
     main.postDelayed(this::waited, 500);
   }
 
@@ -445,10 +445,10 @@ final class Porch extends FrameLayout {
   private void lost() {
     boolean code = keep.kind() == Keep.CODE;
     LinearLayout c = choices();
-    k.put(c, k.button("Usar o código de reserva", "lock", Kit.MAIN, this::spare)).setGravity(Gravity.CENTER_VERTICAL);
+    k.put(c, k.button(T.s("Use the spare code"), "lock", Kit.MAIN, this::spare)).setGravity(Gravity.CENTER_VERTICAL);
     k.gap(c, 12);
-    k.put(c, k.button("Não tenho mais esse código", "clock", Kit.SECOND, this::day)).setGravity(Gravity.CENTER_VERTICAL);
-    page(LOST, code ? "Esqueceu o código?" : "Esqueceu o padrão?", "Quando você criou " + (code ? "o código" : "o padrão") + ", o tablet mostrou um código de reserva, com 8 números, para fotografar com o celular. Ele também abre.", c, foot(null, null, this::ask));
+    k.put(c, k.button(T.s("I no longer have that code"), "clock", Kit.SECOND, this::day)).setGravity(Gravity.CENTER_VERTICAL);
+    page(LOST, code ? T.s("Forgot the code?") : T.s("Forgot the pattern?"), T.s("When you made {0}, the tablet showed a spare code, with 8 numbers, to photograph with your phone. It opens the tablet too.", code ? T.s("the code") : T.s("the pattern")), c, foot(null, null, this::ask));
   }
 
   private void spare() {
@@ -456,7 +456,7 @@ final class Porch extends FrameLayout {
       sky.woke();
       if (done) look(s, true);
     });
-    page(SPARE, "Código de reserva", "Os 8 números da foto no seu celular.", b, foot(null, null, this::lost));
+    page(SPARE, T.s("Spare code"), T.s("The 8 numbers in the photo on your phone."), b, foot(null, null, this::lost));
     board = b;
     waited();
   }
@@ -464,13 +464,13 @@ final class Porch extends FrameLayout {
   private void day() {
     long due = keep.due();
     LinearLayout c = choices();
-    if (due == 0) k.put(c, k.button("Pedir para abrir", "clock", Kit.MAIN, () -> {
+    if (due == 0) k.put(c, k.button(T.s("Ask to open"), "clock", Kit.MAIN, () -> {
       keep.ask();
       rest();
     })).setGravity(Gravity.CENTER_VERTICAL);
-    else k.put(c, k.button("Entendi", "check", Kit.MAIN, this::rest)).setGravity(Gravity.CENTER_VERTICAL);
-    page(DAY, "Abrir sem o código", due == 0
-        ? "Para proteger o que é seu, o tablet espera 24 horas e depois abre sozinho. Nada é apagado. Se você lembrar antes, é só entrar, e o pedido é cancelado."
-        : "O pedido já foi feito. O tablet abre sozinho " + when(due) + ". Nada é apagado. Se você lembrar antes, é só entrar.", c, foot(null, null, this::lost));
+    else k.put(c, k.button(T.s("Got it"), "check", Kit.MAIN, this::rest)).setGravity(Gravity.CENTER_VERTICAL);
+    page(DAY, T.s("Open without the code"), due == 0
+        ? T.s("To protect what is yours, the tablet waits 24 hours and then opens by itself. Nothing is deleted. If you remember it before that, just open it, and the request is canceled.")
+        : T.s("The request has been made. The tablet opens by itself {0}. Nothing is deleted. If you remember it before that, just open it.", when(due)), c, foot(null, null, this::lost));
   }
 }
