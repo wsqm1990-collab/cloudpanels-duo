@@ -28,15 +28,17 @@ def _():
     toca('Galeria', S, exato=True, depois=4)
     toca('Brisa, a raposa', S, exato=True, depois=8)
     fim = time.time() + S
-    while not re.search('As três ferramentas|Camadas', ' '.join(textos())):
+    while not re.search('As três ferramentas|Treine os gestos|Camadas', ' '.join(textos())):
         assert time.time() < fim, textos()[:20]
         time.sleep(2)
     if acha('As três ferramentas'):
         tecla(4, 5)
+    # A ajuda e o convite para o treino abrem por cima da folha, um de cada vez, e no ARM demoram a aparecer.
+    for _ in range(4):
+        time.sleep(6)
+        if acha('As três ferramentas') or acha('Treine os gestos com os dedos'):
+            tecla(4, 6)
     espera('Camadas', S, exato=True)
-    time.sleep(12)
-    if acha('Treine os gestos com os dedos'):
-        tecla(4, 6)
     for k in range(3):
         sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
         time.sleep(3)
