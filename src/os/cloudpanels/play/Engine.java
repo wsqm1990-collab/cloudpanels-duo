@@ -46,6 +46,9 @@ final class Engine {
   /** Null lets go of the one it has. */
   static native boolean window(Surface s);
 
+  /** Without the graphics chip: slower, and simpler. Before the window comes. */
+  static native void plain(boolean yes);
+
   static native void place(int x, int y, int w, int h);
 
   static native void look(int filter, boolean glow);

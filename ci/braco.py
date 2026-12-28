@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""O instalador do tablet, com o código ARM dele: abre, desenha, lê um PDF e se conecta. Roda num Android 4.4
+"""O instalador do tablet, com o código ARM dele: abre, desenha, lê um PDF, joga e se conecta. Roda num Android 4.4
 com processador ARM simulado, ou num Android mais novo que traduz o ARM."""
 import mao
 from mao import *
@@ -94,6 +94,45 @@ def _():
     return t.strip()[-120:]
 
 
+@mao.passo('ARM: um jogo de cada motor')
+def _():
+    """No Android 4.4 com ARM não há placa de vídeo: a imagem passa pelo caminho mais simples."""
+    from PIL import Image
+    fecha()
+    intenta('os.cloudpanels.play.Arcade')
+    toca('Pular', S, exato=True, depois=6)
+    espera('Escolha um cartucho', S)
+    time.sleep(10)
+    foto('arm-estante')
+    ruins, tempos = [], []
+    for nome, motor in (('2048 2600', 'atari'), ('Data Storm', 'master'), ('Horizontal Shooter', 'super'), ('Miniplanets', 'mega'), ('Ralph 4', 'nes'), ('Shock Lobster', 'gb'), ('The Hat Chooses the Wizard', 'gba')):
+        p = acha_rolando(nome, 6, exato=True)
+        t = time.time()
+        ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 4)
+        # O véu tem o nome do jogo; quando ele sai, ficam só os botões.
+        while True:
+            raiz = tela()
+            if acha('Controle: direcional', raiz) and not acha(nome, raiz, exato=True):
+                break
+            if acha('O jogo fechou sozinho', raiz) or acha('Este jogo não abriu', raiz) or time.time() > t + S:
+                break
+            time.sleep(2)
+        tempos.append(f'{motor} {time.time() - t:.0f} s')
+        time.sleep(12)
+        im = Image.open(foto('arm-jogo-' + motor)).convert('RGB').crop((40, 60, 560, 420))
+        n = len(im.resize((130, 90), Image.NEAREST).getcolors(1 << 20) or [])
+        if n < 4 or not [l for l in sh('ps').split('\n') if l.strip().endswith(PKG + ':jogo')]:
+            ruins.append(f'{motor}: {n} cores, {textos()[:8]}')
+        if not acha('Adicionar jogos'):
+            tecla(4, 6)
+            toca('Sair do jogo', S, exato=True, depois=8)
+        espera('Adicionar jogos', S)
+        time.sleep(4)
+    queda = sh(f'cat /data/data/{PKG}/files/jogos/queda.txt')
+    assert not ruins and 'No such file' in queda, (ruins, queda)
+    return ', '.join(tempos)
+
+
 @mao.passo('ARM: a segurança das conexões')
 def _():
     fecha()
@@ -108,8 +147,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal'):
+for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)
+sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu')) else 0)

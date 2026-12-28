@@ -426,7 +426,28 @@ final class Skin {
       p.setStyle(Paint.Style.FILL);
       p.setShader(null);
     }
-    write(c, s, x, y, room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p), letter(face), type, down, p);
+    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
+    int cut = tall < r * .46f ? cut(s) : 0;
+    if (cut == 0) {
+      write(c, s, x, y, tall, letter(face), type, down, p);
+      return;
+    }
+    // Too much for one line: two, that can be read.
+    String a = s.substring(0, cut).trim(), b = s.substring(cut).trim();
+    tall = Math.min(room(a, r * .54f, r * 1.42f, type, p), room(b, r * .54f, r * 1.42f, type, p));
+    write(c, a, x, y - tall * .58f, tall, letter(face), type, down, p);
+    write(c, b, x, y + tall * .58f, tall, letter(face), type, down, p);
+  }
+
+  /** Where a long name may be cut in two, the nearest to the middle: before a "+", at a space, or between two arrows. 0: nowhere. */
+  private static int cut(String s) {
+    int best = 0, n = s.length();
+    for (int i = 1; i < n; i++) {
+      char a = s.charAt(i - 1), b = s.charAt(i);
+      if (b != '+' && b != ' ' && (a == '+' || Character.isLetterOrDigit(a) || Character.isLetterOrDigit(b))) continue;
+      if (best == 0 || Math.abs(2 * i - n) < Math.abs(2 * best - n)) best = i;
+    }
+    return best;
   }
 
   /** The size for the words to fit. */

@@ -55,7 +55,7 @@ final class Layout {
     this.h = h;
     this.top = top;
     this.combos = combos;
-    first();
+    first(null);
   }
 
   Key get(String id) {
@@ -73,32 +73,65 @@ final class Layout {
 
   // ---- As it comes ------------------------------------------------------------------------------------------
 
-  private void first() {
+  /** kept: as he left it. Null: as it comes. */
+  private void first(JSONObject kept) {
     keys.clear();
     if (land) lying();
     else standing();
-    mine();
+    for (Key k : keys) back(k, kept);
+    mine(kept);
   }
 
-  /** The ones that he made begin where there is room, above the others: from the right corner, then from the left, and then below. */
-  private void mine() {
-    float s = land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600), up = machine.shoulders().length > 0 ? 0 : 8 * s, used = 0;
-    int row = 0;
+  /** The ones that he made: where he left them, and the others where there is room. */
+  private void mine(JSONObject kept) {
+    float s = land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600);
+    List<Key> lost = new ArrayList<>();
     for (int i = 0; i < combos.size(); i++) {
       Combo c = combos.get(i);
-      float size = size(c.wide, land) * s, gap = 8 * s;
-      if (used > 0 && used + size > (row < 2 ? 256 : 190) * s) {
-        row++;
-        used = 0;
-      }
-      float x = 14 * s + used + size / 2, y = row < 2 ? land ? 214 * s : top + 106 * s + up : h - (land ? 40 : 34) * s - (row - 2) / 2 * 74 * s;
-      if (land && row >= 2) x += 150 * s; // The corners below have the small ones of the middle.
-      used += size + gap;
       Key k = new Key(c.id, c.wide ? PILL : ROUND, c.label(machine, six), null, 0, 0);
       k.combo = c;
       k.made = i;
-      put(k, bound(row % 2 == 0 ? w - x : x, size / 2, w - size / 2), bound(y, size / 4, h - size / 4), size);
+      k.size = size(c.wide, land) * s;
+      if (back(k, kept)) keys.add(k);
+      else lost.add(k);
     }
+    for (Key k : lost) {
+      if (!room(k, 7 * s, s)) {
+        k.size *= .8f;
+        if (!room(k, 2 * s, s)) room(k, -1000, s);
+      }
+      keys.add(k);
+    }
+  }
+
+  /** Beside the right hand first, then beside the left one, and then below. air: how far from the others at least. */
+  private boolean room(Key k, float air, float s) {
+    float half = k.size / 2, tall = k.high() / 2, edge = 12 * s, step = 8 * s, best = Float.MAX_VALUE;
+    float above = land ? 214 * s : top + (machine.shoulders().length > 0 ? 106 : 46) * s, below = h - (land ? 40 : 46) * s;
+    for (float y = (land ? 0 : top) + tall + 4 * s; y <= h - tall - 6 * s; y += 2 * s)
+      for (int side = 0; side < 2; side++)
+        for (float in = 0; in <= w / 2; in += step) {
+          float cost = Math.min(3 * Math.abs(y - above), 300 * s + 3 * Math.abs(y - below)) + in + side * 190 * s;
+          if (air > 0 && cost >= best) break;
+          float x = side == 0 ? w - half - edge - in : half + edge + in, apart = apart(k, x, y);
+          if (air < 0) cost = -apart; // There is no room any more: the least crowded place.
+          if (apart < air || cost >= best) continue;
+          best = cost;
+          k.x = x / w;
+          k.y = y / h;
+        }
+    return best < Float.MAX_VALUE;
+  }
+
+  /** How far a button in this place would be from the one that is nearest. Less than zero: over it. */
+  private float apart(Key k, float x, float y) {
+    float near = 1000, tall = k.high() / 2, flat = k.size / 2 - tall;
+    for (Key o : keys) {
+      if (!o.on) continue;
+      float t = o.high() / 2, dx = Math.max(0, Math.abs(x - o.x * w) - flat - (o.size / 2 - t)), dy = y - o.y * h;
+      near = Math.min(near, (float) Math.sqrt(dx * dx + dy * dy) - tall - t);
+    }
+    return near;
   }
 
   static float size(boolean wide, boolean land) {
@@ -176,22 +209,25 @@ final class Layout {
   }
 
   void load(SharedPreferences p) {
-    first();
-    String s = p.getString(name(), null);
-    if (s == null) return;
+    JSONObject kept = null;
     try {
-      JSONObject o = new JSONObject(s);
-      for (Key k : keys) {
-        JSONArray a = o.optJSONArray(k.id);
-        if (a == null) continue;
-        k.x = bound((float) a.getDouble(0), 0, 1);
-        k.y = bound((float) a.getDouble(1), 0, 1);
-        k.size = bound((float) a.getDouble(2), 30, 420);
-        k.on = a.getInt(3) != 0;
-      }
+      String s = p.getString(name(), null);
+      if (s != null) kept = new JSONObject(s);
     } catch (JSONException broken) {
-      first();
+      android.util.Log.w("duo", "botoes", broken);
     }
+    first(kept);
+  }
+
+  /** The button goes to where he left it. False: he never touched this one. */
+  private static boolean back(Key k, JSONObject kept) {
+    JSONArray a = kept == null ? null : kept.optJSONArray(k.id);
+    if (a == null || a.length() < 4) return false;
+    k.x = bound((float) a.optDouble(0, .5), 0, 1);
+    k.y = bound((float) a.optDouble(1, .5), 0, 1);
+    k.size = bound((float) a.optDouble(2, 90), 30, 420);
+    k.on = a.optInt(3, 1) != 0;
+    return true;
   }
 
   void save(SharedPreferences p) {
@@ -206,7 +242,7 @@ final class Layout {
 
   void reset(SharedPreferences p) {
     p.edit().remove(name()).commit();
-    first();
+    first(null);
   }
 
   private static double round(float v) {

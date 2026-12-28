@@ -160,6 +160,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (getIntent().getBooleanExtra(SAFE, false)) {
       wishes.put("gpsp_drc", "disabled");
       wishes.put("picodrive_drc", "disabled");
+      Engine.plain(true);
     }
     for (Map.Entry<String, String> e : wishes.entrySet()) Engine.option(e.getKey(), e.getValue());
     File sys = new File(Game.root(this), "sistema");

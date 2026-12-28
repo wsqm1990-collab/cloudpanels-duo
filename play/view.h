@@ -7,6 +7,8 @@ enum { CRISP, SOFT, TUBE, POCKET };
 
 /* Takes the window for itself; NULL lets go of the one it has. 0: it could not be used. */
 int view_window(ANativeWindow *w);
+/* Without the graphics chip, for the devices where it does not help: Android itself makes the picture larger. */
+void view_plain(int yes);
 /* Where the picture goes, in pixels of the window, from the top left. */
 void view_place(int x, int y, int w, int h);
 void view_look(int filter, int glow);

@@ -6,6 +6,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 - **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante de cartuchos. Cada um tem a tela de abertura do próprio jogo.
 - **Em pé, o tablet vira um videogame de mão**, com os botões de cada console. **Deitado, o jogo ocupa a tela**, com os botões transparentes por cima.
 - **O controle é do seu jeito**: em **Menu → Controle** dá para arrastar cada botão, aumentar, diminuir ou esconder, para cada videogame e para cada posição do tablet. São seis materiais: Noite, Gibi, Cristal, Rubi, Marfim e Cobalto.
+- **Botões de combo**: em **Menu → Controle → Novo botão de combo**, um botão só aperta vários de uma vez. Já vêm prontos os de cima com os de baixo (L + A, R + B...), os pares, o turbo e os golpes dos jogos de luta (↓ ↘ → + soco). Ou monte o seu: juntos ou em sequência, com nome, cor e formato, só para um jogo ou para todos daquele videogame. Pode criar vários, e pôr um combo também num botão do controle Bluetooth.
 - **Controle Bluetooth**: pareie nos ajustes do Android e jogue. Se um botão vier trocado, **Ensinar os botões** resolve.
 - **Errou? Segure ⏪ e o tempo volta.** Segure ⏩ para passar pelo que é demorado.
 - **O jogo se salva sozinho** quando você sai ou quando a tela apaga, e continua do mesmo ponto pela tela inicial. Há ainda oito lugares para salvar.

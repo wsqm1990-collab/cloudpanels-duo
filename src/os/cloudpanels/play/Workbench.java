@@ -135,6 +135,7 @@ final class Workbench implements Pad.Bench {
       b.size = Layout.size(b.combo.wide, pad.layout.land);
       pad.drop();
     }
+    pad.layout.save(s.p);
     pick(b);
     pad.invalidate();
   }

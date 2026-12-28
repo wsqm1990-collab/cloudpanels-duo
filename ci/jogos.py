@@ -98,33 +98,59 @@ def sai():
     assert not processo(), 'o processo do jogo continuou'
 
 
+def lugar(nome, jogo='gb'):
+    """Onde está, na tela, o combo com este nome (ou o que não tem nome): o app guarda o lugar quando o botão nasce."""
+    import html
+    p = {k: html.unescape(v) for k, v in re.findall(r'<string name="([^"]+)">([^<]*)</string>', sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'))}
+    combos = [c for k, v in p.items() if k.startswith(f'combos-{jogo}') for c in json.loads(v)]
+    onde = json.loads(p[f'botoes-{jogo}-pe'])
+    x, y = onde[[c['id'] for c in combos if c['nome'] == nome][0]][:2]
+    larga, alta = agora().size
+    return round(x * larga), round(y * alta)
+
+
 class Fisico:
-    """Um controle de verdade, para o Android simulado: tests/android/controle.c."""
+    """Um controle de verdade, para o Android simulado: tests/android/controle.c. Se este Android não deixa ligar um, as
+    teclas dele chegam direto à janela que está por cima, com o nome de outro aparelho."""
     A, B, X, Y, L1, R1, L2, R2, SELECT, START, MODE = 304, 305, 307, 308, 310, 311, 312, 313, 314, 315, 316
+    NOMES = {304: 96, 305: 97, 307: 99, 308: 100, 310: 102, 311: 103, 312: 104, 313: 105, 314: 109, 315: 108, 316: 110}
 
     def __init__(self):
         adb('push', f'{PASTA}/controle', '/data/local/tmp/controle')
         sh('chmod 755 /data/local/tmp/controle; rm -f /data/local/tmp/ordens; touch /data/local/tmp/ordens')
-        self.p = subprocess.Popen(['adb', 'shell', '/data/local/tmp/controle /data/local/tmp/ordens'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.p = subprocess.Popen(['adb', 'shell', '/data/local/tmp/controle /data/local/tmp/ordens > /data/local/tmp/controle.log 2>&1'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(3)
+        visto = sh('dumpsys input')
+        self.ligado = 'Controle de ensaio' in visto
+        open(f'{OUT}/controle.txt', 'w').write(sh('cat /data/local/tmp/controle.log; ls -l /dev/uinput /dev/input /data/local/tmp') + '\n' + visto)
 
     def manda(self, *ordens):
         sh(' ; '.join(f"echo '{o}' >> /data/local/tmp/ordens" for o in ordens))
 
+    def teclas(self, l, ms):
+        """Todas juntas, por este tempo."""
+        sh("am broadcast -a duo.tecla --es p '" + ';'.join([f'{10 * i},{k},1' for i, k in enumerate(l)] + [f'{ms + 10 * i},{k},0' for i, k in enumerate(l)]) + "'")
+
     def aperta(self, b, ms=120):
-        self.manda(f'k {b} 1', f'z {ms}', f'k {b} 0')
+        self.juntos(b, ms=ms)
+
+    def juntos(self, *l, ms=120):
+        if self.ligado:
+            self.manda(*[f'k {b} 1' for b in l], f'z {ms}', *[f'k {b} 0' for b in l])
+        else:
+            self.teclas([self.NOMES[b] for b in l], ms)
         time.sleep(ms / 1000 + .5)
 
-    def juntos(self, *l):
-        self.manda(*[f'k {b} 1' for b in l], 'z 120', *[f'k {b} 0' for b in l])
-        time.sleep(.6)
-
     def direcao(self, x, y, ms):
-        self.manda(f'e 16 {x}', f'e 17 {y}', f'z {ms}', 'e 16 0', 'e 17 0')
+        if self.ligado:
+            self.manda(f'e 16 {x}', f'e 17 {y}', f'z {ms}', 'e 16 0', 'e 17 0')
+        else:
+            self.teclas([k for k, sim in ((21, x < 0), (22, x > 0), (19, y < 0), (20, y > 0)) if sim], ms)
         time.sleep(ms / 1000 + .5)
 
     def desliga(self):
-        self.manda('fim')
+        if self.ligado:
+            self.manda('fim')
         time.sleep(1)
 
 
@@ -312,7 +338,6 @@ def passos(passo):
     @passo('jogar: um controle de verdade manda no jogo, abre o menu e pode ser ensinado', 'jogos')
     def _():
         c = fisico[0] = Fisico()
-        assert 'Controle de ensaio' in sh('dumpsys input'), 'o Android não viu o controle'
         gira(1)
         a = agora()
         c.direcao(1, 0, 900)
@@ -345,6 +370,7 @@ def passos(passo):
         time.sleep(.5)
         foto('ensinar-fim')
         assert 'mapa-' in sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'), 'o que foi ensinado não ficou guardado'
+        return 'ligado ao Android' if c.ligado else 'só as teclas'
 
     @passo('jogar: um botão que aperta vários: um pronto, um montado em sequência, com nome e cor', 'jogos')
     def _():
@@ -361,13 +387,14 @@ def passos(passo):
         espera('Combo SELECT + START')
         foto('combo-na-bancada')
         # Para o meio, embaixo da tela do jogo.
-        dedos((0, 'D', 0, [(0, 550, 669, 16)]), (80, 'M', 0, [(0, 500, 680, 16)]), (200, 'M', 0, [(0, 420, 700, 16)]), (320, 'M', 0, [(0, 330, 690, 16)]), (420, 'U', 0, [(0, 330, 690, 16)]))
+        x, y = lugar('')
+        dedos((0, 'D', 0, [(0, x, y, 16)]), (80, 'M', 0, [(0, x - 40, y + 20, 16)]), (200, 'M', 0, [(0, 420, 720, 16)]), (320, 'M', 0, [(0, 330, 690, 16)]), (420, 'U', 0, [(0, 330, 690, 16)]))
         toca('Novo botão de combo', exato=True, depois=1)
         toca_rolando('Montar outro', exato=True, depois=1)
         espera('Toque nos botões que vão juntos')
         foto('combo-montar-vazio')
         toca('↓', exato=True, depois=.4)
-        toca('Depois', depois=.4)
+        toca('Depois  ›', exato=True, depois=.4)
         toca('↓', exato=True, depois=.4)
         foto('combo-montar')
         espera('↓   ↓', exato=True)
@@ -389,7 +416,7 @@ def passos(passo):
         b = agora()
         assert muda(a, b) > .02, 'SELECT + START não fez nada'
         # O montado desce duas linhas de uma vez, como dois toques no direcional.
-        segura_em(550, 669, 60)
+        segura_em(*lugar('Dois'), 60)
         time.sleep(.6)
         d = agora()
         assert muda(b, d) > .01, 'o combo em sequência não fez nada'
@@ -407,7 +434,7 @@ def passos(passo):
         pausa()
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
-        ponto(550, 669, .6)
+        ponto(*lugar('Dois'), .6)
         espera('Combo Dois')
         toca('Mudar o combo', exato=True, depois=1)
         toca_rolando('Também num botão do controle Bluetooth', exato=True, depois=1)
@@ -434,7 +461,7 @@ def passos(passo):
         pausa()
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
-        ponto(550 - 27, 669, .6)
+        ponto(*lugar('Dois'), .6)
         espera('Combo Dois')
         toca('Mudar o combo', exato=True, depois=1)
         toca_rolando('Apagar este combo', exato=True, depois=1)
@@ -533,7 +560,7 @@ def passos(passo):
         assert not any('leia' in x.lower() for x in t), t
         topo()
         fim = time.time() + 150 * LENTO
-        while len(arquivos(f'{CASA}/capas')) < 15:
+        while len(arquivos(f'{CASA}/capas')) < 14:  # O Ralph começa numa tela quase vazia: fica com um rótulo com o nome.
             assert time.time() < fim, arquivos(f'{CASA}/capas')
             rola()
             time.sleep(4)

@@ -56,13 +56,16 @@ final class Mixer {
 
   private void grid(Kit.Sheet a, List<Combo> l, int across, Done then) {
     LinearLayout r = null;
-    int n = 0;
+    int n = across;
     for (Combo x : l) {
-      if (n % across == 0) {
+      String told = x.told(s.m, s.six) + (x.way == Combo.AGAIN ? " »" : "");
+      int wide = across > 3 && told.length() > 9 ? 2 : 1; // SELECT + START
+      if (n + wide > across) {
+        rest(r, across - n);
         if (r != null) k.gap(a.body, 8);
         k.put(a.body, r = k.row());
+        n = 0;
       } else k.gap(r, 8);
-      String told = x.told(s.m, s.six) + (x.way == Combo.AGAIN ? " »" : "");
       TextView v = k.fit(k.strong(told, 15, Ink.TEXT));
       v.setGravity(Gravity.CENTER);
       k.pad(v, 4, 0);
@@ -72,10 +75,15 @@ final class Mixer {
         a.close();
         then.with(x);
       });
-      k.add(r, v, 0, 48, 1);
-      n++;
+      k.add(r, v, 0, 48, wide);
+      n += wide;
     }
-    for (; r != null && n % across != 0; n++) {
+    rest(r, across - n);
+  }
+
+  /** The room of the ones that are not there, for the others to have the same size. */
+  private void rest(LinearLayout r, int n) {
+    for (; r != null && n > 0; n--) {
       k.gap(r, 8);
       k.add(r, new Space(s), 0, 1, 1);
     }

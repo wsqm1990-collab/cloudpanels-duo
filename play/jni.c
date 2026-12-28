@@ -69,6 +69,7 @@ F(void, run)(JNIEnv *e, jclass k, jint n, jboolean draw) {
 }
 
 F(jboolean, window)(JNIEnv *e, jclass k, jobject surface) { return (jboolean) view_window(surface ? ANativeWindow_fromSurface(e, surface) : NULL); }
+F(void, plain)(JNIEnv *e, jclass k, jboolean yes) { view_plain(yes); }
 F(void, place)(JNIEnv *e, jclass k, jint x, jint y, jint w, jint h) { view_place(x, y, w, h); }
 F(void, look)(JNIEnv *e, jclass k, jint filter, jboolean glow) { view_look(filter, glow); }
 F(jboolean, draw)(JNIEnv *e, jclass k) { return (jboolean) view_draw(); }
