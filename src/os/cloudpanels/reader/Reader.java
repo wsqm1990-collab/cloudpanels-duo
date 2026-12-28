@@ -173,7 +173,7 @@ final class Reader implements Pages.Screen {
   private void tools() {
     tools.removeAllViews();
     tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
-    tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("By itself"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
+    tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("Automatic~2"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
     if (tip != null && !tip.tip.isEmpty()) tool("assistant", T.s("Tip"), false, this::hint);
     tool("grid", T.s("Pages"), false, this::navigator);
     tool("reading", os.cloudpanels.cloude.T.s("Bookmark"), false, this::bookmarks);
@@ -189,7 +189,7 @@ final class Reader implements Pages.Screen {
     v.setImageDrawable(k.glyph(icon, 21, on ? Ink.LIME : Ink.TEXT));
     k.add(l, v, 22, 22);
     k.gap(l, 5);
-    TextView t = k.one(k.text(name, 12, on ? Ink.LIME : Ink.MUTED));
+    TextView t = k.fit(k.text(name, 12, on ? Ink.LIME : Ink.MUTED));
     t.setGravity(Gravity.CENTER);
     k.add(l, t, -2, -2);
     l.setContentDescription(name);
@@ -474,7 +474,7 @@ final class Reader implements Pages.Screen {
     Meter.drop(Meter.TURN);
     String why = Trouble.of(e);
     boolean net = book.away() && Trouble.passes(e);
-    loading.setText(why + (net ? T.s("\n\nI will try again by myself. Touch to try now.") : T.s("\n\nTouch to try again.")));
+    loading.setText(why + (net ? T.s("\n\nI will try again by myself. Tap to try now.") : T.s("\n\nTap to try again.")));
     loading.setVisibility(View.VISIBLE);
     loading.setOnClickListener(x -> ask(n, waitPanel, waitWay));
     if (!ready) bars(true);
@@ -719,7 +719,7 @@ final class Reader implements Pages.Screen {
     if (!ready) return;
     paper.hurry();
     Kit.Sheet s = k.sheet(T.s("Quick menu"));
-    String[] by = {T.s("Off~2"), T.s("On touch"), T.s("By itself")};
+    String[] by = {T.s("Off~2"), T.s("On tap"), T.s("Automatic~2")};
     boolean pop = p.getBoolean("baloes", true), cut = p.getBoolean("corte", false);
     LinearLayout[] row = new LinearLayout[1];
     big(s, row, 0, "panels", T.s("By panel"), guided ? T.s("On") : T.s("Off~2"), guided, this::togglePanels);
@@ -752,9 +752,9 @@ final class Reader implements Pages.Screen {
     k.add(l, v, 26, 26);
     k.gap(l, 12);
     LinearLayout copy = k.col();
-    k.put(copy, k.one(k.strong(name, 15, Ink.TEXT)));
+    k.put(copy, k.fit(k.strong(name, 15, Ink.TEXT)));
     k.gap(copy, 3);
-    k.put(copy, k.one(k.text(now, 12.5f, on ? Ink.LIME : Ink.MUTED)));
+    k.put(copy, k.fit(k.text(now, 12.5f, on ? Ink.LIME : Ink.MUTED)));
     k.add(l, copy, 0, -2, 1);
     l.setContentDescription(name + ": " + now);
     k.act(l, () -> {

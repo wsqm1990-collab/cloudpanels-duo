@@ -100,7 +100,7 @@ final class Wheel {
   }
 
   private void open(List<Saga> all) {
-    Kit.Sheet s = k.sheet(T.s("Wheel of fortune")).wide(560);
+    Kit.Sheet s = k.sheet(T.s("Lucky wheel")).wide(560);
     s.say(T.s("A surprise: the wheel chooses your next saga among everything you have not read yet."));
     LinearLayout top = k.col();
     k.put(s.body, top);

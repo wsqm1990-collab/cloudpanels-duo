@@ -180,7 +180,7 @@ final class Muse {
     k.add(c, v, 48, 48);
     k.gap(c, 16);
     LinearLayout copy = k.col();
-    k.put(copy, k.strong(T.s("Wheel of fortune"), 17, Ink.TEXT));
+    k.put(copy, k.strong(T.s("Lucky wheel"), 17, Ink.TEXT));
     k.gap(copy, 4);
     k.put(copy, k.text(T.s("Not sure what to read? Spin the wheel: your next saga is a surprise."), 13.5f, Ink.MUTED));
     k.gap(copy, 4);
@@ -219,8 +219,8 @@ final class Muse {
     String[] steps = {
       T.s("On your phone, open console.anthropic.com and sign in to your account."),
       T.s("Under Billing, check whether there is some credit."),
-      T.s("Under API Keys, touch Create Key and copy the key."),
-      T.s("In the CloudPanels_QR file on your phone, paste the key and touch the button that makes the QR code. Then touch Read the key's QR here.")
+      T.s("Under API Keys, tap Create Key and copy the key."),
+      T.s("In the CloudPanels_QR file on your phone, paste the key and tap the button that makes the QR code. Then tap Read the key's QR here.")
     };
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();
@@ -593,7 +593,7 @@ final class Muse {
     t.put(tool("series_status", T.s("Status of a series in the collection: issues the user has, which ones were read and which numbers are missing among those they have."), "series", "string", T.s("Name of the series.")));
     t.put(tool("reading_history", T.s("Reading history."), "status", "string", T.s("reading, finished or unread."), "offset", "integer", T.s("Which result to start from.")));
     t.put(tool("my_collections", T.s("The collections the user already has on the tablet. With name, shows its content in order."), "name", "string", T.s("Name of a collection.")));
-    JSONObject offer = tool("propose_collection", T.s("Proposes to the user a collection in reading order, or a change to one that already exists with the same name. The app shows a card with the order and only the user creates it, by touching the button."), "name", "string", T.s("Name of the collection."));
+    JSONObject offer = tool("propose_collection", T.s("Proposes to the user a collection in reading order, or a change to one that already exists with the same name. The app shows a card with the order and only the user creates it, by tapping the button."), "name", "string", T.s("Name of the collection."));
     JSONObject item = new JSONObject()
         .put("ref", new JSONObject().put("type", "string").put("description", T.s("Code of a comic in the library, such as c12.")))
         .put("missing", new JSONObject().put("type", "string").put("description", T.s("An issue of the order that is not in the library, such as \"Civil War #3\".")))

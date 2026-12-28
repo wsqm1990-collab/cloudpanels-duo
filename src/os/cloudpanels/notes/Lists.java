@@ -76,7 +76,7 @@ final class Lists {
       k.gap(c, 16);
       k.add(c, k.title(T.s("No lists yet"), 22), -2, -2);
       k.gap(c, 8);
-      TextView t = k.text(T.s("Shopping, what to read, what to draw, what to take. Touch New, or start with one of these."), 15, Ink.MUTED);
+      TextView t = k.text(T.s("Shopping, what to read, what to draw, what to take. Tap New, or start with one of these."), 15, Ink.MUTED);
       t.setGravity(Gravity.CENTER);
       k.add(c, t, 380, -2);
       k.gap(c, 18);
@@ -192,7 +192,7 @@ final class Lists {
         store.changed();
       });
     }
-    s.go(T.s("Delete the list"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", l.name), T.s("There is no way back."), T.s("Delete"), Kit.DANGER, () -> {
+    s.go(T.s("Delete the list"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", l.name), T.s("This cannot be undone."), T.s("Delete"), Kit.DANGER, () -> {
       store.lists.remove(l);
       store.changed();
     }));

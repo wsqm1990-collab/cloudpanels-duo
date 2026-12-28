@@ -21,7 +21,7 @@ final class Zones extends View {
     super(a);
     this.a = a;
     setContentDescription(
-        T.s("How to read. Touch the right side to go forward, the left side to go back and the middle to see the controls."));
+        T.s("How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls."));
     setOnClickListener(v -> ((ViewGroup) getParent()).removeView(this));
   }
 
@@ -39,7 +39,7 @@ final class Zones extends View {
     c.drawLine(w - side, 0, w - side, h, p);
     arrow(c, side / 2, h * .4f, -1);
     arrow(c, w - side / 2, h * .4f, 1);
-    text(c, T.s("Go back"), side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
+    text(c, T.s("Back"), side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
     text(c, T.s("Next~2"), w - side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(a.dp(3));
@@ -49,11 +49,11 @@ final class Zones extends View {
     p.setStyle(Paint.Style.FILL);
     text(c, T.s("Controls"), x, y + a.dp(50), 17, true, Ink.TEXT);
     y = h * .62f;
-    text(c, T.s("Slide to turn the page."), x, y, 15, false, Ink.TEXT);
+    text(c, T.s("Swipe to turn the page."), x, y, 15, false, Ink.TEXT);
     text(c, T.s("Two taps, or two fingers: zoom."), x, y + a.dp(25), 15, false, Ink.TEXT);
     text(c, T.s("Volume buttons turn the page too."), x, y + a.dp(50), 15, false, Ink.TEXT);
-    text(c, T.s("Touch a balloon and it comes closer."), x, y + a.dp(75), 15, false, Ink.TEXT);
-    text(c, T.s("Touch to start"), x, h - a.dp(46), 16, true, Ink.LIME);
+    text(c, T.s("Tap a balloon and it comes closer."), x, y + a.dp(75), 15, false, Ink.TEXT);
+    text(c, T.s("Tap to start"), x, h - a.dp(46), 16, true, Ink.LIME);
   }
 
   private void arrow(Canvas c, float x, float y, int way) {

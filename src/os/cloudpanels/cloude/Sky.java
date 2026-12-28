@@ -18,6 +18,7 @@ final class Sky extends View {
 
   private static Bitmap pic, bits, eyes;
   private static String from = "";
+  private String shown = "";
 
   final int look;
   private final Context c;
@@ -83,6 +84,7 @@ final class Sky extends View {
   private void load(int w, int h) {
     boolean flat = w > h;
     String name = look == MINE ? "minha" + mine(c).lastModified() : file(look, flat);
+    shown = name;
     if (!name.equals(from) || pic == null) {
       pic = null;
       from = name;
@@ -120,6 +122,14 @@ final class Sky extends View {
     over = new LinearGradient(0, 0, 0, h * .26f, ink | (look == MINE ? 0x99000000 : 0x8c000000), ink, Shader.TileMode.CLAMP);
     under = new LinearGradient(0, h * .8f, 0, h, ink, ink | 0xd0000000, Shader.TileMode.CLAMP);
     rain = null;
+  }
+
+  /** The hour may be another one since the tablet was locked, and the sky with it. */
+  void fresh() {
+    int w = getWidth(), h = getHeight();
+    if (look != CLOUDS || w == 0 || h == 0 || file(look, w > h).equals(shown)) return;
+    load(w, h);
+    invalidate();
   }
 
   /** Darker, for figures and stars to be seen over it. */

@@ -153,16 +153,16 @@ public final class Smith {
       }));
       wait.setMaxWidth(k.dp(264)); // The word on its left is short.
       k.setting(c, "clock", T.s("Lock~2"), null, wait);
-      k.setting(c, "calendar", T.s("From the planner, show"), T.s("For whoever looks at the locked screen."), k.select(TELLS[keep.tells()], () -> k.choose(T.s("From the planner, show"), Arrays.asList(TELLS), keep.tells(), n -> {
+      k.setting(c, "calendar", T.s("From the planner, show"), T.s("For anyone who looks at the locked screen."), k.select(TELLS[keep.tells()], () -> k.choose(T.s("From the planner, show"), Arrays.asList(TELLS), keep.tells(), n -> {
         keep.tells(n);
         again.run();
       })));
       if (kind == Keep.DRAW) k.setting(c, "eye", T.s("Show the line"), T.s("When off, nobody sees what you draw."), k.flip(T.s("Show the line"), keep.trace(), keep::trace));
       k.gap(in, 10);
-      s.go(T.s("Lock now, to see it"), "lock", Kit.MAIN, () -> new Handler(Looper.getMainLooper()).postDelayed(Gate::now, 120));
+      s.go(T.s("Lock now to see it"), "lock", Kit.MAIN, () -> new Handler(Looper.getMainLooper()).postDelayed(Gate::now, 120));
       if (kind >= Keep.CODE) {
         s.stay(kind == Keep.CODE ? T.s("Change the code") : T.s("Change the pattern"), "edit", Kit.SECOND, () -> make(k, keep, kind, again));
-        s.stay(T.s("See a new spare code"), "camera", Kit.SECOND, () -> {
+        s.stay(T.s("Get a new spare code"), "camera", Kit.SECOND, () -> {
           String f = Keep.figures();
           apart(() -> {
             keep.spare(f);
@@ -207,7 +207,7 @@ public final class Smith {
     TextView t = k.most(on ? k.strong(Sky.NAMES[look], 13, Ink.LIME) : k.text(Sky.NAMES[look], 13, Ink.TEXT), 2);
     t.setGravity(Gravity.CENTER_HORIZONTAL);
     k.put(c, t);
-    c.setContentDescription(Sky.NAMES[look] + (on ? T.s(", chosen") : ""));
+    c.setContentDescription(Sky.NAMES[look] + (on ? T.s(", selected") : ""));
     k.act(c, r);
     return c;
   }
@@ -236,7 +236,7 @@ public final class Smith {
         }
       k.toast(T.s("This tablet has nowhere to choose pictures from."));
     });
-    s.say(T.s("A drawing of yours works too: in Draw, open the gallery, hold the drawing and touch Use on the lock screen."));
+    s.say(T.s("A drawing of yours works too: in Draw, open the gallery, hold the drawing and tap Use on the lock screen."));
     s.show();
   }
 
@@ -382,7 +382,7 @@ public final class Smith {
 
   /** The figures for who forgets, to be photographed. done: they were. */
   private static void spare(Kit k, String f, Runnable done) {
-    Kit.Sheet s = k.sheet(T.s("Photograph this code"));
+    Kit.Sheet s = k.sheet(T.s("Take a photo of this code"));
     s.say(T.s("It is your spare code. If you ever forget, it opens the tablet. Take a photo with your phone now: it does not appear again."));
     TextView t = k.title(f.substring(0, 4) + "  " + f.substring(4), k.width() < 420 ? 38 : 50);
     t.setGravity(Gravity.CENTER);

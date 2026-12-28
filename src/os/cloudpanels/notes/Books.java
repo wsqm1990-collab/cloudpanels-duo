@@ -224,7 +224,7 @@ final class Books {
       keep(b);
     }));
     s.go(T.s("Export as PDF"), "share", Kit.SECOND, () -> Send.pdf(a, k, a.io, b, new ArrayList<>(b.pages)));
-    s.go(T.s("Delete the notebook"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", b.name), T.s("Its {0} pages go with it, and there is no way back. To keep them, export as PDF first.", b.pages.size()), T.s("Delete"), Kit.DANGER, () -> {
+    s.go(T.s("Delete the notebook"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", b.name), T.s("Its {0} pages go with it, and this cannot be undone. To keep them, export as PDF first.", b.pages.size()), T.s("Delete"), Kit.DANGER, () -> {
       b.delete();
       a.show();
     }));

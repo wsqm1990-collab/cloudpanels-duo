@@ -88,7 +88,7 @@ public final class Writer extends Table {
     top.setClickable(true);
     boolean narrow = k.width() < 560;
     int w = narrow ? 38 : 43;
-    k.add(top, icon("back", T.s("Go back"), v -> leave()), w, 46);
+    k.add(top, icon("back", T.s("Back"), v -> leave()), w, 46);
     if (!book.days()) {
       // The pages in a place of their own: two arrows to the left side by side would be a riddle.
       LinearLayout book = k.row();
@@ -193,7 +193,7 @@ public final class Writer extends Table {
     tool = n;
     update();
     if (n == Leaf.LASSO && !same) k.toast(T.s("Draw around what you want to move, copy or delete"));
-    else if (n == Leaf.TYPE && !same) k.toast(T.s("Touch the page where the text starts"));
+    else if (n == Leaf.TYPE && !same) k.toast(T.s("Tap the page where the text starts"));
     else if (same && n == Leaf.RUB) rubber(from);
     else if (same && n < Leaf.RUB) pen(from);
     else if (same && n == Leaf.LASSO) {
@@ -366,7 +366,7 @@ public final class Writer extends Table {
     Object[][] all = {
       {"copy", T.s("Copy"), (Runnable) () -> {
         leaf.copy();
-        k.toast(T.s("Copied. Touch the lasso again to paste"));
+        k.toast(T.s("Copied. Tap the lasso again to paste"));
       }},
       {"stamp", T.s("Repeat"), (Runnable) () -> {
         leaf.copy();
@@ -541,7 +541,7 @@ public final class Writer extends Table {
       keepBook();
       open(n + 1);
     });
-    if (book.pages.size() > 1) s.go(T.s("Delete the page"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete page {0}?", n + 1), T.s("There is no way back."), T.s("Delete"), Kit.DANGER, () -> {
+    if (book.pages.size() > 1) s.go(T.s("Delete the page"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete page {0}?", n + 1), T.s("This cannot be undone."), T.s("Delete"), Kit.DANGER, () -> {
       String id = book.pages.remove(n);
       book.page(id).delete();
       book.look(id).delete();
@@ -583,11 +583,11 @@ public final class Writer extends Table {
       leaf.penOnly = yes;
       p.edit().putBoolean("soCaneta", yes).apply();
     }));
-    w.with(w.body, null, T.s("Ignore the palm of the hand"), null, k.flip(T.s("Ignore the palm of the hand"), leaf.touch.guard, yes -> {
+    w.with(w.body, null, T.s("Ignore the palm"), null, k.flip(T.s("Ignore the palm"), leaf.touch.guard, yes -> {
       leaf.touch.guard = yes;
       p.edit().putBoolean("guard", yes).apply();
     }));
-    w.line("zoomin", T.s("Gestures"), T.s("Two fingers move and zoom; sideways, they turn the page. A tap with two undoes, with three redoes. Touch here to practice."), () -> {
+    w.line("zoomin", T.s("Gestures"), T.s("Two fingers move and zoom; sideways, they turn the page. A tap with two undoes, with three redoes. Tap here to practice."), () -> {
       w.close();
       startActivity(new Intent(this, Practice.class));
     });
@@ -740,7 +740,7 @@ public final class Writer extends Table {
     s.say(T.s("Check and correct it here, if needed."));
     s.go(T.s("Replace the handwriting with the text"), "text", Kit.MAIN, () -> {
       leaf.swap(marks, e.getText().toString().trim());
-      k.toast(T.s("To go back to your handwriting, touch undo"));
+      k.toast(T.s("To go back to your handwriting, tap undo"));
     });
     Store st = Store.of(this);
     if (!r.items.isEmpty()) s.go(r.items.size() == 1 ? T.s("Add to the planner: {0}", r.items.get(0).title) : T.s("Add to the planner ({0})", r.items.size()), "agenda", Kit.SECOND, () -> Pen.several(k, p, st, r.items, kept -> k.toast(kept.size() == 1 ? T.s("Added to the planner") : T.s("{0} added to the planner", kept.size()))));

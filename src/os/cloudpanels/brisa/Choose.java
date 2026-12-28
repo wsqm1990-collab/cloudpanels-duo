@@ -122,7 +122,7 @@ final class Choose implements Slate.Mode {
     v.setImageDrawable(k.glyph(icon, 21, on ? Ink.WARM : Ink.TEXT));
     k.add(l, v, 22, 22);
     k.gap(l, 4);
-    TextView t = k.one(k.text(name, 11.5f, on ? Ink.WARM : Ink.MUTED));
+    TextView t = k.fit(k.text(name, 11.5f, on ? Ink.WARM : Ink.MUTED));
     t.setGravity(Gravity.CENTER);
     k.add(l, t, -2, -2);
     l.setContentDescription(name);
@@ -228,7 +228,7 @@ final class Choose implements Slate.Mode {
       boolean tap = far < s.dp(9);
       boolean home = corners.size() > 1 && Math.hypot(x - f[0], y - f[1]) * s.zoom < s.dp(22);
       if (tap && !home) {
-        a.hint(T.s("Touch the starting point to close"));
+        a.hint(T.s("Tap the starting point to close"));
         return; // A straight side; it goes on.
       }
       path.close();

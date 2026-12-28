@@ -63,9 +63,9 @@ public final class Care {
   /** Says what will be asked before it is asked. */
   public static void settle(Kit k) {
     Kit.Sheet s = k.sheet(T.s("Use as the tablet's system"));
-    s.say(T.s("The tablet turns on straight into {0}. The home button also comes back here, from anywhere.", NAME));
+    s.say(T.s("The tablet starts straight into {0}. The home button also comes back here, from anywhere.", NAME));
     s.say(T.s("Android will ask which screen to use. Choose {0} and then “{1}”.", NAME, Quick.word(k.a, "android", "activity_resolver_use_always", T.s("Always"))));
-    s.say(T.s("The Samsung home stays on the tablet. To go back to it, open Settings and touch Back to the Samsung home."));
+    s.say(T.s("The Samsung home stays on the tablet. To go back to it, open Settings and tap Back to the Samsung home."));
     s.go(T.s("Continue"), null, Kit.MAIN, () -> home(k, true));
     s.go(T.s("Not now"), null, Kit.GHOST, () -> {});
     s.show();
@@ -224,7 +224,7 @@ public final class Care {
               }
             });
           });
-          s.say(T.s("Android asks before installing. Touch “{0}”.", Quick.word(k.a, "com.android.packageinstaller", "install", T.s("Install"))));
+          s.say(T.s("Android asks before installing. Tap “{0}”.", Quick.word(k.a, "com.android.packageinstaller", "install", T.s("Install"))));
           s.fit();
         });
   }
@@ -268,7 +268,7 @@ public final class Care {
     });
     if (Health.fall(k.a) != null) s.go(T.s("See why it closed by itself"), "info", Kit.SECOND, () -> fell(k));
     if (Health.stopped(k.a) != null) s.go(T.s("See where the screen froze"), "info", Kit.SECOND, () -> stopped(k));
-    s.go(T.s("Clear what was kept to open fast"), "trash", Kit.SECOND, () -> {
+    s.go(T.s("Clear what was kept for fast opening"), "trash", Kit.SECOND, () -> {
       work.execute(() -> {
         Health.clean(k.a);
         main.post(() -> k.toast(T.s("Clean. The comics saved on the card stay.")));

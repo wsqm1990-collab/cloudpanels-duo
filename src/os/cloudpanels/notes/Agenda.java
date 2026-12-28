@@ -67,7 +67,7 @@ final class Agenda {
     k.add(mine, k.button(narrow ? "" : T.s("Add~3"), "plus", Kit.MAIN, () -> new Editor(a).fresh(at, -1)), -2, 44).setContentDescription(T.s("Add~3"));
     LinearLayout r = k.pad(k.row(), narrow ? 8 : 16, 4, narrow ? 10 : 20, 10);
     k.add(r, k.icon("previous", T.s("Before"), 20, Ink.TEXT, 0, () -> move(-1)), 38, 44);
-    TextView t = k.one(k.strong(name(), narrow ? 15 : 17, Ink.TEXT));
+    TextView t = k.fit(k.strong(name(), narrow ? 15 : 17, Ink.TEXT));
     t.setGravity(Gravity.CENTER);
     k.act(t, () -> Editor.pick(k, at, d -> {
       at = d;
@@ -560,7 +560,7 @@ final class Agenda {
     v.setImageDrawable(k.glyph("pen", 19, 0xff6f5d33));
     k.add(h, v, 20, 22);
     k.gap(h, 8);
-    k.add(h, k.one(k.strong(T.s("Page of the day"), 14.5f, 0xff3b3322)), 0, -2, 1);
+    k.add(h, k.fit(k.strong(T.s("Page of the day"), 14.5f, 0xff3b3322)), 0, -2, 1);
     k.put(c, h);
     if (any && low == 0) {
       Bitmap b = BitmapFactory.decodeFile(look.getPath());
@@ -580,7 +580,7 @@ final class Agenda {
         }
       }, -1, 0, 1);
       k.gap(c, 8);
-      k.put(c, k.text(T.s("Touch to write by hand"), 13, 0xff8a7a55));
+      k.put(c, k.text(T.s("Tap to write by hand"), 13, 0xff8a7a55));
     }
     f.addView(c, new FrameLayout.LayoutParams(-1, low > 0 ? k.dp(low) : -1));
     f.setContentDescription(T.s("Page of the day"));

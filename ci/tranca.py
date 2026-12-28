@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A tela de bloqueio: a imagem, o código, o padrão, quem esqueceu, e tudo o que não pode passar por ela."""
 import mao
+from PIL import Image
 from mao import *
 from escrita import relogio
 
@@ -411,10 +412,11 @@ def passos(passo):
         # No dia seguinte: hoje, ao passar outra vez pelas 10:30, o despertador do ensaio de antes tocaria de novo.
         d = int(sh('date +%s').strip()) + 86400
         sh(f'date -s {time.strftime("%Y%m%d.%H%M%S", time.gmtime(d))}')
+        ceu = {}
         for h, n in (('062000', 'manha'), ('120000', 'dia'), ('174000', 'tarde'), ('213000', 'noite')):
             relogio(h)
             tranca()
-            foto(f'nuvens-{n}')
+            ceu[n] = Image.open(foto(f'nuvens-{n}')).convert('RGB').getpixel((30, 420))
             trancado()
             if n == 'noite':
                 desliza()
@@ -429,8 +431,11 @@ def passos(passo):
                 time.sleep(.6)
                 foto('nuvens-deitado')
                 gira(0)
+        iguais = [(x, y) for x in ceu for y in ceu if x < y and sum(abs(a - b) for a, b in zip(ceu[x], ceu[y])) < 45]
         entra()
         relogio('100000')
+        assert not iguais, f'o céu não mudou com a hora, com a tela já trancada: {iguais} {ceu}'
+        return str(ceu)
 
     @passo('tranca: um desenho meu como imagem', 'tranca')
     def _():

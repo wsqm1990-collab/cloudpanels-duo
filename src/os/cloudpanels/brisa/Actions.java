@@ -121,7 +121,7 @@ final class Actions {
       w.close();
       new Rule(a).start();
     });
-    w.with(in, "image", T.s("Reference window"), T.s("The whole drawing or a photo, always in view. Touch it and the color goes to the brush."), k.flip(T.s("Reference window"), a.mirror != null, yes -> {
+    w.with(in, "image", T.s("Reference window"), T.s("The whole drawing or a photo, always in view. Tap it and the color goes to the brush."), k.flip(T.s("Reference window"), a.mirror != null, yes -> {
       w.close();
       a.mirror(yes);
     }));
@@ -238,7 +238,7 @@ final class Actions {
       w.close();
       a.practice();
     });
-    flip(T.s("Ignore the palm of the hand"), T.s("The hand rests on the screen without leaving marks."), s.hand.guard, yes -> {
+    flip(T.s("Ignore the palm"), T.s("The hand rests on the screen without leaving marks."), s.hand.guard, yes -> {
       s.hand.guard = yes;
       a.p.edit().putBoolean("guard", yes).apply();
     });

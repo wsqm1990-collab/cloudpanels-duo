@@ -158,7 +158,7 @@ final class Voice {
       s.close();
       aim();
     }));
-    k.setting(s.body, null, T.s("Turn the page by itself"), T.s("At the end of each page, it turns and goes on reading."), k.flip(T.s("Turn by itself"), a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
+    k.setting(s.body, null, T.s("Turn the page automatically"), T.s("At the end of each page, it turns and goes on reading."), k.flip(T.s("Turn automatically"), a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
     k.setting(s.body, null, T.s("Background music"), T.s("It follows the mood of each page: calm, tense, action. Made right here on the tablet."), k.flip(T.s("Background music"), music(), yes -> {
       a.p.edit().putBoolean("vozMusica", yes).apply();
       scene();

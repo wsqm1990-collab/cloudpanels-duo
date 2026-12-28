@@ -9,11 +9,11 @@ import os.cloudpanels.cloude.*;
 /** The first time in the studio: five small scenes that move, and a few words. */
 final class Help {
   private static final String[][] PAGES = {
-    {T.s("The three tools"), T.s("Brush, smudge and eraser are up there. Touch once to use one. Touch the lit one again to choose another brush: there are 48, and you can make your own.")},
+    {T.s("The three tools"), T.s("Brush, smudge and eraser are up there. Tap once to use one. Tap the lit one again to choose another brush: there are 48, and you can make your own.")},
     {T.s("The two bars on the side"), T.s("The top one changes the size, the bottom one the opacity. Drag. To go slower, move your finger away from the bar.")},
     {T.s("Two fingers move the canvas"), T.s("With two fingers you move, rotate and zoom. A tap with two undoes, a tap with three redoes. A quick pinch shows the whole canvas.")},
     {T.s("Wait at the end of the stroke"), T.s("Did a line or a circle come out crooked? Do not lift your finger: in half a second it becomes perfect. To fill, drag the color circle onto the canvas.")},
-    {T.s("Layers"), T.s("Sketch on one layer, ink on another and put the colors below. Each one has opacity, blending and a mask. Touch the one in use to see the rest.")}
+    {T.s("Layers"), T.s("Sketch on one layer, ink on another and put the colors below. Each one has opacity, blending and a mask. Tap the one in use to see the rest.")}
   };
   private final Atelier a;
   private final Kit k;
@@ -51,7 +51,7 @@ final class Help {
       about.setText(PAGES[at][1]);
       count.setText(T.s("{0} of {1}", at + 1, PAGES.length));
       go[0].setText(at == PAGES.length - 1 ? T.s("Draw") : T.s("Next"));
-      skip.setText(at == 0 ? T.s("Skip") : T.s("Go back"));
+      skip.setText(at == 0 ? T.s("Skip") : T.s("Back"));
       f.start();
     };
     go[0] = k.button(T.s("Next"), Kit.MAIN, () -> {

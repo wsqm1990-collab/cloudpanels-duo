@@ -8,6 +8,10 @@ Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 - Muda tudo: os botões, o tutorial, a agenda e as datas, os nomes dos pincéis e as respostas do assistente. O que você escreveu ou nomeou fica como está.
 - **Ouvir e traduzir** traduz para o idioma do app. Se quiser outro, escolha em **⋯ → Traduzir para**.
 
+**Também**
+- Na imagem **Nas nuvens**, o céu muda de hora mesmo com o tablet já trancado.
+- No mês da agenda, o nome comprido de um feriado aparece inteiro, em duas linhas.
+
 **Tela de bloqueio, desde a 0.8.0, em Ajustes**
 - O tablet tranca quando a tela apaga e quando ele liga. Você escolhe como abrir: deslizando, com um **código** de 4 a 8 números ou com um **padrão de desenho**.
 - A imagem é o **Guardião**, no estilo das suas HQs, com chuva, relâmpago e um relógio de capa de gibi. A tinta verde da caneta dele vira o traço do seu padrão. Tem também a **Nas nuvens**, com um céu para cada hora do dia, e **uma imagem sua**: na galeria, segure um desenho e toque em **Usar na tela de bloqueio**.

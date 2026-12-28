@@ -83,6 +83,7 @@ final class Porch extends FrameLayout {
 
   private void tick() {
     if (hour != null) hour.tick();
+    sky.fresh();
     if (page == REST) told();
   }
 
@@ -356,7 +357,7 @@ final class Porch extends FrameLayout {
 
   private LinearLayout foot(String other, Runnable r, Runnable back) {
     LinearLayout f = k.row();
-    TextView v = k.add(f, k.button(T.s("Go back"), Kit.GHOST, back), Kit.WRAP, 52);
+    TextView v = k.add(f, k.button(T.s("Back"), Kit.GHOST, back), Kit.WRAP, 52);
     v.setTextColor(0xffe3eaf6);
     if (other == null) return f;
     if (k.land()) k.gap(f, 14);
@@ -448,7 +449,7 @@ final class Porch extends FrameLayout {
     k.put(c, k.button(T.s("Use the spare code"), "lock", Kit.MAIN, this::spare)).setGravity(Gravity.CENTER_VERTICAL);
     k.gap(c, 12);
     k.put(c, k.button(T.s("I no longer have that code"), "clock", Kit.SECOND, this::day)).setGravity(Gravity.CENTER_VERTICAL);
-    page(LOST, code ? T.s("Forgot the code?") : T.s("Forgot the pattern?"), T.s("When you made {0}, the tablet showed a spare code, with 8 numbers, to photograph with your phone. It opens the tablet too.", code ? T.s("the code") : T.s("the pattern")), c, foot(null, null, this::ask));
+    page(LOST, code ? T.s("Forgot the code?") : T.s("Forgot the pattern?"), T.s("When you made {0}, the tablet showed a spare code, with 8 numbers, for you to photograph with your phone. It opens the tablet too.", code ? T.s("the code") : T.s("the pattern")), c, foot(null, null, this::ask));
   }
 
   private void spare() {

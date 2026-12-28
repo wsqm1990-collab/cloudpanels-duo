@@ -212,7 +212,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       v.setImageDrawable(k.glyph(ICONS[i], 23, on ? Ink.LIME : 0xff8494a9));
       k.add(l, v, 24, 24);
       k.gap(l, 5);
-      TextView t = k.strong(NAMES[i], narrow() ? 11 : 12, on ? Ink.LIME : 0xff8494a9);
+      TextView t = k.fit(k.strong(NAMES[i], narrow() ? 11 : 12, on ? Ink.LIME : 0xff8494a9));
       t.setGravity(Gravity.CENTER);
       k.add(l, t, -2, -2);
       l.setContentDescription(NAMES[i]);
@@ -727,7 +727,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       for (Library.Root r : lib.used())
         if (!r.state.isEmpty() && !(Account.over && r.mine())) s.append(s.length() == 0 ? "" : "\n").append(lib.used().size() > 1 && r.mega() ? r.name + ": " : "").append(r.state);
       if (!lib.loaded) s.append(T.s("Opening the library…"));
-      if (Account.over) s.append(s.length() == 0 ? "" : "\n").append(T.s("MEGA ended this tablet's sign-in. Touch here to sign in again."));
+      if (Account.over) s.append(s.length() == 0 ? "" : "\n").append(T.s("MEGA ended this tablet's sign-in. Tap here to sign in again."));
       state.setText(s);
       state.setTextColor(Account.over ? Ink.WARM : Ink.DIM);
       state.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
@@ -751,7 +751,7 @@ final class Hall implements Library.Heard, Grid.Taps {
         all.isEmpty()
             ? T.s("Everything saved on the tablet.")
             : now == null
-                ? T.s("{0} Touch to see.", all.size() + (all.size() == 1 ? T.s(" comic was not saved.") : T.s(" comics were not saved.")))
+                ? T.s("{0} Tap to see.", all.size() + (all.size() == 1 ? T.s(" comic was not saved.") : T.s(" comics were not saved.")))
                 : (left == 1 ? T.s("Saving 1 comic") : T.s("Saving {0} comics", left)) + "   ·   " + (now.why.isEmpty() ? now.percent() + "%" : now.why) + "\n" + now.file.name);
   }
 
@@ -939,7 +939,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     t.setGravity(Gravity.CENTER);
     k.put(box, t);
     k.gap(box, 7);
-    TextView v = k.text(finding ? T.s("Try another word.") : asked ? T.s("Try changing the filters.") : mode == HERE ? T.s("Touch the three dots on a comic and then Save on the tablet to read without internet.") : T.s("Touch the three dots on a comic to mark it."), 14, Ink.MUTED);
+    TextView v = k.text(finding ? T.s("Try another word.") : asked ? T.s("Try changing the filters.") : mode == HERE ? T.s("Tap the three dots on a comic and then Save on the tablet to read without internet.") : T.s("Tap the three dots on a comic to mark it."), 14, Ink.MUTED);
     v.setGravity(Gravity.CENTER);
     k.put(box, v);
     if (asked) {
@@ -1171,7 +1171,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       again();
     }), 46, 48);
     k.gap(r, 4);
-    k.add(r, k.one(k.strong(n == 0 ? T.s("Touch the covers") : n + (n == 1 ? T.s(" chosen~3") : T.s(" chosen~4")), 14.5f, Ink.TEXT)), 0, -2, 1);
+    k.add(r, k.one(k.strong(n == 0 ? T.s("Tap the covers") : n + (n == 1 ? T.s(" selected~3") : T.s(" selected~4")), 14.5f, Ink.TEXT)), 0, -2, 1);
     String[][] does = {{"check", T.s("Mark as read")}, {"heart", T.s("Favorite")}, {"collections", T.s("Add to a collection")}, {"tablet", T.s("Save on the tablet")}};
     for (int i = 0; i < does.length; i++) {
       int what = i;
@@ -1549,7 +1549,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.put(h, note);
       k.gap(h, 14);
     }
-    if (books.isEmpty() && missing == 0) k.put(h, k.text(T.s("This shelf is waiting for stories. In the library, touch the three dots on a comic and then Add to a collection."), 14.5f, Ink.MUTED));
+    if (books.isEmpty() && missing == 0) k.put(h, k.text(T.s("This shelf is waiting for stories. In the library, tap the three dots on a comic and then Add to a collection."), 14.5f, Ink.MUTED));
     Grid g = new Grid(a, room(), this);
     g.numbers = order == null || order.ordered;
     g.books(books);
