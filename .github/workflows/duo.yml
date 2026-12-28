@@ -1,5 +1,6 @@
 name: CLOUDE OS
-# Cada envio monta o app, testa num Android 4.4 simulado e, no main, publica o instalador.
+# Cada envio monta o app, testa num Android 4.4 simulado e, no main, publica o instalador. No ramo trabalho,
+# só com [publicar] na mensagem: assim uma versão pode terminar de ser testada enquanto outra sai.
 on:
   push:
     branches: [main, trabalho]
@@ -131,7 +132,7 @@ jobs:
           path: test-out
   publicar:
     needs: [montar, testar]
-    if: github.ref == 'refs/heads/main' && needs.montar.outputs.assinado == 'true'
+    if: (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[publicar]')) && needs.montar.outputs.assinado == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -146,7 +147,7 @@ jobs:
           V=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
           cp celular/CloudPanels_QR.html apk/
           (cd apk && zip -q CloudPanels_Duo_Lite_Bluetooth.zip CloudPanels_Duo_Lite.apk)
-          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --title "CLOUDE OS $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
+          gh release create "v$V-${{ github.run_number }}" apk/CloudPanels_Duo_Lite.apk apk/CloudPanels_Duo_Lite_Bluetooth.zip apk/CloudPanels_QR.html --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "CLOUDE OS $V (${{ github.run_number }})" --latest --notes-file NOTAS.md
   relatar:
     needs: [montar, testar, publicar]
     if: always()

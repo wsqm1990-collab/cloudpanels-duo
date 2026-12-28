@@ -207,3 +207,26 @@ def passos(passo):
         toca('Voltar', exato=True, depois=1.5)
         mesa(set={'agenda': 'um'})
         sem_queda()
+
+    @passo('caneta: com o tablet deitado', 'caneta')
+    def _():
+        agenda()
+        gira(1)
+        try:
+            espera('Marcar com a caneta')
+            foto('deitado-agenda')
+            toca('Marcar com a caneta', exato=True, depois=1.5)
+            escreve_a_mao('Dentista quinta 15h', 60, 250, 34)
+            time.sleep(.6)
+            f = foto('deitado-folha')
+            assert tinta(f, (50, 170, 900, 270)) > 900, 'a caneta não escreveu com o tablet deitado'
+            gira(0)
+            g = foto('em-pe-de-novo')
+            assert tinta(g, (50, 170, 600, 270)) > 600, 'o que estava escrito sumiu ao virar o tablet'
+            toca('Virar texto', exato=True)
+            espera('Confira e salve', 25)
+            gira(1)
+            foto('deitado-confira')
+            tecla(4)
+        finally:
+            gira(0)
