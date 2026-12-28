@@ -44,7 +44,7 @@ monta stella stella jni "armeabi-v7a x86" || R=1
 # O Mega Drive do tablet tem os dois processadores escritos direto na língua do ARM, do tempo dos videogames de mão:
 # é o dobro da velocidade. Essa parte só o montador do GNU entende. O do emulador é o de C, que serve para ensaiar.
 mkdir -p "$OUT/gnu"; ln -sf "$(command -v arm-linux-gnueabi-as || echo /usr/bin/arm-linux-gnueabi-as)" "$OUT/gnu/as"
-monta picodrive picodrive jni armeabi-v7a HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1 \
+monta picodrive picodrive jni armeabi-v7a CYCLONE_CC=gcc CYCLONE_CXX=g++ HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1 \
   asm_misc=1 asm_cdmemory=1 asm_mix=1 asm_32xdraw=1 asm_32xmemory=1 APP_ASFLAGS="-fno-integrated-as -B$OUT/gnu" || R=1
 x86="${x86/-O3/-O1}" # Com mais que isso, o compilador leva horas num dos arquivos.
 monta picodrive picodrive jni x86 || R=1
