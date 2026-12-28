@@ -254,6 +254,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.lamp(true);
     main.removeCallbacks(tick);
     main.postDelayed(tick, 1000);
+    // How fast it goes is counted from now, and not from before it stopped.
+    loop.post(() -> {
+      Engine.meter(numbers);
+      measured = SystemClock.elapsedRealtime();
+    });
   }
 
   private final AudioManager.OnAudioFocusChangeListener focus = what -> {
