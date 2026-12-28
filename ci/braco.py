@@ -38,6 +38,7 @@ def _():
         time.sleep(2)
     if acha('As três ferramentas'):
         tecla(4, 4)
+    dispensa()
     espera('Camadas', S, exato=True)
     time.sleep(8)
     foto('arm-raposa')

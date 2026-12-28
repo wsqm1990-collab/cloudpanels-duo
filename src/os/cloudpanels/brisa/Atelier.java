@@ -167,11 +167,11 @@ public final class Atelier extends Table {
     d.refresh();
     slate = new Slate(this, d);
     slate.penOnly = p.getBoolean("soCaneta", false);
-    slate.guard = p.getBoolean("guard", true);
+    slate.hand.guard = p.getBoolean("guard", true);
     slate.holdPick = p.getBoolean("segurarCor", true);
     slate.holdShape = p.getBoolean("segurarForma", true);
-    slate.usual = p.getFloat("touch", 0);
-    slate.known = p.getInt("touches", 0);
+    slate.hand.usual = p.getFloat("touch", 0);
+    slate.hand.known = p.getInt("touches", 0);
     slate.guide.read(d.extra);
     reel = new Reel(this);
     build();
@@ -179,9 +179,36 @@ public final class Atelier extends Table {
     if (!p.getBoolean("ateliePrimeira", false)) {
       p.edit().putBoolean("ateliePrimeira", true).apply();
       handler.postDelayed(() -> {
-        if (!ended && panel == null) new Help(this).show();
+        if (!ended && panel == null) new Help(this).show(this::invite);
       }, 500);
-    }
+    } else handler.postDelayed(this::invite, 700);
+  }
+
+  /** Once: the fingers and the pen are tried on a sheet that is only for that, and the app learns the pen. */
+  private void invite() {
+    if (ended || !front || panel != null || p.getBoolean("treino", false) || !k.open.isEmpty()) return;
+    p.edit().putBoolean("treino", true).apply();
+    Kit.Sheet s = k.sheet(null).wide(440);
+    k.pad(s.body, 22, 20, 22, 18);
+    k.put(s.body, k.eyebrow("Um minuto"));
+    k.gap(s.body, 8);
+    k.put(s.body, k.title("Treine os gestos com os dedos", 23));
+    k.gap(s.body, 9);
+    k.put(s.body, k.text("Aproximar e girar com dois dedos, desfazer com dois, refazer com três. No treino o app aprende o tamanho da sua caneta, e deixa de confundi-la com o dedo e com a mão.", 15, Ink.MUTED));
+    k.gap(s.body, 18);
+    LinearLayout r = k.row();
+    k.add(r, k.button("Depois", Kit.GHOST, s::close), 0, 50, 1);
+    k.gap(r, 10);
+    k.add(r, k.button("Treinar agora", Kit.MAIN, () -> {
+      s.close();
+      practice();
+    }), 0, 50, 1.5f);
+    k.put(s.body, r);
+    s.show();
+  }
+
+  void practice() {
+    startActivity(new Intent(this, Practice.class));
   }
 
   // ---- The screen --------------------------------------------------------------------------------
@@ -543,7 +570,7 @@ public final class Atelier extends Table {
     StringBuilder s = new StringBuilder();
     for (int c : recent) s.append(s.length() == 0 ? "" : ",").append(Integer.toHexString(c));
     e.putInt("ink", color).putInt("tinta2", second).putInt("limiar", threshold).putString("coresUsadas", s.toString());
-    if (slate != null) e.putFloat("touch", slate.usual).putInt("touches", slate.known);
+    if (slate != null) e.putFloat("touch", slate.hand.usual).putInt("touches", slate.hand.known);
     e.apply();
   }
 
@@ -970,6 +997,11 @@ public final class Atelier extends Table {
     super.onResume();
     front = true;
     noted();
+    if (slate != null) {
+      // What was learned in the practice, or on a page of a notebook.
+      slate.hand.usual = p.getFloat("touch", 0);
+      slate.hand.known = p.getInt("touches", 0);
+    }
     // Some may have come in through the gallery.
     List<Brush> now = Brush.mine(p);
     if (now.size() > mine.size()) {

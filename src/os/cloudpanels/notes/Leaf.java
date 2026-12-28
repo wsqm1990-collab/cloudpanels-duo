@@ -27,9 +27,8 @@ final class Leaf extends View {
   private final float[][] pens = new float[4][];
 
   // How the hand is known.
-  boolean penOnly, guard = true;
-  float usual;
-  int known;
+  boolean penOnly;
+  final Hand touch;
 
   /** What was done: what came and what went. Undoing is doing it backwards. */
   private static final class Step {
@@ -48,6 +47,7 @@ final class Leaf extends View {
   Leaf(Writer a) {
     super(a);
     this.a = a;
+    touch = new Hand(new Fingers(), a.k.density);
     setContentDescription("Página");
     pens[Page.PEN] = Pens.of(a, "Nanquim/Caneta técnica");
     pens[Page.INK] = Pens.of(a, "Nanquim/Nanquim");
@@ -664,6 +664,85 @@ final class Leaf extends View {
     invalidate();
   }
 
+  // ---- From the pen to typed words ----------------------------------------------------------------------------------------------
+
+  /** What is written by hand: inside the lasso, or in the whole page when nothing is chosen. */
+  List<Page.Mark> writing() {
+    List<Page.Mark> out = new ArrayList<>();
+    for (Page.Mark m : hold != null ? chosen : page.marks) if (m.kind != Page.MARKER) out.add(m);
+    return out;
+  }
+
+  /** The lines of the writing, from top to bottom. */
+  private static List<RectF> lines(List<Page.Mark> marks) {
+    List<RectF> tall = new ArrayList<>(), out = new ArrayList<>();
+    List<Float> high = new ArrayList<>();
+    for (Page.Mark m : marks) high.add(m.box.height());
+    Collections.sort(high);
+    float usual = high.get(high.size() * 2 / 3);
+    // The middle of each letter says which line it is on: tails and accents go into the lines of others.
+    for (Page.Mark m : marks) {
+      if (m.box.height() < usual * .45f && marks.size() > 1) continue;
+      float cut = m.box.height() * .3f;
+      tall.add(new RectF(m.box.left, m.box.top + cut, m.box.right, m.box.bottom - cut));
+    }
+    Collections.sort(tall, (x, y) -> Float.compare(x.centerY(), y.centerY()));
+    for (RectF r : tall) {
+      RectF last = out.isEmpty() ? null : out.get(out.size() - 1);
+      if (last != null && r.centerY() < last.bottom) last.union(r);
+      else out.add(new RectF(r));
+    }
+    for (RectF r : out) r.inset(0, -r.height() * .35f);
+    return out;
+  }
+
+  /** The writing goes, and typed words take its place, line by line when they are as many. It is undone in a single step. */
+  void swap(List<Page.Mark> marks, String text) {
+    let();
+    List<Page.Mark> mine = new ArrayList<>(marks);
+    mine.retainAll(page.marks);
+    if (mine.isEmpty() || text.isEmpty()) return;
+    RectF all = null;
+    for (Page.Mark m : mine) if (all == null) all = new RectF(m.box); else all.union(m.box);
+    List<RectF> where = lines(mine);
+    List<String> said = new ArrayList<>();
+    for (String s : text.split("\\n")) if (!s.trim().isEmpty()) said.add(s.trim());
+    Step step = new Step();
+    int color = Paper.ink(page.tint);
+    if (where.size() == said.size() && said.size() > 0) {
+      List<Float> high = new ArrayList<>();
+      for (RectF r : where) high.add(r.height());
+      Collections.sort(high);
+      float size = Math.max(24, Math.min(46, high.get(high.size() / 2) * .62f));
+      for (int i = 0; i < said.size(); i++) {
+        RectF r = where.get(i);
+        Page.Words w = words(said.get(i), r.left, r.centerY() - size * .72f, size, color);
+        step.wordsIn.add(w);
+      }
+    } else {
+      StringBuilder s = new StringBuilder();
+      for (String l : text.split("\\n")) s.append(s.length() == 0 ? "" : "\n").append(l);
+      step.wordsIn.add(words(s.toString(), all.left, all.top, Math.max(24, Math.min(40, all.height() / Math.max(1, said.size()) * .6f)), color));
+    }
+    step.out.addAll(mine);
+    page.marks.removeAll(mine);
+    page.words.addAll(step.wordsIn);
+    done(step);
+    mend(all);
+    invalidate();
+  }
+
+  private static Page.Words words(String text, float x, float y, float size, int color) {
+    Page.Words w = new Page.Words();
+    w.text = text;
+    w.color = color;
+    w.size = size;
+    w.x = Math.max(20, Math.min(Page.W - 200, x));
+    w.y = Math.max(10, Math.min(Page.H - 60, y));
+    w.w = Math.max(180, Page.W - w.x - 30);
+    return w;
+  }
+
   // ---- On the screen ----------------------------------------------------------------------------------------------------------
 
   private boolean moving;
@@ -755,12 +834,9 @@ final class Leaf extends View {
 
   // ---- The hand ------------------------------------------------------------------------------------------------------------------
 
-  private static final int NONE = 0, DOWN = 1, TWO = 2, MAYBE = 3, REST = 4, GONE = 5;
-  private int hand, drawer, other, most;
-  private long came, twoAt;
-  private float farX, farY, lastX, lastY, travel, atX, atY, thenX, thenY, sizes, midX, midY, dist, firstX, startOx, startOy, startScale;
-  private int counted;
-  private boolean moved;
+  /** One of them is doing something on the page. */
+  private boolean busy;
+  private float farX, farY, lastX, lastY, travel, midX, midY, dist, firstX, startOx, startOy, startScale;
 
   private static boolean pen(MotionEvent e, int i) {
     return e.getToolType(i) == MotionEvent.TOOL_TYPE_STYLUS;
@@ -768,10 +844,6 @@ final class Leaf extends View {
 
   private static float len(float x, float y) {
     return (float) Math.sqrt(x * x + y * y);
-  }
-
-  private boolean palm(MotionEvent e, int i) {
-    return guard && known >= 3 && !pen(e, i) && e.getTouchMajor(i) > Math.max(dp(45), usual * 2.1f);
   }
 
   private static float force(MotionEvent e, int i, int h) {
@@ -783,11 +855,12 @@ final class Leaf extends View {
   /** Whatever the hand was doing stops. */
   void stop() {
     end(false);
-    hand = hand == NONE ? NONE : GONE;
+    touch.stop();
     settle();
   }
 
   private void end(boolean commit) {
+    busy = false;
     finish(commit);
     if (rubbing) {
       rubbing = false;
@@ -822,17 +895,15 @@ final class Leaf extends View {
     invalidate();
   }
 
-  private void start(MotionEvent e, int i) {
-    hand = REST;
-    if (penOnly && !pen(e, i)) return;
-    float x = e.getX(i), y = e.getY(i), px = (x - ox) / scale, py = (y - oy) / scale;
-    drawer = e.getPointerId(i);
-    came = t0 = e.getEventTime();
+  /** False: it does not write. */
+  private boolean start(MotionEvent e, int i, float x, float y, long time) {
+    busy = false;
+    if (penOnly && !pen(e, i)) return false;
+    float px = (x - ox) / scale, py = (y - oy) / scale;
+    t0 = time;
     farX = lastX = x;
     farY = lastY = y;
-    travel = sizes = 0;
-    counted = 0;
-    hand = DOWN;
+    travel = 0;
     if (hold != null) {
       RectF r = new RectF(hold);
       float m = 10 / scale;
@@ -841,7 +912,7 @@ final class Leaf extends View {
       else if (r.contains(px, py)) pulling = 1;
       else {
         let();
-        if (a.tool != LASSO) hand = REST; // The touch that lets go does not write.
+        if (a.tool != LASSO) return false; // The touch that lets go does not write.
       }
       if (pulling != 0) {
         pullX = px;
@@ -852,9 +923,8 @@ final class Leaf extends View {
         List<Page.Mark> rest = new ArrayList<>(keep);
         rest.removeAll(chosen);
         lend(rest, keep, b);
-        return;
+        return busy = true;
       }
-      if (hand == REST) return;
     }
     switch (a.tool) {
       case RUB:
@@ -876,6 +946,7 @@ final class Leaf extends View {
       default:
         begin(x, y, force(e, i, -1));
     }
+    return busy = true;
   }
 
   /** Paints a part of the page with only some of its marks, and gives it all of them back. */
@@ -889,35 +960,18 @@ final class Leaf extends View {
     invalidate();
   }
 
-  private void two(MotionEvent e, int i, int j) {
-    end(false);
-    hand = TWO;
-    drawer = e.getPointerId(i);
-    other = e.getPointerId(j);
-    moved = false;
-    twoAt = e.getEventTime();
-    firstX = midX = (e.getX(i) + e.getX(j)) / 2;
+  private void grip(MotionEvent e, int i, int j) {
+    moving = true;
+    wasScale = startScale = scale;
+    wasX = startOx = ox;
+    wasY = startOy = oy;
+    firstX = lastX = midX = (e.getX(i) + e.getX(j)) / 2;
     midY = (e.getY(i) + e.getY(j)) / 2;
     dist = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
-    startOx = ox;
-    startOy = oy;
-    startScale = scale;
   }
 
-  private void pinch(MotionEvent e) {
-    int i = e.findPointerIndex(drawer), j = e.findPointerIndex(other);
-    if (i < 0 || j < 0) return;
+  private void pinch(MotionEvent e, int i, int j) {
     float x = (e.getX(i) + e.getX(j)) / 2, y = (e.getY(i) + e.getY(j)) / 2, span = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
-    if (!moved) {
-      if (len(x - midX, y - midY) <= dp(8) && Math.abs(span - dist) <= dp(10)) return;
-      moved = moving = true;
-      wasScale = scale;
-      wasX = ox;
-      wasY = oy;
-      midX = x;
-      midY = y;
-      dist = span;
-    }
     float f = Math.max(least() / startScale, Math.min(5 / startScale, span / dist));
     scale = startScale * f;
     ox = x - (midX - startOx) * f;
@@ -935,73 +989,10 @@ final class Leaf extends View {
     render();
   }
 
-  private void arrive(MotionEvent e, int i) {
-    if (hand == TWO || hand == MAYBE || hand == GONE || palm(e, i)) return;
-    if (hand != DOWN) {
-      start(e, i);
-      return;
-    }
-    int first = e.findPointerIndex(drawer);
-    if (first < 0 || travel > dp(12)) return;
-    float wide = e.getTouchMajor(first), narrow = e.getTouchMajor(i);
-    if (guard && narrow > 0 && wide > dp(45) && wide > narrow * 1.7f) {
-      end(false); // The side of the hand had come first.
-      start(e, i);
-      return;
-    }
-    if (!guard || a.tool > MARK || e.getEventTime() - came < 150) {
-      two(e, first, i);
-      return;
-    }
-    hand = MAYBE;
-    other = e.getPointerId(i);
-    atX = e.getX(first);
-    atY = e.getY(first);
-    thenX = e.getX(i);
-    thenY = e.getY(i);
-  }
-
-  private void motion(MotionEvent e) {
-    if (hand == TWO) {
-      pinch(e);
-      return;
-    }
-    int i = e.findPointerIndex(drawer);
-    if (hand == MAYBE) {
-      int j = e.findPointerIndex(other);
-      if (i < 0 || j < 0) return;
-      float u = len(e.getX(i) - atX, e.getY(i) - atY), v = len(e.getX(j) - thenX, e.getY(j) - thenY);
-      if (u > dp(7) && v > dp(7)) {
-        two(e, i, j);
-        return;
-      }
-      if (Math.max(u, v) < dp(13)) return;
-      hand = DOWN;
-      if (v > u) {
-        // The one that came last is the pen, the other only rests.
-        float x = thenX, y = thenY;
-        end(false);
-        start(e, j);
-        if (hand != DOWN) return;
-        if (live) {
-          finish(false);
-          begin(x, y, force(e, j, -1));
-        }
-        i = j;
-      }
-    }
-    if (hand != DOWN || i < 0) return;
+  private void motion(MotionEvent e, int i) {
+    if (!busy) return;
     float ex = e.getX(i), ey = e.getY(i);
     travel = Math.max(travel, len(ex - farX, ey - farY));
-    if (palm(e, i) && travel < dp(12) && e.getEventTime() - came < 160) {
-      end(false);
-      hand = REST;
-      return;
-    }
-    if (e.getTouchMajor(i) > 0) {
-      sizes += e.getTouchMajor(i);
-      counted++;
-    }
     float px = (ex - ox) / scale, py = (ey - oy) / scale;
     if (pulling != 0) {
       if (pulling == 1) {
@@ -1031,88 +1022,110 @@ final class Leaf extends View {
   }
 
   private void lift(MotionEvent e, int i) {
-    if (a.tool == TYPE && pulling == 0 && hand == DOWN) {
+    if (a.tool == TYPE && pulling == 0 && busy) {
+      busy = false;
       if (travel < dp(10)) a.type((e.getX(i) - ox) / scale, (e.getY(i) - oy) / scale);
       return;
     }
-    boolean wrote = live;
     if (live) add(e.getX(i), e.getY(i), force(e, i, -1), e.getEventTime() - t0);
     end(true);
-    if (wrote && counted > 3 && !pen(e, i)) {
-      float wide = sizes / counted;
-      usual = known == 0 ? wide : usual + (wide - usual) * Math.max(.1f, 1f / (known + 1));
-      known = Math.min(known + 1, 1000);
-    }
   }
 
-  private void leave(MotionEvent e, int i) {
-    int id = e.getPointerId(i);
-    if (hand == TWO && (id == drawer || id == other)) {
+  /** What the hand means, on a page. */
+  private final class Fingers implements Hand.Sheet {
+    public boolean start(MotionEvent e, int i) {
+      return Leaf.this.start(e, i, e.getX(i), e.getY(i), e.getEventTime());
+    }
+
+    public boolean from(MotionEvent e, int i, float[] x, float[] y, long[] t, int n) {
+      if (!Leaf.this.start(e, i, x[0], y[0], t[0])) return false;
+      more(e, i, x, y, t, 1, n);
+      return true;
+    }
+
+    public void more(MotionEvent e, int i, float[] x, float[] y, long[] t, int k, int n) {
+      if (!live) {
+        motion(e, i);
+        return;
+      }
+      for (; k < n; k++) {
+        add(x[k], y[k], force(e, i, -1), t[k] - t0);
+        travel = Math.max(travel, len(x[k] - farX, y[k] - farY));
+      }
+      send();
+      touched = e.getEventTime();
+    }
+
+    public void draw(MotionEvent e, int i) {
+      motion(e, i);
+    }
+
+    public void lift(MotionEvent e, int i) {
+      Leaf.this.lift(e, i);
+    }
+
+    public void drop() {
+      end(false);
+    }
+
+    public void dot(float x, float y) {
+      if (penOnly || hold != null || a.tool > MARK) return;
+      t0 = SystemClock.uptimeMillis();
+      begin(x, y, 1);
+      end(true);
+    }
+
+    public boolean second(MotionEvent e, int i) {
+      return false;
+    }
+
+    public boolean open() {
+      return !touch.guard || pulling != 0;
+    }
+
+    public void grip(MotionEvent e, int i, int j) {
+      Leaf.this.grip(e, i, j);
+    }
+
+    public void pinch(MotionEvent e, int i, int j) {
+      Leaf.this.pinch(e, i, j);
+    }
+
+    public void loose(MotionEvent e, int i, int j, long ms) {
       boolean flat = Math.abs(startScale - usualScale()) < .03f && Math.abs(scale / startScale - 1) < .14f;
-      if (!moved && most == 2 && e.getEventTime() - twoAt < 300) a.step(true);
-      else if (moved && flat && Math.abs(lastX - firstX) > getWidth() * .2f) {
-        // Two fingers to the side: another page.
-        int by = lastX < firstX ? 1 : -1;
-        moving = false;
-        scale = startScale;
-        ox = startOx;
-        oy = startOy;
-        if (!a.turn(by)) render();
-      } else settle();
-      hand = GONE;
-    } else if (hand == DOWN && id == drawer) {
-      lift(e, i);
-      hand = REST;
-    } else if (hand == MAYBE) {
-      if (id == drawer) {
-        lift(e, i);
-        hand = REST;
-      } else if (id == other) hand = DOWN;
+      if (i < 0 || !flat || Math.abs(lastX - firstX) <= getWidth() * .2f) {
+        settle();
+        return;
+      }
+      // Two fingers to the side: another page.
+      int by = lastX < firstX ? 1 : -1;
+      moving = false;
+      scale = startScale;
+      ox = startOx;
+      oy = startOy;
+      if (!a.turn(by)) render();
+    }
+
+    public void tap(int fingers) {
+      if (fingers == 2) a.step(true);
+      else if (fingers == 3) a.step(false);
+    }
+
+    public void swipe(int fingers, float dx, float dy) {}
+
+    public void wake(long ms) {
+      postDelayed(() -> touch.tick(SystemClock.uptimeMillis()), ms);
     }
   }
-
-  private long threeAt;
 
   public boolean onTouchEvent(MotionEvent e) {
     if (doc == 0) return true;
-    int act = e.getActionMasked(), i = e.getActionIndex();
     try {
-      switch (act) {
-        case MotionEvent.ACTION_DOWN:
-          most = 1;
-          came = e.getEventTime();
-          a.touched();
-          hand = REST;
-          if (!palm(e, i)) start(e, i);
-          break;
-        case MotionEvent.ACTION_POINTER_DOWN:
-          most = Math.max(most, e.getPointerCount());
-          if (e.getPointerCount() == 3 && hand == TWO && !moved) {
-            threeAt = e.getEventTime();
-            hand = GONE;
-          } else arrive(e, i);
-          break;
-        case MotionEvent.ACTION_MOVE:
-          motion(e);
-          break;
-        case MotionEvent.ACTION_POINTER_UP:
-          leave(e, i);
-          break;
-        case MotionEvent.ACTION_UP:
-          leave(e, i);
-          if (most == 3 && threeAt > 0 && e.getEventTime() - threeAt < 320) a.step(false);
-          threeAt = 0;
-          end(false);
-          hand = NONE;
-          break;
-        case MotionEvent.ACTION_CANCEL:
-          end(false);
-          settle();
-          hand = NONE;
-          break;
-      }
+      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) a.touched();
+      touch.touch(e);
+      if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) settle();
     } catch (OutOfMemoryError err) {
-      hand = GONE;
+      touch.stop();
       a.k.toast("Pouca memória agora. A página foi guardada.");
       a.save(null);
     }

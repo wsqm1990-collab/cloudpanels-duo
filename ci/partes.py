@@ -4,8 +4,11 @@ import mao
 from mao import *
 import antes
 import brisa
+import caneta
+import capas
 import conta
 import escrita
+import gestos
 import peso
 import teclado
 
@@ -28,6 +31,8 @@ toca('Pular', exato=True)
 espera('Desenhar')
 if 'desenho' in quais:
     brisa.passos(mao.passo)
+if 'gestos' in quais:
+    gestos.passos(mao.passo)
 if 'rapido' in quais:
     brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
 if 'fora' in quais:
@@ -38,6 +43,10 @@ if 'escrita' in quais:
     escrita.passos(mao.passo)
 if 'conta' in quais:
     conta.passos(mao.passo)
+if 'caneta' in quais:
+    caneta.passos(mao.passo)
+if 'capas' in quais:
+    capas.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

@@ -91,6 +91,7 @@ def _():
         time.sleep(2)
     if acha('As três ferramentas'):
         tecla(4, 5)
+    dispensa()
     toca('Camadas', S, exato=True, depois=5)
     foto('pub-depois-desenho')
     t = textos()
