@@ -46,7 +46,7 @@ public final class Smith {
     Board[] b = new Board[1];
     b[0] = new Board(k, keep.kind(), code ? keep.size() : 0, comic(k, keep), keep.trace(), cell(k, keep.kind()), (t, done) -> {
       if (!done) return;
-      long wait = keep.wait_();
+      long wait = keep.pause();
       if (wait > 0) {
         b[0].wrong();
         say.setText("Muitas tentativas. Espere " + (wait + 999) / 1000 + " s.");

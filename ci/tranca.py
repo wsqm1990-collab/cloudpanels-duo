@@ -5,7 +5,7 @@ from mao import *
 from escrita import relogio
 
 CODIGO, PADRAO = '2580', [0, 1, 4, 6, 7, 5]
-reserva = ['']
+reserva, jeito = [''], ['nada']
 
 
 def acesa():
@@ -72,16 +72,32 @@ def abre_com_codigo():
     assert not acha('Digite o seu código'), textos()[:12]
 
 
-def bloqueio():
-    """A folha da tela de bloqueio, nos Ajustes."""
+def entra():
+    """Passa pela tranca, do jeito que ela estiver."""
+    if not acha('Deslize para abrir', exato=True):
+        return
+    desliza()
+    if jeito[0] == 'codigo':
+        digita(CODIGO)
+    elif jeito[0] == 'padrao':
+        liga(PADRAO)
+    time.sleep(.8)
+
+
+def comeco():
+    """No início do CLOUDE OS, aberto, com o que veio antes esquecido."""
+    if not acesa():
+        tecla(26, 2)
+    gira(0)
     fecha()
     abre()
-    if acha('Deslize para abrir', exato=True):
-        desliza()
-        if acha('Digite o seu código', exato=True):
-            digita(CODIGO)
-        elif acha('Padrão', exato=True):
-            liga(PADRAO)
+    entra()
+    espera('Desenhar', exato=True)
+
+
+def bloqueio():
+    """A folha da tela de bloqueio, nos Ajustes."""
+    comeco()
     toca('Ajustes', exato=True)
     espera('Tela e som')
     toca_rolando('Imagem, código ou padrão', depois=1.2)
@@ -114,6 +130,7 @@ def passos(passo):
         reserva[0] = [x for x in textos() if x.startswith('Código de reserva ')][0].split()[-1]
         assert re.fullmatch(r'\d{8}', reserva[0]), reserva
         toca('Já tirei a foto', exato=True, depois=1.5)
+        jeito[0] = 'codigo'
         espera('Só entra quem sabe o código de 4 números')
         foto('tranca-ajustes-codigo')
         tecla(4)
@@ -143,8 +160,43 @@ def passos(passo):
         time.sleep(.6)
         foto('tranca-abriu')
 
+    @passo('tranca: como sistema do tablet, por cima dos ajustes do Android, e ao ligar', 'tranca')
+    def _():
+        comeco()
+        toca('Ajustes', exato=True)
+        toca_rolando('Usar como sistema do tablet')
+        toca('Continuar', exato=True, depois=1.5)
+        toca('CLOUDE OS', exato=True)
+        if acha('Always'):
+            toca('Always', exato=True)
+        espera('Desenhar', exato=True)
+        sh('am start -a android.settings.SETTINGS')
+        time.sleep(2)
+        assert PKG not in frente(), frente()
+        time.sleep(5)  # Depois do botão de início, o Android segura por uns segundos o que quer aparecer.
+        tranca(3.5)
+        foto('tranca-sobre-o-android')
+        trancado()
+        for k in (3, 4):
+            tecla(k, 1.5)
+            trancado(6)
+        entra()
+        time.sleep(1.5)
+        foto('tranca-de-volta-ao-android')
+        volta = frente()
+        tecla(3, 1.5)
+        espera('Desenhar', exato=True)
+        religa()
+        time.sleep(4)
+        foto('tranca-ao-ligar')
+        trancado(40)
+        entra()
+        espera('Desenhar', exato=True)
+        return volta.split('/')[-1].rstrip('}')
+
     @passo('tranca: início, voltar, menu, a barra do Android e os últimos apps não passam', 'tranca')
     def _():
+        comeco()
         tranca()
         trancado()
         for k in (3, 4, 82, 84):
@@ -165,6 +217,7 @@ def passos(passo):
 
     @passo('tranca: uma janela aberta espera por baixo e volta', 'tranca')
     def _():
+        comeco()
         toca('Brilho', exato=True, depois=1)
         espera('Luz quente')
         tranca()
@@ -177,6 +230,7 @@ def passos(passo):
 
     @passo('tranca: cinco erros fazem esperar', 'tranca')
     def _():
+        comeco()
         tranca()
         desliza()
         for i in range(5):
@@ -193,6 +247,7 @@ def passos(passo):
 
     @passo('tranca: no desenho, volta para a mesma folha', 'tranca')
     def _():
+        comeco()
         toca('Desenhar', exato=True, depois=2)
         if acha('As três ferramentas'):
             tecla(4)
@@ -231,6 +286,7 @@ def passos(passo):
         espera('Fotografe este código')
         reserva[0] = [x for x in textos() if x.startswith('Código de reserva ')][0].split()[-1]
         toca('Já tirei a foto', exato=True, depois=1.5)
+        jeito[0] = 'padrao'
         espera('Só entra quem sabe o desenho')
         foto('tranca-ajustes-padrao')
         toca('Trancar agora, para ver', exato=True, depois=1.2)
@@ -249,6 +305,7 @@ def passos(passo):
 
     @passo('tranca: o código de reserva abre, e o app oferece criar outro', 'tranca')
     def _():
+        comeco()
         tranca()
         desliza()
         toca('Esqueci', exato=True, depois=.8)
@@ -263,10 +320,7 @@ def passos(passo):
 
     @passo('tranca: o despertador toca por cima, e desligar não abre o tablet', 'tranca')
     def _():
-        fecha()
-        abre()
-        desliza()
-        liga(PADRAO)
+        comeco()
         toca('Escrever', exato=True, depois=1.2)
         if acha('Começar', exato=True):
             toca('Começar', exato=True)
@@ -278,6 +332,8 @@ def passos(passo):
         toca('Hora 10', exato=True)
         toca('Minuto 30', exato=True)
         toca('Pronto', exato=True)
+        toca('30 minutos antes', exato=True)
+        toca('Na hora', exato=True)
         toca('Tocar como despertador', exato=True)
         toca('Salvar', exato=True, depois=1)
         sh('am broadcast -a duo.vigia')
@@ -289,8 +345,7 @@ def passos(passo):
         foto('tranca-despertador')
         toca('Entendi', exato=True, depois=1.5)
         trancado()
-        desliza()
-        liga(PADRAO)
+        entra()
         assert acha('Agenda', exato=True), textos()[:12]
         tecla(4, 1)
 
@@ -312,47 +367,9 @@ def passos(passo):
         toca('Assim que a tela apaga', exato=True, depois=1)
         tecla(4, 1)
 
-    @passo('tranca: como sistema do tablet, por cima dos ajustes do Android, e ao ligar', 'tranca')
-    def _():
-        fecha()
-        abre()
-        desliza()
-        liga(PADRAO)
-        toca('Ajustes', exato=True)
-        toca_rolando('Usar como sistema do tablet')
-        toca('Continuar', exato=True, depois=1.5)
-        toca('CLOUDE OS', exato=True)
-        if acha('Always'):
-            toca('Always', exato=True)
-        espera('Desenhar', exato=True)
-        sh('am start -a android.settings.SETTINGS')
-        time.sleep(2)
-        assert PKG not in frente(), frente()
-        time.sleep(5)  # Depois do botão de início, o Android segura por uns segundos o que quer aparecer.
-        tranca(3.5)
-        foto('tranca-sobre-o-android')
-        trancado()
-        for k in (3, 4):
-            tecla(k, 1.5)
-            trancado(6)
-        desliza()
-        liga(PADRAO)
-        time.sleep(1.5)
-        foto('tranca-de-volta-ao-android')
-        volta = frente()
-        tecla(3, 1.5)
-        espera('Desenhar', exato=True)
-        religa()
-        time.sleep(4)
-        foto('tranca-ao-ligar')
-        trancado(40)
-        desliza()
-        liga(PADRAO)
-        espera('Desenhar', exato=True)
-        return volta.split('/')[-1].rstrip('}')
-
     @passo('tranca: deitado', 'tranca')
     def _():
+        comeco()
         gira(1)
         tranca()
         foto('tranca-deitado')
@@ -399,16 +416,12 @@ def passos(passo):
                 time.sleep(.6)
                 foto('nuvens-deitado')
                 gira(0)
-        desliza()
-        liga(PADRAO)
+        entra()
         relogio('100000')
 
     @passo('tranca: um desenho meu como imagem', 'tranca')
     def _():
-        fecha()
-        abre()
-        desliza()
-        liga(PADRAO)
+        comeco()
         toca('Galeria', exato=True, depois=2)
         t = [x for x in textos() if x.startswith('Desenho ')]
         assert t, textos()[:20]
@@ -427,6 +440,7 @@ def passos(passo):
 
     @passo('tranca: quem esqueceu tudo pede, e um dia depois o tablet abre sozinho', 'tranca')
     def _():
+        comeco()
         tranca()
         desliza()
         toca('Esqueci', exato=True, depois=.8)
@@ -445,6 +459,7 @@ def passos(passo):
         espera('já pode abrir')
         foto('tranca-ja-pode')
         desliza()
+        jeito[0] = 'deslizar'
         espera('Você entrou', 10)
         toca('Agora não', exato=True)
         tranca()
@@ -455,12 +470,7 @@ def passos(passo):
 
     @passo('tranca: desligada, o tablet não tranca mais, e nada caiu', 'tranca')
     def _():
-        fecha()
-        abre()
-        desliza()
-        espera('Desenhar', exato=True)
-        toca('Ajustes', exato=True)
-        toca_rolando('Imagem, código ou padrão', depois=1.2)
+        bloqueio()
         toca('Desligada', exato=True, depois=1)
         espera('O tablet não tranca')
         tecla(4, 1)

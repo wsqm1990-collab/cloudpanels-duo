@@ -185,20 +185,29 @@ final class Board extends LinearLayout {
 
   private final class Mark {
     private final Path shape = mark(comic);
+    /** By how large they are: Android paints a path in the size it is written, and then stretches the picture. */
+    private final android.util.SparseArray<Path> sizes = new android.util.SparseArray<>();
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     void draw(Canvas c, float x, float y, float r, int color) {
+      int n = Math.round(r * 4);
+      Path q = sizes.get(n);
+      if (q == null) {
+        Matrix m = new Matrix();
+        m.setScale(n / 4f, n / 4f);
+        shape.transform(m, q = new Path());
+        sizes.put(n, q);
+      }
       c.save();
       c.translate(x, y);
-      c.scale(r, r);
       p.setStyle(Paint.Style.FILL);
       p.setColor(color);
-      c.drawPath(shape, p);
+      c.drawPath(q, p);
       if (comic) {
         p.setColor(0xff05070d);
-        p.setStrokeWidth(.13f);
-        c.drawLine(0, 1, 0, .12f, p);
-        c.drawCircle(0, -.02f, .17f, p);
+        p.setStrokeWidth(.13f * r);
+        c.drawLine(0, r, 0, .12f * r, p);
+        c.drawCircle(0, -.02f * r, .17f * r, p);
       }
       c.restore();
     }

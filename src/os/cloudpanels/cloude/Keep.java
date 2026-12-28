@@ -151,9 +151,11 @@ public final class Keep {
   }
 
   /** How long one has to wait before trying again. */
-  public long wait_() {
-    long at = p.getLong("ate", 0);
-    return at == 0 ? 0 : Math.max(0, Math.min(at - System.currentTimeMillis(), p.getLong("espera", 0)));
+  public long pause() {
+    long at = p.getLong("ate", 0), most = p.getLong("espera", 0), now = System.currentTimeMillis();
+    if (at == 0) return 0;
+    if (at - now > most) p.edit().putLong("ate", at = now + most).apply(); // The clock went back: a flat battery does that.
+    return Math.max(0, at - now);
   }
 
   // ---- For who forgot everything --------------------------------------------------------------------

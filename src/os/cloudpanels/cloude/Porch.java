@@ -407,8 +407,8 @@ final class Porch extends FrameLayout {
         b.wrong();
         int n = keep.tries();
         boolean one = spare || keep.kind() == Keep.CODE;
-        tell((one ? "Código errado." : "Não é esse padrão.") + (n <= 3 && keep.wait_() == 0 ? n == 1 ? " Mais 1 tentativa." : " Mais " + n + " tentativas." : ""), true);
-        if (keep.wait_() > 0) postDelayed(this::waited, 950);
+        tell((one ? "Código errado." : "Não é esse padrão.") + (n <= 3 && keep.pause() == 0 ? n == 1 ? " Mais 1 tentativa." : " Mais " + n + " tentativas." : ""), true);
+        if (keep.pause() > 0) postDelayed(this::waited, 950);
       });
     });
   }
@@ -422,7 +422,7 @@ final class Porch extends FrameLayout {
   /** After too many wrong ones, for a while nothing is heard. */
   private void waited() {
     if (board == null || leaving) return;
-    long ms = keep.wait_();
+    long ms = keep.pause();
     boolean free = ms <= 0;
     if (board.isEnabled() != free) {
       board.setEnabled(free);
