@@ -71,7 +71,7 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
 
 def abre_jogo(nome, vezes=6):
     p = acha_rolando(nome, vezes, exato=True)
-    if p[5] - p[3] < 100 and p[1] < 330:  # Só o nome aparece, com o cartucho debaixo do alto da tela.
+    if p[3] < 130:  # O cartucho está, no todo ou em parte, debaixo do alto da tela.
         sh('input swipe 300 400 300 700 500')
         time.sleep(1)
         p = espera(nome, exato=True)
@@ -263,8 +263,9 @@ def passos(passo):
     def _():
         continua()
         a = agora()
-        segura_em(195, 752, 2500)
+        segura_em(105, 752, 2000)  # Para a esquerda, onde há chão.
         b = agora()
+        assert muda(a, b) > .02, f'o jogo não andou: {muda(a, b):.3f}'
         dedos((0, 'D', 0, [(0, 238, 550, 16)]))
         time.sleep(1.2)
         assert 'Voltando no tempo' in textos_ja(), textos_ja()[:12]
@@ -272,7 +273,7 @@ def passos(passo):
         time.sleep(1.6)
         dedos((0, 'U', 0, [(0, 238, 550, 16)]))
         c = agora()
-        assert muda(a, c) < muda(a, b) or muda(b, c) > .02, f'o tempo não voltou: {muda(a, b):.3f} {muda(a, c):.3f} {muda(b, c):.3f}'
+        assert muda(b, c) > .02, f'o tempo não voltou: {muda(a, b):.3f} {muda(a, c):.3f} {muda(b, c):.3f}'
         assert 'Voltando no tempo' not in textos_ja()
         dedos((0, 'D', 0, [(0, 362, 550, 16)]))
         time.sleep(.8)

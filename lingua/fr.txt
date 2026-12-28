@@ -2646,7 +2646,7 @@ Put everything back?	Tout remettre en place ?
 The buttons of this console go back to where they came, with the tablet as it is now.	Les boutons de cette console reviennent à leur place de départ, avec la tablette dans sa position actuelle.
 Put back	Remettre
 The menu button always stays.	Le bouton du menu reste toujours.
-Touch a button and drag it	Touchez un bouton et faites-le glisser
+Touch a button and drag it	Faites glisser un bouton
 Hide	Cacher
 Show	Montrer
 Cross	Croix
