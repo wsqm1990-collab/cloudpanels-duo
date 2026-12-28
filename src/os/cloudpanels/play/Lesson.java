@@ -10,7 +10,7 @@ final class Lesson {
   private static String[][] pages() {
     return new String[][] {
       {T.s("The consoles you grew up with"), T.s("NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.")},
-      {T.s("A console in your hands"), T.s("Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes.")},
+      {T.s("A console in your hands"), T.s("Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.")},
       {T.s("Missed the jump? Go back"), T.s("Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.")},
       {T.s("Bring the games you own"), T.s("Copy the files to the memory card, bring them from MEGA or send them from the phone. Some free games are already here for you to try.")}
     };

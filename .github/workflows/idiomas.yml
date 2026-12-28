@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p ci-out apk
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/montar.log
-          cp out-mesa/Duo*.apk apk/
+          cp out-mesa/Duo*.apk out-mesa/controle apk/
           if ${{ contains(steps.plano.outputs.plano, 'atualizar') }}; then bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log; fi
       - uses: actions/upload-artifact@v4
         with:

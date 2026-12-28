@@ -98,6 +98,39 @@ def sai():
     assert not processo(), 'o processo do jogo continuou'
 
 
+class Fisico:
+    """Um controle de verdade, para o Android simulado: tests/android/controle.c."""
+    A, B, X, Y, L1, R1, L2, R2, SELECT, START, MODE = 304, 305, 307, 308, 310, 311, 312, 313, 314, 315, 316
+
+    def __init__(self):
+        adb('push', f'{PASTA}/controle', '/data/local/tmp/controle')
+        sh('chmod 755 /data/local/tmp/controle; rm -f /data/local/tmp/ordens; touch /data/local/tmp/ordens')
+        self.p = subprocess.Popen(['adb', 'shell', '/data/local/tmp/controle /data/local/tmp/ordens'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(3)
+
+    def manda(self, *ordens):
+        sh(' ; '.join(f"echo '{o}' >> /data/local/tmp/ordens" for o in ordens))
+
+    def aperta(self, b, ms=120):
+        self.manda(f'k {b} 1', f'z {ms}', f'k {b} 0')
+        time.sleep(ms / 1000 + .5)
+
+    def juntos(self, *l):
+        self.manda(*[f'k {b} 1' for b in l], 'z 120', *[f'k {b} 0' for b in l])
+        time.sleep(.6)
+
+    def direcao(self, x, y, ms):
+        self.manda(f'e 16 {x}', f'e 17 {y}', f'z {ms}', 'e 16 0', 'e 17 0')
+        time.sleep(ms / 1000 + .5)
+
+    def desliga(self):
+        self.manda('fim')
+        time.sleep(1)
+
+
+fisico = [None]
+
+
 def arquivos(pasta):
     return [x for x in sh(f'ls {pasta}').split('\n') if x and 'No such' not in x]
 
@@ -278,31 +311,139 @@ def passos(passo):
 
     @passo('jogar: um controle de verdade manda no jogo, abre o menu e pode ser ensinado', 'jogos')
     def _():
+        c = fisico[0] = Fisico()
+        assert 'Controle de ensaio' in sh('dumpsys input'), 'o Android não viu o controle'
         gira(1)
         a = agora()
-        sh('input gamepad keyevent 22')
-        time.sleep(.6)
+        c.direcao(1, 0, 900)
         b = agora()
         foto('controle-sem-botoes-na-tela')
-        sh('input gamepad keyevent 110')  # O botão do meio do controle.
+        assert muda(a, b, VIDRO['deitado']) > .02, 'o direcional do controle não fez nada'
+        # Com o controle na mão, os botões saem de cima do jogo; o primeiro toque só os traz de volta.
+        ponto(60, 300, .8)
+        d = agora()
+        assert muda(b, d, (380, 640, 560, 1000)) > .05 or muda(b, d, (380, 20, 560, 200)) > .05, 'os botões da tela não voltaram'
+        c.juntos(c.SELECT, c.START)
+        espera('Sair do jogo', exato=True)
+        foto('controle-abre-o-menu')
+        c.aperta(c.A)  # Continuar é o que está escolhido.
+        jogando()
+        c.aperta(c.MODE)
         espera('Sair do jogo', exato=True)
         gira(0)
         toca('Controle', exato=True, depois=.8)
         toca_rolando('Ensinar os botões', depois=.8)
         espera('No seu controle, aperte o botão que vai ser:')
         foto('ensinar')
-        for c in (19, 20, 21, 22, 96, 97, 99):
-            sh(f'input gamepad keyevent {c}')
-            time.sleep(.35)
+        for _ in range(4):
+            toca('Pular este', exato=True, depois=.4)
+        for q in (c.X, c.A, c.B, c.START):
+            c.aperta(q)
         foto('ensinar-meio')
-        for _ in range(6):
-            p = acha('Pular este', exato=True)
-            if not p:
-                break
-            ponto(p[0], p[1], .5)
+        while acha('Pular este', exato=True):
+            toca('Pular este', exato=True, depois=.4)
         time.sleep(.5)
         foto('ensinar-fim')
-        return f'{muda(a, b, VIDRO["deitado"]):.3f}'
+        assert 'mapa-' in sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'), 'o que foi ensinado não ficou guardado'
+
+    @passo('jogar: um botão que aperta vários: um pronto, um montado em sequência, com nome e cor', 'jogos')
+    def _():
+        estante()
+        abre_jogo('Renegade Rush')
+        time.sleep(2)
+        a = agora()
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca('Novo botão de combo', exato=True, depois=1)
+        espera('Um botão que aperta vários de uma vez')
+        foto('combo-prontos')
+        toca('SELECT + START', exato=True, depois=1)
+        espera('Combo SELECT + START')
+        foto('combo-na-bancada')
+        # Para o meio, embaixo da tela do jogo.
+        dedos((0, 'D', 0, [(0, 550, 669, 16)]), (80, 'M', 0, [(0, 500, 680, 16)]), (200, 'M', 0, [(0, 420, 700, 16)]), (320, 'M', 0, [(0, 330, 690, 16)]), (420, 'U', 0, [(0, 330, 690, 16)]))
+        toca('Novo botão de combo', exato=True, depois=1)
+        toca_rolando('Montar outro', exato=True, depois=1)
+        espera('Toque nos botões que vão juntos')
+        foto('combo-montar-vazio')
+        toca('↓', exato=True, depois=.4)
+        toca('Depois', depois=.4)
+        toca('↓', exato=True, depois=.4)
+        foto('combo-montar')
+        espera('↓   ↓', exato=True)
+        toca_rolando('Dar um nome', exato=True, depois=1)
+        escreve('Dois')
+        toca('Salvar', exato=True, depois=.8)
+        toca_rolando('Cor 5', exato=True, depois=.5)
+        foto('combo-montar-embaixo')
+        toca_rolando('Criar o botão', exato=True, depois=1)
+        espera('Combo Dois')
+        foto('combo-dois')
+        toca('Pronto', exato=True, depois=1)
+        tecla(4, .6)
+        continua()
+        foto('combo-no-jogo')
+        # O pronto abre o menu do jogo, porque nele há um START.
+        segura_em(330, 690, 120)
+        time.sleep(1.5)
+        b = agora()
+        assert muda(a, b) > .02, 'SELECT + START não fez nada'
+        # O montado desce duas linhas de uma vez, como dois toques no direcional.
+        segura_em(550, 669, 60)
+        time.sleep(.6)
+        d = agora()
+        assert muda(b, d) > .01, 'o combo em sequência não fez nada'
+        for _ in range(2):
+            segura_em(150, 850, 70)
+        time.sleep(.5)
+        e = agora()
+        foto('combo-depois')
+        assert muda(d, e) > .01
+        return f'{muda(a, b):.3f} {muda(b, d):.3f} {muda(d, e):.3f}'
+
+    @passo('jogar: o combo num botão do controle de verdade, mudar e apagar', 'jogos')
+    def _():
+        c = fisico[0]
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca('Mudar o lugar e o tamanho dos botões', depois=1)
+        ponto(550, 669, .6)
+        espera('Combo Dois')
+        toca('Mudar o combo', exato=True, depois=1)
+        toca_rolando('Também num botão do controle Bluetooth', exato=True, depois=1)
+        espera('Aperte o botão do controle que vai fazer este combo')
+        foto('combo-no-controle')
+        c.aperta(c.R1)
+        espera('No controle Bluetooth: R1', 8)
+        toca_rolando('Comprido', exato=True, depois=.5)
+        foto('combo-mudado')
+        toca_rolando('Pronto', exato=True, depois=1)
+        foto('combo-comprido')
+        toca('Pronto', exato=True, depois=1)
+        tecla(4, .6)
+        continua()
+        a = agora()
+        c.aperta(c.R1, 70)
+        time.sleep(.5)
+        b = agora()
+        assert muda(a, b) > .01, 'o combo do controle não fez nada'
+        # Continua lá quando o jogo abre outra vez, e vale para os outros do mesmo videogame só se ele pedir.
+        sai()
+        abre_jogo('Renegade Rush')
+        foto('combo-de-volta')
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca('Mudar o lugar e o tamanho dos botões', depois=1)
+        ponto(550 - 27, 669, .6)
+        espera('Combo Dois')
+        toca('Mudar o combo', exato=True, depois=1)
+        toca_rolando('Apagar este combo', exato=True, depois=1)
+        assert not acha('Combo Dois'), textos()[:12]
+        toca('Pronto', exato=True, depois=1)
+        c.desliga()
+        x = sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml')
+        assert 'combos-gb-' in x and 'Dois' not in x, x[:1500]
+        sai()
 
     @passo('jogar: sair, e continuar do mesmo ponto pela tela inicial', 'jogos')
     def _():
@@ -413,7 +554,7 @@ def passos(passo):
         time.sleep(.8)
         espera('Mudar o nome', exato=True)
         foto('jogar-um-jogo')
-        toca('Favorito', exato=True, depois=.8)
+        toca('Favoritar', exato=True, depois=.8)
         topo()
         espera('Favoritos')
         toca('Favoritos', depois=.8)
@@ -526,7 +667,7 @@ def passos(passo):
         estante()
         abre_jogo('Ralph 4')
         time.sleep(1)
-        sh('kill -11 ' + processo()[0])
+        sh('kill -6 ' + processo()[0])
         time.sleep(2.5)
         espera('O jogo fechou sozinho')
         foto('jogar-caiu')
@@ -534,7 +675,7 @@ def passos(passo):
         jogando()
         sai()
         x = sh(f'cat {CASA}/queda.txt')
-        assert 'sinal 11' in x and 'Ralph' not in x, x
+        assert 'sinal 6' in x and 'Ralph' not in x, x
         tecla(4, 1)
         toca('Ajustes', exato=True)
         toca_rolando('Manutenção', exato=True, depois=1.5)
@@ -542,7 +683,7 @@ def passos(passo):
         foto('manutencao-com-jogos')
         toca_rolando('Ver por que um jogo fechou sozinho', exato=True, depois=1)
         foto('manutencao-queda-do-jogo')
-        espera('sinal 11')
+        espera('sinal 6')
 
     @passo('jogar: quanta memória um jogo usa', 'jogos')
     def _():

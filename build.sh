@@ -75,6 +75,11 @@ python3 ci/lingua.py "$OUT/assets"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -d "$OUT/classes" -cp "$CP" @"$OUT/sources.txt"
+# Um controle de verdade, para os ensaios: o Android o vê como se alguém o tivesse ligado.
+if [ "$ENSAIO" = mesa ]; then
+  case "$ABIS" in x86) ALVO="i686-linux-android19 -mstackrealign" ;; *) ALVO="armv7a-linux-androideabi19 -mfloat-abi=softfp" ;; esac
+  "$NDK/clang" --target=$ALVO -O2 -Wall -fPIE -pie -o "$OUT/controle" tests/android/controle.c
+fi
 (cd "$OUT/classes" && zip -q -r ../app.jar .)
 "$TOOLS/d8" --release --min-api 19 --lib "$API" --output "$OUT/stage" "$OUT/app.jar" "$OUT/pdfium.jar" "$OUT/cons.jar" lib/*.jar 2> "$OUT/d8.log" || { cat "$OUT/d8.log"; exit 1; }
 (cd "$OUT/stage" && zip -q -r "$OUT/app.apk" classes*.dex lib)

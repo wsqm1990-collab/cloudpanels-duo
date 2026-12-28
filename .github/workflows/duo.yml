@@ -61,7 +61,7 @@ jobs:
           bash build.sh 2>&1 | tee ci-out/montar.log
           rm -f chave.p12
           python3 tests/antigo.py "$ANDROID_HOME/platforms/android-19/android.jar" out/classes out/pdfium.jar out/cons.jar lib/*.jar | tee ci-out/antigo.log
-          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-rede/Duo*.apk apk/
+          mkdir -p apk && cp out/CloudPanels*.apk out-mesa/Duo*.apk out-mesa/controle out-rede/Duo*.apk apk/
           [ ! -d out-x86 ] || cp out-x86/CloudPanels*.apk apk/
           cp out-motores/CLOUDE_OS_motores_fontes.tar.xz apk/
           bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log

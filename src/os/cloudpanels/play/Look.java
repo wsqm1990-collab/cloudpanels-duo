@@ -33,7 +33,7 @@ final class Look {
   };
 
   static String[] tints() {
-    return new String[] {T.s("Automatic"), T.s("Green"), T.s("Grey"), T.s("Night light"), T.s("Brown"), T.s("Blue"), T.s("Red"), T.s("Pastel")};
+    return new String[] {T.s("Automatic"), T.s("Green"), T.s("Gray"), T.s("Night light"), T.s("Brown"), T.s("Blue"), T.s("Red"), T.s("Pastel")};
   }
 
   /** What the engine is told because he chose it. */

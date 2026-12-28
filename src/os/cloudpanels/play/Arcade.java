@@ -247,7 +247,7 @@ public final class Arcade extends Activity {
     List<Game> l = shown();
     if (l.isEmpty() && games.ready()) {
       k.gap(head, 26);
-      TextView t = k.text(!search.isEmpty() ? T.s("No game with this name.") : shelf.equals(LOVED) ? T.s("Hold a cartridge and choose Favourite to have it here.") : T.s("No games here yet."), 15, Ink.MUTED);
+      TextView t = k.text(!search.isEmpty() ? T.s("No game with this name.") : shelf.equals(LOVED) ? T.s("Hold a cartridge and choose Favorite to have it here.") : T.s("No games here yet."), 15, Ink.MUTED);
       t.setGravity(Gravity.CENTER);
       k.put(head, t);
     }
@@ -272,7 +272,7 @@ public final class Arcade extends Activity {
     k.add(r, tab(T.s("All"), games.all().size(), 0, ALL), -2, 42);
     if (loved > 0) {
       k.gap(r, 8);
-      k.add(r, tab(T.s("Favourites"), loved, 0xffff919d, LOVED), -2, 42);
+      k.add(r, tab(T.s("Favorites"), loved, 0xffff919d, LOVED), -2, 42);
     }
     for (Map.Entry<Machine, Integer> e : n.entrySet()) {
       k.gap(r, 8);
@@ -722,6 +722,8 @@ public final class Arcade extends Activity {
   }
 
   private boolean launching;
+  /** When the game that is open now had been played the last time. */
+  private long before;
 
   void launch(Game g, boolean fresh) {
     launch(g, fresh, g.falls >= 2);
@@ -751,6 +753,10 @@ public final class Arcade extends Activity {
       main.post(() -> {
         if (isFinishing()) return;
         open = g.id;
+        // Already now: with the home button, this screen goes away together with the game, and hears nothing more of it.
+        before = g.played;
+        g.played = System.currentTimeMillis();
+        games.save();
         p.edit().putString("aberto", g.id).apply();
         startActivityForResult(
             new Intent(this, Stage.class).putExtra(Stage.ID, g.id).putExtra(Stage.MACHINE, g.machine.id).putExtra(Stage.TITLE, g.title).putExtra(Stage.FILE, file.getPath()).putExtra(Stage.FRESH, fresh).putExtra(Stage.SAFE, safe),
@@ -774,11 +780,11 @@ public final class Arcade extends Activity {
         fell(g);
         return;
       }
-      int why = i.getIntExtra(Stage.WHY, 0), time = i.getIntExtra(Stage.TIME, 0);
-      if (why != Stage.REFUSED) {
+      int why = i.getIntExtra(Stage.WHY, 0);
+      if (why == Stage.REFUSED) g.played = before;
+      else {
         g.falls = 0;
         g.played = System.currentTimeMillis();
-        g.seconds += time;
       }
       if (i.getBooleanExtra("capa", false)) {
         g.chosen = true;
@@ -786,6 +792,7 @@ public final class Arcade extends Activity {
       }
       if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100));
       games.save();
+      games.again();
       if (why == Stage.DARK) {
         // It comes back by itself, when it was a short pause.
         long at = SystemClock.elapsedRealtime();
@@ -820,7 +827,7 @@ public final class Arcade extends Activity {
     if (g.free) for (String[] f : Games.FREE) if (f[0].equals(g.path)) s.say(T.s("By {0}. Free: {1}.", f[2], f[3]));
     s.go(g.played > 0 ? T.s("Continue") : T.s("Play"), "play", Kit.MAIN, () -> launch(g, false));
     if (g.played > 0) s.go(T.s("Start over"), "again", Kit.SECOND, () -> k.confirm(T.s("Start over?"), T.s("The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved."), T.s("Start over"), () -> launch(g, true)));
-    s.go(g.loved ? T.s("Take out of the favourites") : T.s("Favourite"), "heart", Kit.SECOND, () -> {
+    s.go(g.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
       g.loved = !g.loved;
       games.save();
     });
@@ -934,7 +941,7 @@ public final class Arcade extends Activity {
       return;
     }
     Kit.Sheet s = k.sheet(seen > 0 ? T.s("Nothing new") : T.s("No games found"));
-    s.say(seen > 0 ? T.s("The games that are on the tablet and on the card are already on the shelf.") : T.s("Copy the files of your games to a folder called Jogos, on the memory card or in the memory of the tablet, and look again."));
+    s.say(seen > 0 ? T.s("The games that are on the tablet and on the card are already on the shelf.") : T.s("Copy the files of your games to a folder called Games, on the memory card or in the memory of the tablet, and look again."));
     if (!p.getStringSet("nao", new HashSet<String>()).isEmpty())
       s.go(T.s("Bring back the ones I took off"), "again", Kit.SECOND, () -> {
         p.edit().remove("nao").apply();
@@ -1144,7 +1151,7 @@ public final class Arcade extends Activity {
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);
     s.say(o);
     s.say(T.s("The names of the consoles belong to their owners, and are here only to say which games each engine opens."));
-    s.go(T.s("Read the licences"), "file", Kit.SECOND, this::licences);
+    s.go(T.s("Read the licenses"), "file", Kit.SECOND, this::licences);
     s.show();
   }
 
@@ -1155,7 +1162,7 @@ public final class Arcade extends Activity {
     } catch (IOException e) {
       return;
     }
-    k.choose(T.s("Read the licences"), names, -1, n -> {
+    k.choose(T.s("Read the licenses"), names, -1, n -> {
       try (InputStream in = getAssets().open("licencas/" + names.get(n) + ".txt")) {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] b = new byte[8192];

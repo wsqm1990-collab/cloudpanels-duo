@@ -85,12 +85,12 @@ public enum Machine {
 
   /**
    * Whether a file that is far away is a game, as far as its name and its size tell. The .md of the Mega Drive is also how many
-   * people end the name of a text.
+   * people end the name of a text, which is small; and the .dmg of the Game Boy, of the discs of the Mac.
    */
   public static boolean file(String name, long size) {
     if (size < 1024 || size > 64L << 20 || name.startsWith(".") || named(name) == null) return false;
     String e = ending(name);
-    return !(e.equals("md") || e.equals("dmg")) || size >= 65536 && size % 512 == 0;
+    return e.equals("md") ? size >= 65536 && size <= 12 << 20 : !e.equals("dmg") || size <= 8 << 20 && size % 16384 == 0;
   }
 
   /** Of the files that end in .bin, the ones of the Mega Drive say so inside. */

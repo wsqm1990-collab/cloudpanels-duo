@@ -13,8 +13,8 @@ final class Layout {
   static final class Key {
     final String id, name, icon;
     final int kind;
-    /** The buttons of the console it holds down, one bit each; and the ones it presses over and over. */
-    final int bits, turbo;
+    /** The buttons of the console it holds down, one bit each. */
+    final int bits;
     /** One of the app's. 0: it is of the console. */
     final int act;
     /** For the colour: which one of the right hand it is. */
@@ -22,14 +22,16 @@ final class Layout {
     /** The middle, as a part of the width and of the height; and how wide, in points. */
     float x, y, size;
     boolean on = true;
+    /** One that he made, and which one of them it is. */
+    Combo combo;
+    int made = -1;
 
-    Key(String id, int kind, String name, String icon, int bits, int turbo, int act) {
+    Key(String id, int kind, String name, String icon, int bits, int act) {
       this.id = id;
       this.kind = kind;
       this.name = name;
       this.icon = icon;
       this.bits = bits;
-      this.turbo = turbo;
       this.act = act;
     }
 
@@ -42,15 +44,17 @@ final class Layout {
   final Machine machine;
   final boolean land, six;
   private final float w, h, top;
+  private final List<Combo> combos;
 
   /** w, h: the screen, in points. top: where the picture ends, when the tablet is upright. */
-  Layout(Machine m, boolean land, boolean six, float w, float h, float top) {
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos) {
     machine = m;
     this.land = land;
     this.six = six;
     this.w = w;
     this.h = h;
     this.top = top;
+    this.combos = combos;
     first();
   }
 
@@ -73,6 +77,32 @@ final class Layout {
     keys.clear();
     if (land) lying();
     else standing();
+    mine();
+  }
+
+  /** The ones that he made begin where there is room, above the others: from the right corner, then from the left, and then below. */
+  private void mine() {
+    float s = land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600), up = machine.shoulders().length > 0 ? 0 : 8 * s, used = 0;
+    int row = 0;
+    for (int i = 0; i < combos.size(); i++) {
+      Combo c = combos.get(i);
+      float size = size(c.wide, land) * s, gap = 8 * s;
+      if (used > 0 && used + size > (row < 2 ? 256 : 190) * s) {
+        row++;
+        used = 0;
+      }
+      float x = 14 * s + used + size / 2, y = row < 2 ? land ? 214 * s : top + 106 * s + up : h - (land ? 40 : 34) * s - (row - 2) / 2 * 74 * s;
+      if (land && row >= 2) x += 150 * s; // The corners below have the small ones of the middle.
+      used += size + gap;
+      Key k = new Key(c.id, c.wide ? PILL : ROUND, c.label(machine, six), null, 0, 0);
+      k.combo = c;
+      k.made = i;
+      put(k, bound(row % 2 == 0 ? w - x : x, size / 2, w - size / 2), bound(y, size / 4, h - size / 4), size);
+    }
+  }
+
+  static float size(boolean wide, boolean land) {
+    return land ? wide ? 112 : 64 : wide ? 126 : 72;
   }
 
   /** The whole hand of buttons around one point. s: how large everything is; one: the size of a button. */
@@ -88,58 +118,43 @@ final class Layout {
       default: at = new float[][] {{-88, 74}, {0, 46}, {88, 18}, {-88, -26}, {0, -54}, {88, -82}}; size = 84;
     }
     for (int i = 0; i < f.length; i++) {
-      Key k = new Key("k" + i, ROUND, f[i].name, null, 1 << f[i].bit, 0, 0);
+      Key k = new Key("k" + i, ROUND, f[i].name, null, 1 << f[i].bit, 0);
       k.order = i;
       put(k, cx + at[i][0] * s, cy + at[i][1] * s, size * s);
-    }
-    // The ones that he may add: two at once, and the ones that press by themselves.
-    if (f.length > 1) {
-      int a = machine == Machine.SNES ? 1 : f.length == 2 ? 0 : 1, b = machine == Machine.SNES ? 0 : f.length == 2 ? 1 : 2;
-      Key two = new Key("dois", ROUND, f[a].name + f[b].name, null, 1 << f[a].bit | 1 << f[b].bit, 0, 0);
-      two.order = b;
-      two.on = false;
-      put(two, cx, cy - 128 * s, 70 * s);
-    }
-    for (int i = 0; i < Math.min(2, f.length); i++) {
-      int n = f.length == 2 ? 1 - i : f.length > 3 && machine == Machine.SNES ? (i == 0 ? 2 : 1) : i;
-      Key t = new Key("t" + n, ROUND, f[n].name + "»", null, 0, 1 << f[n].bit, 0);
-      t.order = n;
-      t.on = false;
-      put(t, cx + (i == 0 ? 60 : -60) * s, cy + 132 * s, 66 * s);
     }
   }
 
   private void middle(float cx, float y, float apart, float size) {
     Machine.Knob[] m = machine.middle(six);
-    for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0, 0), cx + (i - (m.length - 1) / 2f) * apart, y, size);
+    for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0), cx + (i - (m.length - 1) / 2f) * apart, y, size);
   }
 
   private void standing() {
     float room = h - top, y = top + room * .47f, s = Math.min(1, w / 600);
     boolean shoulders = machine.shoulders().length > 0;
     if (shoulders) y += 14 * s;
-    put(new Key("cruz", CROSS, "", null, 0, 0, 0), 150 * s, y, 232 * s);
+    put(new Key("cruz", CROSS, "", null, 0, 0), 150 * s, y, 232 * s);
     face(w - 152 * s, y, s);
     Machine.Knob[] l = machine.shoulders();
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0, 0), i == 0 ? 92 * s : w - 92 * s, top + 40 * s, 150 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i == 0 ? 92 * s : w - 92 * s, top + 40 * s, 150 * s);
     middle(w / 2, h - 86 * s, 128 * s, 112 * s);
     small(w / 2, top + 40 * s, 62 * s, 48 * s, false);
   }
 
   private void lying() {
     float s = Math.min(1.1f, h / 600), y = h * .655f;
-    put(new Key("cruz", CROSS, "", null, 0, 0, 0), 132 * s, y, 216 * s);
+    put(new Key("cruz", CROSS, "", null, 0, 0), 132 * s, y, 216 * s);
     face(w - 138 * s, y, s * .94f);
     Machine.Knob[] l = machine.shoulders();
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0, 0), i == 0 ? 84 * s : w - 84 * s, 112 * s, 142 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i == 0 ? 84 * s : w - 84 * s, 112 * s, 142 * s);
     Machine.Knob[] m = machine.middle(six);
-    for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0, 0), m.length == 1 || i == 1 ? w - 72 * s : 72 * s, h - 32 * s, 106 * s);
+    for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0), m.length == 1 || i == 1 ? w - 72 * s : 72 * s, h - 32 * s, 106 * s);
     small(w - 44 * s, 38 * s, 58 * s, 46 * s, true);
   }
 
   /** The ones of the app: back in time, the menu, faster; and a quick save, for who wants it. */
   private void small(float x, float y, float apart, float size, boolean corner) {
-    Key back = new Key("volta", SMALL, "", "tras", 0, 0, BACK), menu = new Key("menu", SMALL, "", "menu", 0, 0, MENU), fast = new Key("rapido", SMALL, "", "frente", 0, 0, FAST), keep = new Key("salva", SMALL, "", "salva", 0, 0, KEEP);
+    Key back = new Key("volta", SMALL, "", "tras", 0, BACK), menu = new Key("menu", SMALL, "", "menu", 0, MENU), fast = new Key("rapido", SMALL, "", "frente", 0, FAST), keep = new Key("salva", SMALL, "", "salva", 0, KEEP);
     if (corner) {
       put(menu, x, y, size);
       put(fast, x - apart, y, size);

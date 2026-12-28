@@ -79,8 +79,8 @@ done
 B="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
 for abi in $ABIS; do
   mkdir -p "$OUT/ensaio/$abi"; alvo="--target=i686-linux-android19 -mstackrealign"; [ "$abi" = x86 ] || alvo="--target=armv7a-linux-androideabi19 -marm -mfloat-abi=softfp -mfpu=neon"
-  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,mix,rewind}.c tests/jogos/pc.c -o "$OUT/ensaio/$abi/pc" -ldl -lz -lm || R=1
-  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,mix,rewind,pace}.c tests/jogos/ritmo.c -o "$OUT/ensaio/$abi/ritmo" -ldl -lz -lm || R=1
+  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,combo,mix,rewind}.c tests/jogos/pc.c -o "$OUT/ensaio/$abi/pc" -ldl -lz -lm || R=1
+  "$B" $alvo -std=gnu11 -O2 -w -fPIE -pie play/{host,combo,mix,rewind,pace}.c tests/jogos/ritmo.c -o "$OUT/ensaio/$abi/ritmo" -ldl -lz -lm || R=1
 done
 ls -l "$OUT/licencas"
 [ "$R" = 0 ] || exit 1

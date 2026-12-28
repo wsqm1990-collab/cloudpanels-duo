@@ -2391,9 +2391,8 @@ Add games	Adicionar jogos
 More options	Mais opções
 Searching for “{0}”	Procurando por “{0}”
 No game with this name.	Nenhum jogo com esse nome.
-Hold a cartridge and choose Favourite to have it here.	Segure um cartucho e escolha Favorito para ele ficar aqui.
+Hold a cartridge and choose Favorite to have it here.	Segure um cartucho e escolha Favoritar para ele ficar aqui.
 No games here yet.	Ainda não há jogos aqui.
-Favourites	Favoritos
 KEEP PLAYING	CONTINUE JOGANDO
 {0} h {1} min	{0} h {1} min
 {0} min	{0} min
@@ -2421,8 +2420,6 @@ By {0}. Free: {1}.	De {0}. Livre: {1}.
 Start over	Recomeçar
 Start over?	Recomeçar?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	O jogo abre do começo. O que o próprio cartucho guarda continua, e os momentos que você salvou também.
-Take out of the favourites	Tirar dos favoritos
-Favourite	Favorito
 Change the name	Mudar o nome
 Name of the game	Nome do jogo
 Look for its picture again	Procurar a capa de novo
@@ -2447,7 +2444,7 @@ Going through the folders…	Olhando as pastas…
 Nothing new	Nada de novo
 No games found	Nenhum jogo achado
 The games that are on the tablet and on the card are already on the shelf.	Os jogos que estão no tablet e no cartão já estão na estante.
-Copy the files of your games to a folder called Jogos, on the memory card or in the memory of the tablet, and look again.	Copie os arquivos dos seus jogos para uma pasta chamada Jogos, no cartão de memória ou na memória do tablet, e procure de novo.
+Copy the files of your games to a folder called Games, on the memory card or in the memory of the tablet, and look again.	Copie os arquivos dos seus jogos para uma pasta chamada Jogos, no cartão de memória ou na memória do tablet, e procure de novo.
 Bring back the ones I took off	Trazer de volta os que eu tirei
 1. On the phone, open the files, choose the game and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. No celular, abra os arquivos, escolha o jogo e toque em Compartilhar, Bluetooth.\n2. Escolha o tablet, e aceite o arquivo aqui.\n3. Volte a esta tela e toque no botão abaixo.
 I sent it: look for games	Já enviei: procurar jogos
@@ -2477,13 +2474,12 @@ The engines are free projects, made by many people over many years. CLOUDE OS on
 non-commercial	não comercial
 The games that came with the app:	Os jogos que vieram com o app:
 The names of the consoles belong to their owners, and are here only to say which games each engine opens.	Os nomes dos videogames são dos seus donos, e estão aqui só para dizer que jogos cada motor abre.
-Read the licences	Ler as licenças
+Read the licenses	Ler as licenças
 There was no game in this file.	Não havia nenhum jogo neste arquivo.
 There is no more room on the card.	Não há mais espaço no cartão.
 The consoles you grew up with	Os videogames da sua infância
 NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance e Atari, todos numa estante só. Toque num cartucho e jogue.
 A console in your hands	Um videogame nas mãos
-Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes.	Segure o tablet em pé e ele tem botões. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão.
 Missed the jump? Go back	Errou o pulo? Volte
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Segure ⏪ e o tempo volta. Solte e tente de novo. E quando você sai, o jogo espera no mesmo ponto.
 Bring the games you own	Traga os jogos que são seus
@@ -2496,7 +2492,7 @@ Pocket	De bolso
 As on the console	Como no original
 Exact dots	Pontos exatos
 Whole screen	Tela inteira
-Grey	Cinza
+Gray	Cinza
 Night light	Luz noturna
 Brown	Marrom
 Pastel	Pastel
@@ -2516,10 +2512,10 @@ Saved	Salvo
 There is no room on the tablet to save the game.	Não há espaço no tablet para salvar o jogo.
 This moment could not be opened.	Este momento não pôde ser aberto.
 How it looks	O jeito da imagem
-Colours of the Game Boy	Cores do Game Boy
+Colors of the Game Boy	Cores do Game Boy
 Around the picture	Em volta da imagem
 Light around the picture	Luz em volta da imagem
-With the tablet lying down, the sides take the colours of the game.	Com o tablet deitado, os lados pegam as cores do jogo.
+With the tablet lying down, the sides take the colors of the game.	Com o tablet deitado, os lados pegam as cores do jogo.
 Show the speed	Mostrar a velocidade
 How fast the game is running on this tablet.	A velocidade do jogo neste tablet.
 Position of the tablet	Posição do tablet
@@ -2598,6 +2594,42 @@ Show	Mostrar
 Cross	Direcional
 Menu	Menu
 Quick save	Salvar rápido
-{0}: the two at once	{0}: os dois juntos
-{0}: presses by itself	{0}: aperta sozinho
 Speed of the {0}	Velocidade do {0}
+New combo button	Novo botão de combo
+Several buttons in one	Vários botões num só
+In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.	Em Controle, Novo botão de combo faz um que aperta outros: juntos, como L + A, ou em sequência.
+One button that presses several at once. Tap a ready one, and drag it to where you want it.	Um botão que aperta vários de uma vez. Toque num pronto, e arraste para onde quiser.
+Turbo: presses by itself, over and over	Turbo: aperta sozinho, sem parar
+In sequence, for fighting games	Em sequência, para jogos de luta
+Put together another one	Montar outro
+Change the combo	Mudar o combo
+Tap the buttons that go together. With Then, the next ones are pressed after them.	Toque nos botões que vão juntos. Com Depois, os próximos são apertados em seguida.
+Erase the last one	Apagar o último
+Then~2	Depois
+Create the button	Criar o botão
+Delete this combo	Apagar este combo
+While the finger is on it	Enquanto o dedo está nele
+Hold the last one	Segura o último
+Hold them	Segura todos
+Only once	Só uma vez
+Over and over	Sem parar
+Quick	Rápido
+Turn it to the other side: ← and → change places	Virar para o outro lado: ← e → trocam
+The button	O botão
+Give it a name	Dar um nome
+Name: {0}	Nome: {0}
+Name of the button	Nome do botão
+Up to 9 letters	Até 9 letras
+Long	Comprido
+Where it is	Onde ele fica
+Only in this game	Só neste jogo
+In all of {0}	Em todos de {0}
+Also on a button of the Bluetooth controller	Também num botão do controle Bluetooth
+On the Bluetooth controller: {0}	No controle Bluetooth: {0}
+Color {0}	Cor {0}
+Press the button of the controller that will do this combo. It stops doing what it did before.	Aperte o botão do controle que vai fazer este combo. Ele deixa de fazer o que fazia antes.
+Leave it only on the screen	Deixar só na tela
+There is no room for another one. Delete one that you do not use.	Não cabe mais nenhum. Apague um que você não usa.
+Now drag it to where you want it.	Agora arraste para onde quiser.
+Combo {0}	Combo {0}
+Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Segure o tablet em pé e ele tem botões. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão, e pode criar um que aperta vários.

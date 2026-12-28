@@ -52,8 +52,11 @@ final class Engine {
 
   static native boolean draw();
 
-  /** held: the buttons down now, one bit each. turbo: the ones that press by themselves. */
-  static native void pad(int port, int held, int turbo);
+  /** held: the buttons down now, one bit each. made: the ones that he made, by the order they have in combos. */
+  static native void pad(int port, int held, int made);
+
+  /** Of each one, in order: how many steps, how many pictures each lasts, what happens while it is held, and its steps. */
+  static native void combos(int[] all);
 
   /** A finger on the picture. */
   static native void point(int v);

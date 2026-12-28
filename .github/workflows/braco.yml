@@ -33,7 +33,7 @@ jobs:
           BUILD_NUMBER=999 bash build.sh 2>&1 | tee test-out/montar.log
           cp out/CloudPanels*.apk apk/
           BUILD_NUMBER=998 ENSAIO=mesa ENSAIO_ABI=armeabi-v7a bash build.sh 2>&1 | tee test-out/ensaio.log
-          cp out-mesa/Duo*.apk apk/
+          cp out-mesa/Duo*.apk out-mesa/controle apk/
       - uses: actions/upload-artifact@v4
         with:
           name: apk

@@ -109,6 +109,8 @@ public final class Painter extends Service {
     int top = 0;
     for (int[] n : many.values()) top = Math.max(top, n[0]);
     float plain = top / (float) seen; // One colour everywhere is an empty screen, whatever is written on it.
-    return (Math.min(24, colors.cardinality()) / 24f * .45f + Math.min(.4f, edges / (float) seen) / .4f * .55f) * (1 - Math.max(0, plain - .55f) * 1.7f);
+    // In only two or three colours, what has many edges is a page of words.
+    int n = colors.cardinality();
+    return (Math.min(24, n) / 24f * .45f + Math.min(.4f, edges / (float) seen) / .4f * .55f * Math.min(1, (n - 1) / 3f)) * (1 - Math.max(0, plain - .55f) * 1.7f);
   }
 }

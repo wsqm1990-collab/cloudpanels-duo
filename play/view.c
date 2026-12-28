@@ -20,6 +20,8 @@ static EGLContext ctx = EGL_NO_CONTEXT;
 static EGLSurface surf = EGL_NO_SURFACE;
 static ANativeWindow *win;
 static int sw, sh, px, py, pw, ph, filter, glow = 1, ready;
+/* Whether the chip counts finely enough, inside a picture, to know where each point of the game begins. */
+static int fine;
 static GLuint tex[3], light, prog[5];
 static int turn;
 static float lit[GW * GH * 3];
@@ -90,9 +92,9 @@ static int start(void) {
   dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
   if (dpy == EGL_NO_DISPLAY || !eglInitialize(dpy, NULL, NULL)) return 0;
   EGLint n = 0;
-  const EGLint fine[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+  const EGLint deep[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
   const EGLint plain[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5, EGL_NONE};
-  if ((!eglChooseConfig(dpy, fine, &config, 1, &n) || !n) && (!eglChooseConfig(dpy, plain, &config, 1, &n) || !n)) return 0;
+  if ((!eglChooseConfig(dpy, deep, &config, 1, &n) || !n) && (!eglChooseConfig(dpy, plain, &config, 1, &n) || !n)) return 0;
   const EGLint two[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
   ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, two);
   return ctx != EGL_NO_CONTEXT;
@@ -112,6 +114,9 @@ static void things(void) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     if (i < 3) glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SIDE, ROWS, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
   }
+  GLint range[2] = {0, 0}, bits = 0;
+  glGetShaderPrecisionFormat(GL_FRAGMENT_SHADER, GL_HIGH_FLOAT, range, &bits);
+  fine = bits >= 16;
   glDisable(GL_DEPTH_TEST);
   glDisable(GL_BLEND);
   glEnable(GL_DITHER);
@@ -219,7 +224,10 @@ int view_draw(void) {
     for (int y = 0; y < h; y++) edge[y] = picture[y * w + w - 1];
     glTexSubImage2D(GL_TEXTURE_2D, 0, w, 0, 1, h, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, edge);
   }
-  GLuint p = prog[filter];
+  GLuint p = prog[fine ? filter : SOFT];
+  GLint near = !fine && (filter == CRISP || filter == POCKET) ? GL_NEAREST : GL_LINEAR;
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, near);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, near);
   glUseProgram(p);
   glUniform2f(glGetUniformLocation(p, "all"), SIDE, ROWS);
   glUniform2f(glGetUniformLocation(p, "big"), (float) pw / w, (float) ph / h);

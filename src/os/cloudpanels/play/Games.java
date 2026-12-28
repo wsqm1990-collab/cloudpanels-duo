@@ -109,7 +109,24 @@ public final class Games {
 
   /** Whether each file is in its place: the card may be out. */
   private void look() {
-    for (Game g : all) g.gone = !g.free && !new File(g.path).isFile();
+    for (Game g : all) {
+      g.gone = !g.free && !new File(g.path).isFile();
+      if (g.played > 0) g.seconds = time(g.folder(app));
+    }
+  }
+
+  /** For how long it was played, in seconds. It is the game that writes it, now and then: however it ends, it is there. */
+  static int time(File folder) {
+    byte[] b = read(new File(folder, "tempo.txt"));
+    try {
+      return b == null ? 0 : Integer.parseInt(new String(b, "US-ASCII").trim());
+    } catch (UnsupportedEncodingException | NumberFormatException broken) {
+      return 0;
+    }
+  }
+
+  static void time(File folder, int seconds) throws IOException {
+    Moment.bytes(new File(folder, "tempo.txt"), String.valueOf(seconds).getBytes("US-ASCII"));
   }
 
   static List<Game> sorted(Collection<Game> from) {

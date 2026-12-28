@@ -1,8 +1,21 @@
-**CLOUDE OS 0.9.0: em inglês, e em mais cinco idiomas**
+**CLOUDE OS 0.10.0: jogue os clássicos**
 
-Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
+Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam.
 
-**O idioma**
+**Jogar, a quarta porta do CLOUDE OS**
+- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante de cartuchos. Cada um tem a tela de abertura do próprio jogo.
+- **Em pé, o tablet vira um videogame de mão**, com os botões de cada console. **Deitado, o jogo ocupa a tela**, com os botões transparentes por cima.
+- **O controle é do seu jeito**: em **Menu → Controle** dá para arrastar cada botão, aumentar, diminuir ou esconder, para cada videogame e para cada posição do tablet. São seis materiais: Noite, Gibi, Cristal, Rubi, Marfim e Cobalto.
+- **Controle Bluetooth**: pareie nos ajustes do Android e jogue. Se um botão vier trocado, **Ensinar os botões** resolve.
+- **Errou? Segure ⏪ e o tempo volta.** Segure ⏩ para passar pelo que é demorado.
+- **O jogo se salva sozinho** quando você sai ou quando a tela apaga, e continua do mesmo ponto pela tela inicial. Há ainda oito lugares para salvar.
+- A imagem pode ser nítida, suave, de TV antiga ou de tela de bolso, e a foto do jogo pode ir para a Brisa, para desenhar por cima.
+- **Os jogos são os seus**: copie para uma pasta **Jogos** no cartão, traga do MEGA pelo botão **+** ou envie do celular por Bluetooth. Doze jogos livres já vêm junto, para experimentar.
+- **Mais opções → Velocidade neste tablet** mostra se cada videogame está na velocidade do verdadeiro.
+
+Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP e Stella. Dois deles não permitem venda, e o app é gratuito. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
+
+**O idioma, desde a 0.9.0**
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.
 - Para trocar depois: **Ajustes → Idioma · Language**. O app fecha, abre de novo no mesmo lugar e não pede o código da tela de bloqueio.
 - Muda tudo: os botões, o tutorial, a agenda e as datas, os nomes dos pincéis e as respostas do assistente. O que você escreveu ou nomeou fica como está.

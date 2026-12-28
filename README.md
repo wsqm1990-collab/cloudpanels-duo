@@ -1,6 +1,6 @@
 # CLOUDE OS
 
-App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem três portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels), **desenhar** (a Brisa, um estúdio com pincéis, camadas e animação) e **escrever** (agenda, cadernos à mão e listas). Desenhar e escrever funcionam sem internet.
+App para o Galaxy Tab 3 7.0 (SM-T211, Android 4.4.2, ARMv7, 1 GB de memória, tela de 600 × 1024). O tablet liga nele e tem quatro portas: **ler** (HQs do MEGA, do tablet ou do cartão, com a cara e os recursos do CloudPanels), **desenhar** (a Brisa, um estúdio com pincéis, camadas e animação), **escrever** (agenda, cadernos à mão e listas) e **jogar** (os videogames de antes, numa estante de cartuchos). Desenhar, escrever e jogar funcionam sem internet.
 
 Ele não troca o Android: é um app que ocupa a tela inteira e pode ser a tela inicial. Não mexe no sistema, e dá para voltar ao início da Samsung nos Ajustes.
 
@@ -31,6 +31,7 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 - **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; deitado, aparecem duas páginas; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
 - **Desenhar**: a **Galeria** guarda as folhas; escolhendo algumas, dá para juntar numa pilha ou fazer delas uma HQ. Dois dedos desfazem, três refazem, e a pinça aproxima; esperar no fim do traço acerta a forma; arrastar a cor para a folha preenche; segurar o conta-gotas abre um menu rápido, com seis botões à sua escolha. **Ações** tem texto e balões, guias, animação, o filme do desenho e as saídas em PNG, JPG, PSD, PDF, GIF e MP4. O que sai fica em `Pictures`, `Download` ou `Movies`, na pasta `CLOUDE OS`. Um PSD que chega por Bluetooth abre com as camadas; pincéis (`.brush`, `.brushset`) e paletas (`.swatches`) do Procreate também entram, com o traço parecido, não igual. **Pincel → +** faz um carimbo de qualquer imagem.
 - **Escrever**: a agenda por dia, semana e mês, com compromissos, tarefas e aniversários que se repetem e avisam; a página do dia, para escrever à mão; cadernos com vários papéis; e listas. A caneta, a mão apoiada e a pinça funcionam como no desenho.
+- **Jogar**: Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari 2600. Em pé, o tablet é um videogame de mão; deitado, o jogo ocupa a tela, com os botões por cima. No menu (o botão do meio, ou Voltar): salvar em oito lugares, o jeito da imagem, a velocidade, a foto e o **Controle**, onde cada botão muda de lugar e de tamanho, some ou aparece, e onde se ensina um controle Bluetooth. Segurar ⏪ volta no tempo; ⏩ acelera. O jogo se salva ao sair. Os jogos são os do dono: da pasta `Jogos` do cartão, do MEGA ou por Bluetooth, soltos ou dentro de um ZIP. Doze jogos livres vêm junto.
 - **Ouvir**: o assistente lê os balões, traduz e o Android fala em voz alta. Dá para ligar música de fundo e efeitos, feitos na hora pelo tablet.
 - **Sem internet**: salve uma HQ ou uma pasta no cartão, ou ligue a **Leitura offline automática**.
 - **Ler junto com o iPad**: entre com o e-mail e a senha da sincronização do CloudPanels. Você escolhe se o que lê aqui também vai para o iPad.
@@ -41,6 +42,8 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 ## O que abre
 
 CBZ, ZIP, CBR, RAR, CBT, TAR, PDF, JPG, PNG e WebP. CBR e CBZ do MEGA abrem página por página, de qualquer tamanho: RAR 4 e 5, sem compressão ou comprimidos. Não abrem: RAR sólido, com senha ou dividido em partes, e CB7. PDF precisa ser baixado inteiro antes.
+
+Jogos: `.nes`, `.unf`, `.sfc`, `.smc`, `.fig`, `.md`, `.gen`, `.smd`, `.sms`, `.sg`, `.gg`, `.gb`, `.gbc`, `.gba`, `.a26` e `.bin`, também dentro de um ZIP. Um arquivo `.srm` ou `.sav` com o mesmo nome, ao lado do jogo, traz o que outro programa tinha salvado.
 
 ## Como é feito
 
@@ -66,15 +69,20 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../notes/Quill`, `Scribe` | A folha em que a caneta vira texto, e o pedido que vai para a IA |
 | `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |
 | `src/.../notes` | A agenda, os cadernos, as listas e os lembretes |
+| `src/.../play` | Jogar: a estante (`Arcade`, `Games`, `Finder`, `Carrier`), os cartuchos (`Cart`, `Painter`, que descobre a tela de abertura de cada jogo), a tela do jogo (`Stage`, num processo só dela), os botões (`Pad`, `Layout`, `Skin`, `Workbench`), os controles de verdade (`Keys`, `Teacher`) e o menu (`Menu`) |
+| `play` | A parte em C da tela do jogo: abre um motor (`host.c`, pela interface livre libretro), leva a imagem à tela pelo chip gráfico (`view.c`), acerta o som (`mix.c`, `out.c`) e o passo (`pace.c`), e guarda os últimos momentos (`rewind.c`) |
+| `motores` | Os motores dos videogames, que são de outros projetos: `lista.txt` diz de onde vem cada um e a versão exata, e `monta.sh` traz e monta |
+| `assets/jogos`, `assets/licencas` | Os doze jogos livres, com as capas, e a licença de cada um e de cada motor |
 | `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios), os sons da leitura em voz alta e a conta longa que transforma a senha do MEGA em chave. Vai em duas versões, com e sem NEON |
 
 ```bash
 export ANDROID_HOME=...          # plataforma 34, build-tools 34.0.0 e NDK 25.2.9519653
+bash motores/monta.sh            # os motores dos videogames, uma vez; pede binutils-arm-linux-gnueabi
 bash build.sh                    # out/CloudPanels_Duo_Lite_teste.apk, com chave descartável
 bash tests/pc.sh                 # ensaios sem Android
 ```
 
-Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever, começando por instalar por cima da versão anterior em uso) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]`, `[tudo]`, `[conta]`, `[teclado]` ou `[atualizar]` na mensagem do envio; `[macaco]` toca ao acaso em cada parte para ver se algo cai). O ramo `braco` abre o instalador do tablet, com o código ARM dele, em Androids que rodam ARM. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
+Cada envio ao GitHub monta o app, roda os ensaios, usa o app inteiro em dois Androids 4.4.2 simulados com a memória do Tab 3 (`ci/roteiro.py` para o sistema e a leitura, `ci/partes.py` para desenhar e escrever, começando por instalar por cima da versão anterior em uso) e deixa as telas no ramo `resultados-…`. O ramo `vistas` é o caminho curto: só fotografa as telas, ou só ensaia uma parte (`[desenho]`, `[escrita]`, `[tudo]`, `[conta]`, `[teclado]`, `[jogos]` ou `[atualizar]` na mensagem do envio; `[macaco]` toca ao acaso em cada parte para ver se algo cai). O ramo `motores` monta só os motores dos videogames e roda cada um, com jogos livres, em Androids 4.4 de processador x86 e ARM. O ramo `braco` abre o instalador do tablet, com o código ARM dele, em Androids que rodam ARM. No `main`, publica o instalador, assinado com a chave que sai do segredo `DUO_KEY_PASS`. Os servidores dos ensaios são de mentira (`tests/e2e`): nenhuma pasta, conta, chave ou HQ de verdade é usada.
 
 ## Regras
 

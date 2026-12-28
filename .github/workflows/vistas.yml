@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p test-out apk
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
-          cp out-mesa/Duo*.apk apk/
+          cp out-mesa/Duo*.apk out-mesa/controle apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
       - name: O MEGA de verdade, com uma conta que não existe
         if: contains(github.event.head_commit.message, '[mega]')

@@ -18,7 +18,7 @@ extern Facts facts;
 extern uint16_t *picture;            /* the last picture, 5 6 5, one line right after the other */
 extern volatile unsigned picture_no; /* goes up when a new one comes */
 extern volatile uint32_t pads[4];    /* the buttons held now, one bit each; any thread may write */
-extern volatile uint32_t turbo[4];   /* and the ones that press by themselves, over and over */
+extern volatile uint32_t combos[4];  /* and the ones made by him, that press several: one bit each, by the order of combo_set */
 extern volatile uint32_t point;      /* a finger on the picture: 1 + x << 1 + y << 16, 0..32767 for y and 0..16383 * 2 for x */
 
 void host_option(const char *key, const char *value);
@@ -38,6 +38,16 @@ int host_keep(void *to, size_t n);
 int host_back(const void *from, size_t n);
 void *host_memory(int which, size_t *n); /* 0: the battery of the cartridge; 1: its clock */
 uint32_t host_sum(const void *p, size_t n);
+
+/* combo.c: the buttons that press others. All but combos[] is of the thread of the game. */
+#define COMBOS 24
+#define COMBO_STEPS 16
+enum { COMBO_HOLD, COMBO_ONCE, COMBO_AGAIN }; /* for as long as the finger is there; once for each touch; over and over */
+void combo_clear(void);
+/* step: the buttons of each step, together; frames: how many pictures of the game each one lasts. */
+void combo_set(int i, const uint32_t *step, int n, int frames, int way);
+/* One more picture: what is pressed now, with the combos over what he holds. */
+uint32_t combo_beat(int port, uint32_t held);
 
 /* mix.c: from the rate of the engine to the rate of the tablet. */
 void mix_start(double from, double to, int goal);

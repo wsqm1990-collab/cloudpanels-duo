@@ -24,8 +24,8 @@ import os.cloudpanels.cloude.T;
 public final class Stage extends Activity implements SurfaceHolder.Callback, Pad.Ear {
   /** What comes with the order to open: which game, and how. */
   static final String ID = "id", FILE = "arquivo", MACHINE = "console", TITLE = "titulo", FRESH = "novo", SAFE = "seguro";
-  /** What goes back: for how long it was played, and why it closed. */
-  static final String TIME = "tempo", WHY = "motivo", SPEED = "velocidade";
+  /** What goes back: why it closed, and how fast it went. */
+  static final String WHY = "motivo", SPEED = "velocidade";
   static final int DARK = 2, REFUSED = 3;
   private static final int EVERY = 45000;
 
@@ -52,7 +52,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The picture of the cartridge was chosen here. */
   volatile boolean chosen;
   private long since, played;
-  private int touch, touchTurbo, sum;
+  /** For how long it was played before today, in seconds. */
+  private int before;
+  private int touch, touchMade, sum;
+  /** The buttons that he made, for this console and for this game. */
+  List<Combo> combos = new ArrayList<>();
   private boolean backing, hurry, stay;
   /** Every thing that the engine is told, by the name it has there. */
   final Map<String, String> wishes = new LinkedHashMap<>();
@@ -83,9 +87,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     game = new File(i.getStringExtra(FILE));
     folder = new File(Game.root(this), "guardado/" + id);
     folder.mkdirs();
+    before = Games.time(folder);
     k = new Kit(this);
     p = getSharedPreferences("controles", MODE_PRIVATE);
     keys = new Keys(p);
+    keys.combos = combos = Combo.load(p, m, id);
     six = m == Machine.MD && p.getBoolean("seis-" + id, false);
     engine = m.engine(game, p.getBoolean("leve-" + id, false));
     turned(p.getInt("girar", 0));
@@ -164,6 +170,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       return;
     }
     byte[] battery = Games.read(new File(folder, "bateria.sav")), clock = Games.read(new File(folder, "relogio.rtc"));
+    if (battery == null) battery = other();
     if (battery != null) Engine.remind(0, battery);
     if (clock != null) Engine.remind(1, clock);
     sum = Engine.sum(0);
@@ -172,12 +179,35 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       byte[] state = Moment.read(new File(folder, "auto.mom"), engine);
       if (state != null && Engine.back(state)) Engine.run(1, true);
     }
+    Engine.combos(Combo.all(combos));
     Engine.facts(facts);
     AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
     int rate = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE), 44100), burst = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER), 1024);
     Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) ? 8 : 0);
     Engine.rest(true);
     main.post(this::opened);
+  }
+
+  /** What another program had saved of this game, when it is beside the file, with the same name. */
+  private byte[] other() {
+    String name = game.getPath(), bare = name.substring(0, Math.max(name.lastIndexOf('/') + 1, name.lastIndexOf('.')));
+    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV"}) {
+      File f = new File(bare + e);
+      if (f.length() >= 128 && f.length() <= 1 << 18) return Games.read(f);
+    }
+    return null;
+  }
+
+  /** Something of them changed: it is kept, and the engine is told. */
+  void combined() {
+    Combo.save(p, m, id, combos);
+    int[] all = Combo.all(combos);
+    loop.post(() -> Engine.combos(all));
+  }
+
+  /** For whoever needs a row of names to choose from. */
+  View choices(String[] names, int on, Kit.Pick pick) {
+    return menu.choices(names, on, pick);
   }
 
   private static int number(String s, int other) {
@@ -246,7 +276,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   void pause() {
-    if (!opened || gone || menu.on()) return;
+    if (!opened || gone || menu.on() || pad.bench != null) return;
     rest();
     menu.open();
   }
@@ -282,6 +312,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The battery of the cartridge when it changed, and the moment of now, to come back to. */
   void keep() {
     if (!opened || broken) return;
+    int time = before + (int) ((played + (since > 0 ? SystemClock.elapsedRealtime() - since : 0)) / 1000);
     loop.post(() -> {
       int n = Engine.sum(0);
       byte[] battery = n != sum ? Engine.memory(0) : null, clock = Engine.memory(1), state = state();
@@ -292,6 +323,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
           if (battery != null) Moment.bytes(new File(folder, "bateria.sav"), battery);
           if (clock != null) Moment.bytes(new File(folder, "relogio.rtc"), clock);
           if (state != null) Moment.write(new File(folder, "auto.mom"), engine, state, b);
+          Games.time(folder, time);
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
         }
@@ -325,6 +357,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   void arrange() {
     int w = all.getWidth(), h = all.getHeight();
     if (w == 0 || h == 0 || gone) return;
+    boolean turns = pad.bench != null && pad.layout != null && pad.layout.land != w > h;
+    if (turns) pad.layout.save(p); // What he was moving stays, on the side where it was.
     float d = k.density, aspect = facts[2] > .3 ? (float) facts[2] : 4 / 3f;
     boolean land = w > h;
     int how = p.getInt("proporcao", 0);
@@ -350,7 +384,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.height = gh;
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
-    Layout l = new Layout(m, land, six, w / d, h / d, (shown.bottom + 50 * d) / d);
+    Layout l = new Layout(m, land, six, w / d, h / d, (shown.bottom + 50 * d) / d, combos);
     l.load(p);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, p.getInt("forca", 62) / 100f, p.getBoolean("treme", true));
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
@@ -370,6 +404,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     q.topMargin = (int) (shown.top + 18 * d);
     note.setLayoutParams(q);
     menu.turned();
+    if (turns) pad.bench.turned();
   }
 
   public void surfaceCreated(SurfaceHolder h) {}
@@ -385,23 +420,15 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   // ---- The buttons ---------------------------------------------------------------------------------------------
 
-  public void held(int bits, int turbo) {
+  public void held(int bits, int made) {
     touch = bits;
-    touchTurbo = turbo;
+    touchMade = made;
     held();
   }
 
   private void held() {
-    int one = touch | keys.held(0), two = keys.held(1);
-    // A cross does not press two sides at once, and some games go wild when it does.
-    Engine.pad(0, calm(one), touchTurbo);
-    Engine.pad(1, calm(two), 0);
-  }
-
-  private static int calm(int b) {
-    int ud = 1 << Machine.UP | 1 << Machine.DOWN, lr = 1 << Machine.LEFT | 1 << Machine.RIGHT;
-    if ((b & ud) == ud) b &= ~ud;
-    return (b & lr) == lr ? b & ~lr : b;
+    Engine.pad(0, touch | keys.held(0), touchMade | keys.made(0));
+    Engine.pad(1, keys.held(1), keys.made(1));
   }
 
   public void act(int what, boolean down) {
@@ -473,6 +500,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   public boolean dispatchKeyEvent(KeyEvent e) {
     if (gone || !opened) return super.dispatchKeyEvent(e);
     int code = e.getKeyCode();
+    if (pad.bench != null) return super.dispatchKeyEvent(e);
     if (menu.on()) return menu.key(e) || super.dispatchKeyEvent(e);
     if (code == KeyEvent.KEYCODE_BUTTON_MODE || code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_ESCAPE) {
       if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) pause();
@@ -486,7 +514,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   public boolean dispatchGenericMotionEvent(MotionEvent e) {
-    if (gone || !opened) return super.dispatchGenericMotionEvent(e);
+    if (gone || !opened || pad.bench != null) return super.dispatchGenericMotionEvent(e);
     if (menu.on()) return menu.motion(e) || super.dispatchGenericMotionEvent(e);
     if (keys.motion(e)) {
       felt();
@@ -512,6 +540,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   public void onBackPressed() {
     if (veil.getParent() != null && !opened) leave(0);
+    else if (pad.bench != null) pad.bench.leave();
     else if (menu.on()) menu.back();
     else pause();
   }
@@ -564,7 +593,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (since > 0) rest();
     gone = true;
     settle(4000);
-    Intent back = new Intent().putExtra(ID, id).putExtra(TIME, (int) (played / 1000)).putExtra(WHY, why);
+    Intent back = new Intent().putExtra(ID, id).putExtra(WHY, why);
     if (chosen) back.putExtra("capa", true);
     if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted));
     setResult(RESULT_OK, back);
