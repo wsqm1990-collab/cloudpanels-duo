@@ -364,18 +364,18 @@ final class Editor {
       k.gap(in, 6);
       LinearLayout w = k.row();
       for (int i = 0; i < 7; i++) {
-        TextView x = k.text(Days.SHORT[i], 12, Ink.DIM);
+        TextView x = k.text(Days.SHORT[(i + Days.FIRST) % 7], 12, Ink.DIM);
         x.setGravity(Gravity.CENTER);
         k.add(w, x, 0, 24, 1);
       }
       k.put(in, w);
-      int first = Days.of(m[0], m[1], 1), start = first - Days.week(first), n = Days.month(m[0], m[1]);
+      int first = Days.of(m[0], m[1], 1), start = Days.begin(first), n = Days.month(m[0], m[1]);
       for (int y = 0; y < 6; y++) {
         LinearLayout r = k.row();
         for (int x = 0; x < 7; x++) {
           int day = start + y * 7 + x;
           boolean mine = day >= first && day < first + n, on = day == at[0], today = day == Days.today();
-          TextView c = k.strong(mine ? "" + (day - first + 1) : "", 15.5f, on ? Ink.ONLIME : today ? Ink.SKY : Days.holiday(day) != null || x == 0 ? 0xffff9f8f : Ink.TEXT);
+          TextView c = k.strong(mine ? "" + (day - first + 1) : "", 15.5f, on ? Ink.ONLIME : today ? Ink.SKY : Days.holiday(day) != null || Days.week(day) == 0 ? 0xffff9f8f : Ink.TEXT);
           c.setGravity(Gravity.CENTER);
           if (mine) {
             c.setBackground(Ink.touch(k.density, on ? Ink.SKY : 0x00101010, 21, today && !on ? 0x668fd3ff : 0));

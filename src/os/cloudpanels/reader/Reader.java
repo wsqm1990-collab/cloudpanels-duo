@@ -176,7 +176,7 @@ final class Reader implements Pages.Screen {
     tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("By itself"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
     if (tip != null && !tip.tip.isEmpty()) tool("assistant", T.s("Tip"), false, this::hint);
     tool("grid", T.s("Pages"), false, this::navigator);
-    tool("reading", T.s("Add~3"), false, this::bookmarks);
+    tool("reading", os.cloudpanels.cloude.T.s("Bookmark"), false, this::bookmarks);
     tool("sun", T.s("Look"), false, this::options);
     tool("more", T.s("More"), false, this::more);
   }
@@ -734,7 +734,7 @@ final class Reader implements Pages.Screen {
       paper.reset(false);
     });
     big(s, row, 4, "grid", T.s("Pages"), here(), false, this::navigator);
-    big(s, row, 5, "reading", T.s("Add~3"), T.s("This page"), false, this::bookmarks);
+    big(s, row, 5, "reading", os.cloudpanels.cloude.T.s("Bookmark"), T.s("This page"), false, this::bookmarks);
     big(s, row, 6, "sun", T.s("Look"), T.s("Brightness and background"), false, this::options);
     big(s, row, 7, "globe", T.s("Listen and translate"), T.s("With the assistant"), false, () -> new Voice(this).open());
     s.show();

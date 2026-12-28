@@ -1228,12 +1228,12 @@ final class Hall implements Library.Heard, Grid.Taps {
     if (away) s.go(T.s("Save the whole folder on the tablet"), "tablet", Kit.SECOND, () -> a.links.save(l));
     s.go(T.s("Add everything to a collection"), "collections", Kit.SECOND, () -> into(l));
     s.go(T.s("Mark all as read"), "check", Kit.SECOND, () ->
-        k.confirm(name, T.s("Mark {0} as read?", many(l.size())), T.s("Add~3"), () -> {
+        k.confirm(name, T.s("Mark {0} as read?", many(l.size())), os.cloudpanels.cloude.T.s("Mark"), () -> {
           a.mark(l, "done", true);
           again();
         }));
     s.go(T.s("Mark all as unread"), null, Kit.SECOND, () ->
-        k.confirm(name, T.s("The page where you stopped in each one will be forgotten."), T.s("Add~3"), () -> {
+        k.confirm(name, T.s("The page where you stopped in each one will be forgotten."), os.cloudpanels.cloude.T.s("Mark"), () -> {
           a.mark(l, "done", false);
           again();
         }));

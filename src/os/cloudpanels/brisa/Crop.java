@@ -7,7 +7,7 @@ import os.cloudpanels.cloude.*;
 
 /** The sheet made smaller or larger around the drawing. */
 final class Crop implements Slate.Mode {
-  private static final String[] SHAPES = {T.s("Free"), T.s("As it is"), T.s("Square"), "3 : 4", "9 : 16", "HQ"};
+  private static final String[] SHAPES = {T.s("Free"), T.s("As it is"), T.s("Square"), "3 : 4", "9 : 16", T.s("Comic")};
   private static final float[] RATIOS = {0, -1, 1, .75f, .5625f, .65f};
   private final Atelier a;
   private final Kit k;

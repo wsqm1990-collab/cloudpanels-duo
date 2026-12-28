@@ -106,7 +106,7 @@ final class Agenda {
     int[] d = Days.date(at);
     if (mode == MONTH) return big(Days.monthly(d[0], d[1]));
     if (mode == WEEK) {
-      int[] f = Days.date(sunday(at)), l = Days.date(sunday(at) + 6);
+      int[] f = Days.date(Days.begin(at)), l = Days.date(Days.begin(at) + 6);
       return Days.yearly(f[1] != l[1] ? T.s("{1} {0} to {3} {2}", f[2], Days.MON[f[1] - 1], l[2], Days.MON[l[1] - 1]) : T.s("{2} {0} to {1}", f[2], l[2], Days.MONTHS[l[1] - 1]), l[0]);
     }
     return Days.yearly(big(Days.whole(at)), d[0]);
@@ -114,10 +114,6 @@ final class Agenda {
 
   static String big(String s) {
     return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-  }
-
-  private static int sunday(int d) {
-    return d - Days.week(d);
   }
 
   private static final int DAYOFF = 0xffff9f8f;
@@ -135,11 +131,12 @@ final class Agenda {
 
   private View month() {
     int[] d = Days.date(at);
-    int first = Days.of(d[0], d[1], 1), start = first - Days.week(first), rows = (Days.week(first) + Days.month(d[0], d[1]) + 6) / 7;
+    int first = Days.of(d[0], d[1], 1), start = Days.begin(first), rows = (first - start + Days.month(d[0], d[1]) + 6) / 7;
     LinearLayout v = k.pad(k.col(), k.width() < 460 ? 6 : 14, 0, k.width() < 460 ? 6 : 14, 10);
     LinearLayout h = k.row();
     for (int i = 0; i < 7; i++) {
-      TextView t = k.strong(Days.SHORT[i], 12, i == 0 || i == 6 ? Ink.DIM : Ink.MUTED);
+      int w = (i + Days.FIRST) % 7;
+      TextView t = k.strong(Days.SHORT[w], 12, w == 0 || w == 6 ? Ink.DIM : Ink.MUTED);
       t.setGravity(Gravity.CENTER);
       k.add(h, t, 0, 24, 1);
     }
@@ -209,9 +206,21 @@ final class Agenda {
       w.setTextSize(10.5f * u);
       float line = 15.5f * u;
       if (feast != null && y + line < high) {
+        // In two lines when it does not fit in one, and a little smaller for a long word.
         w.setColor(in ? 0xccff9f8f : 0x66ff9f8f);
-        c.drawText(cut(feast, wide - 2 * x + 4 * u), x, y + 11 * u, w);
-        y += line;
+        float room = wide - 2 * x + 4 * u;
+        int b = -1;
+        if (w.measureText(feast) > room) {
+          b = feast.lastIndexOf(' ', w.breakText(feast, true, room, null));
+          if (b < 1) b = feast.indexOf(' ');
+        }
+        for (String s : b < 1 ? new String[] {feast} : new String[] {feast.substring(0, b), feast.substring(b + 1)}) {
+          if (y + line >= high) break;
+          w.setTextSize(10.5f * u * Math.max(.78f, Math.min(1, room / w.measureText(s))));
+          c.drawText(cut(s, room), x, y + 11 * u, w);
+          w.setTextSize(10.5f * u);
+          y += s.length() == feast.length() || feast.endsWith(s) ? line : 12.5f * u;
+        }
       }
       for (int i = 0; i < all.size(); i++) {
         if (y + line * (i < all.size() - 1 ? 2 : 1) > high - 2 * u) {
@@ -245,7 +254,7 @@ final class Agenda {
 
   private View week() {
     boolean land = k.land();
-    int columns = land ? 4 : 2, from = sunday(at);
+    int columns = land ? 4 : 2, from = Days.begin(at);
     LinearLayout v = k.pad(k.col(), 14, 0, 14, 12);
     LinearLayout r = null;
     for (int i = 0; i < 8; i++) {

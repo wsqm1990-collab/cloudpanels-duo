@@ -357,12 +357,6 @@ def passos(passo):
         trancado()
         entra()
         assert acha('Agenda', exato=True), textos()[:12]
-        # Os próximos ensaios mexem no relógio, e ele tocaria de novo.
-        toca('acordar', depois=1)
-        toca_rolando('Apagar', exato=True, depois=1)
-        if acha('Não dá para trazer de volta'):
-            toca('Apagar', exato=True, depois=1)
-        assert not acha('acordar'), textos()[:20]
         tecla(4, 1)
 
     @passo('tranca: um minuto de folga', 'tranca')
@@ -414,6 +408,9 @@ def passos(passo):
         toca('Nas nuvens', depois=1.2)
         foto('tranca-ajustes-nuvens')
         tecla(4, 1)
+        # No dia seguinte: hoje, ao passar outra vez pelas 10:30, o despertador do ensaio de antes tocaria de novo.
+        d = int(sh('date +%s').strip()) + 86400
+        sh(f'date -s {time.strftime("%Y%m%d.%H%M%S", time.gmtime(d))}')
         for h, n in (('062000', 'manha'), ('120000', 'dia'), ('174000', 'tarde'), ('213000', 'noite')):
             relogio(h)
             tranca()

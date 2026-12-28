@@ -43,7 +43,7 @@ final class Tune {
 
   void show(View from) {
     a.quiet();
-    Panel w = new Panel(a, T.s("Settings"), from, 340);
+    Panel w = new Panel(a, T.s("Adjustments"), from, 340);
     for (Object[] o : ALL) {
       if (o[1] == null) {
         w.title(w.body, (String) o[0]);

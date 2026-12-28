@@ -150,7 +150,7 @@ final class Wheel {
     n.setGravity(Gravity.CENTER);
     k.put(under, n);
     k.gap(under, 12);
-    TextView go = k.button(T.s("Twirl"), Kit.MAIN, () -> spin(s, under, disc, pool));
+    TextView go = k.button(os.cloudpanels.cloude.T.s("Spin"), Kit.MAIN, () -> spin(s, under, disc, pool));
     go.setEnabled(!pool.isEmpty());
     k.put(under, go);
     k.gap(under, 8);

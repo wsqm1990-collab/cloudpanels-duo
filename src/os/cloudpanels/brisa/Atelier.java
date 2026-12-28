@@ -228,7 +228,7 @@ public final class Atelier extends Table {
     k.pad(top.getChildAt(0), 6, 6);
     k.gap(top, 2);
     k.add(top, icon("tool", T.s("Actions"), v -> new Actions(this).show(v)), w, 46);
-    k.add(top, icon("wand", T.s("Settings"), v -> new Tune(this).show(v)), w, 46);
+    k.add(top, icon("wand", T.s("Adjustments"), v -> new Tune(this).show(v)), w, 46);
     k.add(top, icon("lasso", T.s("Selection"), v -> choose()), w, 46);
     k.add(top, icon("arrowhead", T.s("Transform"), v -> transform()), w, 46);
     k.push(top);
@@ -887,6 +887,7 @@ public final class Atelier extends Table {
     saving = true;
     Work.Save job = s;
     Work of = d;
+    Again.writing.incrementAndGet();
     io.execute(
         () -> {
           Throwable bad = null;
@@ -894,6 +895,8 @@ public final class Atelier extends Table {
             job.write();
           } catch (Throwable e) {
             bad = e;
+          } finally {
+            Again.writing.decrementAndGet();
           }
           Throwable why = bad;
           handler.post(
@@ -1089,7 +1092,7 @@ public final class Atelier extends Table {
     super.onActivityResult(what, result, i);
     if (result != RESULT_OK || i == null || i.getData() == null || d == null) return;
     if (what == PHOTO) {
-      busy(T.s("Bringing the image…"));
+      busy(T.s("Importing the image…"));
       android.net.Uri u = i.getData();
       int most = Math.max(d.w, d.h);
       io.execute(

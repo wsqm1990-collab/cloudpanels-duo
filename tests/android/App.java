@@ -221,7 +221,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       String why = "";
       float wide = 0;
       for (int i = 0; l != null && i < l.getLineCount(); i++) {
-        wide = Math.max(wide, l.getLineWidth(i));
+        wide = Math.max(wide, l.getLineMax(i));
         int e = l.getLineEnd(i);
         if (l.getEllipsisCount(i) > 0) why = "reticências";
         else if (e > 0 && e < x.length() && Character.isLetter(x.charAt(e - 1)) && Character.isLetter(x.charAt(e))) why = "palavra partida";

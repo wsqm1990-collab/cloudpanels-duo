@@ -9,7 +9,7 @@ em português, como o de um pincel.
 import glob, json, os, re, struct, sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-IDIOMAS = ('en', 'pt', 'es')
+IDIOMAS = ('en', 'pt', 'es', 'fr', 'it', 'de')
 erros = []
 
 

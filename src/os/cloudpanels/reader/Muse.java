@@ -196,7 +196,7 @@ final class Muse {
       }.start();
     k.add(c, copy, 0, -2, 1);
     k.gap(c, 12);
-    k.add(c, k.button(T.s("Twirl"), Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
+    k.add(c, k.button(os.cloudpanels.cloude.T.s("Spin"), Kit.MAIN, () -> new Wheel(a).open()), -2, 46);
     k.act(c, () -> new Wheel(a).open());
     k.put(in, c);
   }
@@ -220,7 +220,7 @@ final class Muse {
       T.s("On your phone, open console.anthropic.com and sign in to your account."),
       T.s("Under Billing, check whether there is some credit."),
       T.s("Under API Keys, touch Create Key and copy the key."),
-      T.s("In the CloudPanels_QR file on your phone, paste the key and touch Gerar QR Code. Then touch Read the key's QR here.")
+      T.s("In the CloudPanels_QR file on your phone, paste the key and touch the button that makes the QR code. Then touch Read the key's QR here.")
     };
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();

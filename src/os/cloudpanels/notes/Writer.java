@@ -802,6 +802,7 @@ public final class Writer extends Table {
     List<Page.Words> words = new ArrayList<>(g.words);
     int paper = g.paper, tint = g.tint;
     if (!book.days()) keepBook();
+    Again.writing.incrementAndGet();
     io.execute(
         () -> {
           boolean ok;
@@ -816,6 +817,8 @@ public final class Writer extends Table {
             ok = true;
           } catch (IOException | OutOfMemoryError e) {
             ok = book.page(id).isFile() && book.page(id).length() == b.length;
+          } finally {
+            Again.writing.decrementAndGet();
           }
           boolean done = ok;
           handler.post(

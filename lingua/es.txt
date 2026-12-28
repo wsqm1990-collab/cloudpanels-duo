@@ -133,6 +133,7 @@ Zoom and rotate with two fingers, undo with two, redo with three. In the practic
 Later	Después
 Practice now	Practicar ahora
 Gallery	Galería
+Adjustments	Ajustes
 Selection	Selección
 Transform	Transformar
 Brush	Pincel
@@ -181,7 +182,7 @@ This canvas has reached its limit of {0} layers. Merge some.	Este lienzo llegó 
 Could not save now: not enough memory.	No se pudo guardar ahora: poca memoria.
 The drawing was not saved. Check whether there is room on the tablet.	El dibujo no se guardó. Mira si hay espacio en la tableta.
 Saving…	Guardando…
-Bringing the image…	Trayendo la imagen…
+Importing the image…	Trayendo la imagen…
 Could not open this image.	No se pudo abrir esta imagen.
 Image	Imagen
 Color	Color
@@ -209,9 +210,9 @@ Invert	Invertir
 Feather	Suavizar
 Fill	Rellenar
 Move	Mover
-Keep	Guardar
+Save~2	Guardar
 Kept until the drawing is closed	Guardada hasta cerrar el dibujo
-Bring	Traer
+Load	Traer
 Clear	Limpiar
 Feather the edge	Suavizar el borde
 Grow or shrink	Aumentar o reducir
@@ -265,6 +266,7 @@ Delete the palette	Borrar la paleta
 Free	Libre
 As it is	Como está
 Square	Cuadrado
+Comic	Cómic
 Cancel	Cancelar
 Use this canvas	Usar este lienzo
 up to {0} layers	hasta {0} capas
@@ -345,7 +347,7 @@ All drawings	Todos los dibujos
 Drawings	Dibujos
 Rename the stack	Cambiar el nombre de la pila
 Select several	Seleccionar varios
-Bring a file	Traer un archivo
+Import a file	Traer un archivo
 New~2	Nuevo
 Stop selecting	Dejar de seleccionar
 Touch the drawings	Toca los dibujos
@@ -429,6 +431,7 @@ Up to {0} layers.{1}	Hasta {0} capas.{1}
 Width	Ancho
 Height	Alto
 Drawing {0}	Dibujo {0}
+Import	Importar
 Brisa projects (.cpstudio), PSD files from Procreate or Photoshop, with their layers, images, brushes (.brush and .brushset) and palettes (.swatches) from Procreate.	Proyectos de Brisa (.cpstudio), archivos PSD de Procreate o de Photoshop, con las capas, imágenes, pinceles (.brush y .brushset) y paletas (.swatches) de Procreate.
 Choose the file	Elegir el archivo
 Opening the image…	Abriendo la imagen…
@@ -438,7 +441,7 @@ New brush	Pincel nuevo
 {0} new brushes	{0} pinceles nuevos
 {0}.\n\nThey are in the studio, under Brushes, My brushes. The stroke is close to the one in Procreate, not the same: you can fine-tune each one in the workshop.	{0}.\n\nEstán en el estudio, en Pinceles, Mis pinceles. El trazo queda parecido al de Procreate, no igual: puedes afinar cada uno en el taller.
 Got it	Entendido
-Bringing it in…	Trayendo…
+Importing…	Trayendo…
 Reading the file. Large ones take a while.	Leyendo el archivo. Los grandes tardan un poco.
 Imported	Importado
 This drawing is too large for the memory of the tablet.	Este dibujo es demasiado grande para la memoria de la tableta.
@@ -493,15 +496,17 @@ Write here	Escribe aquí
 Without words there is no text.	Sin palabras no hay texto.
 Font	Letra
 Write	Escribir
-Bring another	Traer otra
+Import another	Traer otra
 Left	Izquierda
 Center	Centro
 Right	Derecha
 CAPITALS	MAYÚSCULAS
 This file is not a .ttf or .otf font.	Este archivo no es una letra .ttf u .otf.
-Could not bring this font.	No se pudo traer esta letra.
+Could not import this font.	No se pudo traer esta letra.
 With a tail	Con rabillo
 Pull the blue dot to whoever is speaking.	Lleva el punto azul hasta quien habla.
+Outline	Contorno
+Text~2	Texto
 Border	Borde
 Touch one of them to give it the color in your hand. Choose the color in the circle up there.	Toca una para darle el color que tienes en la mano. Elige el color en el círculo de arriba.
 Color: {0}	Color: {0}
@@ -528,6 +533,7 @@ Fit	Encajar
 Snap	Imán
 Pixels	Píxeles
 Soft	Suave
+Reset	Volver
 Not enough memory to finish.	Poca memoria para terminar.
 
 # brisa/Out
@@ -586,7 +592,7 @@ New brush~2	Pincel nuevo
 A copy of the one in use	Una copia del que está en uso
 My brush	Mi pincel
 A stamp, made from an image	Un sello, a partir de una imagen
-Bring brushes from Procreate	Traer pinceles de Procreate
+Import brushes from Procreate	Traer pinceles de Procreate
 For the stamp, a dark drawing on a light background works, or one with a transparent background. From Procreate, .brush and .brushset files work: the shape, the paper and the main numbers come along, and the stroke is similar.	Para el sello sirve un dibujo oscuro en un fondo claro, o con el fondo transparente. De Procreate sirven los archivos .brush y .brushset: vienen la forma, el papel y los números principales, y el trazo queda parecido.
 I found no brushes in this file.	No encontré pinceles en este archivo.
 {0} new brushes in My brushes	{0} pinceles nuevos en Mis pinceles
@@ -597,6 +603,7 @@ Bristles	Cerdas
 Splatter	Salpicadura
 Flat	Plano
 Spray	Aerosol
+Leaf	Hoja
 Spark	Chispa
 Grass	Hierba
 Cloud	Nube
@@ -838,6 +845,9 @@ Group~2	Grupo
 Scenery	Escenario
 My strokes	Mis trazos
 
+# cloude/Again
+Changing the language…	Cambiando el idioma…
+
 # cloude/Bits
 Battery and Wi-Fi	Batería y Wi-Fi
 
@@ -970,6 +980,7 @@ Memory, connections and what to do if something fails.	Memoria, conexiones y qu�
 {0} seconds	{0} segundos
 \sminute	\sminuto
 \sminutes	\sminutos
+Storage	Espacio
 Tablet	Tableta
 Card	Tarjeta
 No memory card in the tablet.	No hay tarjeta de memoria en la tableta.
@@ -1406,8 +1417,9 @@ Notebook	Cuaderno
 Recovered notebook	Cuaderno recuperado
 
 # notes/Paper
+Blank	Liso
 Ruled	Rayado
-Squared	Cuadriculado
+Grid~2	Cuadriculado
 Dotted	Punteado
 List	Lista
 Study	Estudio
@@ -1418,6 +1430,7 @@ Light blue	Azul claro
 Subject	Tema
 Questions	Preguntas
 Summary	Resumen
+Panel	Viñeta
 Monday~3	lunes
 Tuesday~2	martes
 Wednesday~2	miércoles
@@ -1452,7 +1465,7 @@ Notebook, {0}{1}	Cuaderno, {0}{1}
 Day, week and month, with the holidays. Touch a time to add something; what repeats and what reminds you goes in too.	Día, semana y mes, con los festivos. Toca una hora para marcar; lo que se repite y lo que avisa también entran.
 Touch the blue pen and write: dentist, Thursday at 3 pm. It becomes text, on the right day and time.	Toca el lápiz azul y escribe: dentista, jueves a las 15 h. Se vuelve texto, en el día y la hora correctos.
 Each day has a sheet to write by hand. It is next to the hours.	Cada día tiene una hoja para escribir a mano. Está al lado de las horas.
-Ruled, squared, music and even comic script sheets. Write with the pen or with your finger.	Hojas rayadas, cuadriculadas, de partitura y hasta de guion de cómic. Escribe con el lápiz o con el dedo.
+Ruled, grid, music and even comic script sheets. Write with the pen or with your finger.	Hojas rayadas, cuadriculadas, de partitura y hasta de guion de cómic. Escribe con el lápiz o con el dedo.
 To cross off: shopping, what to read, what to draw. A line with a date shows up in the planner.	Para tachar: compras, qué leer, qué dibujar. Una línea con fecha aparece en la agenda.
 Reminders	Recordatorios
 A discreet card or an alarm clock, even with the tablet asleep.	Una tarjeta discreta o un despertador, incluso con la tableta dormida.
@@ -1666,6 +1679,7 @@ Save the whole folder on the tablet	Guardar toda la carpeta en la tableta
 Add everything to a collection	Añadir todo a una colección
 Mark all as read	Marcar todos como leídos
 Mark {0} as read?	¿Marcar {0} como leídos?
+Mark	Marcar
 Mark all as unread	Marcar todos como no leídos
 The page where you stopped in each one will be forgotten.	Se olvidará la página en la que paraste en cada uno.
 MEGA folder options	Opciones de la carpeta de MEGA
@@ -2028,13 +2042,14 @@ Ask	Preguntar
 Wheel of fortune	Ruleta de la suerte
 Not sure what to read? Spin the wheel: your next saga is a surprise.	¿No sabes qué leer? Gira la ruleta: tu próxima saga es una sorpresa.
 Counting your sagas…	Contando tus sagas…
+Spin	Girar
 {0} not started   ·   {1} started and paused	{0} sin empezar   ·   {1} empezadas y paradas
 Connect your assistant	Conecta tu asistente
 The assistant uses Claude, the AI made by Anthropic, with your own key: the same one from CloudPanels on the iPad works. Anthropic charges for the use, usually a few cents per conversation. The wheel above does not need it.	El asistente usa la IA Claude, de Anthropic, con tu propia clave: sirve la misma de CloudPanels del iPad. Anthropic cobra el uso, normalmente unos centavos por conversación. La ruleta de arriba no la necesita.
 On your phone, open console.anthropic.com and sign in to your account.	En el móvil, abre console.anthropic.com y entra en tu cuenta.
 Under Billing, check whether there is some credit.	En Billing, mira si hay un poco de crédito.
 Under API Keys, touch Create Key and copy the key.	En API Keys, toca Create Key y copia la clave.
-In the CloudPanels_QR file on your phone, paste the key and touch Gerar QR Code. Then touch Read the key's QR here.	En el archivo CloudPanels_QR del móvil, pega la clave y toca Gerar QR Code. Después, toca aquí Leer el QR de la clave.
+In the CloudPanels_QR file on your phone, paste the key and touch the button that makes the QR code. Then touch Read the key's QR here.	En el archivo CloudPanels_QR del móvil, pega la clave y toca el botón que hace el código QR. Después, toca aquí Leer el QR de la clave.
 Read the key's QR	Leer el QR de la clave
 The camera did not open. Type the key.	La cámara no se abrió. Escribe la clave.
 Type the key	Escribir la clave
@@ -2135,7 +2150,7 @@ I did not find the back camera. Use the option to import the link.	No encontré 
 The camera stopped. Try to open the QR reader again.	La cámara se detuvo. Intenta abrir el lector de QR de nuevo.
 I could not open the camera. Close other apps that use it or import the link in a TXT.	No pude abrir la cámara. Cierra otras apps que la usan o importa el enlace en TXT.
 I have not read it yet. Turn up the phone's brightness, hold it steady and change the distance a little.	Todavía no lo leí. Sube el brillo del móvil, sujétalo firme y cambia un poco la distancia.
-If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use Import link from a TXT.	Si la cámara no ayuda, el CloudPanels_QR del móvil también hace el MEGA.txt: envíalo por Bluetooth y usa Importar enlace de un TXT.
+If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use MEGA link in a TXT file.~2	Si la cámara no ayuda, el CloudPanels_QR del móvil también hace el MEGA.txt: envíalo por Bluetooth y usa Enlace de MEGA en un archivo TXT.
 This QR code is not an AI key. The key starts with sk-ant-.	Este QR no es de una clave de la IA. La clave empieza por sk-ant-.
 The QR code must hold a full MEGA link with the key of the folder or of the file.	El QR tiene que contener un enlace completo de MEGA con la clave de la carpeta o del archivo.
 Not enough memory to read the QR code. Use the link in a TXT.	Memoria insuficiente para leer el QR. Usa el enlace en TXT.
@@ -2157,6 +2172,7 @@ Balloon {0} / {1}	Globo {0} / {1}
 Balloon by balloon~2	Globo a globo
 Tip	Consejo
 Pages	Páginas
+Bookmark	Marcar
 Look	Aspecto
 Downloading the whole PDF   ·   {0}%	Descargando el PDF entero   ·   {0}%
 Putting the pages in order   ·   {0} of {1}	Poniendo las páginas en orden   ·   {0} de {1}

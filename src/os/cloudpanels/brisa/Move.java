@@ -107,7 +107,7 @@ final class Move implements Slate.Mode {
       pixels = !pixels;
       build();
     });
-    tool(t, "reset", T.s("Go back"), false, () -> {
+    tool(t, "reset", T.s("Reset"), false, () -> {
       q = first.clone();
       net = null;
       if (way >= LEAN) way = EVEN;

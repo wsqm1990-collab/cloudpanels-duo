@@ -147,10 +147,12 @@ public final class Smith {
       int at = 0;
       for (int i = 0; i < DELAYS.length; i++) if (DELAYS[i] == keep.delay()) at = i;
       int on = at;
-      k.setting(c, "clock", T.s("Lock~2"), null, k.select(SAID[at], () -> k.choose(T.s("Lock~2"), Arrays.asList(SAID), on, n -> {
+      TextView wait = k.select(SAID[at], () -> k.choose(T.s("Lock~2"), Arrays.asList(SAID), on, n -> {
         keep.delay(DELAYS[n]);
         again.run();
-      })));
+      }));
+      wait.setMaxWidth(k.dp(264)); // The word on its left is short.
+      k.setting(c, "clock", T.s("Lock~2"), null, wait);
       k.setting(c, "calendar", T.s("From the planner, show"), T.s("For whoever looks at the locked screen."), k.select(TELLS[keep.tells()], () -> k.choose(T.s("From the planner, show"), Arrays.asList(TELLS), keep.tells(), n -> {
         keep.tells(n);
         again.run();

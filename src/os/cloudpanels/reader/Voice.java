@@ -294,9 +294,13 @@ final class Voice {
   }
 
   private File file(int n) {
+    return file(n, to());
+  }
+
+  private File file(int n, String code) {
     File d = new File(a.getFilesDir(), "vozes");
     d.mkdirs();
-    return new File(d, r.book.id + "-" + n + (to().equals("pt") ? "" : "." + to()));
+    return new File(d, r.book.id + "-" + n + (code.equals("pt") ? "" : "." + code));
   }
 
   private void fetch(int n, Bitmap pic, Got then) {
@@ -309,7 +313,7 @@ final class Voice {
         try {
           byte[] kept = Stash.read(f);
           if (kept != null) o = new JSONObject(new String(kept, "UTF-8"));
-          else {
+          else if ((o = known(n)) == null) {
             o = read(page);
             Stash.write(f, o.toString().getBytes("UTF-8"));
           }
@@ -321,6 +325,20 @@ final class Voice {
         a.main(() -> then.got(got, why));
       }
     }.start();
+  }
+
+  /** The page was read before for another language, and it is written in the one that is wanted now: there is nothing to pay for again. */
+  private JSONObject known(int n) throws Exception {
+    for (String code : T.CODES) {
+      byte[] kept = code.equals(to()) ? null : Stash.read(file(n, code));
+      if (kept == null) continue;
+      JSONObject o = new JSONObject(new String(kept, "UTF-8"));
+      if (!o.optString("language").startsWith(to())) continue;
+      JSONArray all = o.optJSONArray("lines");
+      for (int i = 0; all != null && i < all.length(); i++) if (all.optJSONObject(i) != null) all.getJSONObject(i).put("translation", all.getJSONObject(i).optString("text"));
+      return o;
+    }
+    return null;
   }
 
   /** The next page is read while this one is being spoken. */

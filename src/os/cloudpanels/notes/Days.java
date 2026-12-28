@@ -100,6 +100,14 @@ public final class Days {
     return T.s("{0}, {1}", SHORT[week(day)], written(date(day)));
   }
 
+  /** The first day of a week: Sunday in Brazil and in English, Monday in most of Europe. */
+  static final int FIRST = T.code().equals("en") || T.code().equals("pt") ? 0 : 1;
+
+  /** The day that the week of this one begins. */
+  static int begin(int day) {
+    return day - (week(day) - FIRST + 7) % 7;
+  }
+
   /** The month and the day of the week, by themselves. */
   public static String[] tile(int day) {
     return new String[] {MONTHS[date(day)[1] - 1], WEEK[week(day)]};

@@ -433,7 +433,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
       say(g, T.s("I have not read it yet. Turn up the phone's brightness, hold it steady and change the distance a little."));
     } else if (said == 1 && now - first > 26000) {
       said = 2;
-      say(g, T.s("If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use Import link from a TXT."));
+      say(g, T.s("If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use MEGA link in a TXT file.~2"));
     }
     if (now >= nextWay && !alone) {
       another(g);

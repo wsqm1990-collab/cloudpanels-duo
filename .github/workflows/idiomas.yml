@@ -50,6 +50,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
+      max-parallel: 16 # O resto fica para os envios que publicam.
       matrix: ${{ fromJSON(needs.montar.outputs.plano) }}
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +74,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           IDIOMA: ${{ matrix.idioma }}
+          SEM_REDE: 1 # Esta montagem não tem o app sem a biblioteca de segurança.
         with:
           api-level: 19
           arch: x86
@@ -86,30 +88,10 @@ jobs:
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=yes\n' >> ~/.android/avd/test.avd/config.ini
           script: SO_TELAS="${{ matrix.so }}" bash ci/emulador.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ${{ matrix.idioma }}-${{ matrix.parte }}
-          path: test-out
-  relatar:
-    needs: [montar, testar]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: site
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          path: tudo
       - name: Guardar no ramo de resultados
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          rm -rf tudo/apk
-          cd site
-          git checkout -q --orphan r && git rm -rfq .
-          cp -r ../tudo/. . || true
-          echo "idiomas ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} testar=${{ needs.testar.result }}" > RESUMO.txt
-          git add -A
-          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Idiomas ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-idiomas
+          mkdir -p test-out
+          bash ci/guarda.sh resultados-idiomas "${{ github.run_number }}" test-out "${{ matrix.idioma }}-${{ matrix.parte }}"

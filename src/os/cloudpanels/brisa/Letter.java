@@ -456,7 +456,7 @@ final class Letter implements Slate.Mode {
       k.add(r, t, -2, 46);
       k.gap(r, 7);
     }
-    k.add(r, k.button(T.s("Bring another"), "plus", Kit.SECOND, () -> {
+    k.add(r, k.button(T.s("Import another"), "plus", Kit.SECOND, () -> {
       a.back = u -> bring(u);
       a.ask("*/*", Atelier.FONT);
     }), -2, 46);
@@ -513,7 +513,7 @@ final class Letter implements Slate.Mode {
       build();
       fresh();
     } catch (IOException | RuntimeException e) {
-      k.toast(T.s("Could not bring this font."));
+      k.toast(T.s("Could not import this font."));
     }
   }
 
@@ -532,7 +532,7 @@ final class Letter implements Slate.Mode {
       tail = yes;
       fresh();
     }));
-    if (balloon != NONE) dial(T.s("Ink"), 0, 30, Math.round(thick / Math.max(.3f, d.scale())), n -> thick = n * Math.max(.3f, d.scale()));
+    if (balloon != NONE) dial(T.s("Outline"), 0, 30, Math.round(thick / Math.max(.3f, d.scale())), n -> thick = n * Math.max(.3f, d.scale()));
   }
 
   private interface Num {
@@ -555,11 +555,11 @@ final class Letter implements Slate.Mode {
 
   private void colors() {
     LinearLayout r = k.row();
-    swatch(r, T.s("Font"), ink, c -> ink = c);
+    swatch(r, T.s("Text~2"), ink, c -> ink = c);
     if (edge > 0) swatch(r, T.s("Border"), edgeInk, c -> edgeInk = c);
     if (balloon != NONE) {
       swatch(r, T.s("Balloon"), paper, c -> paper = c);
-      swatch(r, T.s("Ink"), border, c -> border = c);
+      swatch(r, T.s("Outline"), border, c -> border = c);
     }
     k.put(bar, r);
     k.gap(bar, 6);

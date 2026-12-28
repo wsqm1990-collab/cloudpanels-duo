@@ -96,13 +96,13 @@ final class Choose implements Slate.Mode {
           }
         });
         tool(t, "arrowhead", T.s("Move"), false, a::transform);
-        tool(t, "reading", T.s("Keep"), false, () -> {
+        tool(t, "reading", T.s("Save~2"), false, () -> {
           kept = Engine.selGet(a.d.doc);
           k.toast(T.s("Kept until the drawing is closed"));
           build();
         });
       }
-      if (kept != null && kept.length == a.d.w * a.d.h) tool(t, "upload", T.s("Bring"), false, () -> after(() -> Engine.selSet(a.d.doc, kept)));
+      if (kept != null && kept.length == a.d.w * a.d.h) tool(t, "upload", T.s("Load"), false, () -> after(() -> Engine.selSet(a.d.doc, kept)));
       if (any) tool(t, "close", T.s("Clear"), false, () -> {
         op = 0;
         after(() -> Engine.selNone(a.d.doc));

@@ -39,16 +39,16 @@ class Dito(str):
     __hash__ = str.__hash__
 
     def __contains__(self, o):
-        return any(o in str(a) for a in self.todos)
+        return any(o in str(a) for a in self.todos + [self.visto])
 
     def lower(self):
         return Dito(self.visto.lower(), [str(a).lower() for a in self.todos])
 
     def startswith(self, *a):
-        return any(str(x).startswith(*a) for x in self.todos)
+        return any(str(x).startswith(*a) for x in self.todos + [self.visto])
 
     def endswith(self, *a):
-        return any(str(x).endswith(*a) for x in self.todos)
+        return any(str(x).endswith(*a) for x in self.todos + [self.visto])
 
 
 if IDIOMA != 'pt':
@@ -69,27 +69,35 @@ if IDIOMA != 'pt':
     for k, v in EM.items():
         if k.startswith('=') or k not in PT:
             continue
-        if not re.search(r'\{\d+\}', v.replace('{{', '')):
+        if not re.search(r'\{\d+\}|%,d|%\.1f', v.replace('{{', '')):
             _poe(v, PT[k])
             continue
-        p, vistos = '', set()
-        for x in re.split(r'(\{\d+\})', v.replace('{{', '\x01')):
+        p, vistos, qualquer = '', set(), '.*?' if '\n' in v else '[^\n]*?'
+        for x in re.split(r'(\{\d+\}|%,d|%\.1f)', v.replace('{{', '\x01')):
             m = re.fullmatch(r'\{(\d+)\}', x)
-            if not m:
+            if x in ('%,d', '%.1f'):
+                p += r'(?P<g99>[\d.,\u00a0\u202f]+)'
+            elif not m:
                 p += re.escape(x.replace('\x01', '{'))
             elif m.group(1) in vistos:
                 p += f'(?P=g{m.group(1)})'
             else:
                 vistos.add(m.group(1))
-                p += f'(?P<g{m.group(1)}>{CABE[k][int(m.group(1))] if k in CABE else ".*?"})'
+                p += f'(?P<g{m.group(1)}>{CABE[k][int(m.group(1))] if k in CABE else qualquer})'
         solto = re.sub(r'\{\d+\}', '', v)
         if k in CABE or LETRA.search(solto):
-            modelos.append((re.compile(p, re.S | (re.I if k in CABE else 0)), PT[k], len(solto)))
+            for q in dict.fromkeys((p, p.replace('*?', '*'))):  # Onde há mais de um jeito de dividir, os dois.
+                modelos.append((re.compile(q, re.S | (re.I if k in CABE else 0)), re.sub(r'%,d|%\.1f', '{99}', PT[k]), len(solto)))
     for p, v in nomes.items():
         _poe(v, p)
+    _poe({'en': 'English', 'es': 'Español', 'fr': 'Français', 'it': 'Italiano', 'de': 'Deutsch'}[IDIOMA], 'Português')  # O idioma do app, onde ele se mostra.
     modelos.sort(key=lambda m: -m[2])
+    _pal = lambda s: re.findall(r'[a-zà-ÿ]{2,}', s.lower())
+    _do_outro = {x for v in EM.values() for x in _pal(v)} - {x for v in PT.values() for x in _pal(v)}
+    _faltam = lambda l: not l or min(sum(p in _do_outro for p in _pal(x)) for x in l) > 0
     comecos = sorted((v for v in exato if v.endswith(' ') and LETRA.search(v)), key=len, reverse=True)
-    fins = sorted((v for v in exato if v.startswith(' ') and LETRA.search(v)), key=len, reverse=True)
+    meios = sorted((v for v in exato if v[:1].isspace() and v.endswith(' ') and LETRA.search(v)), key=len, reverse=True)
+    fins = sorted((v for v in exato if v[:1].isspace() and LETRA.search(v)), key=len, reverse=True)
 
 
 @functools.lru_cache(None)
@@ -97,12 +105,19 @@ def volta(t, n=0):
     """O que este texto pode ser em português."""
     if IDIOMA == 'pt' or not LETRA.search(t):
         return (t,)
+    if '\u200a' in t:  # As letras afastadas das linhas pequenas.
+        return tuple('\u200a'.join(x) for x in volta(t.replace('\u200a', ''), n))
+    m = re.match(r'[·•✓✦] +', t)
+    if m and t not in exato:
+        return tuple(m.group(0) + x for x in volta(t[m.end():], n))
     out = list(exato.get(t, ()))
     if t[0].isupper():
         out += [x[0].upper() + x[1:] for x in exato.get(t[0].lower() + t[1:], ()) if x[0].upper() + x[1:] not in out]
+    if t == t.lower() and not out:
+        out += [x.lower() for v, l in exato.items() if v.lower() == t for x in l][:3]
     if t.isupper() and not out:
         out += [x.upper() for v, l in exato.items() if v.upper() == t for x in l][:3]
-    if n < 4:
+    if n < 7:
         for rx, pt, _ in modelos:
             m = rx.fullmatch(t)
             if not m:
@@ -115,22 +130,33 @@ def volta(t, n=0):
                     out.append(x)
             if len(out) > 9:
                 break
-        if not out:
-            for s in ('\n\n', '\n', '   ·   ', '  ·  ', ' · ', ': ', '. ', ', ', '   '):
-                if s in t.strip():
-                    partes = t.split(s)
-                    v = [volta(p, n + 1)[0] if p else '' for p in partes]
-                    if v != partes:
-                        out.append(s.join(v))
+        inteiro = bool(out) and not _faltam(out)
+        for s in ('\n\n', '\n', '   ·   ', '  ·  ', ' · ', ': ', '. ', ', ', '   '):
+            if inteiro:
+                break
+            if s in t.strip():
+                partes = t.split(s)
+                cada = [list(volta(p, n + 1)[:3]) if p else [''] for p in partes]
+                if s == ', ':  # Alguns pedaços já trazem a vírgula.
+                    cada = [[volta(s + p, n + 1)[0][2:]] if i and x == [p] and volta(s + p, n + 1)[0].startswith(s) else x for i, (p, x) in enumerate(zip(partes, cada))]
+                if [x[0] for x in cada] != partes:
+                    out += [s.join(v) for v in itertools.islice(itertools.product(*cada), 9)]
+                    if not _faltam(out):
                         break
-        if not out:
+        # As frases que o app monta com um pedaço no começo, no fim ou no meio.
+        if not inteiro:
+            for v in meios:
+                a, _, b = t.partition(v)
+                if a and b:
+                    out += [volta(a, n + 1)[0] + x + volta(b, n + 1)[0] for x in exato[v]]
             for v in fins:
                 if t.endswith(v) and len(t) > len(v):
                     out += [volta(t[:-len(v)], n + 1)[0] + x for x in exato[v]]
             for v in comecos:
                 if t.startswith(v) and len(t) > len(v):
                     out += [x + volta(t[len(v):], n + 1)[0] for x in exato[v]]
-    return tuple(dict.fromkeys(out)) or (t,)
+    # Primeiro a que ficou com menos palavras do outro idioma.
+    return tuple(sorted(dict.fromkeys(out), key=lambda x: sum(p in _do_outro for p in _pal(x)))) or (t,)
 
 
 def dito(t):

@@ -7,7 +7,7 @@ import os.cloudpanels.cloude.T;
 /** The papers: what is printed on a page before anybody writes. */
 final class Paper {
   static final int PLAIN = 0, LINES = 1, SQUARES = 2, DOTS = 3, DAY = 4, LIST = 5, CORNELL = 6, STORY = 7, WEEK = 8, MUSIC = 9;
-  static final String[] NAMES = {T.s("Smooth"), T.s("Ruled"), T.s("Squared"), T.s("Dotted"), T.s("Day"), T.s("List"), T.s("Study"), T.s("Comic script"), T.s("Week"), T.s("Music")};
+  static final String[] NAMES = {T.s("Blank"), T.s("Ruled"), T.s("Grid~2"), T.s("Dotted"), T.s("Day"), T.s("List"), T.s("Study"), T.s("Comic script"), T.s("Week"), T.s("Music")};
   static final String[] TINTS = {T.s("Cream"), T.s("White"), T.s("Light blue"), T.s("Night")};
   private static final int[] BACK = {0xfff7f1e3, 0xffffffff, 0xffeaf2f8, 0xff151d28}, LINE = {0xffd9cdb2, 0xffd3dae3, 0xffc0d3e2, 0xff2d3a4b}, STRONG = {0xffc9ae7c, 0xffaebccc, 0xff95b5cf, 0xff48607b}, WORD = {0xff9c8a62, 0xff8794a5, 0xff6f93b2, 0xff7f93ab};
   /** Between two lines, and where the first one is. */
@@ -100,7 +100,7 @@ final class Paper {
         for (int i = 0; i < 3; i++) {
           float y = 96 + i * 498;
           c.drawRect(34, y, 556, y + 440, q);
-          c.drawText(T.s("Frame"), 590, y + 26, t);
+          c.drawText(T.s("Panel"), 590, y + 26, t);
           for (int j = 0; j < 7; j++) c.drawLine(590, y + 82 + j * GAP, w - 30, y + 82 + j * GAP, p);
         }
         c.drawText(T.s("Page"), 34, 62, t);

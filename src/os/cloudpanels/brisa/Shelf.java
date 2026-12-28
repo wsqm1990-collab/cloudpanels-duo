@@ -56,7 +56,7 @@ final class Shelf {
       take(Collections.singletonList(b), true);
     });
     s.go(T.s("A stamp, made from an image"), "image", Kit.SECOND, () -> want("image/*", u -> bring(u, true)));
-    s.go(T.s("Bring brushes from Procreate"), "upload", Kit.SECOND, () -> want("*/*", u -> bring(u, false)));
+    s.go(T.s("Import brushes from Procreate"), "upload", Kit.SECOND, () -> want("*/*", u -> bring(u, false)));
     s.say(T.s("For the stamp, a dark drawing on a light background works, or one with a transparent background. From Procreate, .brush and .brushset files work: the shape, the paper and the main numbers come along, and the stroke is similar."));
     s.show();
   }
@@ -69,7 +69,7 @@ final class Shelf {
 
   /** Reads what he chose, away from the screen. */
   private void bring(android.net.Uri u, boolean picture) {
-    a.busy(T.s("Bringing it in…"));
+    a.busy(T.s("Importing…"));
     a.io.execute(() -> {
       List<Brush> got = new ArrayList<>();
       java.io.File t = null;
@@ -210,7 +210,7 @@ final class Shelf {
 
   // ---- The workshop --------------------------------------------------------------------------------------------
 
-  static final String[] SHAPES = {T.s("Round"), T.s("Charcoal"), T.s("Bristles"), T.s("Splatter"), T.s("Flat"), T.s("Spray"), T.s("Canvas"), T.s("Spark"), T.s("Grass"), T.s("Cloud"), T.s("Bubble"), T.s("Ink~2"), T.s("Oil"), T.s("Strands")};
+  static final String[] SHAPES = {T.s("Round"), T.s("Charcoal"), T.s("Bristles"), T.s("Splatter"), T.s("Flat"), T.s("Spray"), T.s("Leaf"), T.s("Spark"), T.s("Grass"), T.s("Cloud"), T.s("Bubble"), T.s("Ink~2"), T.s("Oil"), T.s("Strands")};
   static final String[] GRAINS = {T.s("Smooth"), T.s("Paper"), T.s("Rough paper"), T.s("Fabric"), T.s("Grain"), T.s("Halftone"), T.s("Hatching"), T.s("Wood"), T.s("Stain"), T.s("Plaster"), T.s("Weave")};
 
   /** Every number of a brush, and a place to try it. */
@@ -417,7 +417,7 @@ final class Shelf {
 
   /** The brush gets the shape, or the paper, of a picture. */
   private void dress(Brush b, boolean grain, android.net.Uri u) {
-    a.busy(T.s("Bringing the image…"));
+    a.busy(T.s("Importing the image…"));
     a.io.execute(() -> {
       String id = null;
       try {

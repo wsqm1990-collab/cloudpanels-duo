@@ -407,7 +407,7 @@ public final class Desk extends Activity {
       any = !reading.getString("ultimaId", "").isEmpty();
       int at = reading.getInt("ultimaPagina", 1), of = reading.getInt("ultimaTotal", 0);
       label.setText(any ? T.s("KEEP READING") : T.s("START HERE"));
-      name.setText(any ? reading.getString("ultimaTitulo", "HQ") : T.s("Your comics"));
+      name.setText(any ? reading.getString("ultimaTitulo", T.s("Comic")) : T.s("Your comics"));
       where.setText(any ? T.s("Page {0}{1}", at, of > 0 ? T.s(" of {0}", of) : "") : T.s("From MEGA, from the tablet or from the memory card."));
       how.setText(any && reading.getBoolean("ultimaLonge", false) ? T.s("You stopped on the iPad") : "");
       part.set(any && of > 0 ? at / (float) of : 0);
@@ -691,7 +691,7 @@ public final class Desk extends Activity {
 
   /** The room left inside the tablet and on the card. */
   private void rooms(LinearLayout c) {
-    LinearLayout box = k.setting(c, "card", T.s("Spacing"), null, null);
+    LinearLayout box = k.setting(c, "card", T.s("Storage"), null, null);
     LinearLayout copy = (LinearLayout) box.getChildAt(2);
     final Handler main = new Handler();
     // A large card may take some seconds to say how much is free, the first time.

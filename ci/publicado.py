@@ -82,6 +82,14 @@ def _():
         toca('Open', exato=True, depois=8)
     else:
         cresce()
+    # A nova pergunta o idioma antes de tudo.
+    fim = time.time() + S
+    while not re.search('Choose your language|Página 6 de 10|Escrever', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(2)
+    if acha('Choose your language', exato=True):
+        foto('pub-idioma')
+        toca('Português', S, exato=True, depois=15)
     # De uma versão antiga, o tutorial abre no que é novo. De uma recente, vem direto o início.
     fim = time.time() + S
     while not re.search('Página 6 de 10|Escrever', ' '.join(textos())):
@@ -92,8 +100,9 @@ def _():
         while acha('Avançar', exato=True):
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
-    if acha('Novo: o seu MEGA'):
-        foto('pub-novo-mega')
+    time.sleep(3)
+    if acha('Novo: o seu MEGA') or acha('Novo: tela de bloqueio'):
+        foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
     foto('pub-depois-inicio')

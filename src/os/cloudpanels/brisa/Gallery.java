@@ -178,7 +178,7 @@ public final class Gallery extends Activity {
         build();
         grid.setAdapter(cells);
       }), 46, 48);
-      k.add(top, k.icon("upload", T.s("Bring a file"), 22, Ink.MUTED, 0, this::bring), 46, 48);
+      k.add(top, k.icon("upload", T.s("Import a file"), 22, Ink.MUTED, 0, this::bring), 46, 48);
       k.gap(top, 8);
       k.add(top, k.button(T.s("New~2"), "plus", Kit.MAIN, this::fresh), -2, 46);
     } else {
@@ -805,7 +805,7 @@ public final class Gallery extends Activity {
   // ---- From elsewhere ----------------------------------------------------------------------------------------
 
   private void bring() {
-    Kit.Sheet s = k.sheet(T.s("Bring"));
+    Kit.Sheet s = k.sheet(T.s("Import"));
     s.say(T.s("Brisa projects (.cpstudio), PSD files from Procreate or Photoshop, with their layers, images, brushes (.brush and .brushset) and palettes (.swatches) from Procreate."));
     s.go(T.s("Choose the file"), "file", Kit.MAIN, () -> ask("*/*", FILE));
     s.show();
@@ -873,7 +873,7 @@ public final class Gallery extends Activity {
 
   /** A project, with its layers, or a picture. */
   private void file(Uri u) {
-    Kit.Sheet s = k.sheet(T.s("Bringing it in…"));
+    Kit.Sheet s = k.sheet(T.s("Importing…"));
     s.dialog.setCancelable(false);
     s.say(T.s("Reading the file. Large ones take a while."));
     s.show();
