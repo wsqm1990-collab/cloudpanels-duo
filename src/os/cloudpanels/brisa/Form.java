@@ -2,6 +2,7 @@ package os.cloudpanels.brisa;
 
 import android.graphics.*;
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /** What a stroke wanted to be: a line, an arc, an ellipse, or a figure with corners. */
 final class Form {
@@ -15,12 +16,12 @@ final class Form {
   private int held = -1;
 
   String name() {
-    if (kind == LINE) return "Linha";
-    if (kind == ARC) return "Arco";
-    if (kind == ELLIPSE) return Math.abs(rx - ry) < Math.max(rx, ry) * .015f ? "Círculo" : "Elipse";
-    if (!closed) return "Linhas";
+    if (kind == LINE) return T.s("Line");
+    if (kind == ARC) return T.s("Arc");
+    if (kind == ELLIPSE) return Math.abs(rx - ry) < Math.max(rx, ry) * .015f ? T.s("Circle") : T.s("Ellipse");
+    if (!closed) return T.s("Lines");
     int n = at.size();
-    return n == 3 ? "Triângulo" : n == 4 ? (exact ? "Quadrado" : straight() ? "Retângulo" : "Quadrilátero") : "Figura";
+    return n == 3 ? T.s("Triangle") : n == 4 ? (exact ? T.s("Square") : straight() ? T.s("Rectangle") : T.s("Quadrilateral")) : T.s("Shape");
   }
 
   private Form twin() {

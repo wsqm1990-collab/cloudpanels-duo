@@ -9,10 +9,10 @@ import os.cloudpanels.cloude.*;
 /** Six things of his choice around the middle of the screen. Holding one of them changes it for another. */
 final class Fast {
   private static final String[][] ALL = {
-    {"nova", "layers", "Nova camada"}, {"virar", "fliph", "Virar a folha"}, {"copiar", "copy", "Copiar"}, {"colar", "file", "Colar"}, {"limpar", "eraser", "Limpar camada"}, {"referencia", "image", "Referência"},
-    {"duplicar", "copy", "Duplicar camada"}, {"juntar", "merge", "Juntar com a de baixo"}, {"encher", "bucket", "Preencher camada"}, {"alfa", "clip", "Prender a tinta"}, {"inverter", "invert", "Inverter as cores"},
-    {"recortar", "crop", "Recortar"}, {"caber", "fitin", "Caber na tela"}, {"trocar", "reset", "Trocar as duas cores"}, {"selecao", "lasso", "Seleção"}, {"transformar", "arrowhead", "Transformar"},
-    {"matiz", "sun", "Matiz e brilho"}, {"guias", "guide", "Guias"}, {"barras", "eye", "Esconder as barras"}
+    {"nova", "layers", T.s("New layer")}, {"virar", "fliph", T.s("Flip the canvas")}, {"copiar", "copy", T.s("Copy")}, {"colar", "file", T.s("Paste")}, {"limpar", "eraser", T.s("Clear layer")}, {"referencia", "image", T.s("Reference")},
+    {"duplicar", "copy", T.s("Duplicate layer")}, {"juntar", "merge", T.s("Merge with the one below")}, {"encher", "bucket", T.s("Fill layer")}, {"alfa", "clip", T.s("Alpha lock")}, {"inverter", "invert", T.s("Invert colors")},
+    {"recortar", "crop", T.s("Cut")}, {"caber", "fitin", T.s("Fit to the screen")}, {"trocar", "reset", T.s("Swap the two colors")}, {"selecao", "lasso", T.s("Selection")}, {"transformar", "arrowhead", T.s("Transform")},
+    {"matiz", "sun", T.s("Hue and brightness")}, {"guias", "guide", T.s("Guides")}, {"barras", "eye", T.s("Hide the bars")}
   };
   private static final String USUAL = "nova,copiar,limpar,virar,colar,referencia";
   private final Atelier a;
@@ -39,7 +39,7 @@ final class Fast {
     shut();
     all = new FrameLayout(a);
     all.setBackgroundColor(0x8c0b1118);
-    all.setContentDescription("Fechar o menu rápido");
+    all.setContentDescription(T.s("Close the quick menu"));
     k.act(all, this::shut);
     String[] keys = mine();
     // Two columns of three: large enough for a finger, and nothing under the hand.
@@ -71,7 +71,7 @@ final class Fast {
       b.setAlpha(0);
       b.animate().scaleX(1).scaleY(1).alpha(1).setDuration(130).setStartDelay(i * 12).start();
     }
-    TextView t = k.text("Segure um deles para trocar por outro", 12.5f, 0xffa9b6c6);
+    TextView t = k.text(T.s("Hold one of them to change it"), 12.5f, 0xffa9b6c6);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
     lp.topMargin = k.dp(3 * (h + gap) / 2 + 26);
     all.addView(t, lp);
@@ -93,7 +93,7 @@ final class Fast {
       names.add(ALL[i][2]);
       if (ALL[i][0].equals(keys[n])) now = i;
     }
-    k.choose("O que fica aqui", names, now, i -> {
+    k.choose(T.s("What goes here"), names, now, i -> {
       keys[n] = ALL[i][0];
       StringBuilder s = new StringBuilder();
       for (String x : keys) s.append(s.length() > 0 ? "," : "").append(x);
@@ -110,11 +110,11 @@ final class Fast {
     switch (key) {
       case "nova":
         room(() -> d.add(d.fresh()));
-        a.flash("Nova camada");
+        a.flash(T.s("New layer"));
         return;
       case "duplicar":
         room(() -> d.copy(l));
-        a.flash("Camada duplicada");
+        a.flash(T.s("Layer duplicated"));
         return;
       case "copiar":
         a.take(false, false);
@@ -136,17 +136,17 @@ final class Fast {
         a.mirror(a.mirror == null);
         return;
       case "juntar":
-        if (i < 1) k.toast("Não há camada embaixo desta.");
+        if (i < 1) k.toast(T.s("There is no layer below this one."));
         else {
           try {
             d.merge(i - 1, i);
           } catch (OutOfMemoryError e) {
             d.end();
-            k.toast("Pouca memória para fundir. Salve e tente com menos camadas.");
+            k.toast(T.s("Not enough memory to merge. Save and try with fewer layers."));
             return;
           }
           done();
-          a.flash("Camadas juntas");
+          a.flash(T.s("Layers merged"));
         }
         return;
       case "encher":
@@ -163,7 +163,7 @@ final class Fast {
         d.order();
         l.lock = !l.lock;
         done();
-        a.flash(l.lock ? "O pincel só pinta onde já há tinta" : "O pincel pinta em toda a camada");
+        a.flash(l.lock ? T.s("The brush only paints where there is ink already") : T.s("The brush paints on the whole layer"));
         return;
       case "caber":
         a.slate.fit();
@@ -183,7 +183,7 @@ final class Fast {
         a.transform();
         return;
       case "matiz":
-        new Tune(a).begin("Matiz, saturação e brilho", Engine.HSB);
+        new Tune(a).begin(T.s("Hue, saturation and brightness"), Engine.HSB);
         return;
       case "guias":
         new Rule(a).start();
@@ -210,14 +210,14 @@ final class Fast {
 
   private void room(Runnable r) {
     if (a.d.full()) {
-      k.toast("Esta folha chegou ao limite de " + a.d.most() + " camadas. Junte algumas.");
+      k.toast(T.s("This canvas has reached its limit of {0} layers. Merge some.", a.d.most()));
       return;
     }
     a.d.begin();
     try {
       r.run();
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para mais uma camada.");
+      k.toast(T.s("Not enough memory for another layer."));
     }
     a.d.end();
     done();

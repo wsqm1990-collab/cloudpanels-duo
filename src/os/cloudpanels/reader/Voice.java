@@ -38,9 +38,9 @@ final class Voice {
   void open() {
     if (r.voice != null) return;
     if (!Oracle.on(a)) {
-      Kit.Sheet s = k.sheet("Ouvir e traduzir");
-      s.say("O assistente lê os balões da página, traduz para o português e o tablet fala em voz alta. Para isso ele precisa da sua chave da IA, a mesma do CloudPanels do iPad.");
-      s.go("Ligar o assistente", "assistant", Kit.MAIN, () -> {
+      Kit.Sheet s = k.sheet(T.s("Listen and translate"));
+      s.say(T.s("The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad."));
+      s.go(T.s("Connect the assistant"), "assistant", Kit.MAIN, () -> {
         a.leaveReader();
         a.hall.go(Hall.ASSISTANT);
       });
@@ -62,6 +62,28 @@ final class Voice {
     return a.p.getBoolean("traduz", true);
   }
 
+  /** The language that the pages are translated into: the one of the app, unless he wants another. */
+  private String to() {
+    return a.p.getString("vozPara", T.code());
+  }
+
+  /** As it is called in the language of the app. */
+  private static String called(String code) {
+    return new Locale(code).getDisplayLanguage(T.locale);
+  }
+
+  private void aim() {
+    k.choose(T.s("Translate into"), Arrays.asList(T.NAMES), Arrays.asList(T.CODES).indexOf(to()), n -> {
+      if (T.CODES[n].equals(to())) return;
+      a.p.edit().putString("vozPara", T.CODES[n]).putBoolean("traduz", true).apply();
+      asked.clear();
+      quiet();
+      build();
+      this.page = -1;
+      page();
+    });
+  }
+
   private void build() {
     if (panel != null) r.frame.removeView(panel);
     boolean land = k.land();
@@ -69,13 +91,13 @@ final class Voice {
     panel.setBackgroundColor(0xf7101823);
     panel.setClickable(true);
     LinearLayout top = k.row();
-    play = k.icon("play", "Ouvir", 24, Ink.ONLIME, Ink.LIME, this::toggle);
+    play = k.icon("play", T.s("Listen"), 24, Ink.ONLIME, Ink.LIME, this::toggle);
     k.add(top, play, 48, 46);
     k.gap(top, 12);
     state = k.most(k.text("", 13.5f, Ink.MUTED), 2);
     k.add(top, state, 0, -2, 1);
     k.gap(top, 8);
-    TextView to = k.chip("Português", into(), () -> {
+    TextView to = k.chip(T.NAMES[Arrays.asList(T.CODES).indexOf(to())], into(), () -> {
       a.p.edit().putBoolean("traduz", !into()).apply();
       quiet();
       build();
@@ -83,8 +105,8 @@ final class Voice {
     });
     k.add(top, to, -2, -2);
     k.gap(top, 6);
-    k.add(top, k.icon("more", "Opções de voz", this::options), 42, 46);
-    k.add(top, k.icon("close", "Fechar", this::close), 42, 46);
+    k.add(top, k.icon("more", T.s("Voice options"), this::options), 42, 46);
+    k.add(top, k.icon("close", T.s("Close"), this::close), 42, 46);
     k.put(panel, top);
     k.gap(panel, 8);
     scroll = new ScrollView(a);
@@ -113,7 +135,7 @@ final class Voice {
   private void buttons() {
     if (play == null) return;
     play.setImageDrawable(playing ? pause() : k.glyph("play", 24, Ink.ONLIME));
-    play.setContentDescription(playing ? "Parar" : "Ouvir");
+    play.setContentDescription(playing ? T.s("Stop") : T.s("Listen"));
     play.setEnabled(ready && lines.length() > 0);
     play.setAlpha(play.isEnabled() ? 1 : .45f);
   }
@@ -124,31 +146,35 @@ final class Voice {
   }
 
   private void options() {
-    Kit.Sheet s = k.sheet("Voz");
+    Kit.Sheet s = k.sheet(T.s("Voice"));
     int speed = a.p.getInt("rapidez", 100);
-    TextView t = s.say("Velocidade: " + speed + "%");
-    k.put(s.body, k.slider("Velocidade", 60, 180, speed, (v, done) -> {
-      t.setText("Velocidade: " + v + "%");
+    TextView t = s.say(T.s("Speed: {0}%", speed));
+    k.put(s.body, k.slider(T.s("Speed"), 60, 180, speed, (v, done) -> {
+      t.setText(T.s("Speed: {0}%", v));
       if (done) a.p.edit().putInt("rapidez", v).apply();
     }));
     k.gap(s.body, 8);
-    k.setting(s.body, null, "Virar a página sozinho", "Ao fim de cada página, vira e continua lendo.", k.flip("Virar sozinho", a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
-    k.setting(s.body, null, "Música de fundo", "Acompanha o clima de cada página: calma, tensa, de ação. Feita aqui no tablet.", k.flip("Música de fundo", music(), yes -> {
+    k.setting(s.body, null, T.s("Translate into"), T.s("The language button, beside it, turns the translation on and off."), k.select(T.NAMES[Arrays.asList(T.CODES).indexOf(to())], () -> {
+      s.close();
+      aim();
+    }));
+    k.setting(s.body, null, T.s("Turn the page automatically"), T.s("At the end of each page, it turns and goes on reading."), k.flip(T.s("Turn automatically"), a.p.getBoolean("vozVira", true), yes -> a.p.edit().putBoolean("vozVira", yes).apply()));
+    k.setting(s.body, null, T.s("Background music"), T.s("It follows the mood of each page: calm, tense, action. Made right here on the tablet."), k.flip(T.s("Background music"), music(), yes -> {
       a.p.edit().putBoolean("vozMusica", yes).apply();
       scene();
     }));
-    k.setting(s.body, null, "Sons e efeitos", "Chuva, cidade, vento, e as letras grandes viram som: BOOM, CRASH, TOC TOC.", k.flip("Sons e efeitos", effects(), yes -> {
+    k.setting(s.body, null, T.s("Sounds and effects"), T.s("Rain, city, wind, and the big letters become sound: BOOM, CRASH, KNOCK KNOCK."), k.flip(T.s("Sounds and effects"), effects(), yes -> {
       a.p.edit().putBoolean("vozSons", yes).apply();
       scene();
     }));
-    s.go("Vozes do Android", "sound", Kit.SECOND, () -> {
+    s.go(T.s("Android voices"), "sound", Kit.SECOND, () -> {
       try {
         a.startActivity(new android.content.Intent("com.android.settings.TTS_SETTINGS"));
       } catch (RuntimeException e) {
-        k.toast("O Android deste tablet não tem essa tela.");
+        k.toast(T.s("Android on this tablet does not have that screen."));
       }
     });
-    s.say("Cada página nova usa um pouco do crédito da sua chave da IA. As já lidas ficam guardadas.");
+    s.say(T.s("Each new page uses a little of the credit on your AI key. The ones already read are kept."));
     s.show();
   }
 
@@ -229,7 +255,7 @@ final class Voice {
     line = -1;
     list.removeAllViews();
     r.paper.mark = null;
-    state.setText("O assistente está lendo a página…");
+    state.setText(T.s("The assistant is reading the page…"));
     buttons();
     final int mine = ++ticket, n = page;
     fetch(n, r.paper.leaf.pic, (o, bad) -> {
@@ -248,7 +274,7 @@ final class Voice {
       lines = o.optJSONArray("lines") == null ? new JSONArray() : o.optJSONArray("lines");
       show();
       if (lines.length() == 0) {
-        state.setText("Esta página não tem falas.");
+        state.setText(T.s("This page has no dialogue."));
         if (on) {
           // Nobody talks here: some time to look at it, with its music.
           playing = true;
@@ -268,9 +294,13 @@ final class Voice {
   }
 
   private File file(int n) {
+    return file(n, to());
+  }
+
+  private File file(int n, String code) {
     File d = new File(a.getFilesDir(), "vozes");
     d.mkdirs();
-    return new File(d, r.book.id + "-" + n);
+    return new File(d, r.book.id + "-" + n + (code.equals("pt") ? "" : "." + code));
   }
 
   private void fetch(int n, Bitmap pic, Got then) {
@@ -283,7 +313,7 @@ final class Voice {
         try {
           byte[] kept = Stash.read(f);
           if (kept != null) o = new JSONObject(new String(kept, "UTF-8"));
-          else {
+          else if ((o = known(n)) == null) {
             o = read(page);
             Stash.write(f, o.toString().getBytes("UTF-8"));
           }
@@ -297,6 +327,20 @@ final class Voice {
     }.start();
   }
 
+  /** The page was read before for another language, and it is written in the one that is wanted now: there is nothing to pay for again. */
+  private JSONObject known(int n) throws Exception {
+    for (String code : T.CODES) {
+      byte[] kept = code.equals(to()) ? null : Stash.read(file(n, code));
+      if (kept == null) continue;
+      JSONObject o = new JSONObject(new String(kept, "UTF-8"));
+      if (!o.optString("language").startsWith(to())) continue;
+      JSONArray all = o.optJSONArray("lines");
+      for (int i = 0; all != null && i < all.length(); i++) if (all.optJSONObject(i) != null) all.getJSONObject(i).put("translation", all.getJSONObject(i).optString("text"));
+      return o;
+    }
+    return null;
+  }
+
   /** The next page is read while this one is being spoken. */
   private void ahead() {
     if (!playing || !a.p.getBoolean("vozVira", true)) return;
@@ -306,26 +350,38 @@ final class Voice {
     fetch(n, leaf.pic, (o, bad) -> asked.remove(n));
   }
 
+  /** For each language: its name, what the example says in it, an old man and the narrator. */
+  private static final String[][] SAMPLES = {
+    {"English", "We need to go.", "old man", "narrator"},
+    {"Portuguese", "Precisamos ir.", "homem idoso", "narrador"},
+    {"Spanish", "Tenemos que irnos.", "hombre mayor", "narrador"},
+    {"French", "Il faut y aller.", "vieil homme", "narrateur"},
+    {"Italian", "Dobbiamo andare.", "uomo anziano", "narratore"},
+    {"German", "Wir müssen los.", "alter Mann", "Erzähler"}
+  };
+
   private JSONObject read(Bitmap pic) throws Exception {
     float s = Math.min(1, 1568f / Math.max(pic.getWidth(), pic.getHeight()));
     Bitmap b = Bitmap.createScaledBitmap(pic, Math.round(pic.getWidth() * s), Math.round(pic.getHeight() * s), true);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     b.compress(Bitmap.CompressFormat.JPEG, 82, out);
     if (b != pic) b.recycle();
+    String into = T.called(to());
+    String[] words = SAMPLES[Arrays.asList(T.CODES).indexOf(to())];
     String rules =
         "You transcribe comic book pages for the read-aloud feature of a comic reader app.\n"
             + "List the text a reader would read, in reading order: panel by panel, and within each panel balloon by balloon.\n"
             + "Reply with JSON only (no other text, no code fence) in exactly this shape:\n"
-            + "{\"language\":\"en-US\",\"mood\":\"tense\",\"intensity\":2,\"ambience\":\"city\",\"lines\":[{\"x\":0.42,\"y\":0.18,\"kind\":\"speech\",\"speaker\":\"Batman\",\"voice\":\"man\",\"tone\":\"normal\",\"text\":\"We need to go.\",\"translation\":\"Precisamos ir.\"}]}\n"
+            + "{\"language\":\"en-US\",\"mood\":\"tense\",\"intensity\":2,\"ambience\":\"city\",\"lines\":[{\"x\":0.42,\"y\":0.18,\"kind\":\"speech\",\"speaker\":\"Batman\",\"voice\":\"man\",\"tone\":\"normal\",\"text\":\"We need to go.\",\"translation\":\"" + words[1] + "\"}]}\n"
             + "Rules:\n"
             + "- kind: speech, thought, caption (narration box) or sfx (sound effect lettering such as BOOM).\n"
             + "- text: the exact words, but in normal sentence case instead of ALL CAPITALS, joining words split across lines. Keep the language of the page.\n"
             + "- x and y: the centre of the balloon, caption or sound effect, as fractions of the page width and height, two decimals.\n"
-            + "- speaker: the character speaking (their name if the story shows it, otherwise a short description in Brazilian Portuguese such as \"homem idoso\"); \"narrador\" for captions. Follow the tail of each balloon to the character it points at.\n"
+            + "- speaker: the character speaking (their name if the story shows it, otherwise a short description in " + into + " such as \"" + words[2] + "\"); \"" + words[3] + "\" for captions. Follow the tail of each balloon to the character it points at.\n"
             + "- voice: one of narrator, man, woman, boy, girl, old man, old woman, creature, robot.\n"
             + "- tone: one of normal, shout, whisper, sad, angry, scared, laugh.\n"
             + "- language: the BCP 47 code of the lettering, such as en-US, pt-BR or es-ES.\n"
-            + "- translation: the line in natural Brazilian Portuguese as a professional comics translator would write it, keeping the character's way of speaking; the same text when it already is in Portuguese.\n"
+            + "- translation: the line in natural " + into + " as a professional comics translator would write it, keeping the character's way of speaking; the same text when it already is in " + words[0] + ".\n"
             + "- Leave out page numbers, credits, logos, signs and background writing that is not dialogue, a caption or a sound effect.\n"
             + "- sound (sfx lines only): what it sounds like, one of explosion, punch, slash, gunshot, gunfire, laser, zap, whoosh, web, crash, glass, thud, footsteps, knock, door, metal, thunder, splash, roar, alarm, beep, ring, engine, screech, magic, boing, pop, snap, heartbeat, fire, rumble, crunch.\n"
             + "- mood: the feeling of the page for its music, one of calm, happy, funny, romantic, sad, mystery, tense, action, scary, heroic.\n"
@@ -350,7 +406,7 @@ final class Voice {
     list.removeAllViews();
     if (script == null) return;
     String lang = script.optString("language", "");
-    state.setText(lines.length() == 0 ? "Esta página não tem falas." : lines.length() + (lines.length() == 1 ? " fala" : " falas") + (into() && !lang.startsWith("pt") && !lang.isEmpty() && !lang.equals("und") ? ", em português" : ""));
+    state.setText(lines.length() == 0 ? T.s("This page has no dialogue.") : lines.length() + (lines.length() == 1 ? T.s(" line") : T.s(" lines")) + (into() && !lang.startsWith(to()) && !lang.isEmpty() && !lang.equals("und") ? T.s(", in {0}", called(to())) : ""));
     for (int i = 0; i < lines.length(); i++) {
       JSONObject l = lines.optJSONObject(i);
       if (l == null) continue;
@@ -469,13 +525,13 @@ final class Voice {
       return;
     }
     if (band != null) band.duck(true);
-    String lang = into() || l.optString("translation").equals(l.optString("text")) ? "pt-BR" : script.optString("language", "en-US");
+    String lang = into() || l.optString("translation").equals(l.optString("text")) ? T.tag(to()) : script.optString("language", "en-US");
     String[] tag = lang.split("[-_]");
-    Locale to = lang.startsWith("pt") ? new Locale("pt", "BR") : new Locale(tag[0], tag.length > 1 ? tag[1] : "");
+    Locale to = new Locale(tag[0], tag.length > 1 ? tag[1] : "");
     int has = speech.isLanguageAvailable(to);
     if (has < TextToSpeech.LANG_AVAILABLE) {
       quiet();
-      state.setText("O Android não tem voz em " + to.getDisplayLanguage(new Locale("pt", "BR")) + ". Veja em ⋯, Vozes do Android.");
+      state.setText(T.s("Android has no voice in {0}. See ⋯, Android voices.", to.getDisplayLanguage(T.locale)));
       return;
     }
     speech.setLanguage(to);

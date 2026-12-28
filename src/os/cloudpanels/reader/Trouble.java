@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.security.GeneralSecurityException;
 import javax.net.ssl.SSLException;
+import os.cloudpanels.cloude.T;
 
 /** What went wrong, in words that say what can be done about it. */
 final class Trouble {
@@ -20,23 +21,23 @@ final class Trouble {
     switch (String.valueOf(e.getMessage())) {
       case "mega-2":
       case "mega-9":
-        return "O e-mail ou a senha não conferem. Cuidado com letras maiúsculas e espaços, e tente de novo.";
+        return T.s("The email or the password is not right. Watch out for capital letters and spaces, and try again.");
       case "mega-26":
-        return "Sua conta usa verificação em duas etapas. Espere o código mudar no seu aplicativo de verificação e digite o novo na hora: assim ele vale por mais tempo.";
+        return T.s("Your account uses two-factor authentication. Wait for the code in your authenticator app to change and type the new one right away: that way it lasts longer.");
       case "mega-5":
-        return "O código não confere, ou venceu enquanto o tablet respondia ao MEGA. Espere aparecer o próximo no seu aplicativo e digite na hora.";
+        return T.s("The code is not right, or it expired while the tablet was answering MEGA. Wait for the next one in your app and type it right away.");
       case "mega-6":
-        return "Foram muitas tentativas, e o MEGA pede uma pausa. Espere cerca de uma hora e tente de novo.";
+        return T.s("There were too many tries, and MEGA asks for a break. Wait about an hour and try again.");
       case "mega-13":
-        return "Esta conta ainda não foi confirmada. Abra o e-mail que o MEGA mandou quando ela foi criada.";
+        return T.s("This account has not been confirmed yet. Open the email MEGA sent when it was created.");
       case "mega-16":
-        return "O MEGA bloqueou esta conta por enquanto. Veja o motivo no aplicativo do MEGA ou em mega.nz.";
+        return T.s("MEGA blocked this account for now. See the reason in the MEGA app or at mega.nz.");
       case "mega-versao":
       case "mega-incompleta":
-        return "Esta conta entra no MEGA de um jeito que o tablet não conhece. Use o QR Code ou o link da pasta.";
+        return T.s("This account signs in to MEGA in a way the tablet does not know. Use the QR code or the folder link.");
       case "mega":
       case "format":
-        return "O MEGA respondeu de um jeito que o app não esperava. Tente de novo ou, se continuar, use o QR Code da pasta.";
+        return T.s("MEGA answered in a way the app did not expect. Try again or, if it goes on, use the QR code of the folder.");
     }
     return e instanceof org.json.JSONException ? entering(new IOException("mega")) : of(e);
   }
@@ -44,56 +45,55 @@ final class Trouble {
   static String of(Throwable e) {
     String m = String.valueOf(e.getMessage());
     if (e instanceof OutOfMemoryError)
-      return "Faltou memória para esta página. Ligue “Páginas leves” nos ajustes de leitura.";
+      return T.s("There was not enough memory for this page. Turn on “Light pages” in the reading settings.");
     switch (m) {
       case "rar-solid":
-        return "Este CBR foi fechado de um jeito (sólido) que não deixa abrir uma página por vez. Em CBZ ele abre.";
+        return T.s("This CBR was packed in a way (solid) that does not allow opening one page at a time. As a CBZ it opens.");
       case "rar-password":
-        return "Este CBR tem senha, e o CloudPanels não abre arquivos com senha.";
+        return T.s("This CBR has a password, and CloudPanels does not open files with a password.");
       case "rar-parts":
-        return "Este CBR é só uma parte de um arquivo dividido em vários.";
+        return T.s("This CBR is only one part of a file split into several.");
       case "rar-version":
-        return "Este CBR foi feito com um RAR mais novo do que o tablet conhece. Em CBZ ele abre.";
+        return T.s("This CBR was made with a RAR newer than the tablet knows. As a CBZ it opens.");
       case "7z":
-        return "Este arquivo é um CB7 (7-Zip), que o tablet não abre. Use CBZ ou CBR.";
+        return T.s("This file is a CB7 (7-Zip), which the tablet does not open. Use CBZ or CBR.");
       case "bigpage":
-        return "Esta página é grande demais para a memória do tablet.";
+        return T.s("This page is too large for the memory of the tablet.");
       case "space":
-        return "Falta espaço no tablet para abrir este PDF. Libere espaço e tente de novo.";
+        return T.s("There is not enough room on the tablet to open this PDF. Free some space and try again.");
       case "gone":
-        return "O arquivo não está mais no lugar. Confira se o cartão de memória está encaixado.";
+        return T.s("The file is no longer in its place. Check that the memory card is in.");
       case "link":
-        return "Use o link completo da pasta ou da HQ no MEGA, com a chave que vem depois do #.";
+        return T.s("Use the full link of the folder or of the comic in MEGA, with the key that comes after the #.");
       case "empty":
-        return "Nenhuma HQ nesta pasta. Confira o que tem dentro dela no MEGA.";
+        return T.s("No comics in this folder. Check what is inside it in MEGA.");
       case "big":
-        return "Esta pasta tem arquivos demais para o tablet. Use o link de uma pasta menor.";
+        return T.s("This folder has too many files for the tablet. Use the link of a smaller folder.");
       case "vault":
-        return "O Android apagou a chave desta pasta. Ele faz isso quando o bloqueio de tela muda. Abra a pasta"
-            + " de novo pela conta do MEGA, pelo QR Code ou pelo link: as páginas continuam marcadas.";
+        return T.s("Android deleted the key of this folder. It does that when the screen lock changes. Open the folder again with the MEGA account, the QR code or the link: the pages are still marked.");
       case "conta":
-        return "Entre de novo na sua conta do MEGA para abrir as HQs dela.";
+        return T.s("Sign in to your MEGA account again to open its comics.");
       case "mega-15":
-        return "O MEGA encerrou a entrada deste tablet. Entre de novo na sua conta do MEGA.";
+        return T.s("MEGA ended this tablet's sign-in. Sign in to your MEGA account again.");
       case "mega-9":
       case "mega-11":
       case "mega-16":
-        return "O MEGA não encontrou. A pasta ou o arquivo pode ter saído de lá, ou o link foi desativado.";
+        return T.s("MEGA did not find it. The folder or the file may have left, or the link was turned off.");
       case "http509":
       case "mega-17":
-        return "O MEGA chegou ao limite de transferência por agora. Tente mais tarde.";
+        return T.s("MEGA has reached the transfer limit for now. Try later.");
       case "mega-3":
       case "mega-4":
       case "http429":
-        return "O MEGA está ocupado neste momento. Espere um pouco e tente de novo.";
+        return T.s("MEGA is busy at the moment. Wait a little and try again.");
       case "http402":
-        return "O MEGA pediu uma verificação, e ela não terminou. Tente de novo.";
+        return T.s("MEGA asked for a check, and it did not finish. Try again.");
     }
     if (e instanceof SSLException || e instanceof GeneralSecurityException)
-      return "A conexão segura falhou. Confira a data e a hora do tablet e o Wi-Fi.";
-    if (Net.offline(e)) return "Sem resposta da internet. Confira o Wi-Fi do tablet.";
-    if (m.startsWith("http") || m.startsWith("mega")) return "O MEGA não respondeu como devia (" + m + "). Tente de novo.";
-    if (m.equals("format")) return "O arquivo parece danificado, ou não é uma HQ.";
-    return "Não foi possível abrir. Confira o arquivo e a conexão.";
+      return T.s("The secure connection failed. Check the tablet's date and time and the Wi-Fi.");
+    if (Net.offline(e)) return T.s("No answer from the internet. Check the tablet's Wi-Fi.");
+    if (m.startsWith("http") || m.startsWith("mega")) return T.s("MEGA did not answer as it should ({0}). Try again.", m);
+    if (m.equals("format")) return T.s("The file seems damaged, or it is not a comic.");
+    return T.s("Could not open it. Check the file and the connection.");
   }
 }

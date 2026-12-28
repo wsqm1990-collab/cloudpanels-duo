@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import java.io.*;
 import java.util.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /** A brush: its numbers, and how thick and strong it is being used. */
 final class Brush {
@@ -31,6 +32,11 @@ final class Brush {
   Brush() {
     n[Engine.HARD] = n[Engine.ROUND] = n[Engine.COUNT] = n[Engine.FLOW] = n[Engine.OPACITY] = n[Engine.GSCALE] = n[Engine.TALPHA] = 1;
     n[Engine.SPACING] = .08f;
+  }
+
+  /** The name as it is shown. The ones that come with the app are kept in Portuguese, and so are the drawings made with them. */
+  String shown() {
+    return own ? name : T.name(name);
   }
 
   String id() {

@@ -3,11 +3,10 @@ package os.cloudpanels.cloude;
 import android.graphics.*;
 import android.view.View;
 import java.util.*;
+import os.cloudpanels.notes.Days;
 
 /** The hour over the picture of the lock, and the day under it: thin and quiet, or as on the cover of a comic. */
 final class Hour extends View {
-  private static final String[] DAYS = {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"};
-  private static final String[] MONTHS = {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"};
 
   private final Kit k;
   private final boolean comic, day, middle;
@@ -29,9 +28,7 @@ final class Hour extends View {
 
   void tick() {
     String h = Bits.hour(getContext());
-    Calendar t = Calendar.getInstance();
-    int d = t.get(Calendar.DAY_OF_MONTH);
-    String s = DAYS[t.get(Calendar.DAY_OF_WEEK) - 1] + ", " + (d == 1 ? "1º" : "" + d) + " de " + MONTHS[t.get(Calendar.MONTH)];
+    String s = Days.whole(Days.today());
     if (h.equals(hour) && s.equals(date)) return;
     hour = h;
     date = s;
@@ -84,7 +81,7 @@ final class Hour extends View {
       c.drawText(hour, x + d, d, p);
     }
     if (day) {
-      String s = date.toUpperCase(new Locale("pt"));
+      String s = date.toUpperCase(T.locale);
       p.setTypeface(Ink.balloon(getContext()));
       p.setTextSize(line());
       float at = middle ? (w - p.measureText(s)) / 2 : size * .08f, down = line() * 1.52f;

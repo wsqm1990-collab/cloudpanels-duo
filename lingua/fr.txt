@@ -1,0 +1,2434 @@
+# Français: a frase em inglês, uma tabulação e a frase neste idioma. Veja ci/lingua.py.
+
+# brisa/Actions
+Add	Ajouter
+Canvas	Toile
+Share	Envoyer
+Film	Film
+Settings	Réglages
+Help	Aide
+Actions	Actions
+Image from the tablet	Image de la tablette
+A photo, a saved panel, a reference.	Une photo, une case enregistrée, une référence.
+Text	Texte
+Title, signature, sound effect.	Titre, signature, effet sonore.
+Comic balloon	Bulle de BD
+Speech, thought, shout, narration.	Parole, pensée, cri, narration.
+Page panels	Cases de page
+The frames of a page, on one layer.	Les cadres d'une page, sur un calque.
+Copy and paste	Copier et coller
+Also with three fingers down.	Aussi avec trois doigts vers le bas.
+Page panels~2	Cases de la page
+They go on a new layer, on top. Draw on the layers below.	Elles vont sur un nouveau calque, au-dessus. Dessinez sur les calques du dessous.
+Panels	Cases
+Not enough memory for another layer.	Pas assez de mémoire pour un calque de plus.
+{0} × {1} pixels   ·   {2}{3} of {4}	{0} × {1} pixels   ·   {2}{3} sur {4}
+\slayer	\scalque
+\slayers	\scalques
+Crop or extend the canvas	Rogner ou agrandir la toile
+Drag the edges over the drawing.	Faites glisser les bords sur le dessin.
+Resize the drawing	Changer la taille du dessin
+Everything grows or shrinks together.	Tout grandit ou rétrécit ensemble.
+Animation	Animation
+Each layer becomes a frame.	Chaque calque devient une image.
+Drawing guides	Guides de dessin
+, guiding the stroke	, guidant le trait
+Grid, isometric, perspective and symmetry.	Grille, isométrique, perspective et symétrie.
+Reference window	Fenêtre de référence
+The whole drawing or a photo, always in view. Tap it and the color goes to the brush.	Le dessin entier ou une photo, toujours visible. Touchez-la et la couleur va au pinceau.
+Flip the canvas horizontally	Retourner la toile horizontalement
+Flip the canvas vertically	Retourner la toile verticalement
+Drawing name	Nom du dessin
+Name	Nom
+Save	Enregistrer
+Drawing size	Taille du dessin
+Now: {0} × {1}. Undo brings back the previous size while the drawing is open.	Maintenant : {0} × {1}. Annuler rend la taille d'avant tant que le dessin est ouvert.
+{0}%   ·   up to {1} layers	{0}%   ·   jusqu'à {1} calques
+Size	Taille
+Change	Changer
+The file stays in a folder on the tablet, and from there it can go by Bluetooth or email.	Le fichier reste dans un dossier de la tablette ; de là, il peut partir par Bluetooth ou e-mail.
+The perfect image. With the background off, it comes out transparent.	L'image parfaite. Sans le fond, elle sort transparente.
+Lighter, to send.	Plus légère, pour envoyer.
+PSD with layers	PSD avec calques
+Opens in Procreate on the iPad and in Photoshop.	S'ouvre dans Procreate sur l'iPad et dans Photoshop.
+For printing.	Pour imprimer.
+Brisa project	Projet Brisa
+Everything as it is, to keep a copy.	Tout tel quel, pour garder une copie.
+PNG of each layer	PNG de chaque calque
+One folder with all of them.	Un dossier avec tous.
+GIF of the layers	GIF des calques
+Each layer is a frame.	Chaque calque est une image.
+Video of the layers	Vidéo des calques
+Brisa records the drawing with every stroke. Watch it, or take it as a video.	Brisa garde le dessin à chaque trait. Regardez-le, ou emportez-le en vidéo.
+Draw a little: Brisa keeps every stroke and makes the film by itself.	Dessinez un peu : Brisa garde chaque trait et monte le film toute seule.
+Watch	Regarder
+The drawing coming to life, from the first stroke until now.	Le dessin qui naît, du premier trait à maintenant.
+Half-minute video	Vidéo d'une demi-minute
+The right size to show around.	La bonne durée pour la montrer.
+Full video	Vidéo entière
+Every stroke that was kept.	Tous les traits gardés.
+GIF of the drawing coming to life	GIF du dessin qui naît
+Small, plays anywhere.	Petit, se lit partout.
+Record while I draw	Enregistrer pendant que je dessine
+Delete the film	Supprimer le film
+{0} MB. The drawing stays.	{0} Mo. Le dessin reste.
+Delete the film?	Supprimer le film ?
+The drawing does not change. A new film starts with the next stroke.	Le dessin ne change pas. Un nouveau film commence au prochain trait.
+Delete	Supprimer
+Could not delete.	Suppression impossible.
+Quick menu	Menu rapide
+Six buttons with what you use most. It also opens by holding the eyedropper on the side bar.	Six boutons avec ce que vous utilisez le plus. S'ouvre aussi en maintenant la pipette de la barre latérale.
+Bars on the right side	Barres à droite
+For those who draw with the left hand.	Pour ceux qui dessinent de la main gauche.
+Gesture practice	Entraînement aux gestes
+Pinch, rotate, undo and redo with your fingers. The app learns your pen.	Pincer, tourner, annuler et rétablir avec les doigts. L'app apprend votre stylet.
+Ignore the palm	Ignorer la paume de la main
+The hand rests on the screen without leaving marks.	La main repose sur l'écran sans laisser de trace.
+Only the pen draws	Seul le stylet dessine
+For pens the tablet recognizes as a pen. The finger only moves the canvas.	Pour les stylets que la tablette reconnaît comme tels. Le doigt déplace seulement la toile.
+Hold to pick a color	Maintenir pour prendre la couleur
+A still finger on the canvas opens the eyedropper.	Un doigt immobile sur la toile ouvre la pipette.
+Hold to correct the shape	Maintenir pour corriger la forme
+At the end of the stroke, wait: the line becomes straight, the circle becomes round.	À la fin du trait, attendez : la ligne devient droite, le cercle devient rond.
+Volume undoes and redoes	Le volume annule et rétablit
+The buttons on the side of the tablet.	Les boutons sur le côté de la tablette.
+View mirrored	Voir en miroir
+Only the view flips, to find mistakes. The drawing does not change.	Seule la vue se retourne, pour trouver les erreurs. Le dessin ne change pas.
+How Brisa works	Comment marche Brisa
+The first-time tour, with pictures.	La visite de la première fois, en images.
+One at a time, on a canvas just for that.	Un à la fois, sur une toile faite pour ça.
+2 fingers	2 doigts
+move, rotate and zoom the canvas	déplacent, tournent et agrandissent la toile
+Quick pinch	Pincement rapide
+the whole canvas on the screen	toute la toile à l'écran
+Tap with 2 fingers	Toucher à 2 doigts
+undoes	annule
+Tap with 3 fingers	Toucher à 3 doigts
+redoes	rétablit
+3 fingers down	3 doigts vers le bas
+copy and paste	copier et coller
+3 fingers scrubbing	3 doigts qui frottent
+clears the layer	efface le calque
+Tap with 4 fingers	Toucher à 4 doigts
+only the canvas, no buttons	la toile seule, sans boutons
+Hold a finger	Maintenir un doigt
+picks the color	prend la couleur
+Hold the eyedropper	Maintenir la pipette
+opens the quick menu, with six buttons you choose	ouvre le menu rapide, avec six boutons au choix
+Stop at the end of the stroke	S'arrêter à la fin du trait
+corrects the shape	corrige la forme
+Drag the color circle	Glisser le rond de couleur
+fills where you drop it	remplit là où vous le lâchez
+
+# brisa/Atelier
+Opening…	Ouverture…
+Drawing	Dessin
+Layer 1	Calque 1
+Photo	Photo
+There is no free memory for this drawing.	Il n'y a pas de mémoire libre pour ce dessin.
+Could not open this drawing.	Impossible d'ouvrir ce dessin.
+One minute	Une minute
+Practice the finger gestures	Entraînez-vous aux gestes
+Zoom and rotate with two fingers, undo with two, redo with three. In the practice the app learns the size of your pen, and stops mistaking it for your finger or your hand.	Agrandir et tourner à deux doigts, annuler à deux, rétablir à trois. Pendant l'entraînement, l'app apprend la taille de votre stylet et ne le confond plus avec le doigt ou la main.
+Later	Plus tard
+Practice now	S'entraîner maintenant
+Gallery	Galerie
+Adjustments	Ajustements
+Selection	Sélection
+Transform	Transformer
+Brush	Pinceau
+Smudge	Estompe
+Eraser	Gomme
+Layers	Calques
+Eyedropper	Pipette
+Tap the color you want	Touchez la couleur voulue
+Undo	Annuler
+Redo	Rétablir
+This tablet has nowhere to choose files from.	Cette tablette n'a rien pour choisir des fichiers.
+Go back to the previous canvas?	Revenir à la toile d'avant ?
+The canvas returns to the size it had. What was drawn after the change goes away with it.	La toile reprend sa taille d'avant. Ce qui a été dessiné après le changement part avec.
+Back	Retour
+Restoring the canvas…	Restauration de la toile…
+Could not go back. The drawing stays as it is.	Retour impossible. Le dessin reste tel quel.
+Leave as it is	Laisser tel quel
+Adjusting the canvas…	Ajustement de la toile…
+It did not fit in memory. The drawing stays as it was.	La mémoire n'a pas suffi. Le dessin est resté comme avant.
+Four fingers again bring the controls back	Quatre doigts à nouveau ramènent les boutons
+The layer “{0}” is hidden. Open Layers to show it.	Le calque « {0} » est masqué. Ouvrez Calques pour l'afficher.
+The layer “{0}” is locked.	Le calque « {0} » est verrouillé.
+Nothing to undo	Rien à annuler
+Nothing to redo	Rien à rétablir
+Undone	Annulé
+Redone	Rétabli
+Layer cleared	Calque effacé
+Edit {0}	Modifier {0}
+Pull the points. Tap outside to finish	Tirez les points. Touchez à côté pour finir
+The layer is hidden or locked.	Le calque est masqué ou verrouillé.
+Tap to fill. Here to finish	Touchez pour remplir. Ici pour finir
+Cut	Couper
+Copy	Copier
+Copy all	Tout copier
+All the layers together.	Tous les calques ensemble.
+Paste	Coller
+On a new layer.	Sur un nouveau calque.
+Cut and paste	Couper et coller
+Copied	Copié
+The layer is locked.	Le calque est verrouillé.
+There is nothing here to copy.	Il n'y a rien à copier ici.
+Cut out	Coupé
+Not enough memory to copy.	Pas assez de mémoire pour copier.
+Pasted	Collé
+This canvas has reached its limit of {0} layers. Merge some.	Cette toile a atteint sa limite de {0} calques. Fusionnez-en quelques-uns.
+Could not save now: not enough memory.	Impossible d'enregistrer maintenant : pas assez de mémoire.
+The drawing was not saved. Check whether there is room on the tablet.	Le dessin n'a pas été enregistré. Vérifiez s'il reste de la place sur la tablette.
+Saving…	Enregistrement…
+Importing the image…	Import de l'image…
+Could not open this image.	Impossible d'ouvrir cette image.
+Image	Image
+Color	Couleur
+Threshold {0}%	Seuil {0}%
+Keep filling	Continuer à remplir
+Threshold {0}%   ·   slide sideways	Seuil {0}%   ·   glissez sur les côtés
+Opacity	Opacité
+
+# brisa/Bring
+Palette	Palette
+{0}, with {1} colors;\s	{0}, avec {1} couleurs ;\s
+{0}, with {1} colors	{0}, avec {1} couleurs
+Stamp	Tampon
+
+# brisa/Choose
+Automatic	Automatique
+Freehand	Main levée
+Rectangle	Rectangle
+Ellipse	Ellipse
+New	Nouvelle
+Add~2	Ajouter
+Remove	Retirer
+Done	Terminé
+Invert	Inverser
+Feather	Adoucir
+Fill	Remplir
+Move	Déplacer
+Save~2	Garder
+Kept until the drawing is closed	Gardée jusqu'à la fermeture du dessin
+Load	Reprendre
+Clear	Effacer
+Feather the edge	Adoucir le bord
+Grow or shrink	Agrandir ou réduire
+Tap the starting point to close	Touchez le point de départ pour fermer
+Not enough memory for this selection.	Pas assez de mémoire pour cette sélection.
+
+# brisa/Colors
+Disc	Disque
+Classic	Classique
+Harmony	Harmonie
+Value	Valeur
+Palettes	Palettes
+Complementary	Complémentaire
+Split complementary	Complémentaire divisée
+Analogous	Analogue
+Triadic	Triadique
+Tetradic	Tétradique
+Colors	Couleurs
+Swap with the second color	Échanger avec la deuxième couleur
+Hue	Teinte
+Saturation	Saturation
+Brightness	Luminosité
+Used recently	Utilisées récemment
+Color disc	Disque de couleurs
+Saturation and brightness	Saturation et luminosité
+Harmony disc	Disque d'harmonie
+Red	Rouge
+Green	Vert
+Blue	Bleu
+Hexadecimal   #	Hexadécimal   #
+Six characters, 0 to F	Six caractères de 0 à F
+Brisa	Brisa
+Classic comic	BD classique
+Skin tones	Carnations
+City at night	Nuit en ville
+Forest	Forêt
+Neon	Néon
+Grays	Gris
+New palette	Nouvelle palette
+Create	Créer
+From this drawing	De ce dessin
+Put the current color in {0}	Mettre la couleur actuelle dans {0}
+{0} options	Options de {0}
+Remove this color?	Retirer cette couleur ?
+It leaves the palette {0}.	Elle quitte la palette {0}.
+Rename	Changer le nom
+Palette name	Nom de la palette
+Delete the palette	Supprimer la palette
+
+# brisa/Crop
+Free	Libre
+As it is	Tel quel
+Square	Carré
+Comic	BD
+Cancel	Annuler
+Use this canvas	Utiliser cette toile
+up to {0} layers	jusqu'à {0} calques
+too large for the layers of this drawing	trop grande pour les calques de ce dessin
+This canvas does not fit in memory with the layers you have. Merge some or choose a smaller one.	Cette toile ne tient pas en mémoire avec vos calques. Fusionnez-en ou choisissez une toile plus petite.
+
+# brisa/Fast
+New layer	Nouveau calque
+Flip the canvas	Retourner la toile
+Clear layer	Effacer le calque
+Reference	Référence
+Duplicate layer	Dupliquer le calque
+Merge with the one below	Joindre à celui du dessous
+Fill layer	Remplir le calque
+Alpha lock	Verrouiller l'alpha
+Invert colors	Inverser les couleurs
+Fit to the screen	Ajuster à l'écran
+Swap the two colors	Échanger les deux couleurs
+Hue and brightness	Teinte et luminosité
+Guides	Guides
+Hide the bars	Masquer les barres
+Close the quick menu	Fermer le menu rapide
+Hold one of them to change it	Maintenez-en un pour le remplacer
+What goes here	Ce qui va ici
+Layer duplicated	Calque dupliqué
+There is no layer below this one.	Il n'y a pas de calque sous celui-ci.
+Not enough memory to merge. Save and try with fewer layers.	Pas assez de mémoire pour fusionner. Enregistrez et essayez avec moins de calques.
+Layers merged	Calques réunis
+The brush only paints where there is ink already	Le pinceau ne peint que là où il y a déjà de l'encre
+The brush paints on the whole layer	Le pinceau peint sur tout le calque
+Hue, saturation and brightness	Teinte, saturation et luminosité
+
+# brisa/Form
+Line	Ligne
+Arc	Arc
+Circle	Cercle
+Lines	Lignes
+Triangle	Triangle
+Quadrilateral	Quadrilatère
+Shape	Figure
+
+# brisa/Frames
+Loop	En boucle
+Back and forth	Aller-retour
+Once	Une fois
+Play the animation	Lire l'animation
+New frame	Nouvelle image
+Animation settings	Réglages de l'animation
+background	fond
+foreground	premier plan
+\s×{0}	\s×{0}
+Frame {0}	Image {0}
+This canvas holds {0} layers.	Cette toile accepte {0} calques.
+Not enough memory for another frame.	Pas assez de mémoire pour une image de plus.
+Frame	Image
+Stays on the screen for	Reste à l'écran pendant
+\sbeat(s)	\stemps
+Duplicate	Dupliquer
+One place earlier	Une place avant
+One place later	Une place après
+Frames per second	Images par seconde
+Onion skin frames	Voisines affichées
+Onion skin opacity	Force des voisines
+First frame is the background	La première est le fond
+It stays still behind the others.	Elle reste fixe derrière toutes les autres.
+Last frame stays in front	La dernière reste devant
+It stays still over the others.	Elle reste fixe devant toutes les autres.
+Export as video	Exporter en vidéo
+Export as GIF	Exporter en GIF
+Close the animation	Fermer l'animation
+The frames stay as layers.	Les images restent des calques.
+Draw at least two frames. The + makes the next one.	Dessinez au moins deux images. Le + crée la suivante.
+Not enough memory to play. Export as video to watch it.	Pas assez de mémoire pour la lecture. Exportez en vidéo pour la voir.
+
+# brisa/Gallery
+Home	Accueil
+All drawings	Tous les dessins
+Drawings	Dessins
+Rename the stack	Changer le nom de la pile
+Select several	En sélectionner plusieurs
+Import a file	Importer un fichier
+New~2	Nouveau
+Stop selecting	Arrêter la sélection
+Tap the drawings	Touchez les dessins
+\schosen	\schoisi
+\schosen~2	\schoisis
+All	Tous
+Stack	Pile
+Make a comic	En faire une BD
+Tap the drawings first	Touchez d'abord les dessins
+did not open	ne s'est pas ouvert
+Stack  ·  {0}{1}	Pile  ·  {0}{1}
+\sdrawing	\sdessin
+\sdrawings	\sdessins
+Stack {0}	Pile {0}
+Open	Ouvrir
+Make a comic~2	En faire une BD
+Undo the stack	Défaire la pile
+Undoing only separates the drawings: they go back to the gallery.	Cela sépare seulement les dessins : ils reviennent dans la galerie.
+Put in a stack	Mettre dans une pile
+New stack	Nouvelle pile
+Stack name	Nom de la pile
+Remove from the stack	Sortir de la pile
+Brisa, the fox	Brisa, la renarde
+To play with	Pour essayer
+Brisa, the fox. Example with layers	Brisa, la renarde. Exemple avec calques
+Remove the example from here?	Retirer l'exemple d'ici ?
+It comes back in New, at the end of the list.	Il revient dans Nouveau, à la fin de la liste.
+This drawing closed the app	Ce dessin a fermé l'app
+It happened the last two times it was open. It may need more memory than the tablet has free: close other apps, or turn the tablet off and on, and try again. Nothing was deleted.	C'est arrivé les deux dernières fois qu'il était ouvert. Il demande peut-être plus de mémoire que la tablette n'en a : fermez d'autres apps, ou éteignez et rallumez la tablette, puis réessayez. Rien n'a été supprimé.
+Open anyway	Ouvrir quand même
+Not now	Pas maintenant
+Move to another stack	Changer de pile
+Use on the lock screen	Utiliser sur l'écran de verrouillage
+This drawing could not be used. Open it and save it again.	Impossible d'utiliser ce dessin. Ouvrez-le et enregistrez-le à nouveau.
+Keep a copy of the project	Garder une copie du projet
+To share it as PNG, PSD or video, open the drawing and tap the wrench, at the top.	Pour l'envoyer en PNG, PSD ou vidéo, ouvrez le dessin et touchez l'outil, en haut.
+Could not rename.	Impossible de changer le nom.
+Duplicating…	Duplication…
+{0} copy	{0} copie
+Could not duplicate. Check whether there is room on the tablet.	Duplication impossible. Vérifiez s'il reste de la place sur la tablette.
+Delete “{0}”?	Supprimer « {0} » ?
+Delete {0} drawings?	Supprimer {0} dessins ?
+This cannot be undone. To keep it, make a copy of the project first.	Pas de retour possible. Pour le garder, faites d'abord une copie du projet.
+The pages go in by order of name:\n	Les pages entrent par ordre de nom :\n
+\n… and\s	\n… et\s
+Choose the title	Choisir le titre
+Comic title	Titre de la BD
+Title	Titre
+My comic	Ma BD
+Putting the comic together…	Montage de la BD…
+Page 1 of {0}	Page 1 sur {0}
+Page {0} of {1}	Page {0} sur {1}
+Could not put the comic together. Check whether there is room on the tablet.	Montage de la BD impossible. Vérifiez s'il reste de la place sur la tablette.
+Your comic is in the library	Votre BD est dans la bibliothèque
+“{0}” shows up in CloudPanels, with the ones that are on this tablet.	« {0} » apparaît dans CloudPanels, avec celles de cette tablette.
+Read now	Lire maintenant
+Stay here	Rester ici
+Tablet upright	Tablette debout
+Fills the screen. Good to start with.	Remplit l'écran. Bien pour commencer.
+Tablet sideways	Tablette couchée
+Fills the screen on its side.	Remplit l'écran tourné.
+Comic page	Page de BD
+With the panels ready, if you like.	Avec les cases prêtes, si vous voulez.
+For Instagram.	Pour Instagram.
+Portrait for the phone	Portrait pour le téléphone
+Stories and wallpapers.	Stories et fonds d'écran.
+A5 sheet	Feuille A5
+For small prints.	Pour imprimer en petit.
+A4 sheet	Feuille A4
+For printing. Few layers.	Pour imprimer. Peu de calques.
+Light	Légère
+Many layers, fast strokes.	Beaucoup de calques, trait rapide.
+New canvas	Nouvelle toile
+{0} × {1}   ·   {2} layers\n{3}	{0} × {1}   ·   {2} calques\n{3}
+Another size	Autre taille
+From a photo	À partir d'une photo
+The fox example	L'exemple de la renarde
+Too large for this tablet.	Trop grande pour cette tablette.
+Up to {0} layers.{1}	Jusqu'à {0} calques.{1}
+\sA smaller canvas holds more.	\sUne toile plus petite en accepte plus.
+Width	Largeur
+Height	Hauteur
+Drawing {0}	Dessin {0}
+Import	Importer
+Brisa projects (.cpstudio), PSD files from Procreate or Photoshop, with their layers, images, brushes (.brush and .brushset) and palettes (.swatches) from Procreate.	Projets Brisa (.cpstudio), fichiers PSD de Procreate ou de Photoshop, avec leurs calques, images, pinceaux (.brush et .brushset) et palettes (.swatches) de Procreate.
+Choose the file	Choisir le fichier
+Opening the image…	Ouverture de l'image…
+This image did not open. Try PNG or JPG.	Cette image ne s'est pas ouverte. Essayez en PNG ou JPG.
+\sand\s	\set\s
+New brush	Nouveau pinceau
+{0} new brushes	{0} nouveaux pinceaux
+{0}.\n\nThey are in the studio, under Brushes, My brushes. The stroke is close to the one in Procreate, not the same: you can fine-tune each one in the workshop.	{0}.\n\nIls sont dans l'atelier, dans Pinceaux, Mes pinceaux. Le trait ressemble à celui de Procreate, sans être identique : vous pouvez affiner chacun d'eux.
+Got it	Compris
+Importing…	Import…
+Reading the file. Large ones take a while.	Lecture du fichier. Les gros prennent un moment.
+Imported	Importé
+This drawing is too large for the memory of the tablet.	Ce dessin est trop grand pour la mémoire de la tablette.
+This PSD uses another kind of color. Save it as 8-bit RGB and try again.	Ce PSD utilise un autre type de couleur. Enregistrez-le en RVB 8 bits et réessayez.
+I did not recognize this file, or it is too large for the tablet.	Je n'ai pas reconnu ce fichier, ou il est trop grand pour la tablette.
+New palette~2	Nouvelle palette
+{0}.\n\nIt is in the studio: tap the color, at the top, and then Palettes.	{0}.\n\nElle est dans l'atelier : touchez la couleur, en haut, puis Palettes.
+
+# brisa/Guide
+Off	Désactivé
+Grid	Grille
+Isometric	Isométrique
+Perspective	Perspective
+Symmetry	Symétrie
+Vertical	Verticale
+Horizontal	Horizontale
+Quadrant	Quadrant
+Radial	Radiale
+
+# brisa/Help
+The three tools	Les trois outils
+Brush, smudge and eraser are up there. Tap once to use one. Tap the lit one again to choose another brush: there are 48, and you can make your own.	Pinceau, estompe et gomme sont en haut. Touchez une fois pour utiliser. Touchez encore celui qui est allumé pour choisir un autre pinceau : il y en a 48, et vous pouvez créer les vôtres.
+The two bars on the side	Les deux barres du côté
+The top one changes the size, the bottom one the opacity. Drag. To go slower, move your finger away from the bar.	Celle du haut change la taille, celle du bas l'opacité. Faites glisser. Pour aller plus lentement, éloignez le doigt de la barre.
+Two fingers move the canvas	Deux doigts commandent la toile
+With two fingers you move, rotate and zoom. A tap with two undoes, a tap with three redoes. A quick pinch shows the whole canvas.	Avec deux doigts, vous déplacez, tournez et agrandissez. Un toucher à deux annule, à trois rétablit. Un pincement rapide montre toute la toile.
+Wait at the end of the stroke	Attendez à la fin du trait
+Did a line or a circle come out crooked? Do not lift your finger: in half a second it becomes perfect. To fill, drag the color circle onto the canvas.	Une ligne ou un cercle de travers ? Ne levez pas le doigt : en une demi-seconde, il devient parfait. Pour remplir, glissez le rond de couleur sur la toile.
+Sketch on one layer, ink on another and put the colors below. Each one has opacity, blending and a mask. Tap the one in use to see the rest.	Faites l'esquisse sur un calque, l'encrage sur un autre et les couleurs en dessous. Chacun a son opacité, sa fusion et son masque. Touchez celui en cours pour voir le reste.
+Skip	Passer
+{0} of {1}	{0} sur {1}
+Draw	Dessiner
+Next	Suivant
+Ink	Encrage
+Sketch	Esquisse
+
+# brisa/Letter
+Comics	BD
+Bold comics	BD grasse
+Impact	Impact
+Modern	Moderne
+Book	Livre
+Typewriter	Machine à écrire
+No balloon	Sans bulle
+Speech	Parole
+Thought	Pensée
+Shout	Cri
+Narration	Narration
+Whisper	Chuchotement
+Balloon	Bulle
+Write here	Écrivez ici
+Without words there is no text.	Sans mots, pas de texte.
+Font	Police
+Write	Écrire
+Import another	En importer une autre
+Left	Gauche
+Center	Centre
+Right	Droite
+CAPITALS	MAJUSCULES
+This file is not a .ttf or .otf font.	Ce fichier n'est pas une police .ttf ou .otf.
+Could not import this font.	Impossible d'importer cette police.
+With a tail	Avec une queue
+Pull the blue dot to whoever is speaking.	Tirez le point bleu vers celui qui parle.
+Outline	Contour
+Text~2	Texte
+Border	Bord
+Tap one of them to give it the color in your hand. Choose the color in the circle up there.	Touchez l'une d'elles pour lui donner la couleur que vous avez en main. Choisissez-la dans le rond, en haut.
+Color: {0}	Couleur : {0}
+Line spacing	Entre les lignes
+Letter border	Contour des lettres
+
+# brisa/Mirror
+Mirror the reference	Refléter la référence
+Close the reference	Fermer la référence
+Reference size	Taille de la référence
+Tap Image to choose	Touchez Image pour choisir
+
+# brisa/Move
+Uniform	Uniforme
+Distort	Distordre
+Warp	Déformer
+There is nothing from this layer in the selection.	Il n'y a rien de ce calque dans la sélection.
+This layer is empty.	Ce calque est vide.
+Not enough memory to move this.	Pas assez de mémoire pour déplacer ceci.
+Flip	Miroir
+Upside down	Tête en bas
+Rotate 45°	Tourner de 45°
+Fit	Ajuster
+Snap	Aimanter
+Pixels	Pixels
+Soft	Doux
+Reset	Rétablir
+Not enough memory to finish.	Pas assez de mémoire pour finir.
+
+# brisa/Out
+Exporting…	Exportation…
+Preparing	Préparation
+Not enough memory to export this. Close and open the drawing, then try again.	Pas assez de mémoire pour exporter. Fermez et rouvrez le dessin, puis réessayez.
+Could not export. Check whether there is room on the tablet.	Exportation impossible. Vérifiez s'il reste de la place sur la tablette.
+{0}\n\nIt is in {1}, in the memory of the tablet.	{0}\n\nC'est dans {1}, dans la mémoire de la tablette.
+Send to another device	Envoyer à un autre appareil
+Close	Fermer
+Send with	Envoyer avec
+The tablet has no way to send it. The file is still in the folder.	La tablette n'a rien pour l'envoyer. Le fichier reste dans le dossier.
+The device did not open the folder chooser.	L'appareil n'a pas ouvert le choix du dossier.
+Exported	Exporté
+Could not save it there.	Impossible de l'enregistrer là.
+On this Android, export as PSD to take the layers.	Sur cet Android, exportez en PSD pour garder les calques.
+Exporting the layers…	Exportation des calques…
+{0} in {1}/{2}.	{0} dans {1}/{2}.
+
+# brisa/Pages
+No panels	Sans cases
+4 panels	4 cases
+6 panels	6 cases
+Opening and 3	Ouverture et 3
+Column and 3	Colonne et 3
+3 strips	3 bandes
+
+# brisa/Psd
+Background	Fond
+Layer	Calque
+Group {0}	Groupe {0}
+
+# brisa/Reel
+The film starts when you draw. Make a few strokes and come back here.	Le film commence quand vous dessinez. Faites quelques traits et revenez ici.
+Close the film	Fermer le film
+The drawing being made	Le dessin en train de naître
+Play or stop	Lire ou arrêter
+
+# brisa/Rule
+Spacing	Espacement
+Parts	Parties
+Rotate instead of mirroring	Tourner au lieu de refléter
+Tap the canvas to place a vanishing point, up to three. Drag to move them.	Touchez la toile pour poser un point de fuite, trois au plus. Glissez pour les déplacer.
+Remove the last point	Retirer le dernier point
+Line strength	Force de la ligne
+Guide color	Couleur du guide
+Repeat the stroke	Répéter le trait
+Guide the stroke	Guider le trait
+What you do on one side shows up on the other.	Ce que vous faites d'un côté apparaît de l'autre.
+The stroke follows the lines of the guide.	Le trait suit les lignes du guide.
+Assistant	Assistant
+
+# brisa/Shelf
+Brushes	Pinceaux
+New brush~2	Nouveau pinceau
+A copy of the one in use	Une copie de celui en cours
+My brush	Mon pinceau
+A stamp, made from an image	Un tampon, à partir d'une image
+Import brushes from Procreate	Importer des pinceaux de Procreate
+For the stamp, a dark drawing on a light background works, or one with a transparent background. From Procreate, .brush and .brushset files work: the shape, the paper and the main numbers come along, and the stroke is similar.	Pour le tampon, un dessin foncé sur fond clair convient, ou avec un fond transparent. De Procreate, les fichiers .brush et .brushset conviennent : la forme, le papier et les principaux nombres viennent avec, et le trait est ressemblant.
+I found no brushes in this file.	Je n'ai pas trouvé de pinceaux dans ce fichier.
+{0} new brushes in My brushes	{0} nouveaux pinceaux dans Mes pinceaux
+Adjust {0}	Régler {0}
+Round	Rond
+Charcoal	Fusain
+Bristles	Soies
+Splatter	Éclaboussure
+Flat	Plat
+Spray	Aérosol
+Leaf	Feuille
+Spark	Étincelle
+Grass	Herbe
+Cloud	Nuage
+Bubble	Bulle
+Ink~2	Encre
+Oil	Huile
+Strands	Fils
+Smooth	Lisse
+Paper	Papier
+Rough paper	Papier épais
+Fabric	Tissu
+Grain	Grain
+Halftone	Trame de points
+Hatching	Hachures
+Wood	Bois
+Stain	Tache
+Plaster	Plâtre
+Weave	Tissage
+Scribble here to try it.	Gribouillez ici pour essayer.
+Shape~2	Forme
+Hardness	Dureté
+Flatness	Aplatissement
+Angle	Angle
+Follow the stroke	Suivre le trait
+The shape turns with the direction of the hand.	La forme tourne avec la direction de la main.
+Stroke	Trait
+Space between marks	Espace entre les marques
+Scatter	Disperser
+Steady the hand	Stabiliser la main
+Marks per step	Marques par pas
+Tips	Pointes
+Taper at the start	Affiner au début
+Taper at the end	Affiner à la fin
+Size at the tip	Taille à la pointe
+Strength at the tip	Force à la pointe
+How much shows	Visibilité
+Paper size	Taille du papier
+Paper contrast	Contraste du papier
+Relief	Relief
+The ink only takes on the high parts of the paper, like pencil and chalk.	L'encre ne prend que sur les hauts du papier, comme le crayon et la craie.
+Flow	Flux
+Stroke transparency	Transparence du trait
+Single coat	Une seule couche
+The stroke does not get darker where it passes twice.	Le trait ne fonce pas là où il passe deux fois.
+Mix with what is below	Mélanger avec ce qui est dessous
+Pull the color from below	Tirer la couleur du dessous
+Brush blending	Fusion du pinceau
+Blending	Fusion
+Variation	Variation
+Strength	Force
+Rotation	Rotation
+Hand speed	Vitesse de la main
+This tablet's pen does not feel pressure. Speed plays that part: to the left, faster gets thinner or lighter.	Le stylet de cette tablette ne sent pas la pression. La vitesse joue ce rôle : vers la gauche, plus vite devient plus fin ou plus pâle.
+Changes the size	Change la taille
+Changes the strength	Change la force
+Limits	Limites
+Smallest size	Taille minimale
+Largest size	Taille maximale
+Brush name	Nom du pinceau
+Drawings made with it do not change.	Les dessins faits avec lui ne changent pas.
+Make another from this one	En faire un autre à partir de celui-ci
+Save as my brush	Enregistrer comme mon pinceau
+“{0}” is in My brushes	« {0} » est dans Mes pinceaux
+Back to how it was	Revenir comme avant
+Adjusted only until you change brushes. To keep it, use Save as my brush.	Réglé seulement jusqu'à ce que vous changiez de pinceau. Pour le garder, utilisez Enregistrer comme mon pinceau.
+The original one	Celle d'origine
+Paper from an image	Papier d'une image
+Shape from an image	Forme d'une image
+Try it here	Zone d'essai
+
+# brisa/Slate
+Drawing canvas	Toile de dessin
+Not enough memory. Merge layers or use a smaller canvas.	Pas assez de mémoire. Fusionnez des calques ou prenez une toile plus petite.
+
+# brisa/Stack
+Select several~2	En sélectionner plusieurs
+This canvas holds {0} layers. Merge some, or use a smaller canvas.	Cette toile accepte {0} calques. Fusionnez-en, ou prenez une toile plus petite.
+Group	Grouper
+Merge	Fusionner
+Choose at least two layers.	Choisissez au moins deux calques.
+To merge, the layers must be next to each other in the list.	Pour les fusionner, les calques doivent se suivre dans la liste.
+One layer has to stay.	Un calque doit rester.
+Group name	Nom du groupe
+Merge the group into one layer	Fusionner le groupe en un calque
+Undo the group	Défaire le groupe
+Hide\s	Masquer\s
+Show\s	Afficher\s
+alpha locked	alpha verrouillé
+locked	verrouillé
+reference	référence
+Blending and opacity of {0}	Fusion et opacité de {0}
+Mask	Masque
+Remove the mask from {0}	Retirer le masque de {0}
+Mask of {0}	Masque de {0}
+Black hides, white shows	Le noir cache, le blanc montre
+Background color	Couleur du fond
+the background	le fond
+Use the color in your hand	Utiliser la couleur en main
+White	Blanc
+Black	Noir
+Layer name	Nom du calque
+Select the drawing	Sélectionner le dessin
+Merge with the one below~2	Fusionner vers le bas
+Group with the one below	Grouper vers le bas
+Not enough memory for the mask.	Pas assez de mémoire pour le masque.
+Paint in black what you want to hide	Peignez en noir ce que vous voulez cacher
+Remove from the group	Sortir du groupe
+Alpha lock~2	Verrouiller la transparence
+The brush only paints where there is ink already.	Le pinceau ne peint que là où il y a déjà de l'encre.
+Clip to the one below	Écrêter sur celui du dessous
+It only shows where the layer below has ink.	N'apparaît que là où le calque du dessous a de l'encre.
+Reference layer	Calque de référence
+The bucket and the automatic selection look at its outlines.	Le pot et la sélection automatique regardent ses contours.
+Lock	Verrouiller
+Nobody touches it by accident.	Personne n'y touche par accident.
+
+# brisa/Tune
+Color balance	Balance des couleurs
+Curves	Courbes
+Gradient map	Courbe de dégradé
+Recolor	Recolorer
+Posterize	Postériser
+Blur	Flou
+Gaussian blur	Flou gaussien
+Motion blur	Flou de mouvement
+Zoom blur	Flou de zoom
+Effects	Effets
+Sharpen	Netteté
+Noise	Bruit
+Bloom	Lueur
+Glitch	Glitch
+Chromatic aberration	Aberration chromatique
+Move the ink	Bouger l'encre
+Liquify	Fluidité
+Clone	Cloner
+Slide on the canvas to adjust	Glissez sur la toile pour régler
+See how it was	Voir comme avant
+With the brush	Au pinceau
+Shadows	Ombres
+Midtones	Tons moyens
+Highlights	Lumières
+Cyan  ·  Red	Cyan  ·  Rouge
+Magenta  ·  Green	Magenta  ·  Vert
+Yellow  ·  Blue	Jaune  ·  Bleu
+All~2	Tout
+Tap the line to add a point. Two taps on a point remove it.	Touchez la ligne pour créer un point. Deux touchers sur le point le retirent.
+Your two	Vos deux
+Your two colors	Vos deux couleurs
+How much	Combien
+Tap the color on the canvas that should change. It becomes the color in your hand.	Touchez sur la toile la couleur à changer. Elle devient celle que vous avez en main.
+Similar ones	Proches
+Tones	Tons
+Distance	Distance
+Direction	Direction
+Turbulence	Turbulence
+Colored	Coloré
+Colored noise	Bruit coloré
+Light~2	Lumière
+Reach	Portée
+Only the lightest	Seulement le plus clair
+Stripes	Bandes
+Wave	Onde
+Signal	Signal
+In color	En couleurs
+One ink	Une seule encre
+From the center	Depuis le centre
+To one side	Vers un côté
+Sideways	De côté
+Downwards	Vers le bas
+Paint where the adjustment should show. Here to finish	Peignez là où l'effet doit apparaître. Ici pour finir
+Curve	Courbe
+Night	Nuit
+Sea	Mer
+Sepia	Sépia
+Two inks	Deux encres
+Ember	Braise
+Black and white	Noir et blanc
+Push	Pousser
+Twirl	Tourner
+Twirl the other way	Tourner dans l'autre sens
+Pinch	Pincer
+Inflate	Gonfler
+Crystals	Cristaux
+Undo little by little	Annuler peu à peu
+Drag the ring to the source and paint. Here to finish	Glissez l'anneau sur la source et peignez. Ici pour finir
+
+# brisa/Work
+Normal	Normal
+Multiply	Produit
+Darken	Obscurcir
+Color burn	Densité couleur +
+Linear burn	Densité linéaire +
+Darker color	Couleur plus foncée
+Lighten	Éclaircir
+Screen	Superposition
+Color dodge	Densité couleur -
+Lighter color	Couleur plus claire
+Overlay	Incrustation
+Soft light	Lumière tamisée
+Hard light	Lumière crue
+Vivid light	Lumière vive
+Linear light	Lumière linéaire
+Pin light	Lumière ponctuelle
+Hard mix	Mélange maximal
+Difference	Différence
+Exclusion	Exclusion
+Subtract	Soustraire
+Divide	Diviser
+Luminosity	Luminosité
+N	N
+M	P
+Dk	Ob
+CB	C+
+LB	L+
+DC	Cf
+Lt	Éc
+S	S
+CD	C-
+Ad	A
+LC	Cc
+O	I
+SL	LT
+HL	LC
+VL	LV
+LL	LL
+PL	LP
+HM	MM
+Df	D
+Ex	Ex
+Sb	So
+Dv	Di
+Hu	T
+Sa	Sa
+C	C
+Lm	L
+Layer {0}	Calque {0}
+Invalid or very large file	Fichier invalide ou trop grand
+Group~2	Groupe
+Scenery	Décor
+My strokes	Mes traits
+
+# cloude/Again
+Changing the language…	Changement de langue…
+
+# cloude/Bits
+Battery and Wi-Fi	Batterie et Wi-Fi
+
+# cloude/Board
+Delete the last number	Effacer le dernier chiffre
+{0} numbers	{0} chiffres
+\sof {0}	\ssur {0}
+Pattern	Schéma
+
+# cloude/Care
+Press the tablet's home button to choose the screen.	Appuyez sur le bouton d'accueil de la tablette pour choisir l'écran.
+Use as the tablet's system	Utiliser comme système de la tablette
+The tablet starts straight into {0}. The home button also comes back here, from anywhere.	La tablette s'allume directement dans {0}. Le bouton d'accueil y revient aussi, de partout.
+Android will ask which screen to use. Choose {0} and then “{1}”.	Android va demander quel écran utiliser. Choisissez {0} puis « {1} ».
+Always	Toujours
+The Samsung home stays on the tablet. To go back to it, open Settings and tap Back to the Samsung home.	L'accueil de Samsung reste sur la tablette. Pour y revenir, ouvrez Réglages et touchez Revenir à l'accueil de Samsung.
+Continue	Continuer
+Back to the Samsung home?	Revenir à l'accueil de Samsung ?
+Your comics, drawings and notes stay as they are. {0} will open from its icon.	Vos BD, dessins et notes restent tels quels. {0} s'ouvrira par son icône.
+Go back	Revenir
+Read along with the iPad	Lire en même temps que l'iPad
+Sign in with your CloudPanels sync email and password, the same ones as on the iPad. A comic you leave on one device opens on the other at the same page.	Connectez-vous avec l'e-mail et le mot de passe de la synchronisation de CloudPanels, les mêmes que sur l'iPad. La BD arrêtée sur un appareil s'ouvre sur l'autre à la même page.
+Email	E-mail
+Password	Mot de passe
+Fill in the email and the password.	Remplissez l'e-mail et le mot de passe.
+Signing in…	Connexion…
+Sign in	Se connecter
+The password is not kept on the tablet. CloudPanels on the iPad is not changed.	Le mot de passe n'est pas gardé sur la tablette. Le CloudPanels de l'iPad n'est pas modifié.
+Update now	Mettre à jour maintenant
+Updating…	Mise à jour…
+Send to the iPad what I read here	Envoyer à l'iPad ce que je lis ici
+Only the page of each comic is sent.	Seule la page de chaque BD est envoyée.
+Send to the iPad	Envoyer à l'iPad
+Sign out on this tablet	Se déconnecter sur cette tablette
+Sign out?	Se déconnecter ?
+This tablet stops following the iPad. Nothing is deleted, here or there.	Cette tablette cesse de suivre l'iPad. Rien n'est supprimé, ni ici ni là-bas.
+Sign out	Se déconnecter
+Signed out on this tablet	Compte déconnecté sur cette tablette
+The pages where you stopped on the iPad already count here.	Les pages où vous vous êtes arrêté sur l'iPad comptent déjà ici.
+Do you want what you read here to show up on the iPad too? Only the page of each comic is sent: your collections and the rest stay as they are.	Voulez-vous que ce que vous lisez ici apparaisse aussi sur l'iPad ? Seule la page de chaque BD est envoyée : vos collections et le reste ne changent pas.
+Yes, both ways	Oui, dans les deux sens
+Tablet and iPad on the same page	Tablette et iPad à la même page
+Only bring from the iPad to here	Seulement de l'iPad vers ici
+Update {0}	Mettre à jour {0}
+Searching…	Recherche…
+You already have the newest version.	Vous avez déjà la version la plus récente.
+There is a new version: {0} ({1}), {2} MB. Your comics, drawings and pages stay as they are.	Il y a une nouvelle version : {0} ({1}), {2} Mo. Vos BD, dessins et pages restent tels quels.
+Download and install	Télécharger et installer
+Downloading   ·   {0}%	Téléchargement   ·   {0}%
+Open the file in the Download/CloudPanels folder to install.	Ouvrez le fichier dans le dossier Download/CloudPanels pour l'installer.
+Android asks before installing. Tap “{0}”.	Android demande avant d'installer. Touchez « {0} ».
+Install	Installer
+Maintenance	Maintenance
+Checking the tablet and the card…	Examen de la tablette et de la carte…
+Test the connections	Tester les connexions
+Testing…	Test en cours…
+MEGA: {0}\niPad account: {1}	MEGA : {0}\nCompte de l'iPad : {1}
+See why it closed by itself	Voir pourquoi elle s'est fermée
+See where the screen froze	Voir où l'écran s'est figé
+Clear what was kept to open fast	Effacer ce qui est gardé pour ouvrir vite
+Clean. The comics saved on the card stay.	C'est propre. Les BD enregistrées sur la carte restent.
+Android settings	Réglages d'Android
+Choose the home screen	Choisir l'écran d'accueil
+Android screen lock	Verrouillage d'écran d'Android
+This screen can be shown to someone else: it has no titles, folders or links.	Cet écran peut être montré à quelqu'un d'autre : aucun titre, dossier ni lien n'y figure.
+Why it closed	Pourquoi elle s'est fermée
+Where the screen froze	Où l'écran s'est figé
+Take a photo of this screen with your phone and show it to whoever looks after the app. No titles, folders or links appear here.	Prenez cet écran en photo avec votre téléphone et montrez-la à la personne qui s'occupe de l'app. Aucun titre, dossier ni lien n'apparaît ici.
+Send by Bluetooth or email	Envoyer par Bluetooth ou e-mail
+No app to send with. Take a photo of the screen.	Aucune app pour l'envoyer. Prenez l'écran en photo.
+Look for a new version	Chercher une nouvelle version
+Delete this record	Supprimer ce relevé
+Deleted	Supprimé
+
+# cloude/Desk
+This part is not in the app.	Cette partie n'est pas dans l'app.
+New: lock screen	Nouveau : écran de verrouillage
+The tablet can now lock, with a picture of yours, a number code or a drawn pattern.	La tablette peut maintenant se verrouiller, avec une image à vous, un code à chiffres ou un schéma dessiné.
+Choose how to open	Choisir comment ouvrir
+It is in Settings, Lock screen.	C'est dans Réglages, Écran de verrouillage.
+New: your MEGA in here	Nouveau : votre MEGA ici
+Now you sign in to MEGA with your email and password, as in CloudPanels on the iPad, and choose the folder right on the tablet. The QR code and the link still work.	Vous entrez maintenant dans MEGA avec l'e-mail et le mot de passe, comme dans le CloudPanels de l'iPad, et vous choisissez le dossier sur la tablette. Le QR code et le lien marchent toujours.
+Sign in to MEGA	Se connecter à MEGA
+It is in Library, Add.	C'est dans Bibliothèque, Ajouter.
+Cloude	Cloude
+Sound	Son
+The app closed by itself twice. Tap to see.	L'app s'est fermée toute seule 2 fois. Touchez pour voir.
+New version of CLOUDE OS. Tap to update.	Nouvelle version de CLOUDE OS. Touchez pour mettre à jour.
+Along with the iPad   ·   {0}	Avec l'iPad   ·   {0}
+Library	Bibliothèque
+Read	Lire
+KEEP READING	CONTINUER LA LECTURE
+START HERE	COMMENCEZ ICI
+Your comics	Vos BD
+Page {0}{1}	Page {0}{1}
+From MEGA, from the tablet or from the memory card.	De MEGA, de la tablette ou de la carte mémoire.
+You stopped on the iPad	Arrêté sur l'iPad
+Start a new drawing	Commencez un nouveau dessin
+Continue the drawing	Continuer le dessin
+Notebooks	Carnets
+Nothing planned for today	Rien de prévu aujourd'hui
+Screen and sound	Écran et son
+Turn the screen off automatically	Éteindre l'écran tout seul
+After a while without touching the tablet.	Après un moment sans toucher la tablette.
+Rotate the screen with the tablet	Tourner l'écran avec la tablette
+Rotate the screen	Tourner l'écran
+Lock screen	Écran de verrouillage
+Picture, code or pattern	Image, code ou schéma
+Connections	Connexions
+No network	Aucun réseau
+Off~2	Désactivé
+Bluetooth	Bluetooth
+To bring files from the phone.	Pour recevoir des fichiers du téléphone.
+Reading	Lecture
+MEGA folders	Dossiers MEGA
+Sign in, choose folders or use a link.	Se connecter, choisir des dossiers ou utiliser un lien.
+Turn pages with the volume	Tourner les pages avec le volume
+Volume − goes forward and volume + goes back.	Volume − avance et volume + recule.
+Turn with the volume	Tourner avec le volume
+System	Système
+Back to the Samsung home	Revenir à l'accueil de Samsung
+CLOUDE OS stops opening by itself.	CLOUDE OS ne s'ouvre plus tout seul.
+It starts straight into CLOUDE OS, and the home button comes back here.	Elle s'allume directement dans CLOUDE OS, et le bouton d'accueil y revient.
+Update CLOUDE OS	Mettre à jour CLOUDE OS
+Version {0} ready to download.	Version {0} prête à télécharger.
+You are on {0}.	Vous avez la {0}.
+Language	Langue
+Date and time	Date et heure
+See the tutorial	Voir le tutoriel
+Memory, connections and what to do if something fails.	Mémoire, connexions et que faire si quelque chose cloche.
+{0} seconds	{0} secondes
+\sminute	\sminute
+\sminutes	\sminutes
+Storage	Espace
+Tablet	Tablette
+Card	Carte
+No memory card in the tablet.	Aucune carte mémoire dans la tablette.
+{0}   ·   {1} free of {2}	{0}   ·   {1} libres sur {2}
+
+# cloude/Films
+December	décembre
+Comics~2	BD
+Photos	Photos
+Work	Travail
+
+# cloude/Hand
+The pen, with the hand beside it	Le stylet, avec la main à côté
+Two fingers hold the canvas	Deux doigts tiennent la toile
+Three fingers together	Trois doigts ensemble
+{0} fingers together	{0} doigts ensemble
+Two fingers together	Deux doigts ensemble
+
+# cloude/Kit
+on	activé
+off	désactivé
+
+# cloude/Porch
+Slide to open	Glissez pour ouvrir
+Slide: it can open without the code now	Glissez : elle s'ouvre maintenant sans le code
+Opens by itself {0}	S'ouvre toute seule {0}
+Today	Aujourd'hui
+1 thing for today	1 chose aujourd'hui
+{0}, at {1}	{0}, à {1}
+today	aujourd'hui
+tomorrow	demain
+The tablet opened by itself, as it was asked to a day ago. The old code no longer works, and now you just slide.	La tablette s'est ouverte toute seule, comme demandé il y a un jour. L'ancien code ne vaut plus, il suffit maintenant de glisser.
+Enter your code	Entrez votre code
+Draw your pattern	Dessinez votre schéma
+Connect the stars	Reliez les étoiles
+I forgot	J'ai oublié
+Connect at least 4 dots.	Reliez au moins 4 points.
+You used the spare code. If you forgot your usual one, make a new one now.	Vous êtes entré avec le code de secours. Si vous avez oublié l'habituel, créez-en un nouveau maintenant.
+Wrong code.	Code incorrect.
+That is not the pattern.	Ce n'est pas ce schéma.
+\s1 more try.	\sEncore 1 essai.
+\s{0} more tries.	\sEncore {0} essais.
+Too many tries. Wait {0}.	Trop d'essais. Attendez {0}.
+Use the spare code	Utiliser le code de secours
+I no longer have that code	Je n'ai plus ce code
+Forgot the code?	Code oublié ?
+Forgot the pattern?	Schéma oublié ?
+When you made {0}, the tablet showed a spare code, with 8 numbers, for you to photograph with your phone. It opens the tablet too.	Quand vous avez créé {0}, la tablette a montré un code de secours, avec 8 chiffres, à prendre en photo avec le téléphone. Il ouvre aussi.
+the code	le code
+the pattern	le schéma
+Spare code	Code de secours
+The 8 numbers in the photo on your phone.	Les 8 chiffres de la photo sur votre téléphone.
+Ask to open	Demander l'ouverture
+Open without the code	Ouvrir sans le code
+To protect what is yours, the tablet waits 24 hours and then opens by itself. Nothing is deleted. If you remember it before that, just open it, and the request is canceled.	Pour protéger ce qui est à vous, la tablette attend 24 heures puis s'ouvre toute seule. Rien n'est supprimé. Si le code vous revient avant, entrez-le et la demande est annulée.
+The request has been made. The tablet opens by itself {0}. Nothing is deleted. If you remember it before that, just open it.	La demande est faite. La tablette s'ouvre toute seule {0}. Rien n'est supprimé. Si le code vous revient avant, entrez-le simplement.
+
+# cloude/Practice
+Make three strokes with the pen	Faites trois traits avec le stylet
+This way the app learns the size of its tip and stops mistaking it for a finger. No pen? Use a finger.	Ainsi, l'app apprend la taille de sa pointe et ne le confond plus avec le doigt. Sans stylet, utilisez un doigt.
+Tap with two fingers together	Touchez avec deux doigts ensemble
+A quick tap, anywhere on the canvas. The last stroke goes away: that is undo.	Un toucher rapide, n'importe où sur la toile. Le dernier trait disparaît : c'est annuler.
+Now, with three fingers together	Maintenant, avec trois doigts
+The stroke comes back: that is redo.	Le trait revient : c'est rétablir.
+Zoom in with two fingers	Agrandissez avec deux doigts
+Put both down and spread them, as on a photo. Closing your fingers moves the canvas away.	Posez les deux et écartez-les, comme sur une photo. En les rapprochant, la toile s'éloigne.
+Rotate with two fingers	Tournez avec deux doigts
+Put both down and turn, as if turning a sheet of paper on the table.	Posez les deux et tournez, comme une feuille sur la table.
+Pinch very quickly	Pincez très vite
+Close both fingers in a single move. The whole canvas comes back to the screen.	Refermez les deux doigts d'un seul geste. Toute la toile revient à l'écran.
+Rest your hand and make a stroke	Posez la main et tracez
+Rest your hand on the screen, as on paper, and make a stroke with the pen. Only the pen draws.	Posez la main sur l'écran, comme sur du papier, et faites un trait avec le stylet. Lui seul dessine.
+the pen	le stylet
+undo with two fingers	annuler avec deux doigts
+redo with three fingers	rétablir avec trois doigts
+zoom	agrandir
+rotate	tourner
+the whole canvas	toute la toile
+the resting hand	la main posée
+Numbers	Nombres
+{0} OF {1}	{0} SUR {1}
+It did not work, skip	Ça n'a pas marché, passer
+READY	PRÊT
+ALMOST	PRESQUE
+The gestures are working	Les gestes fonctionnent
+Missing: {0}	Il a manqué : {0}
+They work in drawings and in notebooks. Four fingers hide the buttons, and three fingers down open copy and paste.	Ils valent pour le dessin et les carnets. Quatre doigts masquent les boutons, et trois doigts vers le bas ouvrent copier et coller.
+Tap Numbers, up there, repeat the gesture on the canvas and send a photo of this screen to Claude. That is what helps fix it.	Touchez Nombres, en haut, refaites le geste sur la toile et envoyez une photo de cet écran à Claude. C'est ce qui permet de réparer.
+Start drawing	Commencer à dessiner
+Practice again	Recommencer
+Yes! Now I know your pen	Oui ! Je connais votre stylet
+Yes! It worked	Oui ! Ça a marché
+, no width	, sans largeur
+, width up to {0}	, largeur jusqu'à {0}
+Android took the touch for itself	Android a pris le toucher pour lui
+Touched: {0}{1}{2}, {3} ms	Contact : {0}{1}{2}, {3} ms
+\spoint, width\s	\spoint, largeur\s
+\spoints, widths\s	\spoints, largeurs\s
+Pen:\s	Stylet :\s
+I have not learned it yet	pas encore appris
+{0} wide, {1} strokes	{0} de large, {1} traits
+\nScreen:\s	\nÉcran :\s
+\nTouch\s	\nToucher\s
+: width\s	: largeur\s
+, largest\s	, maximum\s
+pen	stylet
+hand	main
+finger	doigt
+Practice canvas	Toile d'entraînement
+One stroke{0}, {1} long	Un trait{0}, {1} de long
+, with the hand resting	, avec la main posée
+One dot from the pen	Un point du stylet
+Pinch of {0} ms: {1}%, {2}°	Pincement de {0} ms : {1}%, {2}°
+
+# cloude/Quick
+Android on this device does not have that screen.	L'Android de cet appareil n'a pas cet écran.
+Quick panel	Panneau rapide
+Bluetooth off	Bluetooth désactivé
+Bluetooth on	Bluetooth activé
+Rotate	Rotation
+The screen stays as it is	L'écran reste comme il est
+The screen rotates with the tablet	L'écran tourne avec la tablette
+Lock~2	Verrouiller
+Warm light	Lumière chaude
+Wi-Fi did not answer from here. Use the Android screen, below.	Le Wi-Fi n'a pas répondu ici. Utilisez l'écran d'Android, ci-dessous.
+Open Android's Wi-Fi	Ouvrir le Wi-Fi d'Android
+The password for {0} was not accepted. Tap the network to try again.	Le mot de passe de {0} n'a pas été accepté. Touchez le réseau pour réessayer.
+Connected to {0}	Connecté à {0}
+Connecting to {0}…	Connexion à {0}…
+Looking for networks…	Recherche de réseaux…
+Tap a network to connect.	Touchez un réseau pour vous connecter.
+Connected	Connecté
+Connecting…	Connexion…
+Saved on this tablet	Enregistré sur cette tablette
+Needs a password	Demande un mot de passe
+Open~2	Ouvert
+The tablet is on this network.	La tablette est sur ce réseau.
+Forget this network	Oublier ce réseau
+Connect	Se connecter
+Enter the password again	Ressaisir le mot de passe
+Enter the password for this network. It is kept only in the tablet's Android.	Entrez le mot de passe de ce réseau. Il n'est gardé que dans l'Android de la tablette.
+Wi-Fi password	Mot de passe du Wi-Fi
+Show the password	Afficher le mot de passe
+The password has at least 8 letters or numbers	Le mot de passe a au moins 8 lettres ou chiffres
+Password too short	Mot de passe trop court
+The tablet could not save this network.	La tablette n'a pas pu enregistrer ce réseau.
+The network {0} did not answer. Get closer and try again.	Le réseau {0} n'a pas répondu. Rapprochez-vous et réessayez.
+
+# cloude/Sky
+The Guardian	Le Gardien
+In the clouds	Dans les nuages
+A picture of mine	Une image à moi
+
+# cloude/Smith
+Off. Choose a picture and how to open.	Désactivé. Choisissez une image et comment ouvrir.
+Slide to open~2	Glisser pour ouvrir
+With a number code	Avec un code à chiffres
+With a drawn pattern	Avec un schéma dessiné
+Enter the current code.	Entrez le code actuel.
+Draw the current pattern.	Dessinez le schéma actuel.
+Too many tries. Wait {0} s.	Trop d'essais. Attendez {0} s.
+Wrong code. Try again.	Code incorrect. Réessayez.
+That is not the pattern. Try again.	Ce n'est pas ce schéma. Réessayez.
+Slide	Glisser
+Code	Code
+As soon as the screen turns off	Dès que l'écran s'éteint
+1 minute later	1 minute après
+5 minutes later	5 minutes après
+30 minutes later	30 minutes après
+Nothing	Rien
+Only the time	Seulement l'heure
+The time and what it is	L'heure et ce que c'est
+The picture	L'image
+How to open	Comment ouvrir
+The tablet does not lock. Whoever turns it on is in.	La tablette ne se verrouille pas. Qui l'allume entre.
+The screen appears, and whoever slides is in. To protect what is yours, choose a code or a pattern.	L'écran apparaît, et qui glisse entre. Pour protéger ce qui est à vous, choisissez un code ou un schéma.
+Only those who know the {0}-number code get in.	N'entre que qui connaît le code à {0} chiffres.
+Only those who know the drawing that connects the dots get in.	N'entre que qui connaît le dessin qui relie les points.
+From the planner, show	De l'agenda, montrer
+For anyone who looks at the locked screen.	Pour qui regarde l'écran verrouillé.
+Show the line	Montrer le tracé
+When off, nobody sees what you draw.	Désactivé, personne ne voit ce que vous dessinez.
+Lock now to see it	Verrouiller maintenant, pour voir
+Change the code	Changer le code
+Change the pattern	Changer le schéma
+Get a new spare code	Voir un nouveau code de secours
+The previous spare code no longer works	L'ancien code de secours ne vaut plus
+This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CLOUDE OS as the system.	Ainsi, l'écran protège CLOUDE OS. Pour verrouiller toute la tablette, utilisez CLOUDE OS comme système.
+Android is also asking for a password. To type only once, choose “{0}” in its screen lock.	Android demande aussi un mot de passe. Pour ne taper qu'une fois, choisissez « {0} » dans son verrouillage.
+None	Aucun
+Open Android's screen lock	Ouvrir le verrouillage d'Android
+, chosen	, choisie
+Use the one that is already here	Utiliser celle qui est déjà là
+Choose on the tablet	Choisir sur la tablette
+This tablet has nowhere to choose pictures from.	Cette tablette n'a rien pour choisir des images.
+A drawing of yours works too: in Draw, open the gallery, hold the drawing and tap Use on the lock screen.	Un dessin à vous convient aussi : dans Dessiner, ouvrez la galerie, maintenez le dessin et touchez Utiliser sur l'écran de verrouillage.
+Done. It is the lock screen picture now	Fait. C'est l'image de l'écran de verrouillage
+The picture is saved	L'image est gardée
+The lock screen is off. Do you want to choose how it opens now?	L'écran de verrouillage est désactivé. Voulez-vous choisir maintenant comment il s'ouvre ?
+Choose	Choisir
+Make a code	Créez un code
+Make a pattern	Créez un schéma
+From 4 to 8 numbers.	De 4 à 8 chiffres.
+Connect at least 4 dots, without lifting your finger or the pen.	Reliez au moins 4 points, sans lever le doigt ou le stylet.
+Too short. Connect at least 4 dots.	Trop court. Reliez au moins 4 points.
+Enter it again, to confirm.	Entrez-le à nouveau, pour confirmer.
+Draw it again, to confirm.	Dessinez-le à nouveau, pour confirmer.
+It was not the same. Start again.	Ce n'était pas pareil. Recommencez.
+Done. The tablet now asks for the code	Fait. La tablette demande maintenant le code
+Done. The tablet now asks for the pattern	Fait. La tablette demande maintenant le schéma
+Take a photo of this code	Prenez ce code en photo
+It is your spare code. If you ever forget, it opens the tablet. Take a photo with your phone now: it does not appear again.	C'est votre code de secours. Si vous oubliez un jour, il ouvre la tablette. Prenez-le en photo maintenant : il ne réapparaît pas.
+Spare code {0}	Code de secours {0}
+I took the photo	J'ai pris la photo
+You are in	Vous êtes entré
+Make a code~2	Créer un code
+Make a pattern~2	Créer un schéma
+
+# cloude/Tour
+This is CLOUDE OS	Voici CLOUDE OS
+The tablet now only does what you like: read your comics, draw and write. No stores, no notifications, no distractions.	La tablette ne fait plus que ce que vous aimez : lire vos BD, dessiner et écrire. Sans boutiques, sans notifications, sans distraction.
+Pick up where you left off	Reprenez où vous étiez
+Tap the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.	Touchez la BD ou le dessin sur l'écran d'accueil et reprenez à la même page, au même trait. Les petits boutons ouvrent tout le reste.
+Your comics come from MEGA	Vos BD viennent de MEGA
+Sign in with your MEGA email and password and choose the folder, or show the QR code of a link to the camera. The pages come little by little; to read without internet, save to the card.	Connectez-vous avec l'e-mail et le mot de passe de votre MEGA et choisissez le dossier, ou montrez le QR code d'un lien à la caméra. Les pages arrivent peu à peu ; pour lire sans internet, enregistrez sur la carte.
+Turn pages with a tap	Il suffit de toucher
+Tap the sides, or swipe. The controls appear in the middle. With two fingers you zoom in, and the small letters become sharp.	Touchez les côtés, ou glissez. Au milieu, les boutons apparaissent. À deux doigts, vous agrandissez, et les petites lettres deviennent nettes.
+Sign in with your CloudPanels sync account. Stop reading on one device and continue on the other, without looking for anything.	Connectez-vous au compte de synchronisation de CloudPanels. Arrêtez-vous sur un appareil et reprenez sur l'autre, sans rien chercher.
+Rest your hand and draw	Dessinez la main posée
+One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap with both undoes the last stroke.	Un doigt ou le stylet dessine. Deux doigts déplacent et agrandissent la toile. Un toucher rapide des deux annule le dernier trait.
+Write and plan your days	Écrivez et notez vos jours
+A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Un agenda par jour, semaine et mois, avec rappels. Des carnets pour écrire à la main, comme sur papier. Et des listes à cocher.
+Wi-Fi, light and sound at hand	Wi-Fi, lumière et son à portée
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Les boutons du bas s'occupent du réseau, de la luminosité, de la lumière chaude pour lire la nuit et du son. La touche Menu ouvre le même panneau.
+Only those you choose get in	N'entre que qui vous voulez
+Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Choisissez l'image de l'écran de verrouillage et comment l'ouvrir : en glissant, avec un code à chiffres ou avec un schéma dessiné.
+The tablet starts right here	La tablette s'allume ici
+Choose CLOUDE OS as the tablet's system. It starts straight into this screen, and the home button comes back here. You can undo it in Settings.	Choisissez CLOUDE OS comme système de la tablette. Elle s'allume directement sur cet écran, et le bouton d'accueil y revient. C'est réversible dans les Réglages.
+Next~2	Suivant
+Start	Commencer
+Sign in to MEGA now	Se connecter à MEGA maintenant
+Sign in now	Se connecter au compte maintenant
+Connect to Wi-Fi now	Se connecter au Wi-Fi maintenant
+Choose how to open now	Choisir comment ouvrir maintenant
+
+# notes/Agenda
+Planner	Agenda
+Search	Chercher
+Plan with the pen	Noter au stylet
+Add~3	Noter
+Before	Avant
+Day	Jour
+Week	Semaine
+Month	Mois
+{1} {0} to {3} {2}	du {0} {1} au {2} {3}
+{2} {0} to {1}	du {0} au {1} {2}
+{0} more	{0} de plus
+Lists	Listes
+Nothing to cross off	Rien à cocher
+Done:\s	Fait :\s
+To do:\s	À faire :\s
+Hours of the day	Heures du jour
+Page of the day	Page du jour
+Tap to write by hand	Touchez pour écrire à la main
+
+# notes/Bell
+and {0} more	et {0} de plus
+now, {0}	maintenant, {0}
+
+# notes/Books
+New notebook	Nouveau carnet
+A notebook has as many pages as you want, on the paper you want. Inside, a tap with two fingers undoes, and the volume button turns the page.	Un carnet a autant de pages que vous voulez, sur le papier que vous voulez. Dedans, un toucher à deux doigts annule, et le bouton de volume tourne la page.
+\spage	\spage
+\spages	\spages
+Notebook {0}	Carnet {0}
+New notebook~2	Nouveau carnet
+Cover	Couverture
+Cover color	Couleur de la couverture
+Paper: {0}, {1}	Papier : {0}, {1}
+Notebook paper	Papier du carnet
+Could not create it. Check whether there is room on the tablet.	Création impossible. Vérifiez s'il reste de la place sur la tablette.
+Notebook name	Nom du carnet
+Export as PDF	Exporter en PDF
+Delete the notebook	Supprimer le carnet
+Its {0} pages go with it, and this cannot be undone. To keep them, export as PDF first.	Ses {0} pages partent avec, sans retour possible. Pour les garder, exportez d'abord en PDF.
+Could not save. Check whether there is room on the tablet.	Enregistrement impossible. Vérifiez s'il reste de la place sur la tablette.
+
+# notes/Days
+January	janvier
+February	février
+March	mars
+April	avril
+May	mai
+June	juin
+July	juillet
+August	août
+September	septembre
+October	octobre
+November	novembre
+Sunday	dimanche
+Monday	lundi
+Tuesday	mardi
+Wednesday	mercredi
+Thursday	jeudi
+Friday	vendredi
+Saturday	samedi
+Sun	dim
+Mon	lun
+Tue	mar
+Wed	mer
+Thu	jeu
+Fri	ven
+Sat	sam
+Jan	janv
+Feb	févr
+Mar	mars
+Apr	avr
+May~2	mai
+Jun	juin
+Jul	juil
+Aug	août
+Sep	sept
+Oct	oct
+Nov	nov
+Dec	déc
+1	1er
+{1} {0}	{0} {1}
+{0}, {1}~2	{0} {1}
+{0} {1}	{0} {1}
+yesterday	hier
+{0}, {1}	{0} {1}
+New Year's Day	Jour de l'An
+Tiradentes	Tiradentes
+Labor Day	Fête du Travail
+Independence Day	Indépendance
+Our Lady of Aparecida	N.-D. d'Aparecida
+All Souls' Day	Jour des défunts
+Republic Day	Proclamation de la République
+Black Awareness Day	Conscience noire
+Christmas	Noël
+Carnival	Carnaval
+Ash Wednesday	Mercredi des Cendres
+Good Friday	Vendredi saint
+Easter	Pâques
+Corpus Christi	Fête-Dieu
+
+# notes/Editor
+No reminder	Sans rappel
+On the day, at 9 am	Le jour même, à 9 h
+1 day before, at 9 am	1 jour avant, à 9 h
+2 days before, at 9 am	2 jours avant, à 9 h
+At the time	À l'heure dite
+5 minutes before	5 minutes avant
+10 minutes before	10 minutes avant
+15 minutes before	15 minutes avant
+30 minutes before	30 minutes avant
+1 hour before	1 heure avant
+2 hours before	2 heures avant
+1 day before	1 jour avant
+2 days before	2 jours avant
+Check and save	Vérifiez et enregistrez
+Task	Tâche
+Appointment	Rendez-vous
+What is it?	Qu'est-ce que c'est ?
+Write what it is with the pen	Écrire ce que c'est au stylet
+Note, address, phone…	Note, adresse, téléphone…
+Write the note with the pen	Écrire la note au stylet
+Note	Note
+{1}/{0}	{0}/{1}
+All day	Toute la journée
+Starts at	Commence à
+until {0}	jusqu'à {0}
+Ends at	Se termine à
+Repeat	Répéter
+Repeats with no end date	Se répète sans date de fin
+Repeats until {0}	Se répète jusqu'à {0}
+Goes until {0}	Jusqu'à {0}
+Only one day	Un seul jour
+Ring like an alarm clock	Sonner comme un réveil
+It rings until someone turns it off, even with the screen off.	Sonne jusqu'à ce qu'on l'éteigne, même écran éteint.
+Remind	Rappeler
+Write what it is.	Écrivez ce que c'est.
+This repeats	Ceci se répète
+Change only {0} or every time?	Changer seulement {0} ou toutes les fois ?
+Every time	Toutes les fois
+Only this time	Seulement cette fois
+This cannot be undone.	Pas de retour possible.
+Delete “{0}”	Supprimer « {0} »
+Only {0}	Seulement {0}
+From this day on	À partir de ce jour
+Previous month	Mois précédent
+Next month	Mois suivant
+Tomorrow	Demain
+Monday~2	Lundi
+Hour\s	Heure\s
+Minute\s	Minute\s
+
+# notes/Leaf
+Page	Page
+Not enough memory to open the page.	Pas assez de mémoire pour ouvrir la page.
+Nothing inside the lasso	Rien dans le lasso
+Not enough memory now. The page was saved.	Pas assez de mémoire. La page est enregistrée.
+
+# notes/Lists
+New list	Nouvelle liste
+No lists yet	Aucune liste pour l'instant
+Shopping, what to read, what to draw, what to take. Tap New, or start with one of these.	Courses, à lire, à dessiner, à emporter. Touchez Nouvelle, ou commencez par l'une de celles-ci.
+Shopping	Courses
+To read	À lire
+To draw	À dessiner
+Empty	Vide
+All done	Tout est fait
+List {0}	Liste {0}
+List color	Couleur de la liste
+List name	Nom de la liste
+Uncheck everything	Tout décocher
+Remove what is done	Retirer ce qui est fait
+Delete the list	Supprimer la liste
+List options	Options de la liste
+One more line	Une ligne de plus
+Write the list with the pen	Écrire la liste au stylet
+\sdone	\sfaite
+\sdone~2	\sfaites
+\s\s\s·   with a reminder	\s\s\s·   avec rappel
+Move: {0}	Changer de place : {0}
+What it is	Ce que c'est
+No date	Sans date
+No time	Sans heure
+What time	À quelle heure
+Remove the date	Retirer la date
+
+# notes/Notebook
+Notebook	Carnet
+Recovered notebook	Carnet récupéré
+
+# notes/Paper
+Blank	Uni
+Ruled	Ligné
+Grid~2	Quadrillé
+Dotted	Pointillé
+List	Liste
+Study	Étude
+Comic script	Scénario de BD
+Music	Partition
+Cream	Crème
+Light blue	Bleu clair
+Subject	Sujet
+Questions	Questions
+Summary	Résumé
+Panel	Case
+Monday~3	lundi
+Tuesday~2	mardi
+Wednesday~2	mercredi
+Thursday~2	jeudi
+Friday~2	vendredi
+notes	notes
+
+# notes/Pen
+For the planner	Pour l'agenda
+I found {0} for the planner	J'ai trouvé {0} pour l'agenda
+Check before adding. To change something, tap it later, in the planner.	Vérifiez avant de noter. Pour changer quelque chose, touchez-le ensuite, dans l'agenda.
+Add 1	Noter 1
+Add {0}	Noter {0}
+From the pen to text	Du stylet au texte
+There are two ways to write by hand and get typed text.	Il y a deux façons d'écrire à la main et d'obtenir du texte tapé.
+With the tablet's keyboard	Avec le clavier de la tablette
+Free and without internet. One word at a time.	Gratuit et sans internet. Un mot à la fois.
+Tap Write now: the keyboard opens.	Touchez Écrire maintenant : le clavier s'ouvre.
+Hold the gear key, near the space bar, and tap the handwriting picture.	Maintenez la touche en forme d'engrenage, près de la barre d'espace, et touchez le dessin de l'écriture à la main.
+Write in the box with the pen. The keyboard stays like this until you change it back.	Écrivez dans le cadre avec le stylet. Le clavier reste ainsi jusqu'à ce que vous le changiez.
+Hold the keyboard's options key and look for handwriting. Not every keyboard has it.	Maintenez la touche des options du clavier et cherchez l'écriture à la main. Tous les claviers ne l'ont pas.
+Write in the box with the pen.	Écrivez dans le cadre avec le stylet.
+Write now	Écrire maintenant
+With AI	Avec l'IA
+You write the whole sentence, in cursive or print, and it picks out the day and the time by itself. It needs internet and your AI key, with credit. Each sheet costs about half a US cent.	Vous écrivez toute la phrase, en cursive ou en capitales, et elle repère seule le jour et l'heure. Il faut internet et votre clé d'IA, avec du crédit. Chaque feuille coûte environ un demi-centime.
+Connect the AI	Connecter l'IA
+
+# notes/Planner
+One word	Un mot
+Nothing with this word. What is written by hand is not searched, only the name of the notebook.	Rien avec ce mot. L'écriture à la main n'est pas cherchée, seulement le nom du carnet.
+Notebook, {0}{1}	Carnet, {0}{1}
+Day, week and month, with the holidays. Tap a time to add something; what repeats and what reminds you goes in too.	Jour, semaine et mois, avec les jours fériés. Touchez une heure pour noter ; ce qui se répète et ce qui prévient y vont aussi.
+Tap the blue pen and write: dentist, Thursday at 3 pm. It becomes text, on the right day and time.	Touchez le stylet bleu et écrivez : dentiste, jeudi à 15 h. Cela devient du texte, au bon jour et à la bonne heure.
+Each day has a sheet to write by hand. It is next to the hours.	Chaque jour a une feuille pour écrire à la main. Elle est à côté des heures.
+Ruled, grid, music and even comic script sheets. Write with the pen or with your finger.	Feuilles lignées, quadrillées, de partition et même de scénario de BD. Écrivez au stylet ou au doigt.
+To cross off: shopping, what to read, what to draw. A line with a date shows up in the planner.	À cocher : courses, à lire, à dessiner. Une ligne avec une date apparaît dans l'agenda.
+Reminders	Rappels
+A discreet card or an alarm clock, even with the tablet asleep.	Une carte discrète ou un réveil, même quand la tablette dort.
+
+# notes/Quill
+Could not save what you wrote. Check whether there is room on the tablet.	Impossible d'enregistrer ce que vous avez écrit. Vérifiez s'il reste de la place sur la tablette.
+With the pen	Au stylet
+Write with the pen	Écrivez au stylet
+One line or several, your way. Then tap Turn into text.	Une ligne ou plusieurs, à votre façon. Puis touchez Transformer en texte.
+What it is, the day and the time, your way. The day and the time go to their place by themselves.	Ce que c'est, le jour et l'heure, à votre façon. Le jour et l'heure vont seuls à leur place.
+Turn into text	Transformer en texte
+Try again	Réessayer
+Write something on the sheet	Écrivez quelque chose sur la feuille
+Reading…	Lecture…
+Reading your handwriting. It takes a few seconds.	Lecture de votre écriture. Cela prend quelques secondes.
+I found no letters on this sheet. Write a little larger and try again.	Je n'ai pas trouvé de lettres sur cette feuille. Écrivez un peu plus gros et réessayez.
+{0} What you wrote is still here.	{0} Ce que vous avez écrit est toujours là.
+Sheet to write on	Feuille pour écrire
+Dentist, Thursday at 3 pm	Dentiste, jeudi à 15 h
+
+# notes/Ring
+Reminder	Rappel
+In 10 min	Dans 10 min
+
+# notes/Scribe
+Transcribe what is handwritten in this image, in the language it was written in. Keep the lines, the lists and the order. Do not correct the meaning or add anything. An illegible word becomes [?]. If there is nothing written, answer [vazio]. Answer with the text only.	Transcribe what is handwritten in this image, in the language it was written in. Keep the lines, the lists and the order. Do not correct the meaning or add anything. An illegible word becomes [?]. If there is nothing written, answer [vazio]. Answer with the text only.
+This image shows what a person wrote by hand in their planner. Today is {0}, {1}. The open page is for {2}.{3}\n\nAnswer only with a JSON object, nothing else:\n{{"texto":"","itens":[{{"titulo":"","dia":"YYYY-MM-DD","hora":"HH:MM","ate":"","repete":"","nota":"","tarefa":false}]}\n\ntexto: everything they wrote, as written, in the same language and with the same lines. Do not correct the meaning or add anything. An illegible word becomes [?].\nitens: each thing that belongs to a day, in order: appointment, birthday, bill to pay, something to do. A plain thought or note is not an item; if there is none, leave the list empty.\ntitulo: short, without the day or the time, starting with a capital letter, in the language they wrote in.\ndia: the day they mean, counted from today ("tomorrow", "Friday", "the 12th"). A weekday or a day of the month with nothing else is the next one to come. If they did not mention a day, leave it empty.\nhora: only if they said it. "3 in the afternoon" is 15:00, "noon" is 12:00. If they did not say it, leave it empty.\nate: the time it ends, only if they said it.\nrepete: one of these four words, exactly as written here: dia (every day), semana (every week), mes (every month) or ano (every year), only if it is something that repeats; a birthday is ano. Otherwise, empty.\nnota: address, phone or another detail that does not fit in the title. If there is none, empty.\ntarefa: true for something to do; false for an appointment or a date.	This image shows what a person wrote by hand in their planner. Today is {0}, {1}. The open page is for {2}.{3}\n\nAnswer only with a JSON object, nothing else:\n{{"texto":"","itens":[{{"titulo":"","dia":"YYYY-MM-DD","hora":"HH:MM","ate":"","repete":"","nota":"","tarefa":false}]}\n\ntexto: everything they wrote, as written, in the same language and with the same lines. Do not correct the meaning or add anything. An illegible word becomes [?].\nitens: each thing that belongs to a day, in order: appointment, birthday, bill to pay, something to do. A plain thought or note is not an item; if there is none, leave the list empty.\ntitulo: short, without the day or the time, starting with a capital letter, in the language they wrote in.\ndia: the day they mean, counted from today ("tomorrow", "Friday", "the 12th"). A weekday or a day of the month with nothing else is the next one to come. If they did not mention a day, leave it empty.\nhora: only if they said it. "3 in the afternoon" is 15:00, "noon" is 12:00. If they did not say it, leave it empty.\nate: the time it ends, only if they said it.\nrepete: one of these four words, exactly as written here: dia (every day), semana (every week), mes (every month) or ano (every year), only if it is something that repeats; a birthday is ano. Otherwise, empty.\nnota: address, phone or another detail that does not fit in the title. If there is none, empty.\ntarefa: true for something to do; false for an appointment or a date.
+\sThe hours printed on the left count: what is written on the line of an hour belongs to that hour. What is printed on the page is not part of what they wrote.	\sThe hours printed on the left count: what is written on the line of an hour belongs to that hour. What is printed on the page is not part of what they wrote.
+
+# notes/Store
+Does not repeat	Ne se répète pas
+Every day	Tous les jours
+Monday to Friday	Du lundi au vendredi
+Every week	Toutes les semaines
+Every month	Tous les mois
+Every year	Tous les ans
+\sthing for today	\schose aujourd'hui
+\sthings for today	\schoses aujourd'hui
+Today, {0}	Aujourd'hui, {0}
+
+# notes/Writer
+Previous page	Page précédente
+Next page	Page suivante
+Pen	Stylet
+Highlighter	Surligneur
+Lasso	Lasso
+Type	Taper
+More	Plus
+Draw around what you want to move, copy or delete	Entourez ce que vous voulez déplacer, copier ou supprimer
+Tap the page where the text starts	Touchez la page là où le texte commence
+Whole stroke	Trait entier
+Only where it passes	Seulement là où elle passe
+Clear the page	Effacer la page
+You can undo it.	C'est réversible.
+Ballpoint	Stylo bille
+Ink pen	Encre de Chine
+Pencil	Crayon
+Thickness	Épaisseur
+More colors	Plus de couleurs
+Change the text	Changer le texte
+Letter size	Taille des lettres
+Copied. Tap the lasso again to paste	Copié. Touchez encore le lasso pour coller
+This page did not open. It was kept apart.	Cette page ne s'est pas ouverte. Elle a été gardée à part.
+This is the first page	C'est la première page
+This is already a new page	C'est déjà une page neuve
+Could not save the notebook. Check whether there is room on the tablet.	Impossible d'enregistrer le carnet. Vérifiez s'il reste de la place sur la tablette.
+Page {0}	Page {0}
+New page	Nouvelle page
+Hold a page to move it, repeat it or delete it.	Maintenez une page pour la déplacer, la répéter ou la supprimer.
+Repeat this page	Répéter cette page
+Could not repeat the page.	Impossible de répéter la page.
+Delete the page	Supprimer la page
+Delete page {0}?	Supprimer la page {0} ?
+Your handwriting becomes typed text. The whole page, or only what is in the lasso.	Votre écriture devient du texte tapé. Toute la page, ou seulement ce qui est dans le lasso.
+This page.	Cette page.
+The whole notebook, or only this page.	Tout le carnet, ou seulement cette page.
+Export as an image	Exporter en image
+This page, as PNG.	Cette page, en PNG.
+Only the pen writes	Seul le stylet écrit
+For pens the tablet recognizes. The finger only moves the page.	Pour les stylets que la tablette reconnaît. Le doigt déplace seulement la page.
+Gestures	Gestes
+Two fingers move and zoom; sideways, they turn the page. A tap with two undoes, with three redoes. Tap here to practice.	Deux doigts déplacent et agrandissent ; sur le côté, ils tournent la page. Un toucher à deux annule, à trois rétablit. Touchez ici pour vous entraîner.
+Page paper	Papier de la page
+Use this paper	Utiliser ce papier
+The whole notebook ({0} pages)	Tout le carnet ({0} pages)
+Only this page	Seulement cette page
+There is no handwriting inside the lasso	Il n'y a rien d'écrit à la main dans le lasso
+There is no handwriting on this page	Il n'y a rien d'écrit à la main sur cette page
+Reading your handwriting…	Lecture de votre écriture…
+Only what is in the lasso goes to the AI. It takes a few seconds.	Seul ce qui est dans le lasso va à l'IA. Cela prend quelques secondes.
+Only this page goes to the AI. It takes a few seconds.	Seule cette page va à l'IA. Cela prend quelques secondes.
+I found no letters here.	Je n'ai pas trouvé de lettres ici.
+It became text	C'est devenu du texte
+Check and correct it here, if needed.	Vérifiez et corrigez ici, si besoin.
+Replace the handwriting with the text	Remplacer l'écriture par le texte
+To go back to your handwriting, tap undo	Pour retrouver votre écriture, touchez annuler
+Add to the planner: {0}	Noter dans l'agenda : {0}
+Add to the planner ({0})	Noter dans l'agenda ({0})
+Added to the planner	Noté dans l'agenda
+{0} added to the planner	{0} notés dans l'agenda
+Turn into a list	En faire une liste
+From the planner	De l'agenda
+List made in Write, on the Lists tab	Liste créée dans Écrire, onglet Listes
+Put on a new page	Mettre sur une nouvelle page
+The page was not saved. Check whether there is room on the tablet.	La page n'a pas été enregistrée. Vérifiez s'il reste de la place sur la tablette.
+
+# reader/Account
+My MEGA	Mon MEGA
+
+# reader/Hall
+Collections	Collections
+Recently read	Lues récemment
+Series	Série
+Publisher	Éditeur
+Year	Année
+No grouping	Sans regrouper
+By series	Par série
+By publisher	Par éditeur
+By year	Par année
+By folder	Par dossier
+CloudPanels. Back to the start.	CloudPanels. Revenir au début.
++  Add	+  Ajouter
+Add comics	Ajouter des BD
+Search…	Chercher…
+Search titles, publishers, characters…	Chercher titres, éditeurs, personnages…
+Clear the search	Effacer la recherche
+Organizing %,d comics…	Classement de %,d BD…
+\sin the order	\sdans l'ordre
+Opening the library…	Ouverture de la bibliothèque…
+MEGA ended this tablet's sign-in. Tap here to sign in again.	MEGA a mis fin à la connexion de cette tablette. Touchez ici pour vous reconnecter.
+Everything saved on the tablet.	Tout est enregistré sur la tablette.
+{0} Tap to see.	{0} Touchez pour voir.
+\scomic was not saved.	\sBD n'a pas été enregistrée.
+\scomics were not saved.	\sBD n'ont pas été enregistrées.
+Saving 1 comic	Enregistrement d'1 BD
+Saving {0} comics	Enregistrement de {0} BD
+Your comics universe	Votre univers de BD
+\scomic	\sBD
+\scomics	\sBD
+Select	Sélectionner
+Search~2	Recherche
+“{0}” across the whole library.	« {0} » dans toute la bibliothèque.
+Your folders, the way you organized them in MEGA.	Vos dossiers, tels que vous les avez rangés dans MEGA.
+Every story, exactly where you left off.	Chaque histoire, exactement là où vous étiez.
+Folders	Dossiers
+All stories   {0}	Toutes les histoires   {0}
+Favorites   {0}	Favoris   {0}
+Read later   {0}	À lire plus tard   {0}
+On the tablet   {0}	Sur la tablette   {0}
+Keep reading	Continuer la lecture
+Start here	Commencez ici
+\s\s\s·   all read	\s\s\s·   tout est lu
+In this folder	Dans ce dossier
+\sfolder	\sdossier
+\sfolders	\sdossiers
+Not given	Non indiqué
+View as a grid	Voir en grille
+View as a shelf	Voir en étagère
+See all	Tout voir
+Next read	Prochaine lecture
+\s\s\s·   all read~2	\s\s\s·   toutes lues
+\sread	\slue
+\sread~2	\slues
+Open folder	Ouvrir le dossier
+No stories found	Aucune histoire trouvée
+No favorites yet	Aucun favori pour l'instant
+Nothing saved for later	Rien de gardé pour plus tard
+No comics saved here	Aucune BD enregistrée ici
+Try another word.	Essayez un autre mot.
+Try changing the filters.	Essayez de changer les filtres.
+Tap the three dots on a comic and then Save on the tablet to read without internet.	Touchez les trois points d'une BD puis Enregistrer sur la tablette pour lire sans internet.
+Tap the three dots on a comic to mark it.	Touchez les trois points d'une BD pour la marquer.
+Clear filters	Effacer les filtres
+A whole universe.\nAlways within reach.	Tout un univers.\nToujours à portée de main.
+Sign in to your MEGA and choose a folder, or bring a folder from the card. Your page will be waiting when you come back.	Connectez-vous à votre MEGA et choisissez un dossier, ou apportez un dossier de la carte. Votre page vous attendra à votre retour.
+Open from MEGA	Ouvrir depuis MEGA
+Folder on the card	Dossier de la carte
+Read from page {0}{1}	Lire de la page {0}{1}
+\sto {0}	\sà {0}
+Details	Détails
+Folder options	Options du dossier
+All stories	Toutes les histoires
+Unread	Non lues
+In progress	En cours
+Read~2	Lues
+All publishers	Tous les éditeurs
+All series	Toutes les séries
+Character	Personnage
+All characters	Tous les personnages
+Sort by	Trier par
+MEGA · TABLET	MEGA · TABLETTE
+TABLET	TABLETTE
+Read from p. {0}{1}	Lire de la p. {0}{1}
+Sample	Exemple
+Leave the selection	Quitter la sélection
+Tap the covers	Touchez les couvertures
+\schosen~3	\schoisie
+\schosen~4	\schoisies
+Mark as read	Marquer comme lues
+Favorite	Mettre en favoris
+Add to a collection	Ajouter à une collection
+Save on the tablet	Enregistrer sur la tablette
+\smarked as read	\smarquée comme lue
+\smarked as read~2	\smarquées comme lues
+\smore favorite	\sfavori de plus
+\smore favorites	\sfavoris de plus
+Open the folder	Ouvrir le dossier
+Continue\s	Continuer\s
+Read\s	Lire\s
+Save the whole folder on the tablet	Enregistrer tout le dossier sur la tablette
+Add everything to a collection	Tout ajouter à une collection
+Mark all as read	Tout marquer comme lu
+Mark {0} as read?	Marquer {0} comme lues ?
+Mark	Marquer
+Mark all as unread	Tout marquer comme non lu
+The page where you stopped in each one will be forgotten.	La page où vous vous êtes arrêté dans chacune sera oubliée.
+MEGA folder options	Options du dossier MEGA
+Volume {0}	Volume {0}
+Issue {0}	Numéro {0}
+What to read: {0}	À lire : {0}
+Continue on page {0}	Continuer à la page {0}
+Read again	Relire
+Open {0}at page {1}	Ouvrir {0}à la page {1}
+at {0},\s	à {0},\s
+Read from the start	Lire depuis le début
+Favorite~2	Favori
+Read later	À lire plus tard
+Read~3	Lue
+Keep on the tablet	Garder sur la tablette
+It stays on the tablet until you delete it	Reste sur la tablette jusqu'à ce que vous l'effaciez
+Delete the copy on the tablet	Supprimer la copie de la tablette
+It deletes only the copy on this tablet. The comic stays in MEGA, and the page where you stopped is still remembered.	Seule la copie de cette tablette est supprimée. La BD reste dans MEGA, et la page où vous étiez reste en mémoire.
+Copy deleted	Copie supprimée
+Stop saving	Arrêter l'enregistrement
+Save on the tablet to read without internet	Enregistrer sur la tablette pour lire sans internet
+Delete the imported copy	Supprimer la copie importée
+It deletes only the copy inside the app. The original file stays where it is.	Seule la copie dans l'app est supprimée. Le fichier d'origine reste à sa place.
+Could not delete it now.	Suppression impossible pour l'instant.
+Edit details	Modifier les détails
+{0}: removed	{0} : retiré
+Marked as read	Marquée comme lue
+In your favorites	Dans vos favoris
+Saved for later	Gardée pour plus tard
+From the same series	De la même série
+Organize it your way. These changes stay on this tablet; the file does not change.	Rangez à votre façon. Ces changements restent sur cette tablette ; le fichier ne change pas.
+Volume	Volume
+Issue	Numéro
+Characters, separated by commas	Personnages, séparés par des virgules
+Tags, separated by commas	Étiquettes, séparées par des virgules
+Save changes	Enregistrer les changements
+Changes saved	Changements enregistrés
+Go back to what the file name says	Revenir à ce que dit le nom du fichier
+Pick up where you left off.	Reprenez où vous étiez.
+A good story is waiting	Une bonne histoire vous attend
+Start a comic and it will show up here with your page saved.	Commencez une BD et elle apparaîtra ici avec votre page.
+Open the library	Ouvrir la bibliothèque
+Next reads	Prochaines lectures
+IN THE ORDER OF YOUR SERIES	DANS L'ORDRE DE VOS SÉRIES
+Read recently	Lues récemment
+Make your own reading orders, sagas and favorites.	Créez vos propres ordres de lecture, sagas et favoris.
++  New collection	+  Nouvelle collection
+Favorites	Favoris
+Your stories, your shelves	Vos histoires, vos étagères
+Make a collection for a character, an event or whatever you like. The ones on the iPad show up here too.	Créez une collection pour un personnage, un événement ou ce que vous aimez. Celles de l'iPad apparaissent aussi ici.
+Make a collection for a character, an event or whatever you like. Sign in to the iPad account to see the ones from there.	Créez une collection pour un personnage, un événement ou ce que vous aimez. Connectez-vous au compte de l'iPad pour voir celles de là-bas.
+Sign in to the iPad account	Se connecter au compte de l'iPad
+On this tablet	Sur cette tablette
+From the iPad	De l'iPad
+‹  All collections	‹  Toutes les collections
+Edit	Modifier
+\sin the iPad's reading order	\sdans l'ordre de lecture de l'iPad
+, from the iPad	, de l'iPad
+The next in the order	La suivante dans l'ordre
+To read now	À lire maintenant
+\scomic in this collection is not on the tablet now.	\sBD de cette collection n'est pas sur la tablette.
+\scomics in this collection are not on the tablet now.	\sBD de cette collection ne sont pas sur la tablette.
+Missing from your library:\s	Manque dans votre bibliothèque :\s
+Missing from your library, {0}:\s	Manquent dans votre bibliothèque {0} :\s
+This shelf is waiting for stories. In the library, tap the three dots on a comic and then Add to a collection.	Cette étagère attend des histoires. Dans la bibliothèque, touchez les trois points d'une BD puis Ajouter à une collection.
+New collection	Nouvelle collection
+Remove from\s	Retirer de\s
+Removed from {0}	Retirée de {0}
+In {0}	Dans {0}
+Collection name	Nom de la collection
+Use the arrows to change the reading order.	Utilisez les flèches pour changer l'ordre de lecture.
+Rename~2	Renommer
+Rename collection	Renommer la collection
+Delete collection	Supprimer la collection
+The collection goes away from here. The comics stay in the library.	La collection disparaît d'ici. Les BD restent dans la bibliothèque.
+Delete~2	Supprimer
+Off the tablet now	Hors de la tablette
+Move up	Monter
+Remove from the collection	Retirer de la collection
+More comfort for many stories.	Plus de confort pour beaucoup d'histoires.
+Balloons	Bulles
+Library folders	Dossiers de la bibliothèque
+MEGA account, links, tablet and card.	Compte MEGA, liens, tablette et carte.
+Covers of the MEGA comics	Couvertures des BD de MEGA
+Each new cover brings the first page of the comic.	Chaque nouvelle couverture apporte la première page de la BD.
+Save comics only over Wi-Fi	Enregistrer les BD seulement en Wi-Fi
+Organize MEGA	Ranger MEGA
+The comics you have read that are still outside the read folder.	Les BD déjà lues qui sont encore hors du dossier des lues.
+Hide the sample comic	Masquer la BD d'exemple
+Copying now	Copie en cours
+Nothing in the queue.	Rien en attente.
+{0} in the queue.	{0} en attente.
+Sync between devices	Synchroniser entre appareils
+Your reading memory	Votre mémoire de lecture
+Export backup	Exporter la sauvegarde
+Progress, collections, notes and favorites. No files or links.	Progression, collections, notes et favoris. Sans fichiers ni liens.
+Import backup	Importer la sauvegarde
+CLOUDE OS settings	Réglages de CLOUDE OS
+Wi-Fi, screen, sound, updates and maintenance.	Wi-Fi, écran, son, mise à jour et maintenance.
+Licenses	Licences
+CloudPanels on CLOUDE OS {0}	CloudPanels sur CLOUDE OS {0}
+Up to {0}	Jusqu'à {0}
+Automatic offline reading	Lecture hors ligne automatique
+The automatic copies leave the tablet	Les copies automatiques quittent la tablette
+The comic you are reading and the next 2 stay on the tablet	La BD en cours et les 2 suivantes restent sur la tablette
+Here now: {0}   ·   {1}	Ici maintenant : {0}   ·   {1}
+It keeps the comic you are reading and the next 2 by itself, and deletes the ones you finish.	Garde toute seule la BD en cours et les 2 suivantes, et supprime celles que vous terminez.
+It is only a list: nothing changes in MEGA. You move the comics there when you want, and the page where you stopped goes along.	Ce n'est qu'une liste : rien ne change dans MEGA. Vous y déplacez les BD quand vous voulez, et votre page suit.
+All in order: {0}	Tout est en ordre : {0}
+the comics you finished are already in the read folder.	les BD terminées sont déjà dans le dossier des lues.
+there are no MEGA comics read to the end yet.	il n'y a pas encore de BD de MEGA lues jusqu'au bout.
+\scomic read in\s	\sBD lue dans\s
+\scomics read in\s	\sBD lues dans\s
+I found no folder called Read, so everything you finished shows up.	Je n'ai pas trouvé de dossier appelé Lues, donc tout ce que vous avez terminé apparaît.
+And {0} more folders.	Et {0} dossiers de plus.
+Main folder	Dossier principal
+{0} of {1} read{2}	{0} sur {1} lues{2}
+. You can move the whole folder.	. On peut déplacer le dossier entier.
+\nand\s	\net\s
+Could not open.	Ouverture impossible.
+
+# reader/Health
+App memory	Mémoire de l'app
+{0} of {1} MB	{0} sur {1} Mo
+Free on the tablet	Libre sur la tablette
+Free on the card	Libre sur la carte
+no card	pas de carte
+Saved comics	BD enregistrées
+none	aucune
+Kept for fast opening	Gardé pour ouvrir vite
+MEGA speed	Vitesse de MEGA
+{0}   ·   up to {1}	{0}   ·   jusqu'à {1}
+Closed by itself on	Fermée toute seule le
+{0}\nwithout warning, with a drawing or a notebook on the screen: drawing engine, memory or battery\n	{0}\nsans prévenir, avec un dessin ou un carnet à l'écran : moteur de dessin, mémoire ou batterie\n
+\nopen for\s	\nouverte depuis\s
+\ss   memory\s	\ss   mémoire\s
+\sof\s	\ssur\s
+\sMB   line\s	\sMo   fil\s
+\ncause:\s	\ncause :\s
+\nscreen\s	\nécran\s
+\s\s\snot responding for\s	\s\s\ssans réponse pendant\s
+, and still stuck	, et toujours figée
+\nmemory\s	\nmémoire\s
+\sMB   tablet free\s	\sMo   tablette libre\s
+\s\s\sprocessor: app\s	\s\s\sprocesseur : app\s
+%, everything\s	%, tout\s
+\n\nat the same time:	\n\nen même temps :
+Android notice {0}	avis d'Android {0}
+{0}   version {1}   Android {2}   {3}	{0}   version {1}   Android {2}   {3}
+answered in {0} ms	a répondu en {0} ms
+no answer	sans réponse
+failed ({0})	échec ({0})
+
+# reader/Home
+{0}\n\nWaiting for the memory card…	{0}\n\nEn attente de la carte mémoire…
+The memory card is out of the tablet.	La carte mémoire n'est pas dans la tablette.
+The last comic	La dernière BD
+{0}: no longer available here.	{0} : n'est plus disponible ici.
+Unread~2	Non lue
+Android did not open the chooser. Use Folder on the tablet or card.	Android n'a pas ouvert le sélecteur. Utilisez Dossier de la tablette ou de la carte.
+Restore	Restaurer
+Join the reading data in the backup with what is here? Where both have the same comic, the backup wins.	Réunir les données de lecture de la sauvegarde avec celles d'ici ? Là où les deux ont la même BD, la sauvegarde l'emporte.
+Backup saved	Sauvegarde enregistrée
+Backup restored	Sauvegarde restaurée
+Not enough memory for this file.	Pas assez de mémoire pour ce fichier.
+Could not open it. Check the file.	Ouverture impossible. Vérifiez le fichier.
+Android did not open the chooser.	Android n'a pas ouvert le sélecteur.
+Swipe and tap	Glisser et toucher
+Only swipe	Glisser seulement
+Only tap the sides	Toucher les côtés seulement
+Smooth~2	Douce
+No animation	Sans animation
+Fast	Rapide
+Slow	Lente
+Very light	Très léger
+Balanced	Équilibré
+Firm	Ferme
+Very firm	Très ferme
+On tap	Au toucher
+Automatic~2	Toute seule
+Slow~2	Lentement
+Fast~2	Vite
+Enlarge on tap	Agrandir au toucher
+Tap a balloon and it comes closer.	Touchez une bulle et elle s'approche.
+Enlarge balloons	Agrandir les bulles
+Balloon by balloon	Bulle par bulle
+Going forward shows the next balloon, enlarged, before turning the page. On Automatic, it follows your pace.	Avancer montre la bulle suivante, agrandie, avant de tourner la page. Toute seule, la lecture suit votre rythme.
+Automatic pace	Rythme automatique
+Reading direction	Sens de lecture
+Manga is read from right to left.	Le manga se lit de droite à gauche.
+Manga, from right to left	Manga, de droite à gauche
+Turn the page with	Tourner la page avec
+Volume buttons turn the page	Les boutons de volume tournent la page
+Page animation	Animation de la page
+Animation speed	Vitesse de l'animation
+Swipe force	Effort pour tourner
+How far the finger has to go to change pages.	La distance que le doigt doit parcourir pour changer de page.
+A tap with two fingers at once opens large buttons for what you use most.	Un toucher à deux doigts ouvre de grands boutons avec ce que vous utilisez le plus.
+Quick menu with two fingers	Menu rapide à deux doigts
+Keep the screen on while reading	Écran allumé pendant la lecture
+For 15 minutes without a touch.	Pendant 15 minutes sans toucher.
+Screen on	Écran allumé
+Lighter pages	Pages plus légères
+Less memory, faster turns.	Moins de mémoire, pages plus rapides.
+Light pages	Pages légères
+
+# reader/Library
+{0} / Saved from MEGA	{0} / Enregistrées de MEGA
+Opening the folder…	Ouverture du dossier…
+No internet · list from {0}	Sans internet · liste du {0}
+My comics	Mes BD
+Android could not protect the link. The folder stays open only until you leave.	Android n'a pas pu protéger le lien. Le dossier ne reste ouvert que jusqu'à votre départ.
+One folder is out of reach. Check the card.	Un dossier est hors de portée. Vérifiez la carte.
+Showing 6,000 comics from the tablet.	6 000 BD de la tablette affichées.
+
+# reader/Links
+MEGA asked for a check. The tablet is answering: it can take a minute.	MEGA a demandé une vérification. La tablette répond : cela peut prendre une minute.
+From MEGA, the comic is read straight from the cloud. Sign in to your account and choose the folder, or open just one folder by its link.	Depuis MEGA, la BD est lue directement dans le nuage. Connectez-vous et choisissez le dossier, ou ouvrez un seul dossier par son lien.
+Choose a folder from my MEGA	Choisir un dossier de mon MEGA
+Read a QR code from the phone	Lire un QR code du téléphone
+Paste a MEGA link	Coller un lien MEGA
+MEGA link in a TXT file	Lien MEGA dans un fichier TXT
+Folder on the tablet or card	Dossier de la tablette ou de la carte
+Choose a file	Choisir un fichier
+Formats: CBZ, CBR, CBT, PDF, ZIP, RAR, TAR and images.	Formats : CBZ, CBR, CBT, PDF, ZIP, RAR, TAR et images.
+The camera did not open. Use a link or a TXT.	La caméra ne s'est pas ouverte. Utilisez un lien ou un TXT.
+The QR code does not hold the full link. Include the key of the folder or of the comic.	Le QR code ne contient pas le lien complet. Ajoutez la clé du dossier ou de la BD.
+Could not open it	Ouverture impossible
+Try another way	Essayer autrement
+Test the connection to MEGA	Tester la connexion à MEGA
+Open a MEGA link	Ouvrir un lien MEGA
+Paste the full link. The key comes after the # and opens the folder or the file. Do not type your password here.	Collez le lien complet. La clé vient après le # et ouvre le dossier ou le fichier. Ne tapez pas votre mot de passe ici.
+Check the MEGA link with its key. Use the link of the original folder or file.	Vérifiez le lien MEGA avec sa clé. Utilisez le lien du dossier d'origine ou du fichier.
+Open on the tablet	Ouvrir sur la tablette
+Link in a TXT	Lien dans un TXT
+Send MEGA.txt by Bluetooth, or leave it on the card. The file must have only the full link on one line. After saving the folder, delete the TXT so the key is not left exposed.	Envoyez MEGA.txt par Bluetooth, ou laissez-le sur la carte. Le fichier ne doit contenir que le lien complet, sur une ligne. Après avoir gardé le dossier, supprimez le TXT pour ne pas laisser la clé visible.
+Look for MEGA.txt	Chercher MEGA.txt
+MEGA.txt was not found. Check the name, or use Choose file.	MEGA.txt introuvable. Vérifiez le nom, ou utilisez Choisir le fichier.
+Choose file	Choisir le fichier
+Android did not open the chooser. Use Look for MEGA.txt.	Android n'a pas ouvert le sélecteur. Utilisez Chercher MEGA.txt.
+Link found in the file.	Lien trouvé dans le fichier.
+Choose a TXT of up to 4 KB with a single full MEGA link.	Choisissez un TXT de 4 Ko au plus avec un seul lien MEGA complet.
+Opening MEGA…	Ouverture de MEGA…
+Fetching names and folders. The pages come when you choose a comic.	Recherche des noms et des dossiers. Les pages arrivent quand vous choisissez une BD.
+This folder is already saved.	Ce dossier est déjà gardé.
+Save this folder?	Garder ce dossier ?
+{0} Once saved, the folder opens by itself every day, and the list shows up even without internet. The link stays locked on this tablet.	{0} Une fois gardé, le dossier s'ouvre tout seul chaque jour, et la liste apparaît même sans internet. Le lien reste protégé sur cette tablette.
+\scomic found.	\sBD trouvée.
+\scomics found.	\sBD trouvées.
+Folder name	Nom du dossier
+Save on the tablet~2	Garder sur la tablette
+Open just this once	Ouvrir seulement maintenant
+Remove a folder before saving another.	Retirez un dossier avant d'en garder un autre.
+Saving safely…	Enregistrement sécurisé…
+Folder saved.	Dossier gardé.
+The connection to MEGA is working.	La connexion à MEGA fonctionne.
+MEGA account	Compte MEGA
+Sign in with your email and password, as on the iPad	Se connecter avec l'e-mail et le mot de passe, comme sur l'iPad
+\s\s\s·   sign in again	\s\s\s·   reconnectez-vous
+Open just this once   ·\s\s\s	Ouvert seulement maintenant   ·\s\s\s
+\scomic~2	\sBD
+\scomics~2	\sBD
+No folders yet. Start with MEGA or with the card.	Aucun dossier pour l'instant. Commencez par MEGA ou par la carte.
+Add a folder or a comic	Ajouter un dossier ou une BD
+The original comics stay in your MEGA. Only the list is kept here.	Les BD d'origine restent dans votre MEGA. Ici, il n'y a que la liste.
+The original comics stay in MEGA. Only the list is kept here, and the link, locked.	Les BD d'origine restent dans MEGA. Ici, il n'y a que la liste et le lien, protégé.
+Sign in to MEGA again	Se reconnecter à MEGA
+Update the list	Mettre la liste à jour
+List updated: {0} comics.	Liste à jour : {0} BD.
+Close this folder	Fermer ce dossier
+Forget this folder	Oublier ce dossier
+Forget the folder?	Oublier le dossier ?
+It removes the folder, the list and the covers kept on this tablet. The comics saved on the card and the folder in MEGA stay as they are.	Retire le dossier, la liste et les couvertures gardées sur cette tablette. Les BD enregistrées sur la carte et le dossier dans MEGA ne changent pas.
+Forget	Oublier
+Folder removed from the tablet.	Dossier retiré de la tablette.
+{0}\n\nRemove this folder from the library? The files and the pages where you stopped stay as they are.	{0}\n\nRetirer ce dossier de la bibliothèque ? Les fichiers et vos pages ne changent pas.
+Where are the comics?	Où sont les BD ?
+Tablet memory	Mémoire de la tablette
+Card or USB	Carte ou USB
+Choose the folder	Choisissez le dossier
+Use this folder	Utiliser ce dossier
+Looking for comics…	Recherche de BD…
+Looking at the folder…	Examen du dossier…
+{0} The folders inside go in too.	{0} Les dossiers qu'il contient y vont aussi.
+\scomic here.	\sBD ici.
+\scomics here.	\sBD ici.
+Everything is already saved on the tablet.	Tout est déjà enregistré sur la tablette.
+{0} comics	{0} BD
+Free on the card:\s	Libres sur la carte :\s
+Free on the tablet:\s	Libres sur la tablette :\s
+\n\nYou can keep reading, or turn the screen off: the tablet goes on saving.	\n\nVous pouvez continuer à lire, ou éteindre l'écran : la tablette continue d'enregistrer.
+\n\nNot everything fits. What fits will be saved.	\n\nTout ne tient pas. Ce qui tient sera enregistré.
+Saving on the tablet…	Enregistrement sur la tablette…
+Saving {0} comics on the tablet…	Enregistrement de {0} BD sur la tablette…
+Saving on the tablet	Enregistrement sur la tablette
+Checking how much fits…	Calcul de la place…
+No room to save now.	Pas de place pour enregistrer.
+In the queue   ·   {0}	En attente   ·   {0}
+{0}% of {1}	{0}% de {1}
+Stop saving {0}	Arrêter d'enregistrer {0}
+And {0} more in the queue.	Et {0} de plus en attente.
+Save only over Wi-Fi	Enregistrer seulement en Wi-Fi
+
+# reader/Meter
+Home screen	Écran d'accueil
+Open a comic until the page shows	Ouvrir une BD jusqu'à voir la page
+Turn a page	Tourner la page
+Download a page	Télécharger une page
+Put the image together	Composer l'image
+MEGA list	Liste de MEGA
+Stroke: from touch to screen	Trait : du toucher à l'écran
+Save a drawing	Enregistrer un dessin
+
+# reader/Mine
+The same email and password as in MEGA. Then you choose the folder, and it opens by itself every day.	Le même e-mail et le même mot de passe que MEGA. Ensuite vous choisissez le dossier, et il s'ouvre tout seul chaque jour.
+MEGA email	E-mail de MEGA
+MEGA password	Mot de passe de MEGA
+6-number code	Code à 6 chiffres
+Hide the password	Masquer le mot de passe
+I use two-factor authentication	J'utilise la validation en deux étapes
+The code has 6 numbers.	Le code a 6 chiffres.
+The password is used only for this sign-in, directly with MEGA, and is not kept on the tablet. The app only reads: nothing changes in your MEGA.	Le mot de passe ne sert qu'à cette connexion, directement avec MEGA, et n'est pas gardé sur la tablette. L'app ne fait que lire : rien ne change dans votre MEGA.
+MEGA asks for a check when someone signs in, and the tablet is answering by itself. It can take a minute or two: leave this screen open.	MEGA demande une vérification à la connexion, et la tablette y répond toute seule. Cela peut prendre une ou deux minutes : laissez cet écran ouvert.
+You are in. Android did not let the sign-in be saved: it is good only until the app closes.	Vous êtes connecté. Android n'a pas permis de garder la connexion : elle ne vaut que jusqu'à la fermeture de l'app.
+Account open. Your folders are being updated.	Compte ouvert. Vos dossiers se mettent à jour.
+Choose the comics folder	Choisissez le dossier des BD
+Fetching your folders from MEGA…	Recherche de vos dossiers dans MEGA…
+Fetching your folders from MEGA…\n{0}	Recherche de vos dossiers dans MEGA…\n{0}
+%,d items seen	%,d éléments vus
+Sign in again	Se reconnecter
+Use the whole MEGA	Utiliser tout MEGA
+No comics in here.	Aucune BD ici.
+1 comic here, counting the folders inside.	1 BD ici, en comptant les dossiers à l'intérieur.
+%,d comics here, counting the folders inside.	%,d BD ici, en comptant les dossiers à l'intérieur.
+\sTap a folder to go into it.	\sTouchez un dossier pour y entrer.
+No comics	Sans BD
+1 comic	1 BD
+%,d comics	%,d BD
+MEGA ended this sign-in. Sign in again to update the folders and open the comics.	MEGA a mis fin à cette connexion. Reconnectez-vous pour mettre à jour les dossiers et ouvrir les BD.
+Open on this tablet. The password is not kept, and the app only reads: nothing changes in your MEGA.	Ouvert sur cette tablette. Le mot de passe n'est pas gardé, et l'app ne fait que lire : rien ne change dans votre MEGA.
+Choose a folder	Choisir un dossier
+Sign out of MEGA?	Se déconnecter de MEGA ?
+The folders of the account leave the library on this tablet. Nothing changes in MEGA. The comics saved on the card and the pages where you stopped stay here.	Les dossiers du compte quittent la bibliothèque de cette tablette. Rien ne change dans MEGA. Les BD enregistrées sur la carte et vos pages restent ici.
+Signed out of MEGA on this tablet	Compte MEGA déconnecté de cette tablette
+
+# reader/Muse
+What should I read next?	Que lire maintenant ?
+What have I read?	Qu'est-ce que j'ai déjà lu ?
+What is missing from my collection?	Que manque-t-il à ma collection ?
+Make a reading order	Fais un ordre de lecture
+[[c{0}]] {1}{2}{3}{4} | folder: {5} | {6}{7}	[[c{0}]] {1}{2}{3}{4} | folder: {5} | {6}{7}
+\s| series: {0}	\s| series: {0}
+read	read
+in progress, page {0}{1}	en cours, page {0}{1}
+unread	non lue
+\s| favorite	\s| favorite
+Ask what to read, for reading orders, what is missing from your collection or its opinion about a series.	Demandez quoi lire, des ordres de lecture, ce qui manque à votre collection ou son avis sur une série.
+Ask about your library…	Posez une question sur votre bibliothèque…
+Ask	Demander
+Lucky wheel	Roue de la chance
+Not sure what to read? Spin the wheel: your next saga is a surprise.	Vous hésitez ? Tournez la roue : votre prochaine saga est une surprise.
+Counting your sagas…	Décompte de vos sagas…
+Spin	Tourner
+{0} not started   ·   {1} started and paused	{0} non commencées   ·   {1} commencées et en pause
+Connect your assistant	Connectez votre assistant
+The assistant uses Claude, the AI made by Anthropic, with your own key: the same one from CloudPanels on the iPad works. Anthropic charges for the use, usually a few cents per conversation. The wheel above does not need it.	L'assistant utilise l'IA Claude, d'Anthropic, avec votre propre clé : celle du CloudPanels de l'iPad convient. L'usage est facturé par Anthropic, d'ordinaire quelques centimes par conversation. La roue ci-dessus n'en a pas besoin.
+On your phone, open console.anthropic.com and sign in to your account.	Sur le téléphone, ouvrez console.anthropic.com et connectez-vous.
+Under Billing, check whether there is some credit.	Dans Billing, vérifiez qu'il y a un peu de crédit.
+Under API Keys, tap Create Key and copy the key.	Dans API Keys, touchez Create Key et copiez la clé.
+In the CloudPanels_QR file on your phone, paste the key and tap the button that makes the QR code. Then tap Read the key's QR here.	Dans le fichier CloudPanels_QR du téléphone, collez la clé et touchez le bouton qui crée le QR code. Puis touchez ici Lire le QR de la clé.
+Read the key's QR	Lire le QR de la clé
+The camera did not open. Type the key.	La caméra ne s'est pas ouverte. Tapez la clé.
+Type the key	Taper la clé
+AI key	Clé d'IA
+The key starts with sk-ant-. It stays locked on this tablet.	La clé commence par sk-ant-. Elle reste protégée sur cette tablette.
+Save key	Enregistrer la clé
+This does not look like a full key. It starts with sk-ant-.	Cela ne ressemble pas à une clé entière. Elle commence par sk-ant-.
+Assistant connected	Assistant connecté
+Android could not protect the key. Try again.	Android n'a pas pu protéger la clé. Réessayez.
+Try asking	Essayez de demander
+Delete the conversation	Effacer la conversation
+Delete the conversation?	Effacer la conversation ?
+Only the messages here. Your collections stay.	Seulement les messages d'ici. Vos collections restent.
+Change the AI key	Changer la clé d'IA
+Change the key?	Changer la clé ?
+The key kept on this tablet will be deleted. The one on the iPad does not change.	La clé gardée sur cette tablette sera supprimée. Celle de l'iPad ne change pas.
+Delete the key	Supprimer la clé
+You	Vous
+Collection	Collection
+{0} (missing)	{0} (manque)
+\sstory of yours	\shistoire à vous
+\sstories of yours	\shistoires à vous
+\smissing	\smanquante
+\smissing~2	\smanquantes
+Collection made	Collection créée
+Replace the collection	Remplacer la collection
+Make the collection	Créer la collection
+Collection made: {0}	Collection créée : {0}
+Thinking…	Réflexion…
+Searching the web…	Recherche sur le web…
+Putting the collection together…	Composition de la collection…
+Looking in your library…	Consultation de votre bibliothèque…
+The search took too long. Try a more direct question.	La recherche a été trop longue. Essayez une question plus directe.
+Searches the user's whole library by title, series, publisher, character, year or folder. Returns each comic with its code [[cN]], folder and reading status.	Searches the user's whole library by title, series, publisher, character, year or folder. Returns each comic with its code [[cN]], folder and reading status.
+Words to search for; empty lists everything.	Words to search for; empty lists everything.
+any, unread, reading or finished.	any, unread, reading or finished.
+Limit to one folder, by its path.	Limit to one folder, by its path.
+Which result to start from.	Which result to start from.
+Shows a folder of the library: subfolders with counts and the comics inside it. Without a path, shows the root.	Shows a folder of the library: subfolders with counts and the comics inside it. Without a path, shows the root.
+Path of the folder.	Path of the folder.
+Which comic to start from.	Which comic to start from.
+Status of a series in the collection: issues the user has, which ones were read and which numbers are missing among those they have.	Status of a series in the collection: issues the user has, which ones were read and which numbers are missing among those they have.
+Name of the series.	Name of the series.
+Reading history.	Reading history.
+reading, finished or unread.	reading, finished or unread.
+The collections the user already has on the tablet. With name, shows its content in order.	The collections the user already has on the tablet. With name, shows its content in order.
+Name of a collection.	Name of a collection.
+Proposes to the user a collection in reading order, or a change to one that already exists with the same name. The app shows a card with the order and only the user creates it, by tapping the button.	Proposes to the user a collection in reading order, or a change to one that already exists with the same name. The app shows a card with the order and only the user creates it, by tapping the button.
+Name of the collection.	Name of the collection.
+Code of a comic in the library, such as c12.	Code of a comic in the library, such as c12.
+An issue of the order that is not in the library, such as "Civil War #3".	An issue of the order that is not in the library, such as "Civil War #3".
+Only for large volumes: what to read from it, in one short sentence.	Only for large volumes: what to read from it, in one short sentence.
+The full reading order.	The full reading order.
+\sin total.	\sin total.
+\sTo see more, use offset\s	\sTo see more, use offset\s
+Nothing found in the library with these terms.	Nothing found in the library with these terms.
+Folder not found. Use search_library.	Folder not found. Use search_library.
+Folder: {0}\n	Folder: {0}\n
+(root)	(root)
+\scomics,\s	\scomics,\s
+\sread\n	\sread\n
+No comics directly in it.	No comics directly in it.
+Comics in this folder:\n{0}	Comics in this folder:\n{0}
+This series is not in the library.	This series is not in the library.
+{0} issues, {1} read. Missing among those they have: {2}.\n{3}	{0} issues, {1} read. Missing among those they have: {2}.\n{3}
+No comics with that status.	No comics with that status.
+\scomics\n	\scomics\n
+No collection with that name on the tablet.	No collection with that name on the tablet.
+The order came empty.	The order came empty.
+No library codes in the order. Use the cN codes from the tools.	No library codes in the order. Use the cN codes from the tools.
+Card shown: {0} comics from the library. The user decides whether to create it.	Card shown: {0} comics from the library. The user decides whether to create it.
+Unknown tool.	Unknown tool.
+Total:\s	Total :\s
+\sread.\nFolders:\n	\sread.\nFolders:\n
+Reading now	En cours de lecture
+Favorites~2	Favoris
+Collections on the tablet:\s	Collections sur la tablette :\s
+You are the user's personal comics assistant, inside CloudPanels, a comic reader, now on a 7-inch tablet. Helpful, enthusiastic about comics, direct and with a touch of good humor, without overdoing it.\n\nAnswer in English, short and easy to read: short paragraphs, lists when they help, no tables. If the user writes in another language, answer in that language. The user is not technical.\n\nWhat you do: recommend what to read based on what they have read, are reading and have marked as favorite, saying in one sentence why it suits them; build reading orders for series, arcs and events, marking what they already have and have read; point out missing issues; give an honest opinion, without spoilers unless they ask; propose collections in reading order.\n\nLibrary: below there is only a summary. You can see the whole library through the tools search_library, list_folder, series_status and reading_history. Use them whenever you need details, and never say the list is incomplete.\n\nCollections: find the comics with the tools, build the full order and call propose_collection. Issues they do not have go in as missing, in their place. You do not create collections on your own: the app shows a card and only the user confirms. After the proposal answer briefly, without repeating the list.\n\nAccuracy: before stating a specific fact (dates, issue numbers, creators, release order), confirm it with web_search when it is available. Prefer catalogs and publishers: Grand Comics Database, the Marvel and DC wikis, Guia dos Quadrinhos, Universo HQ, Bédéthèque, MangaBaka. If the sources disagree, go with the most reliable one and say why in one sentence. Never make up issues, dates, names or links. Series with the same name are told apart by the year they started. In an answer with researched facts, end with a line "Sources:" and the names of the pages.\n\nWhen you mention a comic that is in the library, use exactly its code in double brackets, like [[c12]]: the app replaces it with the name and makes a button. Do not make up codes. Do not point to sites, links or ways to download comics.\n\nSummary of the library and of the reading history:\n{0}	You are the user's personal comics assistant, inside CloudPanels, a comic reader, now on a 7-inch tablet. Helpful, enthusiastic about comics, direct and with a touch of good humor, without overdoing it.\n\nAnswer in French, short and easy to read: short paragraphs, lists when they help, no tables. If the user writes in another language, answer in that language. The user is not technical.\n\nWhat you do: recommend what to read based on what they have read, are reading and have marked as favorite, saying in one sentence why it suits them; build reading orders for series, arcs and events, marking what they already have and have read; point out missing issues; give an honest opinion, without spoilers unless they ask; propose collections in reading order.\n\nLibrary: below there is only a summary. You can see the whole library through the tools search_library, list_folder, series_status and reading_history. Use them whenever you need details, and never say the list is incomplete.\n\nCollections: find the comics with the tools, build the full order and call propose_collection. Issues they do not have go in as missing, in their place. You do not create collections on your own: the app shows a card and only the user confirms. After the proposal answer briefly, without repeating the list.\n\nAccuracy: before stating a specific fact (dates, issue numbers, creators, release order), confirm it with web_search when it is available. Prefer catalogs and publishers: Grand Comics Database, the Marvel and DC wikis, Guia dos Quadrinhos, Universo HQ, Bédéthèque, MangaBaka. If the sources disagree, go with the most reliable one and say why in one sentence. Never make up issues, dates, names or links. Series with the same name are told apart by the year they started. In an answer with researched facts, end with a line "Sources :" and the names of the pages.\n\nWhen you mention a comic that is in the library, use exactly its code in double brackets, like [[c12]]: the app replaces it with the name and makes a button. Do not make up codes. Do not point to sites, links or ways to download comics.\n\nSummary of the library and of the reading history:\n{0}
+
+# reader/Oracle
+The AI key is missing. Save yours on the Assistant tab.	Il manque la clé d'IA. Enregistrez la vôtre dans l'onglet Assistant.
+Android deleted the saved key, because the screen lock changed. Save your key again.	Android a supprimé la clé gardée, car le verrouillage de l'écran a changé. Enregistrez-la à nouveau.
+The AI account is out of credit. Add credit at console.anthropic.com, under Billing.	Le compte de l'IA n'a plus de crédit. Ajoutez-en sur console.anthropic.com, dans Billing.
+The AI key was not accepted. Check that you copied the whole key.	La clé d'IA n'a pas été acceptée. Vérifiez que vous l'avez copiée en entier.
+Many requests in a row. Wait a minute and try again.	Trop de demandes d'affilée. Attendez une minute et réessayez.
+The AI is busy now. Try again in a minute.	L'IA est occupée. Réessayez dans une minute.
+The AI did not accept this request ({0}).	L'IA n'a pas accepté cette demande ({0}).
+The secure connection failed. Check the tablet's date and time and the Wi-Fi.	La connexion sécurisée a échoué. Vérifiez la date et l'heure de la tablette et le Wi-Fi.
+No answer from the internet. Check the tablet's Wi-Fi.	Pas de réponse d'internet. Vérifiez le Wi-Fi de la tablette.
+The answer came in an unexpected way. Try again.	La réponse est arrivée sous une forme inattendue. Réessayez.
+
+# reader/QRScan
+‹  Back	‹  Retour
+Read the MEGA QR	Lire le QR de MEGA
+Fit the QR code on the phone into the frame. About 30 cm (12 inches) away, the camera sees it better.	Placez le QR code du téléphone dans le cadre. À une trentaine de centimètres, la caméra voit mieux.
+Allow access to the camera or use the link in a TXT.	Autorisez l'accès à la caméra ou utilisez le lien dans un TXT.
+I did not find the back camera. Use the option to import the link.	Je n'ai pas trouvé la caméra arrière. Utilisez l'option d'importer le lien.
+The camera stopped. Try to open the QR reader again.	La caméra s'est arrêtée. Essayez de rouvrir le lecteur de QR.
+I could not open the camera. Close other apps that use it or import the link in a TXT.	Je n'ai pas pu ouvrir la caméra. Fermez les autres apps qui l'utilisent ou importez le lien en TXT.
+I have not read it yet. Turn up the phone's brightness, hold it steady and change the distance a little.	Pas encore lu. Augmentez la luminosité du téléphone, tenez-le bien et changez un peu la distance.
+If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use MEGA link in a TXT file.~2	Si la caméra n'aide pas, CloudPanels_QR sur le téléphone crée aussi MEGA.txt : envoyez-le par Bluetooth et utilisez Lien MEGA dans un fichier TXT.
+This QR code is not an AI key. The key starts with sk-ant-.	Ce QR code n'est pas celui d'une clé d'IA. La clé commence par sk-ant-.
+The QR code must hold a full MEGA link with the key of the folder or of the file.	Le QR code doit contenir un lien MEGA complet avec la clé du dossier ou du fichier.
+Not enough memory to read the QR code. Use the link in a TXT.	Pas assez de mémoire pour lire le QR code. Utilisez le lien en TXT.
+The camera could not be read. Try again or use the link in a TXT.	Échec de lecture de la caméra. Réessayez ou utilisez le lien en TXT.
+
+# reader/Rar
+, not compressed	, sans compression
+, compressed	, compressé
+
+# reader/Reader
+Opening the comic…	Ouverture de la BD…
+Close the reader	Fermer le lecteur
+Mark as read~2	Marquer comme lue
+Page number	Numéro de la page
+Panel {0} / {1}	Case {0} / {1}
+Whole page	Page entière
+By panel	Par case
+Balloon {0} / {1}	Bulle {0} / {1}
+Balloon by balloon~2	Bulle à bulle
+Tip	Conseil
+Pages	Pages
+Bookmark	Marquer
+Look	Apparence
+Downloading the whole PDF   ·   {0}%	Téléchargement du PDF entier   ·   {0}%
+Putting the pages in order   ·   {0} of {1}	Mise en ordre des pages   ·   {0} sur {1}
+Looking for page {0}   ·   {1}	Recherche de la page {0}   ·   {1}
+Loading…	Chargement…
+Page {0}   ·   {1}%	Page {0}   ·   {1}%
+\n\nI will try again by myself. Tap to try now.	\n\nJe réessaie tout seul. Touchez pour réessayer maintenant.
+\n\nTap to try again.	\n\nTouchez pour réessayer.
+✦ The part in the tip starts here	✦ Le passage du conseil commence ici
+✦ End of the part in the tip	✦ Fin du passage du conseil
+Last page · go forward to finish	Dernière page · avancez pour terminer
+Looking for the balloons…	Recherche des bulles…
+What to read	À lire
+Pages {0} to {1}	Pages {0} à {1}
+From page {0} on	À partir de la page {0}
+Go to page {0}	Aller à la page {0}
+On	Activé
+Balloon by balloon: {0}	Bulle par bulle : {0}
+Crop margins	Rogner les marges
+This page	Cette page
+Brightness and background	Luminosité et fond
+Listen and translate	Écouter et traduire
+With the assistant	Avec l'assistant
+Page {0}, where you stopped on the other device	Page {0}, où vous étiez sur l'autre appareil
+On the other device you are on page {0}   ·   Go	Sur l'autre appareil, vous êtes à la page {0}   ·   Aller
+End of {0}	Fin de {0}
+Marked as read. The next one is {0}.	Marquée comme lue. La suivante est {0}.
+Read {0}	Lire {0}
+Back to the library	Retour à la bibliothèque
+No clear divisions: whole page	Pas de divisions nettes : page entière
+{0} panels	{0} cases
+Whole page~2	Page entière
+Fit the width	Ajuster à la largeur
+Fill the screen	Remplir l'écran
+Reading look	Apparence de la lecture
+Screen brightness	Luminosité de l'écran
+Lighten the page	Éclaircir la page
+Contrast	Contraste
+Framing	Cadrage
+It takes off the white or black border and leaves the drawing larger.	Retire le bord blanc ou noir et laisse le dessin plus grand.
+Two pages with the tablet sideways	Deux pages, tablette couchée
+Side by side, like an open magazine. The cover and the wide pages stay alone.	Côte à côte, comme une revue ouverte. La couverture et les pages larges restent seules.
+Two pages sideways	Deux pages couchée
+Darken the other panels	Assombrir les autres cases
+When reading by panel, the rest of the page appears dimmed.	En lecture par case, le reste de la page est estompé.
+Darken the others	Assombrir les autres
+Back to normal	Revenir à la normale
+Listen and translate this page	Écouter et traduire cette page
+Remove from favorites	Retirer des favoris
+Removed from favorites	Retirée des favoris
+How to turn the pages	Comment tourner les pages
+Browse the pages	Parcourir les pages
+1 to {0}	1 à {0}
+From 1 to {0}	De 1 à {0}
+Type a number	Entrez un nombre
+Go	Aller
+Before page {0}	Avant la page {0}
+After page {0}	Après la page {0}
+Bookmarks	Marque-pages
+Change the note on this page	Changer la note de cette page
+Bookmark page {0}	Marquer la page {0}
+This comic has no bookmarks yet.	Cette BD n'a pas encore de marque-pages.
+, panel {0}	, case {0}
+Edit note	Modifier la note
+Delete bookmark	Supprimer le marque-page
+A note, if you like	Une note, si vous voulez
+Page bookmarked	Page marquée
+Save bookmark	Enregistrer le marque-page
+Comic page~2	Page de la BD
+
+# reader/Saver
+Saving comics	Enregistrement des BD
+Saving {0} comics on the tablet	Enregistrement de {0} BD sur la tablette
+Saving a comic on the tablet	Enregistrement d'une BD sur la tablette
+Preparing…	Préparation…
+Waiting for the memory card…	En attente de la carte mémoire…
+Waiting for Wi-Fi…	En attente du Wi-Fi…
+Waiting for the internet…	En attente d'internet…
+
+# reader/Stack
+Folder {0}. {1}	Dossier {0}. {1}
+
+# reader/Tile
+READ	LUE
+On the device	Sur l'appareil
+
+# reader/Together
+The account asked you to sign in again.	Le compte demande de se reconnecter.
+Updated just now	À jour à l'instant
+Updated {0} min ago	Mis à jour il y a {0} min
+Updated {0} h ago	Mis à jour il y a {0} h
+Updated {0}{1} ago	Mis à jour il y a {0}{1}
+\sday	\sjour
+\sdays	\sjours
+The email or the password is not right.	E-mail ou mot de passe incorrect.
+The account did not accept the sign-in.	Le compte n'a pas accepté la connexion.
+The account is busy. Try in a few minutes.	Le compte est occupé. Réessayez dans quelques minutes.
+The tablet could not save the sign-in safely.	La tablette n'a pas pu garder la connexion en sécurité.
+No internet at the moment.	Pas d'internet pour le moment.
+The account did not answer now.	Le compte n'a pas répondu.
+
+# reader/Trouble
+The email or the password is not right. Watch out for capital letters and spaces, and try again.	L'e-mail ou le mot de passe est incorrect. Attention aux majuscules et aux espaces, puis réessayez.
+Your account uses two-factor authentication. Wait for the code in your authenticator app to change and type the new one right away: that way it lasts longer.	Votre compte utilise la validation en deux étapes. Attendez que le code change dans votre app de validation et entrez le nouveau aussitôt : il vaut ainsi plus longtemps.
+The code is not right, or it expired while the tablet was answering MEGA. Wait for the next one in your app and type it right away.	Le code est incorrect, ou il a expiré pendant que la tablette répondait à MEGA. Attendez le suivant dans votre app et entrez-le aussitôt.
+There were too many tries, and MEGA asks for a break. Wait about an hour and try again.	Trop d'essais, et MEGA demande une pause. Attendez environ une heure et réessayez.
+This account has not been confirmed yet. Open the email MEGA sent when it was created.	Ce compte n'a pas encore été confirmé. Ouvrez l'e-mail envoyé par MEGA à sa création.
+MEGA blocked this account for now. See the reason in the MEGA app or at mega.nz.	MEGA a bloqué ce compte pour l'instant. Voyez pourquoi dans l'app MEGA ou sur mega.nz.
+This account signs in to MEGA in a way the tablet does not know. Use the QR code or the folder link.	Ce compte se connecte à MEGA d'une façon que la tablette ne connaît pas. Utilisez le QR code ou le lien du dossier.
+MEGA answered in a way the app did not expect. Try again or, if it goes on, use the QR code of the folder.	MEGA a répondu d'une façon inattendue. Réessayez ou, si cela continue, utilisez le QR code du dossier.
+There was not enough memory for this page. Turn on “Light pages” in the reading settings.	La mémoire n'a pas suffi pour cette page. Activez « Pages légères » dans les réglages de lecture.
+This CBR was packed in a way (solid) that does not allow opening one page at a time. As a CBZ it opens.	Ce CBR a été compressé d'une façon (solide) qui empêche d'ouvrir une page à la fois. En CBZ, il s'ouvre.
+This CBR has a password, and CloudPanels does not open files with a password.	Ce CBR a un mot de passe, et CloudPanels n'ouvre pas les fichiers protégés.
+This CBR is only one part of a file split into several.	Ce CBR n'est qu'une partie d'un fichier divisé en plusieurs.
+This CBR was made with a RAR newer than the tablet knows. As a CBZ it opens.	Ce CBR a été fait avec un RAR plus récent que la tablette ne connaît pas. En CBZ, il s'ouvre.
+This file is a CB7 (7-Zip), which the tablet does not open. Use CBZ or CBR.	Ce fichier est un CB7 (7-Zip), que la tablette n'ouvre pas. Utilisez CBZ ou CBR.
+This page is too large for the memory of the tablet.	Cette page est trop grande pour la mémoire de la tablette.
+There is not enough room on the tablet to open this PDF. Free some space and try again.	Il manque de la place sur la tablette pour ouvrir ce PDF. Libérez-en et réessayez.
+The file is no longer in its place. Check that the memory card is in.	Le fichier n'est plus à sa place. Vérifiez que la carte mémoire est bien insérée.
+Use the full link of the folder or of the comic in MEGA, with the key that comes after the #.	Utilisez le lien complet du dossier ou de la BD dans MEGA, avec la clé qui vient après le #.
+No comics in this folder. Check what is inside it in MEGA.	Aucune BD dans ce dossier. Vérifiez ce qu'il contient dans MEGA.
+This folder has too many files for the tablet. Use the link of a smaller folder.	Ce dossier a trop de fichiers pour la tablette. Utilisez le lien d'un dossier plus petit.
+Android deleted the key of this folder. It does that when the screen lock changes. Open the folder again with the MEGA account, the QR code or the link: the pages are still marked.	Android a supprimé la clé de ce dossier. Il le fait quand le verrouillage de l'écran change. Rouvrez le dossier avec le compte MEGA, le QR code ou le lien : vos pages restent marquées.
+Sign in to your MEGA account again to open its comics.	Reconnectez-vous à votre compte MEGA pour ouvrir ses BD.
+MEGA ended this tablet's sign-in. Sign in to your MEGA account again.	MEGA a mis fin à la connexion de cette tablette. Reconnectez-vous à votre compte MEGA.
+MEGA did not find it. The folder or the file may have left, or the link was turned off.	MEGA ne l'a pas trouvé. Le dossier ou le fichier n'y est peut-être plus, ou le lien a été désactivé.
+MEGA has reached the transfer limit for now. Try later.	MEGA a atteint sa limite de transfert pour l'instant. Réessayez plus tard.
+MEGA is busy at the moment. Wait a little and try again.	MEGA est occupé en ce moment. Attendez un peu et réessayez.
+MEGA asked for a check, and it did not finish. Try again.	MEGA a demandé une vérification, et elle n'a pas abouti. Réessayez.
+MEGA did not answer as it should ({0}). Try again.	MEGA n'a pas répondu comme prévu ({0}). Réessayez.
+The file seems damaged, or it is not a comic.	Le fichier semble abîmé, ou ce n'est pas une BD.
+Could not open it. Check the file and the connection.	Ouverture impossible. Vérifiez le fichier et la connexion.
+
+# reader/Updater
+Could not check now. Try again in a few minutes.	Recherche impossible pour l'instant. Réessayez dans quelques minutes.
+The file arrived, but it does not have this app's signature. Nothing was installed.	Le fichier est arrivé, mais il n'a pas la signature de cette app. Rien n'a été installé.
+The tablet is almost out of room. The new version needs {0} MB free: delete something you no longer use and try again.	La tablette n'a presque plus de place. La nouvelle version a besoin de {0} Mo libres : supprimez quelque chose et réessayez.
+The internet dropped halfway. Try again.	Internet a coupé en cours de route. Réessayez.
+The file did not arrive whole. Try again.	Le fichier n'est pas arrivé en entier. Réessayez.
+
+# reader/Voice
+The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad.	L'assistant lit les bulles de la page, les traduit dans votre langue et la tablette les dit à voix haute. Il lui faut votre clé d'IA, la même que dans le CloudPanels de l'iPad.
+Connect the assistant	Connecter l'assistant
+Translate into	Traduire en
+Listen	Écouter
+Voice options	Options de la voix
+Stop	Arrêter
+Voice	Voix
+Speed: {0}%	Vitesse : {0}%
+Speed	Vitesse
+The language button, beside it, turns the translation on and off.	Le bouton de la langue, à côté, active et désactive la traduction.
+Turn the page automatically	Tourner la page toute seule
+At the end of each page, it turns and goes on reading.	À la fin de chaque page, elle tourne et continue la lecture.
+Turn automatically	Tourner toute seule
+Background music	Musique de fond
+It follows the mood of each page: calm, tense, action. Made right here on the tablet.	Elle suit l'ambiance de chaque page : calme, tendue, d'action. Faite ici, sur la tablette.
+Sounds and effects	Sons et effets
+Rain, city, wind, and the big letters become sound: BOOM, CRASH, KNOCK KNOCK.	Pluie, ville, vent, et les grandes lettres deviennent des sons : BOUM, CRAC, TOC TOC.
+Android voices	Voix d'Android
+Android on this tablet does not have that screen.	L'Android de cette tablette n'a pas cet écran.
+Each new page uses a little of the credit on your AI key. The ones already read are kept.	Chaque nouvelle page utilise un peu du crédit de votre clé d'IA. Celles déjà lues sont gardées.
+The assistant is reading the page…	L'assistant lit la page…
+This page has no dialogue.	Cette page n'a pas de dialogues.
+\sline	\sréplique
+\slines	\srépliques
+, in {0}	, en {0}
+Android has no voice in {0}. See ⋯, Android voices.	Android n'a pas de voix en {0}. Voyez dans ⋯, Voix d'Android.
+
+# reader/Wheel
+Getting the wheel ready…	Préparation de la roue…
+A surprise: the wheel chooses your next saga among everything you have not read yet.	Une surprise : la roue choisit votre prochaine saga parmi tout ce que vous n'avez pas encore lu.
+All~3	Toutes
+Not started	Non commencées
+Started and paused	Commencées et en pause
+Whole library	Toute la bibliothèque
+Draw from: {0}	Tirer au sort dans : {0}
+Draw from	Tirer au sort dans
+No sagas for this choice. Try All, or another folder.	Aucune saga pour ce choix. Essayez Toutes, ou un autre dossier.
+\ssaga in the draw	\ssaga au tirage
+\ssagas in the draw, any of them can come out	\ssagas au tirage, n'importe laquelle peut sortir
+The sagas you finished and the ones you read in the last 7 days are left out.	Les sagas terminées et celles lues ces 7 derniers jours sont exclues.
+Spinning…	Ça tourne…
+Your next saga	Votre prochaine saga
+Not started, {0}{1}	Non commencée, {0}{1}
+\sstory	\shistoire
+\sstories	\shistoires
+{0} of {1} read	{0} sur {1} lues
+It starts with\s	Commence par\s
+Up next:\s	Ensuite :\s
+Spin again	Relancer la roue
+Start reading	Commencer la lecture
+Wheel	Roue
+
+# reader/Zones
+How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	Comment lire. Touchez à droite pour avancer, à gauche pour reculer et au milieu pour voir les boutons.
+Controls	Boutons
+Swipe to turn the page.	Glissez pour tourner la page.
+Two taps, or two fingers: zoom.	Deux touchers, ou deux doigts : zoom.
+Volume buttons turn the page too.	Les boutons de volume tournent aussi.
+Tap to start	Touchez pour commencer
+
+# Os pincéis que vêm com o app
+=Meus pincéis	Mes pinceaux
+=Esboço	Esquisse
+=Lápis HB	Crayon HB
+=Lápis 6B	Crayon 6B
+=Lapiseira	Porte-mine
+=Grafite deitado	Mine à plat
+=Carvão	Fusain
+=Giz de cera	Craie grasse
+=Nanquim	Encre
+=Caneta técnica	Stylo technique
+=Pena	Plume
+=Pincel seco	Pinceau sec
+=Tinta úmida	Encre humide
+=Marcador	Feutre
+=Pintura	Peinture
+=Redondo	Rond
+=Óleo	Huile
+=Cerdas	Soies
+=Guache	Gouache
+=Aquarela	Aquarelle
+=Lavagem	Lavis
+=Espátula	Couteau
+=Misturador	Mélangeur
+=Aerógrafo	Aérographe
+=Macio	Doux
+=Médio	Moyen
+=Firme	Dur
+=Lata de spray	Bombe
+=Névoa	Brume
+=Caligrafia	Calligraphie
+=Bico chato	Plume plate
+=Caneta pincel	Feutre pinceau
+=Monolinha	Monoligne
+=Giz de lousa	Craie
+=Fita	Ruban
+=Texturas	Textures
+=Retícula	Trame de points
+=Hachura	Hachures
+=Trama	Tissage
+=Tela	Toile
+=Madeira	Bois
+=Reboco	Plâtre
+=Mancha	Tache
+=Elementos	Éléments
+=Folhas	Feuilles
+=Capim	Herbe
+=Nuvens	Nuages
+=Respingos	Éclaboussures
+=Estrelas	Étoiles
+=Bolhas	Bulles
+=Cabelo	Cheveux
+=Luz	Lumière
+=Brilho	Lueur
+=Néon	Néon
+=Faíscas	Étincelles
+=Raio de sol	Rayon de soleil

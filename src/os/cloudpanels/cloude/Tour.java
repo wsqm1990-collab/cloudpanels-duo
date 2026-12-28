@@ -11,44 +11,44 @@ import os.cloudpanels.reader.Together;
 final class Tour {
   private static final String[][] PAGES = {
     {
-      "Este é o CLOUDE OS",
-      "O tablet agora só faz o que você gosta: ler seus quadrinhos, desenhar e escrever. Sem lojas, sem avisos, sem distração."
+      T.s("This is CLOUDE OS"),
+      T.s("The tablet now only does what you like: read your comics, draw and write. No stores, no notifications, no distractions.")
     },
     {
-      "Volte de onde parou",
-      "Toque na HQ ou no desenho da tela inicial e continue na mesma página, no mesmo traço. Os botões pequenos abrem todo o resto."
+      T.s("Pick up where you left off"),
+      T.s("Tap the comic or the drawing on the home screen and go on from the same page, the same stroke. The small buttons open all the rest.")
     },
     {
-      "Suas HQs vêm do MEGA",
-      "Entre com o e-mail e a senha do seu MEGA e escolha a pasta, ou mostre o QR Code de um link para a câmera. As páginas vêm aos poucos; para ler sem internet, salve no cartão."
+      T.s("Your comics come from MEGA"),
+      T.s("Sign in with your MEGA email and password and choose the folder, or show the QR code of a link to the camera. The pages come little by little; to read without internet, save to the card.")
     },
     {
-      "Virar é só tocar",
-      "Toque nos lados, ou deslize. No meio aparecem os controles. Com dois dedos você aproxima, e as letras pequenas ficam nítidas."
+      T.s("Turn pages with a tap"),
+      T.s("Tap the sides, or swipe. The controls appear in the middle. With two fingers you zoom in, and the small letters become sharp.")
     },
     {
-      "Tablet e iPad na mesma página",
-      "Entre com a conta de sincronização do CloudPanels. Pare de ler em um aparelho e continue no outro, sem procurar nada."
+      T.s("Tablet and iPad on the same page"),
+      T.s("Sign in with your CloudPanels sync account. Stop reading on one device and continue on the other, without looking for anything.")
     },
     {
-      "Desenhe com a mão apoiada",
-      "Um dedo ou a caneta desenha. Dois dedos movem e aproximam a folha. Um toque rápido com os dois desfaz o último traço."
+      T.s("Rest your hand and draw"),
+      T.s("One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap with both undoes the last stroke.")
     },
     {
-      "Escreva e marque seus dias",
-      "Agenda por dia, semana e mês, com lembretes. Cadernos para escrever à mão, como no papel. E listas para riscar o que já foi."
+      T.s("Write and plan your days"),
+      T.s("A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.")
     },
     {
-      "Wi-Fi, luz e som à mão",
-      "Os botões de baixo cuidam da rede, do brilho, da luz quente para ler à noite e do som. A tecla Menu abre o mesmo painel."
+      T.s("Wi-Fi, light and sound at hand"),
+      T.s("The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.")
     },
     {
-      "Só entra quem você quer",
-      "Escolha a imagem da tela de bloqueio e como abrir: deslizando, com um código de números ou com um padrão de desenho."
+      T.s("Only those you choose get in"),
+      T.s("Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.")
     },
     {
-      "O tablet já liga aqui",
-      "Escolha o CLOUDE OS como sistema do tablet. Ele liga direto nesta tela, e o botão de início volta para cá. Dá para desfazer nos Ajustes."
+      T.s("The tablet starts right here"),
+      T.s("Choose CLOUDE OS as the tablet's system. It starts straight into this screen, and the home button comes back here. You can undo it in Settings.")
     }
   };
 
@@ -92,9 +92,9 @@ final class Tour {
     extra = k.put(copy, k.button("", Kit.SECOND, () -> {}));
     k.push(copy);
     LinearLayout bar = k.row();
-    back = k.add(bar, k.button("Pular", Kit.GHOST, () -> {}), 0, 52, 1);
+    back = k.add(bar, k.button(T.s("Skip"), Kit.GHOST, () -> {}), 0, 52, 1);
     k.gap(bar, 10);
-    next = k.add(bar, k.button("Avançar", Kit.MAIN, () -> {}), 0, 52, 1.7f);
+    next = k.add(bar, k.button(T.s("Next~2"), Kit.MAIN, () -> {}), 0, 52, 1.7f);
     k.put(copy, bar);
     GestureDetector swipe =
         new GestureDetector(
@@ -135,19 +135,19 @@ final class Tour {
     title.setText(PAGES[n][0]);
     text.setText(PAGES[n][1]);
     boolean last = n == PAGES.length - 1;
-    set(back, n == 0 ? "Pular" : "Voltar", n == 0 ? end : () -> go(page - 1));
-    set(next, last ? "Começar" : "Avançar", () -> go(page + 1));
+    set(back, n == 0 ? T.s("Skip") : T.s("Back"), n == 0 ? end : () -> go(page - 1));
+    set(next, last ? T.s("Start") : T.s("Next~2"), () -> go(page + 1));
     extra.setVisibility(View.GONE);
     if (n == 2)
       show(
-          "Entrar no MEGA agora",
+          T.s("Sign in to MEGA now"),
           () -> k.a.startActivity(new Intent().setClassName(k.a, "os.cloudpanels.reader.Home").putExtra("destino", "mega")));
-    if (n == 4 && !Together.of(k.a).on()) show("Entrar na conta agora", () -> Care.account(k, () -> go(4)));
-    if (n == 7 && Radio.level(k.a) < 0) show("Conectar ao Wi-Fi agora", () -> Quick.networks(k));
-    if (n == 8 && !Gate.on()) show("Escolher como abrir agora", () -> Smith.open(k, () -> go(8)));
+    if (n == 4 && !Together.of(k.a).on()) show(T.s("Sign in now"), () -> Care.account(k, () -> go(4)));
+    if (n == 7 && Radio.level(k.a) < 0) show(T.s("Connect to Wi-Fi now"), () -> Quick.networks(k));
+    if (n == 8 && !Gate.on()) show(T.s("Choose how to open now"), () -> Smith.open(k, () -> go(8)));
     if (last && !Care.home(k.a))
       show(
-          "Usar como sistema do tablet",
+          T.s("Use as the tablet's system"),
           () -> {
             end.run();
             Care.settle(k);
@@ -189,7 +189,7 @@ final class Tour {
         c.drawRoundRect(r, h, h, p);
         x += w + k.dp(7);
       }
-      setContentDescription("Página " + (page + 1) + " de " + PAGES.length);
+      setContentDescription(T.s("Page {0} of {1}", page + 1, PAGES.length));
     }
   }
 

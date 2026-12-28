@@ -6,6 +6,7 @@ import android.util.Base64;
 import java.io.*;
 import java.util.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 import os.cloudpanels.reader.Oracle;
 
 /**
@@ -81,28 +82,15 @@ final class Scribe {
   }
 
   private static final String WORDS =
-      "Transcreva o que está escrito à mão nesta imagem, no idioma em que foi escrito. Mantenha as linhas, as listas e a ordem. "
-          + "Não corrija o sentido nem acrescente nada. Uma palavra ilegível vira [?]. Se não houver nada escrito, responda [vazio]. Responda só com o texto.";
+      T.s("Transcribe what is handwritten in this image, in the language it was written in. Keep the lines, the lists and the order. Do not correct the meaning or add anything. An illegible word becomes [?]. If there is nothing written, answer [vazio]. Answer with the text only.");
 
   private static String dates(int day, boolean hours) {
     int now = Days.today();
-    return "Esta imagem tem o que uma pessoa escreveu à mão na agenda dela. Hoje é " + named(now) + ", " + Days.hour(Days.now()) + ". A folha aberta é a de " + named(day) + "."
-        + (hours ? " As horas impressas à esquerda contam: o que está escrito na linha de uma hora é daquela hora. O que está impresso na folha não faz parte do que ela escreveu." : "")
-        + "\n\nResponda só com um JSON, sem mais nada:\n"
-        + "{\"texto\":\"\",\"itens\":[{\"titulo\":\"\",\"dia\":\"AAAA-MM-DD\",\"hora\":\"HH:MM\",\"ate\":\"\",\"repete\":\"\",\"nota\":\"\",\"tarefa\":false}]}\n\n"
-        + "texto: tudo o que ela escreveu, como está escrito, com as mesmas linhas. Não corrija o sentido nem acrescente nada. Uma palavra ilegível vira [?].\n"
-        + "itens: cada coisa que é para um dia, na ordem: compromisso, aniversário, conta a pagar, algo a fazer. O que é só pensamento ou anotação não é item; se não houver nenhum, a lista fica vazia.\n"
-        + "titulo: curto, sem o dia nem a hora, começando com maiúscula.\n"
-        + "dia: o dia de que ela fala, contado a partir de hoje (\"amanhã\", \"sexta\", \"dia 12\"). Um dia da semana ou do mês sem mais nada é o próximo que vier. Se ela não falou de dia, deixe vazio.\n"
-        + "hora: só se ela disse. \"3 da tarde\" é 15:00, \"meio-dia\" é 12:00. Se não disse, deixe vazio.\n"
-        + "ate: a hora em que termina, só se ela disse.\n"
-        + "repete: dia, semana, mes ou ano, só se é algo que se repete; aniversário é ano. Se não, vazio.\n"
-        + "nota: endereço, telefone ou outro detalhe que não cabe no título. Se não há, vazio.\n"
-        + "tarefa: true para algo a fazer; false para um compromisso ou uma data.";
+    return T.s("This image shows what a person wrote by hand in their planner. Today is {0}, {1}. The open page is for {2}.{3}\n\nAnswer only with a JSON object, nothing else:\n{{\"texto\":\"\",\"itens\":[{{\"titulo\":\"\",\"dia\":\"YYYY-MM-DD\",\"hora\":\"HH:MM\",\"ate\":\"\",\"repete\":\"\",\"nota\":\"\",\"tarefa\":false}]}\n\ntexto: everything they wrote, as written, in the same language and with the same lines. Do not correct the meaning or add anything. An illegible word becomes [?].\nitens: each thing that belongs to a day, in order: appointment, birthday, bill to pay, something to do. A plain thought or note is not an item; if there is none, leave the list empty.\ntitulo: short, without the day or the time, starting with a capital letter, in the language they wrote in.\ndia: the day they mean, counted from today (\"tomorrow\", \"Friday\", \"the 12th\"). A weekday or a day of the month with nothing else is the next one to come. If they did not mention a day, leave it empty.\nhora: only if they said it. \"3 in the afternoon\" is 15:00, \"noon\" is 12:00. If they did not say it, leave it empty.\nate: the time it ends, only if they said it.\nrepete: one of these four words, exactly as written here: dia (every day), semana (every week), mes (every month) or ano (every year), only if it is something that repeats; a birthday is ano. Otherwise, empty.\nnota: address, phone or another detail that does not fit in the title. If there is none, empty.\ntarefa: true for something to do; false for an appointment or a date.", named(now), Days.hour(Days.now()), named(day), hours ? T.s(" The hours printed on the left count: what is written on the line of an hour belongs to that hour. What is printed on the page is not part of what they wrote.") : "");
   }
 
   private static String named(int d) {
-    return Days.whole(d) + " de " + Days.date(d)[0] + " (" + iso(d) + ")";
+    return Days.whole(d) + " (" + iso(d) + ")";
   }
 
   private static String iso(int d) {

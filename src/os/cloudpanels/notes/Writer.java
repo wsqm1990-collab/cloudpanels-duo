@@ -88,32 +88,32 @@ public final class Writer extends Table {
     top.setClickable(true);
     boolean narrow = k.width() < 560;
     int w = narrow ? 38 : 43;
-    k.add(top, icon("back", "Voltar", v -> leave()), w, 46);
+    k.add(top, icon("back", T.s("Back"), v -> leave()), w, 46);
     if (!book.days()) {
       // The pages in a place of their own: two arrows to the left side by side would be a riddle.
       LinearLayout book = k.row();
       book.setBackground(Ink.box(k.density, 0xff182432, 12, 0));
-      if (!narrow) k.add(book, icon("previous", "Página anterior", v -> turn(-1)), 34, 38);
+      if (!narrow) k.add(book, icon("previous", T.s("Previous page"), v -> turn(-1)), 34, 38);
       count = k.strong("", 13.5f, Ink.TEXT);
       count.setGravity(Gravity.CENTER);
       count.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
       k.act(count, this::pages);
       k.add(book, count, 56, 38);
-      if (!narrow) k.add(book, icon("next", "Próxima página", v -> turn(1)), 34, 38);
+      if (!narrow) k.add(book, icon("next", T.s("Next page"), v -> turn(1)), 34, 38);
       k.add(top, book, -2, 38);
     } else {
       count = null;
       int day = Integer.parseInt(book.pages.get(at).substring(1));
-      TextView t = k.one(k.strong(narrow ? Days.near(day) : Days.SHORT[Days.week(day)] + ", " + Days.date(day)[2] + " de " + Days.MONTHS[Days.date(day)[1] - 1], 14.5f, Ink.TEXT));
+      TextView t = k.one(k.strong(narrow ? Days.near(day) : Days.brief(day), 14.5f, Ink.TEXT));
       k.add(top, t, narrow ? 90 : 170, -2);
     }
     k.push(top);
-    undo = icon("undo", "Desfazer", v -> step(true));
-    redo = icon("redo", "Refazer", v -> step(false));
+    undo = icon("undo", T.s("Undo"), v -> step(true));
+    redo = icon("redo", T.s("Redo"), v -> step(false));
     k.add(top, undo, w, 46);
     if (!narrow) k.add(top, redo, w, 46);
     k.gap(top, 4);
-    String[] icons = {"pen", "marker", "eraser", "lasso", "text"}, names = {"Caneta", "Marca-texto", "Borracha", "Laço", "Digitar"};
+    String[] icons = {"pen", "marker", "eraser", "lasso", "text"}, names = {T.s("Pen"), T.s("Highlighter"), T.s("Eraser"), T.s("Lasso"), T.s("Type")};
     for (int i = 0; i < 5; i++) {
       int n = i;
       tools[i] = icon(icons[i], names[i], v -> take(n, v));
@@ -121,9 +121,9 @@ public final class Writer extends Table {
     }
     k.gap(top, 2);
     k.add(top, swatch = new Swatch(), w, 46);
-    k.add(top, icon("more", "Mais", v -> more(v)), w - 4, 46);
+    k.add(top, icon("more", T.s("More"), v -> more(v)), w - 4, 46);
     over.addView(top, new FrameLayout.LayoutParams(-1, bar, Gravity.TOP));
-    pill = k.button("Virar texto", "text", Kit.SECOND, this::clean);
+    pill = k.button(T.s("Turn into text"), "text", Kit.SECOND, this::clean);
     pill.setTextSize(13.5f);
     k.pad(pill, 13, 5);
     pill.setMinHeight(k.dp(40));
@@ -165,7 +165,7 @@ public final class Writer extends Table {
 
     Swatch() {
       super(Writer.this);
-      setContentDescription("Cor");
+      setContentDescription(T.s("Color"));
       k.act(this, () -> {
         if (tool == Leaf.MARK) pen(this);
         else colors(this);
@@ -192,39 +192,39 @@ public final class Writer extends Table {
     if (n != Leaf.LASSO) leaf.let();
     tool = n;
     update();
-    if (n == Leaf.LASSO && !same) k.toast("Contorne o que quer mover, copiar ou apagar");
-    else if (n == Leaf.TYPE && !same) k.toast("Toque na página onde o texto começa");
+    if (n == Leaf.LASSO && !same) k.toast(T.s("Draw around what you want to move, copy or delete"));
+    else if (n == Leaf.TYPE && !same) k.toast(T.s("Tap the page where the text starts"));
     else if (same && n == Leaf.RUB) rubber(from);
     else if (same && n < Leaf.RUB) pen(from);
     else if (same && n == Leaf.LASSO) {
       if (!Leaf.clip.isEmpty() || !Leaf.clipWords.isEmpty()) leaf.paste();
-      else k.toast("Contorne o que quer mover, copiar ou apagar");
+      else k.toast(T.s("Draw around what you want to move, copy or delete"));
     }
   }
 
   private void rubber(View from) {
-    Panel w = new Panel(this, "Borracha", from, 330);
-    k.put(w.body, k.tabs(new String[] {"Traço inteiro", "Só onde passa"}, null, rubFine ? 1 : 0, n -> {
+    Panel w = new Panel(this, T.s("Eraser"), from, 330);
+    k.put(w.body, k.tabs(new String[] {T.s("Whole stroke"), T.s("Only where it passes")}, null, rubFine ? 1 : 0, n -> {
       rubFine = n == 1;
       p.edit().putBoolean("borrachaFina", rubFine).apply();
       w.close();
     }));
     k.gap(w.body, 8);
-    w.line("trash", "Limpar a página", "Dá para desfazer.", leaf::wipe);
+    w.line("trash", T.s("Clear the page"), T.s("You can undo it."), leaf::wipe);
     w.show();
   }
 
   /** What the pen is like: its tip, how thick, and its ink. */
   private void pen(View from) {
     boolean mark = tool == Leaf.MARK;
-    Panel w = new Panel(this, mark ? "Marca-texto" : "Caneta", from, 360);
+    Panel w = new Panel(this, mark ? T.s("Highlighter") : T.s("Pen"), from, 360);
     View[] try_ = new View[1];
     if (!mark) {
       LinearLayout room = k.put(w.body, k.col());
       Runnable[] fill = new Runnable[1];
       fill[0] = () -> {
         room.removeAllViews();
-        room.addView(k.tabs(new String[] {"Esferográfica", "Nanquim", "Lápis"}, null, kind, n -> {
+        room.addView(k.tabs(new String[] {T.s("Ballpoint"), T.s("Ink pen"), T.s("Pencil")}, null, kind, n -> {
           kind = n;
           fill[0].run();
           try_[0].invalidate();
@@ -255,7 +255,7 @@ public final class Writer extends Table {
     };
     k.add(w.body, try_[0], -1, 66);
     k.gap(w.body, 4);
-    w.dial(w.body, "Espessura", mark ? 10 : 2, mark ? 80 : 30, Math.round(mark ? markSize : size), "", (n, up) -> {
+    w.dial(w.body, T.s("Thickness"), mark ? 10 : 2, mark ? 80 : 30, Math.round(mark ? markSize : size), "", (n, up) -> {
       if (mark) markSize = n;
       else size = n;
       try_[0].invalidate();
@@ -268,7 +268,7 @@ public final class Writer extends Table {
       v.setBackground(Ink.box(k.density, mark ? c : Paper.seen(c, leaf.page.tint), 16, 0x66ffffff));
       f.addView(v, new FrameLayout.LayoutParams(k.dp(30), k.dp(30), Gravity.CENTER));
       if (c == (mark ? markColor : color)) f.setBackground(Ink.box(k.density, 0x228fd3ff, 12, 0x998fd3ff));
-      f.setContentDescription("Tinta");
+      f.setContentDescription(T.s("Ink~2"));
       k.act(f, () -> {
         if (mark) markColor = c;
         else paint(c);
@@ -280,7 +280,7 @@ public final class Writer extends Table {
     k.put(w.body, r);
     if (!mark) {
       k.gap(w.body, 8);
-      k.put(w.body, k.button("Mais cores", "palette", Kit.SECOND, () -> {
+      k.put(w.body, k.button(T.s("More colors"), "palette", Kit.SECOND, () -> {
         w.close();
         colors(from);
       }));
@@ -328,15 +328,15 @@ public final class Writer extends Table {
 
   void step(boolean back) {
     shut();
-    if (!leaf.step(back)) k.toast(back ? "Nada para desfazer" : "Nada para refazer");
+    if (!leaf.step(back)) k.toast(back ? T.s("Nothing to undo") : T.s("Nothing to redo"));
     update();
   }
 
   /** Typed words, new or to be put right. */
   void type(float x, float y) {
     Page.Words old = leaf.at(x, y);
-    Kit.Sheet s = k.sheet(old == null ? "Digitar" : "Mudar o texto");
-    EditText e = k.field("Escreva aqui", old == null ? "" : old.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 4000);
+    Kit.Sheet s = k.sheet(old == null ? T.s("Type") : T.s("Change the text"));
+    EditText e = k.field(T.s("Write here"), old == null ? "" : old.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 4000);
     e.setSingleLine(false);
     e.setMinLines(3);
     e.setMaxLines(8);
@@ -345,14 +345,14 @@ public final class Writer extends Table {
     float[] big = {old == null ? p.getFloat("letra", 34) : old.size};
     k.gap(s.body, 6);
     LinearLayout r = k.row();
-    k.add(r, k.text("Letra", 13.5f, Ink.MUTED), 60, -2);
-    k.add(r, k.slider("Tamanho da letra", 16, 90, Math.round(big[0]), (n, up) -> big[0] = n), 0, 40, 1);
+    k.add(r, k.text(T.s("Font"), 13.5f, Ink.MUTED), 60, -2);
+    k.add(r, k.slider(T.s("Letter size"), 16, 90, Math.round(big[0]), (n, up) -> big[0] = n), 0, 40, 1);
     k.put(s.body, r);
-    s.go("Pronto", "check", Kit.MAIN, () -> {
+    s.go(T.s("Done"), "check", Kit.MAIN, () -> {
       p.edit().putFloat("letra", big[0]).apply();
       leaf.write(old, e.getText().toString().trim(), x, y, old == null ? color : old.color, big[0]);
     });
-    if (old != null) s.go("Apagar", "trash", Kit.DANGER, () -> leaf.write(old, "", 0, 0, 0, 0));
+    if (old != null) s.go(T.s("Delete"), "trash", Kit.DANGER, () -> leaf.write(old, "", 0, 0, 0, 0));
     s.show();
     k.keyboard(e);
   }
@@ -364,18 +364,18 @@ public final class Writer extends Table {
     holder.setBackground(Ink.box(k.density, 0xfd151e2a, 18, 0xff2c3a4d));
     holder.setClickable(true);
     Object[][] all = {
-      {"copy", "Copiar", (Runnable) () -> {
+      {"copy", T.s("Copy"), (Runnable) () -> {
         leaf.copy();
-        k.toast("Copiado. Toque de novo no laço para colar");
+        k.toast(T.s("Copied. Tap the lasso again to paste"));
       }},
-      {"stamp", "Repetir", (Runnable) () -> {
+      {"stamp", T.s("Repeat"), (Runnable) () -> {
         leaf.copy();
         leaf.paste();
       }},
-      {"text", "Virar texto", (Runnable) this::clean},
-      {"palette", "Cor", (Runnable) () -> colors(null)},
-      {"trash", "Apagar", (Runnable) leaf::remove},
-      {"check", "Pronto", (Runnable) leaf::let}
+      {"text", T.s("Turn into text"), (Runnable) this::clean},
+      {"palette", T.s("Color"), (Runnable) () -> colors(null)},
+      {"trash", T.s("Delete"), (Runnable) leaf::remove},
+      {"check", T.s("Done"), (Runnable) leaf::let}
     };
     pill();
     for (Object[] o : all) {
@@ -424,7 +424,7 @@ public final class Writer extends Table {
       // It is kept as it is, for who may know how to mend it.
       File f = book.page(book.pages.get(at));
       f.renameTo(new File(f + ".estragada"));
-      k.toast("Esta página não abriu. Ela ficou guardada à parte.");
+      k.toast(T.s("This page did not open. It was kept apart."));
       g = new Page();
     }
     if (!book.page(book.pages.get(at)).isFile()) {
@@ -442,12 +442,12 @@ public final class Writer extends Table {
     int to = at + by;
     if (book.days()) return false;
     if (to < 0) {
-      k.toast("Esta é a primeira página");
+      k.toast(T.s("This is the first page"));
       return false;
     }
     if (to >= book.pages.size()) {
       if (leaf.page.empty()) {
-        k.toast("Esta já é uma página nova");
+        k.toast(T.s("This is already a new page"));
         return false;
       }
       save(null);
@@ -462,7 +462,7 @@ public final class Writer extends Table {
     try {
       book.save();
     } catch (IOException e) {
-      k.toast("Não foi possível guardar o caderno. Veja se há espaço no tablet.");
+      k.toast(T.s("Could not save the notebook. Check whether there is room on the tablet."));
     }
   }
 
@@ -496,12 +496,12 @@ public final class Writer extends Table {
             s.close();
             one(n);
           });
-          v.setContentDescription("Página " + (i + 1));
+          v.setContentDescription(T.s("Page {0}", i + 1));
         } else {
           v.setScaleType(ImageView.ScaleType.CENTER);
           v.setImageDrawable(k.glyph("plus", 26, Ink.SKY));
           v.setBackground(Ink.touch(k.density, Ink.RAISED, 6, 0xff38465a));
-          v.setContentDescription("Página nova");
+          v.setContentDescription(T.s("New page"));
           k.act(v, () -> {
             s.close();
             book.pages.add(UUID.randomUUID().toString());
@@ -511,37 +511,37 @@ public final class Writer extends Table {
         }
         k.add(c, v, w, w * Page.H / Page.W);
         k.gap(c, 4);
-        k.add(c, k.text(i < book.pages.size() ? "" + (i + 1) : "Nova", 12.5f, i == at ? Ink.SKY : Ink.DIM), -2, -2);
+        k.add(c, k.text(i < book.pages.size() ? "" + (i + 1) : T.s("New"), 12.5f, i == at ? Ink.SKY : Ink.DIM), -2, -2);
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
         lp.width = k.dp(w);
         lp.setMargins(0, 0, i % columns == columns - 1 ? 0 : k.dp(10), k.dp(12));
         g.addView(c, lp);
       }
       s.body.addView(g);
-      s.say("Segure uma página para mudar de lugar, repetir ou apagar.");
+      s.say(T.s("Hold a page to move it, repeat it or delete it."));
       s.show();
     });
   }
 
   /** What can be done with a page as a whole. */
   private void one(int n) {
-    Kit.Sheet s = k.sheet("Página " + (n + 1));
-    if (n > 0) s.go("Uma posição antes", "previous", Kit.SECOND, () -> shift(n, -1));
-    if (n < book.pages.size() - 1) s.go("Uma posição depois", "next", Kit.SECOND, () -> shift(n, 1));
-    s.go("Repetir esta página", "copy", Kit.SECOND, () -> {
+    Kit.Sheet s = k.sheet(T.s("Page {0}", n + 1));
+    if (n > 0) s.go(T.s("One place earlier"), "previous", Kit.SECOND, () -> shift(n, -1));
+    if (n < book.pages.size() - 1) s.go(T.s("One place later"), "next", Kit.SECOND, () -> shift(n, 1));
+    s.go(T.s("Repeat this page"), "copy", Kit.SECOND, () -> {
       String id = UUID.randomUUID().toString();
       try {
         copy(book.page(book.pages.get(n)), book.page(id));
         if (book.look(book.pages.get(n)).isFile()) copy(book.look(book.pages.get(n)), book.look(id));
       } catch (IOException e) {
-        k.toast("Não foi possível repetir a página.");
+        k.toast(T.s("Could not repeat the page."));
         return;
       }
       book.pages.add(n + 1, id);
       keepBook();
       open(n + 1);
     });
-    if (book.pages.size() > 1) s.go("Apagar a página", "trash", Kit.DANGER, () -> k.confirm("Apagar a página " + (n + 1) + "?", "Não dá para trazer de volta.", "Apagar", Kit.DANGER, () -> {
+    if (book.pages.size() > 1) s.go(T.s("Delete the page"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete page {0}?", n + 1), T.s("This cannot be undone."), T.s("Delete"), Kit.DANGER, () -> {
       String id = book.pages.remove(n);
       book.page(id).delete();
       book.look(id).delete();
@@ -575,19 +575,19 @@ public final class Writer extends Table {
     shut();
     leaf.stop();
     Panel w = new Panel(this, null, from, 340);
-    w.line("page", "Papel", Paper.NAMES[leaf.page.paper] + ", " + Paper.TINTS[leaf.page.tint & 3].toLowerCase(new Locale("pt")), this::paper);
-    w.line("text", "Virar texto", "O que está à mão fica digitado. A página toda, ou só o que estiver no laço.", this::clean);
-    w.line("share", "Exportar em PDF", book.days() ? "Esta página." : "O caderno todo, ou só esta página.", this::print);
-    w.line("image", "Exportar como imagem", "Esta página, em PNG.", () -> Send.picture(this, k, io, book.name, leaf.page));
-    w.with(w.body, null, "Só a caneta escreve", "Para canetas que o tablet reconhece. O dedo só move a página.", k.flip("Só a caneta escreve", leaf.penOnly, yes -> {
+    w.line("page", T.s("Paper"), Paper.NAMES[leaf.page.paper] + ", " + Paper.TINTS[leaf.page.tint & 3].toLowerCase(T.locale), this::paper);
+    w.line("text", T.s("Turn into text"), T.s("Your handwriting becomes typed text. The whole page, or only what is in the lasso."), this::clean);
+    w.line("share", T.s("Export as PDF"), book.days() ? T.s("This page.") : T.s("The whole notebook, or only this page."), this::print);
+    w.line("image", T.s("Export as an image"), T.s("This page, as PNG."), () -> Send.picture(this, k, io, book.name, leaf.page));
+    w.with(w.body, null, T.s("Only the pen writes"), T.s("For pens the tablet recognizes. The finger only moves the page."), k.flip(T.s("Only the pen writes"), leaf.penOnly, yes -> {
       leaf.penOnly = yes;
       p.edit().putBoolean("soCaneta", yes).apply();
     }));
-    w.with(w.body, null, "Ignorar a palma da mão", null, k.flip("Ignorar a palma da mão", leaf.touch.guard, yes -> {
+    w.with(w.body, null, T.s("Ignore the palm"), null, k.flip(T.s("Ignore the palm"), leaf.touch.guard, yes -> {
       leaf.touch.guard = yes;
       p.edit().putBoolean("guard", yes).apply();
     }));
-    w.line("zoomin", "Gestos", "Dois dedos movem e aproximam; para o lado, viram a página. Toque com dois desfaz, com três refaz. Toque aqui para treinar.", () -> {
+    w.line("zoomin", T.s("Gestures"), T.s("Two fingers move and zoom; sideways, they turn the page. A tap with two undoes, with three redoes. Tap here to practice."), () -> {
       w.close();
       startActivity(new Intent(this, Practice.class));
     });
@@ -595,7 +595,7 @@ public final class Writer extends Table {
   }
 
   private void paper() {
-    papers(k, "Papel da página", leaf.page.paper, leaf.page.tint, (kind, tint) -> {
+    papers(k, T.s("Page paper"), leaf.page.paper, leaf.page.tint, (kind, tint) -> {
       leaf.paper(kind, tint);
       if (book.days()) return;
       book.paper = kind;
@@ -657,7 +657,7 @@ public final class Writer extends Table {
       }
     };
     fill[0].run();
-    s.go("Usar este papel", "check", Kit.MAIN, () -> then.it(now[0], now[1]));
+    s.go(T.s("Use this paper"), "check", Kit.MAIN, () -> then.it(now[0], now[1]));
     s.show();
   }
 
@@ -668,9 +668,9 @@ public final class Writer extends Table {
         Send.pdf(this, k, io, book, Collections.singletonList(book.pages.get(at)));
         return;
       }
-      Kit.Sheet s = k.sheet("Exportar em PDF");
-      s.go("O caderno todo (" + book.pages.size() + " páginas)", "page", Kit.MAIN, () -> Send.pdf(this, k, io, book, new ArrayList<>(book.pages)));
-      s.go("Só esta página", "file", Kit.SECOND, () -> Send.pdf(this, k, io, book, Collections.singletonList(book.pages.get(at))));
+      Kit.Sheet s = k.sheet(T.s("Export as PDF"));
+      s.go(T.s("The whole notebook ({0} pages)", book.pages.size()), "page", Kit.MAIN, () -> Send.pdf(this, k, io, book, new ArrayList<>(book.pages)));
+      s.go(T.s("Only this page"), "file", Kit.SECOND, () -> Send.pdf(this, k, io, book, Collections.singletonList(book.pages.get(at))));
       s.show();
     });
   }
@@ -685,7 +685,7 @@ public final class Writer extends Table {
     shut();
     List<Page.Mark> marks = leaf.writing();
     if (marks.isEmpty()) {
-      k.toast(leaf.holding() ? "Não há nada escrito à mão dentro do laço" : "Não há nada escrito à mão nesta página");
+      k.toast(leaf.holding() ? T.s("There is no handwriting inside the lasso") : T.s("There is no handwriting on this page"));
       return;
     }
     if (!Oracle.on(this)) {
@@ -703,8 +703,8 @@ public final class Writer extends Table {
       g.tint = 1;
       b = Notebook.picture(this, g, 900, true);
     } else b = Scribe.picture(marks);
-    Kit.Sheet s = k.sheet("Lendo a sua letra…");
-    s.say(leaf.holding() ? "Só o que está no laço vai para a IA. Leva alguns segundos." : "Só esta página vai para a IA. Leva alguns segundos.");
+    Kit.Sheet s = k.sheet(T.s("Reading your handwriting…"));
+    s.say(leaf.holding() ? T.s("Only what is in the lasso goes to the AI. It takes a few seconds.") : T.s("Only this page goes to the AI. It takes a few seconds."));
     boolean[] stop = {false};
     s.onClose = () -> stop[0] = true;
     s.show();
@@ -714,7 +714,7 @@ public final class Writer extends Table {
           String why = null;
           try {
             got = Scribe.read(this, b, day, hours);
-            if (got.text.isEmpty()) why = "Não achei letras aqui.";
+            if (got.text.isEmpty()) why = T.s("I found no letters here.");
           } catch (Throwable e) {
             why = Oracle.trouble(e);
           }
@@ -731,25 +731,25 @@ public final class Writer extends Table {
   }
 
   private void cleaned(Scribe.Read r, List<Page.Mark> marks) {
-    Kit.Sheet s = k.sheet("Virou texto").wide(560);
+    Kit.Sheet s = k.sheet(T.s("It became text")).wide(560);
     EditText e = k.field("", r.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 20000);
     e.setSingleLine(false);
     e.setMaxLines(k.land() ? 5 : 11);
     e.setGravity(Gravity.TOP);
     k.put(s.body, e);
-    s.say("Confira e corrija aqui, se precisar.");
-    s.go("Trocar a letra pelo texto", "text", Kit.MAIN, () -> {
+    s.say(T.s("Check and correct it here, if needed."));
+    s.go(T.s("Replace the handwriting with the text"), "text", Kit.MAIN, () -> {
       leaf.swap(marks, e.getText().toString().trim());
-      k.toast("Para voltar à sua letra, toque em desfazer");
+      k.toast(T.s("To go back to your handwriting, tap undo"));
     });
     Store st = Store.of(this);
-    if (!r.items.isEmpty()) s.go(r.items.size() == 1 ? "Marcar na agenda: " + r.items.get(0).title : "Marcar na agenda (" + r.items.size() + ")", "agenda", Kit.SECOND, () -> Pen.several(k, p, st, r.items, kept -> k.toast(kept.size() == 1 ? "Marcado na agenda" : kept.size() + " marcados na agenda")));
+    if (!r.items.isEmpty()) s.go(r.items.size() == 1 ? T.s("Add to the planner: {0}", r.items.get(0).title) : T.s("Add to the planner ({0})", r.items.size()), "agenda", Kit.SECOND, () -> Pen.several(k, p, st, r.items, kept -> k.toast(kept.size() == 1 ? T.s("Added to the planner") : T.s("{0} added to the planner", kept.size()))));
     k.gap(s.body, 10);
     LinearLayout two = k.row();
-    k.add(two, k.button("Virar uma lista", "list", Kit.SECOND, () -> {
+    k.add(two, k.button(T.s("Turn into a list"), "list", Kit.SECOND, () -> {
       s.close();
       Store.List_ l = new Store.List_();
-      l.name = book.days() ? "Da agenda" : book.name;
+      l.name = book.days() ? T.s("From the planner") : book.name;
       for (String x : Pen.lines(e.getText().toString())) {
         Store.Row q = new Store.Row();
         q.text = x;
@@ -758,16 +758,16 @@ public final class Writer extends Table {
       if (l.rows.isEmpty()) return;
       st.lists.add(0, l);
       st.changed();
-      k.toast("Lista criada em Escrever, na aba Listas");
+      k.toast(T.s("List made in Write, on the Lists tab"));
     }), 0, 48, 1);
     k.gap(two, 10);
-    k.add(two, k.button("Copiar", "copy", Kit.SECOND, () -> {
+    k.add(two, k.button(T.s("Copy"), "copy", Kit.SECOND, () -> {
       s.close();
       ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("texto", e.getText().toString()));
-      k.toast("Copiado");
+      k.toast(T.s("Copied"));
     }), 0, 48, 1);
     k.put(s.body, two);
-    if (!book.days()) s.go("Pôr numa página nova", "page", Kit.SECOND, () -> {
+    if (!book.days()) s.go(T.s("Put on a new page"), "page", Kit.SECOND, () -> {
       save(null);
       book.pages.add(at + 1, UUID.randomUUID().toString());
       keepBook();
@@ -802,6 +802,7 @@ public final class Writer extends Table {
     List<Page.Words> words = new ArrayList<>(g.words);
     int paper = g.paper, tint = g.tint;
     if (!book.days()) keepBook();
+    Again.writing.incrementAndGet();
     io.execute(
         () -> {
           boolean ok;
@@ -816,12 +817,14 @@ public final class Writer extends Table {
             ok = true;
           } catch (IOException | OutOfMemoryError e) {
             ok = book.page(id).isFile() && book.page(id).length() == b.length;
+          } finally {
+            Again.writing.decrementAndGet();
           }
           boolean done = ok;
           handler.post(
               () -> {
                 if (done) g.saved = Math.max(g.saved, ver);
-                else if (!ended) k.toast("A página não foi guardada. Veja se há espaço no tablet.");
+                else if (!ended) k.toast(T.s("The page was not saved. Check whether there is room on the tablet."));
                 if (then != null) then.run();
               });
         });

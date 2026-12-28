@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """A tela de bloqueio: a imagem, o código, o padrão, quem esqueceu, e tudo o que não pode passar por ela."""
 import mao
+from PIL import Image
 from mao import *
 from escrita import relogio
 
 CODIGO, PADRAO = '2580', [0, 1, 4, 6, 7, 5]
-reserva, jeito = [''], ['nada']
+reserva, jeito, teclas = [''], ['nada'], {}
 
 
 def acesa():
@@ -41,6 +42,7 @@ def digita(s):
             x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
             p[t] = ((x1 + x2) // 2, (y1 + y2) // 2)
     assert len(p) == 10, p
+    teclas.update(p)
     for c in s:
         sh(f'input tap {p[c][0]} {p[c][1]}')
         time.sleep(.12)
@@ -236,12 +238,18 @@ def passos(passo):
         for i in range(5):
             digita('9%03d' % i)
             time.sleep(.9)
-        espera('Muitas tentativas. Espere')
+        # A contagem muda a cada segundo, e o Android só mostra uma tela parada: quem conta é o próprio app.
+        ja = lambda: ' | '.join(textos_ja())
+        assert 'Muitas tentativas. Espere' in ja(), ja()
         foto('tranca-espere')
-        digita(CODIGO)
-        assert acha('Digite o seu código', exato=True), 'abriu enquanto devia esperar'
-        time.sleep(31)
-        assert not acha('Muitas tentativas'), textos()[:10]
+        for c in CODIGO:
+            sh('input tap %d %d' % teclas[c])
+        time.sleep(1.2)
+        assert 'Muitas tentativas. Espere' in ja(), 'abriu enquanto devia esperar: ' + ja()
+        fim = time.time() + 45 * LENTO
+        while 'Muitas tentativas' in ja():
+            assert time.time() < fim, 'a espera não acaba: ' + ja()
+            time.sleep(1)
         digita(CODIGO)
         espera('Desenhar', exato=True)
 
@@ -249,6 +257,9 @@ def passos(passo):
     def _():
         comeco()
         toca('Desenhar', exato=True, depois=2)
+        if not acha('Camadas', exato=True):
+            toca('Novo', exato=True, depois=1)
+            toca('Tablet em pé', depois=2.5)
         if acha('As três ferramentas'):
             tecla(4)
         dispensa()
@@ -398,10 +409,14 @@ def passos(passo):
         toca('Nas nuvens', depois=1.2)
         foto('tranca-ajustes-nuvens')
         tecla(4, 1)
+        # No dia seguinte: hoje, ao passar outra vez pelas 10:30, o despertador do ensaio de antes tocaria de novo.
+        d = int(sh('date +%s').strip()) + 86400
+        sh(f'date -s {time.strftime("%Y%m%d.%H%M%S", time.gmtime(d))}')
+        ceu = {}
         for h, n in (('062000', 'manha'), ('120000', 'dia'), ('174000', 'tarde'), ('213000', 'noite')):
             relogio(h)
             tranca()
-            foto(f'nuvens-{n}')
+            ceu[n] = Image.open(foto(f'nuvens-{n}')).convert('RGB').getpixel((30, 420))
             trancado()
             if n == 'noite':
                 desliza()
@@ -416,8 +431,11 @@ def passos(passo):
                 time.sleep(.6)
                 foto('nuvens-deitado')
                 gira(0)
+        iguais = [(x, y) for x in ceu for y in ceu if x < y and sum(abs(a - b) for a, b in zip(ceu[x], ceu[y])) < 45]
         entra()
         relogio('100000')
+        assert not iguais, f'o céu não mudou com a hora, com a tela já trancada: {iguais} {ceu}'
+        return str(ceu)
 
     @passo('tranca: um desenho meu como imagem', 'tranca')
     def _():

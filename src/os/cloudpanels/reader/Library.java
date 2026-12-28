@@ -1,16 +1,16 @@
 package os.cloudpanels.reader;
 
 import java.io.*;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * Every comic there is, in one library: of the folders kept from MEGA, of the one opened just now, and
  * of the tablet and its card. The lists as last seen come at once; what changed since comes after.
  */
 final class Library {
-  static final String TABLET = "Neste tablet";
+  static final String TABLET = T.s("On this tablet");
 
   /** Where comics come from. */
   static final class Root {
@@ -217,7 +217,7 @@ final class Library {
     String cut = mega ? shared(books) : "", deep = cut + " / ";
     Map<String, String> same = new HashMap<>();
     for (Book b : books) {
-      String key = mega ? b.folder : b.sample ? TABLET : b.node != null ? TABLET + " / Salvas do MEGA" : b.where != null ? b.where : TABLET, w = same.get(key);
+      String key = mega ? b.folder : b.sample ? TABLET : b.node != null ? T.s("{0} / Saved from MEGA", TABLET) : b.where != null ? b.where : TABLET, w = same.get(key);
       if (w == null) same.put(key, w = !mega ? key : key.startsWith(deep) ? name + key.substring(cut.length()) : name);
       b.where = w;
     }
@@ -293,7 +293,7 @@ final class Library {
 
   void look(final Root r, final Told told) {
     r.old = false;
-    r.state = r.books.isEmpty() ? "Abrindo a pasta…" : "Atualizando…";
+    r.state = r.books.isEmpty() ? T.s("Opening the folder…") : T.s("Updating…");
     tell();
     final List<Book> before = r.books;
     final String name = r.name, shelf = r.passing ? "" : r.key;
@@ -333,7 +333,7 @@ final class Library {
                   r.old = Trouble.passes(e);
                   r.state =
                       Trouble.passes(e) && !r.books.isEmpty()
-                          ? "Sem internet · lista de " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(a.shelves.fresh(r.key)))
+                          ? T.s("No internet · list from {0}", T.when(a.shelves.fresh(r.key), false))
                           : Trouble.of(e);
                   tell();
                   if (told != null) told.told(r, Trouble.of(e));
@@ -422,7 +422,7 @@ final class Library {
       a.shelves.link(key);
     } catch (IOException lost) {
       try {
-        a.shelves.hold(key, a.shelves.access.getString("title-" + key, "Minhas HQs"), uri);
+        a.shelves.hold(key, a.shelves.access.getString("title-" + key, T.s("My comics")), uri);
         write(key, items);
       } catch (Exception withoutVault) {
         // It opens now all the same.
@@ -455,7 +455,7 @@ final class Library {
                   restock(() -> then.told(r, null));
                 });
           } catch (Throwable e) {
-            a.main(() -> then.told(r, "O Android não conseguiu proteger o link. A pasta fica aberta só até você sair."));
+            a.main(() -> then.told(r, T.s("Android could not protect the link. The folder stays open only until you leave.")));
           }
         });
   }
@@ -546,7 +546,7 @@ final class Library {
           a.main(
               () -> {
                 if (closed || mine != scan) return;
-                String state = missed ? "Uma pasta está fora do alcance. Confira o cartão." : here.size() >= 6000 ? "Mostrando 6 mil HQs do tablet." : "";
+                String state = missed ? T.s("One folder is out of reach. Check the card.") : here.size() >= 6000 ? T.s("Showing 6,000 comics from the tablet.") : "";
                 boolean word = !state.equals(tablet.state);
                 tablet.state = state;
                 boolean has = !tablet.books.isEmpty() && tablet.books.get(0).sample, wants = !a.p.getBoolean("hide", false) || here.isEmpty() && roots.isEmpty();

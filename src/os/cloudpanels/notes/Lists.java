@@ -57,10 +57,10 @@ final class Lists {
   private View all() {
     boolean narrow = k.width() < 460;
     LinearLayout v = k.col();
-    LinearLayout mine = a.head(v, "Listas", null);
-    k.add(mine, k.icon("find", "Procurar", 22, Ink.MUTED, 0, a::find), 46, 46);
+    LinearLayout mine = a.head(v, T.s("Lists"), null);
+    k.add(mine, k.icon("find", T.s("Search"), 22, Ink.MUTED, 0, a::find), 46, 46);
     k.gap(mine, 6);
-    k.add(mine, k.button(narrow ? "" : "Nova", "plus", Kit.MAIN, this::fresh), -2, 44).setContentDescription("Nova lista");
+    k.add(mine, k.button(narrow ? "" : T.s("New"), "plus", Kit.MAIN, this::fresh), -2, 44).setContentDescription(T.s("New list"));
     ScrollView s = new ScrollView(a);
     s.setVerticalFadingEdgeEnabled(false);
     LinearLayout in = k.pad(k.col(), narrow ? 12 : 18, 8, narrow ? 12 : 18, 18);
@@ -74,14 +74,14 @@ final class Lists {
       c.setGravity(Gravity.CENTER_HORIZONTAL);
       k.add(c, p, 60, 60);
       k.gap(c, 16);
-      k.add(c, k.title("Nenhuma lista ainda", 22), -2, -2);
+      k.add(c, k.title(T.s("No lists yet"), 22), -2, -2);
       k.gap(c, 8);
-      TextView t = k.text("Compras, o que ler, o que desenhar, o que levar. Toque em Nova, ou comece por uma destas.", 15, Ink.MUTED);
+      TextView t = k.text(T.s("Shopping, what to read, what to draw, what to take. Tap New, or start with one of these."), 15, Ink.MUTED);
       t.setGravity(Gravity.CENTER);
       k.add(c, t, 380, -2);
       k.gap(c, 18);
       LinearLayout r = k.row();
-      String[] names = {"Compras", "Para ler", "Para desenhar"};
+      String[] names = {T.s("Shopping"), T.s("To read"), T.s("To draw")};
       for (int i = 0; i < 3; i++) {
         String n = names[i];
         int color = Store.COLORS[i];
@@ -133,9 +133,9 @@ final class Lists {
       k.add(r, k.one(k.text(w.text, 14, 0xffd9e0ea)), 0, -2, 1);
       k.put(c, r);
     }
-    if (l.left() > 6) k.put(c, k.text("mais " + (l.left() - 6), 12.5f, Ink.DIM));
-    if (l.left() == 0) k.put(c, k.text(l.rows.isEmpty() ? "Vazia" : "Tudo feito", 13.5f, Ink.DIM));
-    c.setContentDescription("Lista " + l.name);
+    if (l.left() > 6) k.put(c, k.text(T.s("{0} more", l.left() - 6), 12.5f, Ink.DIM));
+    if (l.left() == 0) k.put(c, k.text(l.rows.isEmpty() ? T.s("Empty") : T.s("All done"), 13.5f, Ink.DIM));
+    c.setContentDescription(T.s("List {0}", l.name));
     k.act(c, () -> {
       open(l);
       a.show();
@@ -145,7 +145,7 @@ final class Lists {
   }
 
   private void fresh() {
-    k.ask("Nova lista", "Nome", "", "Criar", n -> add(n, Store.COLORS[store.lists.size() % Store.COLORS.length]));
+    k.ask(T.s("New list"), T.s("Name"), "", T.s("Create"), n -> add(n, Store.COLORS[store.lists.size() % Store.COLORS.length]));
   }
 
   private void add(String name, int color) {
@@ -167,7 +167,7 @@ final class Lists {
       View v = new View(a);
       v.setBackground(Ink.box(k.density, c, 14, l.color == c ? 0xffffffff : 0));
       f.addView(v, new FrameLayout.LayoutParams(k.dp(27), k.dp(27), Gravity.CENTER));
-      f.setContentDescription("Cor da lista");
+      f.setContentDescription(T.s("List color"));
       k.act(f, () -> {
         l.color = c;
         s.close();
@@ -176,23 +176,23 @@ final class Lists {
       k.add(r, f, 0, 46, 1);
     }
     k.put(s.body, r);
-    s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome da lista", "Nome", l.name, "Salvar", n -> {
+    s.go(T.s("Rename"), "edit", Kit.SECOND, () -> k.ask(T.s("List name"), T.s("Name"), l.name, T.s("Save"), n -> {
       l.name = n.length() > 60 ? n.substring(0, 60) : n;
       store.changed();
     }));
     boolean some = false;
     for (Store.Row w : l.rows) some |= w.done;
     if (some) {
-      s.go("Desmarcar tudo", "reset", Kit.SECOND, () -> {
+      s.go(T.s("Uncheck everything"), "reset", Kit.SECOND, () -> {
         for (Store.Row w : l.rows) w.done = false;
         store.changed();
       });
-      s.go("Tirar o que já foi feito", "check", Kit.SECOND, () -> {
+      s.go(T.s("Remove what is done"), "check", Kit.SECOND, () -> {
         for (Iterator<Store.Row> i = l.rows.iterator(); i.hasNext(); ) if (i.next().done) i.remove();
         store.changed();
       });
     }
-    s.go("Apagar a lista", "trash", Kit.DANGER, () -> k.confirm("Apagar “" + l.name + "”?", "Não dá para trazer de volta.", "Apagar", Kit.DANGER, () -> {
+    s.go(T.s("Delete the list"), "trash", Kit.DANGER, () -> k.confirm(T.s("Delete “{0}”?", l.name), T.s("This cannot be undone."), T.s("Delete"), Kit.DANGER, () -> {
       store.lists.remove(l);
       store.changed();
     }));
@@ -205,7 +205,7 @@ final class Lists {
     boolean narrow = k.width() < 460;
     LinearLayout v = k.col();
     LinearLayout mine = a.head(v, now.name, this::back);
-    k.add(mine, k.icon("more", "Opções da lista", 22, Ink.MUTED, 0, () -> options(now)), 46, 46);
+    k.add(mine, k.icon("more", T.s("List options"), 22, Ink.MUTED, 0, () -> options(now)), 46, 46);
     ScrollView s = new ScrollView(a);
     s.setVerticalFadingEdgeEnabled(false);
     LinearLayout in = k.pad(k.col(), narrow ? 10 : 18, 4, narrow ? 10 : 18, 20);
@@ -223,11 +223,11 @@ final class Lists {
     p.setImageDrawable(k.glyph("plus", 20, now.color));
     k.add(add, p, 22, 22);
     k.gap(add, 8);
-    EditText e = field = k.field("Mais uma linha", half, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
+    EditText e = field = k.field(T.s("One more line"), half, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
     e.setSingleLine();
     e.setBackgroundColor(0);
     k.add(add, e, 0, 50, 1);
-    k.add(add, k.icon("pen", "Escrever a lista com a caneta", 21, now.color, 0, () -> a.quill(-1, now.name, r -> written(now, r.text), () -> k.keyboard(e))), 44, 46);
+    k.add(add, k.icon("pen", T.s("Write the list with the pen"), 21, now.color, 0, () -> a.quill(-1, now.name, r -> written(now, r.text), () -> k.keyboard(e))), 44, 46);
     k.put(in, add);
     k.enter(e, () -> {
       String t = e.getText().toString().trim();
@@ -260,7 +260,7 @@ final class Lists {
     }
     if (!done.isEmpty()) {
       k.gap(in, 18);
-      k.put(in, k.strong(done.size() + (done.size() == 1 ? " feita" : " feitas"), 13, Ink.DIM));
+      k.put(in, k.strong(done.size() + (done.size() == 1 ? T.s(" done") : T.s(" done~2")), 13, Ink.DIM));
       k.gap(in, 8);
       for (Store.Row w : done) {
         k.put(in, line(w));
@@ -284,7 +284,7 @@ final class Lists {
     b.setScaleType(ImageView.ScaleType.CENTER);
     if (w.done) b.setImageDrawable(k.glyph("check", 16, Ink.ONLIME));
     b.setBackground(Ink.touch(k.density, w.done ? Ink.alpha(now.color, .7f) : 0x00101010, 8, now.color));
-    b.setContentDescription((w.done ? "Feito: " : "Por fazer: ") + w.text);
+    b.setContentDescription((w.done ? T.s("Done: ") : T.s("To do: ")) + w.text);
     k.act(b, () -> {
       w.done = !w.done;
       store.changed();
@@ -298,10 +298,10 @@ final class Lists {
     if (w.day != 0) {
       k.gap(t, 2);
       boolean late = !w.done && w.day < Days.today();
-      k.put(t, k.text(Agenda.big(Days.near(w.day)) + (w.at >= 0 ? ", " + Days.hour(w.at) : "") + (w.warn >= 0 ? "   ·   com lembrete" : ""), 12.5f, late ? Ink.RED : Ink.MUTED));
+      k.put(t, k.text(Agenda.big(Days.near(w.day)) + (w.at >= 0 ? ", " + Days.hour(w.at) : "") + (w.warn >= 0 ? T.s("   ·   with a reminder") : ""), 12.5f, late ? Ink.RED : Ink.MUTED));
     }
     k.add(r, t, 0, -2, 1);
-    ImageView d = k.icon("drag", "Mudar de lugar: " + w.text, 19, 0xff5a6a7e, 0, () -> {});
+    ImageView d = k.icon("drag", T.s("Move: {0}", w.text), 19, 0xff5a6a7e, 0, () -> {});
     k.add(r, d, 44, 42);
     if (!w.done) drag(d, r, w);
     k.act(r, () -> change(w));
@@ -321,8 +321,8 @@ final class Lists {
   }
 
   private void change(Store.Row w) {
-    Kit.Sheet s = k.sheet("Linha");
-    EditText e = k.field("O que é", w.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
+    Kit.Sheet s = k.sheet(T.s("Line"));
+    EditText e = k.field(T.s("What it is"), w.text, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 200);
     k.put(s.body, e);
     k.gap(s.body, 10);
     LinearLayout in = k.put(s.body, k.col());
@@ -331,13 +331,13 @@ final class Lists {
     fill[0] = () -> {
       in.removeAllViews();
       LinearLayout r = k.row();
-      k.add(r, k.select(v[0] == 0 ? "Sem data" : Agenda.big(Days.near(v[0])), () -> Editor.pick(k, v[0] == 0 ? Days.today() : v[0], d -> {
+      k.add(r, k.select(v[0] == 0 ? T.s("No date") : Agenda.big(Days.near(v[0])), () -> Editor.pick(k, v[0] == 0 ? Days.today() : v[0], d -> {
         v[0] = d;
         fill[0].run();
       })), 0, 44, 1);
       if (v[0] != 0) {
         k.gap(r, 8);
-        k.add(r, k.select(v[1] < 0 ? "Sem hora" : Days.hour(v[1]), () -> Editor.clock(k, "A que horas", v[1], true, m -> {
+        k.add(r, k.select(v[1] < 0 ? T.s("No time") : Days.hour(v[1]), () -> Editor.clock(k, T.s("What time"), v[1], true, m -> {
           v[1] = m;
           v[2] = Editor.suits(v[2], m);
           fill[0].run();
@@ -352,7 +352,7 @@ final class Lists {
           fill[0].run();
         }), 0, 44, 1);
         k.gap(q, 8);
-        k.add(q, k.button("Tirar a data", Kit.SECOND, () -> {
+        k.add(q, k.button(T.s("Remove the date"), Kit.SECOND, () -> {
           v[0] = 0;
           v[1] = v[2] = -1;
           fill[0].run();
@@ -364,13 +364,13 @@ final class Lists {
     fill[0].run();
     k.gap(s.body, 12);
     LinearLayout b = k.row();
-    k.add(b, k.button("Apagar", "trash", Kit.DANGER, () -> {
+    k.add(b, k.button(T.s("Delete"), "trash", Kit.DANGER, () -> {
       s.close();
       now.rows.remove(w);
       store.changed();
     }), 0, 50, 1);
     k.gap(b, 10);
-    k.add(b, k.button("Salvar", "check", Kit.MAIN, () -> {
+    k.add(b, k.button(T.s("Save"), "check", Kit.MAIN, () -> {
       String t = e.getText().toString().trim();
       if (!t.isEmpty()) w.text = t;
       w.day = v[0];

@@ -7,7 +7,7 @@ import os.cloudpanels.cloude.*;
 
 /** The sheet made smaller or larger around the drawing. */
 final class Crop implements Slate.Mode {
-  private static final String[] SHAPES = {"Livre", "Como está", "Quadrado", "3 : 4", "9 : 16", "HQ"};
+  private static final String[] SHAPES = {T.s("Free"), T.s("As it is"), T.s("Square"), "3 : 4", "9 : 16", T.s("Comic")};
   private static final float[] RATIOS = {0, -1, 1, .75f, .5625f, .65f};
   private final Atelier a;
   private final Kit k;
@@ -64,9 +64,9 @@ final class Crop implements Slate.Mode {
     about = k.put(bar, k.text("", 13, Ink.MUTED));
     k.gap(bar, 9);
     LinearLayout b = k.row();
-    k.add(b, k.button("Cancelar", Kit.SECOND, () -> end(false)), 0, 46, 1);
+    k.add(b, k.button(T.s("Cancel"), Kit.SECOND, () -> end(false)), 0, 46, 1);
     k.gap(b, 10);
-    k.add(b, k.button("Usar esta folha", Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
+    k.add(b, k.button(T.s("Use this canvas"), Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
     k.put(bar, b);
     tell();
   }
@@ -86,7 +86,7 @@ final class Crop implements Slate.Mode {
   private void tell() {
     int[] v = size();
     boolean ok = fits(v);
-    about.setText(v[2] + " × " + v[3] + "   ·   " + (ok ? "até " + Work.most(a, v[2], v[3]) + " camadas" : "grande demais para as camadas deste desenho"));
+    about.setText(v[2] + " × " + v[3] + "   ·   " + (ok ? T.s("up to {0} layers", Work.most(a, v[2], v[3])) : T.s("too large for the layers of this drawing")));
     about.setTextColor(ok ? Ink.MUTED : Ink.RED);
   }
 
@@ -194,7 +194,7 @@ final class Crop implements Slate.Mode {
     int[] v = size();
     boolean same = v[0] == 0 && v[1] == 0 && v[2] == d.w && v[3] == d.h;
     if (commit && !same && !fits(v)) {
-      k.toast("Esta folha não cabe na memória com as camadas que você tem. Junte algumas ou escolha uma menor.");
+      k.toast(T.s("This canvas does not fit in memory with the layers you have. Merge some or choose a smaller one."));
       return;
     }
     done = true;

@@ -31,7 +31,7 @@ public final class Panel {
     card.setClickable(true);
     head = k.pad(k.row(), 18, 6, 8, 2);
     if (title != null) {
-      k.add(head, k.one(k.title(title, 18)), 0, 44, 1).setGravity(Gravity.CENTER_VERTICAL);
+      k.add(head, k.fit(k.title(title, 18)), 0, 44, 1).setGravity(Gravity.CENTER_VERTICAL);
       k.put(card, head);
     }
     scroll = new ScrollView(a);

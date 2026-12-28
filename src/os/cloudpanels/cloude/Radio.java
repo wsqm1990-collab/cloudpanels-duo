@@ -62,7 +62,7 @@ public final class Radio {
       NetworkInfo n = ((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).getNetworkInfo(ConnectivityManager.TYPE_WIFI);
       if (n == null || !n.isConnected()) return "";
       String s = plain(wifi(c).getConnectionInfo().getSSID());
-      return s.isEmpty() ? "Conectado" : s;
+      return s.isEmpty() ? T.s("Connected") : s;
     } catch (RuntimeException e) {
       return "";
     }

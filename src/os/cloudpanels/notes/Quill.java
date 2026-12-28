@@ -69,7 +69,7 @@ public final class Quill extends Activity {
     super.onResume();
     Kit.whole(this);
     Light.warm(this);
-    Health.at(this, "caneta");
+    Health.at(this, T.s("pen"));
   }
 
   protected void onPause() {
@@ -117,7 +117,7 @@ public final class Quill extends Activity {
     try {
       Page.write(kept(), g.bytes());
     } catch (IOException e) {
-      k.toast("Não foi possível guardar o que você escreveu. Veja se há espaço no tablet.");
+      k.toast(T.s("Could not save what you wrote. Check whether there is room on the tablet."));
     }
   }
 
@@ -129,19 +129,19 @@ public final class Quill extends Activity {
     all.setBackgroundColor(0xff0b1118);
     LinearLayout top = k.pad(k.row(), 6, 5, 10, 5);
     top.setBackgroundColor(0xff0f1722);
-    k.add(top, k.icon("back", "Voltar", this::finish), 44, 46);
-    k.add(top, k.one(k.title(k.width() < 460 ? "Com a caneta" : "Escreva com a caneta", 17.5f)), 0, -2, 1);
-    undo = k.add(top, k.icon("undo", "Desfazer", () -> sheet.step(true)), 44, 46);
-    redo = k.add(top, k.icon("redo", "Refazer", () -> sheet.step(false)), 44, 46);
-    clean = k.add(top, k.icon("trash", "Limpar", () -> sheet.wipe()), 44, 46);
+    k.add(top, k.icon("back", T.s("Back"), this::finish), 44, 46);
+    k.add(top, k.fit(k.title(k.width() < 460 ? T.s("With the pen") : T.s("Write with the pen"), 17.5f)), 0, -2, 1);
+    undo = k.add(top, k.icon("undo", T.s("Undo"), () -> sheet.step(true)), 44, 46);
+    redo = k.add(top, k.icon("redo", T.s("Redo"), () -> sheet.step(false)), 44, 46);
+    clean = k.add(top, k.icon("trash", T.s("Clear"), () -> sheet.wipe()), 44, 46);
     k.gap(top, 6);
     k.put(all, top);
     LinearLayout bar = k.pad(k.row(), 18, 0, 10, 9);
     bar.setBackgroundColor(0xff0f1722);
-    TextView hint = k.text(day < 0 ? "Uma linha ou várias, do seu jeito. Depois toque em Virar texto." : "O que é, o dia e a hora, do seu jeito. O dia e a hora vão sozinhos para o lugar.", 14, Ink.MUTED);
+    TextView hint = k.text(day < 0 ? T.s("One line or several, your way. Then tap Turn into text.") : T.s("What it is, the day and the time, your way. The day and the time go to their place by themselves."), 14, Ink.MUTED);
     k.add(bar, hint, 0, -2, 1);
     k.gap(bar, 12);
-    go = k.button("Virar texto", "text", Kit.MAIN, this::read);
+    go = k.button(T.s("Turn into text"), "text", Kit.MAIN, this::read);
     k.add(bar, go, -2, 48);
     k.put(all, bar);
     FrameLayout room = new FrameLayout(this);
@@ -152,7 +152,7 @@ public final class Quill extends Activity {
     say = k.text("", 15, Ink.TEXT);
     k.add(card, say, 0, -2, 1);
     k.gap(card, 10);
-    again = k.button("Tentar de novo", Kit.SECOND, this::read);
+    again = k.button(T.s("Try again"), Kit.SECOND, this::read);
     k.add(card, again, -2, 46);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
     lp.setMargins(k.dp(14), k.dp(12), k.dp(14), 0);
@@ -176,7 +176,7 @@ public final class Quill extends Activity {
   private void calm(String why) {
     reading = false;
     turn++;
-    go.setText("Virar texto");
+    go.setText(T.s("Turn into text"));
     say.setText(why == null ? "" : why);
     again.setVisibility(why == null ? View.GONE : View.VISIBLE);
     card.setVisibility(why == null ? View.GONE : View.VISIBLE);
@@ -187,7 +187,7 @@ public final class Quill extends Activity {
   private void read() {
     if (reading) return;
     if (sheet.marks.isEmpty()) {
-      k.toast("Escreva alguma coisa na folha");
+      k.toast(T.s("Write something on the sheet"));
       return;
     }
     sheet.hand.stop();
@@ -195,8 +195,8 @@ public final class Quill extends Activity {
     if (b == null) return;
     reading = true;
     int mine = ++turn;
-    go.setText("Lendo…");
-    say.setText("Lendo a sua letra. Leva alguns segundos.");
+    go.setText(T.s("Reading…"));
+    say.setText(T.s("Reading your handwriting. It takes a few seconds."));
     again.setVisibility(View.GONE);
     card.setVisibility(View.VISIBLE);
     update();
@@ -207,9 +207,9 @@ public final class Quill extends Activity {
       String why = null;
       try {
         got = Scribe.read(this, b, day, false);
-        if (got.text.isEmpty() && got.items.isEmpty()) why = "Não achei letras nesta folha. Escreva um pouco maior e tente de novo.";
+        if (got.text.isEmpty() && got.items.isEmpty()) why = T.s("I found no letters on this sheet. Write a little larger and try again.");
       } catch (Throwable e) {
-        why = Oracle.trouble(e) + " O que você escreveu continua aqui.";
+        why = T.s("{0} What you wrote is still here.", Oracle.trouble(e));
       }
       Scribe.Read r = got;
       String bad = why;
@@ -243,7 +243,7 @@ public final class Quill extends Activity {
 
     Sheet() {
       super(Quill.this);
-      setContentDescription("Folha para escrever");
+      setContentDescription(T.s("Sheet to write on"));
       hand.guard = p.getBoolean("guard", true);
       hand.usual = p.getFloat("touch", 0);
       hand.known = p.getInt("touches", 0);
@@ -290,7 +290,7 @@ public final class Quill extends Activity {
         q.setTypeface(Ink.title(getContext()));
         q.setColor(0x339c8a62);
         q.setTextSize(k.dp(33));
-        c.drawText(day < 0 ? "Escreva aqui" : "Dentista, quinta às 15 h", k.dp(30), k.dp(84) - k.dp(9), q);
+        c.drawText(day < 0 ? T.s("Write here") : T.s("Dentist, Thursday at 3 pm"), k.dp(30), k.dp(84) - k.dp(9), q);
       }
       if (ink != null) c.drawBitmap(ink, 0, 0, null);
       else for (Page.Mark m : marks) c.drawPath(Scribe.way(m.p), pen);

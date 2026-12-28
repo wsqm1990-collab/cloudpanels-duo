@@ -9,6 +9,7 @@ import java.net.SocketTimeoutException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 import os.cloudpanels.duo.lite.R;
 
 /**
@@ -467,7 +468,7 @@ public final class Saver extends Service {
   private static final class Channel {
     static void make(NotificationManager n) {
       n.createNotificationChannel(
-          new NotificationChannel("hqs", "Salvando HQs", NotificationManager.IMPORTANCE_LOW));
+          new NotificationChannel("hqs", T.s("Saving comics"), NotificationManager.IMPORTANCE_LOW));
     }
 
     static Notification.Builder on(Context c) {
@@ -504,8 +505,8 @@ public final class Saver extends Service {
     int flags = Build.VERSION.SDK_INT >= 23 ? 0x04000000 : 0;
     b.setSmallIcon(R.drawable.icon)
         .setOngoing(true)
-        .setContentTitle(left > 1 ? "Salvando " + left + " HQs no tablet" : "Salvando HQ no tablet")
-        .setContentText(j == null ? "Preparando…" : j.why.isEmpty() ? j.percent() + "%" : j.why)
+        .setContentTitle(left > 1 ? T.s("Saving {0} comics on the tablet", left) : T.s("Saving a comic on the tablet"))
+        .setContentText(j == null ? T.s("Preparing…") : j.why.isEmpty() ? j.percent() + "%" : j.why)
         .setProgress(100, j == null ? 0 : j.percent(), j == null)
         .setContentIntent(PendingIntent.getActivity(this, 0, open, flags));
     return b.build();
@@ -541,7 +542,7 @@ public final class Saver extends Service {
         j.why = "";
         j.file.ready();
         if (late(j)) {
-          j.why = "Esperando o cartão de memória…";
+          j.why = T.s("Waiting for the memory card…");
           tell(true);
           SystemClock.sleep(3000);
           continue;
@@ -552,7 +553,7 @@ public final class Saver extends Service {
       } catch (Throwable e) {
         boolean dropped = e instanceof InterruptedIOException && !(e instanceof SocketTimeoutException);
         if (!dropped && Trouble.passes(e)) {
-          j.why = WIFI.equals(e.getMessage()) ? "Esperando o Wi-Fi…" : "Esperando a internet…";
+          j.why = WIFI.equals(e.getMessage()) ? T.s("Waiting for Wi-Fi…") : T.s("Waiting for the internet…");
           tell(true);
           awake.release();
           wifi.release();

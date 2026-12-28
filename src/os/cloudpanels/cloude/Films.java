@@ -300,7 +300,7 @@ final class Films {
       c.translate(0, 8 * (1 - in));
       box(c, 58.8f, 27.8f, 38.4f, 38.4f, 3.6f, INK);
       box(c, 60, 29, 36, 36, 3, 0xff172838);
-      word(c, "dezembro", 63, 36, 4.6f, 0xfff3f5f8, false);
+      word(c, T.s("December"), 63, 36, 4.6f, 0xfff3f5f8, false);
       for (int i = 0; i < 28; i++) {
         boolean day = i == 17;
         float x = 63 + i % 7 * 4.6f, y = 40 + i / 7 * 6;
@@ -371,10 +371,10 @@ final class Films {
       p.setColor(0xfff3f5f8);
       for (int i = 0; i < (int) (8 * pass + .01f); i++) c.drawCircle(37 + 3.1f * i, 55.7f, 1, p);
       box(c, 33, 63, 34, 8.6f, 2, go > .4f ? 0xffe2f7a8 : LIME);
-      word(c, "Entrar", 50, 69.6f, 4.6f, INK, true);
+      word(c, T.s("Sign in"), 50, 69.6f, 4.6f, INK, true);
       if (go > 0) hand(c, 57, 68, go, false);
     } else if (come <= 0) {
-      String[] names = {"HQs", "Fotos", "Trabalho"};
+      String[] names = {T.s("Comics~2"), T.s("Photos"), T.s("Work")};
       for (int i = 0; i < 3; i++) {
         float y = 32 + 13 * i;
         box(c, 32, y, 36, 11, 2, i == 0 && pick > .4f ? 0xff35506c : CARD);
@@ -442,7 +442,7 @@ final class Films {
     chip(c, 28, 64, t < .8f ? "12" : "13");
     chip(c, 78.5f, 65, t < .3f ? "9" : t < .62f ? "12" : "13");
     word(c, "iPad", 28, 85, 5, 0xffc3d3e2, true);
-    word(c, "Tablet", 78.5f, 89, 5, 0xffc3d3e2, true);
+    word(c, T.s("Tablet"), 78.5f, 89, 5, 0xffc3d3e2, true);
     // The page number goes from one to the other.
     path.rewind();
     path.moveTo(36, 11);
