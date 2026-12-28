@@ -1,0 +1,52 @@
+48 pincéis
+motor de desenho: 569 certos, 0 falhas
+sons: 10 músicas em 3 forças, 10 lugares e 32 efeitos, todos certos
+ok: senha de 14, sal de 16, 100000 voltas, 101 ms
+chave da senha: 9 de 9 certas
+verificação do MEGA: 5 de 5 certas, 29 ms por tentativa
+listas da Apple: certas, e 60000 estragadas sem travar (13158 ainda se liam)
+RAR OK 39
+   boa luz  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   granulada e torta  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   clara demais  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   estourada  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 4º quadro
+   muito estourada  15 cm: 16º quadro  20 cm: 4º quadro  25 cm: 4º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+QR ok: lido em 35 de 35 situações de uma câmera sem foco
+60000 pares de nomes, 0 diferenças
+ok 1 - o MEGA pediu a verificação e o app respondeu (351 ms neste computador)
+ok 2 - Antigo grande.cbr (410.7 MB, RAR 4, sem compressão): 1ª página com 2.6 MB e 3 pedidos
+ok 3 - Novo grande.cbr (410.7 MB, RAR 5, sem compressão): 1ª página com 2.6 MB e 3 pedidos
+ok 4 - Novo com índice.cbr (410.7 MB, RAR 5, sem compressão): 1ª página com 2.6 MB e 4 pedidos
+ok 5 - continuar na página 40 sem conhecer a HQ: 2.6 MB, 42 pedidos
+ok 6 - na segunda vez, a página 120 abre com 2 pedidos
+ok 7 - CBR com páginas fora de ordem é posto em ordem
+ok 8 - CBZ continua igual
+ok 9 - baixar inteiro: a conexão caiu no meio e continuou de onde estava
+ok 10 - retomar um download pela metade
+ok 11 - desistir de uma página lenta para na hora (330 ms)
+ok 12 - a resposta ao desafio confere com a conta do MEGA
+ok 13 - com uma conta mais rápida que a do Android, e quando ela falta ou erra
+ok 14 - os vários jeitos de copiar o link da pasta são aceitos; sem a chave, não
+
+14 verificações, todas certas
+ok 1 - a chave das contas antigas confere com os exemplos do megajs
+ok 2 - a chave das contas novas confere (em Java, 163 ms neste computador)
+ok 3 - senha errada, e-mail errado: nada fica guardado
+ok 4 - entrou, e a senha não ficou em arquivo nenhum (189 ms)
+ok 5 - as pastas da conta, com quantas HQs há em cada uma: lixeira, versões antigas, fotos e itens estranhos ficam de fora
+ok 6 - entrar nas pastas de dentro
+ok 7 - a mesma pasta, pela conta e pelo link, dá a mesma lista
+ok 8 - abrir páginas de HQs da conta, também a que outra pessoa pôs em uma pasta compartilhada
+ok 9 - no outro dia abre sem senha, com um só pedido
+ok 10 - movida, renomeada, nova, apagada, jogada na lixeira, trocada por outra versão: tudo aparece como está no MEGA
+ok 11 - a conexão caiu no meio: na vez seguinte a lista fica certa, sem HQ apagada nem repetida
+ok 12 - quando o MEGA não sabe mais contar as mudanças, a lista vem inteira de novo
+ok 13 - se a lista do MEGA é de um tempo atrás, as mudanças desde então entram também
+ok 14 - mudanças demais para a memória: a lista vem inteira, e depois segue normal
+ok 15 - uma conta com 60 mil arquivos, com 64 MB de memória (589 ms neste computador)
+ok 16 - sessão encerrada pelo MEGA: o app avisa, e entrando de novo tudo volta
+ok 17 - sair da conta: a sessão acaba no MEGA e nada fica no aparelho
+ok 18 - verificação em duas etapas, em uma conta de antes de 2018
+
+18 verificações da conta, todas certas
+(sincronização: informe CLOUDPANELS com uma cópia do original para ensaiar os dois juntos)

@@ -1,0 +1,4 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Signer #1 certificate SHA-256 digest: 8309be971ba7e68468a62e9eddb996b6d9c52f0c9f590cc26cc77cf75c158ca9
+-rw-r--r-- 1 runner runner 6081475 Dec 28 00:15 /home/runner/work/cloudpanels-duo/cloudpanels-duo/out-rede/Duo_Rede_teste.apk

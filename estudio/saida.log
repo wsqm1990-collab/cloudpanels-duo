@@ -1,0 +1,90 @@
+ok    atualizar: na versão anterior, uma HQ na página 40 e dois desenhos · desenhos: ['Desenho 28.12 · 00h19', 'Brisa']  [82 s]
+ok    atualizar: a nova por cima, e tudo continua de onde estava  [36 s]
+ok    atualizar: os desenhos feitos antes abrem com as camadas · 4668 pontos de tinta  [42 s]
+ok    desenho: a galeria e a folha nova  [36 s]
+ok    desenho: a mão apoiada não apaga nem risca · traço inteiro (1338 pontos), palma sem riscar  [10 s]
+ok    desenho: dois dedos desfazem, três refazem, e a pinça aproxima · zoom ?  [10 s]
+     pincéis: ['Folha de desenho', 'Pincéis', 'Novo pincel', 'Esboço', 'Nanquim', 'Pintura', 'Aerógrafo', 'Caligrafia', 'Texturas', 'Elementos', 'Luz', 'Nanquim', 'Nanquim', 'Ajustar Nanquim', 'Caneta técnica', 'Caneta técnica', 'Ajustar Caneta técnica', 'Pena', 'Pena', 'Ajustar Pena', 'Pincel seco', 'Pincel seco', 'Ajustar Pincel seco', 'Tinta úmida', 'Tinta úmida', 'Ajustar Tinta úmida', 'Marcador', 'Marcador', 'Ajustar Marcador', 'Galeria', 'Galeria', 'Ações', 'Ajustes', 'Seleção', 'Transformar', 'Pincel', 'Borrar', 'Borracha', 'Camadas', 'Cor', 'Tamanho', 'Conta-gotas', 'Opacidade', 'Desfazer', 'Refazer']
+     oficina: ['Folha de desenho', 'Aquarela', 'Lugar para experimentar', 'Risque aqui para experimentar.', 'Forma', 'Redondo', 'Redondo', 'Carvão', 'Carvão', 'Cerdas', 'Cerdas', 'Respingo', 'Respingo', 'Chato', 'Chato', 'Spray', 'Spray', 'Folha', 'Folha', 'Faísca', 'Faísca', 'Dureza', '100%', 'Dureza', 'Achatamento', '100%', 'Achatamento', 'Ângulo', '0°', 'Ângulo', 'Seguir o traço', 'A forma gira com a direção da mão.', 'Seguir o traço: desligado', 'Traço', 'Espaço entre marcas', '6%', 'Espaço entre marcas', 'Espalhar', '0%', 'Espalhar']
+ok    desenho: a biblioteca de pincéis e a oficina  [16 s]
+ok    desenho: traços com vários pincéis  [79 s]
+ok    desenho: cores, em cinco jeitos  [16 s]
+ok    desenho: esperar no fim do traço acerta a forma  [9 s]
+ok    desenho: arrastar a cor preenche · no meio do círculo: (20, 35, 59)  [11 s]
+ok    desenho: camadas, mesclagem e máscara  [24 s]
+ok    desenho: ajustes de cor, desfoque e curvas  [50 s]
+ok    desenho: transformar, distorcer e deformar  [21 s]
+ok    desenho: seleção  [14 s]
+ok    desenho: texto e balão de fala  [23 s]
+ok    desenho: simetria e perspectiva  [30 s]
+ok    desenho: cortar a folha  [37 s]
+ok    desenho: animação quadro a quadro  [15 s]
+ok    desenho: exportar PNG, PSD, GIF, PDF e o filme · PNG: 315 KB, PSD com camadas: 1705 KB, PDF: 2373 KB, GIF das camadas: 77 KB, vídeo: 113 KB  [57 s]
+ok    desenho: fica salvo, abre igual e aparece no início · 0 pontos diferentes  [20 s]
+ok    desenho: o PSD volta com as camadas, vindo de outro app  [12 s]
+ok    desenho: uma pilha com dois desenhos, na galeria  [35 s]
+ok    desenho: dois desenhos viram uma HQ na biblioteca  [37 s]
+ok    desenho: a raposa de exemplo, com tudo  [30 s]
+ok    desenho: a janela de referência mostra a folha inteira e dá a cor  [16 s]
+ok    desenho: menu rápido, segurando o conta-gotas  [27 s]
+ok    desenho: deitado, as barras e as janelas cabem  [33 s]
+ok    desenho: se o motor parar duas vezes, o início não insiste no mesmo desenho  [37 s]
+ok    desenho: pincéis do Procreate entram, e a forma deles sai no traço · triângulo: 57 pontos em cima, 249 embaixo  [40 s]
+ok    desenho: uma paleta do Procreate entra nas cores  [19 s]
+FALHA desenho: um carimbo feito de uma imagem do tablet - AssertionError: o anel não saiu: 0 no meio, 96 em volta
+ok    escrever: a porta nova e a agenda do mês  [11 s]
+ok    escrever: marcar um compromisso, um que repete e uma tarefa  [68 s]
+ok    escrever: a página do dia, à mão  [16 s]
+ok    escrever: caderno novo, com papel e capa  [21 s]
+ok    escrever: canetas, marca-texto, borracha, laço e texto digitado  [44 s]
+ok    escrever: outra página, a vista de todas e o papel  [30 s]
+ok    escrever: uma página inteira, com letra pequena · 207 traços em 70 s  [90 s]
+ok    escrever: exportar o caderno em PDF · 870 KB  [12 s]
+ok    escrever: listas  [41 s]
+ok    escrever: o lembrete toca na hora, e o despertador também · 20261228  [49 s]
+ok    escrever: deitado  [34 s]
+ok    escrever: tudo continua lá depois de fechar  [37 s]
+ok    escrever: com a tela apagada, o despertador acende o tablet e toca até alguém desligar  [75 s]
+{'quantas': 4023}
+      entrar: 7 s; paradas: nenhuma
+      entrar em COMICS: 7 s; paradas: nenhuma
+      400 pastas no mesmo lugar: 7 s; paradas: nenhuma
+      rolar as 400: 5 s; paradas: nenhuma
+      usar a pasta: 12 s; paradas: nenhuma
+ok    uma conta com 4000 HQs: entrar e escolher a pasta  [66 s]
+      Leitura: 7 s; paradas: nenhuma
+      voltar à Biblioteca: 7 s; paradas: nenhuma
+      Todas as histórias: 7 s; paradas: nenhuma
+      rolar: 5 s; paradas: nenhuma
+      abrir a lista de séries: 7 s; paradas: nenhuma
+      escolher uma série: 7 s; paradas: nenhuma
+      ordenar por série: 7 s; paradas: nenhuma
+      agrupar por série: 12 s; paradas: nenhuma
+      buscar: 9 s; paradas: nenhuma
+      Coleções: 12 s; paradas: nenhuma
+      Pastas: 9 s; paradas: nenhuma
+ok    com tudo isso, passear pela biblioteca sem parar  [125 s]
+      voltar da pasta: 11 s; paradas: nenhuma
+      entrar na pasta de mil: 7 s; paradas: nenhuma
+      detalhes: 8 s; paradas: nenhuma
+      sair da leitura: 4 s; paradas: nenhuma
+ok    uma pasta com mil HQs soltas, os detalhes e a leitura  [49 s]
+      abrir de novo: 9 s; paradas: 641 ms
+      depois de abrir: 3 s; paradas: nenhuma
+      Assistente: 7 s; paradas: nenhuma
+      roleta: 7 s; paradas: nenhuma
+ok    abrir o app outra vez, com a lista guardada  [35 s]
+ok    nenhuma parada longa · abrir de novo 641 ms, entrar 0 ms, entrar em COMICS 0 ms, 400 pastas no mesmo lugar 0 ms, rolar as 400 0 ms, usar a pasta 0 ms, Leitura 0 ms, voltar à Biblioteca 0 ms, Todas as histórias 0 ms, rolar 0 ms, abrir a lista de séries 0 ms, escolher uma série 0 ms, ordenar por série 0 ms, agrupar por série 0 ms, buscar 0 ms, Coleções 0 ms, Pastas 0 ms, voltar da pasta 0 ms, entrar na pasta de mil 0 ms, detalhes 0 ms, sair da leitura 0 ms, depois de abrir 0 ms, Assistente 0 ms, roleta 0 ms  [0 s]
+28/12/2026 10:45   versão 141   Android 4.4.2   Android SDK built for x86
+tela Desk   sem responder por 4.6 s
+memória 4 de 128 MB   tablet livre 825 MB   processador: app 0%, tudo 0%
+
+8 de 8: TIMED_WAITING lang.VMThread.sleep < lang.Thread.sleep < ensaio.App.travada:79 < ensaio.App.access$100:9 < ensaio.App$4.onReceive:43
+
+ao mesmo tempo:
+olheiro TIMED_WAITING ensaio.App.stalls:95
+ok    quando a tela trava, o app anota onde  [37 s]
+ok    a hora de verão que não existe mais · no app 07:45, no Android 08:45  [11 s]
+nenhuma queda
+nenhuma queda no motor
+51 certos, 1 falhas: ['desenho: um carimbo feito de uma imagem do tablet']

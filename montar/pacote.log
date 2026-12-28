@@ -1,0 +1,4 @@
+package: name='os.cloudpanels.duo.lite' versionCode='141' versionName='0.7.3' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'19'
+application-label:'CLOUDE OS'
+native-code: 'armeabi-v7a'
