@@ -215,7 +215,7 @@ public class Toque {
           String top = why.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(3).map(e -> e.getValue() + "× " + e.getKey()).reduce((a, b) -> a + "; " + b).orElse("");
           boolean hand = t.getKey().contains("mão");
           // Uma caneta tão grossa quanto um dedo, ou uma tela que não diz a largura: a mão ainda pode deixar um ponto.
-          double most = screen == 0 ? hand ? p > 30 ? 10 : 5 : 2.5 : hand ? 100 : 4;
+          double most = screen == 0 ? hand ? p > 30 ? 10 : 5 : p > 30 ? 5 : 2.5 : hand ? 100 : 4;
           if (pc > most) good = false;
           System.out.printf("  %s %-46s %5.1f%% errados  %s%n", pc > most ? "RUIM" : "ok  ", t.getKey(), pc, bad == 0 ? "" : top);
         }

@@ -145,6 +145,27 @@ def passos(passo):
         if acha('O que é?'):
             tecla(4)
 
+    @passo('caneta: uma lista escrita à mão', 'caneta')
+    def _():
+        mesa(set={'escrita': '- pão\n- leite\n□ café'})
+        toca('Listas', exato=True, depois=.8)
+        if not acha('Mais uma linha'):
+            toca('Nova lista', exato=True, depois=1)
+            escreve('compras')
+            toca('Criar', exato=True, depois=1.2)
+        espera('Mais uma linha')
+        toca('Escrever a lista com a caneta', exato=True, depois=1.2)
+        escreve_a_mao('pão', 40, 300, 28)
+        escreve_a_mao('leite', 40, 424, 28)
+        escreve_a_mao('café', 40, 548, 28)
+        toca('Virar texto', exato=True)
+        espera('café', 25, exato=True)
+        t = textos()
+        assert 'pão' in t and 'leite' in t, t[:40]
+        foto('lista-escrita-a-mao')
+        mesa(set={'escrita': None})
+        toca('Agenda', exato=True, depois=1)
+
     @passo('caneta: a página do dia vira texto no mesmo lugar, e desfazer traz a letra de volta', 'caneta')
     def _():
         toca('Dia', exato=True, depois=1)
@@ -186,3 +207,26 @@ def passos(passo):
         toca('Voltar', exato=True, depois=1.5)
         mesa(set={'agenda': 'um'})
         sem_queda()
+
+    @passo('caneta: com o tablet deitado', 'caneta')
+    def _():
+        agenda()
+        gira(1)
+        try:
+            espera('Marcar com a caneta')
+            foto('deitado-agenda')
+            toca('Marcar com a caneta', exato=True, depois=1.5)
+            escreve_a_mao('Dentista quinta 15h', 60, 250, 34)
+            time.sleep(.6)
+            f = foto('deitado-folha')
+            assert tinta(f, (50, 170, 900, 270)) > 900, 'a caneta não escreveu com o tablet deitado'
+            gira(0)
+            g = foto('em-pe-de-novo')
+            assert tinta(g, (50, 170, 600, 270)) > 600, 'o que estava escrito sumiu ao virar o tablet'
+            toca('Virar texto', exato=True)
+            espera('Confira e salve', 25)
+            gira(1)
+            foto('deitado-confira')
+            tecla(4)
+        finally:
+            gira(0)

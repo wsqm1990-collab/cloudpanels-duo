@@ -5,13 +5,11 @@ import android.content.res.Configuration;
 import android.graphics.*;
 import android.os.*;
 import android.text.InputType;
-import android.util.Base64;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
-import org.json.*;
 import os.cloudpanels.brisa.*;
 import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.*;
@@ -752,11 +750,9 @@ public final class Writer extends Table {
       s.close();
       Store.List_ l = new Store.List_();
       l.name = book.days() ? "Da agenda" : book.name;
-      for (String x : e.getText().toString().split("\n")) {
-        String y = x.replaceAll("^[\\s\\-•*□☐✓·]+", "").trim();
-        if (y.isEmpty()) continue;
+      for (String x : Pen.lines(e.getText().toString())) {
         Store.Row q = new Store.Row();
-        q.text = y.length() > 200 ? y.substring(0, 200) : y;
+        q.text = x;
         l.rows.add(q);
       }
       if (l.rows.isEmpty()) return;

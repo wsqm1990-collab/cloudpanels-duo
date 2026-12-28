@@ -61,6 +61,8 @@ def passos(passo):
         toca('Números', exato=True)
         toque(2, y=440)
         espera('Agora, com três dedos juntos', 8)
+        t = ' '.join(textos())
+        assert 'Encostou: 2 pontos, larguras' in t and 'Dois dedos juntos' in t, t[:600]
         foto('treino-numeros')
         toca('Números', exato=True)
         toque(3, y=440)
@@ -152,3 +154,20 @@ def passos(passo):
         time.sleep(.6)
         g = foto('a-mao-saiu')
         assert tinta(g, (150, 532, 390, 548)) > 240 and all(tem(g, 220 + 60 * i) for i in range(5)), 'a mão, ao encostar e sair, desfez ou riscou'
+
+    @passo('gestos: o treino com o tablet deitado', 'gestos')
+    def _():
+        gira(1)
+        try:
+            toca('Ações', exato=True, depois=1)
+            toca('Ajustes', depois=1)
+            toca_rolando('Treino dos gestos', depois=2)
+            espera('Faça três riscos com a caneta')
+            for i in range(3):
+                mexe(caneta(120, 420 + 30 * i, 420, 410 + 30 * i))
+            espera('Toque com dois dedos juntos', 8)
+            foto('treino-deitado')
+            tecla(4, 1.5)
+            espera('Camadas', exato=True)
+        finally:
+            gira(0)
