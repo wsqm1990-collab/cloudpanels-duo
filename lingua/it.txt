@@ -2705,3 +2705,5 @@ While holding ⏩	Mentre tieni premuto ⏩
 In this console time does not go back: a moment of it is too large. Use Save and Load.	In questa console il tempo non torna indietro: ogni momento è troppo grande. Usa Salva e Carica.
 This disc could not be read.	Non è stato possibile leggere questo disco.
 Disc {0} is in	Il disco {0} è inserito
+Lighter picture and sound	Immagine e suono più leggeri
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Solo per questo gioco. Il suono perde l'eco, e i colori un po' della loro morbidezza.

@@ -410,6 +410,14 @@ final class Menu {
     if (s.m.disc()) {
       k.gap(page, 12);
       k.put(page, k.text(T.s("In this console time does not go back: a moment of it is too large. Use Save and Load."), 14, Ink.MUTED));
+      c = part(T.s("If it is slow"));
+      k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("leve-" + s.id, yes).commit();
+        Look.tell(s, s.wishes);
+        s.loop.post(() -> {
+          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
+        });
+      }));
       return;
     }
     c = part(T.s("While holding ⏪, or the left trigger"));

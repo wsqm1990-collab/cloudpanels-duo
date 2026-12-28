@@ -163,6 +163,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (getIntent().getBooleanExtra(SAFE, false)) {
       wishes.put("gpsp_drc", "disabled");
       wishes.put("picodrive_drc", "disabled");
+      wishes.put("pcsx_rearmed_drc", "disabled");
       Engine.plain(true);
     }
     for (Map.Entry<String, String> e : wishes.entrySet()) Engine.option(e.getKey(), e.getValue());
@@ -334,7 +335,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       if (since == 0) return;
       main.postDelayed(this, 1000);
       long now = SystemClock.elapsedRealtime();
-      if (now - last > EVERY) {
+      if (now - last > (m.disc() ? 3 * EVERY : EVERY)) { // A moment of a disc is large.
         last = now;
         keep();
       }

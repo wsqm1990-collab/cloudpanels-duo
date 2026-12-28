@@ -2647,3 +2647,5 @@ While holding ⏩	Enquanto segura ⏩
 In this console time does not go back: a moment of it is too large. Use Save and Load.	Neste videogame o tempo não volta: cada momento dele é grande demais. Use Salvar e Carregar.
 This disc could not be read.	Não consegui ler este disco.
 Disc {0} is in	O disco {0} está dentro
+Lighter picture and sound	Imagem e som mais leves
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Só para este jogo. O som perde o eco, e as cores, um pouco da suavidade.

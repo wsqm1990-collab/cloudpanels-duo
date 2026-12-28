@@ -1,9 +1,17 @@
-**CLOUDE OS 0.10.0: jogue os clássicos**
+**CLOUDE OS 0.11.0: PlayStation na estante**
 
-Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam.
+Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**Jogar, a quarta porta do CLOUDE OS**
-- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante de cartuchos. Cada um tem a tela de abertura do próprio jogo.
+**PlayStation**
+- Os discos do primeiro PlayStation rodam na mesma estante, cada um numa caixa de CD: `.cue` com o `.bin`, `.chd`, `.pbp` e `.iso`. Não precisa de mais nenhum arquivo.
+- Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip` também serve: na primeira vez o disco sai do ZIP para o cartão.
+- Um jogo de **vários discos** é uma caixa só. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
+- O controle tem □ × ○ △, L1, L2, R1 e R2, com os mesmos seis materiais e os botões de combo.
+- Se um jogo pesado ficar lento: **Menu → Velocidade → Imagem e som mais leves**.
+- Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.
+
+**Jogar, desde a 0.10.0**
+- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante. Cada um tem a tela de abertura do próprio jogo.
 - **Em pé, o tablet vira um videogame de mão**, com os botões de cada console. **Deitado, o jogo ocupa a tela**, com os botões transparentes por cima.
 - **O controle é do seu jeito**: em **Menu → Controle** dá para arrastar cada botão, aumentar, diminuir ou esconder, para cada videogame e para cada posição do tablet. São seis materiais: Noite, Gibi, Cristal, Rubi, Marfim e Cobalto.
 - **Botões de combo**: em **Menu → Controle → Novo botão de combo**, um botão só aperta vários de uma vez. Já vêm prontos os de cima com os de baixo (L + A, R + B...), os pares, o turbo e os golpes dos jogos de luta (↓ ↘ → + soco). Ou monte o seu: juntos ou em sequência, com nome, cor e formato, só para um jogo ou para todos daquele videogame. Pode criar vários, e pôr um combo também num botão do controle Bluetooth.
@@ -14,7 +22,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 - **Os jogos são os seus**: copie para uma pasta **Jogos** no cartão, traga do MEGA pelo botão **+** ou envie do celular por Bluetooth. Doze jogos livres já vêm junto, para experimentar.
 - **Mais opções → Velocidade neste tablet** mostra se cada videogame está na velocidade do verdadeiro.
 
-Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP e Stella. Dois deles não permitem venda, e o app é gratuito. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
+Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP, Stella e PCSX ReARMed. Dois deles não permitem venda, e o app é gratuito. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
 
 **O idioma, desde a 0.9.0**
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.

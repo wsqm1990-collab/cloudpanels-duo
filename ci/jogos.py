@@ -71,6 +71,10 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
 
 def abre_jogo(nome, vezes=6):
     p = acha_rolando(nome, vezes, exato=True)
+    if p[5] - p[3] < 100 and p[1] < 330:  # Só o nome aparece, com o cartucho debaixo do alto da tela.
+        sh('input swipe 300 400 300 700 500')
+        time.sleep(1)
+        p = espera(nome, exato=True)
     ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, .4)
     return jogando()
 
@@ -482,7 +486,7 @@ def passos(passo):
         ponto(*lugar('Dois'), .6)
         espera('Combo Dois')
         toca('Mudar o combo', exato=True, depois=1)
-        toca_rolando('Apagar este combo', exato=True, depois=1)
+        toca('Apagar este combo', exato=True, depois=1)
         assert not acha('Combo Dois'), textos()[:12]
         toca('Pronto', exato=True, depois=1)
         c.desliga()
@@ -662,8 +666,8 @@ def passos(passo):
         for _ in range(4):
             t += textos()
             rola()
-        for x in ('Viagem Longa', 'Volta Rapida', 'Sozinho'):
-            assert t.count(x) in (1, 2, 3, 4), (x, t)
+        for x in ('Viagem Longa', 'Volta Rapida', 'Sozinho', 'Todos  18'):
+            assert x in t, (x, t)
         assert not any('Disc' in x for x in t), t
         topo()
         abre_jogo('Viagem Longa')

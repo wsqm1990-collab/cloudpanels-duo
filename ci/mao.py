@@ -192,6 +192,9 @@ def passo(nome, bloco=''):
         global feitos
         if so and bloco and bloco not in so.split(','):
             return f
+        # Para olhar de novo só uma parte: SO_PASSOS diz os nomes.
+        if os.environ.get('SO_PASSOS') and not re.search(os.environ['SO_PASSOS'], nome):
+            return f
         if time.time() - COMECO > LIMITE:
             falhas.append(nome)
             linhas.append(f'SEM TEMPO {nome}')
