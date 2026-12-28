@@ -10,7 +10,7 @@ import android.widget.*;
 import os.cloudpanels.cloude.*;
 
 /** The reminder on the screen: a card over whatever is there, or an alarm that waits for somebody. */
-public final class Ring extends Activity {
+public final class Ring extends Activity implements Gate.Free {
   private MediaPlayer sound;
   private final Handler handler = new Handler();
   private String title, about;
@@ -32,7 +32,7 @@ public final class Ring extends Activity {
   }
 
   private void begin(Intent i) {
-    title = i.getStringExtra("t") == null ? "Lembrete" : i.getStringExtra("t");
+    title = i.getStringExtra("t") == null ? T.s("Reminder") : i.getStringExtra("t");
     about = i.getStringExtra("s") == null ? "" : i.getStringExtra("s");
     loud = i.getBooleanExtra("a", false);
     Kit k = new Kit(this);
@@ -56,12 +56,12 @@ public final class Ring extends Activity {
     }
     k.gap(c, 20);
     LinearLayout r = k.row();
-    k.add(r, k.button("Daqui a 10 min", "clock", Kit.SECOND, () -> {
+    k.add(r, k.button(T.s("In 10 min"), "clock", Kit.SECOND, () -> {
       Bell.later(this, title, about, loud, 10);
       finish();
     }), 0, 54, 1);
     k.gap(r, 11);
-    k.add(r, k.button("Entendi", "check", Kit.MAIN, this::finish), 0, 54, 1);
+    k.add(r, k.button(T.s("Got it"), "check", Kit.MAIN, this::finish), 0, 54, 1);
     k.put(c, r);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(k.dp(Math.min(500, k.width() - 32)), -2, loud ? Gravity.CENTER : Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     lp.topMargin = loud ? 0 : k.dp(26);

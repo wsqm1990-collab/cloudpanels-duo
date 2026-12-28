@@ -162,7 +162,7 @@ public final class Home extends Activity {
   private void settle(Book b, File f, TextView say, int waited) {
     if (ended || reader != null) return;
     if (f != null && !f.isFile() && Card.coming(f) && waited < 60000) {
-      if (waited == 0) say.setText(p.getString("ultimaTitulo", "") + "\n\nEsperando o cartão de memória…");
+      if (waited == 0) say.setText(T.s("{0}\n\nWaiting for the memory card…", p.getString("ultimaTitulo", "")));
       handler.postDelayed(() -> settle(b, f, say, waited + 500), 500);
       return;
     }
@@ -170,12 +170,12 @@ public final class Home extends Activity {
       start(b, true);
       return;
     }
-    if (b != null && Card.away(f)) k.toast("O cartão de memória está fora do tablet.");
+    if (b != null && Card.away(f)) k.toast(T.s("The memory card is out of the tablet."));
     else {
-      String was = p.getString("ultimaTitulo", "A última HQ");
+      String was = p.getString("ultimaTitulo", T.s("The last comic"));
       boolean lost = b == null && Vault.lost(this);
       shelves.forgetLast();
-      if (!lost) k.toast(was + ": não está mais disponível aqui.");
+      if (!lost) k.toast(T.s("{0}: no longer available here.", was));
     }
     hall.show();
     lib.load(null);
@@ -281,9 +281,9 @@ public final class Home extends Activity {
 
   String pageText(Book b) {
     Places.Place at = places.get(b.id);
-    if (at.done) return "Lida";
-    if (at.started()) return "Página " + (at.page + 1) + (at.total > 0 ? " de " + at.total : "");
-    return "Não lida";
+    if (at.done) return T.s("Read~3");
+    if (at.started()) return T.s("Page {0}{1}", at.page + 1, at.total > 0 ? T.s(" of {0}", at.total) : "");
+    return T.s("Unread~2");
   }
 
   Set<String> groups() {
@@ -317,7 +317,7 @@ public final class Home extends Activity {
     d.mkdirs();
     if (d.getUsableSpace() < 60L * ArchiveIndex.MB) return null;
     String base = title.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", " ").replaceAll(" +", " ").trim();
-    if (base.isEmpty()) base = "Minha HQ";
+    if (base.isEmpty()) base = T.s("My comic");
     File f = new File(d, base + ".cbz");
     for (int i = 2; f.exists(); i++) f = new File(d, base + " " + i + ".cbz");
     return f;
@@ -327,7 +327,7 @@ public final class Home extends Activity {
     try {
       startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), restore ? 53 : 51);
     } catch (RuntimeException e) {
-      k.toast("O Android não abriu o seletor. Use Pasta do tablet ou do cartão.");
+      k.toast(T.s("Android did not open the chooser. Use Folder on the tablet or card."));
     }
   }
 
@@ -372,7 +372,7 @@ public final class Home extends Activity {
     if (code != RESULT_OK || i == null || i.getData() == null) return;
     Uri uri = i.getData();
     if (req == 90) links.read(uri);
-    else if (req == 53) k.confirm("Restaurar", "Juntar os dados de leitura do backup com os daqui? Onde os dois tiverem a mesma HQ, vale o backup.", "Restaurar", () -> handle(53, uri));
+    else if (req == 53) k.confirm(T.s("Restore"), T.s("Join the reading data in the backup with what is here? Where both have the same comic, the backup wins."), T.s("Restore"), () -> handle(53, uri));
     else handle(req, uri);
   }
 
@@ -407,7 +407,7 @@ public final class Home extends Activity {
               } finally {
                 o.close();
               }
-              main(() -> k.toast("Backup salvo"));
+              main(() -> k.toast(T.s("Backup saved")));
               return;
             }
             if (req == 53) {
@@ -454,7 +454,7 @@ public final class Home extends Activity {
               ed.apply();
               main(
                   () -> {
-                    k.toast("Backup restaurado");
+                    k.toast(T.s("Backup restored"));
                     hall.again();
                   });
               return;
@@ -475,10 +475,10 @@ public final class Home extends Activity {
                 () -> {
                   lib.scan();
                   hall.into(lib.tablet);
-                  k.toast("Importado");
+                  k.toast(T.s("Imported"));
                 });
           } catch (Throwable e) {
-            main(() -> k.toast(e instanceof OutOfMemoryError ? "Memória insuficiente para este arquivo." : "Não foi possível abrir. Confira o arquivo."));
+            main(() -> k.toast(e instanceof OutOfMemoryError ? T.s("Not enough memory for this file.") : T.s("Could not open it. Check the file.")));
           }
         });
   }
@@ -498,18 +498,18 @@ public final class Home extends Activity {
               .putExtra(Intent.EXTRA_TITLE, "CloudPanels-OS-" + System.currentTimeMillis() + ".json"),
           52);
     } catch (RuntimeException e) {
-      k.toast("O Android não abriu o seletor.");
+      k.toast(T.s("Android did not open the chooser."));
     }
   }
 
   // ---- How one reads -----------------------------------------------------------------------------------
 
-  private static final String[] TURNS = {"Deslizar e tocar", "Só deslizar", "Só tocar nos lados"},
-      MOTIONS = {"Deslizar", "Suave", "Sem animação"},
-      PACES = {"Rápida", "Normal", "Lenta"},
-      FIRM = {"Muito leve", "Leve", "Equilibrada", "Firme", "Muito firme"},
-      TALKS = {"Desligado", "Ao tocar", "Sozinho"},
-      SLOW = {"Devagar", "Normal", "Rápido"};
+  private static final String[] TURNS = {T.s("Swipe and tap"), T.s("Only swipe"), T.s("Only tap the sides")},
+      MOTIONS = {T.s("Slide"), T.s("Smooth~2"), T.s("No animation")},
+      PACES = {T.s("Fast"), T.s("Normal"), T.s("Slow")},
+      FIRM = {T.s("Very light"), T.s("Light"), T.s("Balanced"), T.s("Firm"), T.s("Very firm")},
+      TALKS = {T.s("Off~2"), T.s("On tap"), T.s("Automatic~2")},
+      SLOW = {T.s("Slow~2"), T.s("Normal"), T.s("Fast~2")};
 
   /** One of a few, in a line of its own. */
   private void one(LinearLayout c, String icon, String name, String about, String[] of, int now, Kit.Pick pick) {
@@ -538,21 +538,21 @@ public final class Home extends Activity {
 
   /** How balloons are read. */
   void balloonOptions(LinearLayout c) {
-    k.setting(c, "zoomin", "Ampliar ao tocar", "Toque num balão e ele vem para perto.", k.flip("Ampliar balões", p.getBoolean("baloes", true), yes -> set("baloes", yes)));
-    one(c, "speak", "Balão por balão", "Avançar mostra o próximo balão, ampliado, antes de virar a página. Sozinho, ele segue no seu ritmo.", TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
-    one(c, "clock", "Ritmo sozinho", null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
+    k.setting(c, "zoomin", T.s("Enlarge on tap"), T.s("Tap a balloon and it comes closer."), k.flip(T.s("Enlarge balloons"), p.getBoolean("baloes", true), yes -> set("baloes", yes)));
+    one(c, "speak", T.s("Balloon by balloon"), T.s("Going forward shows the next balloon, enlarged, before turning the page. On Automatic, it follows your pace."), TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
+    one(c, "clock", T.s("Automatic pace"), null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
   }
 
   void readingOptions(LinearLayout c) {
-    k.setting(c, "rotate", "Direção de leitura", "Mangá se lê da direita para a esquerda.", k.flip("Mangá, da direita para a esquerda", p.getBoolean("rtl", false), yes -> set("rtl", yes)));
-    one(c, "arrow", "Virar a página com", null, TURNS, bound(p.getInt("turn", 0), 0, 2), n -> p.edit().putInt("turn", n).apply());
-    k.setting(c, "sound", "Botões de volume viram a página", null, k.flip("Virar com o volume", p.getBoolean("vol", false), yes -> set("vol", yes)));
-    one(c, "image", "Animação da página", null, MOTIONS, p.contains("vira") ? bound(p.getInt("vira", 0), 0, 2) : p.getBoolean("slide", true) ? 0 : 2, n -> p.edit().putInt("vira", n).apply());
-    one(c, "clock", "Velocidade da animação", null, PACES, bound(p.getInt("ritmo", 1), 0, 2), n -> p.edit().putInt("ritmo", n).apply());
-    one(c, "diag", "Força para virar", "Quanto o dedo precisa andar para trocar de página.", FIRM, bound(p.getInt("peso", 2), 1, 5) - 1, n -> p.edit().putInt("peso", n + 1).apply());
-    k.setting(c, "grid", "Menu rápido", "Um toque com dois dedos ao mesmo tempo abre botões grandes do que você mais usa.", k.flip("Menu rápido com dois dedos", p.getBoolean("rapido", false), yes -> set("rapido", yes)));
-    k.setting(c, "sun", "Tela acesa enquanto você lê", "Por 15 minutos sem tocar.", k.flip("Tela acesa", p.getBoolean("stay", true), yes -> set("stay", yes)));
-    k.setting(c, "tool", "Páginas mais leves", "Menos memória, viradas mais rápidas.", k.flip("Páginas leves", p.getBoolean("eco", false), yes -> set("eco", yes)));
+    k.setting(c, "rotate", T.s("Reading direction"), T.s("Manga is read from right to left."), k.flip(T.s("Manga, from right to left"), p.getBoolean("rtl", false), yes -> set("rtl", yes)));
+    one(c, "arrow", T.s("Turn the page with"), null, TURNS, bound(p.getInt("turn", 0), 0, 2), n -> p.edit().putInt("turn", n).apply());
+    k.setting(c, "sound", T.s("Volume buttons turn the page"), null, k.flip(T.s("Turn with the volume"), p.getBoolean("vol", false), yes -> set("vol", yes)));
+    one(c, "image", T.s("Page animation"), null, MOTIONS, p.contains("vira") ? bound(p.getInt("vira", 0), 0, 2) : p.getBoolean("slide", true) ? 0 : 2, n -> p.edit().putInt("vira", n).apply());
+    one(c, "clock", T.s("Animation speed"), null, PACES, bound(p.getInt("ritmo", 1), 0, 2), n -> p.edit().putInt("ritmo", n).apply());
+    one(c, "diag", T.s("Swipe force"), T.s("How far the finger has to go to change pages."), FIRM, bound(p.getInt("peso", 2), 1, 5) - 1, n -> p.edit().putInt("peso", n + 1).apply());
+    k.setting(c, "grid", T.s("Quick menu"), T.s("A tap with two fingers at once opens large buttons for what you use most."), k.flip(T.s("Quick menu with two fingers"), p.getBoolean("rapido", false), yes -> set("rapido", yes)));
+    k.setting(c, "sun", T.s("Keep the screen on while reading"), T.s("For 15 minutes without a touch."), k.flip(T.s("Screen on"), p.getBoolean("stay", true), yes -> set("stay", yes)));
+    k.setting(c, "tool", T.s("Lighter pages"), T.s("Less memory, faster turns."), k.flip(T.s("Light pages"), p.getBoolean("eco", false), yes -> set("eco", yes)));
   }
 
   private void set(String key, boolean yes) {

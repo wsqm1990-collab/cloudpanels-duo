@@ -18,6 +18,8 @@ adb shell setprop sys.boot_completed 0; adb shell stop; adb shell stop media; sl
 for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 4; adb shell input keyevent 82; adb shell input keyevent 4
 { for p in ro.build.version.release dalvik.vm.heapgrowthlimit dalvik.vm.heapsize ro.sf.lcd_density; do echo "$p = $(adb shell getprop $p | tr -d '\r')"; done; adb shell wm size 2>/dev/null | tail -1; adb shell dumpsys media.camera | grep -i -m1 "number of camera"; } | tee test-out/android.txt || true
+# O idioma em que o app abre no ensaio. Sem dizer nada, português.
+[ -z "${IDIOMA:-}" ] || adb shell "echo $IDIOMA > /data/local/tmp/idioma; chmod 644 /data/local/tmp/idioma"
 adb logcat -c || true
 adb logcat -v time > test-out/logcat.txt 2>/dev/null &
 LOG=$!

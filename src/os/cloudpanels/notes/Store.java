@@ -7,11 +7,12 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /** The agenda and the lists. All of it is in memory, and each change goes to a file at once. */
 public final class Store {
   static final int ONCE = 0, DAILY = 1, WORK = 2, WEEKLY = 3, MONTHLY = 4, YEARLY = 5;
-  static final String[] REPEATS = {"Não repete", "Todo dia", "De segunda a sexta", "Toda semana", "Todo mês", "Todo ano"};
+  static final String[] REPEATS = {T.s("Does not repeat"), T.s("Every day"), T.s("Monday to Friday"), T.s("Every week"), T.s("Every month"), T.s("Every year")};
   /** The colours of what is written down. */
   static final int[] COLORS = {0xff8fd3ff, 0xffc5ef62, 0xffffa06a, 0xffff8fa3, 0xffc9a4ff, 0xffffd166, 0xff7fe0c3, 0xffb8c4d4};
 
@@ -300,8 +301,8 @@ public final class Store {
       if (best == null && (i.from >= now || i.to > now)) best = i;
       if (best == null && i.from < 0 && left == 1) best = i;
     }
-    if (best == null) return left == 0 ? null : new String[] {left + (left == 1 ? " coisa para hoje" : " coisas para hoje"), ""};
-    return new String[] {best.title, best.from >= 0 ? "Hoje, " + Days.hour(best.from) : "Hoje"};
+    if (best == null) return left == 0 ? null : new String[] {left + (left == 1 ? T.s(" thing for today") : T.s(" things for today")), ""};
+    return new String[] {best.title, best.from >= 0 ? T.s("Today, {0}", Days.hour(best.from)) : T.s("Today")};
   }
 
   /** What has these words. */

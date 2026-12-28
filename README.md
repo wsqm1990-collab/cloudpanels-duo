@@ -23,7 +23,9 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 
 ## Usar
 
+- **Idioma**: o app é em inglês e, na primeira vez, pergunta se deve ser em português, espanhol, francês, italiano ou alemão. Depois, em **Ajustes → Idioma · Language**. Os nomes dos botões, aqui, são os do português.
 - **Início**: tocar na HQ ou no desenho continua de onde parou. **Biblioteca** e **Galeria** mostram o resto. Embaixo ficam Wi-Fi, brilho, som e Ajustes; a tecla Menu abre o painel rápido.
+- **Tela de bloqueio**: em **Ajustes**. O tablet tranca quando a tela apaga e quando liga, e abre deslizando, com um código de 4 a 8 números ou com um padrão de desenho. A imagem é o Guardião, a das nuvens (com um céu para cada hora) ou uma do dono: na galeria, segure um desenho e toque em **Usar na tela de bloqueio**. Quem esquece usa o código de reserva, fotografado na criação, ou pede e espera 24 horas. É um app que tranca a própria janela, não o Android: com o CLOUDE OS como sistema do tablet, cobre também os outros apps, mas o modo seguro do Android continua existindo. Serve para a casa, não para um cofre.
 - **Entrar no MEGA**: **Biblioteca → Adicionar → Entrar no MEGA**, com o e-mail e a senha da conta e, para quem usa, o código das duas etapas. O tablet mostra as pastas, com quantas HQs há em cada uma; **Usar esta pasta** guarda a escolhida. Na entrada, o MEGA pede uma conta demorada, que o tablet faz sozinho em um ou dois minutos. Depois ele entra sozinho e, a cada vez que a biblioteca abre, pergunta só o que mudou. A senha serve para aquela entrada e não é guardada: fica a sessão, trancada no cofre do Android. **Sair da conta neste tablet** acaba com ela aqui e no MEGA. Se o tablet se perder, a sessão dele pode ser encerrada na página do MEGA, nas sessões da conta.
 - **Uma pasta por link**: no celular, copie o link da pasta e abra `CloudPanels_QR.html` (vem junto na release, funciona sem internet). Ele mostra um QR Code para a câmera do tablet: segure a uns 30 cm, porque a câmera do Tab 3 não tem foco. Também dá para colar o link ou receber um `MEGA.txt` por Bluetooth. Quem tem o link completo pode abrir a pasta: guarde em particular.
 - **Ler**: toque nos lados ou deslize para virar; no meio aparecem os controles; deitado, aparecem duas páginas; um toque num balão o traz para perto; dois toques ou dois dedos aproximam. Volume também vira página.
@@ -47,6 +49,7 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | Onde | O quê |
 |---|---|
 | `src/.../cloude` | O sistema: tela inicial (`Desk`), painel rápido e Wi-Fi (`Quick`, `Radio`), luz (`Light`), peças de tela (`Kit`, `Ink`), tutorial (`Tour`, `Films`) |
+| `src/.../cloude/T`, `lingua/`, `ci/lingua.py` | Os idiomas. No código as frases estão em inglês, dentro de `T.s("…")`; cada outro idioma é um arquivo de `lingua/`, com uma frase por linha. A montagem confere se não falta nenhuma e faz os arquivos que o app lê |
 | `src/.../reader/Hall`, `Library`, `Facts` | A biblioteca: pastas do MEGA e do tablet juntas, filtros, coleções e estantes |
 | `src/.../reader/Pages`, `Reader` | Páginas prontas antes de virar, numa linha de trabalho própria |
 | `src/.../reader/Speech`, `Balloon`, `Panels` | Balões e quadros achados no próprio tablet |
@@ -57,6 +60,8 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `src/.../reader/Sync`, `Together` | A lista de leitura dividida com o iPad |
 | `src/.../reader/Saver` | HQs salvas no cartão |
 | `src/.../reader/Shelves`, `Stash`, `Vault` | O que fica guardado no tablet, e a chave de tudo no AndroidKeyStore |
+| `src/.../cloude/Gate`, `Porch`, `Sky`, `Board` | A tranca: quando fecha e o que cobre, o que se vê, a imagem e o que se mexe nela, o teclado e os pontos |
+| `src/.../cloude/Keep`, `Smith` | O código e o padrão, de que só fica o resultado de uma conta sem volta (PBKDF2, com sal), as esperas e os ajustes |
 | `src/.../cloude/Hand`, `Practice` | Quem está na folha: a caneta, os dedos ou a mão que descansa; e o treino dos gestos |
 | `src/.../notes/Quill`, `Scribe` | A folha em que a caneta vira texto, e o pedido que vai para a IA |
 | `src/.../brisa` | O estúdio: a folha (`Slate`), as barras (`Atelier`), pincéis, cores, camadas, seleção, transformação, ajustes, texto, animação, PSD e exportação |

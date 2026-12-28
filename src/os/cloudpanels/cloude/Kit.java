@@ -37,7 +37,8 @@ public final class Kit {
   /** The whole screen, without Android's bars and without the lock that asks to slide. */
   public static void whole(Activity a) {
     Window w = a.getWindow();
-    w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+    // With the lock of the app, the one of Android does not even show for a moment.
+    w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD | (Gate.on() ? WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED : 0));
     w.getDecorView().setSystemUiVisibility(5894);
   }
 
@@ -135,8 +136,63 @@ public final class Kit {
 
   // ---- Words ------------------------------------------------------------------------
 
+  /**
+   * Some letters, such as the r and the y, are drawn a little past their own room, and Android cuts what passes the edge: this
+   * one has a little more. And the name of a button gets smaller before it is cut: each language has it in its own size.
+   */
+  private static final class Words extends TextView {
+    private final int more;
+    /** The size it was given, for the ones that may get smaller; and in how many lines they may be. */
+    private float full;
+    private int lines;
+    private boolean mine;
+
+    Words(Context c, float density) {
+      super(c);
+      more = Math.max(3, Math.round(2 * density));
+    }
+
+    void fit(int most) {
+      full = getTextSize();
+      lines = most;
+    }
+
+    public void setTextSize(int unit, float size) {
+      super.setTextSize(unit, size);
+      if (full > 0 && !mine) full = getTextSize();
+    }
+
+    protected void onTextChanged(CharSequence s, int start, int before, int after) {
+      super.onTextChanged(s, start, before, after);
+      if (full > 0) requestLayout();
+    }
+
+    protected void onMeasure(int w, int h) {
+      int how = MeasureSpec.getMode(w);
+      boolean tall = MeasureSpec.getMode(h) == MeasureSpec.EXACTLY;
+      if (full > 0 && (lines == 1 ? how != MeasureSpec.UNSPECIFIED : how == MeasureSpec.EXACTLY && tall)) {
+        float room = MeasureSpec.getSize(w) - getCompoundPaddingLeft() - getCompoundPaddingRight() - 1.5f, now = getTextSize();
+        float all = getPaint().measureText(getText().toString()) * full / now, size = full;
+        if (all > room && room > 0) {
+          size = Math.max(full * .8f, full * room / all);
+          // Still too long for one line: two small ones.
+          if (lines > 1 && size * all > full * room * 1.01f) size = Math.min(size, (MeasureSpec.getSize(h) - getCompoundPaddingTop() - getCompoundPaddingBottom()) / 2.46f);
+        }
+        if (Math.abs(size - now) > .1f) {
+          mine = true;
+          setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+          mine = false;
+        }
+      }
+      super.onMeasure(w, h);
+      if (how == MeasureSpec.EXACTLY) return;
+      int wide = getMeasuredWidth() + more;
+      setMeasuredDimension(how == MeasureSpec.AT_MOST ? Math.min(wide, MeasureSpec.getSize(w)) : wide, getMeasuredHeight());
+    }
+  }
+
   private TextView words(CharSequence s, float size, int color, Typeface face) {
-    TextView v = new TextView(a);
+    TextView v = new Words(a, density);
     v.setTypeface(face);
     v.setText(s);
     v.setTextSize(size);
@@ -163,7 +219,7 @@ public final class Kit {
 
   /** The small line in capitals above a title. */
   public TextView eyebrow(String s) {
-    return words(spaced(s.toUpperCase(new Locale("pt"))), 10.5f, Ink.DIM, semi);
+    return words(spaced(s.toUpperCase(T.locale)), 10.5f, Ink.DIM, semi);
   }
 
   /** Letters a little apart, which Android 4.4 does not know how to do by itself. */
@@ -179,6 +235,13 @@ public final class Kit {
   public TextView one(TextView v) {
     v.setSingleLine();
     v.setEllipsize(TextUtils.TruncateAt.END);
+    return v;
+  }
+
+  /** One line, in smaller letters when it does not fit: for the names of the buttons, which each language has in its size. */
+  public TextView fit(TextView v) {
+    one(v);
+    if (v instanceof Words) ((Words) v).fit(1);
     return v;
   }
 
@@ -220,6 +283,7 @@ public final class Kit {
   public TextView button(String s, String icon, int style, Runnable r) {
     int ink = style == MAIN ? Ink.ONLIME : style == DANGER ? Ink.RED : Ink.TEXT;
     TextView v = words(s, 14.5f, ink, semi);
+    ((Words) v).fit(2);
     v.setGravity(Gravity.CENTER);
     v.setMaxLines(2);
     v.setMinHeight(dp(46));
@@ -425,7 +489,7 @@ public final class Kit {
     }
 
     private void say(String name) {
-      setContentDescription(name + ": " + (on ? "ligado" : "desligado"));
+      setContentDescription(name + ": " + (on ? T.s("on") : T.s("off")));
     }
 
     public void set(boolean yes) {
@@ -596,7 +660,7 @@ public final class Kit {
         LinearLayout head = pad(row(), 20, 12, 10, 4);
         add(head, most(title(name, 21), 2), 0, WRAP, 1);
         gap(head, 8);
-        add(head, icon("close", "Fechar", 20, Ink.MUTED, 0, this::close), 46, 46);
+        add(head, icon("close", T.s("Close"), 20, Ink.MUTED, 0, this::close), 46, 46);
         put(outer, head);
       }
       scroll = new ScrollView(a);
@@ -733,11 +797,13 @@ public final class Kit {
       dialog.setOnDismissListener(
           d -> {
             open.remove(this);
+            Gate.sheet(a, dialog, false);
             if (onClose != null) onClose.run();
           });
       dialog.show();
       open.add(this);
       fit();
+      Gate.sheet(a, dialog, true);
       return this;
     }
 
@@ -774,7 +840,7 @@ public final class Kit {
     s.say(what);
     gap(s.body, 10);
     LinearLayout two = row();
-    add(two, button("Cancelar", SECOND, s::close), 0, WRAP, 1);
+    add(two, button(T.s("Cancel"), SECOND, s::close), 0, WRAP, 1);
     gap(two, 10);
     add(
         two,
@@ -853,7 +919,7 @@ public final class Kit {
   private Toast last;
 
   public void toast(String s) {
-    if (a.isFinishing()) return;
+    if (a.isFinishing() || Gate.isShut()) return;
     if (last != null) last.cancel();
     TextView v = words(s, 14.5f, Ink.TEXT, medium);
     v.setGravity(Gravity.CENTER);

@@ -7,6 +7,7 @@ import java.io.*;
 import java.util.*;
 import org.json.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.T;
 
 /** A notebook: a folder with its pages, each in a file of its own, and a list that says in what order they go. */
 final class Notebook {
@@ -14,7 +15,7 @@ final class Notebook {
   /** The one of the agenda: each day has its page. */
   static final String DAYS = "dias";
   final File folder;
-  String name = "Caderno";
+  String name = T.s("Notebook");
   int cover = COVERS[0], paper = Paper.LINES, tint, at;
   final List<String> pages = new ArrayList<>();
   long changed;
@@ -50,7 +51,7 @@ final class Notebook {
     File f = new File(root(c), id);
     if (id.equals(DAYS)) {
       Notebook n = new Notebook(f);
-      n.name = "Agenda";
+      n.name = T.s("Planner");
       n.paper = Paper.DAY;
       return n;
     }
@@ -91,7 +92,7 @@ final class Notebook {
       if (all == null || all.length == 0) return null;
       Arrays.sort(all, (x, y) -> Long.compare(x.lastModified(), y.lastModified()));
       for (File x : all) n.pages.add(x.getName().replace(".folha", ""));
-      n.name = "Caderno recuperado";
+      n.name = T.s("Recovered notebook");
     }
     if (n.pages.isEmpty()) n.pages.add(UUID.randomUUID().toString());
     n.at = Math.max(0, Math.min(n.at, n.pages.size() - 1));

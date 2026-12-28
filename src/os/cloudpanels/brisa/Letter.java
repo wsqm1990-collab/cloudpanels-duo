@@ -12,8 +12,8 @@ import os.cloudpanels.cloude.*;
 
 /** Words on the sheet, by themselves or in the balloons of the comics. They may be changed later on. */
 final class Letter implements Slate.Mode {
-  private static final String[][] FONTS = {{"Quadrinhos", "balao.ttf"}, {"Quadrinhos forte", "balaoforte.ttf"}, {"Impacto", "impacto.ttf"}, {"Moderna", "forte.otf"}, {"Livro", "livro.ttf"}, {"Máquina", "maquina.ttf"}};
-  private static final String[] BALLOONS = {"Sem balão", "Fala", "Quadrado", "Pensamento", "Grito", "Narração", "Sussurro"};
+  private static final String[][] FONTS = {{T.s("Comics"), "balao.ttf"}, {T.s("Bold comics"), "balaoforte.ttf"}, {T.s("Impact"), "impacto.ttf"}, {T.s("Modern"), "forte.otf"}, {T.s("Book"), "livro.ttf"}, {T.s("Typewriter"), "maquina.ttf"}};
+  private static final String[] BALLOONS = {T.s("No balloon"), T.s("Speech"), T.s("Square"), T.s("Thought"), T.s("Shout"), T.s("Narration"), T.s("Whisper")};
   private static final int NONE = 0, SPEECH = 1, ROUND = 2, THOUGHT = 3, SHOUT = 4, CAPTION = 5, WHISPER = 6;
   private static final int KNOB = 26;
   private static final Map<String, Typeface> faces = new HashMap<>();
@@ -101,19 +101,19 @@ final class Letter implements Slate.Mode {
   }
 
   private void say(boolean first) {
-    Kit.Sheet q = k.sheet(balloon == NONE ? "Texto" : "Balão");
-    EditText e = k.field("Escreva aqui", words, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 600);
+    Kit.Sheet q = k.sheet(balloon == NONE ? T.s("Text") : T.s("Balloon"));
+    EditText e = k.field(T.s("Write here"), words, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 600);
     e.setSingleLine(false);
     e.setMinLines(3);
     e.setMaxLines(6);
     e.setGravity(Gravity.TOP);
     k.put(q.body, e);
     boolean[] ok = {false};
-    q.go("Pronto", "check", Kit.MAIN, () -> {
+    q.go(T.s("Done"), "check", Kit.MAIN, () -> {
       ok[0] = true;
       String t = e.getText().toString().trim();
       if (t.isEmpty()) {
-        if (!first) k.toast("Sem palavras não há texto.");
+        if (!first) k.toast(T.s("Without words there is no text."));
         return;
       }
       words = t;
@@ -160,7 +160,7 @@ final class Letter implements Slate.Mode {
     p.setTypeface(face(a, font));
     p.setTextSize(size);
     p.setColor(ink);
-    String t = capitals ? words.toUpperCase(new Locale("pt")) : words;
+    String t = capitals ? words.toUpperCase(T.locale) : words;
     Layout.Alignment[] how = {Layout.Alignment.ALIGN_NORMAL, Layout.Alignment.ALIGN_CENTER, Layout.Alignment.ALIGN_OPPOSITE};
     text = new StaticLayout(t, p, Math.max(8, Math.round(wide)), how[align], lines, 0, false);
     float least = Float.MAX_VALUE, most = 0;
@@ -406,13 +406,13 @@ final class Letter implements Slate.Mode {
     LinearLayout r = k.row();
     HorizontalScrollView h = new HorizontalScrollView(a);
     h.setHorizontalScrollBarEnabled(false);
-    h.addView(k.tabs(new String[] {"Letra", "Balão", "Cores", "Ajustes"}, null, page, n -> {
+    h.addView(k.tabs(new String[] {T.s("Font"), T.s("Balloon"), T.s("Colors"), T.s("Settings")}, null, page, n -> {
       page = n;
       build();
     }));
     k.add(r, h, 0, -2, 1);
     k.gap(r, 6);
-    k.add(r, k.button("Escrever", "edit", Kit.GHOST, () -> say(false)), -2, 42);
+    k.add(r, k.button(T.s("Write"), "edit", Kit.GHOST, () -> say(false)), -2, 42);
     k.put(bar, r);
     k.gap(bar, 8);
     if (page == 0) letters();
@@ -421,9 +421,9 @@ final class Letter implements Slate.Mode {
     else more();
     k.gap(bar, 9);
     LinearLayout b = k.row();
-    k.add(b, k.button("Cancelar", Kit.SECOND, () -> end(false)), 0, 46, 1);
+    k.add(b, k.button(T.s("Cancel"), Kit.SECOND, () -> end(false)), 0, 46, 1);
     k.gap(b, 10);
-    k.add(b, k.button("Pronto", Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
+    k.add(b, k.button(T.s("Done"), Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
     k.put(bar, b);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(k.dp(560), a.over.getWidth() - k.dp(16)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     lp.bottomMargin = k.dp(10);
@@ -456,19 +456,19 @@ final class Letter implements Slate.Mode {
       k.add(r, t, -2, 46);
       k.gap(r, 7);
     }
-    k.add(r, k.button("Trazer outra", "plus", Kit.SECOND, () -> {
+    k.add(r, k.button(T.s("Import another"), "plus", Kit.SECOND, () -> {
       a.back = u -> bring(u);
       a.ask("*/*", Atelier.FONT);
     }), -2, 46);
     k.gap(bar, 8);
     LinearLayout l = k.row();
-    k.add(l, k.tabs(new String[] {"Esquerda", "Centro", "Direita"}, null, align, n -> {
+    k.add(l, k.tabs(new String[] {T.s("Left"), T.s("Center"), T.s("Right")}, null, align, n -> {
       align = n;
       build();
       fresh();
     }), -2, -2);
     k.push(l);
-    k.add(l, k.chip("MAIÚSCULAS", capitals, () -> {
+    k.add(l, k.chip(T.s("CAPITALS"), capitals, () -> {
       capitals = !capitals;
       build();
       fresh();
@@ -481,7 +481,7 @@ final class Letter implements Slate.Mode {
     try {
       File folder = new File(a.getFilesDir(), "letras");
       folder.mkdirs();
-      String name = u.getLastPathSegment() == null ? "Letra" : u.getLastPathSegment();
+      String name = u.getLastPathSegment() == null ? T.s("Font") : u.getLastPathSegment();
       name = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf(':')) + 1).replaceAll("[^a-zA-Z0-9 À-ÿ._-]", "");
       android.database.Cursor q = null;
       try {
@@ -506,14 +506,14 @@ final class Letter implements Slate.Mode {
       boolean ok = sign.equals("OTTO") || sign.equals("true") || head[0] == 0 && head[1] == 1 && head[2] == 0 && head[3] == 0;
       if (!ok || !t.renameTo(to)) {
         t.delete();
-        k.toast("Este arquivo não é uma letra .ttf ou .otf.");
+        k.toast(T.s("This file is not a .ttf or .otf font."));
         return;
       }
       font = name;
       build();
       fresh();
     } catch (IOException | RuntimeException e) {
-      k.toast("Não foi possível trazer esta letra.");
+      k.toast(T.s("Could not import this font."));
     }
   }
 
@@ -528,11 +528,11 @@ final class Letter implements Slate.Mode {
       }), -2, 42);
       k.gap(r, 7);
     }
-    if (balloon != NONE && balloon != CAPTION) k.setting(bar, null, "Com rabicho", "Puxe o ponto azul até quem fala.", k.flip("Com rabicho", tail, yes -> {
+    if (balloon != NONE && balloon != CAPTION) k.setting(bar, null, T.s("With a tail"), T.s("Pull the blue dot to whoever is speaking."), k.flip(T.s("With a tail"), tail, yes -> {
       tail = yes;
       fresh();
     }));
-    if (balloon != NONE) dial("Contorno", 0, 30, Math.round(thick / Math.max(.3f, d.scale())), n -> thick = n * Math.max(.3f, d.scale()));
+    if (balloon != NONE) dial(T.s("Outline"), 0, 30, Math.round(thick / Math.max(.3f, d.scale())), n -> thick = n * Math.max(.3f, d.scale()));
   }
 
   private interface Num {
@@ -541,7 +541,7 @@ final class Letter implements Slate.Mode {
 
   private void dial(String name, int least, int most, int now, Num x) {
     LinearLayout r = k.row();
-    k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
+    k.add(r, k.fit(k.text(name, 13, Ink.TEXT)), 112, -2);
     TextView v = k.text("" + now, 13, Ink.MUTED);
     v.setGravity(Gravity.RIGHT);
     k.add(r, k.slider(name, least, most, now, (n, up) -> {
@@ -555,15 +555,15 @@ final class Letter implements Slate.Mode {
 
   private void colors() {
     LinearLayout r = k.row();
-    swatch(r, "Letra", ink, c -> ink = c);
-    if (edge > 0) swatch(r, "Borda", edgeInk, c -> edgeInk = c);
+    swatch(r, T.s("Text~2"), ink, c -> ink = c);
+    if (edge > 0) swatch(r, T.s("Border"), edgeInk, c -> edgeInk = c);
     if (balloon != NONE) {
-      swatch(r, "Balão", paper, c -> paper = c);
-      swatch(r, "Contorno", border, c -> border = c);
+      swatch(r, T.s("Balloon"), paper, c -> paper = c);
+      swatch(r, T.s("Outline"), border, c -> border = c);
     }
     k.put(bar, r);
     k.gap(bar, 6);
-    k.put(bar, k.text("Toque numa delas para pôr a cor que está na mão. Escolha a cor no círculo lá em cima.", 12, Ink.DIM));
+    k.put(bar, k.text(T.s("Tap one of them to give it the color in your hand. Choose the color in the circle up there."), 12, Ink.DIM));
   }
 
   private void swatch(LinearLayout r, String name, int now, Num x) {
@@ -575,7 +575,7 @@ final class Letter implements Slate.Mode {
     k.add(l, v, 38, 38);
     k.gap(l, 5);
     k.add(l, k.text(name, 12, Ink.MUTED), -2, -2);
-    l.setContentDescription("Cor: " + name);
+    l.setContentDescription(T.s("Color: {0}", name));
     k.act(l, () -> {
       x.is(a.color);
       build();
@@ -585,9 +585,9 @@ final class Letter implements Slate.Mode {
   }
 
   private void more() {
-    dial("Tamanho", 6, Math.max(60, d.h / 3), Math.round(size), n -> size = n);
-    dial("Entre linhas", 60, 220, Math.round(lines * 100), n -> lines = n / 100f);
-    dial("Borda da letra", 0, 40, Math.round(edge), n -> edge = n);
+    dial(T.s("Size"), 6, Math.max(60, d.h / 3), Math.round(size), n -> size = n);
+    dial(T.s("Line spacing"), 60, 220, Math.round(lines * 100), n -> lines = n / 100f);
+    dial(T.s("Letter border"), 0, 40, Math.round(edge), n -> edge = n);
   }
 
   // ---- The end --------------------------------------------------------------------------------------------------------
@@ -603,7 +603,7 @@ final class Letter implements Slate.Mode {
       return;
     }
     if (old == null && d.full()) {
-      k.toast("Esta folha chegou ao limite de " + d.most() + " camadas. Junte algumas.");
+      k.toast(T.s("This canvas has reached its limit of {0} layers. Merge some.", d.most()));
       return;
     }
     d.begin();
@@ -630,7 +630,7 @@ final class Letter implements Slate.Mode {
     } catch (JSONException never) {
       // Plain numbers.
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para mais uma camada.");
+      k.toast(T.s("Not enough memory for another layer."));
     } finally {
       if (b != null) b.recycle();
     }

@@ -1,0 +1,97 @@
+name: Idiomas
+# O app inteiro em cada idioma, com os mesmos ensaios. Não publica nada. As fotos e as conferências vão para resultados-idiomas.
+on:
+  push:
+    branches: [idiomas]
+permissions:
+  contents: write
+concurrency:
+  group: idiomas
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      plano: ${{ steps.plano.outputs.plano }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: O que correr
+        id: plano
+        env:
+          DISSE: ${{ github.event.head_commit.message }}
+        run: echo "plano=$(python3 ci/plano.py "$DISSE")" >> "$GITHUB_OUTPUT"
+      - name: Montar
+        run: |
+          mkdir -p ci-out apk
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+          BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee ci-out/montar.log
+          cp out-mesa/Duo*.apk apk/
+          if ${{ contains(steps.plano.outputs.plano, 'atualizar') }}; then bash ci/anterior.sh 2>&1 | tee ci-out/anterior.log; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: montar
+          path: ci-out
+  testar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 16 # O resto fica para os envios que publicam.
+      matrix: ${{ fromJSON(needs.montar.outputs.plano) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android 4.4
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          IDIOMA: ${{ matrix.idioma }}
+          SEM_REDE: 1 # Esta montagem não tem o app sem a biblioteca de segurança.
+        with:
+          api-level: 19
+          arch: x86
+          target: default
+          cores: 2
+          ram-size: 1024M
+          heap-size: 96M
+          sdcard-path-or-size: 1024M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front none -skin 600x1024
+          pre-emulator-launch-script: |
+            printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=yes\n' >> ~/.android/avd/test.avd/config.ini
+          script: SO_TELAS="${{ matrix.so }}" bash ci/emulador.sh
+      - name: Guardar no ramo de resultados
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p test-out
+          bash ci/guarda.sh resultados-idiomas "${{ github.run_number }}" test-out "${{ matrix.idioma }}-${{ matrix.parte }}"

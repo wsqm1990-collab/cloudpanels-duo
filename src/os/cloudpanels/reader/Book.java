@@ -7,6 +7,7 @@ import com.shockwave.pdfium.*;
 import java.io.*;
 import java.security.MessageDigest;
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * A comic: a file on the tablet, or one in a MEGA folder read a page at a time from where it is. What
@@ -336,7 +337,7 @@ final class Book {
 
   /** How the file is made, for the diagnosis screen. */
   synchronized String kind() {
-    return rar != null ? rar.kind() : pdf != null ? "PDF" : single ? "Imagem" : ext.matches("tar|cbt") ? "TAR" : "ZIP";
+    return rar != null ? rar.kind() : pdf != null ? "PDF" : single ? T.s("Image") : ext.matches("tar|cbt") ? "TAR" : "ZIP";
   }
 
   synchronized byte[] bytes(int i) throws Exception {

@@ -41,15 +41,15 @@ final class Stack {
 
   void show(View from) {
     a.slate.stop(true);
-    w = new Panel(a, "Camadas", from, 352);
+    w = new Panel(a, T.s("Layers"), from, 352);
     count = k.text("", 12.5f, Ink.DIM);
     k.add(w.head, count, -2, -2);
     k.gap(w.head, 6);
-    k.add(w.head, k.icon("check", "Selecionar várias", 19, Ink.MUTED, 0, () -> {
+    k.add(w.head, k.icon("check", T.s("Select several~2"), 19, Ink.MUTED, 0, () -> {
       picked = picked == null ? new HashSet<Work.Layer>() : null;
       fill();
     }), 40, 42);
-    k.add(w.head, k.icon("plus", "Nova camada", 21, Ink.WARM, 0, () -> {
+    k.add(w.head, k.icon("plus", T.s("New layer"), 21, Ink.WARM, 0, () -> {
       if (full()) return;
       try {
         d.begin();
@@ -57,7 +57,7 @@ final class Stack {
         d.end();
       } catch (OutOfMemoryError e) {
         d.end();
-        k.toast("Pouca memória para mais uma camada.");
+        k.toast(T.s("Not enough memory for another layer."));
       }
       again();
     }), 42, 42);
@@ -69,7 +69,7 @@ final class Stack {
 
   private boolean full() {
     if (!d.full()) return false;
-    k.toast("Nesta folha cabem " + d.most() + " camadas. Junte algumas, ou use uma folha menor.");
+    k.toast(T.s("This canvas holds {0} layers. Merge some, or use a smaller canvas.", d.most()));
     return true;
   }
 
@@ -85,7 +85,7 @@ final class Stack {
     int at = w.scroll.getScrollY();
     list.removeAllViews();
     rows.clear();
-    count.setText(d.used() + " de " + d.most());
+    count.setText(T.s("{0} of {1}", d.used(), d.most()));
     if (picked != null) bar();
     int group = 0;
     for (int i = d.layers.size() - 1; i >= 0; i--) {
@@ -105,11 +105,11 @@ final class Stack {
 
   private void bar() {
     LinearLayout r = k.row();
-    String[] names = {"Agrupar", "Fundir", "Apagar"};
+    String[] names = {T.s("Group"), T.s("Merge"), T.s("Delete")};
     Runnable[] does = {
       () -> {
         List<Work.Layer> l = chosen();
-        if (l.size() < 2) k.toast("Escolha pelo menos duas camadas.");
+        if (l.size() < 2) k.toast(T.s("Choose at least two layers."));
         else {
           d.group(l);
           picked = null;
@@ -119,12 +119,12 @@ final class Stack {
       () -> {
         List<Work.Layer> l = chosen();
         if (l.size() < 2) {
-          k.toast("Escolha pelo menos duas camadas.");
+          k.toast(T.s("Choose at least two layers."));
           return;
         }
         int from = d.layers.indexOf(l.get(0)), to = d.layers.indexOf(l.get(l.size() - 1));
         if (to - from + 1 != l.size()) {
-          k.toast("Para fundir, as camadas precisam estar juntas na lista.");
+          k.toast(T.s("To merge, the layers must be next to each other in the list."));
           return;
         }
         melt(from, to);
@@ -135,7 +135,7 @@ final class Stack {
         List<Work.Layer> l = chosen();
         if (l.isEmpty()) return;
         if (l.size() >= d.layers.size()) {
-          k.toast("Uma camada tem de ficar.");
+          k.toast(T.s("One layer has to stay."));
           return;
         }
         d.begin();
@@ -167,7 +167,7 @@ final class Stack {
       d.merge(from, to);
     } catch (OutOfMemoryError e) {
       d.end();
-      k.toast("Pouca memória para fundir. Salve e tente com menos camadas.");
+      k.toast(T.s("Not enough memory to merge. Save and try with fewer layers."));
     }
   }
 
@@ -187,20 +187,20 @@ final class Stack {
       if (!d.dark.remove(g)) d.dark.add(g);
       again();
     }), 40, 40);
-    r.setContentDescription("Grupo " + d.groups.get(g));
+    r.setContentDescription(T.s("Group {0}", d.groups.get(g)));
     k.act(r, () -> {
       if (!d.shut.remove(g)) d.shut.add(g);
       fill();
     });
     k.hold(r, () -> {
       Kit.Sheet s = k.sheet(d.groups.get(g));
-      s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do grupo", "Nome", d.groups.get(g), "Salvar", n -> {
+      s.go(T.s("Rename"), "edit", Kit.SECOND, () -> k.ask(T.s("Group name"), T.s("Name"), d.groups.get(g), T.s("Save"), n -> {
         if (n.trim().isEmpty()) return;
         d.order();
         d.groups.put(g, n.trim());
         again();
       }));
-      s.go("Fundir o grupo numa camada", "merge", Kit.SECOND, () -> {
+      s.go(T.s("Merge the group into one layer"), "merge", Kit.SECOND, () -> {
         int from = -1, to = -1;
         for (int i = 0; i < d.layers.size(); i++) if (d.layers.get(i).group == g) {
           if (from < 0) from = i;
@@ -209,7 +209,7 @@ final class Stack {
         melt(from, to);
         again();
       });
-      s.go("Desfazer o grupo", "group", Kit.SECOND, () -> {
+      s.go(T.s("Undo the group"), "group", Kit.SECOND, () -> {
         d.ungroup(g);
         again();
       });
@@ -225,7 +225,7 @@ final class Stack {
     v.setScaleType(ImageView.ScaleType.CENTER);
     v.setImageDrawable(k.glyph(on ? "eye" : "noeye", 20, on ? Ink.TEXT : Ink.DIM));
     v.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
-    v.setContentDescription((on ? "Esconder " : "Mostrar ") + name);
+    v.setContentDescription((on ? T.s("Hide ") : T.s("Show ")) + name);
     k.act(v, r);
     return v;
   }
@@ -276,9 +276,9 @@ final class Stack {
     k.put(t, k.one(now ? k.strong(l.name, 14, Ink.TEXT) : k.text(l.name, 14, l.on ? Ink.TEXT : Ink.DIM)));
     StringBuilder s = new StringBuilder();
     if (l.opacity < 255) s.append(Math.round(l.opacity / 2.55f)).append("%");
-    if (l.lock) s.append(s.length() > 0 ? "  ·  " : "").append("transparência presa");
-    if (l.closed) s.append(s.length() > 0 ? "  ·  " : "").append("bloqueada");
-    if (l == d.reference) s.append(s.length() > 0 ? "  ·  " : "").append("referência");
+    if (l.lock) s.append(s.length() > 0 ? "  ·  " : "").append(T.s("alpha locked"));
+    if (l.closed) s.append(s.length() > 0 ? "  ·  " : "").append(T.s("locked"));
+    if (l == d.reference) s.append(s.length() > 0 ? "  ·  " : "").append(T.s("reference"));
     if (s.length() > 0) {
       k.gap(t, 3);
       k.put(t, k.one(k.text(s, 11.5f, Ink.DIM)));
@@ -288,7 +288,7 @@ final class Stack {
       TextView m = k.strong(Work.SIGNS[l.mode], 14, l.mode == 0 && l.opacity == 255 ? Ink.MUTED : Ink.WARM);
       m.setGravity(Gravity.CENTER);
       m.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
-      m.setContentDescription("Mesclagem e opacidade de " + l.name);
+      m.setContentDescription(T.s("Blending and opacity of {0}", l.name));
       k.act(m, () -> blend(l));
       k.add(r, m, 38, 44);
       k.add(r, eye(l.on, l.name, () -> {
@@ -323,18 +323,18 @@ final class Stack {
     r.setBackground(Ink.touch(k.density, now ? 0xff33291f : 0xff0f1722, 11, now ? 0x99ffa06a : 0xff1d2938));
     k.add(r, thumb(l.mask, l, true), 40, 40);
     k.gap(r, 11);
-    k.add(r, k.one(k.text("Máscara", 13.5f, now ? Ink.TEXT : Ink.MUTED)), 0, -2, 1);
-    k.add(r, k.icon("trash", "Tirar a máscara de " + l.name, 17, Ink.DIM, 0, () -> {
+    k.add(r, k.one(k.text(T.s("Mask"), 13.5f, now ? Ink.TEXT : Ink.MUTED)), 0, -2, 1);
+    k.add(r, k.icon("trash", T.s("Remove the mask from {0}", l.name), 17, Ink.DIM, 0, () -> {
       d.unmask(l);
       again();
     }), 40, 40);
-    r.setContentDescription("Máscara de " + l.name);
+    r.setContentDescription(T.s("Mask of {0}", l.name));
     k.act(r, () -> {
       d.at = d.layers.indexOf(l);
       d.masking = true;
       a.update();
       fill();
-      k.toast("Preto esconde, branco mostra");
+      k.toast(T.s("Black hides, white shows"));
     });
     k.put(list, r);
     k.gap(list, 5);
@@ -349,19 +349,19 @@ final class Stack {
     k.gap(r, 7);
     k.add(r, v, 40, 40);
     k.gap(r, 18);
-    k.add(r, k.text("Cor do fundo", 14, d.paper ? Ink.TEXT : Ink.DIM), 0, -2, 1);
-    k.add(r, eye(d.paper, "o fundo", () -> {
+    k.add(r, k.text(T.s("Background color"), 14, d.paper ? Ink.TEXT : Ink.DIM), 0, -2, 1);
+    k.add(r, eye(d.paper, T.s("the background"), () -> {
       d.order();
       d.paper = !d.paper;
       again();
     }), 40, 44);
-    r.setContentDescription("Cor do fundo");
+    r.setContentDescription(T.s("Background color"));
     k.act(r, () -> {
-      Kit.Sheet s = k.sheet("Cor do fundo");
-      s.go("Usar a cor que está na mão", "brush", Kit.MAIN, () -> back(a.color));
-      s.go("Branco", null, Kit.SECOND, () -> back(Color.WHITE));
-      s.go("Papel", null, Kit.SECOND, () -> back(0xfff7f1e3));
-      s.go("Preto", null, Kit.SECOND, () -> back(0xff101418));
+      Kit.Sheet s = k.sheet(T.s("Background color"));
+      s.go(T.s("Use the color in your hand"), "brush", Kit.MAIN, () -> back(a.color));
+      s.go(T.s("White"), null, Kit.SECOND, () -> back(Color.WHITE));
+      s.go(T.s("Paper"), null, Kit.SECOND, () -> back(0xfff7f1e3));
+      s.go(T.s("Black"), null, Kit.SECOND, () -> back(0xff101418));
       s.show();
     });
     k.put(list, r);
@@ -381,13 +381,13 @@ final class Stack {
     int i = d.layers.indexOf(l);
     LinearLayout[] row = new LinearLayout[1];
     int[] n = {0};
-    does(s, row, n, "edit", "Mudar o nome", () -> k.ask("Nome da camada", "Nome", l.name, "Salvar", v -> {
+    does(s, row, n, "edit", T.s("Rename"), () -> k.ask(T.s("Layer name"), T.s("Name"), l.name, T.s("Save"), v -> {
       if (v.trim().isEmpty()) return;
       d.order();
       l.name = v.trim().length() > 50 ? v.trim().substring(0, 50) : v.trim();
       again();
     }));
-    does(s, row, n, "copy", "Duplicar", () -> {
+    does(s, row, n, "copy", T.s("Duplicate"), () -> {
       if (full()) return;
       try {
         d.begin();
@@ -395,31 +395,31 @@ final class Stack {
         d.end();
       } catch (OutOfMemoryError e) {
         d.end();
-        k.toast("Pouca memória para mais uma camada.");
+        k.toast(T.s("Not enough memory for another layer."));
       }
       again();
     });
-    does(s, row, n, "bucket", "Preencher", () -> act(l, b -> Engine.fillAll(d.doc, l.id, a.color, l.lock, b)));
-    does(s, row, n, "eraser", "Limpar", () -> act(l, b -> Engine.eraseAll(d.doc, l.id, b)));
-    does(s, row, n, "lasso", "Selecionar o desenho", () -> {
+    does(s, row, n, "bucket", T.s("Fill"), () -> act(l, b -> Engine.fillAll(d.doc, l.id, a.color, l.lock, b)));
+    does(s, row, n, "eraser", T.s("Clear"), () -> act(l, b -> Engine.eraseAll(d.doc, l.id, b)));
+    does(s, row, n, "lasso", T.s("Select the drawing"), () -> {
       w.close();
       Engine.selLayer(d.doc, l.id, 0);
       new Choose(a).start();
     });
-    does(s, row, n, "invert", "Inverter as cores", () -> act(l, b -> {
+    does(s, row, n, "invert", T.s("Invert colors"), () -> act(l, b -> {
       Engine.adjBegin(d.doc, l.id);
       Engine.adjApply(d.doc, Engine.INVERT, null, null, b);
       Engine.adjEnd(d.doc, true, b);
     }));
-    if (i > 0) does(s, row, n, "merge", "Fundir com a de baixo", () -> {
+    if (i > 0) does(s, row, n, "merge", T.s("Merge with the one below~2"), () -> {
       melt(i - 1, i);
       again();
     });
-    if (i > 0) does(s, row, n, "group", "Agrupar com a de baixo", () -> {
+    if (i > 0) does(s, row, n, "group", T.s("Group with the one below"), () -> {
       d.group(Arrays.asList(d.layers.get(i - 1), l));
       again();
     });
-    if (l.mask == 0) does(s, row, n, "mask", "Máscara", () -> {
+    if (l.mask == 0) does(s, row, n, "mask", T.s("Mask"), () -> {
       if (full()) return;
       try {
         d.begin();
@@ -427,24 +427,24 @@ final class Stack {
         d.end();
       } catch (OutOfMemoryError e) {
         d.end();
-        k.toast("Pouca memória para a máscara.");
+        k.toast(T.s("Not enough memory for the mask."));
       }
       again();
-      k.toast("Pinte de preto o que quer esconder");
+      k.toast(T.s("Paint in black what you want to hide"));
     });
-    if (l.group != 0) does(s, row, n, "group", "Tirar do grupo", () -> {
+    if (l.group != 0) does(s, row, n, "group", T.s("Remove from the group"), () -> {
       d.move(l, i, 0);
       again();
     });
-    if (d.layers.size() > 1) does(s, row, n, "trash", "Apagar", () -> {
+    if (d.layers.size() > 1) does(s, row, n, "trash", T.s("Delete"), () -> {
       d.remove(l);
       again();
     });
     k.gap(s.body, 8);
-    flip(s, "Prender a transparência", "O pincel só pinta onde já há tinta.", l.lock, v -> l.lock = v);
-    if (i > 0) flip(s, "Recortar pela de baixo", "Só aparece onde a camada de baixo tem tinta.", l.clip, v -> l.clip = v);
-    flip(s, "Camada de referência", "O balde e a seleção automática olham os contornos dela.", d.reference == l, v -> d.reference = v ? l : null);
-    flip(s, "Bloquear", "Ninguém mexe nela sem querer.", l.closed, v -> l.closed = v);
+    flip(s, T.s("Alpha lock~2"), T.s("The brush only paints where there is ink already."), l.lock, v -> l.lock = v);
+    if (i > 0) flip(s, T.s("Clip to the one below"), T.s("It only shows where the layer below has ink."), l.clip, v -> l.clip = v);
+    flip(s, T.s("Reference layer"), T.s("The bucket and the automatic selection look at its outlines."), d.reference == l, v -> d.reference = v ? l : null);
+    flip(s, T.s("Lock"), T.s("Nobody touches it by accident."), l.closed, v -> l.closed = v);
     s.show();
   }
 
@@ -476,7 +476,7 @@ final class Stack {
 
   private void act(Work.Layer l, Does x) {
     if (l.closed) {
-      k.toast("A camada está bloqueada.");
+      k.toast(T.s("The layer is locked."));
       return;
     }
     int[] b = new int[4];
@@ -493,7 +493,7 @@ final class Stack {
       if (!kept[0]) d.order();
       kept[0] = true;
     };
-    q.dial(q.body, "Opacidade", 0, 100, Math.round(l.opacity / 2.55f), "%", (v, up) -> {
+    q.dial(q.body, T.s("Opacity"), 0, 100, Math.round(l.opacity / 2.55f), "%", (v, up) -> {
       keep.run();
       l.opacity = Math.round(v * 2.55f);
       live(up);

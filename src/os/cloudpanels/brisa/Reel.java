@@ -202,7 +202,7 @@ final class Reel {
       List<long[]> all = index(file);
       a.handler.post(() -> {
         if (a.ended) return;
-        if (all.size() < 2) a.k.toast("O filme começa quando você desenha. Faça alguns traços e volte aqui.");
+        if (all.size() < 2) a.k.toast(T.s("The film starts when you draw. Make a few strokes and come back here."));
         else new Player(all).show();
       });
     });
@@ -231,18 +231,18 @@ final class Reel {
       between.setMargins(0, k.dp(60), 0, k.dp(66));
       addView(view, between);
       LinearLayout top = k.pad(k.row(), 8, 6);
-      k.add(top, k.icon("close", "Fechar o filme", this::end), 48, 48);
+      k.add(top, k.icon("close", T.s("Close the film"), this::end), 48, 48);
       k.gap(top, 6);
-      k.add(top, k.strong("O desenho sendo feito", 16, Ink.TEXT), 0, -2, 1);
+      k.add(top, k.strong(T.s("The drawing being made"), 16, Ink.TEXT), 0, -2, 1);
       addView(top, new LayoutParams(-1, -2, Gravity.TOP));
       LinearLayout low = k.pad(k.row(), 10, 8, 16, 14);
-      go = k.icon("pause", "Tocar ou parar", 26, Ink.TEXT, 0, () -> {
+      go = k.icon("pause", T.s("Play or stop"), 26, Ink.TEXT, 0, () -> {
         if (!run && now >= all.size() - 1) now = 0;
         run = !run;
         sign();
       });
       k.add(low, go, 52, 48);
-      bar = k.slider("Filme", 0, all.size() - 1, 0, (n, up) -> {
+      bar = k.slider(T.s("Film"), 0, all.size() - 1, 0, (n, up) -> {
         run = false;
         wanted = n;
         sign();

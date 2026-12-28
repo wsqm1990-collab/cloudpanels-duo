@@ -5,10 +5,10 @@ import android.net.Uri;
 import java.io.*;
 
 /** How much a photograph has to be turned to stand, as the camera wrote in it. */
-final class Turned {
+public final class Turned {
   private Turned() {}
 
-  static int of(ContentResolver r, Uri uri) {
+  public static int of(ContentResolver r, Uri uri) {
     try (InputStream in = new BufferedInputStream(r.openInputStream(uri))) {
       if (in.read() != 0xff || in.read() != 0xd8) return 0;
       for (int k = 0; k < 24; k++) {

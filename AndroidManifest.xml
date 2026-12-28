@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.7.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.9.0">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
@@ -21,7 +21,7 @@
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
   <queries><package android:name="os.cloudpanels.reader"/><package android:name="os.cloudpanels.studio"/></queries>
-  <application android:label="CLOUDE OS" android:largeHeap="true" android:theme="@style/Night" android:icon="@drawable/icon" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:extractNativeLibs="true">
+  <application android:name="os.cloudpanels.cloude.App" android:label="CLOUDE OS" android:largeHeap="true" android:theme="@style/Night" android:icon="@drawable/icon" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:extractNativeLibs="true">
     <activity android:name="os.cloudpanels.cloude.Desk" android:exported="true" android:launchMode="singleTask" android:theme="@style/Desk" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <!-- Os nomes de antes, para o ícone e a escolha de tela inicial continuarem valendo depois da atualização. -->
     <activity-alias android:name="os.cloudpanels.studio.Studio" android:targetActivity="os.cloudpanels.cloude.Desk" android:exported="true">
@@ -30,7 +30,7 @@
     <activity-alias android:name=".Inicio" android:targetActivity="os.cloudpanels.cloude.Desk" android:enabled="false" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity-alias>
-    <activity android:name="os.cloudpanels.brisa.Gallery" android:label="Brisa, desenhar" android:exported="true" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+    <activity android:name="os.cloudpanels.brisa.Gallery" android:label="Brisa" android:exported="true" android:theme="@style/Studio" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
       <!-- Um PSD, um projeto ou uma foto que chegou por Bluetooth abre direto no estúdio. -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
@@ -50,6 +50,9 @@
       </intent-filter>
     </activity>
     <activity android:name="os.cloudpanels.brisa.Atelier" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <!-- A tranca, na frente de uma tela que não é do app. -->
+    <activity android:name="os.cloudpanels.cloude.Lobby" android:exported="false" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="os.cloudpanels.tranca" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
+    <activity android:name="os.cloudpanels.cloude.Again" android:exported="false" android:process=":outra" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="os.cloudpanels.outra" android:theme="@style/Desk" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|screenLayout" />
     <activity android:name="os.cloudpanels.cloude.Practice" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>
     <activity android:name="os.cloudpanels.notes.Planner" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.notes.Quill" android:exported="false" android:theme="@style/Studio" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode"/>

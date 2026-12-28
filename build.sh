@@ -18,7 +18,7 @@ if [ -n "$ENSAIO" ]; then
   mkdir -p "$OUT/src/os/cloudpanels/ensaio"
   cp tests/android/App.java "$OUT/src/os/cloudpanels/ensaio/App.java"
   MANIFEST="$OUT/AndroidManifest.xml"
-  sed 's/<application /<application android:name="os.cloudpanels.ensaio.App" /' AndroidManifest.xml > "$MANIFEST"
+  sed 's/"os\.cloudpanels\.cloude\.App"/"os.cloudpanels.ensaio.App"/' AndroidManifest.xml > "$MANIFEST"
   # ENSAIO=rede: as conexões de verdade, para conferir a segurança do MEGA e da conta num Android 4.4.
   if [ "$ENSAIO" = rede ]; then NAME="Duo_Rede"; else
     cp tests/android/Net.java "$OUT/src/os/cloudpanels/reader/Net.java"
@@ -51,8 +51,10 @@ for abi in $ABIS; do
   # Na versão da rede, falta de propósito a biblioteca de segurança do app: a do Android 4.4 tem de assumir.
   if [ "$ENSAIO" = rede ]; then rm "$OUT/stage/lib/$abi/libconscrypt_jni.so"; fi
 done
+# Os idiomas: confere se nenhum tem uma frase a menos, e faz os arquivos que o app lê.
+python3 ci/lingua.py "$OUT/assets"
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
-"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -0 cbz -0 jpg -0 otf -0 ttf \
+"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -A "$OUT/assets" -0 cbz -0 jpg -0 webp -0 otf -0 ttf \
   ${BUILD_NUMBER:+--replace-version --version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"

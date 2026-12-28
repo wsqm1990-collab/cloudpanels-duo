@@ -9,6 +9,7 @@ import java.net.*;
 import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * Looks for a newer CLOUDE OS in the page where it is published, brings it and hands it to Android,
@@ -16,6 +17,7 @@ import org.json.*;
  */
 public final class Updater {
   private static final String LATEST = "https://api.github.com/repos/wsqm1990-collab/cloudpanels-duo/releases/latest";
+  private static final String PAGE = "https://github.com/wsqm1990-collab/cloudpanels-duo/releases/", FILE = "CloudPanels_Duo_Lite.apk";
 
   public static final class Found {
     public String name = "";
@@ -65,7 +67,13 @@ public final class Updater {
             h.disconnect();
           }
         } catch (Exception e) {
-          bad = Net.offline(e) ? "Sem internet no momento." : "Não foi possível procurar agora.";
+          try {
+            if (Net.offline(e)) bad = T.s("No internet at the moment.");
+            else found = page(c);
+          } catch (Exception again) {
+            android.util.Log.w("duo", "atualização", again);
+            bad = Net.offline(again) ? T.s("No internet at the moment.") : T.s("Could not check now. Try again in a few minutes.");
+          }
         }
         final Found f = found;
         final String said = bad;
@@ -74,16 +82,50 @@ public final class Updater {
     }.start();
   }
 
-  private static Found newer(Context c, JSONObject o) throws Exception {
-    String tag = o.getString("tag_name"); // v0.4.1-57: the version, and the number of the build.
+  /**
+   * The other way to the same answer: where the page of the last version leads. The first one only answers so many times in
+   * an hour to each address of the internet, and some companies give the same address to many homes.
+   */
+  private static Found page(Context c) throws Exception {
+    HttpsURLConnection h = one(PAGE + "latest", null);
+    String tag;
+    try {
+      String to = h.getHeaderField("Location");
+      ArchiveIndex.check(h.getResponseCode() / 100 == 3 && to != null && to.contains("/releases/tag/"));
+      tag = to.substring(to.lastIndexOf('/') + 1);
+    } finally {
+      h.disconnect();
+    }
+    Found f = named(c, tag);
+    if (f == null) return null;
+    f.url = PAGE + "download/" + tag + "/" + FILE;
+    // Its first byte comes with the size of all of it.
+    h = open(f.url, "bytes=0-0");
+    try {
+      String all = h.getHeaderField("Content-Range");
+      ArchiveIndex.check(h.getResponseCode() == 206 && all != null);
+      f.size = Long.parseLong(all.substring(all.lastIndexOf('/') + 1));
+    } finally {
+      h.disconnect();
+    }
+    return f;
+  }
+
+  /** tag: v0.4.1-57, the version and the number of the build. Null: it is not newer than this one. */
+  private static Found named(Context c, String tag) throws Exception {
     int dash = tag.lastIndexOf('-');
     Found f = new Found();
     f.name = tag.substring(tag.startsWith("v") ? 1 : 0, dash);
     f.build = 100 + Integer.parseInt(tag.substring(dash + 1));
-    if (f.build <= c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode) return null;
+    return f.build <= c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode ? null : f;
+  }
+
+  private static Found newer(Context c, JSONObject o) throws Exception {
+    Found f = named(c, o.getString("tag_name"));
+    if (f == null) return null;
     JSONArray files = o.getJSONArray("assets");
     for (int i = 0; i < files.length(); i++)
-      if (files.getJSONObject(i).getString("name").equals("CloudPanels_Duo_Lite.apk")) {
+      if (files.getJSONObject(i).getString("name").equals(FILE)) {
         f.url = files.getJSONObject(i).getString("browser_download_url");
         f.size = files.getJSONObject(i).getLong("size");
         return f;
@@ -92,26 +134,38 @@ public final class Updater {
   }
 
   private static HttpsURLConnection open(String address) throws Exception {
+    return open(address, null);
+  }
+
+  /** range: which part of the file. Null: all of it. */
+  private static HttpsURLConnection open(String address, String range) throws Exception {
     for (int i = 0; i < 6; i++) {
-      URL url = new URL(address);
-      String host = url.getHost().toLowerCase(Locale.US);
-      ArchiveIndex.check(
-          url.getProtocol().equals("https")
-              && (host.equals("github.com") || host.equals("api.github.com") || host.endsWith(".githubusercontent.com")));
-      HttpsURLConnection h = (HttpsURLConnection) url.openConnection();
-      h.setSSLSocketFactory(SecureNet.get());
-      h.setConnectTimeout(12000);
-      h.setReadTimeout(30000);
-      h.setInstanceFollowRedirects(false);
-      h.setUseCaches(false);
-      h.setRequestProperty("User-Agent", "duo-lite");
-      h.setRequestProperty("Accept-Encoding", "identity");
-      int code = h.getResponseCode();
-      if (code / 100 != 3) return h;
-      address = new URL(url, h.getHeaderField("Location")).toString();
+      HttpsURLConnection h = one(address, range);
+      if (h.getResponseCode() / 100 != 3) return h;
+      address = new URL(h.getURL(), h.getHeaderField("Location")).toString();
       h.disconnect();
     }
     throw new IOException("http302");
+  }
+
+  /** One answer, wherever it leads. */
+  private static HttpsURLConnection one(String address, String range) throws Exception {
+    URL url = new URL(address);
+    String host = url.getHost().toLowerCase(Locale.US);
+    ArchiveIndex.check(
+        url.getProtocol().equals("https")
+            && (host.equals("github.com") || host.equals("api.github.com") || host.endsWith(".githubusercontent.com")));
+    HttpsURLConnection h = (HttpsURLConnection) url.openConnection();
+    h.setSSLSocketFactory(SecureNet.get());
+    h.setConnectTimeout(12000);
+    h.setReadTimeout(30000);
+    h.setInstanceFollowRedirects(false);
+    h.setUseCaches(false);
+    h.setRequestProperty("User-Agent", "duo-lite");
+    h.setRequestProperty("Accept-Encoding", "identity");
+    if (range != null) h.setRequestProperty("Range", range);
+    h.getResponseCode();
+    return h;
   }
 
   /** Where the file waits for Android to install it: with the downloads or, when there is no way in there, in the app. */
@@ -160,13 +214,13 @@ public final class Updater {
             ArchiveIndex.check(part.renameTo(apk));
             apk.setReadable(true, false);
           }
-          if (!ours) bad = "O arquivo chegou, mas não tem a assinatura deste app. Nada foi instalado.";
+          if (!ours) bad = T.s("The file arrived, but it does not have this app's signature. Nothing was installed.");
         } catch (Exception e) {
           part.delete();
           bad =
               "space".equals(e.getMessage())
-                  ? "O tablet está quase sem espaço. A versão nova precisa de " + Math.round(4 * f.size / 1e6) + " MB livres: apague algo que não usa mais e tente de novo."
-                  : Net.offline(e) ? "A internet caiu no meio. Tente de novo." : "O arquivo não chegou inteiro. Tente de novo.";
+                  ? T.s("The tablet is almost out of room. The new version needs {0} MB free: delete something you no longer use and try again.", Math.round(4 * f.size / 1e6))
+                  : Net.offline(e) ? T.s("The internet dropped halfway. Try again.") : T.s("The file did not arrive whole. Try again.");
         }
         final String said = bad;
         main.post(() -> then.ready(said == null ? apk : null, said));

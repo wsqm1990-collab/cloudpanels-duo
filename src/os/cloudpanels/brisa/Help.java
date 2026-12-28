@@ -9,11 +9,11 @@ import os.cloudpanels.cloude.*;
 /** The first time in the studio: five small scenes that move, and a few words. */
 final class Help {
   private static final String[][] PAGES = {
-    {"As três ferramentas", "Pincel, borrar e borracha ficam lá em cima. Toque uma vez para usar. Toque de novo na que está acesa para escolher outro pincel: são 48, e você pode criar os seus."},
-    {"As duas barras do lado", "A de cima muda o tamanho, a de baixo a opacidade. Arraste. Para ir mais devagar, leve o dedo para longe da barra."},
-    {"Dois dedos mandam na folha", "Com dois dedos você move, gira e aproxima. Um toque com dois desfaz, um toque com três refaz. Um beliscão rápido mostra a folha inteira."},
-    {"Espere no fim do traço", "Fez uma linha ou um círculo torto? Não levante o dedo: em meio segundo ele fica perfeito. Para preencher, arraste o círculo da cor até a folha."},
-    {"Camadas", "Faça o rascunho numa camada, o contorno em outra e as cores embaixo. Cada uma tem opacidade, mesclagem e máscara. Toque na que está em uso para ver o resto."}
+    {T.s("The three tools"), T.s("Brush, smudge and eraser are up there. Tap once to use one. Tap the lit one again to choose another brush: there are 48, and you can make your own.")},
+    {T.s("The two bars on the side"), T.s("The top one changes the size, the bottom one the opacity. Drag. To go slower, move your finger away from the bar.")},
+    {T.s("Two fingers move the canvas"), T.s("With two fingers you move, rotate and zoom. A tap with two undoes, a tap with three redoes. A quick pinch shows the whole canvas.")},
+    {T.s("Wait at the end of the stroke"), T.s("Did a line or a circle come out crooked? Do not lift your finger: in half a second it becomes perfect. To fill, drag the color circle onto the canvas.")},
+    {T.s("Layers"), T.s("Sketch on one layer, ink on another and put the colors below. Each one has opacity, blending and a mask. Tap the one in use to see the rest.")}
   };
   private final Atelier a;
   private final Kit k;
@@ -39,7 +39,7 @@ final class Help {
     about.setGravity(Gravity.TOP);
     k.gap(s.body, 14);
     LinearLayout r = k.row();
-    TextView skip = k.button("Pular", Kit.GHOST, s::close);
+    TextView skip = k.button(T.s("Skip"), Kit.GHOST, s::close);
     k.add(r, skip, -2, 48);
     k.push(r);
     TextView count = k.text("", 13, Ink.DIM);
@@ -49,12 +49,12 @@ final class Help {
     Runnable fill = () -> {
       name.setText(PAGES[at][0]);
       about.setText(PAGES[at][1]);
-      count.setText((at + 1) + " de " + PAGES.length);
-      go[0].setText(at == PAGES.length - 1 ? "Desenhar" : "Próximo");
-      skip.setText(at == 0 ? "Pular" : "Voltar");
+      count.setText(T.s("{0} of {1}", at + 1, PAGES.length));
+      go[0].setText(at == PAGES.length - 1 ? T.s("Draw") : T.s("Next"));
+      skip.setText(at == 0 ? T.s("Skip") : T.s("Back"));
       f.start();
     };
-    go[0] = k.button("Próximo", Kit.MAIN, () -> {
+    go[0] = k.button(T.s("Next"), Kit.MAIN, () -> {
       if (at == PAGES.length - 1) {
         s.close();
         return;
@@ -279,7 +279,7 @@ final class Help {
 
     private void layers(Canvas c, float t) {
       float e = ease(t, .1f, .4f) - ease(t, .75f, .95f);
-      String[] n = {"Cores", "Contorno", "Rascunho"};
+      String[] n = {T.s("Colors"), T.s("Ink"), T.s("Sketch")};
       for (int i = 0; i < 3; i++) {
         c.save();
         c.translate(64 + 0 * i, 64 - 20 * i * e);

@@ -1,22 +1,32 @@
-**CLOUDE OS 0.7.4: dedos, capas e a caneta que vira texto**
+**CLOUDE OS 0.9.0: em inglês, e em mais cinco idiomas**
 
 Atualiza o que já está no tablet. Suas pastas, páginas e desenhos continuam.
 
-**Desenhar: os gestos com os dedos**
-- Aproximar, afastar e girar com dois dedos, desfazer com um toque de dois e refazer com um toque de três foram refeitos. A caneta fina ensinava o app a tratar o dedo, bem mais largo, como se fosse a palma da mão: por isso eles nunca funcionavam para quem desenha com caneta.
-- Agora conta o que cada toque faz, e não só a largura dele. A mão continua podendo descansar na tela. Vale também nos cadernos.
-- **Treino dos gestos**: um de cada vez, numa folha só para isso, em um minuto. O estúdio convida na primeira vez, e depois fica em **Ações → Ajustes**. Se um gesto não funcionar, o botão **Números** mostra o que a tela informou.
+**O idioma**
+- O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.
+- Para trocar depois: **Ajustes → Idioma · Language**. O app fecha, abre de novo no mesmo lugar e não pede o código da tela de bloqueio.
+- Muda tudo: os botões, o tutorial, a agenda e as datas, os nomes dos pincéis e as respostas do assistente. O que você escreveu ou nomeou fica como está.
+- **Ouvir e traduzir** traduz para o idioma do app. Se quiser outro, escolha em **⋯ → Traduzir para**.
 
-**Escrever: da caneta para o texto**
-- Na agenda, a caneta azul ao lado de **Marcar** abre uma folha. Escreva "dentista, quinta às 15 h", toque em **Virar texto**, e o compromisso vem preenchido, com o dia e a hora. Várias linhas viram vários compromissos, e você escolhe quais marcar.
-- No formulário, há uma caneta ao lado de cada campo. Nas listas, cada linha escrita vira uma linha da lista.
-- Na página do dia e nos cadernos, **Virar texto** troca a sua letra pelo texto digitado, no mesmo lugar. Com o laço, só o pedaço que você contornar. Desfazer traz a letra de volta.
-- Quem lê a letra é a IA, com a mesma chave do Assistente e com internet. Sem a chave, o app mostra como usar a escrita à mão do próprio teclado do tablet, que é grátis.
-- Sem internet, o que você escreveu espera na folha.
+**Também**
+- Na imagem **Nas nuvens**, o céu muda de hora mesmo com o tablet já trancado.
+- No mês da agenda, o nome comprido de um feriado aparece inteiro, em duas linhas.
 
-**Ler: as capas verdadeiras**
-- Muitos CBR guardam as páginas fora de ordem, e a capa saía da primeira que aparecia no arquivo. Agora a capa é sempre a primeira página. As que ficaram erradas são refeitas sozinhas, conforme aparecem na tela.
-- Uma HQ dessas abre direto na página 1. Na primeira vez, o app põe as páginas em ordem antes, e mostra quantas faltam.
+**Tela de bloqueio, desde a 0.8.0, em Ajustes**
+- O tablet tranca quando a tela apaga e quando ele liga. Você escolhe como abrir: deslizando, com um **código** de 4 a 8 números ou com um **padrão de desenho**.
+- A imagem é o **Guardião**, no estilo das suas HQs, com chuva, relâmpago e um relógio de capa de gibi. A tinta verde da caneta dele vira o traço do seu padrão. Tem também a **Nas nuvens**, com um céu para cada hora do dia, e **uma imagem sua**: na galeria, segure um desenho e toque em **Usar na tela de bloqueio**.
+- **Se você esquecer:** ao criar o código, o app mostra um código de reserva para fotografar com o celular. Sem a foto, o tablet abre sozinho 24 horas depois de alguém pedir. Nada é apagado.
+- A tela mostra a hora, o dia e, se você quiser, o próximo compromisso. O despertador toca por cima, e desligar não abre o tablet.
+- Cinco erros seguidos fazem esperar. Você escolhe se ele tranca na hora ou alguns minutos depois.
+- Com o CLOUDE OS como sistema, ela protege o tablet inteiro.
+
+**Procurar versão nova**
+- Se um caminho não responde, o app tenta outro.
+
+**Desde a 0.7.4: os dedos, as capas e a caneta**
+- Aproximar, girar, desfazer e refazer com os dedos foram refeitos para quem desenha com caneta. O **Treino dos gestos** fica em **Ações → Ajustes**, no estúdio.
+- Na agenda, a caneta azul ao lado de **Marcar** transforma a sua letra em texto, já no dia e na hora certos. Também nas listas, na página do dia e nos cadernos. Quem lê a letra é a IA, com a mesma chave do Assistente.
+- A capa de cada HQ é sempre a primeira página, mesmo nos CBR que guardam tudo fora de ordem.
 
 **Desde a 0.7.3**
 - Com milhares de HQs, a tela não para mais de responder. Se um dia parar, **Ajustes → Manutenção → Ver onde a tela travou** diz em que parte.

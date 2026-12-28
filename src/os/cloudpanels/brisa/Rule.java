@@ -51,7 +51,7 @@ final class Rule implements Slate.Mode {
       s.invalidate();
     }));
     k.put(bar, h);
-    if (g.kind == Guide.GRID || g.kind == Guide.ISO) dial("Espaço", 8, 400, g.step, n -> g.step = n);
+    if (g.kind == Guide.GRID || g.kind == Guide.ISO) dial(T.s("Spacing"), 8, 400, g.step, n -> g.step = n);
     if (g.kind == Guide.MIRROR) {
       k.gap(bar, 8);
       HorizontalScrollView q = new HorizontalScrollView(a);
@@ -62,15 +62,15 @@ final class Rule implements Slate.Mode {
         s.invalidate();
       }));
       k.put(bar, q);
-      if (g.mirror == 4) dial("Partes", 2, 16, g.slices, n -> g.slices = n);
-      k.setting(bar, null, "Girar em vez de espelhar", null, k.flip("Girar em vez de espelhar", g.turned, yes -> g.turned = yes));
+      if (g.mirror == 4) dial(T.s("Parts"), 2, 16, g.slices, n -> g.slices = n);
+      k.setting(bar, null, T.s("Rotate instead of mirroring"), null, k.flip(T.s("Rotate instead of mirroring"), g.turned, yes -> g.turned = yes));
     }
     if (g.kind == Guide.FLIGHT) {
       k.gap(bar, 7);
-      k.put(bar, k.text("Toque na folha para pôr um ponto de fuga, até três. Arraste para mudar de lugar.", 12.5f, Ink.MUTED));
+      k.put(bar, k.text(T.s("Tap the canvas to place a vanishing point, up to three. Drag to move them."), 12.5f, Ink.MUTED));
       if (g.at.length > 2) {
         k.gap(bar, 4);
-        k.put(bar, k.button("Tirar o último ponto", "close", Kit.GHOST, () -> {
+        k.put(bar, k.button(T.s("Remove the last point"), "close", Kit.GHOST, () -> {
           g.at = java.util.Arrays.copyOf(g.at, g.at.length - 2);
           build();
           s.invalidate();
@@ -78,12 +78,12 @@ final class Rule implements Slate.Mode {
       }
     }
     if (g.kind != Guide.NONE) {
-      dial("Força da linha", 10, 100, g.strength, n -> g.strength = n);
+      dial(T.s("Line strength"), 10, 100, g.strength, n -> g.strength = n);
       LinearLayout r = k.row();
       for (int c : COLORS) {
         View v = new View(a);
         v.setBackground(Ink.box(k.density, c, 15, g.color == c ? 0xffffffff : 0x44ffffff));
-        v.setContentDescription("Cor da guia");
+        v.setContentDescription(T.s("Guide color"));
         LinearLayout box = k.pad(k.row(), 6, 6);
         box.setGravity(Gravity.CENTER);
         if (g.color == c) box.setBackground(Ink.box(k.density, 0x22ffa06a, 12, 0x99ffa06a));
@@ -97,10 +97,10 @@ final class Rule implements Slate.Mode {
       }
       k.gap(bar, 4);
       k.put(bar, r);
-      k.setting(bar, null, g.kind == Guide.MIRROR ? "Repetir o traço" : "Conduzir o traço", g.kind == Guide.MIRROR ? "O que você faz de um lado aparece do outro." : "O traço segue as linhas da guia.", k.flip("Assistente", g.assist, yes -> g.assist = yes));
+      k.setting(bar, null, g.kind == Guide.MIRROR ? T.s("Repeat the stroke") : T.s("Guide the stroke"), g.kind == Guide.MIRROR ? T.s("What you do on one side shows up on the other.") : T.s("The stroke follows the lines of the guide."), k.flip(T.s("Assistant"), g.assist, yes -> g.assist = yes));
     }
     k.gap(bar, 8);
-    k.put(bar, k.button("Pronto", Kit.MAIN, a::quiet));
+    k.put(bar, k.button(T.s("Done"), Kit.MAIN, a::quiet));
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(k.dp(560), a.over.getWidth() - k.dp(16)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     lp.bottomMargin = k.dp(10);
     a.over.addView(bar, lp);
@@ -112,7 +112,7 @@ final class Rule implements Slate.Mode {
 
   private void dial(String name, int least, int most, int now, Num x) {
     LinearLayout r = k.row();
-    k.add(r, k.one(k.text(name, 13, Ink.TEXT)), 112, -2);
+    k.add(r, k.fit(k.text(name, 13, Ink.TEXT)), 112, -2);
     TextView v = k.text("" + now, 13, Ink.MUTED);
     v.setGravity(Gravity.RIGHT);
     k.add(r, k.slider(name, least, most, now, (n, up) -> {

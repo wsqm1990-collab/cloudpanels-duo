@@ -4,6 +4,7 @@ import android.graphics.*;
 import android.view.*;
 import android.widget.FrameLayout;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.T;
 
 /** Shown once over the first comic: where to touch. */
 final class Zones extends View {
@@ -20,7 +21,7 @@ final class Zones extends View {
     super(a);
     this.a = a;
     setContentDescription(
-        "Como ler. Toque no lado direito para avançar, no esquerdo para voltar e no meio para ver os controles.");
+        T.s("How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls."));
     setOnClickListener(v -> ((ViewGroup) getParent()).removeView(this));
   }
 
@@ -38,21 +39,21 @@ final class Zones extends View {
     c.drawLine(w - side, 0, w - side, h, p);
     arrow(c, side / 2, h * .4f, -1);
     arrow(c, w - side / 2, h * .4f, 1);
-    text(c, "Voltar", side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
-    text(c, "Avançar", w - side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
+    text(c, T.s("Back"), side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
+    text(c, T.s("Next~2"), w - side / 2, h * .4f + a.dp(50), 17, true, Ink.TEXT);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(a.dp(3));
     p.setColor(Ink.LIME);
     float x = w / 2f, y = h * .4f;
     for (int i = -1; i <= 1; i++) c.drawLine(x - a.dp(15), y + i * a.dp(9), x + a.dp(15), y + i * a.dp(9), p);
     p.setStyle(Paint.Style.FILL);
-    text(c, "Controles", x, y + a.dp(50), 17, true, Ink.TEXT);
+    text(c, T.s("Controls"), x, y + a.dp(50), 17, true, Ink.TEXT);
     y = h * .62f;
-    text(c, "Deslize para virar a página.", x, y, 15, false, Ink.TEXT);
-    text(c, "Dois toques, ou dois dedos: zoom.", x, y + a.dp(25), 15, false, Ink.TEXT);
-    text(c, "Botões de volume também viram.", x, y + a.dp(50), 15, false, Ink.TEXT);
-    text(c, "Toque num balão e ele vem para perto.", x, y + a.dp(75), 15, false, Ink.TEXT);
-    text(c, "Toque para começar", x, h - a.dp(46), 16, true, Ink.LIME);
+    text(c, T.s("Swipe to turn the page."), x, y, 15, false, Ink.TEXT);
+    text(c, T.s("Two taps, or two fingers: zoom."), x, y + a.dp(25), 15, false, Ink.TEXT);
+    text(c, T.s("Volume buttons turn the page too."), x, y + a.dp(50), 15, false, Ink.TEXT);
+    text(c, T.s("Tap a balloon and it comes closer."), x, y + a.dp(75), 15, false, Ink.TEXT);
+    text(c, T.s("Tap to start"), x, h - a.dp(46), 16, true, Ink.LIME);
   }
 
   private void arrow(Canvas c, float x, float y, int way) {

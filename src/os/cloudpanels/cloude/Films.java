@@ -38,6 +38,7 @@ final class Films {
     if (kind == 6) panel(c, t);
     if (kind == 7) start(c, t);
     if (kind == 8) write(c, t);
+    if (kind == 9) unlock(c, t);
     c.restore();
   }
 
@@ -299,7 +300,7 @@ final class Films {
       c.translate(0, 8 * (1 - in));
       box(c, 58.8f, 27.8f, 38.4f, 38.4f, 3.6f, INK);
       box(c, 60, 29, 36, 36, 3, 0xff172838);
-      word(c, "dezembro", 63, 36, 4.6f, 0xfff3f5f8, false);
+      word(c, T.s("December"), 63, 36, 4.6f, 0xfff3f5f8, false);
       for (int i = 0; i < 28; i++) {
         boolean day = i == 17;
         float x = 63 + i % 7 * 4.6f, y = 40 + i / 7 * 6;
@@ -370,10 +371,10 @@ final class Films {
       p.setColor(0xfff3f5f8);
       for (int i = 0; i < (int) (8 * pass + .01f); i++) c.drawCircle(37 + 3.1f * i, 55.7f, 1, p);
       box(c, 33, 63, 34, 8.6f, 2, go > .4f ? 0xffe2f7a8 : LIME);
-      word(c, "Entrar", 50, 69.6f, 4.6f, INK, true);
+      word(c, T.s("Sign in"), 50, 69.6f, 4.6f, INK, true);
       if (go > 0) hand(c, 57, 68, go, false);
     } else if (come <= 0) {
-      String[] names = {"HQs", "Fotos", "Trabalho"};
+      String[] names = {T.s("Comics~2"), T.s("Photos"), T.s("Work")};
       for (int i = 0; i < 3; i++) {
         float y = 32 + 13 * i;
         box(c, 32, y, 36, 11, 2, i == 0 && pick > .4f ? 0xff35506c : CARD);
@@ -441,7 +442,7 @@ final class Films {
     chip(c, 28, 64, t < .8f ? "12" : "13");
     chip(c, 78.5f, 65, t < .3f ? "9" : t < .62f ? "12" : "13");
     word(c, "iPad", 28, 85, 5, 0xffc3d3e2, true);
-    word(c, "Tablet", 78.5f, 89, 5, 0xffc3d3e2, true);
+    word(c, T.s("Tablet"), 78.5f, 89, 5, 0xffc3d3e2, true);
     // The page number goes from one to the other.
     path.rewind();
     path.moveTo(36, 11);
@@ -510,6 +511,108 @@ final class Films {
       ripple(c, 51.3f, 41.2f, part(t, .84f, .98f), 0x2f9c95);
       hand(c, 40, 40, down, true);
     }
+  }
+
+  /** Some points joined, a stroke of ink across the screen, and the tablet is open. */
+  private void unlock(Canvas c, float t) {
+    float x = 26, y = 8, w = 48, h = 66, go = part(t, .70f, .86f), cut = part(t, .62f, .70f), mid = y + h / 2;
+    tablet(c, x, y, w, h);
+    if (go > 0) home(c, x, y, w, h, -1);
+    for (int half = 0; half < 2 && go < 1; half++) {
+      float d = go * h / 2;
+      c.save();
+      c.clipRect(x, half == 0 ? y : mid + d, x + w, half == 0 ? mid - d : y + h);
+      c.translate(0, half == 0 ? -d : d);
+      guard(c, x, y, w, h);
+      points(c, x + w / 2 - 12, y + 25, part(t, .12f, .54f), cut);
+      c.restore();
+      if (cut > 0) box(c, x, (half == 0 ? mid - d : mid + d) - .7f * (1 - go), w * cut, 1.4f * (1 - go), 0, 0xffb4ff3a);
+    }
+    if (t < .6f) {
+      float[] at = way(x + w / 2 - 12, y + 25, part(t, .12f, .54f));
+      hand(c, at[0], at[1], part(t, .06f, .12f) - part(t, .54f, .6f), false);
+    }
+  }
+
+  private static final int[] WAY = {0, 1, 4, 6, 7, 5};
+
+  /** Where the finger is, when it has done this much of the way. */
+  private static float[] way(float x, float y, float done) {
+    float s = done * (WAY.length - 1);
+    int i = Math.min(WAY.length - 2, (int) s), a = WAY[i], b = WAY[i + 1];
+    float f = s - i;
+    return new float[] {x + 12 * (a % 3 + (b % 3 - a % 3) * f), y + 12 * (a / 3 + (b / 3 - a / 3) * f)};
+  }
+
+  private void points(Canvas c, float x, float y, float done, float gone) {
+    int k = (int) (255 * (1 - gone)) << 24;
+    float s = done * (WAY.length - 1);
+    if (done > 0) {
+      path.rewind();
+      path.moveTo(x + 12 * (WAY[0] % 3), y + 12 * (WAY[0] / 3));
+      for (int i = 1; i <= s; i++) path.lineTo(x + 12 * (WAY[i] % 3), y + 12 * (WAY[i] / 3));
+      float[] at = way(x, y, done);
+      path.lineTo(at[0], at[1]);
+      line(c, k | 0x05070d, 2.6f);
+      line(c, k | 0xb4ff3a, 1.5f);
+    }
+    for (int i = 0; i < 9; i++) {
+      boolean on = false;
+      for (int j = 0; j < WAY.length; j++) on |= WAY[j] == i && done > 0 && j <= s + .1f;
+      float px = x + 12 * (i % 3), py = y + 12 * (i / 3);
+      p.setColor(k | (on ? 0xb4ff3a : 0xe4263f));
+      c.drawCircle(px, py, 3.1f, p);
+      p.setColor(k | 0x0a1122);
+      c.drawCircle(px, py, 2.6f, p);
+      p.setColor(k | (on ? 0xc9ff5e : 0xe9edf5));
+      c.drawCircle(px, py, 1.1f, p);
+    }
+  }
+
+  /** The one who guards the tablet, against the moon. */
+  private void guard(Canvas c, float x, float y, float w, float h) {
+    box(c, x, y, w, h, 1.2f, 0xff14264d);
+    p.setColor(0xff9cc4ee);
+    c.drawCircle(x + 27, y + 21, 10, p);
+    p.setColor(0xff0d1a38);
+    for (int i = 0; i < 7; i++) c.drawRect(x + i * 7.2f, y + 41 + i * 5 % 7, x + i * 7.2f + 4.4f, y + h, p);
+    p.setColor(0xffd0243c);
+    for (int i = 0; i < 6; i++) c.drawRect(x + 2 + i * 8.1f, y + 49 + i * 3 % 5, x + 2.8f + i * 8.1f, y + 52 + i * 3 % 5, p);
+    p.setColor(0xff05070d);
+    path.rewind();
+    // The rock, the coat in the wind and the hair.
+    path.moveTo(x + 8, y + h);
+    path.lineTo(x + 15, y + 52);
+    path.lineTo(x + 38, y + 50);
+    path.lineTo(x + 44, y + h);
+    path.close();
+    path.moveTo(x + 22, y + 21);
+    path.quadTo(x + 16, y + 24, x + 16, y + 34);
+    path.quadTo(x + 8, y + 42, x + 3, y + 43);
+    path.quadTo(x + 9, y + 47, x + 14, y + 45);
+    path.lineTo(x + 20, y + 53);
+    path.lineTo(x + 34, y + 53);
+    path.lineTo(x + 32, y + 34);
+    path.quadTo(x + 33, y + 24, x + 27, y + 21);
+    path.close();
+    c.drawPath(path, p);
+    c.drawCircle(x + 24.5f, y + 17.5f, 3.6f, p);
+    path.rewind();
+    path.moveTo(x + 27, y + 14.6f);
+    path.quadTo(x + 20, y + 13, x + 14, y + 19);
+    path.quadTo(x + 19, y + 19, x + 21, y + 25);
+    path.close();
+    c.drawPath(path, p);
+    // The pen, planted like a sword, and its ink.
+    box(c, x + 34.6f, y + 24, 2.8f, 23, 1.2f, 0xff05070d);
+    p.setColor(0xffb4ff3a);
+    path.rewind();
+    path.moveTo(x + 34.3f, y + 46.5f);
+    path.lineTo(x + 37.7f, y + 46.5f);
+    path.lineTo(x + 36, y + 52);
+    path.close();
+    c.drawPath(path, p);
+    box(c, x + 35.6f, y + 52, .8f, 7, .4f, 0xffb4ff3a);
   }
 
   private void start(Canvas c, float t) {

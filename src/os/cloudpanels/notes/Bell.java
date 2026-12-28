@@ -5,6 +5,7 @@ import android.content.*;
 import android.os.*;
 import java.util.*;
 import os.cloudpanels.cloude.Clock;
+import os.cloudpanels.cloude.T;
 
 /** What has to be remembered at an hour. Only the next one is given to Android; each one that rings asks for the one after it. */
 public final class Bell extends BroadcastReceiver {
@@ -104,7 +105,7 @@ public final class Bell extends BroadcastReceiver {
       Time t = due.get(due.size() - 1);
       boolean loud = false;
       for (Time x : due) loud |= x.item.loud && now - x.at < 600000;
-      String about = due.size() > 1 ? "e mais " + (due.size() - 1) : t.item.from < 0 ? Days.near(t.day) : t.item.warn == 0 ? "agora, " + Days.hour(t.item.from) : Days.near(t.day) + ", às " + Days.hour(t.item.from);
+      String about = due.size() > 1 ? T.s("and {0} more", due.size() - 1) : t.item.from < 0 ? Days.near(t.day) : t.item.warn == 0 ? T.s("now, {0}", Days.hour(t.item.from)) : T.s("{0}, at {1}", Days.near(t.day), Days.hour(t.item.from));
       Ring.show(c, t.item.title, about, loud);
     }
     plan(c);
