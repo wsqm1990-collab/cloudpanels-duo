@@ -16,7 +16,7 @@
 Facts facts;
 uint16_t *picture;
 volatile unsigned picture_no;
-volatile uint32_t pads[4], point;
+volatile uint32_t pads[4], turbo[4], point;
 
 static struct {
   void *lib;
@@ -54,6 +54,7 @@ static char sys_dir[1024], save_dir[1024], name[80];
 static int kind = RETRO_PIXEL_FORMAT_0RGB1555, drawing = 1, hush;
 static retro_audio_buffer_status_callback_t late;
 static void *rom;
+static unsigned beat;
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -222,8 +223,9 @@ static void poll(void) {}
 
 static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id) {
   if (port >= 4) return 0;
+  uint32_t now = pads[port] | (beat & 2 ? turbo[port] : 0); /* two pictures yes, two no */
   switch (device & RETRO_DEVICE_MASK) {
-    case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) pads[port] : (int16_t) (pads[port] >> id & 1);
+    case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
     case RETRO_DEVICE_POINTER: {
       uint32_t p = point;
       if (index || !(p & 1)) return 0;
@@ -328,6 +330,7 @@ void host_reset(void) { if (core.open) core.reset(); }
 void host_run(int draw) {
   if (!core.open) return;
   drawing = draw;
+  beat++;
   core.run();
 }
 

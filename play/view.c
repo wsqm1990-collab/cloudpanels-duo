@@ -1,0 +1,228 @@
+/*
+ * The picture of the game on the screen. The console drew a few hundred points a line, and the tablet has more: each
+ * filter is a way of filling the ones between. Around the picture, when there is room, a light with its colours.
+ */
+#include "host.h"
+#include "view.h"
+#include <EGL/egl.h>
+#include <GLES2/gl2.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SIDE 1024
+#define ROWS 512
+#define GW 16
+#define GH 12
+
+static EGLDisplay dpy = EGL_NO_DISPLAY;
+static EGLConfig config;
+static EGLContext ctx = EGL_NO_CONTEXT;
+static EGLSurface surf = EGL_NO_SURFACE;
+static ANativeWindow *win;
+static int sw, sh, px, py, pw, ph, filter, glow = 1, ready;
+static GLuint tex[3], light, prog[5];
+static int turn;
+static float lit[GW * GH * 3];
+
+static const char *VERTEX =
+    "attribute vec2 at;"
+    "uniform vec4 box, part;"
+    "varying vec2 uv;"
+    "void main() { uv = at * part.xy + part.zw; gl_Position = vec4(at * box.zw + box.xy, 0.0, 1.0); }";
+
+#define HEAD                                                                                                  \
+  "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"      \
+  "varying vec2 uv; uniform sampler2D pic; uniform vec2 all, big, out_;"
+
+/* all: the size of the texture; big: how many points of the screen each one of the game takes. */
+static const char *FRAGMENT[5] = {
+    /* Crisp: every point is a clean square, and only the seam between two of them is mixed, so that all look the same size. */
+    HEAD "void main() { vec2 p = uv * all, c = fract(p) - 0.5, r = 0.5 - 0.5 / big;"
+         " vec2 f = (c - clamp(c, -r, r)) * big + 0.5; gl_FragColor = texture2D(pic, (floor(p) + f) / all); }",
+    /* Soft. */
+    HEAD "void main() { gl_FragColor = texture2D(pic, uv); }",
+    /* An old television: lines, the phosphor in threes, and brighter where it is bright. */
+    HEAD "void main() { vec2 p = uv * all; float y = fract(p.y) - 0.5; vec2 q = vec2(p.x, floor(p.y) + 0.5 + y * abs(y) * 1.6);"
+         " vec3 c = texture2D(pic, q / all).rgb; float b = dot(c, vec3(0.3, 0.6, 0.1));"
+         " float s = 1.0 - (1.0 - b * 0.55) * 0.62 * smoothstep(0.12, 0.5, abs(y)) * step(1.9, big.y);"
+         " float m = mod(gl_FragCoord.x, 3.0); vec3 t = vec3(m < 1.0 ? 1.06 : 0.9, m >= 1.0 && m < 2.0 ? 1.06 : 0.9, m >= 2.0 ? 1.06 : 0.9);"
+         " gl_FragColor = vec4(c * s * t * 1.16, 1.0); }",
+    /* The screen of a pocket console: a fine net between the points. */
+    HEAD "void main() { vec2 p = uv * all, c = abs(fract(p) - 0.5); vec2 e = smoothstep(vec2(0.5) - 1.1 / big, vec2(0.5) - 0.1 / big, c);"
+         " vec3 k = texture2D(pic, (floor(p) + 0.5) / all).rgb; float n = max(e.x, e.y) * step(2.0, big.x);"
+         " gl_FragColor = vec4(mix(k, k * 0.62 + 0.05, n), 1.0); }",
+    /* The light around. */
+    HEAD "void main() { vec2 d = abs(uv - 0.5) * 2.0; gl_FragColor = vec4(texture2D(pic, uv).rgb * (1.0 - 0.55 * max(d.x * d.x, d.y * d.y)), 1.0); }"};
+
+static GLuint shader(GLenum kind, const char *text) {
+  GLuint s = glCreateShader(kind);
+  GLint ok = 0;
+  glShaderSource(s, 1, &text, NULL);
+  glCompileShader(s);
+  glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+  if (ok) return s;
+  glDeleteShader(s);
+  return 0;
+}
+
+static GLuint program(const char *fragment) {
+  GLuint v = shader(GL_VERTEX_SHADER, VERTEX), f = shader(GL_FRAGMENT_SHADER, fragment), p = 0;
+  GLint ok = 0;
+  if (v && f) {
+    p = glCreateProgram();
+    glAttachShader(p, v);
+    glAttachShader(p, f);
+    glBindAttribLocation(p, 0, "at");
+    glLinkProgram(p);
+    glGetProgramiv(p, GL_LINK_STATUS, &ok);
+    if (!ok) {
+      glDeleteProgram(p);
+      p = 0;
+    }
+  }
+  if (v) glDeleteShader(v);
+  if (f) glDeleteShader(f);
+  return p;
+}
+
+static int start(void) {
+  if (dpy != EGL_NO_DISPLAY) return 1;
+  dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+  if (dpy == EGL_NO_DISPLAY || !eglInitialize(dpy, NULL, NULL)) return 0;
+  EGLint n = 0;
+  const EGLint fine[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+  const EGLint plain[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5, EGL_NONE};
+  if ((!eglChooseConfig(dpy, fine, &config, 1, &n) || !n) && (!eglChooseConfig(dpy, plain, &config, 1, &n) || !n)) return 0;
+  const EGLint two[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
+  ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, two);
+  return ctx != EGL_NO_CONTEXT;
+}
+
+static void things(void) {
+  for (int i = 0; i < 5; i++) prog[i] = program(FRAGMENT[i]);
+  if (!prog[CRISP]) prog[CRISP] = prog[SOFT];
+  for (int i = 0; i < 5; i++) if (!prog[i]) prog[i] = prog[SOFT];
+  glGenTextures(3, tex);
+  glGenTextures(1, &light);
+  for (int i = 0; i < 4; i++) {
+    glBindTexture(GL_TEXTURE_2D, i < 3 ? tex[i] : light);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    if (i < 3) glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SIDE, ROWS, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
+  }
+  glDisable(GL_DEPTH_TEST);
+  glDisable(GL_BLEND);
+  glEnable(GL_DITHER);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+  ready = 1;
+}
+
+int view_window(ANativeWindow *w) {
+  if (surf != EGL_NO_SURFACE) {
+    eglMakeCurrent(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    eglDestroySurface(dpy, surf);
+    surf = EGL_NO_SURFACE;
+  }
+  if (win) ANativeWindow_release(win);
+  win = w;
+  if (!w) return 1;
+  if (!start()) return 0;
+  EGLint format = 0;
+  eglGetConfigAttrib(dpy, config, EGL_NATIVE_VISUAL_ID, &format);
+  ANativeWindow_setBuffersGeometry(w, 0, 0, format);
+  surf = eglCreateWindowSurface(dpy, config, w, NULL);
+  if (surf == EGL_NO_SURFACE || !eglMakeCurrent(dpy, surf, surf, ctx)) return 0;
+  eglSwapInterval(dpy, 1);
+  eglQuerySurface(dpy, surf, EGL_WIDTH, &sw);
+  eglQuerySurface(dpy, surf, EGL_HEIGHT, &sh);
+  if (!ready) things();
+  return 1;
+}
+
+void view_size(int *w, int *h) {
+  *w = sw;
+  *h = sh;
+}
+
+void view_place(int x, int y, int w, int h) {
+  px = x;
+  py = y;
+  pw = w;
+  ph = h;
+}
+
+void view_look(int f, int g) {
+  filter = f < 0 || f > POCKET ? CRISP : f;
+  glow = g;
+}
+
+static void quad(GLuint p, float x, float y, float w, float h, float u, float v) {
+  static const GLfloat at[] = {0, 0, 1, 0, 0, 1, 1, 1};
+  glUseProgram(p);
+  glUniform4f(glGetUniformLocation(p, "box"), x, y, w, h);
+  glUniform4f(glGetUniformLocation(p, "part"), u, v, 0, 0);
+  glUniform1i(glGetUniformLocation(p, "pic"), 0);
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, at);
+  glEnableVertexAttribArray(0);
+  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+/* A few points of the picture, which come and go slowly, are enough for the light around it. */
+static void shine(int w, int h) {
+  uint8_t out[GW * GH * 3];
+  for (int y = 0; y < GH; y++)
+    for (int x = 0; x < GW; x++) {
+      int r = 0, g = 0, b = 0;
+      for (int k = 0; k < 6; k++) {
+        const uint16_t c = picture[(y * h + h / 8 + (k / 3) * h / 2) / GH * w + (x * w + (k % 3) * w / 3) / GW];
+        r += c >> 11;
+        g += c >> 5 & 63;
+        b += c & 31;
+      }
+      float *l = lit + (y * GW + x) * 3;
+      l[0] += (r * 255.f / 186 - l[0]) * .12f;
+      l[1] += (g * 255.f / 378 - l[1]) * .12f;
+      l[2] += (b * 255.f / 186 - l[2]) * .12f;
+      for (int k = 0; k < 3; k++) out[(y * GW + x) * 3 + k] = (uint8_t) (l[k] * .42f);
+    }
+  glBindTexture(GL_TEXTURE_2D, light);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, GW, GH, 0, GL_RGB, GL_UNSIGNED_BYTE, out);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+}
+
+int view_draw(void) {
+  if (surf == EGL_NO_SURFACE) return 0;
+  int w = facts.w, h = facts.h, room = pw < sw - 8 || ph < sh - 8;
+  glViewport(0, 0, sw, sh);
+  if (w <= 0 || h <= 0 || h > ROWS || w > SIDE || !picture) {
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    return eglSwapBuffers(dpy, surf);
+  }
+  if (room && glow) {
+    shine(w, h);
+    quad(prog[4], -1, 1, 2, -2, 1, 1);
+  } else if (room) {
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+  }
+  turn = (turn + 1) % 3;
+  glBindTexture(GL_TEXTURE_2D, tex[turn]);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, picture);
+  /* One line more at the edges, so that what is beyond the picture is not mixed into it. */
+  if (h < ROWS) glTexSubImage2D(GL_TEXTURE_2D, 0, 0, h, w, 1, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, picture + (h - 1) * w);
+  if (w < SIDE) {
+    static uint16_t edge[ROWS];
+    for (int y = 0; y < h; y++) edge[y] = picture[y * w + w - 1];
+    glTexSubImage2D(GL_TEXTURE_2D, 0, w, 0, 1, h, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, edge);
+  }
+  GLuint p = prog[filter];
+  glUseProgram(p);
+  glUniform2f(glGetUniformLocation(p, "all"), SIDE, ROWS);
+  glUniform2f(glGetUniformLocation(p, "big"), (float) pw / w, (float) ph / h);
+  quad(p, 2.f * px / sw - 1, 1 - 2.f * py / sh, 2.f * pw / sw, -2.f * ph / sh, (float) w / SIDE, (float) h / ROWS);
+  return eglSwapBuffers(dpy, surf);
+}

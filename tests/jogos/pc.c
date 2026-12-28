@@ -116,6 +116,8 @@ int main(int c, char **v) {
     tirados += k;
     if (q % cada == cada - 1) { snprintf(nome, sizeof nome, "%s/%05d.png", pasta, q + 1); foto(nome, 1); }
   }
+  uint32_t soma = host_sum(picture, (size_t) facts.w * facts.h * 2);
+  printf("  a última imagem: %08x\n", soma);
   printf("  %d quadros de %dx%d em %.2f s (%.2f ms cada, pior %.2f), volume %.0f, som seco %d vezes\n", quadros, facts.w, facts.h, total, total / quadros * 1000, pior * 1000, tirados ? __builtin_sqrt(energia / tirados) : 0, mix_dry);
   /* Salvar, andar, voltar e andar de novo tem de dar no mesmo lugar. */
   if (n) {
@@ -148,5 +150,6 @@ int main(int c, char **v) {
   host_reset();
   for (int i = 0; i < 30; i++) host_run(1);
   host_close();
+  if (!falhas) { snprintf(nome, sizeof nome, "%s/bom", pasta); fclose(fopen(nome, "wb")); }
   return falhas ? 1 : 0;
 }

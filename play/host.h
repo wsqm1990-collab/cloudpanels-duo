@@ -18,6 +18,7 @@ extern Facts facts;
 extern uint16_t *picture;            /* the last picture, 5 6 5, one line right after the other */
 extern volatile unsigned picture_no; /* goes up when a new one comes */
 extern volatile uint32_t pads[4];    /* the buttons held now, one bit each; any thread may write */
+extern volatile uint32_t turbo[4];   /* and the ones that press by themselves, over and over */
 extern volatile uint32_t point;      /* a finger on the picture: 1 + x << 1 + y << 16, 0..32767 for y and 0..16383 * 2 for x */
 
 void host_option(const char *key, const char *value);
@@ -27,6 +28,7 @@ void host_close(void);
 void host_reset(void);
 /* Runs one picture of the game. draw: 0 when nobody will see it. */
 void host_run(int draw);
+void host_hush(int on);
 /* How full the sound is, 0 to 100, for the engines that skip pictures when late; -1: nobody is asking. */
 void host_late(int full);
 const char *host_name(void);

@@ -21,7 +21,28 @@ jobs:
         run: |
           mkdir -p test-out
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1
+          { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > test-out/apt.log 2>&1
           time bash motores/monta.sh 2>&1 | tee test-out/montar.log
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android 4.4
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 19
+          arch: x86
+          target: default
+          cores: 2
+          ram-size: 1024M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: RITMO=1 bash tests/jogos/android.sh x86 test-out/x86
       - name: Guardar
         if: always()
         run: |

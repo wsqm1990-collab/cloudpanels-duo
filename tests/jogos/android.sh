@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# O mesmo ensaio dos motores dentro de um Android ligado: o do emulador ou o do tablet.
+# Uso: android.sh <processador> <saída>. Precisa de out-motores e do adb.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+ABI="$1"; O="$2"; L=/data/local/tmp/jogos; mkdir -p "$O"
+adb shell "rm -r $L" > /dev/null 2>&1; adb shell mkdir -p $L/jogos
+for f in out-motores/ensaio/$ABI/* out-motores/$ABI/*.so tests/jogos/pc.sh tests/jogos/lista.txt; do adb push "$f" $L/ > /dev/null 2>&1; done
+for f in assets/jogos/*.*; do adb push "$f" $L/jogos/ > /dev/null 2>&1; done
+adb shell "chmod 755 $L $L/pc $L/ritmo"
+# O shell do Android 4.4 é pobre: nada de dirname nem de grep.
+adb shell "cd $L && while read m j q b; do case \$m in fceumm|snes9x|snes9xleve|picodrive|gambatte|gpsp|stella) echo == \$m \$j; mkdir -p saida/\$m-\$j; ./pc $L/lib\$m.so $L/jogos/\$j $L/saida/\$m-\$j \$q \$b < /dev/null; echo codigo \$?;; esac; done < lista.txt" 2>&1 | tr -d '\r' | grep -v -E 'ym2413 state|FM polyphase' | tee "$O/motores.txt"
+adb pull $L/saida "$O" > /dev/null 2>&1
+if [ -n "${RITMO:-}" ]; then adb shell "cd $L && ./ritmo $L/libgambatte.so $L/jogos/renegade-rush.gb $L/saida" 2>&1 | tr -d '\r' | tee "$O/ritmo.txt"; fi
+n=$(grep -c '^codigo 0' "$O/motores.txt"); t=$(grep -c '^codigo' "$O/motores.txt"); echo "$n de $t jogos certos"
+[ "$n" = "$t" ] && [ "$t" -gt 10 ]
