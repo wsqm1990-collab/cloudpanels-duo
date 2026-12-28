@@ -311,7 +311,7 @@ Shape	Figura
 # brisa/Frames
 Loop	Senza fine
 Back and forth	Avanti e indietro
-Once	Una volta
+Once	1 volta
 Play the animation	Riproduci l'animazione
 New frame	Nuovo fotogramma
 Animation settings	Impostazioni dell'animazione
@@ -351,8 +351,8 @@ Import a file	Importa un file
 New~2	Nuovo
 Stop selecting	Smetti di selezionare
 Tap the drawings	Tocca i disegni
-\schosen	\sscelto
-\schosen~2	\sscelti
+\sselected	\sscelto
+\sselected~2	\sscelti
 All	Tutti
 Stack	Pila
 Make a comic	Fanne un fumetto
@@ -782,8 +782,8 @@ Two inks	Due inchiostri
 Ember	Brace
 Black and white	Bianco e nero
 Push	Spingi
-Twirl	Ruota
-Twirl the other way	Ruota al contrario
+Twirl	Vortice
+Twirl the other way	Vortice al contrario
 Pinch	Pizzica
 Inflate	Gonfia
 Crystals	Cristalli
@@ -907,7 +907,7 @@ Testing…	Prova in corso…
 MEGA: {0}\niPad account: {1}	MEGA: {0}\nAccount dell'iPad: {1}
 See why it closed by itself	Vedi perché si è chiusa da sola
 See where the screen froze	Vedi dove si è bloccato lo schermo
-Clear what was kept to open fast	Cancella ciò che è salvato per aprire in fretta
+Clear what was kept for fast opening	Cancella ciò che è salvato per aprire in fretta
 Clean. The comics saved on the card stay.	Fatto. I fumetti salvati sulla scheda restano.
 Android settings	Impostazioni di Android
 Choose the home screen	Scegli la schermata iniziale
@@ -1173,7 +1173,7 @@ This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CL
 Android is also asking for a password. To type only once, choose “{0}” in its screen lock.	Anche Android chiede una password. Per inserirla una volta sola, scegli “{0}” nel suo blocco.
 None	Nessuno
 Open Android's screen lock	Apri il blocco di Android
-, chosen	, scelta
+, selected	, scelta
 Use the one that is already here	Usa quella che c'è già
 Choose on the tablet	Scegli nel tablet
 This tablet has nowhere to choose pictures from.	Questo tablet non ha un modo per scegliere le immagini.
@@ -1663,8 +1663,8 @@ Read from p. {0}{1}	Leggi dalla p. {0}{1}
 Sample	Esempio
 Leave the selection	Esci dalla selezione
 Tap the covers	Tocca le copertine
-\schosen~3	\sscelto
-\schosen~4	\sscelti
+\sselected~3	\sscelto
+\sselected~4	\sscelti
 Mark as read	Segna come letti
 Favorite	Metti tra i preferiti
 Add to a collection	Aggiungi a una raccolta

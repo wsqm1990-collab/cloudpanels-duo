@@ -207,7 +207,7 @@ public final class Smith {
     TextView t = k.most(on ? k.strong(Sky.NAMES[look], 13, Ink.LIME) : k.text(Sky.NAMES[look], 13, Ink.TEXT), 2);
     t.setGravity(Gravity.CENTER_HORIZONTAL);
     k.put(c, t);
-    c.setContentDescription(Sky.NAMES[look] + (on ? T.s(", chosen") : ""));
+    c.setContentDescription(Sky.NAMES[look] + (on ? T.s(", selected") : ""));
     k.act(c, r);
     return c;
   }

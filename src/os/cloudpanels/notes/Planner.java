@@ -200,7 +200,7 @@ public final class Planner extends Activity {
       v.setImageDrawable(k.glyph(ICONS[i], 23, on ? Ink.SKY : Ink.MUTED));
       k.add(l, v, 24, 24);
       k.gap(l, 3);
-      k.add(l, on ? k.strong(NAMES[i], 12, Ink.SKY) : k.text(NAMES[i], 12, Ink.MUTED), -2, -2);
+      k.add(l, k.fit(on ? k.strong(NAMES[i], 12, Ink.SKY) : k.text(NAMES[i], 12, Ink.MUTED)), -2, -2);
       l.setContentDescription(NAMES[i]);
       k.act(l, () -> {
         if (page == LISTS && n == LISTS) lists.back();

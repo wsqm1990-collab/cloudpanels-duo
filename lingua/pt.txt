@@ -351,8 +351,8 @@ Import a file	Trazer um arquivo
 New~2	Novo
 Stop selecting	Parar de selecionar
 Tap the drawings	Toque nos desenhos
-\schosen	\sescolhido
-\schosen~2	\sescolhidos
+\sselected	\sescolhido
+\sselected~2	\sescolhidos
 All	Todos
 Stack	Pilha
 Make a comic	Virar HQ
@@ -907,7 +907,7 @@ Testing…	Testando…
 MEGA: {0}\niPad account: {1}	MEGA: {0}\nConta do iPad: {1}
 See why it closed by itself	Ver por que fechou sozinho
 See where the screen froze	Ver onde a tela travou
-Clear what was kept to open fast	Limpar o que foi guardado para abrir rápido
+Clear what was kept for fast opening	Limpar o que foi guardado para abrir rápido
 Clean. The comics saved on the card stay.	Limpo. As HQs salvas no cartão continuam.
 Android settings	Configurações do Android
 Choose the home screen	Escolher tela inicial
@@ -1173,7 +1173,7 @@ This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CL
 Android is also asking for a password. To type only once, choose “{0}” in its screen lock.	O Android também está pedindo uma senha. Para digitar uma vez só, escolha “{0}” no bloqueio dele.
 None	Nenhum
 Open Android's screen lock	Abrir o bloqueio do Android
-, chosen	, escolhida
+, selected	, escolhida
 Use the one that is already here	Usar a que já está aqui
 Choose on the tablet	Escolher no tablet
 This tablet has nowhere to choose pictures from.	Este tablet não tem de onde escolher imagens.
@@ -1663,8 +1663,8 @@ Read from p. {0}{1}	Ler da p. {0}{1}
 Sample	Amostra
 Leave the selection	Sair da seleção
 Tap the covers	Toque nas capas
-\schosen~3	\sescolhida
-\schosen~4	\sescolhidas
+\sselected~3	\sescolhida
+\sselected~4	\sescolhidas
 Mark as read	Marcar como lidas
 Favorite	Favoritar
 Add to a collection	Adicionar à coleção

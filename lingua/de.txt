@@ -351,8 +351,8 @@ Import a file	Datei holen
 New~2	Neu
 Stop selecting	Auswahl beenden
 Tap the drawings	Tippe auf die Zeichnungen
-\schosen	\sgewählt
-\schosen~2	\sgewählt
+\sselected	\sgewählt
+\sselected~2	\sgewählt
 All	Alle
 Stack	Stapel
 Make a comic	Als Comic
@@ -907,7 +907,7 @@ Testing…	Wird getestet…
 MEGA: {0}\niPad account: {1}	MEGA: {0}\niPad-Konto: {1}
 See why it closed by itself	Sehen, warum sie sich geschlossen hat
 See where the screen froze	Sehen, wo der Bildschirm hing
-Clear what was kept to open fast	Schnellstart-Daten leeren
+Clear what was kept for fast opening	Schnellstart-Daten leeren
 Clean. The comics saved on the card stay.	Geleert. Die auf der Karte gespeicherten Comics bleiben.
 Android settings	Android-Einstellungen
 Choose the home screen	Startbildschirm wählen
@@ -1173,7 +1173,7 @@ This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CL
 Android is also asking for a password. To type only once, choose “{0}” in its screen lock.	Android fragt auch nach einem Passwort. Um nur einmal zu tippen, wähle „{0}“ in seiner Sperre.
 None	Keine
 Open Android's screen lock	Android-Sperre öffnen
-, chosen	, gewählt
+, selected	, gewählt
 Use the one that is already here	Das vorhandene benutzen
 Choose on the tablet	Auf dem Tablet wählen
 This tablet has nowhere to choose pictures from.	Dieses Tablet hat nichts, um Bilder auszuwählen.
@@ -1663,8 +1663,8 @@ Read from p. {0}{1}	Ab S. {0}{1} lesen
 Sample	Probe
 Leave the selection	Auswahl verlassen
 Tap the covers	Tippe auf die Titelbilder
-\schosen~3	\sgewählt
-\schosen~4	\sgewählt
+\sselected~3	\sgewählt
+\sselected~4	\sgewählt
 Mark as read	Als gelesen markieren
 Favorite	Zu Favoriten
 Add to a collection	Zu einer Sammlung
@@ -2195,7 +2195,7 @@ Balloon by balloon: {0}	Blase für Blase: {0}
 Crop margins	Ränder beschneiden
 This page	Diese Seite
 Brightness and background	Helligkeit und Hintergrund
-Listen and translate	Anhören und übersetzen
+Listen and translate	Hören & übersetzen
 With the assistant	Mit dem Assistenten
 Page {0}, where you stopped on the other device	Seite {0}, wo du auf dem anderen Gerät warst
 On the other device you are on page {0}   ·   Go	Auf dem anderen Gerät bist du auf Seite {0}   ·   Los

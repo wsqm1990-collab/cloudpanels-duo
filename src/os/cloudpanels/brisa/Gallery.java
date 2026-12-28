@@ -184,7 +184,7 @@ public final class Gallery extends Activity {
     } else {
       k.add(top, k.icon("close", T.s("Stop selecting"), this::onBackPressed), 46, 48);
       k.gap(top, 4);
-      k.add(top, k.one(k.strong(picked.isEmpty() ? T.s("Tap the drawings") : picked.size() + (picked.size() == 1 ? T.s(" chosen") : T.s(" chosen~2")), 17, Ink.TEXT)), 0, -2, 1);
+      k.add(top, k.one(k.strong(picked.isEmpty() ? T.s("Tap the drawings") : picked.size() + (picked.size() == 1 ? T.s(" selected") : T.s(" selected~2")), 17, Ink.TEXT)), 0, -2, 1);
       TextView every = k.button(T.s("All"), Kit.SECOND, () -> {
         Set<String> s = new HashSet<>();
         for (Object o : shown) for (Art a : of(o)) s.add(a.file.getName());

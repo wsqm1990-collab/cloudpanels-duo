@@ -212,7 +212,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       v.setImageDrawable(k.glyph(ICONS[i], 23, on ? Ink.LIME : 0xff8494a9));
       k.add(l, v, 24, 24);
       k.gap(l, 5);
-      TextView t = k.strong(NAMES[i], narrow() ? 11 : 12, on ? Ink.LIME : 0xff8494a9);
+      TextView t = k.fit(k.strong(NAMES[i], narrow() ? 11 : 12, on ? Ink.LIME : 0xff8494a9));
       t.setGravity(Gravity.CENTER);
       k.add(l, t, -2, -2);
       l.setContentDescription(NAMES[i]);
@@ -1171,7 +1171,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       again();
     }), 46, 48);
     k.gap(r, 4);
-    k.add(r, k.one(k.strong(n == 0 ? T.s("Tap the covers") : n + (n == 1 ? T.s(" chosen~3") : T.s(" chosen~4")), 14.5f, Ink.TEXT)), 0, -2, 1);
+    k.add(r, k.one(k.strong(n == 0 ? T.s("Tap the covers") : n + (n == 1 ? T.s(" selected~3") : T.s(" selected~4")), 14.5f, Ink.TEXT)), 0, -2, 1);
     String[][] does = {{"check", T.s("Mark as read")}, {"heart", T.s("Favorite")}, {"collections", T.s("Add to a collection")}, {"tablet", T.s("Save on the tablet")}};
     for (int i = 0; i < does.length; i++) {
       int what = i;
