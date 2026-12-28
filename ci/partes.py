@@ -11,6 +11,7 @@ import escrita
 import gestos
 import peso
 import teclado
+import tranca
 
 quais = sys.argv[3].split(',')
 if 'atualizar' in quais:
@@ -49,6 +50,8 @@ if 'caneta' in quais:
     caneta.passos(mao.passo)
 if 'capas' in quais:
     capas.passos(mao.passo)
+if 'tranca' in quais:
+    tranca.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

@@ -25,7 +25,7 @@ public final class App extends Application implements Application.ActivityLifecy
               } catch (java.io.IOException e) {
                 throw new IllegalStateException(e);
               }
-            touch(p);
+            touch(p, i.getBooleanExtra("topo", false) ? top() : null);
           }
         },
         new IntentFilter("duo.toque"));
@@ -43,6 +43,15 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.folha"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            StringBuilder s = new StringBuilder();
+            for (View v : windows()) words(v, s);
+            setResultData(s.toString().replace('\n', ' '));
+          }
+        },
+        new IntentFilter("duo.textos"));
     // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
     registerReceiver(
         new BroadcastReceiver() {
@@ -153,8 +162,41 @@ public final class App extends Application implements Application.ActivityLifecy
     }
   }
 
+  /** A janela que está por cima, seja da tela ou de um aviso aberto sobre ela. */
+  private static java.util.List<View> windows() {
+    java.util.List<View> out = new java.util.ArrayList<>();
+    try {
+      Class<?> g = Class.forName("android.view.WindowManagerGlobal");
+      java.lang.reflect.Field f = g.getDeclaredField("mViews");
+      f.setAccessible(true);
+      Object all = f.get(g.getMethod("getInstance").invoke(null));
+      for (Object o : new java.util.ArrayList<Object>((java.util.List<?>) all)) out.add((View) o);
+    } catch (Exception e) {
+      android.util.Log.w("duo", "sem janela", e);
+    }
+    return out;
+  }
+
+  private static View top() {
+    View best = null;
+    for (View v : windows()) if (v.hasWindowFocus()) best = v;
+    return best;
+  }
+
+  /** O que está escrito numa janela, mesmo que ela não pare de mudar. */
+  private static void words(View v, StringBuilder s) {
+    if (v.getVisibility() != View.VISIBLE) return;
+    CharSequence t = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getText() : null;
+    if (t == null || t.length() == 0) t = v instanceof android.widget.TextView ? ((android.widget.TextView) v).getHint() : null;
+    if (t != null && t.length() > 0) s.append(t).append('|');
+    if (v.getContentDescription() != null) s.append(v.getContentDescription()).append('|');
+    if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) words(((ViewGroup) v).getChildAt(i), s);
+  }
+
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */
-  private void touch(String film) {
+  private void touch(String film, final View top) {
+    final int[] at = new int[2];
+    if (top != null) top.getLocationOnScreen(at);
     final Handler h = new Handler();
     final long start = SystemClock.uptimeMillis() + 30;
     for (final String step : film.split(";")) {
@@ -172,14 +214,15 @@ public final class App extends Application implements Application.ActivityLifecy
               who[i].id = Integer.parseInt(q[0]);
               who[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
               where[i] = new MotionEvent.PointerCoords();
-              where[i].x = Float.parseFloat(q[1]);
-              where[i].y = Float.parseFloat(q[2]);
+              where[i].x = Float.parseFloat(q[1]) - at[0];
+              where[i].y = Float.parseFloat(q[2]) - at[1];
               where[i].touchMajor = where[i].touchMinor = Float.parseFloat(q[3]);
               where[i].pressure = 1;
             }
             MotionEvent e =
                 MotionEvent.obtain(start, start + ms, action, fingers.length, who, where, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
-            if (now != null) now.dispatchTouchEvent(e);
+            if (top != null) top.dispatchTouchEvent(e);
+            else if (now != null) now.dispatchTouchEvent(e);
             e.recycle();
           },
           start + ms);

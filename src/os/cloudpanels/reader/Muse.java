@@ -221,7 +221,7 @@ final class Muse {
       "No celular, abra console.anthropic.com e entre na sua conta.",
       "Em Billing, veja se há um pouco de crédito.",
       "Em API Keys, toque em Create Key e copie a chave.",
-      "No arquivo CloudPanels_QR do celular, escolha Chave da IA e cole. Mostre o QR para o tablet."
+      "No arquivo CloudPanels_QR do celular, cole a chave e toque em Gerar QR Code. Depois, toque aqui em Ler QR da chave."
     };
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();

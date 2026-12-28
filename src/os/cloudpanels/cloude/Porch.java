@@ -1,0 +1,476 @@
+package os.cloudpanels.cloude;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.res.Configuration;
+import android.graphics.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.util.Calendar;
+import java.util.concurrent.*;
+import os.cloudpanels.notes.Store;
+import os.cloudpanels.reader.Health;
+
+/** What there is to see while the tablet is shut: the picture, the hour, and the way in. */
+final class Porch extends FrameLayout {
+  /** The picture; the code or the pattern; who forgot it; the spare one; and who has nothing left but to wait. */
+  private static final int REST = 0, ASK = 1, LOST = 2, SPARE = 3, DAY = 4;
+
+  private static final Executor sums = Executors.newSingleThreadExecutor();
+
+  private final Activity a;
+  private final Keep keep;
+  private final Runnable in;
+  private final Kit k;
+  private final Sky sky;
+  private final boolean comic;
+  private final FrameLayout over;
+  private final Handler main = new Handler(Looper.getMainLooper());
+  private int page = REST;
+  private Hour hour;
+  private TextView chip, say;
+  private Board board;
+  private boolean leaving, sliding, listening;
+  private float x0, y0;
+  private final BroadcastReceiver ear =
+      new BroadcastReceiver() {
+        public void onReceive(Context c, Intent i) {
+          tick();
+        }
+      };
+
+  /** in: whoever is here may go in. */
+  Porch(Activity a, Keep keep, Runnable in) {
+    super(a);
+    this.a = a;
+    this.keep = keep;
+    this.in = in;
+    k = new Kit(a);
+    int look = Sky.which(a, keep.look());
+    comic = look == Sky.GUARD;
+    k.accent = comic ? Board.INKED : Ink.LIME;
+    sky = new Sky(a, look, Health.calm());
+    addView(sky, new LayoutParams(-1, -1));
+    over = new FrameLayout(a);
+    addView(over, new LayoutParams(-1, -1));
+    setFocusable(true);
+    setFocusableInTouchMode(true);
+    setClickable(true);
+    rest();
+  }
+
+  protected void onAttachedToWindow() {
+    super.onAttachedToWindow();
+    IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
+    f.addAction(Intent.ACTION_TIME_CHANGED);
+    f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+    getContext().registerReceiver(ear, f);
+    listening = true;
+  }
+
+  protected void onDetachedFromWindow() {
+    super.onDetachedFromWindow();
+    if (listening) getContext().unregisterReceiver(ear);
+    listening = false;
+    main.removeCallbacksAndMessages(null);
+  }
+
+  protected void onConfigurationChanged(Configuration c) {
+    super.onConfigurationChanged(c);
+    if (!leaving) show(page);
+  }
+
+  private void tick() {
+    if (hour != null) hour.tick();
+    if (page == REST) told();
+  }
+
+  /** The screen lit up, or somebody touched it. */
+  void woke() {
+    if (leaving) return;
+    tick();
+    sky.woke();
+  }
+
+  // ---- The picture and the hour ------------------------------------------------------------------------
+
+  private float unit() {
+    return Math.min(k.width() / (k.land() ? 1024f : 600f), k.height() / (k.land() ? 600f : 1024f));
+  }
+
+  private void show(int what) {
+    if (what == REST) rest();
+    else if (what == ASK) ask();
+    else if (what == LOST) lost();
+    else if (what == SPARE) spare();
+    else day();
+  }
+
+  private void clean(int what) {
+    page = what;
+    main.removeCallbacksAndMessages(null);
+    over.removeAllViews();
+    over.animate().cancel();
+    over.setTranslationY(0);
+    over.setAlpha(1);
+    board = null;
+    say = null;
+    chip = null;
+    Bits b = new Bits(k, false);
+    b.bright = true;
+    LayoutParams at = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+    at.setMargins(0, k.dp(4), k.dp(14), 0);
+    over.addView(b, at);
+  }
+
+  /** Back to the picture. */
+  void rest() {
+    if (leaving) return;
+    clean(REST);
+    boolean land = k.land();
+    float u = unit();
+    LinearLayout c = k.col();
+    hour = new Hour(k, (comic ? 122 : 124) * u, comic, true, !land);
+    k.add(c, hour, Kit.FILL, Kit.WRAP);
+    chip = k.one(k.text("", 14.5f, 0xffffffff));
+    chip.setTypeface(k.medium);
+    k.pad(chip, 15, 9, 17, 9);
+    chip.setBackground(Ink.box(k.density, comic ? 0xd8070b18 : 0x960a122a, comic ? 5 : 20, comic ? 0xffe4263f : 0x38ffffff));
+    chip.setCompoundDrawablePadding(k.dp(9));
+    if (!comic || land) {
+      k.gap(c, Math.round(16 * u));
+      LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-2, -2);
+      at.gravity = land ? Gravity.LEFT : Gravity.CENTER_HORIZONTAL;
+      at.leftMargin = land ? k.dp(6) : 0;
+      c.addView(chip, at);
+    }
+    LayoutParams up = new LayoutParams(land ? k.dp(470 * u) : -1, -2, Gravity.TOP | Gravity.LEFT);
+    up.setMargins(land ? k.dp(44 * u) : 0, k.dp((comic ? land ? 34 : 16 : land ? 52 : 74) * u), 0, 0);
+    over.addView(c, up);
+
+    LinearLayout foot = k.col();
+    foot.setGravity(Gravity.CENTER_HORIZONTAL);
+    if (comic && !land) {
+      foot.addView(chip, new LinearLayout.LayoutParams(-2, -2));
+      k.gap(foot, 16);
+    }
+    k.add(foot, new Arrows(), 60, 34);
+    k.gap(foot, 7);
+    TextView hint = k.text("Deslize para abrir", 16, 0xffffffff);
+    hint.setTypeface(k.medium);
+    hint.setShadowLayer(k.dp(4), 0, k.dp(1), 0xaa000000);
+    k.add(foot, hint, Kit.WRAP, Kit.WRAP);
+    LayoutParams down = new LayoutParams(-1, -2, Gravity.BOTTOM);
+    down.bottomMargin = k.dp(land ? 18 : 24);
+    over.addView(foot, down);
+    sky.dim(false, false);
+    told();
+  }
+
+  /** What is marked for today, as much of it as the owner wants everybody to read. */
+  private void told() {
+    if (chip == null) return;
+    String s = "", icon = "calendar";
+    long due = keep.due();
+    if (due > 0) {
+      icon = "lock";
+      s = keep.ripe() ? "Deslize: já pode abrir sem o código" : "Abre sozinho " + when(due);
+    } else if (keep.tells() > 0) {
+      String[] n = Store.of(a).next();
+      if (n != null) s = n[1].isEmpty() ? n[0] : keep.tells() == 2 ? n[1] + ": " + n[0] : n[1].equals("Hoje") ? "1 coisa para hoje" : n[1];
+    }
+    chip.setText(s);
+    chip.setCompoundDrawables(k.glyph(icon, 17, k.accent), null, null, null);
+    chip.setVisibility(s.isEmpty() ? GONE : VISIBLE);
+    setContentDescription(null);
+  }
+
+  private static String when(long at) {
+    Calendar t = Calendar.getInstance(), now = Calendar.getInstance();
+    t.setTimeInMillis(at);
+    boolean today = t.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR);
+    return (today ? "hoje" : "amanhã") + ", às " + String.format(java.util.Locale.US, "%02d:%02d", t.get(Calendar.HOUR_OF_DAY), t.get(Calendar.MINUTE));
+  }
+
+  /** Which way to slide. */
+  private final class Arrows extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path up = Ink.svg("M9 14L20 5L31 14");
+    private final long born = SystemClock.uptimeMillis();
+
+    Arrows() {
+      super(a);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      p.setStrokeJoin(Paint.Join.ROUND);
+    }
+
+    protected void onDraw(Canvas c) {
+      long t = SystemClock.uptimeMillis() - born;
+      c.translate(getWidth() / 2f, 0);
+      c.scale(k.density, k.density);
+      c.translate(-20, 0);
+      for (int i = 1; i >= 0; i--) {
+        float f = t > 9000 ? i == 0 ? 1 : .45f : .35f + .65f * Math.max(0, (float) Math.sin(t / 420f + i * .9f));
+        p.setStrokeWidth(6.4f);
+        p.setColor(Ink.alpha(0xff05070d, .5f * f));
+        c.save();
+        c.translate(0, i * 12);
+        c.drawPath(up, p);
+        p.setStrokeWidth(3.4f);
+        p.setColor(Ink.alpha(comic ? Board.INKED : 0xffffffff, f));
+        c.drawPath(up, p);
+        c.restore();
+      }
+      if (t < 9400) postInvalidateDelayed(60);
+    }
+  }
+
+  // ---- The finger over the picture -----------------------------------------------------------------------
+
+  public boolean onInterceptTouchEvent(MotionEvent e) {
+    return leaving || page == REST;
+  }
+
+  public boolean onTouchEvent(MotionEvent e) {
+    if (leaving) return true;
+    sky.woke();
+    if (page != REST) return true;
+    float dx = e.getX() - x0, dy = e.getY() - y0, d = (float) Math.hypot(dx, dy);
+    switch (e.getActionMasked()) {
+      case MotionEvent.ACTION_DOWN:
+        x0 = e.getX();
+        y0 = e.getY();
+        sliding = true;
+        break;
+      case MotionEvent.ACTION_MOVE:
+        if (!sliding) break;
+        over.setTranslationY(Math.min(0, dy) * .45f);
+        over.setAlpha(1 - .75f * Math.min(1, d / k.dp(230)));
+        if (d > k.dp(keep.secret() ? 105 : 150)) {
+          sliding = false;
+          enter();
+        }
+        break;
+      case MotionEvent.ACTION_UP:
+        if (!sliding) break;
+        sliding = false;
+        // With a code, a touch is enough to ask for it. Without one, a touch is not enough to go in.
+        if (keep.secret() && d < k.dp(14)) enter();
+        else over.animate().translationY(0).alpha(1).setDuration(160).start();
+        break;
+      case MotionEvent.ACTION_CANCEL:
+        sliding = false;
+        over.animate().translationY(0).alpha(1).setDuration(160).start();
+        break;
+    }
+    return true;
+  }
+
+  /** The keys of the tablet, and the ones of a keyboard. */
+  void key(int key) {
+    if (leaving) return;
+    sky.woke();
+    int n = key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9 ? key - KeyEvent.KEYCODE_0 : key >= KeyEvent.KEYCODE_NUMPAD_0 && key <= KeyEvent.KEYCODE_NUMPAD_9 ? key - KeyEvent.KEYCODE_NUMPAD_0 : -1;
+    if (key == KeyEvent.KEYCODE_BACK) {
+      if (page != REST) show(page == ASK ? REST : page == LOST ? ASK : LOST);
+    } else if (n >= 0) {
+      if (page == REST && keep.kind() == Keep.CODE) enter();
+      if (board != null) board.type("" + n);
+    } else if (key == KeyEvent.KEYCODE_DEL && board != null) board.erase();
+    else if (page == REST && (key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_SPACE || key == KeyEvent.KEYCODE_DPAD_CENTER)) enter();
+  }
+
+  private void enter() {
+    if (keep.ripe()) {
+      keep.plain(Keep.SLIDE);
+      pass("O tablet abriu sozinho, como foi pedido um dia atrás. O código de antes não vale mais, e agora é só deslizar.");
+    } else if (keep.secret()) ask();
+    else pass(null);
+  }
+
+  /** said: what whoever goes in should know. */
+  private void pass(String said) {
+    if (leaving) return;
+    in.run();
+    if (said == null || a instanceof Lobby) return;
+    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+      if (!a.isFinishing() && !Gate.isShut()) Smith.again(new Kit(a), said);
+    }, 800);
+  }
+
+  /** The lock is open: the picture goes away, and then this does too. */
+  void leave(Runnable end) {
+    leaving = true;
+    main.removeCallbacksAndMessages(null);
+    over.animate().alpha(0).setDuration(120).start();
+    sky.part(end);
+    // If the screen goes dark in the middle, nothing is drawn, and nobody would say that it is over.
+    postDelayed(end, 1500);
+  }
+
+  // ---- The code or the pattern ------------------------------------------------------------------------
+
+  /** With something to answer: title, words, and what goes in the middle. */
+  private LinearLayout page(int what, String title, String words, View middle, View foot) {
+    clean(what);
+    boolean land = k.land();
+    float u = unit();
+    LinearLayout all = land ? k.row() : k.col();
+    LinearLayout c = land ? k.col() : all;
+    k.pad(all, land ? 40 : 0, (land ? 30 : 34) * u, land ? 34 : 0, 14);
+    all.setGravity(Gravity.CENTER_HORIZONTAL);
+    if (land) k.add(all, c, 0, Kit.FILL, 1);
+    c.setGravity(land ? Gravity.LEFT : Gravity.CENTER_HORIZONTAL);
+    hour = new Hour(k, 72 * u, comic, false, !land);
+    k.add(c, hour, Kit.FILL, Kit.WRAP);
+    k.gap(c, Math.round((land ? 34 : 22) * u));
+    TextView t = k.title(title, 27);
+    t.setGravity(land ? Gravity.LEFT : Gravity.CENTER);
+    k.add(c, k.pad(t, land ? 0 : 24, 0), Kit.FILL, Kit.WRAP);
+    k.gap(c, 9);
+    say = k.text(words, 16, 0xffcbd5e8);
+    say.setGravity(land ? Gravity.LEFT : Gravity.CENTER);
+    say.setMinHeight(k.dp(24));
+    k.add(c, k.pad(say, land ? 0 : 44, 0), Kit.FILL, Kit.WRAP);
+    k.push(c);
+    if (land) {
+      if (foot != null) k.put(c, foot);
+      LinearLayout side = k.col();
+      side.setGravity(Gravity.CENTER);
+      side.addView(middle, new LinearLayout.LayoutParams(-2, -2));
+      k.gap(all, 20);
+      k.add(all, side, 0, Kit.FILL, 1.25f);
+    } else {
+      LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-2, -2);
+      at.gravity = Gravity.CENTER_HORIZONTAL;
+      c.addView(middle, at);
+      k.push(c);
+      if (foot != null) k.put(c, k.pad(foot, 30, 0));
+    }
+    over.addView(all, new LayoutParams(-1, -1));
+    sky.dim(true, false);
+    return all;
+  }
+
+  private LinearLayout foot(String other, Runnable r, Runnable back) {
+    LinearLayout f = k.row();
+    TextView v = k.add(f, k.button("Voltar", Kit.GHOST, back), Kit.WRAP, 52);
+    v.setTextColor(0xffe3eaf6);
+    if (other == null) return f;
+    if (k.land()) k.gap(f, 14);
+    else k.push(f);
+    v = k.add(f, k.button(other, Kit.GHOST, r), Kit.WRAP, 52);
+    v.setTextColor(0xffe3eaf6);
+    return f;
+  }
+
+  private float cell(int kind) {
+    float u = unit();
+    if (kind == Keep.DRAW) return Math.min(k.land() ? 172 * u : 164 * u, 190);
+    return Math.min((k.land() ? 122 : 118) * u, 132);
+  }
+
+  private void ask() {
+    int kind = keep.kind();
+    Board b = new Board(k, kind, kind == Keep.CODE ? keep.size() : 0, comic, keep.trace(), cell(kind), (s, done) -> {
+      sky.woke();
+      if (done) look(s, false);
+    });
+    page(ASK, kind == Keep.CODE ? "Digite o seu código" : comic ? "Desenhe o seu padrão" : "Ligue as estrelas", "", b, foot("Esqueci", this::lost, this::rest));
+    board = b;
+    waited();
+  }
+
+  /** Is this the one? Apart, because the sum is long on purpose. */
+  private void look(String s, boolean spare) {
+    Board b = board;
+    if (!spare && keep.kind() == Keep.DRAW && s.length() < Keep.SHORT) {
+      b.wrong();
+      tell("Ligue pelo menos 4 pontos.", true);
+      return;
+    }
+    b.busy(true);
+    sums.execute(() -> {
+      boolean yes = keep.fits(s, spare);
+      if (yes) keep.right();
+      else keep.wrong();
+      new Handler(Looper.getMainLooper()).post(() -> {
+        if (b != board || leaving) return;
+        if (yes) {
+          b.right();
+          tell("", false);
+          postDelayed(() -> pass(spare ? "Você entrou com o código de reserva. Se esqueceu o de sempre, crie um novo agora." : null), 130);
+          return;
+        }
+        b.wrong();
+        int n = keep.tries();
+        boolean one = spare || keep.kind() == Keep.CODE;
+        tell((one ? "Código errado." : "Não é esse padrão.") + (n <= 3 && keep.pause() == 0 ? n == 1 ? " Mais 1 tentativa." : " Mais " + n + " tentativas." : ""), true);
+        if (keep.pause() > 0) postDelayed(this::waited, 950);
+      });
+    });
+  }
+
+  private void tell(String s, boolean bad) {
+    if (say == null) return;
+    say.setText(s);
+    say.setTextColor(bad ? 0xffffa39c : 0xffcbd5e8);
+  }
+
+  /** After too many wrong ones, for a while nothing is heard. */
+  private void waited() {
+    if (board == null || leaving) return;
+    long ms = keep.pause();
+    boolean free = ms <= 0;
+    if (board.isEnabled() != free) {
+      board.setEnabled(free);
+      if (free) tell("", false);
+    }
+    if (free) return;
+    long s = (ms + 999) / 1000;
+    tell("Muitas tentativas. Espere " + (s >= 60 ? s / 60 + " min " + (s % 60 > 0 ? s % 60 + " s" : "") : s + " s").trim() + ".", true);
+    main.postDelayed(this::waited, 500);
+  }
+
+  // ---- Who forgot ------------------------------------------------------------------------------------
+
+  private LinearLayout choices() {
+    LinearLayout c = k.col();
+    c.setMinimumWidth(k.dp(Math.min(430, k.width() * (k.land() ? .5f : .82f))));
+    return c;
+  }
+
+  private void lost() {
+    boolean code = keep.kind() == Keep.CODE;
+    LinearLayout c = choices();
+    k.put(c, k.button("Usar o código de reserva", "lock", Kit.MAIN, this::spare)).setGravity(Gravity.CENTER_VERTICAL);
+    k.gap(c, 12);
+    k.put(c, k.button("Não tenho mais esse código", "clock", Kit.SECOND, this::day)).setGravity(Gravity.CENTER_VERTICAL);
+    page(LOST, code ? "Esqueceu o código?" : "Esqueceu o padrão?", "Quando você criou " + (code ? "o código" : "o padrão") + ", o tablet mostrou um código de reserva, com 8 números, para fotografar com o celular. Ele também abre.", c, foot(null, null, this::ask));
+  }
+
+  private void spare() {
+    Board b = new Board(k, Keep.CODE, 8, comic, true, cell(Keep.CODE), (s, done) -> {
+      sky.woke();
+      if (done) look(s, true);
+    });
+    page(SPARE, "Código de reserva", "Os 8 números da foto no seu celular.", b, foot(null, null, this::lost));
+    board = b;
+    waited();
+  }
+
+  private void day() {
+    long due = keep.due();
+    LinearLayout c = choices();
+    if (due == 0) k.put(c, k.button("Pedir para abrir", "clock", Kit.MAIN, () -> {
+      keep.ask();
+      rest();
+    })).setGravity(Gravity.CENTER_VERTICAL);
+    else k.put(c, k.button("Entendi", "check", Kit.MAIN, this::rest)).setGravity(Gravity.CENTER_VERTICAL);
+    page(DAY, "Abrir sem o código", due == 0
+        ? "Para proteger o que é seu, o tablet espera 24 horas e depois abre sozinho. Nada é apagado. Se você lembrar antes, é só entrar, e o pedido é cancelado."
+        : "O pedido já foi feito. O tablet abre sozinho " + when(due) + ". Nada é apagado. Se você lembrar antes, é só entrar.", c, foot(null, null, this::lost));
+  }
+}

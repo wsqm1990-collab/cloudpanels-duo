@@ -70,6 +70,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   @Override
   protected void onCreate(Bundle state) {
     super.onCreate(state);
+    Health.watch(this);
     getWindow()
         .addFlags(
             WindowManager.LayoutParams.FLAG_SECURE

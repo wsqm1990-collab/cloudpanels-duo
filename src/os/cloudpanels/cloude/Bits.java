@@ -14,6 +14,8 @@ public final class Bits extends View {
   private final RectF r = new RectF();
   private int percent = -1, level = -1;
   private boolean plugged, listening;
+  /** Over a picture: all in white, with a little shadow. */
+  boolean bright;
   private String now = "";
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
@@ -93,18 +95,18 @@ public final class Bits extends View {
       boolean low = percent < 15 && !plugged;
       String s = percent + "%";
       p.setStyle(Paint.Style.FILL);
-      p.setColor(low ? Ink.WARM : Ink.MUTED);
+      p.setColor(low ? Ink.WARM : bright ? 0xffffffff : Ink.MUTED);
       c.drawText(s, x, y + 4.8f * u, p);
       x -= p.measureText(s) + 7 * u;
       p.setStyle(Paint.Style.STROKE);
       p.setStrokeWidth(1.4f * u);
-      p.setColor(low ? Ink.WARM : Ink.DIM);
+      p.setColor(low ? Ink.WARM : bright ? 0xffffffff : Ink.DIM);
       r.set(x - 23 * u, y - 5.5f * u, x - 3 * u, y + 5.5f * u);
       c.drawRoundRect(r, 3 * u, 3 * u, p);
       p.setStyle(Paint.Style.FILL);
       r.set(x - 1.8f * u, y - 2.2f * u, x, y + 2.2f * u);
       c.drawRoundRect(r, u, u, p);
-      p.setColor(plugged ? Ink.LIME : low ? Ink.WARM : 0xffd6dee8);
+      p.setColor(plugged ? Ink.LIME : low ? Ink.WARM : bright ? 0xffffffff : 0xffd6dee8);
       r.set(x - 21 * u, y - 3.5f * u, x - 21 * u + Math.max(2 * u, 16 * u * percent / 100), y + 3.5f * u);
       c.drawRoundRect(r, 1.5f * u, 1.5f * u, p);
       x -= 23 * u + 11 * u;
@@ -117,11 +119,11 @@ public final class Bits extends View {
     for (int i = 1; i < 4; i++) {
       float d = 4.1f * u * i;
       r.set(cx - d, cy - d, cx + d, cy + d);
-      p.setColor(level >= i ? 0xffd6dee8 : 0xff3b495b);
+      p.setColor(level >= i ? bright ? 0xffffffff : 0xffd6dee8 : bright ? 0x55ffffff : 0xff3b495b);
       c.drawArc(r, 225, 90, false, p);
     }
     p.setStyle(Paint.Style.FILL);
-    p.setColor(level >= 0 ? 0xffd6dee8 : 0xff3b495b);
+    p.setColor(level >= 0 ? bright ? 0xffffffff : 0xffd6dee8 : bright ? 0x55ffffff : 0xff3b495b);
     c.drawCircle(cx, cy - .4f * u, 1.7f * u, p);
     if (hour) {
       p.setColor(Ink.TEXT);

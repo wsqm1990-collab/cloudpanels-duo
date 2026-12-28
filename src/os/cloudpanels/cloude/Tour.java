@@ -43,13 +43,17 @@ final class Tour {
       "Os botões de baixo cuidam da rede, do brilho, da luz quente para ler à noite e do som. A tecla Menu abre o mesmo painel."
     },
     {
+      "Só entra quem você quer",
+      "Escolha a imagem da tela de bloqueio e como abrir: deslizando, com um código de números ou com um padrão de desenho."
+    },
+    {
       "O tablet já liga aqui",
       "Escolha o CLOUDE OS como sistema do tablet. Ele liga direto nesta tela, e o botão de início volta para cá. Dá para desfazer nos Ajustes."
     }
   };
 
   /** Which film goes with each page. */
-  private static final int[] FILMS = {0, 1, 2, 3, 4, 5, 8, 6, 7};
+  private static final int[] FILMS = {0, 1, 2, 3, 4, 5, 8, 6, 9, 7};
 
   private final Kit k;
   private final Runnable end;
@@ -140,6 +144,7 @@ final class Tour {
           () -> k.a.startActivity(new Intent().setClassName(k.a, "os.cloudpanels.reader.Home").putExtra("destino", "mega")));
     if (n == 4 && !Together.of(k.a).on()) show("Entrar na conta agora", () -> Care.account(k, () -> go(4)));
     if (n == 7 && Radio.level(k.a) < 0) show("Conectar ao Wi-Fi agora", () -> Quick.networks(k));
+    if (n == 8 && !Gate.on()) show("Escolher como abrir agora", () -> Smith.open(k, () -> go(8)));
     if (last && !Care.home(k.a))
       show(
           "Usar como sistema do tablet",

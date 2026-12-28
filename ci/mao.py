@@ -83,6 +83,13 @@ def textos():
     return [v for e in tela().iter('node') for v in (e.get('text'), e.get('content-desc')) if v]
 
 
+def textos_ja():
+    """O mesmo, perguntado ao próprio app: serve para uma tela que não para de mudar, como a de uma contagem."""
+    x = sh('am broadcast -a duo.textos')
+    m = re.search(r'data="(.*)"', x, re.S)
+    return [v for v in (m.group(1) if m else '').split('|') if v]
+
+
 def toca(alvo, s=20, exato=False, depois=.6):
     p = espera(alvo, s, exato)
     sh(f'input tap {p[0]} {p[1]}')
@@ -191,16 +198,17 @@ def passo(nome, bloco=''):
     return d
 
 
-def dedos(*passos):
-    """Cada passo: (ms, ação, índice, [(id, x, y, largura)…])."""
+def dedos(*passos, topo=False):
+    """Cada passo: (ms, ação, índice, [(id, x, y, largura)…]). topo: na janela que está por cima, e não na tela."""
+    mais = ' --ez topo true' if topo else ''
     p = ';'.join(f"{ms},{a},{i}," + '/'.join(f'{q}:{x}:{y}:{w}' for q, x, y, w in fs) for ms, a, i, fs in passos)
     if len(p) < 3000:
-        sh(f"am broadcast -a duo.toque --es p '{p}'")
+        sh(f"am broadcast -a duo.toque --es p '{p}'{mais}")
     else:  # O adb deste Android não aceita um comando tão comprido.
         with open('/tmp/filme.txt', 'w') as f:
             f.write(p)
         adb('push', '/tmp/filme.txt', '/data/local/tmp/filme.txt')
-        sh('chmod 666 /data/local/tmp/filme.txt; am broadcast -a duo.toque --es f /data/local/tmp/filme.txt')
+        sh('chmod 666 /data/local/tmp/filme.txt; am broadcast -a duo.toque --es f /data/local/tmp/filme.txt' + mais)
     time.sleep(passos[-1][0] / 1000 + .7)
 
 

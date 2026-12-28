@@ -38,6 +38,7 @@ public final class Practice extends Activity {
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    os.cloudpanels.reader.Health.watch(this);
     p = getSharedPreferences("prefs", MODE_PRIVATE);
     k = new Kit(this);
     k.accent = Ink.WARM;
