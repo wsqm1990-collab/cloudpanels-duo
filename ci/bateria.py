@@ -308,8 +308,11 @@ def passos(passo):
         if acha('Começar', exato=True):
             toca('Começar', exato=True)
         toca('Cadernos', exato=True)
-        toca('Novo caderno', depois=.8)
-        toca('Criar caderno', depois=1.5)
+        toca('Caderno novo', exato=True)
+        espera('Capa')
+        escreve('ensaio')
+        toca('Criar', exato=True, depois=2)
+        espera('Caneta', exato=True)
         ponto(300, 600, 0)
         t = apagou(75)
         assert t > 35, f'na escrita apagou cedo demais: {t:.0f} s'
