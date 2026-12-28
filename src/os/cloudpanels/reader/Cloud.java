@@ -148,7 +148,16 @@ final class Cloud implements ArchiveIndex.Source {
     return Account.mine(uri) ? uri : normalize(uri);
   }
 
+  /** Which files of a folder matter, by their name and size. */
+  interface Wanted {
+    boolean is(String name, long size);
+  }
+
   static ArrayList<Cloud> list(String raw) throws Exception {
+    return list(raw, (n, size) -> valid(n));
+  }
+
+  static ArrayList<Cloud> list(String raw, Wanted wanted) throws Exception {
     String uri = known(raw);
     if (Account.mine(uri)) return Account.list(uri.substring(Account.HERE.length()));
     Matcher m = LINK.matcher(uri);
@@ -161,11 +170,11 @@ final class Cloud implements ArchiveIndex.Source {
     if (!folder) {
       JSONObject data = query(null, id, false);
       String n = filename(data.getString("at"), key);
-      if (valid(n)) files.add(new Cloud(null, id, n, "MEGA", data.getLong("s"), key));
+      if (wanted.is(n, data.getLong("s"))) files.add(new Cloud(null, id, n, "MEGA", data.getLong("s"), key));
       return files;
     }
     JSONArray nodes = query(id, null, false).getJSONArray("f");
-    return directory(id, key, nodes);
+    return directory(id, key, nodes, wanted);
   }
 
   static boolean valid(String n) {
@@ -173,6 +182,10 @@ final class Cloud implements ArchiveIndex.Source {
   }
 
   static ArrayList<Cloud> directory(String id, byte[] key, JSONArray nodes) throws Exception {
+    return directory(id, key, nodes, (n, size) -> valid(n));
+  }
+
+  static ArrayList<Cloud> directory(String id, byte[] key, JSONArray nodes, Wanted wanted) throws Exception {
     if (nodes.length() > 20000) throw new IOException("big");
     ArrayList<Cloud> files = new ArrayList<Cloud>();
     Map<String, String> dirs = new HashMap<String, String>(),
@@ -195,7 +208,7 @@ final class Cloud implements ArchiveIndex.Source {
             if (pass == 1) {
               dirs.put(h, title);
               parents.put(h, p);
-            } else if (valid(title)) {
+            } else if (wanted.is(title, n.optLong("s"))) {
               String location = paths.get(p);
               if (location == null) {
                 location = "";

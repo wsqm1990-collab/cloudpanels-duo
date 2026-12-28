@@ -16,21 +16,24 @@ jobs:
   montar:
     if: ${{ !contains(github.event.head_commit.message, '[publicado]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+      - name: Ferramentas do Android
+        run: |
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+      - uses: ./.github/actions/motores
       - name: Montar para o tablet
         run: |
           mkdir -p test-out apk
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
           BUILD_NUMBER=999 bash build.sh 2>&1 | tee test-out/montar.log
           cp out/CloudPanels*.apk apk/
           BUILD_NUMBER=998 ENSAIO=mesa ENSAIO_ABI=armeabi-v7a bash build.sh 2>&1 | tee test-out/ensaio.log
-          cp out-mesa/Duo*.apk apk/
+          cp out-mesa/Duo*.apk out-mesa/controle apk/
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -44,7 +47,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "motor ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-motor
@@ -84,7 +87,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "traduzido ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-traduzido
@@ -114,7 +117,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "antigo ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-antigo
@@ -144,7 +147,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "publicado ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-publicado

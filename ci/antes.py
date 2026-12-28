@@ -76,7 +76,7 @@ def passos(passo):
         assert 'Success' in r, r
         abre()
         # Quem já usava vê só as páginas do que é novo, uma vez.
-        espera('Página 6 de 10', 40)
+        espera('Página 6 de 11', 40)
         time.sleep(1)
         foto('depois-novidades')
         while acha('Avançar', exato=True):
