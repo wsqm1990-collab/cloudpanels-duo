@@ -66,6 +66,15 @@ public final class Ink {
     return face(c, "relogio.otf");
   }
 
+  /** The letters of the covers and of the balloons, which are also the ones for what is written on a drawing. */
+  static Typeface impact(Context c) {
+    return face(c, "impacto.ttf");
+  }
+
+  static Typeface balloon(Context c) {
+    return face(c, "balaoforte.ttf");
+  }
+
   // ---- Shapes ----------------------------------------------------------------------
 
   public static int mix(int a, int b, float t) {

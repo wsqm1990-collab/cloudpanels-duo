@@ -10,7 +10,7 @@ import android.widget.*;
 import os.cloudpanels.cloude.*;
 
 /** The reminder on the screen: a card over whatever is there, or an alarm that waits for somebody. */
-public final class Ring extends Activity {
+public final class Ring extends Activity implements Gate.Free {
   private MediaPlayer sound;
   private final Handler handler = new Handler();
   private String title, about;

@@ -37,7 +37,8 @@ public final class Kit {
   /** The whole screen, without Android's bars and without the lock that asks to slide. */
   public static void whole(Activity a) {
     Window w = a.getWindow();
-    w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+    // With the lock of the app, the one of Android does not even show for a moment.
+    w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD | (Gate.on() ? WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED : 0));
     w.getDecorView().setSystemUiVisibility(5894);
   }
 
@@ -733,11 +734,13 @@ public final class Kit {
       dialog.setOnDismissListener(
           d -> {
             open.remove(this);
+            Gate.sheet(a, dialog, false);
             if (onClose != null) onClose.run();
           });
       dialog.show();
       open.add(this);
       fit();
+      Gate.sheet(a, dialog, true);
       return this;
     }
 
@@ -853,7 +856,7 @@ public final class Kit {
   private Toast last;
 
   public void toast(String s) {
-    if (a.isFinishing()) return;
+    if (a.isFinishing() || Gate.isShut()) return;
     if (last != null) last.cancel();
     TextView v = words(s, 14.5f, Ink.TEXT, medium);
     v.setGravity(Gravity.CENTER);

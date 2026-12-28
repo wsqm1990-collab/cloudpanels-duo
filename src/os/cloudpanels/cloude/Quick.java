@@ -47,6 +47,13 @@ public final class Quick {
       s.close();
       if (Light.turns(k.a, !turns)) k.toast(turns ? "A tela fica como está" : "A tela gira com o tablet");
     });
+    if (Gate.on()) {
+      k.gap(tiles, 10);
+      tile(k, tiles, "lock", "Trancar", false, () -> {
+        s.close();
+        new Handler().postDelayed(Gate::now, 120);
+      });
+    }
     if (settings != null) {
       k.gap(tiles, 10);
       tile(k, tiles, "settings", "Ajustes", false, () -> {

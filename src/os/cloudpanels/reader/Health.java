@@ -8,6 +8,7 @@ import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import os.cloudpanels.cloude.Clock;
+import os.cloudpanels.cloude.Gate;
 
 /**
  * The numbers of the maintenance screen: speed, memory and room. Nothing about what is read: no
@@ -95,6 +96,12 @@ public final class Health {
           if (system != null) system.uncaughtException(t, e);
         });
     new Handler(Looper.getMainLooper()).postDelayed(() -> p.edit().putInt("cedo", 0).apply(), EARLY);
+    Gate.watch(app);
+  }
+
+  /** How many times in a row it closed by itself right after opening. */
+  public static int falls(Context c) {
+    return c.getSharedPreferences("saude", Context.MODE_PRIVATE).getInt("cedo", 0);
   }
 
   /**
