@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.*;
 import java.io.*;
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /** Drawings in the format that Photoshop, Procreate and nearly all the others open, with their layers. */
 final class Psd {
@@ -131,7 +132,7 @@ final class Psd {
             for (int y = 0; y < h; y++) px.write(room, 0, k);
             sizes[c] = 2 + 2 * h + k * h;
           }
-          record(rows, "Fundo", all, new int[] {0, 1, 2}, sizes, "norm", 255, false, 0, 0, false);
+          record(rows, T.s("Background"), all, new int[] {0, 1, 2}, sizes, "norm", 255, false, 0, 0, false);
           count++;
         }
         int[] four = {-1, 0, 1, 2}, nothing = {2, 2, 2, 2};
@@ -241,7 +242,7 @@ final class Psd {
   private static final class Row {
     int l, t, r, b, opacity, flags, kind, ml, mt, mr, mb, mfill = -1;
     boolean clip;
-    String name = "Camada", key = "norm";
+    String name = T.s("Layer"), key = "norm";
     int[] ids, sizes;
   }
 
@@ -365,7 +366,7 @@ final class Psd {
           open.push(++last);
           if (open.size() == 1) {
             group = last;
-            d.groups.put(group, "Grupo " + group);
+            d.groups.put(group, T.s("Group {0}", group));
           }
           for (int s : r.sizes) data += s;
           continue;
@@ -383,7 +384,7 @@ final class Psd {
         data = layer(d, f, r, data, group);
       }
       // Without a colour of its own the first layer may be the sheet itself.
-      if (d.layers.isEmpty()) d.first("Camada 1");
+      if (d.layers.isEmpty()) d.first(T.s("Layer 1"));
       d.at = d.layers.size() - 1;
       Work.Layer low = d.layers.get(0);
       Integer whole = d.layers.size() > 1 && low.mode == 0 && low.opacity == 255 && low.mask == 0 ? plain(d, low) : null;
@@ -515,7 +516,7 @@ final class Psd {
 
   /** The picture at the end of the file, as a single layer. */
   private static void flat(Work d, RandomAccessFile f, long at, int planes) throws Exception {
-    Work.Layer l = d.first("Imagem");
+    Work.Layer l = d.first(T.s("Image"));
     int w = d.w, h = d.h, n = w * h;
     f.seek(at);
     int how = f.readUnsignedShort();

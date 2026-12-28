@@ -5,6 +5,7 @@ import java.io.*;
 import java.net.*;
 import javax.net.ssl.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * Talks to Claude with his own key, as CloudPanels does on the iPad. The key stays locked on this
@@ -92,15 +93,15 @@ public final class Oracle {
 
   public static String trouble(Throwable e) {
     String m = String.valueOf(e.getMessage());
-    if (m.equals("ia-sem-chave")) return "Falta a chave da IA. Guarde a sua na aba Assistente.";
-    if (m.equals("ia-cofre")) return "O Android apagou a chave guardada, porque o bloqueio de tela mudou. Guarde a sua chave de novo.";
-    if (m.endsWith("-credito")) return "A conta da IA está sem crédito. Coloque crédito em console.anthropic.com, em Billing.";
-    if (m.equals("ia401") || m.equals("ia403")) return "A chave da IA não foi aceita. Confira se copiou a chave inteira.";
-    if (m.equals("ia429")) return "Muitos pedidos seguidos. Espere um minuto e tente de novo.";
-    if (m.startsWith("ia5")) return "A IA está ocupada agora. Tente de novo em um minuto.";
-    if (m.startsWith("ia4")) return "A IA não aceitou este pedido (" + m + ").";
-    if (e instanceof SSLException) return "A conexão segura falhou. Confira a data e a hora do tablet e o Wi-Fi.";
-    if (Net.offline(e)) return "Sem resposta da internet. Confira o Wi-Fi do tablet.";
-    return "A resposta veio de um jeito inesperado. Tente de novo.";
+    if (m.equals("ia-sem-chave")) return T.s("The AI key is missing. Save yours on the Assistant tab.");
+    if (m.equals("ia-cofre")) return T.s("Android deleted the saved key, because the screen lock changed. Save your key again.");
+    if (m.endsWith("-credito")) return T.s("The AI account is out of credit. Add credit at console.anthropic.com, under Billing.");
+    if (m.equals("ia401") || m.equals("ia403")) return T.s("The AI key was not accepted. Check that you copied the whole key.");
+    if (m.equals("ia429")) return T.s("Many requests in a row. Wait a minute and try again.");
+    if (m.startsWith("ia5")) return T.s("The AI is busy now. Try again in a minute.");
+    if (m.startsWith("ia4")) return T.s("The AI did not accept this request ({0}).", m);
+    if (e instanceof SSLException) return T.s("The secure connection failed. Check the tablet's date and time and the Wi-Fi.");
+    if (Net.offline(e)) return T.s("No answer from the internet. Check the tablet's Wi-Fi.");
+    return T.s("The answer came in an unexpected way. Try again.");
   }
 }

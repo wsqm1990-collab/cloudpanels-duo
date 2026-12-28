@@ -57,7 +57,7 @@ final class Rack extends FrameLayout {
   }
 
   void show(String label, String note, String more, List<Book> books, Runnable go) {
-    name.setText(label.toUpperCase(new Locale("pt")));
+    name.setText(label.toUpperCase(T.locale));
     count.setText(note == null ? "" : note);
     all.setText(more == null ? "" : more);
     all.setVisibility(more == null ? View.GONE : View.VISIBLE);

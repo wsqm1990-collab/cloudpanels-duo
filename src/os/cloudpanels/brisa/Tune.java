@@ -10,28 +10,28 @@ import os.cloudpanels.cloude.*;
 /** Everything that changes what is drawn already: colours, blurs, effects, pushing the ink, and copying from elsewhere. */
 final class Tune {
   private static final Object[][] ALL = {
-    {"Cor", null, 0},
-    {"Matiz, saturação e brilho", "sun", Engine.HSB},
-    {"Equilíbrio de cores", "filter", Engine.BALANCE},
-    {"Curvas", "curve", Engine.CURVES},
-    {"Mapa de degradê", "image", Engine.GRADIENT},
-    {"Recolorir", "bucket", Engine.RECOLOR},
-    {"Posterizar", "layers", Engine.POSTER},
-    {"Opacidade", "blur", Engine.OPAQUE},
-    {"Desfoque", null, 0},
-    {"Desfoque gaussiano", "blur", Engine.GAUSS},
-    {"Desfoque de movimento", "arrow", Engine.MOTION},
-    {"Desfoque de zoom", "auto", Engine.ZOOM},
-    {"Efeitos", null, 0},
-    {"Nitidez", "diag", Engine.SHARPEN},
-    {"Ruído", "grid", Engine.NOISE},
-    {"Luz que transborda", "star", Engine.BLOOM},
-    {"Falha digital", "film", Engine.GLITCH},
-    {"Retícula", "grid", Engine.HALFTONE},
-    {"Aberração cromática", "invert", Engine.FRINGE},
-    {"Mexer na tinta", null, 0},
-    {"Liquidificar", "liquid", Engine.LIQUIFY},
-    {"Clonar", "stamp", -1}
+    {T.s("Color"), null, 0},
+    {T.s("Hue, saturation and brightness"), "sun", Engine.HSB},
+    {T.s("Color balance"), "filter", Engine.BALANCE},
+    {T.s("Curves"), "curve", Engine.CURVES},
+    {T.s("Gradient map"), "image", Engine.GRADIENT},
+    {T.s("Recolor"), "bucket", Engine.RECOLOR},
+    {T.s("Posterize"), "layers", Engine.POSTER},
+    {T.s("Opacity"), "blur", Engine.OPAQUE},
+    {T.s("Blur"), null, 0},
+    {T.s("Gaussian blur"), "blur", Engine.GAUSS},
+    {T.s("Motion blur"), "arrow", Engine.MOTION},
+    {T.s("Zoom blur"), "auto", Engine.ZOOM},
+    {T.s("Effects"), null, 0},
+    {T.s("Sharpen"), "diag", Engine.SHARPEN},
+    {T.s("Noise"), "grid", Engine.NOISE},
+    {T.s("Bloom"), "star", Engine.BLOOM},
+    {T.s("Glitch"), "film", Engine.GLITCH},
+    {T.s("Halftone"), "grid", Engine.HALFTONE},
+    {T.s("Chromatic aberration"), "invert", Engine.FRINGE},
+    {T.s("Move the ink"), null, 0},
+    {T.s("Liquify"), "liquid", Engine.LIQUIFY},
+    {T.s("Clone"), "stamp", -1}
   };
   private final Atelier a;
   private final Kit k;
@@ -43,7 +43,7 @@ final class Tune {
 
   void show(View from) {
     a.quiet();
-    Panel w = new Panel(a, "Ajustes", from, 340);
+    Panel w = new Panel(a, T.s("Adjustments"), from, 340);
     for (Object[] o : ALL) {
       if (o[1] == null) {
         w.title(w.body, (String) o[0]);
@@ -103,9 +103,9 @@ final class Tune {
       k.add(bar, v, -1, -2);
       k.gap(bar, 8);
       LinearLayout b = k.row();
-      k.add(b, k.button("Cancelar", Kit.SECOND, () -> end(false)), 0, 46, 1);
+      k.add(b, k.button(T.s("Cancel"), Kit.SECOND, () -> end(false)), 0, 46, 1);
       k.gap(b, 10);
-      k.add(b, k.button("Pronto", Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
+      k.add(b, k.button(T.s("Done"), Kit.MAIN, () -> end(true)), 0, 46, 1.6f);
       k.put(bar, b);
       FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(k.dp(560), a.over.getWidth() - k.dp(16)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
       lp.bottomMargin = k.dp(10);
@@ -184,11 +184,11 @@ final class Tune {
       card();
       fields();
       apply(true);
-      if (main != null) a.flash("Deslize na folha para ajustar");
+      if (main != null) a.flash(T.s("Slide on the canvas to adjust"));
     }
 
     void head(LinearLayout h) {
-      ImageView eye = k.icon("eye", "Ver como era", 20, Ink.MUTED, 0, () -> {});
+      ImageView eye = k.icon("eye", T.s("See how it was"), 20, Ink.MUTED, 0, () -> {});
       eye.setOnTouchListener((x, e) -> {
         int act = e.getActionMasked();
         if (act == MotionEvent.ACTION_DOWN || act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
@@ -199,7 +199,7 @@ final class Tune {
       });
       k.add(h, eye, 42, 40);
       if (!mask) {
-        TextView t = k.button("Com o pincel", "brush", Kit.GHOST, this::pencil);
+        TextView t = k.button(T.s("With the brush"), "brush", Kit.GHOST, this::pencil);
         t.setTextSize(13);
         k.pad(t, 8, 4);
         k.add(h, t, -2, 40);
@@ -228,14 +228,14 @@ final class Tune {
       main = null;
       float cx = d.w / 2f, cy = d.h / 2f;
       switch (kind) {
-        case Engine.OPAQUE: one(0, "Opacidade", 0, 100, 100, .01f, "%"); break;
+        case Engine.OPAQUE: one(0, T.s("Opacity"), 0, 100, 100, .01f, "%"); break;
         case Engine.HSB:
-          one(0, "Matiz", -180, 180, 0, 1 / 360f, "°");
-          one(1, "Saturação", -100, 100, 0, .01f, "%");
-          one(2, "Brilho", -100, 100, 0, .01f, "%");
+          one(0, T.s("Hue"), -180, 180, 0, 1 / 360f, "°");
+          one(1, T.s("Saturation"), -100, 100, 0, .01f, "%");
+          one(2, T.s("Brightness"), -100, 100, 0, .01f, "%");
           break;
         case Engine.BALANCE: {
-          String[] parts = {"Sombras", "Meios-tons", "Luzes"}, axes = {"Ciano  ·  Vermelho", "Magenta  ·  Verde", "Amarelo  ·  Azul"};
+          String[] parts = {T.s("Shadows"), T.s("Midtones"), T.s("Highlights")}, axes = {T.s("Cyan  ·  Red"), T.s("Magenta  ·  Green"), T.s("Yellow  ·  Blue")};
           tabs(parts, part, n -> {
             part = n;
             fields();
@@ -251,7 +251,7 @@ final class Tune {
           break;
         }
         case Engine.CURVES: {
-          tabs(new String[] {"Tudo", "Vermelho", "Verde", "Azul"}, part, n -> {
+          tabs(new String[] {T.s("All~2"), T.s("Red"), T.s("Green"), T.s("Blue")}, part, n -> {
             part = n;
             fields();
           });
@@ -260,7 +260,7 @@ final class Tune {
           if (curve.getParent() != null) ((ViewGroup) curve.getParent()).removeView(curve);
           k.add(in, curve, -1, 210);
           k.gap(in, 4);
-          k.put(in, k.text("Toque na linha para criar um ponto. Dois toques no ponto o tiram.", 12, Ink.DIM));
+          k.put(in, k.text(T.s("Touch the line to add a point. Two taps on a point remove it."), 12, Ink.DIM));
           lut = curve.lut();
           break;
         }
@@ -280,8 +280,8 @@ final class Tune {
             w.setBackground(g);
             k.add(x, w, 84, 38);
             k.gap(x, 4);
-            k.add(x, k.text(i < MAPS.length ? (String) MAPS[i][0] : "As suas duas", 11.5f, pick == i ? Ink.WARM : Ink.MUTED), -2, -2);
-            x.setContentDescription(i < MAPS.length ? (String) MAPS[i][0] : "As suas duas cores");
+            k.add(x, k.text(i < MAPS.length ? (String) MAPS[i][0] : T.s("Your two"), 11.5f, pick == i ? Ink.WARM : Ink.MUTED), -2, -2);
+            x.setContentDescription(i < MAPS.length ? (String) MAPS[i][0] : T.s("Your two colors"));
             k.act(x, () -> {
               pick = n;
               fields();
@@ -293,74 +293,74 @@ final class Tune {
           h.addView(r);
           k.put(in, h);
           lut = gradient(colors(pick));
-          one(0, "Quanto", 0, 100, v[0] == 0 ? 100 : Math.round(v[0] * 100), .01f, "%");
+          one(0, T.s("How much"), 0, 100, v[0] == 0 ? 100 : Math.round(v[0] * 100), .01f, "%");
           break;
         }
         case Engine.RECOLOR:
-          k.put(in, k.text("Toque na folha na cor que deve mudar. Ela vira a cor que está na mão.", 13, Ink.MUTED));
-          one(0, "Parecidas", 0, 100, 18, .01f, "%");
+          k.put(in, k.text(T.s("Touch the color on the canvas that should change. It becomes the color in your hand."), 13, Ink.MUTED));
+          one(0, T.s("Similar ones"), 0, 100, 18, .01f, "%");
           v[1] = v[2] = v[3] = -999;
           break;
-        case Engine.POSTER: one(0, "Tons", 2, 16, 5, 1, ""); break;
-        case Engine.GAUSS: one(0, "Desfoque", 0, 100, 8, .6f, "%"); break;
+        case Engine.POSTER: one(0, T.s("Tones"), 2, 16, 5, 1, ""); break;
+        case Engine.GAUSS: one(0, T.s("Blur"), 0, 100, 8, .6f, "%"); break;
         case Engine.MOTION:
-          one(0, "Distância", 0, 200, 30, d.scale(), " px");
-          one(1, "Direção", 0, 180, 0, (float) Math.PI / 180, "°");
+          one(0, T.s("Distance"), 0, 200, 30, d.scale(), " px");
+          one(1, T.s("Direction"), 0, 180, 0, (float) Math.PI / 180, "°");
           break;
         case Engine.ZOOM:
           v[1] = cx;
           v[2] = cy;
           aims = true;
-          one(0, "Força", 0, 100, 30, .01f, "%");
+          one(0, T.s("Strength"), 0, 100, 30, .01f, "%");
           break;
-        case Engine.SHARPEN: one(0, "Nitidez", 0, 100, 40, .01f, "%"); break;
+        case Engine.SHARPEN: one(0, T.s("Sharpen"), 0, 100, 40, .01f, "%"); break;
         case Engine.NOISE:
-          one(0, "Quanto", 0, 100, 25, .01f, "%");
-          one(1, "Tamanho", 1, 40, 1, Math.max(.7f, d.scale()), "");
-          one(2, "Turbulência", 0, 100, 0, .01f, "%");
-          k.setting(in, null, "Colorido", null, k.flip("Ruído colorido", v[3] == 0, yes -> {
+          one(0, T.s("How much"), 0, 100, 25, .01f, "%");
+          one(1, T.s("Size"), 1, 40, 1, Math.max(.7f, d.scale()), "");
+          one(2, T.s("Turbulence"), 0, 100, 0, .01f, "%");
+          k.setting(in, null, T.s("Colored"), null, k.flip(T.s("Colored noise"), v[3] == 0, yes -> {
             v[3] = yes ? 0 : 1;
             apply(true);
           }));
           break;
         case Engine.BLOOM:
-          one(0, "Luz", 0, 100, 60, .01f, "%");
-          one(1, "Alcance", 1, 100, 24, d.scale() * .8f, "");
-          one(2, "Só o mais claro", 0, 95, 55, .01f, "%");
+          one(0, T.s("Light~2"), 0, 100, 60, .01f, "%");
+          one(1, T.s("Reach"), 1, 100, 24, d.scale() * .8f, "");
+          one(2, T.s("Only the lightest"), 0, 95, 55, .01f, "%");
           break;
         case Engine.GLITCH:
-          tabs(new String[] {"Faixas", "Onda", "Sinal"}, (int) v[2], n -> {
+          tabs(new String[] {T.s("Stripes"), T.s("Wave"), T.s("Signal")}, (int) v[2], n -> {
             v[2] = n;
             fields();
             apply(true);
           });
-          one(0, "Quanto", 0, 100, v[0] == 0 ? 45 : Math.round(v[0] * 100), .01f, "%");
-          one(1, "Altura", 4, 120, 26, d.scale(), "");
+          one(0, T.s("How much"), 0, 100, v[0] == 0 ? 45 : Math.round(v[0] * 100), .01f, "%");
+          one(1, T.s("Height"), 4, 120, 26, d.scale(), "");
           break;
         case Engine.HALFTONE:
-          tabs(new String[] {"Em cores", "Uma tinta"}, (int) v[1], n -> {
+          tabs(new String[] {T.s("In color"), T.s("One ink")}, (int) v[1], n -> {
             v[1] = n;
             fields();
             apply(true);
           });
-          one(0, "Pontos", 3, 40, v[0] == 0 ? 8 : Math.max(3, Math.round(v[0] / d.scale())), d.scale(), "");
-          one(2, "Quanto", 0, 100, 100, .01f, "%");
+          one(0, T.s("Pixels"), 3, 40, v[0] == 0 ? 8 : Math.max(3, Math.round(v[0] / d.scale())), d.scale(), "");
+          one(2, T.s("How much"), 0, 100, 100, .01f, "%");
           break;
         case Engine.FRINGE:
-          tabs(new String[] {"Do centro", "Para um lado"}, v[3] > 0 ? 1 : 0, n -> {
+          tabs(new String[] {T.s("From the center"), T.s("To one side")}, v[3] > 0 ? 1 : 0, n -> {
             v[3] = n;
             fields();
             apply(true);
           });
           if (v[3] > 0) {
             aims = false;
-            one(1, "Para o lado", -60, 60, 8, d.scale(), " px");
-            one(2, "Para baixo", -60, 60, 0, d.scale(), " px");
+            one(1, T.s("Sideways"), -60, 60, 8, d.scale(), " px");
+            one(2, T.s("Downwards"), -60, 60, 0, d.scale(), " px");
           } else {
             v[1] = cx;
             v[2] = cy;
             aims = true;
-            one(0, "Força", 0, 100, 30, .01f, "%");
+            one(0, T.s("Strength"), 0, 100, 30, .01f, "%");
           }
           break;
       }
@@ -398,7 +398,7 @@ final class Tune {
       a.revealing = true;
       a.tool = Atelier.BRUSH;
       a.update();
-      a.hint("Pinte onde o ajuste deve aparecer. Aqui para terminar", "check", () -> {
+      a.hint(T.s("Paint where the adjustment should show. Here to finish"), "check", () -> {
         a.revealing = false;
         Engine.cloneFrom(d.doc, 0, 0, 0);
         a.hint(null);
@@ -468,7 +468,7 @@ final class Tune {
 
       Curve() {
         super(a);
-        setContentDescription("Curva");
+        setContentDescription(T.s("Curve"));
         for (int i = 0; i < 4; i++) all.add(new ArrayList<>(Arrays.asList(new float[] {0, 0}, new float[] {1, 1})));
       }
 
@@ -556,14 +556,14 @@ final class Tune {
   }
 
   private static final Object[][] MAPS = {
-    {"Brisa", new int[] {0xff1b1430, 0xff7a2f2c, 0xfff07f3c, 0xffffe7b8}},
-    {"Noite", new int[] {0xff070b1e, 0xff2a3a7c, 0xffb05bb0, 0xffffd9a0}},
-    {"Mata", new int[] {0xff0c1a14, 0xff2f6143, 0xffa9c866, 0xfffaf7c8}},
-    {"Mar", new int[] {0xff041421, 0xff0f4c6b, 0xff3fb0b8, 0xffe8fff7}},
-    {"Sépia", new int[] {0xff20140c, 0xff7a5333, 0xffd9b88a, 0xfffff6e2}},
-    {"Duas tintas", new int[] {0xff1d2f8f, 0xffff4d6d, 0xfffff4e6}},
-    {"Brasa", new int[] {0xff120308, 0xff8c1127, 0xffff6a1a, 0xffffe66b, 0xffffffff}},
-    {"Preto e branco", new int[] {0xff000000, 0xffffffff}}
+    {T.s("Brisa"), new int[] {0xff1b1430, 0xff7a2f2c, 0xfff07f3c, 0xffffe7b8}},
+    {T.s("Night"), new int[] {0xff070b1e, 0xff2a3a7c, 0xffb05bb0, 0xffffd9a0}},
+    {T.s("Forest"), new int[] {0xff0c1a14, 0xff2f6143, 0xffa9c866, 0xfffaf7c8}},
+    {T.s("Sea"), new int[] {0xff041421, 0xff0f4c6b, 0xff3fb0b8, 0xffe8fff7}},
+    {T.s("Sepia"), new int[] {0xff20140c, 0xff7a5333, 0xffd9b88a, 0xfffff6e2}},
+    {T.s("Two inks"), new int[] {0xff1d2f8f, 0xffff4d6d, 0xfffff4e6}},
+    {T.s("Ember"), new int[] {0xff120308, 0xff8c1127, 0xffff6a1a, 0xffffe66b, 0xffffffff}},
+    {T.s("Black and white"), new int[] {0xff000000, 0xffffffff}}
   };
 
   private int[] colors(int i) {
@@ -586,7 +586,7 @@ final class Tune {
   // ---- Pushing the ink ---------------------------------------------------------------------------------------------
 
   private final class Liquid extends Under {
-    private final String[] ways = {"Empurrar", "Girar", "Girar ao contrário", "Beliscar", "Inflar", "Cristais", "Desfazer aos poucos"};
+    private final String[] ways = {T.s("Push"), T.s("Twirl"), T.s("Twirl the other way"), T.s("Pinch"), T.s("Inflate"), T.s("Crystals"), T.s("Undo little by little")};
     private int way, size = 34, power = 55;
     private float x, y, px, py;
     private boolean on;
@@ -603,11 +603,11 @@ final class Tune {
       fill(h);
       k.put(in, h);
       k.gap(in, 6);
-      dial("Tamanho", 5, 100, size, "%", (n, up) -> {
+      dial(T.s("Size"), 5, 100, size, "%", (n, up) -> {
         size = n;
         s.invalidate();
       });
-      dial("Força", 1, 100, power, "%", (n, up) -> power = n);
+      dial(T.s("Strength"), 1, 100, power, "%", (n, up) -> power = n);
     }
 
     private void fill(HorizontalScrollView h) {
@@ -711,7 +711,7 @@ final class Tune {
       s.source = new float[] {a.d.w / 2f, a.d.h / 2f};
       a.revealing = true;
       s.invalidate();
-      a.hint("Arraste o anel para a origem e pinte. Aqui para terminar", "stamp", () -> {
+      a.hint(T.s("Drag the ring to the source and paint. Here to finish"), "stamp", () -> {
         s.source = null;
         a.revealing = false;
         Engine.cloneFrom(a.d.doc, 0, 0, 0);

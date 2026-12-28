@@ -1,10 +1,11 @@
 package os.cloudpanels.brisa;
 
 import android.graphics.*;
+import os.cloudpanels.cloude.T;
 
 /** The frames of a comic page, ready to be drawn in. */
 final class Pages {
-  static final String[] NAMES = {"Sem quadros", "4 quadros", "6 quadros", "Abertura e 3", "Coluna e 3", "3 faixas"};
+  static final String[] NAMES = {T.s("No panels"), T.s("4 panels"), T.s("6 panels"), T.s("Opening and 3"), T.s("Column and 3"), T.s("3 strips")};
 
   private Pages() {}
 

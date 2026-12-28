@@ -113,7 +113,7 @@ public final class Out {
 
   private static String clean(String s) {
     String t = s.replaceAll("[^a-zA-Z0-9 À-ÿ_-]", " ").replaceAll(" +", " ").trim();
-    return t.isEmpty() ? "Desenho" : t.length() > 60 ? t.substring(0, 60).trim() : t;
+    return t.isEmpty() ? T.s("Drawing") : t.length() > 60 ? t.substring(0, 60).trim() : t;
   }
 
   static File folder(int kind) {
@@ -137,10 +137,10 @@ public final class Out {
     String base = clean(title) + " " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     boolean[] stop = {false};
     Handler h = new Handler();
-    Kit.Sheet q = k.sheet("Exportando…");
-    TextView t = q.say("Preparando");
+    Kit.Sheet q = k.sheet(T.s("Exporting…"));
+    TextView t = q.say(T.s("Preparing"));
     boolean[] over = {false};
-    q.go("Cancelar", null, Kit.SECOND, () -> {});
+    q.go(T.s("Cancel"), null, Kit.SECOND, () -> {});
     q.dialog.setCanceledOnTouchOutside(false);
     q.onClose = () -> stop[0] |= !over[0];
     q.show();
@@ -171,7 +171,7 @@ public final class Out {
                 over[0] = true;
                 q.close();
                 if (a.isDestroyed() || stop[0]) return;
-                if (done == null) k.toast(bad instanceof OutOfMemoryError ? "Pouca memória para exportar isto. Feche e abra o desenho e tente de novo." : "Não foi possível exportar. Veja se há espaço no tablet.");
+                if (done == null) k.toast(bad instanceof OutOfMemoryError ? T.s("Not enough memory to export this. Close and open the drawing, then try again.") : T.s("Could not export. Check whether there is room on the tablet."));
                 else if (old) told(a, k, done, kind);
                 else ask(a, k, done, kind);
               });
@@ -181,10 +181,10 @@ public final class Out {
   /** It is there, and may go on to another device. */
   private static void told(Activity a, Kit k, File f, int kind) {
     MediaScannerConnection.scanFile(a, new String[] {f.getPath()}, new String[] {TYPES[kind]}, null);
-    Kit.Sheet q = k.sheet("Pronto");
-    q.say(f.getName() + "\n\nEstá em " + named(kind) + ", na memória do tablet.");
-    q.go("Enviar para outro aparelho", "share", Kit.MAIN, () -> send(a, k, Collections.singletonList(f), TYPES[kind]));
-    q.go("Fechar", null, Kit.SECOND, () -> {});
+    Kit.Sheet q = k.sheet(T.s("Done"));
+    q.say(T.s("{0}\n\nIt is in {1}, in the memory of the tablet.", f.getName(), named(kind)));
+    q.go(T.s("Send to another device"), "share", Kit.MAIN, () -> send(a, k, Collections.singletonList(f), TYPES[kind]));
+    q.go(T.s("Close"), null, Kit.SECOND, () -> {});
     q.show();
   }
 
@@ -198,9 +198,9 @@ public final class Out {
         for (File f : all) u.add(Uri.fromFile(f));
         i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, u);
       }
-      a.startActivity(Intent.createChooser(i, "Enviar por"));
+      a.startActivity(Intent.createChooser(i, T.s("Send with")));
     } catch (RuntimeException none) {
-      k.toast("O tablet não tem por onde enviar. O arquivo continua na pasta.");
+      k.toast(T.s("The tablet has no way to send it. The file is still in the folder."));
     }
   }
 
@@ -209,7 +209,7 @@ public final class Out {
     try {
       a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(TYPES[kind]).putExtra(Intent.EXTRA_TITLE, f.getName()), Atelier.EXPORT);
     } catch (ActivityNotFoundException e) {
-      k.toast("O aparelho não abriu a escolha da pasta.");
+      k.toast(T.s("The device did not open the folder chooser."));
     }
   }
 
@@ -234,19 +234,19 @@ public final class Out {
           }
           f.delete();
           boolean done = ok;
-          h.post(() -> k.toast(done ? "Exportado" : "Não foi possível guardar aí."));
+          h.post(() -> k.toast(done ? T.s("Exported") : T.s("Could not save it there.")));
         });
   }
 
   /** Each layer as a picture of its own, in a folder. */
   private static void layers(Atelier a) {
     if (Build.VERSION.SDK_INT > 22) {
-      a.k.toast("Neste Android, exporte em PSD para levar as camadas.");
+      a.k.toast(T.s("On this Android, export as PSD to take the layers."));
       return;
     }
     Work d = a.d;
     Handler h = a.handler;
-    a.busy("Exportando as camadas…");
+    a.busy(T.s("Exporting the layers…"));
     a.io.execute(
         () -> {
           List<File> all = new ArrayList<>();
@@ -266,16 +266,16 @@ public final class Out {
                 if (a.ended) return;
                 a.idle();
                 if (!done) {
-                  a.k.toast("Não foi possível exportar. Veja se há espaço no tablet.");
+                  a.k.toast(T.s("Could not export. Check whether there is room on the tablet."));
                   return;
                 }
                 String[] paths = new String[all.size()];
                 for (int i = 0; i < paths.length; i++) paths[i] = all.get(i).getPath();
                 MediaScannerConnection.scanFile(a, paths, null, null);
-                Kit.Sheet q = a.k.sheet("Pronto");
-                q.say(all.size() + (all.size() == 1 ? " camada" : " camadas") + " em " + named(LAYERS) + "/" + in.getName() + ".");
-                q.go("Enviar para outro aparelho", "share", Kit.MAIN, () -> send(a, a.k, all, "image/png"));
-                q.go("Fechar", null, Kit.SECOND, () -> {});
+                Kit.Sheet q = a.k.sheet(T.s("Done"));
+                q.say(T.s("{0} in {1}/{2}.", all.size() + (all.size() == 1 ? T.s(" layer") : T.s(" layers")), named(LAYERS), in.getName()));
+                q.go(T.s("Send to another device"), "share", Kit.MAIN, () -> send(a, a.k, all, "image/png"));
+                q.go(T.s("Close"), null, Kit.SECOND, () -> {});
                 q.show();
               });
         });

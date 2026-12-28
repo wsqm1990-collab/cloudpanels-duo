@@ -31,26 +31,25 @@ final class Mirror extends FrameLayout {
     setBackground(Ink.box(k.density, 0xfa172230, 14, 0xff35465c));
     setClickable(true);
     LinearLayout all = k.col();
-    LinearLayout top = k.pad(k.row(), 4, 2, 2, 2);
+    LinearLayout top = k.pad(new Bar(), 4, 2, 2, 2);
     tabs = k.row();
     k.add(top, tabs, -2, -2);
     k.push(top);
-    k.add(top, a.icon("fliph", "Espelhar a referência", v -> {
+    k.add(top, a.icon("fliph", T.s("Mirror the reference"), v -> {
       flipped = !flipped;
       place();
     }), 34, 36);
-    k.add(top, a.icon("close", "Fechar a referência", v -> a.mirror(false)), 34, 36);
+    k.add(top, a.icon("close", T.s("Close the reference"), v -> a.mirror(false)), 34, 36);
     k.add(all, top, -1, 40);
     look = new Look();
     k.add(all, look, -1, 0, 1);
     addView(all, new LayoutParams(-1, -1));
-    drag(top);
     names();
     // The corner that makes it larger.
     ImageView corner = new ImageView(a);
     corner.setImageDrawable(k.glyph("corner", 16, 0xb0dfe7f2));
     corner.setScaleType(ImageView.ScaleType.CENTER);
-    corner.setContentDescription("Tamanho da referência");
+    corner.setContentDescription(T.s("Reference size"));
     addView(corner, new LayoutParams(k.dp(34), k.dp(34), Gravity.RIGHT | Gravity.BOTTOM));
     size(corner);
     fresh();
@@ -58,7 +57,7 @@ final class Mirror extends FrameLayout {
 
   private void names() {
     tabs.removeAllViews();
-    tabs.addView(k.tabs(new String[] {"Folha", "Imagem"}, null, which, n -> {
+    tabs.addView(k.tabs(new String[] {T.s("Canvas"), T.s("Image")}, null, which, n -> {
       if (n == 1 && (picture == null || which == 1)) {
         a.back = this::brought;
         a.ask("image/*", Atelier.MIRROR);
@@ -83,7 +82,7 @@ final class Mirror extends FrameLayout {
       a.handler.post(() -> {
         if (a.ended) return;
         if (got == null) {
-          k.toast("Não foi possível abrir esta imagem.");
+          k.toast(T.s("Could not open this image."));
           return;
         }
         picture = got;
@@ -146,7 +145,7 @@ final class Mirror extends FrameLayout {
 
     Look() {
       super(a);
-      setContentDescription("Referência");
+      setContentDescription(T.s("Reference"));
       pinch = new ScaleGestureDetector(a, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
         public boolean onScale(ScaleGestureDetector s) {
           zoom = Math.max(1, Math.min(8, zoom * s.getScaleFactor()));
@@ -169,7 +168,7 @@ final class Mirror extends FrameLayout {
         p.setTypeface(k.medium);
         p.setTextSize(k.dp(12.5f));
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText("Toque em Imagem para escolher", getWidth() / 2f, getHeight() / 2f, p);
+        c.drawText(T.s("Touch Image to choose"), getWidth() / 2f, getHeight() / 2f, p);
       }
       if (picked) {
         float r = k.dp(20), cy = Math.max(r * 1.2f, y - k.dp(46));
@@ -234,22 +233,39 @@ final class Mirror extends FrameLayout {
 
   // ---- Where it is ---------------------------------------------------------------------------------------
 
-  private void drag(View by) {
-    float[] at = new float[4];
-    by.setOnTouchListener((v, e) -> {
-      LayoutParams lp = (LayoutParams) getLayoutParams();
-      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-        at[0] = e.getRawX();
-        at[1] = e.getRawY();
-        at[2] = lp.leftMargin;
-        at[3] = lp.topMargin;
-      } else if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
-        lp.leftMargin = Math.round(at[2] + e.getRawX() - at[0]);
-        lp.topMargin = Math.round(at[3] + e.getRawY() - at[1]);
+  /** The window goes with its bar, even when the finger starts on a button of it: in some languages they take the whole bar. */
+  private final class Bar extends LinearLayout {
+    private float x, y;
+    private int left, up;
+
+    Bar() {
+      super(a);
+      setGravity(Gravity.CENTER_VERTICAL);
+    }
+
+    private void down(MotionEvent e) {
+      FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) Mirror.this.getLayoutParams();
+      x = e.getRawX();
+      y = e.getRawY();
+      left = lp.leftMargin;
+      up = lp.topMargin;
+    }
+
+    public boolean onInterceptTouchEvent(MotionEvent e) {
+      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) down(e);
+      return e.getActionMasked() == MotionEvent.ACTION_MOVE && Math.hypot(e.getRawX() - x, e.getRawY() - y) > k.dp(9);
+    }
+
+    public boolean onTouchEvent(MotionEvent e) {
+      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) down(e);
+      else if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) Mirror.this.getLayoutParams();
+        lp.leftMargin = Math.round(left + e.getRawX() - x);
+        lp.topMargin = Math.round(up + e.getRawY() - y);
         keep(lp);
       } else save();
       return true;
-    });
+    }
   }
 
   private void size(View by) {

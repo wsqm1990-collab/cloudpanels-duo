@@ -47,10 +47,10 @@ async function ia(req, res) {
   await new Promise(r => setTimeout(r, 700));
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
   const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
-  if (/à mão/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
+  if (/\[vazio\]|"itens"/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
     const im = last.find(b => b.type === 'image').source; s.folhas = (s.folhas || 0) + 1; fs.writeFileSync(`test-out/ia-folha-${s.folhas}.${im.media_type.split('/')[1]}`, Buffer.from(im.data, 'base64')); fs.writeFileSync(`test-out/ia-pedido-${s.folhas}.txt`, pedido);
-    if (/^Transcreva/.test(pedido)) return reply('end_turn', { type: 'text', text: s.escrita || 'Levar os exames\nRua das Flores, 120' });
-    const hoje = Date.parse(/Hoje é .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1]), aberto = /folha aberta é a de .*?\((\d{4}-\d\d-\d\d)\)/.exec(pedido)[1], em = n => new Date(hoje + n * 864e5).toISOString().slice(0, 10), quinta = (11 - new Date(hoje).getUTCDay()) % 7 || 7;
+    if (!/"itens"/.test(pedido)) return reply('end_turn', { type: 'text', text: s.escrita || 'Levar os exames\nRua das Flores, 120' });
+    const datas = [...pedido.matchAll(/\((\d{4}-\d\d-\d\d)\)/g)].map(m => m[1]), hoje = Date.parse(datas[0]), aberto = datas[1], em = n => new Date(hoje + n * 864e5).toISOString().slice(0, 10), quinta = (11 - new Date(hoje).getUTCDay()) % 7 || 7;
     const itens = s.agenda === 'varios' ? [{ titulo: 'Feira', dia: em(2), hora: '09:00', ate: '', repete: 'semana', nota: '', tarefa: false }, { titulo: 'Aniversário da mãe', dia: em(12), hora: '', ate: '', repete: 'ano', nota: '', tarefa: false }, { titulo: 'Pagar a luz', dia: '', hora: '', ate: '', repete: '', nota: '', tarefa: true }] : s.agenda === 'nenhum' ? [] : [{ titulo: 'Dentista', dia: em(quinta), hora: '15:00', ate: '', repete: '', nota: 'Levar os exames', tarefa: false }];
     return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
   }
@@ -58,7 +58,7 @@ async function ia(req, res) {
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];
   if (!results) return reply('tool_use', { type: 'text', text: 'Vou olhar.' }, { type: 'tool_use', id: 't1', name: 'search_library', input: { query: 'Série Longa' } });
-  if (/ordem/i.test(first) && !results.includes('Cartão mostrado')) return reply('tool_use', { type: 'tool_use', id: 't2', name: 'propose_collection', input: { name: 'Série Longa em ordem', order: [...refs.slice(0, 4).map(ref => ({ ref })), { missing: 'Série Longa #13' }] } });
-  if (results.includes('Cartão mostrado')) return reply('end_turn', { type: 'text', text: 'Montei a ordem da **Série Longa** com o que você tem. Falta só a edição 13. É só conferir e confirmar no cartão.' });
+  if (/ordem|order|orden|ordre|ordine|reihenfolge/i.test(first) && !/Cartão mostrado|Card shown|Tarjeta mostrada|Carte affichée|Scheda mostrata|Karte angezeigt/.test(results)) return reply('tool_use', { type: 'tool_use', id: 't2', name: 'propose_collection', input: { name: 'Série Longa em ordem', order: [...refs.slice(0, 4).map(ref => ({ ref })), { missing: 'Série Longa #13' }] } });
+  if (/Cartão mostrado|Card shown|Tarjeta mostrada|Carte affichée|Scheda mostrata|Karte angezeigt/.test(results)) return reply('end_turn', { type: 'text', text: 'Montei a ordem da **Série Longa** com o que você tem. Falta só a edição 13. É só conferir e confirmar no cartão.' });
   return reply('end_turn', { type: 'text', text: `Para agora, eu iria de [[${refs[0]}]]: começa leve e pega ritmo rápido.\n\nDepois:\n- [[${refs[1]}]]\n- [[${refs[2]}]]\n\nVocê tem as **doze edições**, então dá para ler de uma vez.` });
 }

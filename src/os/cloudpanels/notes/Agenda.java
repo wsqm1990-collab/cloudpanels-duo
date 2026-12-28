@@ -59,14 +59,14 @@ final class Agenda {
   View view() {
     boolean narrow = k.width() < 460;
     LinearLayout v = k.col();
-    LinearLayout mine = a.head(v, "Agenda", null);
-    k.add(mine, k.icon("find", "Procurar", 22, Ink.MUTED, 0, a::find), 46, 46);
+    LinearLayout mine = a.head(v, T.s("Planner"), null);
+    k.add(mine, k.icon("find", T.s("Search"), 22, Ink.MUTED, 0, a::find), 46, 46);
     k.gap(mine, 2);
-    k.add(mine, k.icon("pen", "Marcar com a caneta", 22, Ink.SKY, 0x1c8fd3ff, () -> a.quill(at, "", a::wrote, () -> new Editor(a).fresh(at, -1))), 46, 44);
+    k.add(mine, k.icon("pen", T.s("Plan with the pen"), 22, Ink.SKY, 0x1c8fd3ff, () -> a.quill(at, "", a::wrote, () -> new Editor(a).fresh(at, -1))), 46, 44);
     k.gap(mine, 8);
-    k.add(mine, k.button(narrow ? "" : "Marcar", "plus", Kit.MAIN, () -> new Editor(a).fresh(at, -1)), -2, 44).setContentDescription("Marcar");
+    k.add(mine, k.button(narrow ? "" : T.s("Add~3"), "plus", Kit.MAIN, () -> new Editor(a).fresh(at, -1)), -2, 44).setContentDescription(T.s("Add~3"));
     LinearLayout r = k.pad(k.row(), narrow ? 8 : 16, 4, narrow ? 10 : 20, 10);
-    k.add(r, k.icon("previous", "Antes", 20, Ink.TEXT, 0, () -> move(-1)), 38, 44);
+    k.add(r, k.icon("previous", T.s("Before"), 20, Ink.TEXT, 0, () -> move(-1)), 38, 44);
     TextView t = k.one(k.strong(name(), narrow ? 15 : 17, Ink.TEXT));
     t.setGravity(Gravity.CENTER);
     k.act(t, () -> Editor.pick(k, at, d -> {
@@ -76,17 +76,17 @@ final class Agenda {
     }));
     t.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
     k.add(r, t, 0, 44, 1);
-    k.add(r, k.icon("next", "Depois", 20, Ink.TEXT, 0, () -> move(1)), 38, 44);
+    k.add(r, k.icon("next", T.s("Later"), 20, Ink.TEXT, 0, () -> move(1)), 38, 44);
     k.gap(r, 6);
     if (at != Days.today() || narrow) {
-      k.add(r, k.chip("Hoje", at == Days.today(), () -> {
+      k.add(r, k.chip(T.s("Today"), at == Days.today(), () -> {
         at = Days.today();
         scrolled = -1;
         a.show();
       }), -2, 40);
       k.gap(r, 8);
     }
-    LinearLayout tabs = k.tabs(new String[] {"Dia", "Semana", "Mês"}, null, mode, n -> {
+    LinearLayout tabs = k.tabs(new String[] {T.s("Day"), T.s("Week"), T.s("Month")}, null, mode, n -> {
       set(n);
       a.show();
     });
@@ -103,23 +103,17 @@ final class Agenda {
   }
 
   private String name() {
-    int[] d = Days.date(at), t = Days.date(Days.today());
-    if (mode == MONTH) return big(Days.MONTHS[d[1] - 1]) + " de " + d[0];
+    int[] d = Days.date(at);
+    if (mode == MONTH) return big(Days.monthly(d[0], d[1]));
     if (mode == WEEK) {
-      int[] f = Days.date(sunday(at)), l = Days.date(sunday(at) + 6);
-      String year = l[0] == t[0] ? "" : " de " + l[0];
-      if (f[1] != l[1]) return f[2] + " " + Days.MONTHS[f[1] - 1].substring(0, 3) + " a " + l[2] + " " + Days.MONTHS[l[1] - 1].substring(0, 3) + year;
-      return f[2] + " a " + l[2] + " de " + Days.MONTHS[l[1] - 1] + year;
+      int[] f = Days.date(Days.begin(at)), l = Days.date(Days.begin(at) + 6);
+      return Days.yearly(f[1] != l[1] ? T.s("{1} {0} to {3} {2}", f[2], Days.MON[f[1] - 1], l[2], Days.MON[l[1] - 1]) : T.s("{2} {0} to {1}", f[2], l[2], Days.MONTHS[l[1] - 1]), l[0]);
     }
-    return big(Days.whole(at)) + (d[0] == t[0] ? "" : " de " + d[0]);
+    return Days.yearly(big(Days.whole(at)), d[0]);
   }
 
   static String big(String s) {
     return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-  }
-
-  private static int sunday(int d) {
-    return d - Days.week(d);
   }
 
   private static final int DAYOFF = 0xffff9f8f;
@@ -137,11 +131,12 @@ final class Agenda {
 
   private View month() {
     int[] d = Days.date(at);
-    int first = Days.of(d[0], d[1], 1), start = first - Days.week(first), rows = (Days.week(first) + Days.month(d[0], d[1]) + 6) / 7;
+    int first = Days.of(d[0], d[1], 1), start = Days.begin(first), rows = (first - start + Days.month(d[0], d[1]) + 6) / 7;
     LinearLayout v = k.pad(k.col(), k.width() < 460 ? 6 : 14, 0, k.width() < 460 ? 6 : 14, 10);
     LinearLayout h = k.row();
     for (int i = 0; i < 7; i++) {
-      TextView t = k.strong(Days.SHORT[i], 12, i == 0 || i == 6 ? Ink.DIM : Ink.MUTED);
+      int w = (i + Days.FIRST) % 7;
+      TextView t = k.strong(Days.SHORT[w], 12, w == 0 || w == 6 ? Ink.DIM : Ink.MUTED);
       t.setGravity(Gravity.CENTER);
       k.add(h, t, 0, 24, 1);
     }
@@ -211,9 +206,21 @@ final class Agenda {
       w.setTextSize(10.5f * u);
       float line = 15.5f * u;
       if (feast != null && y + line < high) {
+        // In two lines when it does not fit in one, and a little smaller for a long word.
         w.setColor(in ? 0xccff9f8f : 0x66ff9f8f);
-        c.drawText(cut(feast, wide - 2 * x + 4 * u), x, y + 11 * u, w);
-        y += line;
+        float room = wide - 2 * x + 4 * u;
+        int b = -1;
+        if (w.measureText(feast) > room) {
+          b = feast.lastIndexOf(' ', w.breakText(feast, true, room, null));
+          if (b < 1) b = feast.indexOf(' ');
+        }
+        for (String s : b < 1 ? new String[] {feast} : new String[] {feast.substring(0, b), feast.substring(b + 1)}) {
+          if (y + line >= high) break;
+          w.setTextSize(10.5f * u * Math.max(.78f, Math.min(1, room / w.measureText(s))));
+          c.drawText(cut(s, room), x, y + 11 * u, w);
+          w.setTextSize(10.5f * u);
+          y += s.length() == feast.length() || feast.endsWith(s) ? line : 12.5f * u;
+        }
       }
       for (int i = 0; i < all.size(); i++) {
         if (y + line * (i < all.size() - 1 ? 2 : 1) > high - 2 * u) {
@@ -247,7 +254,7 @@ final class Agenda {
 
   private View week() {
     boolean land = k.land();
-    int columns = land ? 4 : 2, from = sunday(at);
+    int columns = land ? 4 : 2, from = Days.begin(at);
     LinearLayout v = k.pad(k.col(), 14, 0, 14, 12);
     LinearLayout r = null;
     for (int i = 0; i < 8; i++) {
@@ -279,7 +286,7 @@ final class Agenda {
     List<Store.Item> all = store.day(d);
     int most = k.land() ? 7 : 5;
     for (int i = 0; i < Math.min(all.size(), all.size() > most ? most - 1 : most); i++) k.put(c, small(all.get(i), d));
-    if (all.size() > most) k.put(c, k.text("mais " + (all.size() - most + 1), 12, Ink.DIM));
+    if (all.size() > most) k.put(c, k.text(T.s("{0} more", all.size() - most + 1), 12, Ink.DIM));
     c.setContentDescription(Days.whole(d));
     k.act(c, () -> {
       day(d);
@@ -315,7 +322,7 @@ final class Agenda {
     v.setImageDrawable(k.glyph("list", 18, 0xff7fe0c3));
     k.add(h, v, 20, 24);
     k.gap(h, 8);
-    k.add(h, k.strong("Listas", 15, Ink.TEXT), 0, -2, 1);
+    k.add(h, k.strong(T.s("Lists"), 15, Ink.TEXT), 0, -2, 1);
     k.put(c, h);
     k.gap(c, 7);
     int n = 0;
@@ -330,9 +337,9 @@ final class Agenda {
         k.add(r, k.one(k.text(q.text, 13, Ink.TEXT)), 0, -2, 1);
         k.put(c, r);
       }
-    if (n == 0) k.put(c, k.text("Nada para riscar", 13, Ink.DIM));
+    if (n == 0) k.put(c, k.text(T.s("Nothing to cross off"), 13, Ink.DIM));
     k.act(c, () -> a.go(Planner.LISTS));
-    c.setContentDescription("Listas");
+    c.setContentDescription(T.s("Lists"));
     return c;
   }
 
@@ -427,7 +434,7 @@ final class Agenda {
     v.setScaleType(ImageView.ScaleType.CENTER);
     if (ok) v.setImageDrawable(k.glyph("check", 15, Ink.ONLIME));
     v.setBackground(Ink.touch(k.density, ok ? i.color : 0x00101010, 7, i.color));
-    v.setContentDescription((ok ? "Feito: " : "Por fazer: ") + i.title);
+    v.setContentDescription((ok ? T.s("Done: ") : T.s("To do: ")) + i.title);
     k.act(v, () -> store.tick(i, d, !ok));
     v.setLayoutParams(new LinearLayout.LayoutParams(k.dp(25), k.dp(25)));
     return v;
@@ -467,7 +474,7 @@ final class Agenda {
       if (e.getActionMasked() == MotionEvent.ACTION_DOWN) y0[0] = e.getY();
       return false;
     });
-    f.setContentDescription("Horários do dia");
+    f.setContentDescription(T.s("Hours of the day"));
     k.act(f, () -> new Editor(a).fresh(at, Math.max(0, Math.min(23 * 60 + 30, (int) ((y0[0] - k.dp(8)) / k.dp(HOUR) * 2) * 30))));
     // Those that meet at the same time share the width.
     int width = k.width() < 460 ? k.width() - 24 : (int) ((k.width() - (k.land() ? 92 : 0) - 46) * (k.land() ? 1.5f / 2.5f : 1.36f / 2.36f));
@@ -553,7 +560,7 @@ final class Agenda {
     v.setImageDrawable(k.glyph("pen", 19, 0xff6f5d33));
     k.add(h, v, 20, 22);
     k.gap(h, 8);
-    k.add(h, k.one(k.strong("Página do dia", 14.5f, 0xff3b3322)), 0, -2, 1);
+    k.add(h, k.one(k.strong(T.s("Page of the day"), 14.5f, 0xff3b3322)), 0, -2, 1);
     k.put(c, h);
     if (any && low == 0) {
       Bitmap b = BitmapFactory.decodeFile(look.getPath());
@@ -573,10 +580,10 @@ final class Agenda {
         }
       }, -1, 0, 1);
       k.gap(c, 8);
-      k.put(c, k.text("Toque para escrever à mão", 13, 0xff8a7a55));
+      k.put(c, k.text(T.s("Touch to write by hand"), 13, 0xff8a7a55));
     }
     f.addView(c, new FrameLayout.LayoutParams(-1, low > 0 ? k.dp(low) : -1));
-    f.setContentDescription("Página do dia");
+    f.setContentDescription(T.s("Page of the day"));
     k.act(f, () -> write(at));
     return f;
   }

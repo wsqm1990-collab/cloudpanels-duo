@@ -12,8 +12,8 @@ import os.cloudpanels.duo.lite.R;
 /** The library as in CloudPanels: its five parts, its folders, its shelves and its collections. */
 final class Hall implements Library.Heard, Grid.Taps {
   static final int LIBRARY = 0, READING = 1, COLLECTIONS = 2, ASSISTANT = 3, SETTINGS = 4;
-  private static final String[] NAMES = {"Biblioteca", "Leitura", "Coleções", "Assistente", "Ajustes"}, ICONS = {"library", "reading", "collections", "assistant", "settings"};
-  private static final String[] SORTS = {"Título", "Lidas recentemente", "Série", "Editora", "Ano", "Tamanho"}, GROUPS = {"Sem agrupar", "Por série", "Por editora", "Por ano", "Por pasta"};
+  private static final String[] NAMES = {T.s("Library"), T.s("Reading"), T.s("Collections"), T.s("Assistant"), T.s("Settings")}, ICONS = {"library", "reading", "collections", "assistant", "settings"};
+  private static final String[] SORTS = {T.s("Title"), T.s("Recently read"), T.s("Series"), T.s("Publisher"), T.s("Year"), T.s("Size")}, GROUPS = {T.s("No grouping"), T.s("By series"), T.s("By publisher"), T.s("By year"), T.s("By folder")};
   static final int FOLDERS = 0, ALL = 1, FAVORITES = 2, LATER = 3, HERE = 4;
 
   final Home a;
@@ -84,7 +84,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     name.setSpan(new Face(k.semi), 0, 5, 0);
     k.add(brand, k.one(k.text(name, narrow() ? 19 : 22, Ink.TEXT)), -2, -2);
     k.act(brand, a::finish);
-    brand.setContentDescription("CloudPanels. Voltar ao início.");
+    brand.setContentDescription(T.s("CloudPanels. Back to the start."));
     k.add(top, brand, -2, 46);
     if (k.land()) k.add(top, search(), 0, -2, 1);
     else k.push(top);
@@ -94,7 +94,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.add(top, bits, -2, -2);
       k.gap(top, 14);
     }
-    k.add(top, k.button(narrow() ? "+" : "+  Adicionar", Kit.MAIN, () -> a.links.add()), -2, 44).setContentDescription("Adicionar quadrinhos");
+    k.add(top, k.button(narrow() ? "+" : T.s("+  Add"), Kit.MAIN, () -> a.links.add()), -2, 44).setContentDescription(T.s("Add comics"));
     k.put(frame, top);
     if (!k.land()) k.put(frame, search());
     k.rule(frame);
@@ -134,7 +134,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.add(box, glass, 20, 20);
     k.gap(box, 11);
     search = new EditText(a);
-    search.setHint(narrow() ? "Buscar…" : "Buscar títulos, editoras, personagens…");
+    search.setHint(narrow() ? T.s("Search…") : T.s("Search titles, publishers, characters…"));
     search.setHintTextColor(0xff8b9aad);
     search.setTextColor(Ink.TEXT);
     search.setTypeface(k.regular);
@@ -146,7 +146,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
     search.setText(query);
     k.add(box, search, 0, 46, 1);
-    wipe = k.icon("close", "Limpar a busca", 18, Ink.MUTED, 0, () -> search.setText(""));
+    wipe = k.icon("close", T.s("Clear the search"), 18, Ink.MUTED, 0, () -> search.setText(""));
     wipe.setVisibility(query.isEmpty() ? View.INVISIBLE : View.VISIBLE);
     k.add(box, wipe, 44, 44);
     k.add(r, box, 0, 48, 1);
@@ -322,7 +322,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     c.setGravity(Gravity.CENTER_HORIZONTAL);
     k.add(c, new ProgressBar(a), 46, 46);
     k.gap(c, 14);
-    k.add(c, k.text(String.format(new Locale("pt", "BR"), "Organizando %,d quadrinhos…", q.stock.all.size()), 14.5f, Ink.MUTED), -2, -2);
+    k.add(c, k.text(String.format(T.locale, T.s("Organizing %,d comics…"), q.stock.all.size()), 14.5f, Ink.MUTED), -2, -2);
     content.addView(c, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
     drawn = "";
   }
@@ -611,7 +611,7 @@ final class Hall implements Library.Heard, Grid.Taps {
           if (x.missing.isEmpty()) all++;
           add(p, q.stock.find(x));
         }
-        p.note = many(all) + (o.ordered ? " na ordem" : "");
+        p.note = many(all) + (o.ordered ? T.s(" in the order") : "");
         f.theirs.add(p);
       }
   }
@@ -726,8 +726,8 @@ final class Hall implements Library.Heard, Grid.Taps {
       StringBuilder s = new StringBuilder();
       for (Library.Root r : lib.used())
         if (!r.state.isEmpty() && !(Account.over && r.mine())) s.append(s.length() == 0 ? "" : "\n").append(lib.used().size() > 1 && r.mega() ? r.name + ": " : "").append(r.state);
-      if (!lib.loaded) s.append("Abrindo a biblioteca…");
-      if (Account.over) s.append(s.length() == 0 ? "" : "\n").append("O MEGA encerrou a entrada deste tablet. Toque aqui para entrar de novo.");
+      if (!lib.loaded) s.append(T.s("Opening the library…"));
+      if (Account.over) s.append(s.length() == 0 ? "" : "\n").append(T.s("MEGA ended this tablet's sign-in. Touch here to sign in again."));
       state.setText(s);
       state.setTextColor(Account.over ? Ink.WARM : Ink.DIM);
       state.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
@@ -749,10 +749,10 @@ final class Hall implements Library.Heard, Grid.Taps {
       }
     saving.setText(
         all.isEmpty()
-            ? "Tudo salvo no tablet."
+            ? T.s("Everything saved on the tablet.")
             : now == null
-                ? all.size() + (all.size() == 1 ? " HQ não foi salva." : " HQs não foram salvas.") + " Toque para ver."
-                : (left == 1 ? "Salvando 1 HQ" : "Salvando " + left + " HQs") + "   ·   " + (now.why.isEmpty() ? now.percent() + "%" : now.why) + "\n" + now.file.name);
+                ? T.s("{0} Touch to see.", all.size() + (all.size() == 1 ? T.s(" comic was not saved.") : T.s(" comics were not saved.")))
+                : (left == 1 ? T.s("Saving 1 comic") : T.s("Saving {0} comics", left)) + "   ·   " + (now.why.isEmpty() ? now.percent() + "%" : now.why) + "\n" + now.file.name);
   }
 
   // ---- Heads ----------------------------------------------------------------------------------
@@ -762,7 +762,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     if (k.land()) about = null;
     k.gap(h, k.land() ? 12 : 18);
     if (!k.land()) {
-      k.put(h, k.eyebrow("Seu universo de quadrinhos"));
+      k.put(h, k.eyebrow(T.s("Your comics universe")));
       k.gap(h, 9);
     }
     LinearLayout r = k.row();
@@ -807,7 +807,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   }
 
   static String many(int n) {
-    return n + (n == 1 ? " quadrinho" : " quadrinhos");
+    return n + (n == 1 ? T.s(" comic") : T.s(" comics"));
   }
 
   // ---- Library ---------------------------------------------------------------------------------
@@ -827,15 +827,15 @@ final class Hall implements Library.Heard, Grid.Taps {
     if (folders && all > 0) k.add(beside, views(), -2, -2);
     if (!in.isEmpty() && !shop) {
       if (beside.getChildCount() > 0) k.gap(beside, 9);
-      k.add(beside, small(picked != null ? "Pronto" : "Selecionar", () -> {
+      k.add(beside, small(picked != null ? T.s("Done") : T.s("Select"), () -> {
         picked = picked != null ? null : new HashSet<String>();
         again();
       }), -2, -2);
     }
-    if (finding) h = head("Busca", "“" + query + "” em toda a biblioteca.", null);
-    else h = head("Biblioteca", mode == FOLDERS ? "Suas pastas, do jeito que você organizou no MEGA." : "Cada história, exatamente onde você parou.", beside);
+    if (finding) h = head(T.s("Search~2"), T.s("“{0}” across the whole library.", query), null);
+    else h = head(T.s("Library"), mode == FOLDERS ? T.s("Your folders, the way you organized them in MEGA.") : T.s("Every story, exactly where you left off."), beside);
     if (!finding) {
-      String[] names = {"Pastas", "Todas as histórias   " + all, "Favoritos   " + f.favorites, "Ler depois   " + f.later, "No tablet   " + f.here};
+      String[] names = {T.s("Folders"), T.s("All stories   {0}", all), T.s("Favorites   {0}", f.favorites), T.s("Read later   {0}", f.later), T.s("On the tablet   {0}", f.here)};
       k.put(h, along(k.tabs(names, new String[] {"folder", null, "heart", "reading", "tablet"}, mode, n -> {
         keepSpot();
         mode(n);
@@ -859,7 +859,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       if (lib.loaded && lib.empty()) welcome(h);
       if (last == null && all == 1) last = q.stock.all.get(0);
       if (last != null) {
-        hero(h, last, a.active(last) ? "Continuar lendo" : "Comece por aqui", null);
+        hero(h, last, a.active(last) ? T.s("Keep reading") : T.s("Start here"), null);
         k.gap(h, 18);
       }
     }
@@ -874,13 +874,13 @@ final class Hall implements Library.Heard, Grid.Taps {
     if (!in.isEmpty()) filters(h, f);
     Grid g = new Grid(a, room(), this);
     g.picked = picked;
-    for (Stack.Pile p : f.piles) p.note = many(p.count) + (p.done == p.count ? "   ·   tudo lido" : "");
+    for (Stack.Pile p : f.piles) p.note = many(p.count) + (p.done == p.count ? T.s("   ·   all read") : "");
     if (!f.piles.isEmpty() && !asked) {
-      if (path.isEmpty() || !out.isEmpty()) g.words(path.isEmpty() ? "Pastas" : "Nesta pasta", f.piles.size() + (f.piles.size() == 1 ? " pasta" : " pastas"));
+      if (path.isEmpty() || !out.isEmpty()) g.words(path.isEmpty() ? T.s("Folders") : T.s("In this folder"), f.piles.size() + (f.piles.size() == 1 ? T.s(" folder") : T.s(" folders")));
       g.piles(f.piles);
     }
     if (!out.isEmpty() || !in.isEmpty() || finding) {
-      if (f.sets != null) for (Bunch s : f.sets) g.words(s.name.isEmpty() ? "Não informado" : s.name, many(s.books.size())).books(s.books);
+      if (f.sets != null) for (Bunch s : f.sets) g.words(s.name.isEmpty() ? T.s("Not given") : s.name, many(s.books.size())).books(s.books);
       else {
         if (!out.isEmpty()) g.words(many(out.size()), finding ? null : from());
         g.books(out);
@@ -894,7 +894,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   private View views() {
     LinearLayout r = k.pad(k.row(), 3, 3);
     r.setBackground(Ink.box(k.density, Ink.DEEP, 10, 0xff303d50));
-    String[] icons = {"grid", "rack"}, names = {"Ver em grade", "Ver como estante"};
+    String[] icons = {"grid", "rack"}, names = {T.s("View as a grid"), T.s("View as a shelf")};
     for (int i = 0; i < 2; i++) {
       boolean mine = i == 1, on = racks == mine;
       ImageView v = new ImageView(a);
@@ -916,17 +916,17 @@ final class Hall implements Library.Heard, Grid.Taps {
   /** The library as the shelves of a comic shop. */
   private void shop(LinearLayout h, Found f) {
     Grid g = new Grid(a, room(), this);
-    if (f.now.size() > 1) g.rack("Continuar lendo", many(f.now.size() - 1), "Ver tudo", f.now.subList(1, f.now.size()), () -> go(READING));
-    if (!f.next.isEmpty()) g.rack("Próxima leitura", null, null, f.next, null);
+    if (f.now.size() > 1) g.rack(T.s("Keep reading"), many(f.now.size() - 1), T.s("See all"), f.now.subList(1, f.now.size()), () -> go(READING));
+    if (!f.next.isEmpty()) g.rack(T.s("Next read"), null, null, f.next, null);
     if (!f.out.isEmpty())
-      g.rack("Nesta pasta", many(f.out.size()), "Ver tudo", f.out, () -> {
+      g.rack(T.s("In this folder"), many(f.out.size()), T.s("See all"), f.out, () -> {
         keepSpot();
         racks = false;
         a.p.edit().putBoolean("estante", false).apply();
         fill();
       });
     for (Stack.Pile p : f.piles)
-      g.rack(p.name, many(p.count) + (p.done == p.count ? "   ·   todas lidas" : p.done > 0 ? "   ·   " + p.done + (p.done == 1 ? " lida" : " lidas") : ""), "Abrir pasta", p.front, () -> open(p));
+      g.rack(p.name, many(p.count) + (p.done == p.count ? T.s("   ·   all read~2") : p.done > 0 ? "   ·   " + p.done + (p.done == 1 ? T.s(" read") : T.s(" read~2")) : ""), T.s("Open folder"), p.front, () -> open(p));
     body(g, h);
   }
 
@@ -935,16 +935,16 @@ final class Hall implements Library.Heard, Grid.Taps {
     LinearLayout box = k.card();
     box.setGravity(Gravity.CENTER_HORIZONTAL);
     k.pad(box, 24, 26);
-    TextView t = k.strong(finding || asked ? "Nenhuma história encontrada" : mode == FAVORITES ? "Nenhum favorito ainda" : mode == LATER ? "Nada guardado para depois" : "Nenhuma HQ salva aqui", 16, Ink.TEXT);
+    TextView t = k.strong(finding || asked ? T.s("No stories found") : mode == FAVORITES ? T.s("No favorites yet") : mode == LATER ? T.s("Nothing saved for later") : T.s("No comics saved here"), 16, Ink.TEXT);
     t.setGravity(Gravity.CENTER);
     k.put(box, t);
     k.gap(box, 7);
-    TextView v = k.text(finding ? "Tente outra palavra." : asked ? "Tente mudar os filtros." : mode == HERE ? "Toque nos três pontos de uma HQ e em Salvar no tablet para ler sem internet." : "Toque nos três pontos de uma HQ para marcar.", 14, Ink.MUTED);
+    TextView v = k.text(finding ? T.s("Try another word.") : asked ? T.s("Try changing the filters.") : mode == HERE ? T.s("Touch the three dots on a comic and then Save on the tablet to read without internet.") : T.s("Touch the three dots on a comic to mark it."), 14, Ink.MUTED);
     v.setGravity(Gravity.CENTER);
     k.put(box, v);
     if (asked) {
       k.gap(box, 14);
-      k.add(box, k.button("Limpar filtros", Kit.SECOND, this::plain), -2, -2);
+      k.add(box, k.button(T.s("Clear filters"), Kit.SECOND, this::plain), -2, -2);
     }
     k.put(h, box);
     k.gap(h, 14);
@@ -967,14 +967,14 @@ final class Hall implements Library.Heard, Grid.Taps {
   /** Until there is anything to read. */
   private void welcome(LinearLayout h) {
     LinearLayout c = k.card();
-    k.put(c, k.title("Um universo inteiro.\nSempre ao seu alcance.", 24));
+    k.put(c, k.title(T.s("A whole universe.\nAlways within reach."), 24));
     k.gap(c, 9);
-    k.put(c, k.text("Entre no seu MEGA e escolha uma pasta, ou traga uma pasta do cartão. Sua página estará esperando quando você voltar.", 14.5f, Ink.MUTED));
+    k.put(c, k.text(T.s("Sign in to your MEGA and choose a folder, or bring a folder from the card. Your page will be waiting when you come back."), 14.5f, Ink.MUTED));
     k.gap(c, 16);
     LinearLayout r = narrow() ? k.col() : k.row();
-    k.add(r, k.button("Abrir do MEGA", "cloud", Kit.MAIN, () -> a.links.add()), -2, 48);
+    k.add(r, k.button(T.s("Open from MEGA"), "cloud", Kit.MAIN, () -> a.links.add()), -2, 48);
     k.gap(r, 10);
-    k.add(r, k.button("Pasta do cartão", "card", Kit.SECOND, () -> a.links.browse()), -2, 48);
+    k.add(r, k.button(T.s("Folder on the card"), "card", Kit.SECOND, () -> a.links.browse()), -2, 48);
     k.put(c, r);
     k.put(h, c);
     k.gap(h, 16);
@@ -992,7 +992,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.add(c, t, w, w * 3 / 2);
     k.gap(c, 18);
     LinearLayout copy = k.col();
-    TextView l = k.strong(label.toUpperCase(new Locale("pt")), 11.5f, Ink.ONLIME);
+    TextView l = k.strong(label.toUpperCase(T.locale), 11.5f, Ink.ONLIME);
     k.pad(l, 9, 6);
     l.setBackground(Ink.box(k.density, Ink.LIME, 5, 0));
     k.add(copy, l, -2, -2);
@@ -1008,12 +1008,12 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.add(copy, p, -1, 4);
       k.gap(copy, 9);
     }
-    k.put(copy, k.text(at.started() ? "Página " + (at.page + 1) + (at.total > 0 ? " de " + at.total : "") : tip != null && tip.page > 0 ? "Ler da página " + tip.page + (tip.end > tip.page ? " à " + tip.end : "") : Links.size(b.size()), 14, Ink.MUTED));
+    k.put(copy, k.text(at.started() ? T.s("Page {0}{1}", at.page + 1, at.total > 0 ? T.s(" of {0}", at.total) : "") : tip != null && tip.page > 0 ? T.s("Read from page {0}{1}", tip.page, tip.end > tip.page ? T.s(" to {0}", tip.end) : "") : Links.size(b.size()), 14, Ink.MUTED));
     k.gap(copy, 12);
     LinearLayout r = k.row();
-    k.add(r, k.button(at.started() ? "Continuar" : "Ler", Kit.MAIN, () -> open(b)), -2, 44);
+    k.add(r, k.button(at.started() ? T.s("Continue") : T.s("Read"), Kit.MAIN, () -> open(b)), -2, 44);
     k.gap(r, 9);
-    k.add(r, k.button("Detalhes", Kit.SECOND, () -> details(b, tip)), -2, 44);
+    k.add(r, k.button(T.s("Details"), Kit.SECOND, () -> details(b, tip)), -2, 44);
     k.put(copy, r);
     k.add(c, copy, 0, -2, 1);
     k.act(c, () -> open(b));
@@ -1036,7 +1036,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   /** Library / Marvel / X-Men */
   private View crumbs() {
     LinearLayout r = k.row();
-    crumb(r, "Biblioteca", "", false);
+    crumb(r, T.s("Library"), "", false);
     String[] parts = path.split(" / ");
     StringBuilder to = new StringBuilder();
     for (int i = 0; i < parts.length; i++) {
@@ -1050,7 +1050,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     h.post(() -> h.fullScroll(View.FOCUS_RIGHT));
     k.gap(all, 6);
     String here = path;
-    k.add(all, k.icon("more", "Opções da pasta", 22, Ink.MUTED, 0, () -> folder(here)), 46, 46);
+    k.add(all, k.icon("more", T.s("Folder options"), 22, Ink.MUTED, 0, () -> folder(here)), 46, 46);
     return all;
   }
 
@@ -1070,7 +1070,7 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private void filters(LinearLayout h, Found f) {
     LinearLayout r = k.row();
-    String[] names = {"Todas as histórias", "Não lidas", "Em andamento", "Lidas"};
+    String[] names = {T.s("All stories"), T.s("Unread"), T.s("In progress"), T.s("Read~2")};
     for (int i = 0; i < 4; i++) {
       int n = i;
       if (i > 0) k.gap(r, 8);
@@ -1082,16 +1082,16 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.put(h, along(r));
     k.gap(h, 9);
     LinearLayout s = k.row();
-    if (f.houses.size() > 1 || !publisher.isEmpty()) pick(s, "Editora", "Todas as editoras", f.houses, publisher, v -> publisher = v);
-    if (f.lines.size() > 1 || !series.isEmpty()) pick(s, "Série", "Todas as séries", f.lines, series, v -> series = v);
-    if (!f.people.isEmpty() || !character.isEmpty()) pick(s, "Personagem", "Todos os personagens", f.people, character, v -> character = v);
-    k.add(s, k.select(SORTS[sort], () -> k.choose("Ordenar por", Arrays.asList(SORTS), sort, n -> {
+    if (f.houses.size() > 1 || !publisher.isEmpty()) pick(s, T.s("Publisher"), T.s("All publishers"), f.houses, publisher, v -> publisher = v);
+    if (f.lines.size() > 1 || !series.isEmpty()) pick(s, T.s("Series"), T.s("All series"), f.lines, series, v -> series = v);
+    if (!f.people.isEmpty() || !character.isEmpty()) pick(s, T.s("Character"), T.s("All characters"), f.people, character, v -> character = v);
+    k.add(s, k.select(SORTS[sort], () -> k.choose(T.s("Sort by"), Arrays.asList(SORTS), sort, n -> {
       sort = n;
       a.p.edit().putInt("ordem", n).apply();
       again();
     })), -2, -2);
     k.gap(s, 8);
-    k.add(s, k.select(GROUPS[group], () -> k.choose("Agrupar", Arrays.asList(GROUPS), group, n -> {
+    k.add(s, k.select(GROUPS[group], () -> k.choose(T.s("Group"), Arrays.asList(GROUPS), group, n -> {
       group = n;
       a.p.edit().putInt("grupo", n).apply();
       again();
@@ -1112,7 +1112,7 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private String from() {
     boolean mega = !lib.roots.isEmpty(), here = !lib.tablet.books.isEmpty();
-    return mega && here ? "MEGA · TABLET" : mega ? "MEGA" : "TABLET";
+    return mega && here ? T.s("MEGA · TABLET") : mega ? "MEGA" : T.s("TABLET");
   }
 
   // ---- What the covers do -------------------------------------------------------------------------
@@ -1156,9 +1156,9 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   public String note(Book b) {
     Orders.Part t = tip(b);
-    if (t != null && t.page > 0) return "Ler da p. " + t.page + (t.end > t.page ? " à " + t.end : "");
+    if (t != null && t.page > 0) return T.s("Read from p. {0}{1}", t.page, t.end > t.page ? T.s(" to {0}", t.end) : "");
     Facts.Fact f = a.facts.get(b);
-    return (f.issue.isEmpty() ? "" : "#" + f.issue + "   ·   ") + (b.sample ? "Amostra" : Links.size(b.size()));
+    return (f.issue.isEmpty() ? "" : "#" + f.issue + "   ·   ") + (b.sample ? T.s("Sample") : Links.size(b.size()));
   }
 
   // ---- Choosing several -------------------------------------------------------------------------------
@@ -1166,13 +1166,13 @@ final class Hall implements Library.Heard, Grid.Taps {
   private void picking() {
     int n = picked.size();
     LinearLayout r = k.pad(k.row(), 10, 8);
-    k.add(r, k.icon("close", "Sair da seleção", () -> {
+    k.add(r, k.icon("close", T.s("Leave the selection"), () -> {
       picked = null;
       again();
     }), 46, 48);
     k.gap(r, 4);
-    k.add(r, k.one(k.strong(n == 0 ? "Toque nas capas" : n + (n == 1 ? " escolhida" : " escolhidas"), 14.5f, Ink.TEXT)), 0, -2, 1);
-    String[][] does = {{"check", "Marcar como lidas"}, {"heart", "Favoritar"}, {"collections", "Adicionar à coleção"}, {"tablet", "Salvar no tablet"}};
+    k.add(r, k.one(k.strong(n == 0 ? T.s("Touch the covers") : n + (n == 1 ? T.s(" chosen~3") : T.s(" chosen~4")), 14.5f, Ink.TEXT)), 0, -2, 1);
+    String[][] does = {{"check", T.s("Mark as read")}, {"heart", T.s("Favorite")}, {"collections", T.s("Add to a collection")}, {"tablet", T.s("Save on the tablet")}};
     for (int i = 0; i < does.length; i++) {
       int what = i;
       ImageView v = k.icon(does[i][0], does[i][1], 23, n == 0 ? Ink.DIM : Ink.LIME, 0, () -> all(what));
@@ -1198,7 +1198,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     }
     if (what == 3) a.links.save(l);
     else a.mark(l, what == 0 ? "done" : "fav", true);
-    if (what < 2) k.toast(l.size() + (what == 0 ? (l.size() == 1 ? " marcada como lida" : " marcadas como lidas") : (l.size() == 1 ? " favorita a mais" : " favoritas a mais")));
+    if (what < 2) k.toast(l.size() + (what == 0 ? (l.size() == 1 ? T.s(" marked as read") : T.s(" marked as read~2")) : (l.size() == 1 ? T.s(" more favorite") : T.s(" more favorites"))));
     picked = null;
     again();
   }
@@ -1212,7 +1212,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     String name = where.substring(where.lastIndexOf(" / ") < 0 ? 0 : where.lastIndexOf(" / ") + 3);
     Kit.Sheet s = k.sheet(name);
     s.say(many(l.size()));
-    if (!path.equals(where)) s.go("Abrir a pasta", "folder", Kit.MAIN, () -> {
+    if (!path.equals(where)) s.go(T.s("Open the folder"), "folder", Kit.MAIN, () -> {
       keepSpot();
       path = where;
       fill();
@@ -1221,23 +1221,23 @@ final class Hall implements Library.Heard, Grid.Taps {
     for (Book b : l) if (!a.has(b, "done") && (next == null || a.active(b) && !a.active(next))) next = b;
     if (next != null) {
       Book go = next;
-      s.go((a.active(go) ? "Continuar " : "Ler ") + go.title, "play", Kit.SECOND, () -> a.start(go));
+      s.go((a.active(go) ? T.s("Continue ") : T.s("Read ")) + go.title, "play", Kit.SECOND, () -> a.start(go));
     }
     boolean away = false;
     for (Book b : l) away |= b.remote != null;
-    if (away) s.go("Salvar a pasta toda no tablet", "tablet", Kit.SECOND, () -> a.links.save(l));
-    s.go("Adicionar tudo a uma coleção", "collections", Kit.SECOND, () -> into(l));
-    s.go("Marcar todas como lidas", "check", Kit.SECOND, () ->
-        k.confirm(name, "Marcar " + many(l.size()) + " como lidas?", "Marcar", () -> {
+    if (away) s.go(T.s("Save the whole folder on the tablet"), "tablet", Kit.SECOND, () -> a.links.save(l));
+    s.go(T.s("Add everything to a collection"), "collections", Kit.SECOND, () -> into(l));
+    s.go(T.s("Mark all as read"), "check", Kit.SECOND, () ->
+        k.confirm(name, T.s("Mark {0} as read?", many(l.size())), os.cloudpanels.cloude.T.s("Mark"), () -> {
           a.mark(l, "done", true);
           again();
         }));
-    s.go("Marcar todas como não lidas", null, Kit.SECOND, () ->
-        k.confirm(name, "A página em que você parou em cada uma será esquecida.", "Marcar", () -> {
+    s.go(T.s("Mark all as unread"), null, Kit.SECOND, () ->
+        k.confirm(name, T.s("The page where you stopped in each one will be forgotten."), os.cloudpanels.cloude.T.s("Mark"), () -> {
           a.mark(l, "done", false);
           again();
         }));
-    for (Library.Root r : lib.roots) if (r.name.equals(where)) s.go("Opções da pasta do MEGA", "cloud", Kit.SECOND, () -> a.links.folders());
+    for (Library.Root r : lib.roots) if (r.name.equals(where)) s.go(T.s("MEGA folder options"), "cloud", Kit.SECOND, () -> a.links.folders());
     s.show();
   }
 
@@ -1259,7 +1259,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.put(copy, k.most(k.title(f.title, 21), 4));
     k.gap(copy, 8);
     StringBuilder what = new StringBuilder();
-    for (String x : new String[] {f.publisher, f.series.equals(f.title) ? "" : f.series, f.volume.isEmpty() ? "" : "Volume " + f.volume, f.issue.isEmpty() ? "" : "Edição " + f.issue, f.year}) if (!x.isEmpty()) what.append(what.length() == 0 ? "" : "   ·   ").append(x);
+    for (String x : new String[] {f.publisher, f.series.equals(f.title) ? "" : f.series, f.volume.isEmpty() ? "" : T.s("Volume {0}", f.volume), f.issue.isEmpty() ? "" : T.s("Issue {0}", f.issue), f.year}) if (!x.isEmpty()) what.append(what.length() == 0 ? "" : "   ·   ").append(x);
     if (what.length() > 0) {
       k.put(copy, k.text(what, 13.5f, Ink.MUTED));
       k.gap(copy, 5);
@@ -1274,52 +1274,52 @@ final class Hall implements Library.Heard, Grid.Taps {
       k.put(copy, k.most(k.text(b.where, 12.5f, Ink.DIM), 2));
     }
     k.add(top, copy, 0, -2, 1);
-    k.add(top, k.icon("close", "Fechar", 20, Ink.MUTED, 0, s::close), 44, 44);
+    k.add(top, k.icon("close", T.s("Close"), 20, Ink.MUTED, 0, s::close), 44, 44);
     k.put(s.body, top);
-    if (tip != null && !tip.tip.isEmpty()) s.say("O que ler: " + tip.tip);
+    if (tip != null && !tip.tip.isEmpty()) s.say(T.s("What to read: {0}", tip.tip));
     k.gap(s.body, 8);
-    s.go(at.started() ? "Continuar na página " + (at.page + 1) : at.done ? "Ler de novo" : "Ler agora", "play", Kit.MAIN, () -> open(b));
-    if (tip != null && tip.page > 0) s.go("Abrir " + (tip.chapter.isEmpty() ? "" : "em " + tip.chapter + ", ") + "na página " + tip.page, "reading", Kit.SECOND, () -> a.start(b, tip.page - 1));
-    if (at.started() && at.page > 0) s.go("Ler do começo", null, Kit.SECOND, () -> a.start(b, 0));
+    s.go(at.started() ? T.s("Continue on page {0}", at.page + 1) : at.done ? T.s("Read again") : T.s("Read now"), "play", Kit.MAIN, () -> open(b));
+    if (tip != null && tip.page > 0) s.go(T.s("Open {0}at page {1}", tip.chapter.isEmpty() ? "" : T.s("at {0}, ", tip.chapter), tip.page), "reading", Kit.SECOND, () -> a.start(b, tip.page - 1));
+    if (at.started() && at.page > 0) s.go(T.s("Read from the start"), null, Kit.SECOND, () -> a.start(b, 0));
     k.gap(s.body, 12);
     LinearLayout marks = k.row();
-    mark(s, marks, b, "fav", "heart", "Favorito");
+    mark(s, marks, b, "fav", "heart", T.s("Favorite~2"));
     k.gap(marks, 9);
-    mark(s, marks, b, "later", "reading", "Ler depois");
+    mark(s, marks, b, "later", "reading", T.s("Read later"));
     k.gap(marks, 9);
-    mark(s, marks, b, "done", "check", "Lida");
+    mark(s, marks, b, "done", "check", T.s("Read~3"));
     k.put(s.body, marks);
     k.gap(s.body, 3);
     String node = b.remote == null ? null : b.remote.node;
     if (b.node() != null && Saver.auto(a, b.node()))
-      s.go("Manter no tablet", "tablet", Kit.SECOND, () -> {
+      s.go(T.s("Keep on the tablet"), "tablet", Kit.SECOND, () -> {
         Saver.keep(a, b.node());
-        k.toast("Fica no tablet até você apagar");
+        k.toast(T.s("It stays on the tablet until you delete it"));
       });
     if (b.node != null || node != null && Saver.has(a, node))
-      s.go("Apagar a cópia do tablet", "trash", Kit.SECOND, () ->
-          k.confirm(b.title, "Apaga só a cópia deste tablet. A HQ continua no MEGA, e a página em que você parou continua lembrada.", "Apagar", Kit.DANGER, () -> {
+      s.go(T.s("Delete the copy on the tablet"), "trash", Kit.SECOND, () ->
+          k.confirm(b.title, T.s("It deletes only the copy on this tablet. The comic stays in MEGA, and the page where you stopped is still remembered."), T.s("Delete"), Kit.DANGER, () -> {
             Saver.remove(a, b.node());
             lib.scan();
             Grid.refresh(list);
-            k.toast("Cópia apagada");
+            k.toast(T.s("Copy deleted"));
           }));
     else if (node != null && Saver.percent(node) >= 0)
-      s.go("Parar de salvar", "close", Kit.SECOND, () -> {
+      s.go(T.s("Stop saving"), "close", Kit.SECOND, () -> {
         Saver.cancel(a, node);
         again();
       });
-    else if (node != null) s.go("Salvar no tablet para ler sem internet", "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(b)));
+    else if (node != null) s.go(T.s("Save on the tablet to read without internet"), "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(b)));
     else if (b.local != null && !b.sample && a.own().equals(b.local.getParentFile()))
-      s.go("Apagar a cópia importada", "trash", Kit.SECOND, () ->
-          k.confirm(b.title, "Apaga só a cópia que está dentro do app. O arquivo de origem continua no lugar.", "Apagar", Kit.DANGER, () -> {
+      s.go(T.s("Delete the imported copy"), "trash", Kit.SECOND, () ->
+          k.confirm(b.title, T.s("It deletes only the copy inside the app. The original file stays where it is."), T.s("Delete"), Kit.DANGER, () -> {
             if (b.local.delete()) {
               a.shelves.done(b.id);
               lib.scan();
-            } else k.toast("Não foi possível apagar agora.");
+            } else k.toast(T.s("Could not delete it now."));
           }));
-    s.go("Adicionar à coleção", "collections", Kit.SECOND, () -> into(Collections.singletonList(b)));
-    s.go("Editar detalhes", "edit", Kit.SECOND, () -> edit(b));
+    s.go(T.s("Add to a collection"), "collections", Kit.SECOND, () -> into(Collections.singletonList(b)));
+    s.go(T.s("Edit details"), "edit", Kit.SECOND, () -> edit(b));
     related(s, b, f);
     s.show();
   }
@@ -1331,7 +1331,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       s.close();
       if (list != null) Grid.refresh(list);
       again();
-      k.toast(on ? name + ": tirado" : key.equals("done") ? "Marcada como lida" : key.equals("fav") ? "Nos favoritos" : "Guardada para depois");
+      k.toast(on ? T.s("{0}: removed", name) : key.equals("done") ? T.s("Marked as read") : key.equals("fav") ? T.s("In your favorites") : T.s("Saved for later"));
     });
     v.setTextSize(13.5f);
     v.setSingleLine();
@@ -1360,7 +1360,7 @@ final class Hall implements Library.Heard, Grid.Taps {
           a.main(() -> {
             if (!s.on()) return;
             k.gap(here, 18);
-            k.put(here, k.strong("Da mesma série", 15, Ink.TEXT));
+            k.put(here, k.strong(T.s("From the same series"), 15, Ink.TEXT));
             k.gap(here, 10);
             LinearLayout r = k.row();
             for (Book x : after.subList(0, Math.min(10, after.size()))) {
@@ -1381,9 +1381,9 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private void edit(Book b) {
     Facts.Fact f = a.facts.get(b);
-    Kit.Sheet s = k.sheet("Editar detalhes");
-    s.say("Organize do seu jeito. Estas alterações ficam neste tablet; o arquivo não muda.");
-    String[] names = {"Título", "Série", "Volume", "Edição", "Editora", "Ano", "Personagens, separados por vírgula", "Etiquetas, separadas por vírgula"};
+    Kit.Sheet s = k.sheet(T.s("Edit details"));
+    s.say(T.s("Organize it your way. These changes stay on this tablet; the file does not change."));
+    String[] names = {T.s("Title"), T.s("Series"), T.s("Volume"), T.s("Issue"), T.s("Publisher"), T.s("Year"), T.s("Characters, separated by commas"), T.s("Tags, separated by commas")};
     String[] now = {f.title, f.series, f.volume, f.issue, f.publisher, f.year, TextUtils.join(", ", f.characters), TextUtils.join(", ", f.tags)};
     EditText[] in = new EditText[names.length];
     for (int i = 0; i < names.length; i++) {
@@ -1394,14 +1394,14 @@ final class Hall implements Library.Heard, Grid.Taps {
       in[i].setSingleLine();
     }
     k.gap(s.body, 6);
-    s.go("Salvar alterações", null, Kit.MAIN, () -> {
+    s.go(T.s("Save changes"), null, Kit.MAIN, () -> {
       Map<String, String> m = new HashMap<>();
       for (int i = 0; i < in.length; i++) if (!in[i].getText().toString().trim().equals(now[i]) || f.mine) m.put(Facts.KEYS[i], in[i].getText().toString());
       if (!m.isEmpty()) a.facts.write(b, m);
       again();
-      k.toast("Alterações salvas");
+      k.toast(T.s("Changes saved"));
     });
-    if (f.mine) s.go("Voltar ao que diz o nome do arquivo", null, Kit.SECOND, () -> {
+    if (f.mine) s.go(T.s("Go back to what the file name says"), null, Kit.SECOND, () -> {
       a.facts.write(b, new HashMap<String, String>());
       again();
     });
@@ -1412,24 +1412,24 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private void reading(Found f) {
     final List<Book> now = f.now, done = f.done;
-    LinearLayout h = head("Continuar lendo", "Continue de onde parou.", null);
+    LinearLayout h = head(T.s("Keep reading"), T.s("Pick up where you left off."), null);
     if (now.isEmpty() && done.isEmpty()) {
       LinearLayout c = k.card();
-      k.put(c, k.strong("Uma boa história está esperando", 17, Ink.TEXT));
+      k.put(c, k.strong(T.s("A good story is waiting"), 17, Ink.TEXT));
       k.gap(c, 6);
-      k.put(c, k.text("Comece um quadrinho e ele aparecerá aqui com sua página salva.", 14.5f, Ink.MUTED));
+      k.put(c, k.text(T.s("Start a comic and it will show up here with your page saved."), 14.5f, Ink.MUTED));
       k.gap(c, 14);
-      k.add(c, k.button("Abrir a biblioteca", "library", Kit.MAIN, () -> go(LIBRARY)), -2, 46);
+      k.add(c, k.button(T.s("Open the library"), "library", Kit.MAIN, () -> go(LIBRARY)), -2, 46);
       k.put(h, c);
     }
     if (!now.isEmpty()) {
-      hero(h, now.get(0), "Continuar lendo", null);
+      hero(h, now.get(0), T.s("Keep reading"), null);
       k.gap(h, 16);
     }
     Grid g = new Grid(a, room(), this);
-    if (now.size() > 1) g.words("Em andamento", many(now.size() - 1)).books(now.subList(1, now.size()));
-    if (!f.next.isEmpty()) g.words("Próximas leituras", "NA ORDEM DAS SUAS SÉRIES").books(f.next);
-    if (!done.isEmpty()) g.words("Lidas há pouco", null).books(done.subList(0, Math.min(12, done.size())));
+    if (now.size() > 1) g.words(T.s("In progress"), many(now.size() - 1)).books(now.subList(1, now.size()));
+    if (!f.next.isEmpty()) g.words(T.s("Next reads"), T.s("IN THE ORDER OF YOUR SERIES")).books(f.next);
+    if (!done.isEmpty()) g.words(T.s("Read recently"), null).books(done.subList(0, Math.min(12, done.size())));
     body(g, h);
   }
 
@@ -1446,11 +1446,11 @@ final class Hall implements Library.Heard, Grid.Taps {
         });
       });
     }
-    LinearLayout h = head("Coleções", "Crie suas próprias ordens de leitura, sagas e favoritos.", k.button("+  Nova coleção", Kit.MAIN, () -> fresh(null)));
+    LinearLayout h = head(T.s("Collections"), T.s("Make your own reading orders, sagas and favorites."), k.button(T.s("+  New collection"), Kit.MAIN, () -> fresh(null)));
     LinearLayout two = k.row();
-    k.add(two, smart("heart", "Favoritos", f.favorites, FAVORITES, 0xff1c2a28, 0xff334337), 0, 96, 1);
+    k.add(two, smart("heart", T.s("Favorites"), f.favorites, FAVORITES, 0xff1c2a28, 0xff334337), 0, 96, 1);
     k.gap(two, 14);
-    k.add(two, smart("reading", "Ler depois", f.later, LATER, 0xff1b2b3b, 0xff334153), 0, 96, 1);
+    k.add(two, smart("reading", T.s("Read later"), f.later, LATER, 0xff1b2b3b, 0xff334153), 0, 96, 1);
     k.put(h, two);
     k.gap(h, 16);
     final List<Stack.Pile> mine = f.mine, theirs = f.theirs;
@@ -1458,18 +1458,18 @@ final class Hall implements Library.Heard, Grid.Taps {
       LinearLayout c = k.card();
       k.pad(c, 24, 26);
       c.setGravity(Gravity.CENTER_HORIZONTAL);
-      k.put(c, k.strong("Suas histórias, suas estantes", 17, Ink.TEXT)).setGravity(Gravity.CENTER);
+      k.put(c, k.strong(T.s("Your stories, your shelves"), 17, Ink.TEXT)).setGravity(Gravity.CENTER);
       k.gap(c, 7);
-      k.put(c, k.text(a.together.on() ? "Crie uma coleção para um personagem, um evento ou o que você gostar. As do iPad também aparecem aqui." : "Crie uma coleção para um personagem, um evento ou o que você gostar. Entre na conta do iPad para ver as de lá.", 14, Ink.MUTED)).setGravity(Gravity.CENTER);
+      k.put(c, k.text(a.together.on() ? T.s("Make a collection for a character, an event or whatever you like. The ones on the iPad show up here too.") : T.s("Make a collection for a character, an event or whatever you like. Sign in to the iPad account to see the ones from there."), 14, Ink.MUTED)).setGravity(Gravity.CENTER);
       if (!a.together.on()) {
         k.gap(c, 14);
-        k.add(c, k.button("Entrar na conta do iPad", "sync", Kit.SECOND, () -> Care.account(k, this::again)), -2, 46);
+        k.add(c, k.button(T.s("Sign in to the iPad account"), "sync", Kit.SECOND, () -> Care.account(k, this::again)), -2, 46);
       }
       k.put(h, c);
     }
     Grid g = new Grid(a, room(), this);
-    if (!mine.isEmpty()) g.words("Neste tablet", null).piles(mine);
-    if (!theirs.isEmpty()) g.words("Do iPad", null).piles(theirs);
+    if (!mine.isEmpty()) g.words(T.s("On this tablet"), null).piles(mine);
+    if (!theirs.isEmpty()) g.words(T.s("From the iPad"), null).piles(theirs);
     body(g, h);
   }
 
@@ -1523,7 +1523,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     String name = order != null ? order.name : own, mine = own;
     LinearLayout h = k.col();
     k.gap(h, 12);
-    TextView up = k.text("‹  Todas as coleções", 14.5f, Ink.LIME);
+    TextView up = k.text(T.s("‹  All collections"), 14.5f, Ink.LIME);
     k.pad(up, 0, 10);
     k.act(up, this::back);
     k.add(h, up, -2, -2);
@@ -1531,25 +1531,25 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.add(r, k.most(k.title(name, narrow() ? 25 : 30), 3), 0, -2, 1);
     if (order == null) {
       k.gap(r, 10);
-      k.add(r, small("Editar", () -> manage(mine)), -2, -2);
+      k.add(r, small(T.s("Edit"), () -> manage(mine)), -2, -2);
     }
     k.put(h, r);
     k.gap(h, 7);
-    k.put(h, k.text(many(books.size()) + (order != null ? (order.ordered ? " na ordem de leitura do iPad" : ", do iPad") : ""), 14.5f, Ink.MUTED));
+    k.put(h, k.text(many(books.size()) + (order != null ? (order.ordered ? T.s(" in the iPad's reading order") : T.s(", from the iPad")) : ""), 14.5f, Ink.MUTED));
     k.gap(h, 16);
     Book next = null;
     for (Book b : books) if (next == null && !a.has(b, "done")) next = b;
     if (next != null) {
-      hero(h, next, order != null && order.ordered ? "A próxima da ordem" : "Para ler agora", tip(next));
+      hero(h, next, order != null && order.ordered ? T.s("The next in the order") : T.s("To read now"), tip(next));
       k.gap(h, 14);
     }
     if (missing > 0) {
       LinearLayout note = k.card();
-      k.put(note, k.text(gone.length() == 0 ? missing + (missing == 1 ? " HQ desta coleção não está no tablet agora." : " HQs desta coleção não estão no tablet agora.") : (missing == 1 ? "Falta na sua biblioteca: " : "Faltam na sua biblioteca " + missing + ": ") + gone + (missing > 6 ? "…" : "."), 13.5f, Ink.MUTED));
+      k.put(note, k.text(gone.length() == 0 ? missing + (missing == 1 ? T.s(" comic in this collection is not on the tablet now.") : T.s(" comics in this collection are not on the tablet now.")) : (missing == 1 ? T.s("Missing from your library: ") : T.s("Missing from your library, {0}: ", missing)) + gone + (missing > 6 ? "…" : "."), 13.5f, Ink.MUTED));
       k.put(h, note);
       k.gap(h, 14);
     }
-    if (books.isEmpty() && missing == 0) k.put(h, k.text("Esta estante está esperando por histórias. Na biblioteca, toque nos três pontos de uma HQ e em Adicionar à coleção.", 14.5f, Ink.MUTED));
+    if (books.isEmpty() && missing == 0) k.put(h, k.text(T.s("This shelf is waiting for stories. In the library, touch the three dots on a comic and then Add to a collection."), 14.5f, Ink.MUTED));
     Grid g = new Grid(a, room(), this);
     g.numbers = order == null || order.ordered;
     g.books(books);
@@ -1563,28 +1563,28 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   /** Chooses the collection some comics go to. */
   private void into(List<Book> l) {
-    Kit.Sheet s = k.sheet("Adicionar à coleção");
-    s.go("Nova coleção", "plus", Kit.MAIN, () -> fresh(l));
+    Kit.Sheet s = k.sheet(T.s("Add to a collection"));
+    s.go(T.s("New collection"), "plus", Kit.MAIN, () -> fresh(l));
     for (String name : a.groups()) {
       LinkedHashSet<String> ids = new LinkedHashSet<>(a.members(name));
       boolean has = true;
       for (Book b : l) has &= ids.contains(b.id);
       boolean in = has;
-      s.go((in ? "Tirar de " : "") + name, in ? "check" : "collections", Kit.SECOND, () -> {
+      s.go((in ? T.s("Remove from ") : "") + name, in ? "check" : "collections", Kit.SECOND, () -> {
         for (Book b : l)
           if (in) ids.remove(b.id);
           else ids.add(b.id);
         a.setMembers(name, new ArrayList<>(ids));
         picked = null;
         again();
-        k.toast(in ? "Tirada de " + name : "Em " + name);
+        k.toast(in ? T.s("Removed from {0}", name) : T.s("In {0}", name));
       });
     }
     s.show();
   }
 
   private void fresh(List<Book> l) {
-    k.ask("Nova coleção", "Nome da coleção", "", "Criar", name -> {
+    k.ask(T.s("New collection"), T.s("Collection name"), "", T.s("Create"), name -> {
       if (name.length() > 65) name = name.substring(0, 65);
       Set<String> all = a.groups();
       all.add(name);
@@ -1600,7 +1600,7 @@ final class Hall implements Library.Heard, Grid.Taps {
         fill();
       } else {
         again();
-        k.toast("Em " + name);
+        k.toast(T.s("In {0}", name));
       }
     });
   }
@@ -1613,10 +1613,10 @@ final class Hall implements Library.Heard, Grid.Taps {
   private void manage(String name, int at) {
     Kit.Sheet s = k.sheet(name);
     ArrayList<String> ids = a.members(name);
-    if (!ids.isEmpty()) s.say("Use as setas para mudar a ordem de leitura.");
+    if (!ids.isEmpty()) s.say(T.s("Use the arrows to change the reading order."));
     boolean few = ids.size() <= 24;
     if (few) for (int i = 0; i < ids.size(); i++) k.put(s.body, member(s, name, ids, i));
-    s.go("Renomear", "edit", Kit.SECOND, () -> k.ask("Renomear coleção", "Nome da coleção", name, "Salvar", v -> {
+    s.go(T.s("Rename~2"), "edit", Kit.SECOND, () -> k.ask(T.s("Rename collection"), T.s("Collection name"), name, T.s("Save"), v -> {
       Set<String> all = a.groups();
       all.remove(name);
       all.add(v);
@@ -1625,8 +1625,8 @@ final class Hall implements Library.Heard, Grid.Taps {
       if (own.equals(name)) own = v;
       again();
     }));
-    s.go("Excluir coleção", "trash", Kit.DANGER, () ->
-        k.confirm(name, "A coleção some daqui. As HQs continuam na biblioteca.", "Excluir", Kit.DANGER, () -> {
+    s.go(T.s("Delete collection"), "trash", Kit.DANGER, () ->
+        k.confirm(name, T.s("The collection goes away from here. The comics stay in the library."), T.s("Delete~2"), Kit.DANGER, () -> {
           Set<String> all = a.groups();
           all.remove(name);
           a.p.edit().putStringSet("groups", all).remove("list." + name).apply();
@@ -1644,8 +1644,8 @@ final class Hall implements Library.Heard, Grid.Taps {
     Book b = lib.get(ids.get(n));
     LinearLayout r = k.row();
     k.add(r, k.strong((n + 1) + "", 13.5f, Ink.LIME), n < 999 ? 30 : 40, -2);
-    k.add(r, k.most(k.text(b == null ? "Fora do tablet agora" : b.title, 14.5f, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
-    ImageView up = k.icon("up", "Subir", 19, n == 0 ? Ink.FAINT : Ink.MUTED, 0, () -> {
+    k.add(r, k.most(k.text(b == null ? T.s("Off the tablet now") : b.title, 14.5f, b == null ? Ink.DIM : Ink.TEXT), 2), 0, -2, 1);
+    ImageView up = k.icon("up", T.s("Move up"), 19, n == 0 ? Ink.FAINT : Ink.MUTED, 0, () -> {
       Collections.swap(ids, n, n - 1);
       a.setMembers(name, ids);
       s.close();
@@ -1653,7 +1653,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     });
     up.setEnabled(n > 0);
     k.add(r, up, 44, 46);
-    k.add(r, k.icon("close", "Tirar da coleção", 18, Ink.MUTED, 0, () -> {
+    k.add(r, k.icon("close", T.s("Remove from the collection"), 18, Ink.MUTED, 0, () -> {
       ids.remove(n);
       a.setMembers(name, ids);
       s.close();
@@ -1671,33 +1671,33 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   private void settings() {
     LinearLayout in = page();
-    in.addView(head("Ajustes", "Mais conforto para muitas histórias.", null));
-    LinearLayout c = part(in, "Leitura");
+    in.addView(head(T.s("Settings"), T.s("More comfort for many stories."), null));
+    LinearLayout c = part(in, T.s("Reading"));
     a.readingOptions(c);
-    c = part(in, "Balões");
+    c = part(in, T.s("Balloons"));
     a.balloonOptions(c);
-    c = part(in, "Biblioteca");
-    k.line(c, "folder", "Pastas da biblioteca", "Conta do MEGA, links, tablet e cartão.", () -> a.links.folders());
-    toggle(c, "image", "Capas das HQs do MEGA", "Cada capa nova traz a primeira página da HQ.", "covers", true, () -> a.covers.fetch = a.p.getBoolean("covers", true));
-    toggle(c, "wifi", "Salvar HQs só pelo Wi-Fi", null, "wifi", true, null);
+    c = part(in, T.s("Library"));
+    k.line(c, "folder", T.s("Library folders"), T.s("MEGA account, links, tablet and card."), () -> a.links.folders());
+    toggle(c, "image", T.s("Covers of the MEGA comics"), T.s("Each new cover brings the first page of the comic."), "covers", true, () -> a.covers.fetch = a.p.getBoolean("covers", true));
+    toggle(c, "wifi", T.s("Save comics only over Wi-Fi"), null, "wifi", true, null);
     ahead(c);
-    k.line(c, "folder", "Organizar o MEGA", "As HQs que você já leu e ainda estão fora da pasta de lidas.", this::tidy);
-    toggle(c, "book", "Esconder a HQ de amostra", null, "hide", false, () -> lib.load(null));
-    k.line(c, "tablet", "Copiando agora", Saver.jobs(a).isEmpty() ? "Nada na fila." : Saver.jobs(a).size() + " na fila.", () -> a.links.jobs());
-    c = part(in, "Sincronizar entre aparelhos");
-    k.line(c, "sync", "Ler junto com o iPad", a.together.on() ? a.together.email() + "   ·   " + a.together.state() : "Desligado", () -> Care.account(k, this::again));
-    c = part(in, "Sua memória de leitura");
-    k.line(c, "upload", "Exportar backup", "Progresso, coleções, anotações e favoritos. Sem arquivos nem links.", a::backup);
-    k.line(c, "file", "Importar backup", null, () -> a.fileIntent(true));
-    c = part(in, "Tablet");
-    k.line(c, "settings", "Ajustes do CLOUDE OS", "Wi-Fi, tela, som, atualização e manutenção.", a::system);
-    k.line(c, "info", "Licenças", "CloudPanels no CLOUDE OS " + Care.version(a), this::licenses);
+    k.line(c, "folder", T.s("Organize MEGA"), T.s("The comics you have read that are still outside the read folder."), this::tidy);
+    toggle(c, "book", T.s("Hide the sample comic"), null, "hide", false, () -> lib.load(null));
+    k.line(c, "tablet", T.s("Copying now"), Saver.jobs(a).isEmpty() ? T.s("Nothing in the queue.") : T.s("{0} in the queue.", Saver.jobs(a).size()), () -> a.links.jobs());
+    c = part(in, T.s("Sync between devices"));
+    k.line(c, "sync", T.s("Read along with the iPad"), a.together.on() ? a.together.email() + "   ·   " + a.together.state() : T.s("Off~2"), () -> Care.account(k, this::again));
+    c = part(in, T.s("Your reading memory"));
+    k.line(c, "upload", T.s("Export backup"), T.s("Progress, collections, notes and favorites. No files or links."), a::backup);
+    k.line(c, "file", T.s("Import backup"), null, () -> a.fileIntent(true));
+    c = part(in, T.s("Tablet"));
+    k.line(c, "settings", T.s("CLOUDE OS settings"), T.s("Wi-Fi, screen, sound, updates and maintenance."), a::system);
+    k.line(c, "info", T.s("Licenses"), T.s("CloudPanels on CLOUDE OS {0}", Care.version(a)), this::licenses);
   }
 
   private static final int[] ROOM = {0, 500, 2048, 5120, 10240, 20480};
 
   private static String room(int mega) {
-    return mega == 0 ? "Desligada" : "Até " + (mega < 1024 ? mega + " MB" : mega / 1024 + " GB");
+    return mega == 0 ? T.s("Off") : T.s("Up to {0}", mega < 1024 ? mega + " MB" : mega / 1024 + " GB");
   }
 
   /** The comic being read and the next two, kept here by themselves. */
@@ -1710,18 +1710,18 @@ final class Hall implements Library.Heard, Grid.Taps {
       if (ROOM[i] == limit) now = i;
     }
     int at = now, n = Saver.owned(a);
-    TextView v = k.select(names.get(now), () -> k.choose("Leitura offline automática", names, at, i -> {
+    TextView v = k.select(names.get(now), () -> k.choose(T.s("Automatic offline reading"), names, at, i -> {
       a.p.edit().putLong("adiante", (long) ROOM[i] * ArchiveIndex.MB).apply();
       a.ahead();
       again();
-      k.toast(i == 0 ? "As cópias automáticas saem do tablet" : "A HQ que você lê e as 2 próximas ficam no tablet");
+      k.toast(i == 0 ? T.s("The automatic copies leave the tablet") : T.s("The comic you are reading and the next 2 stay on the tablet"));
     }));
-    k.setting(c, "tablet", "Leitura offline automática", limit > 0 ? "Agora aqui: " + many(n) + "   ·   " + Links.size(Saver.own(a)) : "Guarda sozinha a HQ que você está lendo e as 2 próximas, e apaga as que você terminar.", v);
+    k.setting(c, "tablet", T.s("Automatic offline reading"), limit > 0 ? T.s("Here now: {0}   ·   {1}", many(n), Links.size(Saver.own(a))) : T.s("It keeps the comic you are reading and the next 2 by itself, and deletes the ones you finish."), v);
   }
 
   /** What was read and is still out of the folder of the ones read. Only a list. */
   private void tidy() {
-    Kit.Sheet s = k.sheet("Organizar o MEGA").wide(620);
+    Kit.Sheet s = k.sheet(T.s("Organize MEGA")).wide(620);
     Map<String, List<Book>> done = new HashMap<>();
     Map<String, Integer> whole = new HashMap<>();
     Map<String, Boolean> away = new HashMap<>();
@@ -1733,7 +1733,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       Boolean apart = away.get(w);
       if (apart == null) {
         apart = false;
-        for (String part : w.split(" / ")) apart |= ArchiveIndex.norm(part).trim().matches("lid[oa]s?|read|leid[oa]s?|ja lid[oa]s?");
+        for (String part : w.split(" / ")) apart |= ArchiveIndex.norm(part).trim().matches("(?:already |ja |ya |deja |gia |schon )?(?:lid[oa]s?|leid[oa]s?|read|lue?s?|lett[aeio]|gelesen)");
         away.put(w, apart);
       }
       shelf |= apart;
@@ -1750,26 +1750,26 @@ final class Hall implements Library.Heard, Grid.Taps {
       return r != 0 ? r : p.compareTo(q);
     });
     by.putAll(done);
-    s.say("É só uma lista: nada muda no MEGA. Você move as HQs lá quando quiser, e a página em que parou vai junto.");
-    if (total == 0) s.say("Tudo em ordem: " + (shelf ? "as HQs que você terminou já estão na pasta de lidas." : "ainda não há HQs do MEGA lidas até o fim."));
+    s.say(T.s("It is only a list: nothing changes in MEGA. You move the comics there when you want, and the page where you stopped goes along."));
+    if (total == 0) s.say(T.s("All in order: {0}", shelf ? T.s("the comics you finished are already in the read folder.") : T.s("there are no MEGA comics read to the end yet.")));
     else {
-      k.put(s.body, k.strong(total + (total == 1 ? " HQ lida em " : " HQs lidas em ") + by.size() + (by.size() == 1 ? " pasta" : " pastas"), 15.5f, Ink.LIME));
-      if (!shelf) s.say("Não achei uma pasta chamada Lidos ou Lidas, por isso aparece tudo o que você terminou.");
+      k.put(s.body, k.strong(total + (total == 1 ? T.s(" comic read in ") : T.s(" comics read in ")) + by.size() + (by.size() == 1 ? T.s(" folder") : T.s(" folders")), 15.5f, Ink.LIME));
+      if (!shelf) s.say(T.s("I found no folder called Read, so everything you finished shows up."));
       int shown = 0;
       for (Map.Entry<String, List<Book>> e : by.entrySet()) {
         if (shown++ == 40) {
-          s.say("E mais " + (by.size() - 40) + " pastas.");
+          s.say(T.s("And {0} more folders.", by.size() - 40));
           break;
         }
         k.gap(s.body, 12);
         LinearLayout c = k.put(s.body, k.card());
         boolean every = e.getValue().size() == whole.get(e.getKey());
-        k.put(c, k.most(k.strong(e.getKey().isEmpty() ? "Pasta principal" : e.getKey(), 14.5f, Ink.TEXT), 2));
+        k.put(c, k.most(k.strong(e.getKey().isEmpty() ? T.s("Main folder") : e.getKey(), 14.5f, Ink.TEXT), 2));
         k.gap(c, 4);
-        k.put(c, k.text(e.getValue().size() + " de " + whole.get(e.getKey()) + " lidas" + (every ? ". Dá para mover a pasta inteira." : "."), 13, every ? Ink.LIME : Ink.MUTED));
+        k.put(c, k.text(T.s("{0} of {1} read{2}", e.getValue().size(), whole.get(e.getKey()), every ? T.s(". You can move the whole folder.") : "."), 13, every ? Ink.LIME : Ink.MUTED));
         StringBuilder names = new StringBuilder();
         for (int i = 0; i < Math.min(8, e.getValue().size()); i++) names.append(i == 0 ? "" : "\n").append(e.getValue().get(i).title);
-        if (e.getValue().size() > 8) names.append("\ne mais ").append(e.getValue().size() - 8);
+        if (e.getValue().size() > 8) names.append(T.s("\nand ")).append(e.getValue().size() - 8);
         k.gap(c, 7);
         k.put(c, k.text(names, 13, Ink.MUTED));
       }
@@ -1794,7 +1794,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   }
 
   private void licenses() {
-    Kit.Sheet s = k.sheet("Licenças");
+    Kit.Sheet s = k.sheet(T.s("Licenses"));
     try {
       for (String f : a.getAssets().list("licenses"))
         s.go(f.replace(".txt", ""), "file", Kit.SECOND, () -> {
@@ -1802,12 +1802,12 @@ final class Hall implements Library.Heard, Grid.Taps {
           try {
             t.say(new String(ArchiveIndex.read(a.getAssets().open("licenses/" + f), 65536), "UTF-8"));
           } catch (Exception e) {
-            t.say("Não foi possível abrir.");
+            t.say(T.s("Could not open."));
           }
           t.show();
         });
     } catch (java.io.IOException e) {
-      s.say("Não foi possível abrir.");
+      s.say(T.s("Could not open."));
     }
     s.show();
   }

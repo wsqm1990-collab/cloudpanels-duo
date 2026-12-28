@@ -8,7 +8,7 @@ import os.cloudpanels.cloude.*;
 
 /** What is not drawing: bringing things in, the sheet itself, sending it out, its film, and the settings. */
 final class Actions {
-  private static final String[] PAGES = {"Adicionar", "Folha", "Enviar", "Filme", "Ajustes", "Ajuda"};
+  private static final String[] PAGES = {T.s("Add"), T.s("Canvas"), T.s("Share"), T.s("Film"), T.s("Settings"), T.s("Help")};
   private static int page;
   private final Atelier a;
   private final Kit k;
@@ -24,7 +24,7 @@ final class Actions {
 
   void show(View from) {
     a.quiet();
-    w = new Panel(a, "Ações", from, 452);
+    w = new Panel(a, T.s("Actions"), from, 452);
     fill();
     w.show();
   }
@@ -55,20 +55,20 @@ final class Actions {
   }
 
   private void add() {
-    w.line(in, "image", "Imagem do tablet", "Uma foto, um quadro salvo, uma referência.", () -> {
+    w.line(in, "image", T.s("Image from the tablet"), T.s("A photo, a saved panel, a reference."), () -> {
       w.close();
       a.ask("image/*", Atelier.PHOTO);
     });
-    w.line(in, "text", "Texto", "Título, assinatura, efeito de som.", () -> {
+    w.line(in, "text", T.s("Text"), T.s("Title, signature, sound effect."), () -> {
       w.close();
       new Letter(a).fresh(false);
     });
-    w.line(in, "balloon", "Balão de quadrinhos", "Fala, pensamento, grito, narração.", () -> {
+    w.line(in, "balloon", T.s("Comic balloon"), T.s("Speech, thought, shout, narration."), () -> {
       w.close();
       new Letter(a).fresh(true);
     });
-    w.line(in, "panels", "Quadros de página", "As molduras de uma página, numa camada.", this::panels);
-    w.line(in, "copy", "Copiar e colar", "Também com três dedos para baixo.", () -> {
+    w.line(in, "panels", T.s("Page panels"), T.s("The frames of a page, on one layer."), this::panels);
+    w.line(in, "copy", T.s("Copy and paste"), T.s("Also with three fingers down."), () -> {
       w.close();
       a.clipboard();
     });
@@ -76,8 +76,8 @@ final class Actions {
 
   private void panels() {
     w.close();
-    Kit.Sheet s = k.sheet("Quadros da página");
-    s.say("Entram numa camada nova, por cima. Desenhe nas camadas de baixo.");
+    Kit.Sheet s = k.sheet(T.s("Page panels~2"));
+    s.say(T.s("They go on a new layer, on top. Draw on the layers below."));
     LinearLayout r = null;
     for (int i = 1; i < Pages.NAMES.length; i++) {
       int n = i;
@@ -90,10 +90,10 @@ final class Actions {
         try {
           Bitmap b = Pages.frames(d.w, d.h, n);
           d.at = d.layers.size() - 1;
-          a.insert(b, "Quadros", 0, 0, false);
+          a.insert(b, T.s("Panels"), 0, 0, false);
           b.recycle();
         } catch (OutOfMemoryError e) {
-          k.toast("Pouca memória para mais uma camada.");
+          k.toast(T.s("Not enough memory for another layer."));
         }
       }), 0, 48, 1);
     }
@@ -103,33 +103,33 @@ final class Actions {
   // ---- The sheet -------------------------------------------------------------------------------------
 
   private void sheet() {
-    k.put(in, k.text(d.w + " × " + d.h + " pontos   ·   " + d.layers.size() + (d.layers.size() == 1 ? " camada" : " camadas") + " de " + d.most(), 12.5f, Ink.DIM));
+    k.put(in, k.text(T.s("{0} × {1} pixels   ·   {2}{3} of {4}", d.w, d.h, d.layers.size(), d.layers.size() == 1 ? T.s(" layer") : T.s(" layers"), d.most()), 12.5f, Ink.DIM));
     k.gap(in, 6);
-    w.line(in, "crop", "Cortar ou aumentar a folha", "Arraste as bordas sobre o desenho.", () -> {
+    w.line(in, "crop", T.s("Crop or extend the canvas"), T.s("Drag the edges over the drawing."), () -> {
       w.close();
       new Crop(a).start();
     });
-    w.line(in, "fitin", "Mudar o tamanho do desenho", "Tudo cresce ou encolhe junto.", this::resize);
-    w.with(in, "film", "Animação", "Cada camada vira um quadro.", k.flip("Animação", d.frames.on, yes -> {
+    w.line(in, "fitin", T.s("Resize the drawing"), T.s("Everything grows or shrinks together."), this::resize);
+    w.with(in, "film", T.s("Animation"), T.s("Each layer becomes a frame."), k.flip(T.s("Animation"), d.frames.on, yes -> {
       d.frames.on = yes;
       d.version++;
       a.slate.all();
       a.strip();
     }));
     boolean guide = a.slate.guide.kind != Guide.NONE;
-    w.line(in, "guide", "Guias de desenho", guide ? Guide.KINDS[a.slate.guide.kind] + (a.slate.guide.assist ? ", conduzindo o traço" : "") : "Grade, isométrica, perspectiva e simetria.", () -> {
+    w.line(in, "guide", T.s("Drawing guides"), guide ? Guide.KINDS[a.slate.guide.kind] + (a.slate.guide.assist ? T.s(", guiding the stroke") : "") : T.s("Grid, isometric, perspective and symmetry."), () -> {
       w.close();
       new Rule(a).start();
     });
-    w.with(in, "image", "Janela de referência", "O desenho inteiro ou uma foto, sempre à vista. Toque nela e a cor vem para o pincel.", k.flip("Janela de referência", a.mirror != null, yes -> {
+    w.with(in, "image", T.s("Reference window"), T.s("The whole drawing or a photo, always in view. Touch it and the color goes to the brush."), k.flip(T.s("Reference window"), a.mirror != null, yes -> {
       w.close();
       a.mirror(yes);
     }));
-    w.line(in, "fliph", "Virar a folha na horizontal", null, () -> flip(true));
-    w.line(in, "flipv", "Virar a folha na vertical", null, () -> flip(false));
-    w.line(in, "edit", "Nome do desenho", d.title, () -> {
+    w.line(in, "fliph", T.s("Flip the canvas horizontally"), null, () -> flip(true));
+    w.line(in, "flipv", T.s("Flip the canvas vertically"), null, () -> flip(false));
+    w.line(in, "edit", T.s("Drawing name"), d.title, () -> {
       w.close();
-      k.ask("Nome do desenho", "Nome", d.title, "Salvar", s -> {
+      k.ask(T.s("Drawing name"), T.s("Name"), d.title, T.s("Save"), s -> {
         if (s.trim().isEmpty()) return;
         d.title = s.trim().length() > 60 ? s.trim().substring(0, 60) : s.trim();
         d.version++;
@@ -147,8 +147,8 @@ final class Actions {
 
   private void resize() {
     w.close();
-    Kit.Sheet s = k.sheet("Tamanho do desenho");
-    s.say("Agora: " + d.w + " × " + d.h + ". Desfazer traz de volta o tamanho de antes, enquanto o desenho estiver aberto.");
+    Kit.Sheet s = k.sheet(T.s("Drawing size"));
+    s.say(T.s("Now: {0} × {1}. Undo brings back the previous size while the drawing is open.", d.w, d.h));
     int[] v = {100};
     TextView t = k.strong(d.w + " × " + d.h, 20, Ink.TEXT);
     k.gap(s.body, 4);
@@ -163,11 +163,11 @@ final class Actions {
       v[0] = x;
       int nw = Math.round(d.w * x / 100f), nh = Math.round(d.h * x / 100f);
       t.setText(nw + " × " + nh);
-      n.setText(x + "%   ·   até " + Work.most(a, nw, nh) + " camadas");
+      n.setText(T.s("{0}%   ·   up to {1} layers", x, Work.most(a, nw, nh)));
     };
-    k.put(s.body, k.slider("Tamanho", Math.min(least, 100), most, 100, tell));
+    k.put(s.body, k.slider(T.s("Size"), Math.min(least, 100), most, 100, tell));
     tell.to(100, true);
-    s.go("Mudar", "check", Kit.MAIN, () -> {
+    s.go(T.s("Change"), "check", Kit.MAIN, () -> {
       if (v[0] == 100) return;
       a.reshape(() -> Engine.scale(d.doc, Math.round(d.w * v[0] / 100f), Math.round(d.h * v[0] / 100f)), Math.round(d.w * v[0] / 100f), Math.round(d.h * v[0] / 100f));
     });
@@ -177,16 +177,16 @@ final class Actions {
   // ---- Sending it out ----------------------------------------------------------------------------------
 
   private void share() {
-    k.put(in, k.text("O arquivo fica numa pasta do tablet, e de lá pode ir por Bluetooth ou e-mail.", 12.5f, Ink.DIM));
+    k.put(in, k.text(T.s("The file stays in a folder on the tablet, and from there it can go by Bluetooth or email."), 12.5f, Ink.DIM));
     k.gap(in, 6);
-    out("image", "PNG", "A imagem perfeita. Com o fundo desligado, sai transparente.", Out.PNG);
-    out("image", "JPEG", "Mais leve, para mandar.", Out.JPG);
-    out("layers", "PSD com camadas", "Abre no Procreate do iPad e no Photoshop.", Out.PSD);
-    out("file", "PDF", "Para imprimir.", Out.PDF);
-    out("file", "Projeto da Brisa", "Tudo como está, para guardar uma cópia.", Out.PROJECT);
-    out("layers", "PNG de cada camada", "Uma pasta com todas.", Out.LAYERS);
-    out("film", "GIF das camadas", "Cada camada é um quadro.", Out.GIF);
-    out("film", "Vídeo das camadas", "Cada camada é um quadro.", Out.MP4);
+    out("image", "PNG", T.s("The perfect image. With the background off, it comes out transparent."), Out.PNG);
+    out("image", "JPEG", T.s("Lighter, to send."), Out.JPG);
+    out("layers", T.s("PSD with layers"), T.s("Opens in Procreate on the iPad and in Photoshop."), Out.PSD);
+    out("file", "PDF", T.s("For printing."), Out.PDF);
+    out("file", T.s("Brisa project"), T.s("Everything as it is, to keep a copy."), Out.PROJECT);
+    out("layers", T.s("PNG of each layer"), T.s("One folder with all of them."), Out.LAYERS);
+    out("film", T.s("GIF of the layers"), T.s("Each layer is a frame."), Out.GIF);
+    out("film", T.s("Video of the layers"), T.s("Each layer is a frame."), Out.MP4);
   }
 
   private void out(String icon, String name, String about, int kind) {
@@ -201,22 +201,22 @@ final class Actions {
   private void film() {
     java.io.File f = Reel.of(d.file);
     boolean any = f.length() > 200;
-    k.put(in, k.text(any ? "A Brisa guarda o desenho a cada traço. Assista, ou leve em vídeo." : "Desenhe um pouco: a Brisa guarda cada traço e monta o filme sozinha.", 12.5f, Ink.DIM));
+    k.put(in, k.text(any ? T.s("Brisa records the drawing with every stroke. Watch it, or take it as a video.") : T.s("Draw a little: Brisa keeps every stroke and makes the film by itself."), 12.5f, Ink.DIM));
     k.gap(in, 6);
     if (any) {
-      w.line(in, "play", "Assistir", "O desenho nascendo, do primeiro traço até agora.", () -> {
+      w.line(in, "play", T.s("Watch"), T.s("The drawing coming to life, from the first stroke until now."), () -> {
         w.close();
         a.reel.play();
       });
-      out("film", "Vídeo de meio minuto", "Do tamanho certo para mostrar por aí.", Out.BRIEF);
-      out("film", "Vídeo inteiro", "Todos os traços guardados.", Out.FILM);
-      out("image", "GIF do desenho nascendo", "Pequeno, toca em qualquer lugar.", Out.REELGIF);
+      out("film", T.s("Half-minute video"), T.s("The right size to show around."), Out.BRIEF);
+      out("film", T.s("Full video"), T.s("Every stroke that was kept."), Out.FILM);
+      out("image", T.s("GIF of the drawing coming to life"), T.s("Small, plays anywhere."), Out.REELGIF);
     }
-    w.with(in, "camera", "Gravar enquanto desenho", null, k.flip("Gravar enquanto desenho", a.p.getBoolean("filmar", true), yes -> a.p.edit().putBoolean("filmar", yes).apply()));
-    if (any) w.line(in, "trash", "Apagar o filme", Math.max(1, f.length() / Work.M) + " MB. O desenho continua.", () -> {
+    w.with(in, "camera", T.s("Record while I draw"), null, k.flip(T.s("Record while I draw"), a.p.getBoolean("filmar", true), yes -> a.p.edit().putBoolean("filmar", yes).apply()));
+    if (any) w.line(in, "trash", T.s("Delete the film"), T.s("{0} MB. The drawing stays.", Math.max(1, f.length() / Work.M)), () -> {
       w.close();
-      k.confirm("Apagar o filme?", "O desenho não muda. Um filme novo começa no próximo traço.", "Apagar", Kit.DANGER, () -> {
-        if (!f.delete()) k.toast("Não foi possível apagar.");
+      k.confirm(T.s("Delete the film?"), T.s("The drawing does not change. A new film starts with the next stroke."), T.s("Delete"), Kit.DANGER, () -> {
+        if (!f.delete()) k.toast(T.s("Could not delete."));
       });
     });
   }
@@ -225,37 +225,37 @@ final class Actions {
 
   private void prefs() {
     Slate s = a.slate;
-    w.line(in, "star", "Menu rápido", "Seis botões do que você mais usa. Abre também segurando o conta-gotas da barra do lado.", () -> {
+    w.line(in, "star", T.s("Quick menu"), T.s("Six buttons with what you use most. It also opens by holding the eyedropper on the side bar."), () -> {
       w.close();
       a.fast.show();
     });
-    flip("Barras do lado direito", "Para quem desenha com a mão esquerda.", a.p.getBoolean("barraDireita", false), yes -> {
+    flip(T.s("Bars on the right side"), T.s("For those who draw with the left hand."), a.p.getBoolean("barraDireita", false), yes -> {
       a.p.edit().putBoolean("barraDireita", yes).apply();
       w.close();
       a.rebuild();
     });
-    w.line(in, "zoomin", "Treino dos gestos", "Pinça, giro, desfazer e refazer com os dedos. O app aprende a sua caneta.", () -> {
+    w.line(in, "zoomin", T.s("Gesture practice"), T.s("Pinch, rotate, undo and redo with your fingers. The app learns your pen."), () -> {
       w.close();
       a.practice();
     });
-    flip("Ignorar a palma da mão", "A mão descansa na tela sem riscar.", s.hand.guard, yes -> {
+    flip(T.s("Ignore the palm of the hand"), T.s("The hand rests on the screen without leaving marks."), s.hand.guard, yes -> {
       s.hand.guard = yes;
       a.p.edit().putBoolean("guard", yes).apply();
     });
-    flip("Só a caneta desenha", "Para canetas que o tablet reconhece como caneta. O dedo só move a folha.", s.penOnly, yes -> {
+    flip(T.s("Only the pen draws"), T.s("For pens the tablet recognizes as a pen. The finger only moves the canvas."), s.penOnly, yes -> {
       s.penOnly = yes;
       a.p.edit().putBoolean("soCaneta", yes).apply();
     });
-    flip("Segurar para colher a cor", "Dedo parado na folha abre o conta-gotas.", s.holdPick, yes -> {
+    flip(T.s("Hold to pick a color"), T.s("A still finger on the canvas opens the eyedropper."), s.holdPick, yes -> {
       s.holdPick = yes;
       a.p.edit().putBoolean("segurarCor", yes).apply();
     });
-    flip("Segurar para acertar a forma", "No fim do traço, espere: a linha fica reta, o círculo fica redondo.", s.holdShape, yes -> {
+    flip(T.s("Hold to correct the shape"), T.s("At the end of the stroke, wait: the line becomes straight, the circle becomes round."), s.holdShape, yes -> {
       s.holdShape = yes;
       a.p.edit().putBoolean("segurarForma", yes).apply();
     });
-    flip("Volume desfaz e refaz", "Os botões do lado do tablet.", a.p.getBoolean("volumeDesfaz", true), yes -> a.p.edit().putBoolean("volumeDesfaz", yes).apply());
-    w.with(in, null, "Ver espelhado", "Só a vista vira, para achar erros. O desenho não muda.", k.flip("Ver espelhado", s.flip, yes -> s.mirror()));
+    flip(T.s("Volume undoes and redoes"), T.s("The buttons on the side of the tablet."), a.p.getBoolean("volumeDesfaz", true), yes -> a.p.edit().putBoolean("volumeDesfaz", yes).apply());
+    w.with(in, null, T.s("View mirrored"), T.s("Only the view flips, to find mistakes. The drawing does not change."), k.flip(T.s("View mirrored"), s.flip, yes -> s.mirror()));
   }
 
   private void flip(String name, String about, boolean on, Kit.Turned t) {
@@ -263,27 +263,27 @@ final class Actions {
   }
 
   private void help() {
-    w.line(in, "info", "Como a Brisa funciona", "O passeio da primeira vez, com desenhos.", () -> {
+    w.line(in, "info", T.s("How Brisa works"), T.s("The first-time tour, with pictures."), () -> {
       w.close();
       new Help(a).show(() -> {});
     });
-    w.line(in, "zoomin", "Treino dos gestos", "Um de cada vez, numa folha só para isso.", () -> {
+    w.line(in, "zoomin", T.s("Gesture practice"), T.s("One at a time, on a canvas just for that."), () -> {
       w.close();
       a.practice();
     });
     k.gap(in, 6);
     String[][] all = {
-      {"2 dedos", "movem, giram e aproximam a folha"},
-      {"Beliscão rápido", "a folha inteira na tela"},
-      {"Toque com 2 dedos", "desfaz"},
-      {"Toque com 3 dedos", "refaz"},
-      {"3 dedos para baixo", "copiar e colar"},
-      {"3 dedos esfregando", "limpa a camada"},
-      {"Toque com 4 dedos", "só a folha, sem botões"},
-      {"Segurar o dedo", "colhe a cor"},
-      {"Segurar o conta-gotas", "abre o menu rápido, com seis botões que você escolhe"},
-      {"Parar no fim do traço", "acerta a forma"},
-      {"Arrastar o círculo da cor", "preenche onde soltar"}
+      {T.s("2 fingers"), T.s("move, rotate and zoom the canvas")},
+      {T.s("Quick pinch"), T.s("the whole canvas on the screen")},
+      {T.s("Tap with 2 fingers"), T.s("undoes")},
+      {T.s("Tap with 3 fingers"), T.s("redoes")},
+      {T.s("3 fingers down"), T.s("copy and paste")},
+      {T.s("3 fingers scrubbing"), T.s("clears the layer")},
+      {T.s("Tap with 4 fingers"), T.s("only the canvas, no buttons")},
+      {T.s("Hold a finger"), T.s("picks the color")},
+      {T.s("Hold the eyedropper"), T.s("opens the quick menu, with six buttons you choose")},
+      {T.s("Stop at the end of the stroke"), T.s("corrects the shape")},
+      {T.s("Drag the color circle"), T.s("fills where you drop it")}
     };
     for (String[] s : all) {
       LinearLayout r = k.pad(k.row(), 10, 7);

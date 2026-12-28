@@ -28,7 +28,7 @@ final class Pen {
 
   /** What each day has, said in a line. */
   static String when(Store.Item i) {
-    return Agenda.big(Days.near(i.day)) + (i.from >= 0 ? "  ·  " + i.when() : "") + (i.repeat != 0 ? "  ·  " + Store.REPEATS[i.repeat].toLowerCase(new Locale("pt")) : "");
+    return Agenda.big(Days.near(i.day)) + (i.from >= 0 ? "  ·  " + i.when() : "") + (i.repeat != 0 ? "  ·  " + Store.REPEATS[i.repeat].toLowerCase(T.locale) : "");
   }
 
   /** As he likes them: his colour, and the reminder that he chose the last time. */
@@ -39,8 +39,8 @@ final class Pen {
 
   /** Many things on the same sheet: he sees all of them, and says which ones go to the agenda. */
   static void several(Kit k, SharedPreferences p, Store store, List<Store.Item> all, Then then) {
-    Kit.Sheet s = k.sheet(all.size() == 1 ? "Para a agenda" : "Achei " + all.size() + " para a agenda").wide(520);
-    s.say("Confira antes de marcar. Para mudar alguma coisa, toque nela depois, na agenda.");
+    Kit.Sheet s = k.sheet(all.size() == 1 ? T.s("For the planner") : T.s("I found {0} for the planner", all.size())).wide(520);
+    s.say(T.s("Check before adding. To change something, touch it later, in the planner."));
     boolean[] on = new boolean[all.size()];
     Arrays.fill(on, true);
     TextView[] go = new TextView[1];
@@ -63,11 +63,11 @@ final class Pen {
         on[at] = yes;
         int m = 0;
         for (boolean b : on) if (b) m++;
-        go[0].setText(m == 0 ? "Fechar" : m == 1 ? "Marcar 1" : "Marcar " + m);
+        go[0].setText(m == 0 ? T.s("Close") : m == 1 ? T.s("Add 1") : T.s("Add {0}", m));
       }));
       k.put(s.body, r);
     }
-    go[0] = s.go(all.size() == 1 ? "Marcar" : "Marcar " + all.size(), "check", Kit.MAIN, () -> {
+    go[0] = s.go(all.size() == 1 ? T.s("Add~3") : T.s("Add {0}", all.size()), "check", Kit.MAIN, () -> {
       List<Store.Item> kept = new ArrayList<>();
       for (int n = 0; n < on.length; n++) if (on[n]) kept.add(all.get(n));
       if (kept.isEmpty()) return;
@@ -83,12 +83,12 @@ final class Pen {
     Activity a = k.a;
     String now = Settings.Secure.getString(a.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
     boolean samsung = now != null && now.startsWith("com.sec.android.inputmethod");
-    Kit.Sheet s = k.sheet("Da caneta para o texto").wide(540);
-    s.say("Há dois jeitos de escrever à mão e ficar digitado.");
-    part(k, s, "pen", "Pelo teclado do tablet", "De graça e sem internet. Uma palavra de cada vez.");
+    Kit.Sheet s = k.sheet(T.s("From the pen to text")).wide(540);
+    s.say(T.s("There are two ways to write by hand and get typed text."));
+    part(k, s, "pen", T.s("With the tablet's keyboard"), T.s("Free and without internet. One word at a time."));
     String[] steps = samsung
-        ? new String[] {"Toque em Escrever agora: o teclado abre.", "Segure a tecla da engrenagem, perto da barra de espaço, e toque no desenho da escrita à mão.", "Escreva no quadro com a caneta. O teclado fica assim até você trocar de volta."}
-        : new String[] {"Toque em Escrever agora: o teclado abre.", "Segure a tecla de opções do teclado e procure a escrita à mão. Nem todo teclado tem.", "Escreva no quadro com a caneta."};
+        ? new String[] {T.s("Touch Write now: the keyboard opens."), T.s("Hold the gear key, near the space bar, and touch the handwriting picture."), T.s("Write in the box with the pen. The keyboard stays like this until you change it back.")}
+        : new String[] {T.s("Touch Write now: the keyboard opens."), T.s("Hold the keyboard's options key and look for handwriting. Not every keyboard has it."), T.s("Write in the box with the pen.")};
     for (int i = 0; i < steps.length; i++) {
       LinearLayout r = k.row();
       r.setGravity(Gravity.TOP);
@@ -98,12 +98,12 @@ final class Pen {
       k.put(s.body, r);
       k.gap(s.body, 6);
     }
-    s.go("Escrever agora", "pen", Kit.MAIN, typed);
+    s.go(T.s("Write now"), "pen", Kit.MAIN, typed);
     k.gap(s.body, 18);
     k.rule(s.body);
     k.gap(s.body, 10);
-    part(k, s, "assistant", "Com a IA", "Você escreve a frase inteira, em letra corrida ou de forma, e ela separa o dia e a hora sozinha. Precisa de internet e da sua chave da IA, com crédito. Cada folha custa perto de 3 centavos.");
-    s.go("Ligar a IA", "assistant", Kit.SECOND, () -> a.startActivity(new Intent().setClassName(a, "os.cloudpanels.reader.Home").putExtra("destino", "ia")));
+    part(k, s, "assistant", T.s("With AI"), T.s("You write the whole sentence, in cursive or print, and it picks out the day and the time by itself. It needs internet and your AI key, with credit. Each sheet costs about half a US cent."));
+    s.go(T.s("Connect the AI"), "assistant", Kit.SECOND, () -> a.startActivity(new Intent().setClassName(a, "os.cloudpanels.reader.Home").putExtra("destino", "ia")));
     s.show();
   }
 

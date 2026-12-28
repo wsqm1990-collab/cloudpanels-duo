@@ -19,6 +19,7 @@ import android.widget.*;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import os.cloudpanels.cloude.T;
 
 /**
  * One-shot QR import. Frames and links are used only in memory. The camera of the Tab 3 has no focus
@@ -83,14 +84,14 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     LinearLayout top = new LinearLayout(this);
     top.setPadding(dp(14), dp(8), dp(14), dp(8));
     top.setGravity(Gravity.CENTER_VERTICAL);
-    TextView back = text("‹  Voltar", 16, 0xfff3f5f8, true);
+    TextView back = text(T.s("‹  Back"), 16, 0xfff3f5f8, true);
     GradientDrawable bg = new GradientDrawable();
     bg.setColor(0xff243346);
     bg.setCornerRadius(dp(13));
     back.setBackground(bg);
     back.setOnClickListener(v -> onBackPressed());
     top.addView(back, dp(91), dp(46));
-    TextView title = text(secret() ? "Ler QR da chave" : "Ler QR do MEGA", 19, 0xffc5ef62, true);
+    TextView title = text(secret() ? T.s("Read the key's QR") : T.s("Read the MEGA QR"), 19, 0xffc5ef62, true);
     top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
     screen.addView(top, -1, -2);
     stage = new FrameLayout(this);
@@ -102,8 +103,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     screen.addView(stage, new LinearLayout.LayoutParams(-1, 0, 1));
     hint =
         text(
-            "Encaixe o QR do celular na moldura. A uns 30 cm, um palmo e meio, a câmera enxerga"
-                + " melhor.",
+            T.s("Fit the QR code on the phone into the frame. About 30 cm (12 inches) away, the camera sees it better."),
             16,
             0xffe4efff,
             false);
@@ -205,7 +205,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     if (id != PERMISSION) return;
     requesting = false;
     if (result.length > 0 && result[0] == PackageManager.PERMISSION_GRANTED) begin();
-    else finishScan(null, "Permita o acesso à câmera ou use o link em TXT.");
+    else finishScan(null, T.s("Allow access to the camera or use the link in a TXT."));
   }
 
   @Override
@@ -288,7 +288,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
         if (info.facing == Camera.CameraInfo.CAMERA_FACING_BACK) break;
       }
       if (id == n) {
-        result(g, null, "Não encontrei a câmera traseira. Use a opção de importar o link.");
+        result(g, null, T.s("I did not find the back camera. Use the option to import the link."));
         return;
       }
       camera = Camera.open(id);
@@ -299,7 +299,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
       turn = (info.orientation - angle + 360) % 360;
       camera.setDisplayOrientation(turn);
       camera.setErrorCallback(
-          (code, c) -> result(g, null, "A câmera parou. Tente abrir o leitor de QR novamente."));
+          (code, c) -> result(g, null, T.s("The camera stopped. Try to open the QR reader again.")));
       camera.setPreviewDisplay(holder);
       first = SystemClock.uptimeMillis();
       roll(g);
@@ -308,7 +308,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
       result(
           g,
           null,
-          "Não consegui abrir a câmera. Feche outros apps que a usam ou importe o link em TXT.");
+          T.s("I could not open the camera. Close other apps that use it or import the link in a TXT."));
     }
   }
 
@@ -430,10 +430,10 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
     long now = SystemClock.uptimeMillis();
     if (said == 0 && now - first > 8000) {
       said = 1;
-      say(g, "Ainda não li. Aumente o brilho do celular, segure firme e mude um pouco a distância.");
+      say(g, T.s("I have not read it yet. Turn up the phone's brightness, hold it steady and change the distance a little."));
     } else if (said == 1 && now - first > 26000) {
       said = 2;
-      say(g, "Se a câmera não ajudar, o CloudPanels_QR no celular também faz o MEGA.txt: mande por Bluetooth e use Importar link de um TXT.");
+      say(g, T.s("If the camera does not help, CloudPanels_QR on your phone also makes MEGA.txt: send it by Bluetooth and use MEGA link in a TXT file.~2"));
     }
     if (now >= nextWay && !alone) {
       another(g);
@@ -457,7 +457,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
             try {
               String value = QREye.find(data, width, height, looks++);
               if (value != null) {
-                if (secret() && !Oracle.good(value.trim())) result(g, null, "Este QR não é de uma chave da IA. A chave começa com sk-ant-.");
+                if (secret() && !Oracle.good(value.trim())) result(g, null, T.s("This QR code is not an AI key. The key starts with sk-ant-."));
                 else result(g, secret() ? value.trim() : Cloud.normalize(value), null);
                 return;
               }
@@ -466,14 +466,13 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
               result(
                   g,
                   null,
-                  "O QR precisa conter um link completo do MEGA com a chave da pasta ou do"
-                      + " arquivo.");
+                  T.s("The QR code must hold a full MEGA link with the key of the folder or of the file."));
             } catch (OutOfMemoryError low) {
-              result(g, null, "Memória insuficiente para ler o QR. Use o link em TXT.");
+              result(g, null, T.s("Not enough memory to read the QR code. Use the link in a TXT."));
             }
           });
     } catch (RuntimeException failure) {
-      result(g, null, "Falha ao ler a câmera. Tente novamente ou use o link em TXT.");
+      result(g, null, T.s("The camera could not be read. Try again or use the link in a TXT."));
     }
   }
 }

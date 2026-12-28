@@ -4,6 +4,7 @@ import android.graphics.*;
 import java.io.*;
 import java.util.*;
 import java.util.zip.*;
+import os.cloudpanels.cloude.T;
 
 /** Brushes from elsewhere: the ones made for Procreate, and a picture that becomes the tip of a new one. */
 final class Bring {
@@ -64,10 +65,10 @@ final class Bring {
           colors.add(Color.HSVToColor(hsv));
         }
         if (colors.isEmpty()) continue;
-        String name = one.optString("name", "Paleta");
+        String name = one.optString("name", T.s("Palette"));
         if (name.length() > 40) name = name.substring(0, 40);
         Colors.join(p, name, colors);
-        said.insert(0, (said.length() > 0 ? name + ", com " + colors.size() + " cores; " : name + ", com " + colors.size() + " cores"));
+        said.insert(0, (said.length() > 0 ? T.s("{0}, with {1} colors; ", name, colors.size()) : T.s("{0}, with {1} colors", name, colors.size())));
       }
       return said.length() == 0 ? null : said.toString();
     } catch (IOException | org.json.JSONException | RuntimeException no) {
@@ -126,7 +127,7 @@ final class Bring {
     b.set = Brush.MINE;
     b.own = true;
     Object name = f.get("name");
-    b.name = name instanceof String && !((String) name).trim().isEmpty() ? ((String) name).trim() : "Pincel";
+    b.name = name instanceof String && !((String) name).trim().isEmpty() ? ((String) name).trim() : T.s("Brush");
     if (b.name.length() > 40) b.name = b.name.substring(0, 40).trim();
     Bitmap tip = picture(z, in + "Shape.png"), paper = picture(z, in + "Grain.png");
     if (tip != null) {
@@ -214,7 +215,7 @@ final class Bring {
     Brush c = new Brush();
     c.set = Brush.MINE;
     c.own = true;
-    c.name = "Carimbo";
+    c.name = T.s("Stamp");
     c.least = 6;
     c.most = 420;
     c.size = .5f;

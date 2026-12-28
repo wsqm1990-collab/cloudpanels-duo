@@ -56,26 +56,26 @@ public final class Care {
           PackageManager.DONT_KILL_APP);
       k.a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     } catch (RuntimeException e) {
-      k.toast("Aperte o botão de início do tablet para escolher a tela.");
+      k.toast(T.s("Press the tablet's home button to choose the screen."));
     }
   }
 
   /** Says what will be asked before it is asked. */
   public static void settle(Kit k) {
-    Kit.Sheet s = k.sheet("Usar como sistema do tablet");
-    s.say("O tablet liga e já entra no " + NAME + ". O botão de início também volta para cá, de qualquer lugar.");
-    s.say("O Android vai perguntar qual tela usar. Escolha " + NAME + " e depois Sempre.");
-    s.say("O início da Samsung continua no tablet. Para voltar a ele, abra Ajustes e toque em Voltar ao início da Samsung.");
-    s.go("Continuar", null, Kit.MAIN, () -> home(k, true));
-    s.go("Agora não", null, Kit.GHOST, () -> {});
+    Kit.Sheet s = k.sheet(T.s("Use as the tablet's system"));
+    s.say(T.s("The tablet turns on straight into {0}. The home button also comes back here, from anywhere.", NAME));
+    s.say(T.s("Android will ask which screen to use. Choose {0} and then “{1}”.", NAME, Quick.word(k.a, "android", "activity_resolver_use_always", T.s("Always"))));
+    s.say(T.s("The Samsung home stays on the tablet. To go back to it, open Settings and touch Back to the Samsung home."));
+    s.go(T.s("Continue"), null, Kit.MAIN, () -> home(k, true));
+    s.go(T.s("Not now"), null, Kit.GHOST, () -> {});
     s.show();
   }
 
   public static void leave(Kit k) {
     k.confirm(
-        "Voltar ao início da Samsung?",
-        "Suas HQs, desenhos e anotações continuam como estão. O " + NAME + " passa a abrir pelo ícone dele.",
-        "Voltar",
+        T.s("Back to the Samsung home?"),
+        T.s("Your comics, drawings and notes stay as they are. {0} will open from its icon.", NAME),
+        T.s("Go back"),
         () -> home(k, false));
   }
 
@@ -83,12 +83,12 @@ public final class Care {
 
   public static void account(Kit k, Runnable changed) {
     Together t = Together.of(k.a);
-    Kit.Sheet s = k.sheet("Ler junto com o iPad");
+    Kit.Sheet s = k.sheet(T.s("Read along with the iPad"));
     if (!t.on()) {
-      s.say("Entre com o e-mail e a senha da sincronização do CloudPanels, os mesmos do iPad. A HQ que você parar em um aparelho abre no outro na mesma página.");
+      s.say(T.s("Sign in with your CloudPanels sync email and password, the same ones as on the iPad. A comic you leave on one device opens on the other at the same page."));
       s.guarded();
-      EditText mail = k.field("E-mail", t.email(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 120);
-      EditText pass = k.secret("Senha");
+      EditText mail = k.field(T.s("Email"), t.email(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 120);
+      EditText pass = k.secret(T.s("Password"));
       k.put(s.body, mail);
       k.gap(s.body, 9);
       k.put(s.body, pass);
@@ -100,20 +100,20 @@ public final class Care {
           () -> {
             say.setVisibility(View.VISIBLE);
             if (mail.getText().toString().trim().isEmpty() || pass.length() == 0) {
-              say.setText("Preencha o e-mail e a senha.");
+              say.setText(T.s("Fill in the email and the password."));
               s.fit();
               return;
             }
             say.setText("");
             go[0].setEnabled(false);
-            go[0].setText("Entrando…");
+            go[0].setText(T.s("Signing in…"));
             t.signIn(
                 mail.getText().toString(),
                 pass.getText().toString(),
                 bad -> {
                   if (k.a.isFinishing() || !s.on()) return;
                   go[0].setEnabled(true);
-                  go[0].setText("Entrar");
+                  go[0].setText(T.s("Sign in"));
                   if (bad != null) {
                     say.setText(bad);
                     s.fit();
@@ -126,38 +126,38 @@ public final class Care {
                 });
           };
       k.enter(pass, enter);
-      go[0] = s.stay("Entrar", null, Kit.MAIN, enter);
-      s.say("A senha não fica guardada no tablet. O CloudPanels do iPad não é alterado.");
+      go[0] = s.stay(T.s("Sign in"), null, Kit.MAIN, enter);
+      s.say(T.s("The password is not kept on the tablet. CloudPanels on the iPad is not changed."));
       s.show();
       return;
     }
     s.say(t.email() + "\n" + t.state());
-    s.go("Atualizar agora", "sync", Kit.MAIN, () -> {
+    s.go(T.s("Update now"), "sync", Kit.MAIN, () -> {
       t.soon(0);
-      k.toast("Atualizando…");
+      k.toast(T.s("Updating…"));
     });
     k.gap(s.body, 14);
-    k.setting(s.body, null, "Levar para o iPad o que eu leio aqui", "Só a página de cada HQ é enviada.", k.flip("Levar para o iPad", t.gives(), t::gives));
+    k.setting(s.body, null, T.s("Send to the iPad what I read here"), T.s("Only the page of each comic is sent."), k.flip(T.s("Send to the iPad"), t.gives(), t::gives));
     k.gap(s.body, 6);
-    s.go("Sair da conta neste tablet", null, Kit.SECOND, () ->
-        k.confirm("Sair da conta?", "Este tablet para de acompanhar o iPad. Nada é apagado, aqui nem lá.", "Sair", () ->
+    s.go(T.s("Sign out on this tablet"), null, Kit.SECOND, () ->
+        k.confirm(T.s("Sign out?"), T.s("This tablet stops following the iPad. Nothing is deleted, here or there."), T.s("Sign out"), () ->
             t.signOut(() -> {
               if (changed != null) changed.run();
-              k.toast("Conta desligada neste tablet");
+              k.toast(T.s("Signed out on this tablet"));
             })));
     s.show();
   }
 
   private static void share(Kit k) {
     Together t = Together.of(k.a);
-    Kit.Sheet s = k.sheet("Pronto");
-    s.say("As páginas em que você parou no iPad já valem aqui.");
-    s.say("Quer que o que você ler aqui também apareça no iPad? Só a página de cada HQ é enviada: suas coleções e o resto ficam como estão.");
-    s.go("Sim, nos dois sentidos", null, Kit.MAIN, () -> {
+    Kit.Sheet s = k.sheet(T.s("Done"));
+    s.say(T.s("The pages where you stopped on the iPad already count here."));
+    s.say(T.s("Do you want what you read here to show up on the iPad too? Only the page of each comic is sent: your collections and the rest stay as they are."));
+    s.go(T.s("Yes, both ways"), null, Kit.MAIN, () -> {
       t.gives(true);
-      k.toast("Tablet e iPad na mesma página");
+      k.toast(T.s("Tablet and iPad on the same page"));
     });
-    s.go("Só trazer do iPad para cá", null, Kit.SECOND, () -> t.gives(false));
+    s.go(T.s("Only bring from the iPad to here"), null, Kit.SECOND, () -> t.gives(false));
     s.show();
   }
 
@@ -184,8 +184,8 @@ public final class Care {
   }
 
   public static void renew(Kit k) {
-    Kit.Sheet s = k.sheet("Atualizar o " + NAME);
-    TextView say = s.say("Procurando…");
+    Kit.Sheet s = k.sheet(T.s("Update {0}", NAME));
+    TextView say = s.say(T.s("Searching…"));
     s.show();
     Updater.check(
         k.a,
@@ -193,23 +193,23 @@ public final class Care {
           if (!s.on()) return;
           if (bad == null) fresh = found;
           if (found == null) {
-            say.setText(bad != null ? bad : "Você já está na versão mais nova.");
+            say.setText(bad != null ? bad : T.s("You already have the newest version."));
             s.fit();
             return;
           }
-          say.setText("Há uma versão nova: " + found.name + " (" + found.build + "), com " + Math.max(1, found.size >> 20) + " MB. Suas HQs, desenhos e páginas continuam como estão.");
+          say.setText(T.s("There is a new version: {0} ({1}), {2} MB. Your comics, drawings and pages stay as they are.", found.name, found.build, Math.max(1, found.size >> 20)));
           TextView[] go = new TextView[1];
-          go[0] = s.stay("Baixar e instalar", null, Kit.MAIN, () -> {
+          go[0] = s.stay(T.s("Download and install"), null, Kit.MAIN, () -> {
             go[0].setEnabled(false);
             Updater.bring(k.a, found, new Updater.Coming() {
               public void percent(int n) {
-                go[0].setText("Baixando   ·   " + n + "%");
+                go[0].setText(T.s("Downloading   ·   {0}%", n));
               }
 
               public void ready(File apk, String trouble) {
                 if (k.a.isFinishing()) return;
                 go[0].setEnabled(true);
-                go[0].setText("Baixar e instalar");
+                go[0].setText(T.s("Download and install"));
                 if (trouble != null) {
                   say.setText(trouble);
                   s.fit();
@@ -219,12 +219,12 @@ public final class Care {
                 try {
                   Updater.install(k.a, apk);
                 } catch (RuntimeException e) {
-                  k.toast("Abra o arquivo na pasta Download/CloudPanels para instalar.");
+                  k.toast(T.s("Open the file in the Download/CloudPanels folder to install."));
                 }
               }
             });
           });
-          s.say("O Android pergunta antes de instalar. Toque em Instalar.");
+          s.say(T.s("Android asks before installing. Touch “{0}”.", Quick.word(k.a, "com.android.packageinstaller", "install", T.s("Install"))));
           s.fit();
         });
   }
@@ -232,10 +232,10 @@ public final class Care {
   // ---- When something goes wrong ----------------------------------------------------------------
 
   public static void maintenance(Kit k) {
-    Kit.Sheet s = k.sheet("Manutenção");
+    Kit.Sheet s = k.sheet(T.s("Maintenance"));
     s.say(NAME + " " + version(k.a) + "   ·   Android " + Build.VERSION.RELEASE + "   ·   " + Build.MODEL);
     final LinearLayout numbers = k.put(s.body, k.col());
-    k.put(numbers, k.text("Olhando o tablet e o cartão…", 13.5f, Ink.MUTED));
+    k.put(numbers, k.text(T.s("Checking the tablet and the card…"), 13.5f, Ink.MUTED));
     final Handler main = new Handler(Looper.getMainLooper());
     new Thread("numeros") {
       public void run() {
@@ -256,59 +256,59 @@ public final class Care {
     }.start();
     TextView net = s.say("");
     net.setVisibility(View.GONE);
-    s.stay("Testar as conexões", "wifi", Kit.SECOND, () -> {
+    s.stay(T.s("Test the connections"), "wifi", Kit.SECOND, () -> {
       net.setVisibility(View.VISIBLE);
-      net.setText("Testando…");
+      net.setText(T.s("Testing…"));
       s.fit();
       Health.connections(k.a, (mega, conta) -> {
         if (!s.on()) return;
-        net.setText("MEGA: " + mega + "\nConta do iPad: " + conta);
+        net.setText(T.s("MEGA: {0}\niPad account: {1}", mega, conta));
         s.fit();
       });
     });
-    if (Health.fall(k.a) != null) s.go("Ver por que fechou sozinho", "info", Kit.SECOND, () -> fell(k));
-    if (Health.stopped(k.a) != null) s.go("Ver onde a tela travou", "info", Kit.SECOND, () -> stopped(k));
-    s.go("Limpar o que foi guardado para abrir rápido", "trash", Kit.SECOND, () -> {
+    if (Health.fall(k.a) != null) s.go(T.s("See why it closed by itself"), "info", Kit.SECOND, () -> fell(k));
+    if (Health.stopped(k.a) != null) s.go(T.s("See where the screen froze"), "info", Kit.SECOND, () -> stopped(k));
+    s.go(T.s("Clear what was kept to open fast"), "trash", Kit.SECOND, () -> {
       work.execute(() -> {
         Health.clean(k.a);
-        main.post(() -> k.toast("Limpo. As HQs salvas no cartão continuam."));
+        main.post(() -> k.toast(T.s("Clean. The comics saved on the card stay.")));
       });
     });
-    s.go("Configurações do Android", "tablet", Kit.SECOND, () -> Quick.system(k, Settings.ACTION_SETTINGS));
-    s.go("Escolher tela inicial", "home", Kit.SECOND, () -> Quick.system(k, "android.settings.HOME_SETTINGS"));
-    s.go("Bloqueio de tela do Android", "lock", Kit.SECOND, () -> Quick.system(k, "android.app.action.SET_NEW_PASSWORD"));
-    s.say("Esta tela pode ser mostrada a outra pessoa: nela não aparecem títulos, pastas nem links.");
+    s.go(T.s("Android settings"), "tablet", Kit.SECOND, () -> Quick.system(k, Settings.ACTION_SETTINGS));
+    s.go(T.s("Choose the home screen"), "home", Kit.SECOND, () -> Quick.system(k, "android.settings.HOME_SETTINGS"));
+    s.go(T.s("Android screen lock"), "lock", Kit.SECOND, () -> Quick.system(k, "android.app.action.SET_NEW_PASSWORD"));
+    s.say(T.s("This screen can be shown to someone else: it has no titles, folders or links."));
     s.show();
   }
 
   /** Where in the code it stopped, to be shown to who takes care of the app. */
   public static void fell(Kit k) {
-    show(k, "Por que fechou", Health.fall(k.a), () -> Health.forget(k.a));
+    show(k, T.s("Why it closed"), Health.fall(k.a), () -> Health.forget(k.a));
   }
 
   public static void stopped(Kit k) {
-    show(k, "Onde a tela travou", Health.stopped(k.a), () -> Health.restart(k.a));
+    show(k, T.s("Where the screen froze"), Health.stopped(k.a), () -> Health.restart(k.a));
   }
 
   private static void show(Kit k, String title, String what, Runnable forget) {
     if (what == null) return;
     Kit.Sheet s = k.sheet(title).wide(640);
-    s.say("Tire uma foto desta tela com o celular e mostre a quem cuida do app. Aqui não aparecem títulos, pastas nem links.");
+    s.say(T.s("Take a photo of this screen with your phone and show it to whoever looks after the app. No titles, folders or links appear here."));
     TextView t = s.say(what);
     t.setTypeface(Typeface.MONOSPACE);
     t.setTextSize(11);
     t.setTextColor(Ink.TEXT);
-    s.go("Enviar por Bluetooth ou e-mail", "upload", Kit.SECOND, () -> {
+    s.go(T.s("Send by Bluetooth or email"), "upload", Kit.SECOND, () -> {
       try {
-        k.a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, NAME).putExtra(Intent.EXTRA_TEXT, what), "Enviar"));
+        k.a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, NAME).putExtra(Intent.EXTRA_TEXT, what), T.s("Share")));
       } catch (RuntimeException e) {
-        k.toast("Nenhum app para enviar. Tire uma foto da tela.");
+        k.toast(T.s("No app to send with. Take a photo of the screen."));
       }
     });
-    s.go("Procurar versão nova", "sync", Kit.SECOND, () -> renew(k));
-    s.go("Apagar este registro", "trash", Kit.SECOND, () -> {
+    s.go(T.s("Look for a new version"), "sync", Kit.SECOND, () -> renew(k));
+    s.go(T.s("Delete this record"), "trash", Kit.SECOND, () -> {
       forget.run();
-      k.toast("Apagado");
+      k.toast(T.s("Deleted"));
     });
     s.show();
   }

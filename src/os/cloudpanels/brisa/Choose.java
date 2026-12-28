@@ -8,7 +8,7 @@ import os.cloudpanels.cloude.*;
 
 /** Choosing a part of the sheet: by its colour, by hand, or by a figure. */
 final class Choose implements Slate.Mode {
-  private static final String[] WAYS = {"Automática", "Mão livre", "Retângulo", "Elipse"}, ICONS = {"auto", "lasso", "rect", "oval"}, OPS = {"Nova", "Somar", "Tirar"};
+  private static final String[] WAYS = {T.s("Automatic"), T.s("Freehand"), T.s("Rectangle"), T.s("Ellipse")}, ICONS = {"auto", "lasso", "rect", "oval"}, OPS = {T.s("New"), T.s("Add~2"), T.s("Remove")};
   private static byte[] kept;
   private final Atelier a;
   private final Kit k;
@@ -68,21 +68,21 @@ final class Choose implements Slate.Mode {
       build();
     }), -2, -2);
     k.push(q);
-    k.add(q, k.button("Pronto", Kit.MAIN, () -> a.quiet()), -2, 42);
+    k.add(q, k.button(T.s("Done"), Kit.MAIN, () -> a.quiet()), -2, 42);
     k.put(bar, q);
     if (any || kept != null) {
       k.gap(bar, 7);
       LinearLayout t = k.row();
       if (any) {
-        tool(t, "invert", "Inverter", false, () -> after(() -> Engine.selInvert(a.d.doc)));
-        tool(t, "copy", "Copiar", false, () -> {
+        tool(t, "invert", T.s("Invert"), false, () -> after(() -> Engine.selInvert(a.d.doc)));
+        tool(t, "copy", T.s("Copy"), false, () -> {
           if (a.take(false, false)) {
             a.quiet();
             a.paste();
           }
         });
-        tool(t, "feather", "Suavizar", false, this::feather);
-        tool(t, "bucket", "Preencher", false, () -> {
+        tool(t, "feather", T.s("Feather"), false, this::feather);
+        tool(t, "bucket", T.s("Fill"), false, () -> {
           int[] b = new int[4];
           Work.Layer l = a.d.now();
           if (a.forbidden() != null) {
@@ -95,15 +95,15 @@ final class Choose implements Slate.Mode {
             a.did();
           }
         });
-        tool(t, "arrowhead", "Mover", false, a::transform);
-        tool(t, "reading", "Guardar", false, () -> {
+        tool(t, "arrowhead", T.s("Move"), false, a::transform);
+        tool(t, "reading", T.s("Save~2"), false, () -> {
           kept = Engine.selGet(a.d.doc);
-          k.toast("Guardada até fechar o desenho");
+          k.toast(T.s("Kept until the drawing is closed"));
           build();
         });
       }
-      if (kept != null && kept.length == a.d.w * a.d.h) tool(t, "upload", "Trazer", false, () -> after(() -> Engine.selSet(a.d.doc, kept)));
-      if (any) tool(t, "close", "Limpar", false, () -> {
+      if (kept != null && kept.length == a.d.w * a.d.h) tool(t, "upload", T.s("Load"), false, () -> after(() -> Engine.selSet(a.d.doc, kept)));
+      if (any) tool(t, "close", T.s("Clear"), false, () -> {
         op = 0;
         after(() -> Engine.selNone(a.d.doc));
       });
@@ -138,9 +138,9 @@ final class Choose implements Slate.Mode {
 
   private void feather() {
     byte[] was = Engine.selGet(a.d.doc);
-    Kit.Sheet q = k.sheet("Suavizar a borda");
+    Kit.Sheet q = k.sheet(T.s("Feather the edge"));
     TextView t = q.say("0 px");
-    k.put(q.body, k.slider("Suavizar", 0, 80, 0, (v, up) -> {
+    k.put(q.body, k.slider(T.s("Feather"), 0, 80, 0, (v, up) -> {
       t.setText(v + " px");
       if (!up) return;
       Engine.selSet(a.d.doc, was);
@@ -148,14 +148,14 @@ final class Choose implements Slate.Mode {
       s.render();
     }));
     k.gap(q.body, 8);
-    k.put(q.body, k.text("Aumentar ou diminuir", 13, Ink.MUTED));
+    k.put(q.body, k.text(T.s("Grow or shrink"), 13, Ink.MUTED));
     k.gap(q.body, 6);
     LinearLayout r = k.row();
     k.add(r, k.button("− 2 px", Kit.SECOND, () -> after(() -> Engine.selGrow(a.d.doc, -2))), 0, 44, 1);
     k.gap(r, 9);
     k.add(r, k.button("+ 2 px", Kit.SECOND, () -> after(() -> Engine.selGrow(a.d.doc, 2))), 0, 44, 1);
     k.put(q.body, r);
-    q.go("Pronto", null, Kit.MAIN, () -> {});
+    q.go(T.s("Done"), null, Kit.MAIN, () -> {});
     q.show();
   }
 
@@ -186,7 +186,7 @@ final class Choose implements Slate.Mode {
     Engine.selSet(a.d.doc, before);
     Engine.selAuto(a.d.doc, a.d.reference == null ? 0 : a.d.reference.id, (int) Math.floor(x0), (int) Math.floor(y0), tolerance * 255 / 100, op);
     s.render();
-    a.hint("Limiar " + tolerance + "%   ·   deslize para os lados");
+    a.hint(T.s("Threshold {0}%   ·   slide sideways", tolerance));
   }
 
   public void move(float x, float y) {
@@ -228,7 +228,7 @@ final class Choose implements Slate.Mode {
       boolean tap = far < s.dp(9);
       boolean home = corners.size() > 1 && Math.hypot(x - f[0], y - f[1]) * s.zoom < s.dp(22);
       if (tap && !home) {
-        a.hint("Toque no ponto do começo para fechar");
+        a.hint(T.s("Touch the starting point to close"));
         return; // A straight side; it goes on.
       }
       path.close();
@@ -263,7 +263,7 @@ final class Choose implements Slate.Mode {
       Engine.selPut(a.d.doc, b, l, t, op);
       b.recycle();
     } catch (OutOfMemoryError e) {
-      k.toast("Pouca memória para esta seleção.");
+      k.toast(T.s("Not enough memory for this selection."));
     }
     path.rewind();
     if (op == 0) op = 1;

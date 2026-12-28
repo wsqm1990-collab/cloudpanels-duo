@@ -87,7 +87,7 @@ final class Board extends LinearLayout {
 
   private View eraser(int side) {
     Ink.icon("erase", "M8.5 6H20v12H8.500L3 12ZM11.500 9.700l5 4.600M16.500 9.700l-5 4.600");
-    ImageView v = k.icon("erase", "Apagar o último número", 30, 0xffffffff, 0, null);
+    ImageView v = k.icon("erase", T.s("Delete the last number"), 30, 0xffffffff, 0, null);
     press(v, this::erase);
     return v;
   }
@@ -232,7 +232,7 @@ final class Board extends LinearLayout {
         boolean on = i < typed.length() || state == RIGHT;
         mark.draw(c, x + i * gap, y, k.dp(on ? 16 : 13), on ? color() : comic ? 0xff5b6478 : 0x55ffffff);
       }
-      setContentDescription(typed.length() + (size > 0 ? " de " + size : "") + " números");
+      setContentDescription(T.s("{0} numbers", typed.length() + (size > 0 ? T.s(" of {0}", size) : "")));
     }
   }
 
@@ -249,7 +249,7 @@ final class Board extends LinearLayout {
     Dots() {
       super(k.a);
       p.setStrokeCap(Paint.Cap.ROUND);
-      setContentDescription("Padrão");
+      setContentDescription(T.s("Pattern"));
     }
 
     void none() {

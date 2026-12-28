@@ -77,7 +77,7 @@ final class Reader implements Pages.Screen {
     frame.setBackgroundColor(Color.BLACK);
     paper = new Paper();
     frame.addView(paper, new FrameLayout.LayoutParams(-1, -1));
-    loading = k.strong("Abrindo HQ…", 15, Ink.TEXT);
+    loading = k.strong(T.s("Opening the comic…"), 15, Ink.TEXT);
     loading.setGravity(Gravity.CENTER);
     k.pad(loading, 22, 15);
     loading.setBackground(Ink.box(k.density, 0xf2172230, 14, Ink.LINE));
@@ -107,13 +107,13 @@ final class Reader implements Pages.Screen {
     top = k.pad(k.row(), 8, 8, 12, 8);
     top.setBackgroundColor(0xf0101823);
     top.setClickable(true);
-    TextView close = k.button(narrow ? "" : "Biblioteca", "back", Kit.GHOST, a::leaveReader);
-    close.setContentDescription("Fechar o leitor");
+    TextView close = k.button(narrow ? "" : T.s("Library"), "back", Kit.GHOST, a::leaveReader);
+    close.setContentDescription(T.s("Close the reader"));
     k.pad(close, 8, 8);
     k.add(top, close, narrow ? 44 : -2, 46);
     LinearLayout now = k.col();
     now.setGravity(Gravity.CENTER_HORIZONTAL);
-    TextView eyebrow = k.eyebrow("Lendo agora");
+    TextView eyebrow = k.eyebrow(T.s("Reading now"));
     k.add(now, eyebrow, -2, -2);
     k.gap(now, 4);
     name = k.one(k.strong(book.title, 14.5f, Ink.TEXT));
@@ -122,11 +122,11 @@ final class Reader implements Pages.Screen {
     k.gap(top, 6);
     k.add(top, now, 0, -2, 1);
     k.gap(top, 6);
-    TextView done = k.button(narrow ? "" : "Marcar como lida", "check", Kit.SECOND, this::complete);
+    TextView done = k.button(narrow ? "" : T.s("Mark as read~2"), "check", Kit.SECOND, this::complete);
     done.setTextSize(13);
     k.pad(done, 12, 7);
     done.setMinHeight(dp(42));
-    done.setContentDescription("Marcar como lida");
+    done.setContentDescription(T.s("Mark as read~2"));
     k.add(top, done, narrow ? 46 : -2, 44);
     frame.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
@@ -134,10 +134,10 @@ final class Reader implements Pages.Screen {
     bottom.setBackgroundColor(0xf0101823);
     bottom.setClickable(true);
     LinearLayout nav = k.row();
-    k.add(nav, k.icon("back", "Página anterior", () -> step(rtl() ? 1 : -1)), 46, 46);
+    k.add(nav, k.icon("back", T.s("Previous page"), () -> step(rtl() ? 1 : -1)), 46, 46);
     progress =
         k.slider(
-            "Página",
+            T.s("Page"),
             0,
             Math.max(1, total - 1),
             page,
@@ -147,13 +147,13 @@ final class Reader implements Pages.Screen {
               if (up) jump(n, 0);
             });
     k.add(nav, progress, 0, 46, 1);
-    k.add(nav, k.icon("next", "Próxima página", () -> step(rtl() ? -1 : 1)), 46, 46);
+    k.add(nav, k.icon("next", T.s("Next page"), () -> step(rtl() ? -1 : 1)), 46, 46);
     k.gap(nav, 4);
     number = k.strong("—", 14, Ink.TEXT);
     number.setGravity(Gravity.CENTER);
     k.pad(number, 12, 0);
     number.setBackground(Ink.touch(k.density, Ink.DEEP, 8, 0xff303d50));
-    number.setContentDescription("Número da página");
+    number.setContentDescription(T.s("Page number"));
     k.act(number, this::navigator);
     k.add(nav, number, -2, 42);
     k.put(bottom, nav);
@@ -172,13 +172,13 @@ final class Reader implements Pages.Screen {
   /** What one reaches for while reading. */
   private void tools() {
     tools.removeAllViews();
-    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? "Quadro " + (which + 1) + " / " + boxes.size() : "Página toda") : "Por quadro", guided, this::togglePanels);
-    tool("speak", steps() == 0 ? "Balões" : said >= 0 ? "Balão " + (said + 1) + " / " + mine.size() : steps() == 1 ? "Balão a balão" : "Sozinho", steps() != 0 || p.getBoolean("baloes", true), this::balloons);
-    if (tip != null && !tip.tip.isEmpty()) tool("assistant", "Dica", false, this::hint);
-    tool("grid", "Páginas", false, this::navigator);
-    tool("reading", "Marcar", false, this::bookmarks);
-    tool("sun", "Aparência", false, this::options);
-    tool("more", "Mais", false, this::more);
+    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
+    tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("By itself"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
+    if (tip != null && !tip.tip.isEmpty()) tool("assistant", T.s("Tip"), false, this::hint);
+    tool("grid", T.s("Pages"), false, this::navigator);
+    tool("reading", os.cloudpanels.cloude.T.s("Bookmark"), false, this::bookmarks);
+    tool("sun", T.s("Look"), false, this::options);
+    tool("more", T.s("More"), false, this::more);
   }
 
   private void tool(String icon, String name, boolean on, Runnable r) {
@@ -291,7 +291,7 @@ final class Reader implements Pages.Screen {
   private void whole(int percent) {
     if (stopped || ready) return;
     loading.setVisibility(View.VISIBLE);
-    loading.setText("Baixando o PDF inteiro   ·   " + percent + "%");
+    loading.setText(T.s("Downloading the whole PDF   ·   {0}%", percent));
   }
 
   void wake() {
@@ -396,7 +396,7 @@ final class Reader implements Pages.Screen {
     loading.setOnClickListener(null);
     loading.setClickable(false);
     a.handler.postDelayed(patience, ready ? 160 : 500);
-    if (!ready) loading.setText("Abrindo HQ…");
+    if (!ready) loading.setText(T.s("Opening the comic…"));
   }
 
   /** The page takes a while: how much of it is here already. */
@@ -405,14 +405,14 @@ final class Reader implements Pages.Screen {
     int percent = book.percent();
     boolean looking = book.away() && !known() && waiting >= pages.count;
     if (Cloud.solving && book.away()) loading.setText(Links.SOLVING);
-    else if (pages.sorting) loading.setText("Pondo as páginas em ordem   ·   " + pages.count + " de " + Math.max(pages.count, pages.about));
+    else if (pages.sorting) loading.setText(T.s("Putting the pages in order   ·   {0} of {1}", pages.count, Math.max(pages.count, pages.about)));
     else if (book.monitor == null || ready || !book.isPdf())
       loading.setText(
           looking && waiting > 1
-              ? "Procurando a página " + (waiting + 1) + "   ·   " + pages.count
+              ? T.s("Looking for page {0}   ·   {1}", waiting + 1, pages.count)
               : percent < 0
-                  ? "Carregando…"
-                  : "Página " + (waiting + 1) + "   ·   " + percent + "%");
+                  ? T.s("Loading…")
+                  : T.s("Page {0}   ·   {1}%", waiting + 1, percent));
     loading.setVisibility(View.VISIBLE);
     a.handler.postDelayed(patience, 300);
   }
@@ -474,7 +474,7 @@ final class Reader implements Pages.Screen {
     Meter.drop(Meter.TURN);
     String why = Trouble.of(e);
     boolean net = book.away() && Trouble.passes(e);
-    loading.setText(why + (net ? "\n\nTento de novo sozinho. Toque para tentar já." : "\n\nToque para tentar de novo."));
+    loading.setText(why + (net ? T.s("\n\nI will try again by myself. Touch to try now.") : T.s("\n\nTouch to try again.")));
     loading.setVisibility(View.VISIBLE);
     loading.setOnClickListener(x -> ask(n, waitPanel, waitWay));
     if (!ready) bars(true);
@@ -513,8 +513,8 @@ final class Reader implements Pages.Screen {
     listen(leaf);
     pace();
     if (tip != null && !first) {
-      if (tip.page > 0 && on(tip.page - 1)) k.toast("✦ O trecho da dica começa aqui");
-      else if (tip.end > 0 && on(tip.end)) k.toast("✦ Fim do trecho da dica");
+      if (tip.page > 0 && on(tip.page - 1)) k.toast(T.s("✦ The part in the tip starts here"));
+      else if (tip.end > 0 && on(tip.end)) k.toast(T.s("✦ End of the part in the tip"));
     }
     if (first) {
       Meter.end(Meter.OPEN);
@@ -523,7 +523,7 @@ final class Reader implements Pages.Screen {
     if (known() && page + span() == total && total > 1 && !displayedLast && !first) {
       displayedLast = true;
       k.toast(
-          "Última página · avance para concluir");
+          T.s("Last page · go forward to finish"));
     }
   }
 
@@ -667,7 +667,7 @@ final class Reader implements Pages.Screen {
       listen(leaf);
       loading.setOnClickListener(null);
       loading.setClickable(false);
-      loading.setText("Procurando os balões…");
+      loading.setText(T.s("Looking for the balloons…"));
       loading.setVisibility(View.VISIBLE);
       return true;
     }
@@ -704,12 +704,12 @@ final class Reader implements Pages.Screen {
 
   /** What the reading order says about this one. */
   private void hint() {
-    Kit.Sheet s = k.sheet("O que ler");
+    Kit.Sheet s = k.sheet(T.s("What to read"));
     s.say(tip.tip);
     if (tip.page > 0) {
-      String to = tip.end > tip.page ? "Páginas " + tip.page + " a " + tip.end : "Da página " + tip.page + " em diante";
+      String to = tip.end > tip.page ? T.s("Pages {0} to {1}", tip.page, tip.end) : T.s("From page {0} on", tip.page);
       s.say(to + (tip.chapter.isEmpty() ? "" : "   ·   " + tip.chapter));
-      s.go("Ir para a página " + tip.page, "reading", Kit.MAIN, () -> jump(tip.page - 1, 0));
+      s.go(T.s("Go to page {0}", tip.page), "reading", Kit.MAIN, () -> jump(tip.page - 1, 0));
     }
     s.show();
   }
@@ -718,25 +718,25 @@ final class Reader implements Pages.Screen {
   void quick() {
     if (!ready) return;
     paper.hurry();
-    Kit.Sheet s = k.sheet("Menu rápido");
-    String[] by = {"Desligado", "Ao tocar", "Sozinho"};
+    Kit.Sheet s = k.sheet(T.s("Quick menu"));
+    String[] by = {T.s("Off~2"), T.s("On touch"), T.s("By itself")};
     boolean pop = p.getBoolean("baloes", true), cut = p.getBoolean("corte", false);
     LinearLayout[] row = new LinearLayout[1];
-    big(s, row, 0, "panels", "Por quadro", guided ? "Ligado" : "Desligado", guided, this::togglePanels);
-    big(s, row, 1, "speak", "Balão por balão", by[steps()], steps() != 0, () -> {
+    big(s, row, 0, "panels", T.s("By panel"), guided ? T.s("On") : T.s("Off~2"), guided, this::togglePanels);
+    big(s, row, 1, "speak", T.s("Balloon by balloon"), by[steps()], steps() != 0, () -> {
       p.edit().putInt("falas", (steps() + 1) % 3).apply();
       changed();
-      k.toast("Balão por balão: " + by[steps()].toLowerCase(new Locale("pt")));
+      k.toast(T.s("Balloon by balloon: {0}", by[steps()].toLowerCase(T.locale)));
     });
-    big(s, row, 2, "zoomin", "Ampliar balões", pop ? "Ligado" : "Desligado", pop, () -> p.edit().putBoolean("baloes", !pop).apply());
-    big(s, row, 3, "image", "Cortar margens", cut ? "Ligado" : "Desligado", cut, () -> {
+    big(s, row, 2, "zoomin", T.s("Enlarge balloons"), pop ? T.s("On") : T.s("Off~2"), pop, () -> p.edit().putBoolean("baloes", !pop).apply());
+    big(s, row, 3, "image", T.s("Crop margins"), cut ? T.s("On") : T.s("Off~2"), cut, () -> {
       p.edit().putBoolean("corte", !cut).apply();
       paper.reset(false);
     });
-    big(s, row, 4, "grid", "Páginas", here(), false, this::navigator);
-    big(s, row, 5, "reading", "Marcar", "Esta página", false, this::bookmarks);
-    big(s, row, 6, "sun", "Aparência", "Brilho e fundo", false, this::options);
-    big(s, row, 7, "globe", "Ouvir e traduzir", "Com o assistente", false, () -> new Voice(this).open());
+    big(s, row, 4, "grid", T.s("Pages"), here(), false, this::navigator);
+    big(s, row, 5, "reading", os.cloudpanels.cloude.T.s("Bookmark"), T.s("This page"), false, this::bookmarks);
+    big(s, row, 6, "sun", T.s("Look"), T.s("Brightness and background"), false, this::options);
+    big(s, row, 7, "globe", T.s("Listen and translate"), T.s("With the assistant"), false, () -> new Voice(this).open());
     s.show();
   }
 
@@ -769,11 +769,11 @@ final class Reader implements Pages.Screen {
     if (stopped || there == null || on(there.page) && ready) return;
     int n = known() ? Math.min(there.page, total - 1) : there.page;
     if (untouched && SystemClock.elapsedRealtime() - openedAt < 25000) {
-      k.toast("Página " + (n + 1) + ", onde você parou no outro aparelho");
+      k.toast(T.s("Page {0}, where you stopped on the other device", n + 1));
       jumpTo(n, there);
       return;
     }
-    banner.setText("No outro aparelho você está na página " + (n + 1) + "   ·   Ir");
+    banner.setText(T.s("On the other device you are on page {0}   ·   Go", n + 1));
     banner.setVisibility(View.VISIBLE);
     k.act(
         banner,
@@ -806,20 +806,20 @@ final class Reader implements Pages.Screen {
         next -> {
           if (stopped) return;
           if (next == null) {
-            k.toast("Marcada como lida");
+            k.toast(T.s("Marked as read"));
             a.leaveReader();
             return;
           }
-          Kit.Sheet s = k.sheet("Fim de " + book.title);
-          s.say("Marcada como lida. A próxima é " + next.title + ".");
+          Kit.Sheet s = k.sheet(T.s("End of {0}", book.title));
+          s.say(T.s("Marked as read. The next one is {0}.", next.title));
           String context = p.getString(book.key("collection"), "");
           boolean[] on = {false};
-          s.go("Ler " + next.title, "play", Kit.MAIN, () -> {
+          s.go(T.s("Read {0}", next.title), "play", Kit.MAIN, () -> {
             on[0] = true;
             if (!context.isEmpty()) p.edit().putString(next.key("collection"), context).apply();
             a.start(next, false);
           });
-          s.go("Voltar à biblioteca", "library", Kit.SECOND, () -> {
+          s.go(T.s("Back to the library"), "library", Kit.SECOND, () -> {
             on[0] = true;
             a.leaveReader();
           });
@@ -845,45 +845,45 @@ final class Reader implements Pages.Screen {
     moved();
     if (guided) {
       bars(false);
-      k.toast(boxes.isEmpty() ? "Sem divisões claras: página inteira" : boxes.size() + " quadros");
+      k.toast(boxes.isEmpty() ? T.s("No clear divisions: whole page") : T.s("{0} panels", boxes.size()));
     }
   }
 
   /** How the balloons are read. */
   private void balloons() {
-    Kit.Sheet s = k.sheet("Balões");
+    Kit.Sheet s = k.sheet(T.s("Balloons"));
     a.balloonOptions(s.body);
     s.show();
   }
 
-  private static final String[] PAPERS = {"Preto", "Papel", "Sépia"}, FITS = {"Página inteira", "Ajustar à largura", "Preencher a tela"};
+  private static final String[] PAPERS = {T.s("Black"), T.s("Paper"), T.s("Sepia")}, FITS = {T.s("Whole page~2"), T.s("Fit the width"), T.s("Fill the screen")};
 
   void options() {
-    Kit.Sheet s = k.sheet("Aparência da leitura");
-    level(s.body, "sun", "Brilho da tela", 0, 100, Light.get(a), (v, done) -> Light.set(a, v, done));
-    level(s.body, "moon", "Luz quente", 0, 100, Light.warmth(a), (v, done) -> Light.warmth(a, v));
-    level(s.body, "image", "Clarear a página", 40, 140, p.getInt("brightness", 100), (v, done) -> tone("brightness", v));
-    level(s.body, "filter", "Contraste", 60, 160, p.getInt("contrast", 100), (v, done) -> tone("contrast", v));
+    Kit.Sheet s = k.sheet(T.s("Reading look"));
+    level(s.body, "sun", T.s("Screen brightness"), 0, 100, Light.get(a), (v, done) -> Light.set(a, v, done));
+    level(s.body, "moon", T.s("Warm light"), 0, 100, Light.warmth(a), (v, done) -> Light.warmth(a, v));
+    level(s.body, "image", T.s("Lighten the page"), 40, 140, p.getInt("brightness", 100), (v, done) -> tone("brightness", v));
+    level(s.body, "filter", T.s("Contrast"), 60, 160, p.getInt("contrast", 100), (v, done) -> tone("contrast", v));
     k.gap(s.body, 10);
-    three(s, "Fundo", PAPERS, "bg", this::appearance);
+    three(s, T.s("Background"), PAPERS, "bg", this::appearance);
     k.gap(s.body, 10);
-    three(s, "Enquadramento", FITS, "fit", () -> {
+    three(s, T.s("Framing"), FITS, "fit", () -> {
       if (!sides()) paper.reset(false);
     });
     k.gap(s.body, 12);
-    k.setting(s.body, null, "Cortar margens", "Tira a borda branca ou preta e deixa o desenho maior.", k.flip("Cortar margens", p.getBoolean("corte", false), yes -> {
+    k.setting(s.body, null, T.s("Crop margins"), T.s("It takes off the white or black border and leaves the drawing larger."), k.flip(T.s("Crop margins"), p.getBoolean("corte", false), yes -> {
       p.edit().putBoolean("corte", yes).apply();
       paper.reset(false);
     }));
-    k.setting(s.body, null, "Duas páginas com o tablet deitado", "Lado a lado, como uma revista aberta. A capa e as páginas largas ficam sozinhas.", k.flip("Duas páginas deitado", p.getBoolean("dupla", true), yes -> {
+    k.setting(s.body, null, T.s("Two pages with the tablet sideways"), T.s("Side by side, like an open magazine. The cover and the wide pages stay alone."), k.flip(T.s("Two pages sideways"), p.getBoolean("dupla", true), yes -> {
       p.edit().putBoolean("dupla", yes).apply();
       sides();
     }));
-    k.setting(s.body, null, "Escurecer os outros quadros", "Na leitura por quadro, o resto da página aparece apagado.", k.flip("Escurecer os outros", p.getBoolean("dim", false), yes -> {
+    k.setting(s.body, null, T.s("Darken the other panels"), T.s("When reading by panel, the rest of the page appears dimmed."), k.flip(T.s("Darken the others"), p.getBoolean("dim", false), yes -> {
       p.edit().putBoolean("dim", yes).apply();
       paper.invalidate();
     }));
-    s.go("Voltar ao normal", null, Kit.SECOND, () -> {
+    s.go(T.s("Back to normal"), null, Kit.SECOND, () -> {
       p.edit().remove("bg").remove("brightness").remove("contrast").remove("fit").remove("corte").apply();
       appearance();
       if (!sides()) paper.reset(false);
@@ -927,14 +927,14 @@ final class Reader implements Pages.Screen {
   /** The rest of what can be done with the comic open. */
   private void more() {
     Kit.Sheet s = k.sheet(book.title);
-    s.go("Ouvir e traduzir esta página", "globe", Kit.MAIN, () -> new Voice(this).open());
+    s.go(T.s("Listen and translate this page"), "globe", Kit.MAIN, () -> new Voice(this).open());
     boolean fav = a.has(book, "fav");
-    s.go(fav ? "Tirar dos favoritos" : "Favorito", "heart", Kit.SECOND, () -> {
+    s.go(fav ? T.s("Remove from favorites") : T.s("Favorite~2"), "heart", Kit.SECOND, () -> {
       a.mark(book, "fav", !fav);
-      k.toast(fav ? "Tirada dos favoritos" : "Nos favoritos");
+      k.toast(fav ? T.s("Removed from favorites") : T.s("In your favorites"));
     });
-    if (book.remote != null && !Saver.has(a, book.remote.node)) s.go("Salvar no tablet para ler sem internet", "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(book)));
-    s.go("Como virar as páginas", "info", Kit.SECOND, () -> {
+    if (book.remote != null && !Saver.has(a, book.remote.node)) s.go(T.s("Save on the tablet to read without internet"), "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(book)));
+    s.go(T.s("How to turn the pages"), "info", Kit.SECOND, () -> {
       bars(false);
       Zones.over(a, frame);
     });
@@ -946,9 +946,9 @@ final class Reader implements Pages.Screen {
   /** Every page, small, to go straight to one. */
   void navigator() {
     if (!ready) return;
-    Kit.Sheet s = k.sheet("Navegar pelas páginas").wide(620);
+    Kit.Sheet s = k.sheet(T.s("Browse the pages")).wide(620);
     LinearLayout go = k.row();
-    EditText e = k.field(known() ? "1 a " + total : "Número da página", "", android.text.InputType.TYPE_CLASS_NUMBER, 5);
+    EditText e = k.field(known() ? T.s("1 to {0}", total) : T.s("Page number"), "", android.text.InputType.TYPE_CLASS_NUMBER, 5);
     e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
     k.add(go, e, 0, 50, 1);
     k.gap(go, 10);
@@ -961,20 +961,20 @@ final class Reader implements Pages.Screen {
             // Told below.
           }
           if (dest < 1 || known() && dest > total || dest > 10000) {
-            e.setError(known() ? "De 1 a " + total : "Digite um número");
+            e.setError(known() ? T.s("From 1 to {0}", total) : T.s("Type a number"));
             return;
           }
           s.close();
           jump(dest - 1, 0);
         };
     k.enter(e, to);
-    k.add(go, k.button("Ir", Kit.MAIN, to), 70, 50);
+    k.add(go, k.button(T.s("Go"), Kit.MAIN, to), 70, 50);
     k.put(s.body, go);
     k.gap(s.body, 14);
     pages.noThumbs();
     int count = known() ? total : pages.count, across = Math.max(3, Math.min(5, (Math.min(k.width() - 28, 620) - 40) / 104));
     int first = Math.max(0, page - page % across - across * 2), last = Math.min(count, first + across * 8);
-    if (first > 0) k.put(s.body, k.button("Antes da página " + (first + 1), "up", Kit.GHOST, () -> {
+    if (first > 0) k.put(s.body, k.button(T.s("Before page {0}", first + 1), "up", Kit.GHOST, () -> {
       s.close();
       jump(Math.max(0, first - 1), 0);
       navigator();
@@ -992,7 +992,7 @@ final class Reader implements Pages.Screen {
       k.gap(row, 9);
       k.add(row, new Space(a), 0, 1, 1);
     }
-    if (last < count) k.put(s.body, k.button("Depois da página " + last, "down", Kit.GHOST, () -> {
+    if (last < count) k.put(s.body, k.button(T.s("After page {0}", last), "down", Kit.GHOST, () -> {
       s.close();
       jump(last, 0);
       navigator();
@@ -1010,7 +1010,7 @@ final class Reader implements Pages.Screen {
     k.add(card, im, -1, 122);
     k.gap(card, 5);
     k.add(card, k.strong("" + (n + 1), 12.5f, here ? Ink.LIME : Ink.MUTED), -2, -2);
-    card.setContentDescription("Página " + (n + 1));
+    card.setContentDescription(T.s("Page {0}", n + 1));
     k.act(card, () -> {
       s.close();
       jump(n, 0);
@@ -1035,31 +1035,31 @@ final class Reader implements Pages.Screen {
 
   void bookmarks() {
     if (!ready) return;
-    Kit.Sheet s = k.sheet("Marcadores");
+    Kit.Sheet s = k.sheet(T.s("Bookmarks"));
     JSONObject marks = marks();
     String here = page + ":" + which;
-    s.go(marks.has(here) ? "Mudar a anotação desta página" : "Marcar a página " + (page + 1), "reading", Kit.MAIN, () -> note(here));
+    s.go(marks.has(here) ? T.s("Change the note on this page") : T.s("Bookmark page {0}", page + 1), "reading", Kit.MAIN, () -> note(here));
     ArrayList<String> ids = new ArrayList<>();
     for (Iterator<String> i = marks.keys(); i.hasNext(); ) {
       String id = i.next();
       if (id.matches("[0-9]{1,5}:-?[0-9]{1,3}")) ids.add(id);
     }
     Collections.sort(ids, ArchiveIndex::order);
-    if (ids.isEmpty()) s.say("Este quadrinho ainda não tem marcadores.");
+    if (ids.isEmpty()) s.say(T.s("This comic has no bookmarks yet."));
     else k.gap(s.body, 10);
     for (String id : ids) {
       int n = Integer.parseInt(id.split(":")[0]), panel = Integer.parseInt(id.split(":")[1]);
       LinearLayout r = k.pad(k.row(), 12, 4, 2, 4);
       r.setBackground(Ink.touch(k.density, 0x00101010, 10, 0));
       LinearLayout copy = k.col();
-      k.put(copy, k.strong("Página " + (n + 1) + (panel < 0 || !guided ? "" : ", quadro " + (panel + 1)), 15, Ink.TEXT));
+      k.put(copy, k.strong(T.s("Page {0}{1}", n + 1, panel < 0 || !guided ? "" : T.s(", panel {0}", panel + 1)), 15, Ink.TEXT));
       if (!marks.optString(id).isEmpty()) k.put(copy, k.most(k.text(marks.optString(id), 13.5f, Ink.MUTED), 3));
       k.add(r, copy, 0, -2, 1);
-      k.add(r, k.icon("edit", "Editar anotação", 18, Ink.MUTED, 0, () -> {
+      k.add(r, k.icon("edit", T.s("Edit note"), 18, Ink.MUTED, 0, () -> {
         s.close();
         note(id);
       }), 44, 46);
-      k.add(r, k.icon("trash", "Excluir marcador", 18, Ink.MUTED, 0, () -> {
+      k.add(r, k.icon("trash", T.s("Delete bookmark"), 18, Ink.MUTED, 0, () -> {
         marks.remove(id);
         marks(marks);
         s.close();
@@ -1076,8 +1076,8 @@ final class Reader implements Pages.Screen {
   }
 
   private void note(String id) {
-    Kit.Sheet s = k.sheet("Página " + (Integer.parseInt(id.split(":")[0]) + 1));
-    EditText v = k.field("Anotação, se quiser", marks().optString(id));
+    Kit.Sheet s = k.sheet(T.s("Page {0}", Integer.parseInt(id.split(":")[0]) + 1));
+    EditText v = k.field(T.s("A note, if you like"), marks().optString(id));
     k.put(s.body, v);
     Runnable r = () -> {
       JSONObject o = marks();
@@ -1088,11 +1088,11 @@ final class Reader implements Pages.Screen {
       }
       marks(o);
       s.close();
-      k.toast("Página marcada");
+      k.toast(T.s("Page bookmarked"));
     };
     k.enter(v, r);
     k.gap(s.body, 4);
-    s.stay("Salvar marcador", null, Kit.MAIN, r);
+    s.stay(T.s("Save bookmark"), null, Kit.MAIN, r);
     s.show();
   }
 
@@ -1184,7 +1184,7 @@ final class Reader implements Pages.Screen {
     Paper() {
       super(a);
       setClickable(true);
-      setContentDescription("Página da HQ");
+      setContentDescription(T.s("Comic page~2"));
       scale =
           new ScaleGestureDetector(
               a,

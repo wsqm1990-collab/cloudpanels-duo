@@ -858,8 +858,11 @@ def main():
 
     @passo('sem a biblioteca de segurança do app, a do Android 4.4 assume e nada cai', 'rede')
     def _():
+        rede = glob.glob(f'{PASTA}/Duo_Rede*.apk')
+        if not rede and os.environ.get('SEM_REDE'):
+            return 'sem ele nesta montagem'
         adb('uninstall', PKG)
-        adb('install', '-r', glob.glob(f'{PASTA}/Duo_Rede*.apk')[0], timeout=240)
+        adb('install', '-r', rede[0], timeout=240)
         abre()
         toca('Pular', exato=True)
         ultimo_ajuste('Manutenção')
@@ -885,7 +888,10 @@ def main():
         r = adb('install', assinado[0], timeout=240)
         assert 'Success' in r, r
         abre()
-        espera('Este é o CLOUDE OS')
+        espera('Choose your language', 40, exato=True)
+        foto('idioma-de-verdade')
+        toca('Português', exato=True, depois=3)
+        espera('Este é o CLOUDE OS', 40)
         toca('Pular', exato=True)
         espera('Desenhar')
         ultimo_ajuste('Manutenção')

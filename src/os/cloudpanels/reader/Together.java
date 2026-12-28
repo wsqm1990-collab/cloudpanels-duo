@@ -5,6 +5,7 @@ import android.os.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * Keeps this tablet and the owner's other devices on the same page, through the same sync account the
@@ -154,23 +155,23 @@ public final class Together {
 
   /** How it is going, in one line. */
   public String state() {
-    if (!on()) return trouble.equals("SIGNED_OUT") ? "A conta pediu para entrar de novo." : "Desligado";
-    if (busy) return "Atualizando…";
+    if (!on()) return trouble.equals("SIGNED_OUT") ? T.s("The account asked you to sign in again.") : T.s("Off~2");
+    if (busy) return T.s("Updating…");
     if (!trouble.isEmpty()) return trouble;
     long at = prefs.getLong("ultima", 0);
-    if (at == 0) return "Ligado";
+    if (at == 0) return T.s("On");
     long min = (System.currentTimeMillis() - at) / 60000;
-    return min < 1 ? "Atualizado agora" : min < 60 ? "Atualizado há " + min + " min" : min < 1440 ? "Atualizado há " + min / 60 + " h" : "Atualizado há " + min / 1440 + (min < 2880 ? " dia" : " dias");
+    return min < 1 ? T.s("Updated just now") : min < 60 ? T.s("Updated {0} min ago", min) : min < 1440 ? T.s("Updated {0} h ago", min / 60) : T.s("Updated {0}{1} ago", min / 1440, min < 2880 ? T.s(" day") : T.s(" days"));
   }
 
   private static String words(Throwable e, boolean entering) {
     String code = e instanceof Sync.Fail ? ((Sync.Fail) e).code : "";
-    if (code.equals("LOGIN")) return "E-mail ou senha não conferem.";
-    if (code.equals("SIGNED_OUT")) return entering ? "A conta não aceitou a entrada." : "SIGNED_OUT";
-    if (code.equals("BUSY")) return "A conta está ocupada. Tente em alguns minutos.";
+    if (code.equals("LOGIN")) return T.s("The email or the password is not right.");
+    if (code.equals("SIGNED_OUT")) return entering ? T.s("The account did not accept the sign-in.") : "SIGNED_OUT";
+    if (code.equals("BUSY")) return T.s("The account is busy. Try in a few minutes.");
     if (code.isEmpty() && e.getMessage() != null && e.getMessage().equals("vault"))
-      return "O tablet não conseguiu guardar a entrada com segurança.";
-    return Net.offline(e) ? "Sem internet no momento." : "A conta não respondeu agora.";
+      return T.s("The tablet could not save the sign-in safely.");
+    return Net.offline(e) ? T.s("No internet at the moment.") : T.s("The account did not answer now.");
   }
 
   /** Whether the service answers. */

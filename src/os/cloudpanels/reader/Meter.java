@@ -2,20 +2,21 @@ package os.cloudpanels.reader;
 
 import android.os.SystemClock;
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * How long things take on this tablet. Only the last times of each kind, in memory, while the app is
  * open: no titles, no folders, no addresses, and nothing is sent anywhere.
  */
 public final class Meter {
-  public static final String HOME = "Tela inicial",
-      OPEN = "Abrir HQ até ver a página",
-      TURN = "Virar página",
-      FETCH = "Baixar uma página",
-      DECODE = "Montar a imagem",
-      LIST = "Lista do MEGA",
-      STROKE = "Traço: do toque à tela",
-      SAVE = "Salvar desenho";
+  public static final String HOME = T.s("Home screen"),
+      OPEN = T.s("Open a comic until the page shows"),
+      TURN = T.s("Turn a page"),
+      FETCH = T.s("Download a page"),
+      DECODE = T.s("Put the image together"),
+      LIST = T.s("MEGA list"),
+      STROKE = T.s("Stroke: from touch to screen"),
+      SAVE = T.s("Save a drawing");
 
   private static final int KEEP = 60;
   private static final Map<String, ArrayDeque<Integer>> times = new LinkedHashMap<>();
@@ -71,10 +72,10 @@ public final class Meter {
   public static synchronized String speed() {
     return bytesMs < 200 || bytes < 200000
         ? ""
-        : String.format(new Locale("pt", "BR"), "%.1f MB/s", bytes / 1048.576 / bytesMs);
+        : String.format(T.locale, "%.1f MB/s", bytes / 1048.576 / bytesMs);
   }
 
   private static String time(int ms) {
-    return ms < 1000 ? ms + " ms" : String.format(new Locale("pt", "BR"), "%.1f s", ms / 1000.0);
+    return ms < 1000 ? ms + " ms" : String.format(T.locale, "%.1f s", ms / 1000.0);
   }
 }
