@@ -69,8 +69,19 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
     raise AssertionError(f'o jogo não apareceu: {t[:20]}')
 
 
-def abre_jogo(nome, vezes=6):
-    p = acha_rolando(nome, vezes, exato=True)
+def na_estante(nome, vezes=10):
+    """Devagar, para a estante não correr sozinha e passar pelo cartucho sem ele ser visto."""
+    for i in range(vezes + 1):
+        p = acha(nome, exato=True)
+        if p and p[1] < 940:
+            return p
+        sh('input swipe 300 820 300 400 900')
+        time.sleep(.5)
+    raise AssertionError(f'não está na estante: {nome!r}. Na tela: {textos()[:30]}')
+
+
+def abre_jogo(nome):
+    p = na_estante(nome)
     if p[3] < 130:  # O cartucho está, no todo ou em parte, debaixo do alto da tela.
         sh('input swipe 300 400 300 700 500')
         time.sleep(1)
@@ -502,7 +513,7 @@ def passos(passo):
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
         ponto(*antes, .6)
-        assert not any('Combo' in x for x in textos()), textos()[:12]
+        assert acha('Toque num botão e arraste', exato=True), textos()[:12]  # Nenhum combo ali.
         toca('Pronto', exato=True, depois=1)
         assert lugar('') == antes, (lugar(''), antes)
         sai()

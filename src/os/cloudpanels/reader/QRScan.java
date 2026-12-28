@@ -19,6 +19,7 @@ import android.widget.*;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import os.cloudpanels.cloude.Awake;
 import os.cloudpanels.cloude.T;
 
 /**
@@ -38,6 +39,7 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   private FrameLayout stage;
   private TextView hint;
   private boolean resumed, requesting, available, done;
+  private Awake awake;
   private volatile int generation;
   private int rotation = -1;
   private int aspectW, aspectH;
@@ -72,10 +74,8 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     Health.watch(this);
-    getWindow()
-        .addFlags(
-            WindowManager.LayoutParams.FLAG_SECURE
-                | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    awake = new Awake(this);
     thread.start();
     worker = new Handler(thread.getLooper());
     LinearLayout screen = new LinearLayout(this);
@@ -159,12 +159,20 @@ public final class QRScan extends Activity implements SurfaceHolder.Callback {
   protected void onResume() {
     super.onResume();
     resumed = true;
+    awake.come();
     begin();
+  }
+
+  @Override
+  public void onUserInteraction() {
+    super.onUserInteraction();
+    awake.touched();
   }
 
   @Override
   protected void onPause() {
     resumed = false;
+    awake.leave();
     stop();
     super.onPause();
   }

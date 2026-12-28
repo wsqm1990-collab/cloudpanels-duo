@@ -10,6 +10,7 @@ import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 import org.json.*;
 import os.cloudpanels.cloude.T;
+import os.cloudpanels.cloude.Thrift;
 
 /**
  * Looks for a newer CLOUDE OS in the page where it is published, brings it and hands it to Android,
@@ -68,8 +69,12 @@ public final class Updater {
           }
         } catch (Exception e) {
           try {
-            if (Net.offline(e)) bad = T.s("No internet at the moment.");
-            else found = page(c);
+            // The other way goes to another address: when the first one is out of reach, this one may not be.
+            if (Net.offline(e) && !Net.online(c)) bad = T.s("No internet at the moment.");
+            else {
+              if (Net.offline(e)) Thread.sleep(1500);
+              found = page(c);
+            }
           } catch (Exception again) {
             android.util.Log.w("duo", "atualização", again);
             bad = Net.offline(again) ? T.s("No internet at the moment.") : T.s("Could not check now. Try again in a few minutes.");
@@ -155,6 +160,7 @@ public final class Updater {
     ArchiveIndex.check(
         url.getProtocol().equals("https")
             && (host.equals("github.com") || host.equals("api.github.com") || host.endsWith(".githubusercontent.com")));
+    Thrift.reach();
     HttpsURLConnection h = (HttpsURLConnection) url.openConnection();
     h.setSSLSocketFactory(SecureNet.get());
     h.setConnectTimeout(12000);
@@ -178,8 +184,12 @@ public final class Updater {
     return dir;
   }
 
+  /** A new version is on its way. */
+  public static volatile boolean coming;
+
   public static void bring(final Context c, final Found f, final Coming then) {
     final Handler main = new Handler(Looper.getMainLooper());
+    coming = true;
     new Thread("update") {
       public void run() {
         File dir = place(c);
@@ -223,6 +233,7 @@ public final class Updater {
                   : Net.offline(e) ? T.s("The internet dropped halfway. Try again.") : T.s("The file did not arrive whole. Try again.");
         }
         final String said = bad;
+        coming = false;
         main.post(() -> then.ready(said == null ? apk : null, said));
       }
     }.start();

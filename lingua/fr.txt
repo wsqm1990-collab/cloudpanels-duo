@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Écrivez et notez vos jours
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Un agenda par jour, semaine et mois, avec rappels. Des carnets pour écrire à la main, comme sur papier. Et des listes à cocher.
 Wi-Fi, light and sound at hand	Wi-Fi, lumière et son à portée
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Les boutons du bas s'occupent du réseau, de la luminosité, de la lumière chaude pour lire la nuit et du son. La touche Menu ouvre le même panneau.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	Les boutons du bas s'occupent du réseau, de la luminosité, de la lumière chaude pour lire la nuit et du son. La touche Menu ouvre le même panneau, où l'on économise aussi la batterie.
 Only those you choose get in	N'entre que qui vous voulez
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Choisissez l'image de l'écran de verrouillage et comment l'ouvrir : en glissant, avec un code à chiffres ou avec un schéma dessiné.
 The tablet starts right here	La tablette s'allume ici
@@ -2708,3 +2708,53 @@ This disc could not be read.	Impossible de lire ce disque.
 Disc {0} is in	Le disque {0} est dedans
 Lighter picture and sound	Image et son plus légers
 Only for this game. The sound loses its echo, and the colors a little of their softness.	Seulement pour ce jeu. Le son perd son écho, et les couleurs un peu de leur douceur.
+# Bateria
+New: battery saving	Nouveau : économie de batterie
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	La batterie dure plus longtemps et rien ne ralentit : moins de lumière, un écran qui s'éteint tout seul, et le Wi-Fi et le Bluetooth seulement quand ils servent.
+See how it works	Voir comment ça marche
+It starts off. It is in Settings, Battery.	Elle est désactivée au départ. Elle est dans Réglages, Batterie.
+Battery	Batterie
+Battery saving	Économie de batterie
+Off~3	Désactivée
+On~3	Activée
+Automatic~3	Automatique
+Automatic, from {0}% down	Automatique, à partir de {0} %
+Battery saving off	Économie de batterie désactivée
+Battery saving on	Économie de batterie activée
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Activez-la pour que la batterie dure plus longtemps. Rien ne ralentit : le processeur garde toute sa vitesse.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Elle économise tout le temps. Rien ne ralentit : le processeur garde toute sa vitesse.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Elle s'active toute seule quand la batterie descend à {0} %, et se désactive sur le chargeur. Rien ne ralentit : le processeur garde toute sa vitesse.
+Start saving at	Commencer à économiser à
+What it does	Ce qu'elle fait
+Less light on the screen	Moins de lumière à l'écran
+It is what uses the most battery.	C'est ce qui use le plus la batterie.
+It is what uses the most battery. Choose how bright it stays:	C'est ce qui use le plus la batterie. Choisissez la luminosité :
+Brightness while saving	Luminosité pendant l'économie
+The screen goes dark sooner	L'écran s'éteint plus tôt
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Après 1 minute sans toucher. En lisant, dessinant ou écrivant, après 3. Dans un jeu, après 6.
+Wi-Fi sleeps with the screen	Le Wi-Fi dort avec l'écran
+It wakes when you turn the screen on. While something is downloading, it waits.	Il se réveille quand vous allumez l'écran. Si quelque chose se télécharge, il attend.
+Bluetooth does not stay on for nothing	Le Bluetooth ne reste pas allumé pour rien
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Il s'éteint après 10 minutes sans rien de connecté, et revient quand vous ouvrez Jouer.
+Hidden work waits for the charger	Le travail caché attend le chargeur
+Looking for the covers of the games, and saving the next comics.	Chercher les images des jeux et enregistrer les prochaines BD.
+What this tablet uses	Ce que cette tablette consomme
+On the charger	En charge
+Off the charger	Hors charge
+At this pace, less than an hour more	À ce rythme, moins d'une heure encore
+At this pace, about {0} h more of use	À ce rythme, encore environ {0} h d'utilisation
+Screen off	Écran éteint
+Without saving	Sans économie
+Saving	En économie
+measuring	mesure en cours
+{0}% an hour	{0} % par heure
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	De pleine à vide, la batterie donne environ {0} h d'écran sans économiser et environ {1} h en économisant. Seul compte ce qui a été mesuré ici, hors charge.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	La tablette se mesure toute seule quand vous l'utilisez hors charge. Utilisez-la un moment avec l'économie et un moment sans, et la différence apparaît ici.
+For this tablet	Pour cette tablette
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	La tablette n'a pas de carte SIM et use la batterie à chercher du réseau. Activez le mode avion, puis rallumez seulement le Wi-Fi.
+Open airplane mode	Ouvrir le mode avion
+Android's location is on, and CLOUDE OS does not use it.	La localisation d'Android est activée, et CLOUDE OS ne s'en sert pas.
+Open the location settings	Ouvrir les réglages de localisation
+Battery at {0}%: saving from now on	Batterie à {0} % : économie à partir de maintenant
+Battery saving is off again	L'économie de batterie s'est désactivée
+Saver	Économie
