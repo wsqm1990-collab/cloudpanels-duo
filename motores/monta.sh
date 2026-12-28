@@ -43,9 +43,29 @@ monta gpsp gpsp jni "armeabi-v7a x86" || R=1
 monta stella stella jni "armeabi-v7a x86" || R=1
 # O Mega Drive do tablet tem os dois processadores escritos direto na língua do ARM, do tempo dos videogames de mão:
 # é o dobro da velocidade. Essa parte só o montador do GNU entende. O do emulador é o de C, que serve para ensaiar.
+rapido=(CYCLONE_CC=gcc CYCLONE_CXX=g++ HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1
+  asm_misc=1 asm_cdmemory=1 asm_mix=1 asm_32xdraw=1 asm_32xmemory=1 APP_ASFLAGS="-fno-integrated-as -B$OUT/gnu")
+# Essa parte precisa saber onde fica cada coisa dentro das estruturas do C. A lista que vem no motor é de outro tempo:
+# aqui ela é perguntada ao próprio compilador, com as mesmas opções da montagem.
+lugares() {
+  local P="$F/picodrive" c
+  python3 -I - "$P/tools/mkoffsets.sh" > "$OUT/lugares.c" <<'PY'
+import re, sys
+print('#include <stddef.h>\n#include <pico/pico_int.h>\nvoid lugares(void) {')
+for l in open(sys.argv[1]):
+    m = re.match(r'get_define (\w+) (\w+) ([\w ]+?)\s*;', l)
+    if m: print('  __asm__ volatile("\\n@->#define %s%s %%0" :: "i"(offsetof(struct %s, %s)));' % (m[1], '_'.join(m[3].split()), m[2], '.'.join(m[3].split())))
+print('}')
+PY
+  c="$("$NDK/ndk-build" -C "$P" -n V=1 NDK_PROJECT_PATH="$P" APP_BUILD_SCRIPT="$P/jni/Android.mk" NDK_APPLICATION_MK="$PWD/motores/Application.mk" \
+    NDK_OUT="$OUT/obj/lugares" NDK_LIBS_OUT="$OUT/libs/lugares" APP_ABI=armeabi-v7a APP_CFLAGS="$arm" "${rapido[@]}" 2>/dev/null | grep -m1 -E 'clang .* -c +[^ ]*/pico/pico\.c ' | sed -E "s#-MF [^ ]+##; s#-MMD -MP##; s# -c +[^ ]+ -o +[^ ]+# -S -fno-lto $OUT/lugares.c -o $OUT/lugares.s#")"
+  [ -n "$c" ] || { echo "FALHOU: não achei como o motor do Mega Drive é montado"; return 1; }
+  (cd "$P" && eval "$c") || return 1
+  { echo "/* Tirado do compilador por motores/monta.sh. */"; sed -n -E 's/^.*->(#define [A-Za-z0-9_]+) #?([0-9]+).*/\1 \2/p' "$OUT/lugares.s"; } > "$P/tools/offsets/generic-ilp32-offsets.h"
+  echo "lugares do Mega Drive: $(grep -c '#define' "$P/tools/offsets/generic-ilp32-offsets.h")"
+}
 mkdir -p "$OUT/gnu"; ln -sf "$(command -v arm-linux-gnueabi-as || echo /usr/bin/arm-linux-gnueabi-as)" "$OUT/gnu/as"
-monta picodrive picodrive jni armeabi-v7a CYCLONE_CC=gcc CYCLONE_CXX=g++ HAVE_ARMv6=1 use_cyclone=1 use_fame=0 use_drz80=1 use_cz80=0 use_svpdrc=1 asm_memory=1 asm_render=1 asm_ym2612=1 \
-  asm_misc=1 asm_cdmemory=1 asm_mix=1 asm_32xdraw=1 asm_32xmemory=1 APP_ASFLAGS="-fno-integrated-as -B$OUT/gnu" || R=1
+lugares && monta picodrive picodrive jni armeabi-v7a "${rapido[@]}" || R=1
 x86="${x86/-O3/-O1}" # Com mais que isso, o compilador leva horas num dos arquivos.
 monta picodrive picodrive jni x86 || R=1
 # Nada pode precisar de um endereço fixo: do Android 6 em diante, uma biblioteca assim nem abre.
