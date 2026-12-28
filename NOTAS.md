@@ -5,7 +5,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 **PlayStation**
 - Os discos do primeiro PlayStation rodam na mesma estante, cada um numa caixa de CD: `.cue` com o `.bin`, `.chd`, `.pbp` e `.iso`. Não precisa de mais nenhum arquivo.
 - Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip` também serve: na primeira vez o disco sai do ZIP para o cartão.
-- Um jogo de **vários discos** é uma caixa só. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
+- Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu ZIP. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
 - O controle tem □ × ○ △, L1, L2, R1 e R2, com os mesmos seis materiais e os botões de combo.
 - Se um jogo pesado ficar lento: **Menu → Velocidade → Imagem e som mais leves**.
 - Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.

@@ -14,7 +14,8 @@ final class Disc {
   private static final Pattern NUMBER = Pattern.compile("[\\s_.-]*[(\\[]?\\b(?:disc|disk|disco|disque|cd)[\\s_.-]*([1-9])(?:\\s*(?:of|de|di|von|/)\\s*[1-9])?\\b[)\\]]?", Pattern.CASE_INSENSITIVE);
   private static final Pattern TRACK = Pattern.compile("[\\s_.-]*[(\\[]?\\b(?:track|faixa|pista|piste|spur|traccia)[\\s_.-]*(\\d{1,2})\\b[)\\]]?", Pattern.CASE_INSENSITIVE);
   private static final int SECTOR = 2352;
-  static final long MOST = 900L << 20;
+  /** How large one disc may be; and a .pbp or a ZIP, which may have more than one of them inside. The engine sees up to two gigabytes. */
+  private static final long ONE = 900L << 20, SOME = (2L << 30) - 1;
 
   private Disc() {}
 
@@ -30,11 +31,20 @@ final class Disc {
     return e.equals("bin") || e.equals("img") || e.equals("iso") || e.equals("mdf");
   }
 
+  static long most(String e) {
+    return e.equals("pbp") || e.equals("zip") ? SOME : ONE;
+  }
+
+  /** A ZIP that says by its name that it is one of the discs of a game. */
+  static boolean boxed(String name) {
+    return Machine.ending(name).equals("zip") && !name.startsWith(".") && number(name) > 0;
+  }
+
   /** Whether a file that is far away may be one, or a part of one, by its name and its size. */
   static boolean far(String name, long size) {
     if (name.startsWith(".")) return false;
     String e = Machine.ending(name);
-    return e.equals("cue") && size >= 24 && size < 1 << 16 || (whole(e) || track(e)) && size > 2 << 20 && size <= MOST && (whole(e) || size % SECTOR == 0 || size % 2048 == 0);
+    return e.equals("cue") && size >= 24 && size < 1 << 16 || (whole(e) || track(e)) && size > 2 << 20 && size <= most(e) && (whole(e) || size % SECTOR == 0 || size % 2048 == 0);
   }
 
   /** Which disc of the game it is. 0: there is only one. */
@@ -100,7 +110,7 @@ final class Disc {
     }
     for (File f : rest) {
       String n = f.getName().toLowerCase(Locale.US);
-      if (taken.contains(n) || f.length() < 1 << 20 || f.length() > MOST || !ours(f)) continue;
+      if (taken.contains(n) || f.length() < 1 << 20 || f.length() > most(Machine.ending(n)) || !ours(f)) continue;
       taken.add(n);
       discs.put(f, f);
     }

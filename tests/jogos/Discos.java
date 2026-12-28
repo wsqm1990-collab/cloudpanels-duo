@@ -42,6 +42,8 @@ public class Discos {
     ve("nomes do conjunto", Disc.set("Luta 3 (USA) (Track 01).bin") + "|" + Disc.set("Luta 3 (USA).cue") + "|" + Disc.set("Saga (Disc 2) (Track 1).bin") + "|" + Disc.set("Volante 2 CD1.cue"), "Luta 3 (USA)|Luta 3 (USA)|Saga|Volante 2");
     ve("de longe", Disc.far("a.cue", 80) + " " + Disc.far("a.bin", 2352L * 200000) + " " + Disc.far("a.bin", 524288) + " " + Disc.far("programa.bin", 9000001) + " " + Disc.far("x.chd", 300000001) + " " + Disc.far("filme.iso", 2048L * 2000000), "true true false false true false");
     ve("a faixa do jogo", Disc.first("x (Track 1).bin") + " " + Disc.first("x (Track 02).bin") + " " + Disc.first("x.bin") + " " + Disc.first("x.cue"), "true false true false");
+    // Os mesmos discos de outros jeitos: só os dados, e dois num arquivo só.
+    for (String e : new String[] {"iso", "pbp"}) ve("." + e, Disc.ours(new File(a[0].replaceAll("bin$", e))), true);
     try (java.util.stream.Stream<Path> s = Files.walk(d)) {
       s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
     }

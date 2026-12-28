@@ -56,7 +56,7 @@ public final class Depot {
   }
 
   private static boolean zip(String name, long size) {
-    return ArchiveIndex.ext(name).equals("zip") && size > 1024 && size < 900L << 20;
+    return ArchiveIndex.ext(name).equals("zip") && size > 1024 && size < 2L << 30;
   }
 
   /** A large ZIP may only be a disc, and then its folder says so. */

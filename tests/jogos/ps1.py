@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Um disco de PlayStation 1 feito aqui, só para ensaiar: um triângulo que gira de cor, um quadrado que obedece ao controle
-e um som. Uso: ps1.py pasta. Faz ensaio.exe (o programa solto), ensaio.bin e ensaio.cue (o disco, com o mesmo programa)."""
-import os, struct, sys
+e um som. Uso: ps1.py pasta. Faz ensaio.exe (o programa solto), ensaio.bin e ensaio.cue (o disco, com o mesmo programa),
+ensaio.iso (só os dados) e ensaio.pbp (dois discos num arquivo só, apertados)."""
+import os, struct, sys, zlib
 
 R = {n: i for i, n in enumerate('zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra'.split())}
 
@@ -240,11 +241,41 @@ def disco(exe):
     return bytes(o)
 
 
+def pbp(discos):
+    """Como o PSP guarda os jogos de PlayStation: uma tabela com o começo de cada disco, e cada disco em pedaços apertados."""
+    bcd = lambda n: n // 10 << 4 | n % 10
+    msf = lambda n: bytes([bcd(n // 4500), bcd(n // 75 % 60), bcd(n % 75)])
+    corpo, tabela = bytearray(0x8000), []
+    for d in discos:
+        tabela.append(len(corpo))
+        o = bytearray(0x100000)
+        o[0:12] = b'PSISOIMG0000'
+        fim = len(d) // 2352 + 150
+        faixa = lambda tipo, a, b: bytes([tipo, 0, 0]) + a + b'\0' + b
+        o[0x800:0x800 + 40] = faixa(0x41, bytes(3), bytes([1, 0, 0])) + faixa(0x41, bytes(3), bytes([1, 0, 0])) + faixa(0x41, bytes(3), msf(fim)) + faixa(0x41, bytes(3), msf(150))
+        pedaco, at = 16 * 2352, 0
+        for i in range(0, len(d), pedaco):
+            x = d[i:i + pedaco].ljust(pedaco, b'\0')
+            z = zlib.compressobj(6, zlib.DEFLATED, -15)
+            x = z.compress(x) + z.flush()
+            n = 0x4000 + i // pedaco * 32
+            struct.pack_into('<2I', o, n, at, len(x))
+            o += x
+            at += len(x)
+        corpo += o
+    corpo[0:16] = b'PSTITLEIMG000000'
+    struct.pack_into(f'<{len(tabela)}I', corpo, 0x200, *tabela)
+    return b'\0PBP' + struct.pack('<9I', 0x10000, *[0x28] * 7, 0x28) + bytes(corpo)
+
+
 if __name__ == '__main__':
     onde = sys.argv[1]
     os.makedirs(onde, exist_ok=True)
     exe = programa()
     open(f'{onde}/ensaio.exe', 'wb').write(exe)
-    open(f'{onde}/ensaio.bin', 'wb').write(disco(exe))
+    d = disco(exe)
+    open(f'{onde}/ensaio.bin', 'wb').write(d)
+    open(f'{onde}/ensaio.iso', 'wb').write(b''.join(d[i + 24:i + 2072] for i in range(0, len(d), 2352)))
+    open(f'{onde}/ensaio.pbp', 'wb').write(pbp([d, d]))
     open(f'{onde}/ensaio.cue', 'w').write('FILE "ensaio.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
     print({f: os.path.getsize(f'{onde}/{f}') for f in sorted(os.listdir(onde)) if f.startswith('ensaio')})

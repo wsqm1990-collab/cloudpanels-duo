@@ -2526,7 +2526,8 @@ How it works	Cómo funciona
 Speed on this tablet	Velocidad en esta tableta
 Who made the engines and the free games	Quién hizo los motores y los juegos libres
 Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Juega un rato con cada consola, y aquí ves a qué velocidad fue cada una en esta tableta. 100% es la velocidad de la verdadera.
-How fast each console ran here, on average. 100% is the speed of the real one.	La velocidad de cada consola aquí, de media. 100% es la de la verdadera.
+How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one.	Cómo funcionó cada consola aquí, de media: cuántas imágenes mostró por segundo, y la velocidad. 100% es la de la verdadera.
+{0} a second	{0} por segundo
 Who made this possible	Quién hizo esto posible
 The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Los motores son proyectos libres, hechos por mucha gente durante muchos años. CLOUDE OS solo les da una estantería, una pantalla y botones, y es gratuito, como ellos piden. El código de todos acompaña a cada versión, en la página de la app.
 non-commercial	no comercial

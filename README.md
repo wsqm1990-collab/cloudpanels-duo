@@ -44,7 +44,7 @@ As versões seguintes o próprio app busca: **Ajustes → Atualizar o CLOUDE OS*
 
 CBZ, ZIP, CBR, RAR, CBT, TAR, PDF, JPG, PNG e WebP. CBR e CBZ do MEGA abrem página por página, de qualquer tamanho: RAR 4 e 5, sem compressão ou comprimidos. Não abrem: RAR sólido, com senha ou dividido em partes, e CB7. PDF precisa ser baixado inteiro antes.
 
-Jogos: `.nes`, `.unf`, `.sfc`, `.smc`, `.fig`, `.md`, `.gen`, `.smd`, `.sms`, `.sg`, `.gg`, `.gb`, `.gbc`, `.gba`, `.a26` e `.bin`, também dentro de um ZIP. Discos de PlayStation: `.cue` com o `.bin`, `.ccd` com o `.img`, `.chd`, `.pbp` e `.iso`; os que têm `(Disc 1)`, `(Disc 2)` no nome viram um jogo só. Um arquivo `.srm` ou `.sav` com o mesmo nome, ao lado do jogo, traz o que outro programa tinha salvado.
+Jogos: `.nes`, `.unf`, `.sfc`, `.smc`, `.fig`, `.md`, `.gen`, `.smd`, `.sms`, `.sg`, `.gg`, `.gb`, `.gbc`, `.gba`, `.a26` e `.bin`, também dentro de um ZIP. Discos de PlayStation: `.cue` com o `.bin`, `.ccd` com o `.img`, `.chd`, `.pbp` e `.iso`; os que têm `(Disc 1)`, `(Disc 2)` no nome viram um jogo só, também quando cada um está no seu ZIP. Um arquivo `.srm` ou `.sav` com o mesmo nome, ao lado do jogo, traz o que outro programa tinha salvado.
 
 ## Como é feito
 
