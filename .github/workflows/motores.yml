@@ -1,0 +1,35 @@
+name: Motores
+# Só os motores dos videogames: monta, experimenta num Android 4.4 e guarda. Não publica nada.
+on:
+  push:
+    branches: [motores]
+permissions:
+  contents: write
+concurrency:
+  group: motores
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  motores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar
+        run: |
+          mkdir -p test-out
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1
+          time bash motores/monta.sh 2>&1 | tee test-out/montar.log
+      - name: Guardar
+        if: always()
+        run: |
+          cp out-motores/*.log test-out/ 2>/dev/null || true
+          mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && for a in armeabi-v7a x86; do mkdir -p "/tmp/r/$a"; cp out-motores/$a/*.so "/tmp/r/$a/" 2>/dev/null || true; done
+          cp -r out-motores/licencas /tmp/r/ 2>/dev/null || true
+          echo "motores ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
+          git checkout -q --orphan r && git rm -rfq . && git clean -fdxq -e /tmp && cp -r /tmp/r/. .
+          git add -f RESUMO.txt teste armeabi-v7a x86 licencas 2>/dev/null || git add -A -f
+          git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Motores ${{ github.run_number }}"
+          git push -qf origin HEAD:resultados-motores

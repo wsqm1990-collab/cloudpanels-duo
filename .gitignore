@@ -6,3 +6,4 @@ apk/
 *.p12
 node_modules/
 __pycache__/
+out-motores/
