@@ -60,7 +60,7 @@ if IDIOMA != 'pt':
     N, ANO = r'\d{1,2}(?:º|er)?', r'\d{4}'
     # Os modelos que são quase só lugares serviriam para qualquer coisa: estes dizem o que cabe em cada um.
     CABE = {'{1} {0}': (N, MES), '{0} {1}': (MES, ANO), '{0}, {1}~2': ('.+', ANO), '{0}, {1}': (DIA, '.+'), '{1}/{0}': (r'\d{1,2}', r'\d{1,2}'), '{1} {0} to {3} {2}': (N, MES, N, MES), '{2} {0} to {1}': (N, N, MES)}
-    exato, modelos = {}, []
+    exato, modelos, abrem = {}, [], []
 
     def _poe(v, p):
         if p not in exato.setdefault(v, []):
@@ -88,10 +88,13 @@ if IDIOMA != 'pt':
         if k in CABE or LETRA.search(solto):
             for q in dict.fromkeys((p, p.replace('*?', '*'))):  # Onde há mais de um jeito de dividir, os dois.
                 modelos.append((re.compile(q, re.S | (re.I if k in CABE else 0)), re.sub(r'%,d|%\.1f', '{99}', PT[k]), len(solto)))
+            if v.endswith(' ') and len(solto) > 9:  # O app completa a frase com o que vem depois.
+                abrem.append((re.compile(p + '(?P<g98>.+)', re.S), re.sub(r'%,d|%\.1f', '{99}', PT[k]) + '{98}', len(solto)))
     for p, v in nomes.items():
         _poe(v, p)
     _poe({'en': 'English', 'es': 'Español', 'fr': 'Français', 'it': 'Italiano', 'de': 'Deutsch'}[IDIOMA], 'Português')  # O idioma do app, onde ele se mostra.
     modelos.sort(key=lambda m: -m[2])
+    modelos += sorted(abrem, key=lambda m: -m[2])
     _pal = lambda s: re.findall(r'[a-zà-ÿ]{2,}', s.lower())
     _do_outro = {x for v in EM.values() for x in _pal(v)} - {x for v in PT.values() for x in _pal(v)}
     _faltam = lambda l: not l or min(sum(p in _do_outro for p in _pal(x)) for x in l) > 0
@@ -139,6 +142,13 @@ def volta(t, n=0):
                 cada = [list(volta(p, n + 1)[:3]) if p else [''] for p in partes]
                 if s == ', ':  # Alguns pedaços já trazem a vírgula.
                     cada = [[volta(s + p, n + 1)[0][2:]] if i and x == [p] and volta(s + p, n + 1)[0].startswith(s) else x for i, (p, x) in enumerate(zip(partes, cada))]
+                if len(partes) > 2:  # A própria frase pode ter esse sinal: só no primeiro, e só no último.
+                    for a, b in (t.split(s, 1), t.rsplit(s, 1)):
+                        x = volta(a, n + 1)[0] + s + volta(b, n + 1)[0] if a and b else t
+                        if x != t:
+                            out.append(x)
+                    if not _faltam(out):
+                        break
                 if [x[0] for x in cada] != partes:
                     out += [s.join(v) for v in itertools.islice(itertools.product(*cada), 9)]
                     if not _faltam(out):

@@ -351,8 +351,8 @@ Import a file	Importer un fichier
 New~2	Nouveau
 Stop selecting	Arrêter la sélection
 Tap the drawings	Touchez les dessins
-\schosen	\schoisi
-\schosen~2	\schoisis
+\sselected	\schoisi
+\sselected~2	\schoisis
 All	Tous
 Stack	Pile
 Make a comic	En faire une BD
@@ -907,7 +907,7 @@ Testing…	Test en cours…
 MEGA: {0}\niPad account: {1}	MEGA : {0}\nCompte de l'iPad : {1}
 See why it closed by itself	Voir pourquoi elle s'est fermée
 See where the screen froze	Voir où l'écran s'est figé
-Clear what was kept to open fast	Effacer ce qui est gardé pour ouvrir vite
+Clear what was kept for fast opening	Effacer ce qui est gardé pour ouvrir vite
 Clean. The comics saved on the card stay.	C'est propre. Les BD enregistrées sur la carte restent.
 Android settings	Réglages d'Android
 Choose the home screen	Choisir l'écran d'accueil
@@ -1173,7 +1173,7 @@ This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CL
 Android is also asking for a password. To type only once, choose “{0}” in its screen lock.	Android demande aussi un mot de passe. Pour ne taper qu'une fois, choisissez « {0} » dans son verrouillage.
 None	Aucun
 Open Android's screen lock	Ouvrir le verrouillage d'Android
-, chosen	, choisie
+, selected	, choisie
 Use the one that is already here	Utiliser celle qui est déjà là
 Choose on the tablet	Choisir sur la tablette
 This tablet has nowhere to choose pictures from.	Cette tablette n'a rien pour choisir des images.
@@ -1663,8 +1663,8 @@ Read from p. {0}{1}	Lire de la p. {0}{1}
 Sample	Exemple
 Leave the selection	Quitter la sélection
 Tap the covers	Touchez les couvertures
-\schosen~3	\schoisie
-\schosen~4	\schoisies
+\sselected~3	\schoisie
+\sselected~4	\schoisies
 Mark as read	Marquer comme lues
 Favorite	Mettre en favoris
 Add to a collection	Ajouter à une collection

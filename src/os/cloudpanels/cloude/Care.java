@@ -268,7 +268,7 @@ public final class Care {
     });
     if (Health.fall(k.a) != null) s.go(T.s("See why it closed by itself"), "info", Kit.SECOND, () -> fell(k));
     if (Health.stopped(k.a) != null) s.go(T.s("See where the screen froze"), "info", Kit.SECOND, () -> stopped(k));
-    s.go(T.s("Clear what was kept to open fast"), "trash", Kit.SECOND, () -> {
+    s.go(T.s("Clear what was kept for fast opening"), "trash", Kit.SECOND, () -> {
       work.execute(() -> {
         Health.clean(k.a);
         main.post(() -> k.toast(T.s("Clean. The comics saved on the card stay.")));
