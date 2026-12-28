@@ -13,11 +13,22 @@ import java.util.*;
 public final class Quick {
   private Quick() {}
 
+  /** A word of Android in the language of the tablet, which may not be the one of the app: it is what has to be looked for on its screen. */
+  static String word(Context c, String from, String name, String other) {
+    try {
+      android.content.res.Resources r = c.getPackageManager().getResourcesForApplication(from);
+      int id = r.getIdentifier(name, "string", from);
+      return id == 0 ? other : r.getString(id);
+    } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) {
+      return other;
+    }
+  }
+
   static void system(Kit k, String what) {
     try {
       k.a.startActivity(new Intent(what));
     } catch (RuntimeException e) {
-      k.toast("O Android deste aparelho não tem essa tela.");
+      k.toast(T.s("Android on this device does not have that screen."));
     }
   }
 
@@ -25,7 +36,7 @@ public final class Quick {
 
   /** settings: null where the panel is opened from the settings themselves. */
   public static Kit.Sheet panel(Kit k, Runnable settings) {
-    Kit.Sheet s = k.sheet("Painel rápido");
+    Kit.Sheet s = k.sheet(T.s("Quick panel"));
     LinearLayout tiles = k.row();
     boolean wifi = Radio.on(k.a);
     String net = Radio.name(k.a);
@@ -36,27 +47,27 @@ public final class Quick {
     k.gap(tiles, 10);
     BluetoothAdapter blue = blue();
     boolean on = blue != null && blue.isEnabled();
-    tile(k, tiles, "link", "Bluetooth", on, () -> {
+    tile(k, tiles, "link", T.s("Bluetooth"), on, () -> {
       s.close();
-      if (blue(!on)) k.toast(on ? "Bluetooth desligado" : "Bluetooth ligado");
+      if (blue(!on)) k.toast(on ? T.s("Bluetooth off") : T.s("Bluetooth on"));
       else system(k, Settings.ACTION_BLUETOOTH_SETTINGS);
     });
     k.gap(tiles, 10);
     boolean turns = Light.turns(k.a);
-    tile(k, tiles, "rotate", "Girar tela", turns, () -> {
+    tile(k, tiles, "rotate", T.s("Rotate"), turns, () -> {
       s.close();
-      if (Light.turns(k.a, !turns)) k.toast(turns ? "A tela fica como está" : "A tela gira com o tablet");
+      if (Light.turns(k.a, !turns)) k.toast(turns ? T.s("The screen stays as it is") : T.s("The screen rotates with the tablet"));
     });
     if (Gate.on()) {
       k.gap(tiles, 10);
-      tile(k, tiles, "lock", "Trancar", false, () -> {
+      tile(k, tiles, "lock", T.s("Lock~2"), false, () -> {
         s.close();
         new Handler().postDelayed(Gate::now, 120);
       });
     }
     if (settings != null) {
       k.gap(tiles, 10);
-      tile(k, tiles, "settings", "Ajustes", false, () -> {
+      tile(k, tiles, "settings", T.s("Settings"), false, () -> {
         s.close();
         settings.run();
       });
@@ -82,7 +93,7 @@ public final class Quick {
     i.setImageDrawable(k.glyph(icon, 25, ink));
     k.add(l, i, 28, 28);
     k.gap(l, 8);
-    TextView t = k.one(on ? k.strong(name, 13.5f, ink) : k.text(name, 13.5f, ink));
+    TextView t = k.fit(on ? k.strong(name, 13.5f, ink) : k.text(name, 13.5f, ink));
     t.setGravity(Gravity.CENTER);
     k.pad(t, 6, 0);
     k.add(l, t, -1, -2);
@@ -104,19 +115,19 @@ public final class Quick {
   }
 
   static void light(Kit k, LinearLayout into) {
-    LinearLayout r = level(k, into, "sun", "Brilho");
-    k.add(r, k.slider("Brilho", 0, 100, Light.get(k.a), (v, done) -> Light.set(k.a, v, done)), 0, 46, 1);
-    r = level(k, into, "moon", "Luz quente");
-    k.add(r, k.slider("Luz quente", 0, 100, Light.warmth(k.a), (v, done) -> Light.warmth(k.a, v)), 0, 46, 1);
+    LinearLayout r = level(k, into, "sun", T.s("Brightness"));
+    k.add(r, k.slider(T.s("Brightness"), 0, 100, Light.get(k.a), (v, done) -> Light.set(k.a, v, done)), 0, 46, 1);
+    r = level(k, into, "moon", T.s("Warm light"));
+    k.add(r, k.slider(T.s("Warm light"), 0, 100, Light.warmth(k.a), (v, done) -> Light.warmth(k.a, v)), 0, 46, 1);
   }
 
   static void sound(Kit k, LinearLayout into) {
     AudioManager m = (AudioManager) k.a.getSystemService(Context.AUDIO_SERVICE);
-    LinearLayout r = level(k, into, "sound", "Som");
+    LinearLayout r = level(k, into, "sound", T.s("Sound"));
     k.add(
         r,
         k.slider(
-            "Som",
+            T.s("Sound"),
             0,
             m.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
             m.getStreamVolume(AudioManager.STREAM_MUSIC),
@@ -172,7 +183,7 @@ public final class Quick {
       flip = k.flip("Wi-Fi", Radio.on(k.a), yes -> {
         if (!Radio.turn(k.a, yes)) {
           flip.set(Radio.on(k.a));
-          wrong = "O Wi-Fi não respondeu por aqui. Use a tela do Android, abaixo.";
+          wrong = T.s("Wi-Fi did not answer from here. Use the Android screen, below.");
         } else wrong = "";
         draw();
       });
@@ -182,7 +193,7 @@ public final class Quick {
       list = k.col();
       k.put(s.body, list);
       k.gap(s.body, 6);
-      s.stay("Abrir o Wi-Fi do Android", null, Kit.GHOST, () -> {
+      s.stay(T.s("Open Android's Wi-Fi"), null, Kit.GHOST, () -> {
         s.close();
         system(k, Settings.ACTION_WIFI_SETTINGS);
       }).setTextColor(Ink.MUTED);
@@ -204,11 +215,11 @@ public final class Quick {
     public void onReceive(Context c, Intent i) {
       if (!going.isEmpty() && Radio.refused(i)) {
         for (Radio.Spot x : Radio.around(c)) if (x.name.equals(going)) Radio.forget(c, x);
-        wrong = "A senha de " + going + " não foi aceita. Toque na rede para tentar de novo.";
+        wrong = T.s("The password for {0} was not accepted. Tap the network to try again.", going);
         going = "";
       }
       if (!going.isEmpty() && going.equals(Radio.name(c))) {
-        k.toast("Conectado a " + going);
+        k.toast(T.s("Connected to {0}", going));
         going = "";
       }
       later.removeCallbacks(this::draw);
@@ -222,9 +233,9 @@ public final class Quick {
       List<Radio.Spot> all = on ? Radio.around(k.a) : new ArrayList<Radio.Spot>();
       say.setText(
           !wrong.isEmpty() ? wrong
-              : !on ? "Desligado"
-              : !going.isEmpty() ? "Conectando a " + going + "…"
-              : all.isEmpty() ? "Procurando redes…" : "Toque numa rede para conectar.");
+              : !on ? T.s("Off~2")
+              : !going.isEmpty() ? T.s("Connecting to {0}…", going)
+              : all.isEmpty() ? T.s("Looking for networks…") : T.s("Tap a network to connect."));
       say.setTextColor(wrong.isEmpty() ? Ink.MUTED : Ink.WARM);
       for (Radio.Spot x : all) {
         LinearLayout r = k.pad(k.row(), 10, 0);
@@ -234,7 +245,7 @@ public final class Quick {
         k.gap(r, 13);
         LinearLayout copy = k.col();
         k.put(copy, k.one(k.strong(x.name, 15.5f, x.on ? Ink.LIME : Ink.TEXT)));
-        String how = x.on ? "Conectado" : x.name.equals(going) ? "Conectando…" : x.known ? "Salva neste tablet" : x.locked ? "Pede senha" : "Aberta";
+        String how = x.on ? T.s("Connected") : x.name.equals(going) ? T.s("Connecting…") : x.known ? T.s("Saved on this tablet") : x.locked ? T.s("Needs a password") : T.s("Open~2");
         k.put(copy, k.text(how, 12.5f, Ink.MUTED));
         k.add(r, copy, 0, -2, 1);
         if (x.locked && !x.on) {
@@ -257,8 +268,8 @@ public final class Quick {
       wrong = "";
       if (x.on) {
         Kit.Sheet o = k.sheet(x.name);
-        o.say("O tablet está nesta rede.");
-        o.go("Esquecer esta rede", "trash", Kit.DANGER, () -> {
+        o.say(T.s("The tablet is on this network."));
+        o.go(T.s("Forget this network"), "trash", Kit.DANGER, () -> {
           Radio.forget(k.a, x);
           draw();
         });
@@ -266,9 +277,9 @@ public final class Quick {
       } else if (x.hard) system(k, Settings.ACTION_WIFI_SETTINGS);
       else if (x.known) {
         Kit.Sheet o = k.sheet(x.name);
-        o.go("Conectar", "wifi", Kit.MAIN, () -> join(x, null));
-        o.go("Digitar a senha outra vez", "edit", Kit.SECOND, () -> password(x));
-        o.go("Esquecer esta rede", "trash", Kit.DANGER, () -> {
+        o.go(T.s("Connect"), "wifi", Kit.MAIN, () -> join(x, null));
+        o.go(T.s("Enter the password again"), "edit", Kit.SECOND, () -> password(x));
+        o.go(T.s("Forget this network"), "trash", Kit.DANGER, () -> {
           Radio.forget(k.a, x);
           draw();
         });
@@ -279,12 +290,12 @@ public final class Quick {
 
     private void password(Radio.Spot x) {
       Kit.Sheet p = k.sheet(x.name).guarded();
-      p.say("Digite a senha desta rede. Ela fica guardada só no Android do tablet.");
-      EditText v = k.secret("Senha do Wi-Fi");
+      p.say(T.s("Enter the password for this network. It is kept only in the tablet's Android."));
+      EditText v = k.secret(T.s("Wi-Fi password"));
       k.put(p.body, v);
       LinearLayout see = k.row();
-      k.add(see, k.text("Mostrar a senha", 14.5f, Ink.MUTED), 0, -2, 1);
-      see.addView(k.flip("Mostrar a senha", false, yes -> {
+      k.add(see, k.text(T.s("Show the password"), 14.5f, Ink.MUTED), 0, -2, 1);
+      see.addView(k.flip(T.s("Show the password"), false, yes -> {
         v.setInputType(android.text.InputType.TYPE_CLASS_TEXT | (yes ? android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD));
         v.setTypeface(k.regular);
         v.setSelection(v.length());
@@ -294,7 +305,7 @@ public final class Quick {
       Runnable go = () -> {
         String s = v.getText().toString();
         if (s.length() < (x.kind.contains("WPA") ? 8 : 5)) {
-          v.setError(x.kind.contains("WPA") ? "A senha tem pelo menos 8 letras ou números" : "Senha curta demais");
+          v.setError(x.kind.contains("WPA") ? T.s("The password has at least 8 letters or numbers") : T.s("Password too short"));
           return;
         }
         v.setText("");
@@ -302,7 +313,7 @@ public final class Quick {
         join(x, s);
       };
       k.enter(v, go);
-      p.stay("Conectar", "wifi", Kit.MAIN, go);
+      p.stay(T.s("Connect"), "wifi", Kit.MAIN, go);
       p.show();
       k.keyboard(v);
     }
@@ -311,13 +322,13 @@ public final class Quick {
       going = x.name;
       if (!Radio.join(k.a, x, password)) {
         going = "";
-        wrong = "O tablet não conseguiu guardar esta rede.";
+        wrong = T.s("The tablet could not save this network.");
       }
       draw();
       later.postDelayed(() -> {
         if (!x.name.equals(going)) return;
         going = "";
-        wrong = "A rede " + x.name + " não respondeu. Chegue mais perto e tente de novo.";
+        wrong = T.s("The network {0} did not answer. Get closer and try again.", x.name);
         draw();
       }, 30000);
     }

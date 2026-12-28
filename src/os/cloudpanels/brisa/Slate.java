@@ -5,6 +5,7 @@ import android.os.*;
 import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.T;
 import os.cloudpanels.reader.Meter;
 import os.cloudpanels.cloude.Hand;
 
@@ -73,7 +74,7 @@ final class Slate extends View {
     guide = new Guide(this);
     hand = new Hand(new Fingers(), a.k.density);
     setFocusable(true);
-    setContentDescription("Folha de desenho");
+    setContentDescription(T.s("Drawing canvas"));
     to.reset();
   }
 
@@ -777,7 +778,7 @@ final class Slate extends View {
       Engine.strokeEnd(d.doc, false, box);
       d.forget();
       hand.stop();
-      a.k.toast("Pouca memória. Junte camadas ou use uma folha menor.");
+      a.k.toast(T.s("Not enough memory. Merge layers or use a smaller canvas."));
     }
     return true;
   }

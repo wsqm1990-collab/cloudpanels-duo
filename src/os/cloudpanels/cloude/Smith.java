@@ -20,7 +20,7 @@ public final class Smith {
 
   static String state(Context c) {
     int n = new Keep(c).kind();
-    return n == Keep.OFF ? "Desligada. Escolha uma imagem e como abrir." : n == Keep.SLIDE ? "Deslizar para abrir" : n == Keep.CODE ? "Com código de números" : "Com padrão de desenho";
+    return n == Keep.OFF ? T.s("Off. Choose a picture and how to open.") : n == Keep.SLIDE ? T.s("Slide to open~2") : n == Keep.CODE ? T.s("With a number code") : T.s("With a drawn pattern");
   }
 
   /** What there is to know before changing anything: the code there is now. */
@@ -41,15 +41,15 @@ public final class Smith {
 
   private static void prove(Kit k, Keep keep, Runnable then) {
     boolean code = keep.kind() == Keep.CODE;
-    Kit.Sheet s = k.sheet("Tela de bloqueio");
-    TextView say = s.say(code ? "Digite o código de agora." : "Desenhe o padrão de agora.");
+    Kit.Sheet s = k.sheet(T.s("Lock screen"));
+    TextView say = s.say(code ? T.s("Enter the current code.") : T.s("Draw the current pattern."));
     Board[] b = new Board[1];
     b[0] = new Board(k, keep.kind(), code ? keep.size() : 0, comic(k, keep), keep.trace(), cell(k, keep.kind()), (t, done) -> {
       if (!done) return;
       long wait = keep.pause();
       if (wait > 0) {
         b[0].wrong();
-        say.setText("Muitas tentativas. Espere " + (wait + 999) / 1000 + " s.");
+        say.setText(T.s("Too many tries. Wait {0} s.", (wait + 999) / 1000));
         say.setTextColor(Ink.WARM);
         return;
       }
@@ -67,7 +67,7 @@ public final class Smith {
           return;
         }
         b[0].wrong();
-        say.setText(code ? "Código errado. Tente de novo." : "Não é esse padrão. Tente de novo.");
+        say.setText(code ? T.s("Wrong code. Try again.") : T.s("That is not the pattern. Try again."));
         say.setTextColor(Ink.WARM);
       });
     });
@@ -85,7 +85,7 @@ public final class Smith {
   // ---- All of it ---------------------------------------------------------------------------------------
 
   private static void page(Kit k, Keep keep, Runnable changed) {
-    Kit.Sheet s = k.sheet("Tela de bloqueio").wide(560);
+    Kit.Sheet s = k.sheet(T.s("Lock screen")).wide(560);
     s.onClose = () -> {
       if (changed != null) changed.run();
     };
@@ -93,10 +93,10 @@ public final class Smith {
     s.show();
   }
 
-  private static final String[] WAYS = {"Desligada", "Deslizar", "Código", "Padrão"};
+  private static final String[] WAYS = {T.s("Off"), T.s("Slide"), T.s("Code"), T.s("Pattern")};
   private static final int[] DELAYS = {0, 60, 300, 1800};
-  private static final String[] SAID = {"Assim que a tela apaga", "1 minuto depois", "5 minutos depois", "30 minutos depois"};
-  private static final String[] TELLS = {"Nada", "Só a hora", "A hora e o que é"};
+  private static final String[] SAID = {T.s("As soon as the screen turns off"), T.s("1 minute later"), T.s("5 minutes later"), T.s("30 minutes later")};
+  private static final String[] TELLS = {T.s("Nothing"), T.s("Only the time"), T.s("The time and what it is")};
 
   private static void fill(Kit k, Keep keep, Kit.Sheet s) {
     Runnable again = () -> {
@@ -107,7 +107,7 @@ public final class Smith {
     LinearLayout in = s.body;
     in.removeAllViews();
     int kind = keep.kind(), look = keep.look();
-    k.put(in, k.strong("A imagem", 13.5f, Ink.LIME));
+    k.put(in, k.strong(T.s("The picture"), 13.5f, Ink.LIME));
     k.gap(in, 10);
     LinearLayout r = k.row();
     for (int i = 0; i < Sky.NAMES.length; i++) {
@@ -123,7 +123,7 @@ public final class Smith {
     }
     k.put(in, r);
     k.gap(in, 20);
-    k.put(in, k.strong("Como abrir", 13.5f, Ink.LIME));
+    k.put(in, k.strong(T.s("How to open"), 13.5f, Ink.LIME));
     k.gap(in, 10);
     HorizontalScrollView side = new HorizontalScrollView(k.a);
     side.setHorizontalScrollBarEnabled(false);
@@ -136,10 +136,10 @@ public final class Smith {
     k.put(in, side);
     k.gap(in, 11);
     k.put(in, k.text(
-        kind == Keep.OFF ? "O tablet não tranca. Quem o liga já entra."
-            : kind == Keep.SLIDE ? "A tela aparece, e quem desliza entra. Para proteger o que é seu, escolha um código ou um padrão."
-            : kind == Keep.CODE ? "Só entra quem sabe o código de " + keep.size() + " números."
-            : "Só entra quem sabe o desenho que liga os pontos.", 14, Ink.MUTED));
+        kind == Keep.OFF ? T.s("The tablet does not lock. Whoever turns it on is in.")
+            : kind == Keep.SLIDE ? T.s("The screen appears, and whoever slides is in. To protect what is yours, choose a code or a pattern.")
+            : kind == Keep.CODE ? T.s("Only those who know the {0}-number code get in.", keep.size())
+            : T.s("Only those who know the drawing that connects the dots get in."), 14, Ink.MUTED));
     if (kind != Keep.OFF) {
       k.gap(in, 18);
       LinearLayout c = k.col();
@@ -147,34 +147,36 @@ public final class Smith {
       int at = 0;
       for (int i = 0; i < DELAYS.length; i++) if (DELAYS[i] == keep.delay()) at = i;
       int on = at;
-      k.setting(c, "clock", "Trancar", null, k.select(SAID[at], () -> k.choose("Trancar", Arrays.asList(SAID), on, n -> {
+      TextView wait = k.select(SAID[at], () -> k.choose(T.s("Lock~2"), Arrays.asList(SAID), on, n -> {
         keep.delay(DELAYS[n]);
         again.run();
-      })));
-      k.setting(c, "calendar", "Da agenda, mostrar", "Para quem olha a tela trancada.", k.select(TELLS[keep.tells()], () -> k.choose("Da agenda, mostrar", Arrays.asList(TELLS), keep.tells(), n -> {
+      }));
+      wait.setMaxWidth(k.dp(264)); // The word on its left is short.
+      k.setting(c, "clock", T.s("Lock~2"), null, wait);
+      k.setting(c, "calendar", T.s("From the planner, show"), T.s("For anyone who looks at the locked screen."), k.select(TELLS[keep.tells()], () -> k.choose(T.s("From the planner, show"), Arrays.asList(TELLS), keep.tells(), n -> {
         keep.tells(n);
         again.run();
       })));
-      if (kind == Keep.DRAW) k.setting(c, "eye", "Mostrar o traço", "Desligado, ninguém vê o que você desenha.", k.flip("Mostrar o traço", keep.trace(), keep::trace));
+      if (kind == Keep.DRAW) k.setting(c, "eye", T.s("Show the line"), T.s("When off, nobody sees what you draw."), k.flip(T.s("Show the line"), keep.trace(), keep::trace));
       k.gap(in, 10);
-      s.go("Trancar agora, para ver", "lock", Kit.MAIN, () -> new Handler(Looper.getMainLooper()).postDelayed(Gate::now, 120));
+      s.go(T.s("Lock now to see it"), "lock", Kit.MAIN, () -> new Handler(Looper.getMainLooper()).postDelayed(Gate::now, 120));
       if (kind >= Keep.CODE) {
-        s.stay(kind == Keep.CODE ? "Trocar o código" : "Trocar o padrão", "edit", Kit.SECOND, () -> make(k, keep, kind, again));
-        s.stay("Ver um novo código de reserva", "camera", Kit.SECOND, () -> {
+        s.stay(kind == Keep.CODE ? T.s("Change the code") : T.s("Change the pattern"), "edit", Kit.SECOND, () -> make(k, keep, kind, again));
+        s.stay(T.s("Get a new spare code"), "camera", Kit.SECOND, () -> {
           String f = Keep.figures();
           apart(() -> {
             keep.spare(f);
             return true;
-          }, yes -> spare(k, f, () -> k.toast("O código de reserva de antes não vale mais")));
+          }, yes -> spare(k, f, () -> k.toast(T.s("The previous spare code no longer works"))));
         });
       }
       if (!Care.home(k.a)) {
-        s.say("Assim, a tela protege o CLOUDE OS. Para ela trancar o tablet inteiro, use o CLOUDE OS como sistema.");
-        s.go("Usar como sistema do tablet", "home", Kit.SECOND, () -> Care.settle(k));
+        s.say(T.s("This way, the screen protects CLOUDE OS. For it to lock the whole tablet, use CLOUDE OS as the system."));
+        s.go(T.s("Use as the tablet's system"), "home", Kit.SECOND, () -> Care.settle(k));
       }
       if (secure(k.a)) {
-        s.say("O Android também está pedindo uma senha. Para digitar uma vez só, escolha Nenhum no bloqueio dele.");
-        s.go("Abrir o bloqueio do Android", "tablet", Kit.SECOND, () -> Quick.system(k, "android.app.action.SET_NEW_PASSWORD"));
+        s.say(T.s("Android is also asking for a password. To type only once, choose “{0}” in its screen lock.", Quick.word(k.a, "com.android.settings", "unlock_set_unlock_off_title", T.s("None"))));
+        s.go(T.s("Open Android's screen lock"), "tablet", Kit.SECOND, () -> Quick.system(k, "android.app.action.SET_NEW_PASSWORD"));
       }
     }
   }
@@ -205,7 +207,7 @@ public final class Smith {
     TextView t = k.most(on ? k.strong(Sky.NAMES[look], 13, Ink.LIME) : k.text(Sky.NAMES[look], 13, Ink.TEXT), 2);
     t.setGravity(Gravity.CENTER_HORIZONTAL);
     k.put(c, t);
-    c.setContentDescription(Sky.NAMES[look] + (on ? ", escolhida" : ""));
+    c.setContentDescription(Sky.NAMES[look] + (on ? T.s(", selected") : ""));
     k.act(c, r);
     return c;
   }
@@ -216,14 +218,14 @@ public final class Smith {
   private static Runnable waiting;
 
   private static void mine(Kit k, Keep keep, Runnable again) {
-    Kit.Sheet s = k.sheet("Uma imagem minha");
+    Kit.Sheet s = k.sheet(T.s("A picture of mine"));
     boolean any = Sky.mine(k.a).isFile();
     if (any && keep.look() != Sky.MINE)
-      s.go("Usar a que já está aqui", "check", Kit.MAIN, () -> {
+      s.go(T.s("Use the one that is already here"), "check", Kit.MAIN, () -> {
         keep.look(Sky.MINE);
         again.run();
       });
-    s.go("Escolher no tablet", "image", any ? Kit.SECOND : Kit.MAIN, () -> {
+    s.go(T.s("Choose on the tablet"), "image", any ? Kit.SECOND : Kit.MAIN, () -> {
       waiting = again;
       for (String act : new String[] {Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_GET_CONTENT})
         try {
@@ -232,9 +234,9 @@ public final class Smith {
         } catch (ActivityNotFoundException next) {
           continue;
         }
-      k.toast("Este tablet não tem de onde escolher imagens.");
+      k.toast(T.s("This tablet has nowhere to choose pictures from."));
     });
-    s.say("Um desenho seu também serve: em Desenhar, abra a galeria, segure o desenho e toque em Usar na tela de bloqueio.");
+    s.say(T.s("A drawing of yours works too: in Draw, open the gallery, hold the drawing and tap Use on the lock screen."));
     s.show();
   }
 
@@ -243,7 +245,7 @@ public final class Smith {
     Runnable then = waiting;
     waiting = null;
     Context c = k.a.getApplicationContext();
-    k.toast("Abrindo a imagem…");
+    k.toast(T.s("Opening the image…"));
     apart(() -> {
       try {
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -262,7 +264,7 @@ public final class Smith {
         return false;
       }
     }, yes -> {
-      if (!yes) k.toast("Esta imagem não abriu. Tente PNG ou JPG.");
+      if (!yes) k.toast(T.s("This image did not open. Try PNG or JPG."));
       else if (then != null) then.run();
     });
   }
@@ -299,17 +301,17 @@ public final class Smith {
   /** A drawing of the owner is the picture now. */
   public static void chosen(Kit k) {
     if (Gate.on()) {
-      k.toast("Pronto. É a imagem da tela de bloqueio");
+      k.toast(T.s("Done. It is the lock screen picture now"));
       return;
     }
-    k.confirm("A imagem está guardada", "A tela de bloqueio está desligada. Quer escolher agora como ela abre?", "Escolher", () -> open(k, null));
+    k.confirm(T.s("The picture is saved"), T.s("The lock screen is off. Do you want to choose how it opens now?"), T.s("Choose"), () -> open(k, null));
   }
 
   // ---- A new code or pattern -----------------------------------------------------------------------------------
 
   private static void make(Kit k, Keep keep, int kind, Runnable done) {
     boolean code = kind == Keep.CODE, comic = comic(k, keep);
-    Kit.Sheet s = k.sheet(code ? "Crie um código" : "Crie um padrão");
+    Kit.Sheet s = k.sheet(code ? T.s("Make a code") : T.s("Make a pattern"));
     TextView say = s.say("");
     k.gap(s.body, 6);
     FrameLayout place = new FrameLayout(k.a);
@@ -322,7 +324,7 @@ public final class Smith {
     first[0] = () -> {
       now[0] = "";
       now[1] = null;
-      say.setText(code ? "De 4 a 8 números." : "Ligue pelo menos 4 pontos, sem tirar o dedo ou a caneta da tela.");
+      say.setText(code ? T.s("From 4 to 8 numbers.") : T.s("Connect at least 4 dots, without lifting your finger or the pen."));
       say.setTextColor(Ink.MUTED);
       go[0].setVisibility(code ? View.VISIBLE : View.GONE);
       go[0].setEnabled(false);
@@ -332,7 +334,7 @@ public final class Smith {
         if (code) go[0].setEnabled(t.length() >= Keep.SHORT);
         else if (end && t.length() < Keep.SHORT) {
           b[0].wrong();
-          say.setText("Ficou curto. Ligue pelo menos 4 pontos.");
+          say.setText(T.s("Too short. Connect at least 4 dots."));
           say.setTextColor(Ink.WARM);
         } else if (end) {
           b[0].right();
@@ -343,7 +345,7 @@ public final class Smith {
     second[0] = () -> {
       if (!s.on()) return;
       now[1] = now[0];
-      say.setText(code ? "Digite de novo, para confirmar." : "Desenhe de novo, para confirmar.");
+      say.setText(code ? T.s("Enter it again, to confirm.") : T.s("Draw it again, to confirm."));
       say.setTextColor(Ink.LIME);
       go[0].setVisibility(View.GONE);
       place.removeAllViews();
@@ -353,7 +355,7 @@ public final class Smith {
           b[0].wrong();
           b[0].postDelayed(() -> {
             first[0].run();
-            say.setText("Não ficou igual. Comece de novo.");
+            say.setText(T.s("It was not the same. Start again."));
             say.setTextColor(Ink.WARM);
           }, 700);
           return;
@@ -366,13 +368,13 @@ public final class Smith {
             keep.set(kind, t, f);
             return true;
           }, yes -> {
-            k.toast(code ? "Pronto. O tablet agora pede o código" : "Pronto. O tablet agora pede o padrão");
+            k.toast(code ? T.s("Done. The tablet now asks for the code") : T.s("Done. The tablet now asks for the pattern"));
             done.run();
           }));
         }, 320);
       }), mid);
     };
-    go[0] = s.stay("Continuar", null, Kit.MAIN, second[0]);
+    go[0] = s.stay(T.s("Continue"), null, Kit.MAIN, second[0]);
     go[0].setGravity(Gravity.CENTER);
     first[0].run();
     s.show();
@@ -380,18 +382,18 @@ public final class Smith {
 
   /** The figures for who forgets, to be photographed. done: they were. */
   private static void spare(Kit k, String f, Runnable done) {
-    Kit.Sheet s = k.sheet("Fotografe este código");
-    s.say("É o seu código de reserva. Se um dia você esquecer, ele abre o tablet. Tire uma foto com o celular agora: ele não aparece de novo.");
+    Kit.Sheet s = k.sheet(T.s("Take a photo of this code"));
+    s.say(T.s("It is your spare code. If you ever forget, it opens the tablet. Take a photo with your phone now: it does not appear again."));
     TextView t = k.title(f.substring(0, 4) + "  " + f.substring(4), k.width() < 420 ? 38 : 50);
     t.setGravity(Gravity.CENTER);
     t.setTextColor(Ink.LIME);
     k.pad(t, 8, 20);
     t.setBackground(Ink.box(k.density, 0xff0a111b, 14, 0xff33415a));
-    t.setContentDescription("Código de reserva " + f);
+    t.setContentDescription(T.s("Spare code {0}", f));
     k.gap(s.body, 8);
     k.put(s.body, t);
     k.gap(s.body, 8);
-    s.go("Já tirei a foto", "camera", Kit.MAIN, done);
+    s.go(T.s("I took the photo"), "camera", Kit.MAIN, done);
     s.dialog.setCanceledOnTouchOutside(false);
     s.show();
   }
@@ -399,11 +401,11 @@ public final class Smith {
   /** Whoever went in another way makes a new one. */
   static void again(Kit k, String said) {
     Keep keep = new Keep(k.a);
-    Kit.Sheet s = k.sheet("Você entrou");
+    Kit.Sheet s = k.sheet(T.s("You are in"));
     s.say(said);
-    s.go("Criar um código", "lock", Kit.MAIN, () -> make(k, keep, Keep.CODE, () -> {}));
-    s.go("Criar um padrão", "panels", Kit.SECOND, () -> make(k, keep, Keep.DRAW, () -> {}));
-    s.go("Agora não", null, Kit.GHOST, () -> {});
+    s.go(T.s("Make a code~2"), "lock", Kit.MAIN, () -> make(k, keep, Keep.CODE, () -> {}));
+    s.go(T.s("Make a pattern~2"), "panels", Kit.SECOND, () -> make(k, keep, Keep.DRAW, () -> {}));
+    s.go(T.s("Not now"), null, Kit.GHOST, () -> {});
     s.show();
   }
 

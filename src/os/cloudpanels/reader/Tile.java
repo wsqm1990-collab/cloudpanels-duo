@@ -4,6 +4,7 @@ import android.graphics.*;
 import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.T;
 
 /**
  * A comic on a shelf, drawn in one go: its cover (or, until there is one, a plain one with its name),
@@ -73,7 +74,7 @@ final class Tile extends View implements Covers.Frame {
     fav = p.fav;
     later = p.later;
     read = p.part();
-    where = p.started() ? "Página " + (p.page + 1) + (p.total > 0 ? " / " + p.total : "") : "";
+    where = p.started() ? T.s("Page {0}{1}", p.page + 1, p.total > 0 ? " / " + p.total : "") : "";
     setContentDescription(book.title + ". " + (where.isEmpty() ? note : where));
     String node = book.remote != null ? book.remote.node : null;
     saved = node == null || Saver.has(a, node);
@@ -171,7 +172,7 @@ final class Tile extends View implements Covers.Frame {
     paint.setColor(0xe6f1f5f9);
     c.drawText(kind, other.left + a.dp(6), other.bottom - a.dp(6.3f), paint);
     float left = a.dp(7);
-    if (done) left = pill(c, left, "LIDA", Ink.LIME, Ink.ONLIME);
+    if (done) left = pill(c, left, T.s("READ"), Ink.LIME, Ink.ONLIME);
     else if (number > 0) left = pill(c, left, number + "º", 0xe6071017, Ink.LIME);
     if (fav || later) sign(c, w - a.dp(17), a.dp(17), fav ? "heart" : "reading");
     if (percent >= 0) ring(c, w / 2f, h / 2f);
@@ -231,7 +232,7 @@ final class Tile extends View implements Covers.Frame {
       paint.setStyle(Paint.Style.STROKE);
       icon(c, "check", a.dp(6), y + a.dp(13), a.dp(13));
       paint.setStyle(Paint.Style.FILL);
-      c.drawText("No aparelho", a.dp(16), y + a.dp(17), paint);
+      c.drawText(T.s("On the device"), a.dp(16), y + a.dp(17), paint);
     }
   }
 

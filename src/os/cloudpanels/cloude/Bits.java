@@ -28,7 +28,7 @@ public final class Bits extends View {
     super(k.a);
     this.k = k;
     this.hour = hour;
-    setContentDescription("Bateria e Wi-Fi");
+    setContentDescription(T.s("Battery and Wi-Fi"));
   }
 
   public static int battery(Context c) {

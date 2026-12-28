@@ -2,12 +2,13 @@ package os.cloudpanels.brisa;
 
 import android.graphics.*;
 import org.json.*;
+import os.cloudpanels.cloude.T;
 
 /** Lines that help: a net, one for buildings seen from a corner, points of flight, and mirrors. */
 final class Guide {
   static final int NONE = 0, GRID = 1, ISO = 2, FLIGHT = 3, MIRROR = 4;
-  static final String[] KINDS = {"Desligada", "Grade", "Isométrica", "Perspectiva", "Simetria"};
-  static final String[] MIRRORS = {"Vertical", "Horizontal", "Quadrante", "Radial"};
+  static final String[] KINDS = {T.s("Off"), T.s("Grid"), T.s("Isometric"), T.s("Perspective"), T.s("Symmetry")};
+  static final String[] MIRRORS = {T.s("Vertical"), T.s("Horizontal"), T.s("Quadrant"), T.s("Radial")};
   private final Slate s;
   int kind, mirror = 1, slices = 6, step = 80, color = 0xff58c4dc, strength = 55;
   boolean assist, turned;

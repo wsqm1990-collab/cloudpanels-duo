@@ -5,6 +5,7 @@ import android.graphics.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import os.cloudpanels.cloude.T;
 
 /**
  * What is kept on the tablet about the folders opened from MEGA: each list as last seen, so a folder
@@ -208,7 +209,7 @@ public final class Shelves {
       return;
     }
     String title = b.title;
-    if (title.contains("/") || title.contains("\\") || title.contains("mega.nz")) title = "HQ";
+    if (title.contains("/") || title.contains("\\") || title.contains("mega.nz")) title = os.cloudpanels.cloude.T.s("Comic");
     reading
         .edit()
         .putString("ultimaId", b.id)

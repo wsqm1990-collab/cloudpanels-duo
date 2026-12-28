@@ -6,11 +6,29 @@ import android.os.*;
 import android.view.*;
 
 /** Só no ensaio: toques com vários dedos (e a palma da mão), que o adb não sabe fazer. */
-public final class App extends Application implements Application.ActivityLifecycleCallbacks {
+public final class App extends os.cloudpanels.cloude.App implements Application.ActivityLifecycleCallbacks {
   private Activity now;
+
+  /** Os ensaios são em português, a não ser que /data/local/tmp/idioma peça outro, ou "como veio": sem nenhum escolhido. */
+  protected void attachBaseContext(Context c) {
+    String ask = line("/data/local/tmp/idioma");
+    SharedPreferences p = c.getSharedPreferences("lingua", 0);
+    if (!"como veio".equals(ask) && !p.contains("qual")) p.edit().putString("qual", ask == null ? "pt" : ask).commit();
+    super.attachBaseContext(c);
+  }
+
+  private static String line(String file) {
+    try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader(file))) {
+      return in.readLine();
+    } catch (java.io.IOException e) {
+      return null;
+    }
+  }
 
   public void onCreate() {
     super.onCreate();
+    // O processo que só abre o app de novo não ouve os ensaios.
+    if (String.valueOf(line("/proc/self/cmdline")).contains(":outra")) return;
     registerActivityLifecycleCallbacks(this);
     Thread eye = new Thread(this::stalls, "olheiro");
     eye.setPriority(Thread.MAX_PRIORITY);
@@ -52,6 +70,16 @@ public final class App extends Application implements Application.ActivityLifecy
           }
         },
         new IntentFilter("duo.textos"));
+    registerReceiver(
+        new BroadcastReceiver() {
+          public void onReceive(Context c, Intent i) {
+            StringBuilder s = new StringBuilder();
+            View v = top();
+            if (v != null) fits(v, s);
+            setResultData(s.toString().replace('\n', ' '));
+          }
+        },
+        new IntentFilter("duo.cabe"));
     // O Android simulado dorme de verdade com a tela apagada, e o computador perde a conversa com ele.
     registerReceiver(
         new BroadcastReceiver() {
@@ -181,6 +209,29 @@ public final class App extends Application implements Application.ActivityLifecy
     View best = null;
     for (View v : windows()) if (v.hasWindowFocus()) best = v;
     return best;
+  }
+
+  /** O que não coube no lugar que tem: com reticências, com uma linha a mais ou com uma palavra partida. */
+  private static void fits(View v, StringBuilder s) {
+    if (v.getVisibility() != View.VISIBLE) return;
+    if (v instanceof android.widget.TextView && !(v instanceof android.widget.EditText) && v.getGlobalVisibleRect(new android.graphics.Rect())) {
+      android.widget.TextView t = (android.widget.TextView) v;
+      android.text.Layout l = t.getLayout();
+      CharSequence x = l == null ? "" : l.getText();
+      String why = "";
+      float wide = 0;
+      for (int i = 0; l != null && i < l.getLineCount(); i++) {
+        wide = Math.max(wide, l.getLineMax(i));
+        int e = l.getLineEnd(i);
+        if (l.getEllipsisCount(i) > 0) why = "reticências";
+        else if (e > 0 && e < x.length() && Character.isLetter(x.charAt(e - 1)) && Character.isLetter(x.charAt(e))) why = "palavra partida";
+      }
+      int w = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight(), h = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
+      if (l != null && l.getHeight() > h + 3) why += " altura " + l.getHeight() + " em " + h;
+      if (l != null && wide > w + 3) why += " largura " + Math.round(wide) + " em " + w;
+      if (!why.isEmpty()) s.append(why.trim()).append(": ").append(t.getText()).append('|');
+    }
+    if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) fits(((ViewGroup) v).getChildAt(i), s);
   }
 
   /** O que está escrito numa janela, mesmo que ela não pare de mudar. */

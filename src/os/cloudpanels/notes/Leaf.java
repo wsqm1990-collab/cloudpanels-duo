@@ -48,7 +48,7 @@ final class Leaf extends View {
     super(a);
     this.a = a;
     touch = new Hand(new Fingers(), a.k.density);
-    setContentDescription("Página");
+    setContentDescription(T.s("Page"));
     pens[Page.PEN] = Pens.of(a, "Nanquim/Caneta técnica");
     pens[Page.INK] = Pens.of(a, "Nanquim/Nanquim");
     pens[Page.PENCIL] = Pens.of(a, "Esboço/Lápis HB");
@@ -119,7 +119,7 @@ final class Leaf extends View {
     }
     doc = Engine.open(w, h);
     if (doc == 0) {
-      a.k.toast("Pouca memória para abrir a página.");
+      a.k.toast(T.s("Not enough memory to open the page."));
       return;
     }
     under = Engine.layerNew(doc);
@@ -495,7 +495,7 @@ final class Leaf extends View {
     lasso.rewind();
     measure();
     if (hold == null) {
-      a.k.toast("Nada dentro do laço");
+      a.k.toast(T.s("Nothing inside the lasso"));
       invalidate();
       return;
     }
@@ -1126,7 +1126,7 @@ final class Leaf extends View {
       if (e.getActionMasked() == MotionEvent.ACTION_CANCEL) settle();
     } catch (OutOfMemoryError err) {
       touch.stop();
-      a.k.toast("Pouca memória agora. A página foi guardada.");
+      a.k.toast(T.s("Not enough memory now. The page was saved."));
       a.save(null);
     }
     return true;

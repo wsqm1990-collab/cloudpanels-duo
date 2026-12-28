@@ -42,7 +42,7 @@ public final class Gallery extends Activity {
   /** What is known of a drawing without opening it. */
   private static final class Art {
     File file;
-    String name = "Desenho", about = "";
+    String name = T.s("Drawing"), about = "";
     int w = 3, h = 4;
   }
 
@@ -168,24 +168,24 @@ public final class Gallery extends Activity {
     boolean narrow = k.width() < 420;
     LinearLayout top = k.pad(k.row(), narrow ? 6 : 12, 8, narrow ? 10 : 18, 8);
     if (picked == null) {
-      k.add(top, within == null ? k.icon("back", "Início", this::finish) : k.icon("back", "Todos os desenhos", this::onBackPressed), 46, 48);
+      k.add(top, within == null ? k.icon("back", T.s("Home"), this::finish) : k.icon("back", T.s("All drawings"), this::onBackPressed), 46, 48);
       k.gap(top, 4);
-      k.add(top, k.one(k.title(within == null ? "Desenhos" : within, narrow ? 21 : 25)), 0, -2, 1);
-      if (within != null) k.add(top, k.icon("edit", "Mudar o nome da pilha", 21, Ink.MUTED, 0, () -> name(within)), 46, 48);
-      k.add(top, k.icon("check", "Selecionar vários", 22, Ink.MUTED, 0, () -> {
+      k.add(top, k.one(k.title(within == null ? T.s("Drawings") : within, narrow ? 21 : 25)), 0, -2, 1);
+      if (within != null) k.add(top, k.icon("edit", T.s("Rename the stack"), 21, Ink.MUTED, 0, () -> name(within)), 46, 48);
+      k.add(top, k.icon("check", T.s("Select several"), 22, Ink.MUTED, 0, () -> {
         if (all.isEmpty()) return;
         picked = new HashSet<>();
         build();
         grid.setAdapter(cells);
       }), 46, 48);
-      k.add(top, k.icon("upload", "Trazer um arquivo", 22, Ink.MUTED, 0, this::bring), 46, 48);
+      k.add(top, k.icon("upload", T.s("Import a file"), 22, Ink.MUTED, 0, this::bring), 46, 48);
       k.gap(top, 8);
-      k.add(top, k.button("Novo", "plus", Kit.MAIN, this::fresh), -2, 46);
+      k.add(top, k.button(T.s("New~2"), "plus", Kit.MAIN, this::fresh), -2, 46);
     } else {
-      k.add(top, k.icon("close", "Parar de selecionar", this::onBackPressed), 46, 48);
+      k.add(top, k.icon("close", T.s("Stop selecting"), this::onBackPressed), 46, 48);
       k.gap(top, 4);
-      k.add(top, k.one(k.strong(picked.isEmpty() ? "Toque nos desenhos" : picked.size() + (picked.size() == 1 ? " escolhido" : " escolhidos"), 17, Ink.TEXT)), 0, -2, 1);
-      TextView every = k.button("Todos", Kit.SECOND, () -> {
+      k.add(top, k.one(k.strong(picked.isEmpty() ? T.s("Tap the drawings") : picked.size() + (picked.size() == 1 ? T.s(" selected") : T.s(" selected~2")), 17, Ink.TEXT)), 0, -2, 1);
+      TextView every = k.button(T.s("All"), Kit.SECOND, () -> {
         Set<String> s = new HashSet<>();
         for (Object o : shown) for (Art a : of(o)) s.add(a.file.getName());
         if (!picked.addAll(s)) picked.clear();
@@ -209,16 +209,16 @@ public final class Gallery extends Activity {
     if (picked != null) {
       LinearLayout bar = k.pad(k.row(), narrow ? 6 : 14, 5);
       bar.setBackgroundColor(0xff141f2c);
-      deed(bar, "layers", "Pilha", Ink.TEXT, this::pile);
-      deed(bar, "book", "Virar HQ", Ink.TEXT, some -> {
+      deed(bar, "layers", T.s("Stack"), Ink.TEXT, this::pile);
+      deed(bar, "book", T.s("Make a comic"), Ink.TEXT, some -> {
         leave();
         comic(some);
       });
-      deed(bar, "copy", "Duplicar", Ink.TEXT, some -> {
+      deed(bar, "copy", T.s("Duplicate"), Ink.TEXT, some -> {
         leave();
         twin(some);
       });
-      deed(bar, "trash", "Apagar", Ink.RED, this::remove);
+      deed(bar, "trash", T.s("Delete"), Ink.RED, this::remove);
       k.add(v, bar, -1, 66);
     }
     Light.warm(this);
@@ -240,7 +240,7 @@ public final class Gallery extends Activity {
     b.setContentDescription(name);
     k.act(b, () -> {
       List<Art> some = chosen();
-      if (some.isEmpty()) k.toast("Toque nos desenhos primeiro");
+      if (some.isEmpty()) k.toast(T.s("Tap the drawings first"));
       else does.on(some);
     });
     k.add(bar, b, 0, -1, 1);
@@ -287,7 +287,7 @@ public final class Gallery extends Activity {
                 a.h = o.getInt("h");
                 a.about = a.w + " × " + a.h;
               } catch (Exception | OutOfMemoryError e) {
-                a.about = "não abriu";
+                a.about = T.s("did not open");
               }
               v.add(a);
             }
@@ -384,8 +384,8 @@ public final class Gallery extends Activity {
     k.gap(c, 8);
     k.put(c, k.one(k.strong(q.name, 14.5f, Ink.TEXT)));
     k.gap(c, 2);
-    k.put(c, k.one(k.text("Pilha  ·  " + q.in.size() + (q.in.size() == 1 ? " desenho" : " desenhos"), 12, Ink.WARM)));
-    c.setContentDescription("Pilha " + q.name);
+    k.put(c, k.one(k.text(T.s("Stack  ·  {0}{1}", q.in.size(), q.in.size() == 1 ? T.s(" drawing") : T.s(" drawings")), 12, Ink.WARM)));
+    c.setContentDescription(T.s("Stack {0}", q.name));
     k.act(c, () -> {
       if (picked == null) {
         into(q.name);
@@ -401,11 +401,11 @@ public final class Gallery extends Activity {
     });
     if (picked == null) k.hold(c, () -> {
       Kit.Sheet s = k.sheet(q.name);
-      s.go("Abrir", "layers", Kit.MAIN, () -> into(q.name));
-      s.go("Mudar o nome", "edit", Kit.SECOND, () -> name(q.name));
-      s.go("Virar uma HQ", "book", Kit.SECOND, () -> comic(q.in));
-      s.go("Desfazer a pilha", "undo", Kit.SECOND, () -> stack(q.in, null));
-      s.say("Desfazer só separa os desenhos: eles voltam para a galeria.");
+      s.go(T.s("Open"), "layers", Kit.MAIN, () -> into(q.name));
+      s.go(T.s("Rename"), "edit", Kit.SECOND, () -> name(q.name));
+      s.go(T.s("Make a comic~2"), "book", Kit.SECOND, () -> comic(q.in));
+      s.go(T.s("Undo the stack"), "undo", Kit.SECOND, () -> stack(q.in, null));
+      s.say(T.s("Undoing only separates the drawings: they go back to the gallery."));
       s.show();
     });
     return c;
@@ -430,20 +430,20 @@ public final class Gallery extends Activity {
     for (Art a : some) in |= m.containsKey(a.file.getName());
     List<String> names = Piles.names(p);
     int n = 1;
-    while (names.contains("Pilha " + n)) n++;
-    String usual = "Pilha " + n;
-    Kit.Sheet s = k.sheet("Guardar numa pilha");
-    s.go("Pilha nova", "plus", Kit.MAIN, () -> k.ask("Nome da pilha", "Nome", usual, "Criar", v -> {
+    while (names.contains(T.s("Stack {0}", n))) n++;
+    String usual = T.s("Stack {0}", n);
+    Kit.Sheet s = k.sheet(T.s("Put in a stack"));
+    s.go(T.s("New stack"), "plus", Kit.MAIN, () -> k.ask(T.s("Stack name"), T.s("Name"), usual, T.s("Create"), v -> {
       String t = Piles.tidy(v);
       stack(some, t.isEmpty() ? usual : t);
     }));
     for (String x : names) if (!x.equals(within)) s.go(x, "layers", Kit.SECOND, () -> stack(some, x));
-    if (in) s.go("Tirar da pilha", "undo", Kit.SECOND, () -> stack(some, null));
+    if (in) s.go(T.s("Remove from the stack"), "undo", Kit.SECOND, () -> stack(some, null));
     s.show();
   }
 
   private void name(String old) {
-    k.ask("Nome da pilha", "Nome", old, "Salvar", v -> {
+    k.ask(T.s("Stack name"), T.s("Name"), old, T.s("Save"), v -> {
       String t = Piles.tidy(v);
       if (t.isEmpty() || t.equals(old)) return;
       Piles.rename(p, old, t);
@@ -490,9 +490,9 @@ public final class Gallery extends Activity {
     int side = side();
     k.add(c, v, side, Math.round(side * 1.08f));
     k.gap(c, 8);
-    k.put(c, k.one(k.strong("Brisa, a raposa", 14.5f, Ink.TEXT)));
+    k.put(c, k.one(k.strong(T.s("Brisa, the fox"), 14.5f, Ink.TEXT)));
     k.gap(c, 2);
-    k.put(c, k.one(k.text("Para experimentar", 12, Ink.WARM)));
+    k.put(c, k.one(k.text(T.s("To play with"), 12, Ink.WARM)));
     Bitmap b = pics.get("brisa");
     if (b != null) v.setImageBitmap(b);
     else looks.execute(() -> {
@@ -509,9 +509,9 @@ public final class Gallery extends Activity {
         return; // Without the picture it opens just the same.
       }
     });
-    c.setContentDescription("Brisa, a raposa. Exemplo com camadas");
+    c.setContentDescription(T.s("Brisa, the fox. Example with layers"));
     k.act(c, () -> startActivity(new Intent(this, Atelier.class).putExtra("brisa", true)));
-    k.hold(c, () -> k.confirm("Tirar o exemplo daqui?", "Ele volta em Novo, no fim da lista.", "Tirar", () -> {
+    k.hold(c, () -> k.confirm(T.s("Remove the example from here?"), T.s("It comes back in New, at the end of the list."), T.s("Remove"), () -> {
       p.edit().putBoolean("brisaFora", true).apply();
       cells.notifyDataSetChanged();
     }));
@@ -520,13 +520,13 @@ public final class Gallery extends Activity {
 
   private void open(Art a) {
     if (Health.stuck(this, a.file.getName())) {
-      Kit.Sheet s = k.sheet("Este desenho fechou o app");
-      s.say("Foi assim nas duas últimas vezes em que ele estava aberto. Talvez peça mais memória do que o tablet tem livre: feche outros apps, ou desligue e ligue o tablet, e tente de novo. Nada foi apagado.");
-      s.go("Abrir mesmo assim", "brush", Kit.MAIN, () -> {
+      Kit.Sheet s = k.sheet(T.s("This drawing closed the app"));
+      s.say(T.s("It happened the last two times it was open. It may need more memory than the tablet has free: close other apps, or turn the tablet off and on, and try again. Nothing was deleted."));
+      s.go(T.s("Open anyway"), "brush", Kit.MAIN, () -> {
         Health.at(this, null);
         open(a);
       });
-      s.go("Agora não", null, Kit.SECOND, () -> {});
+      s.go(T.s("Not now"), null, Kit.SECOND, () -> {});
       s.show();
       return;
     }
@@ -537,11 +537,11 @@ public final class Gallery extends Activity {
 
   private void options(Art a) {
     Kit.Sheet s = k.sheet(a.name);
-    s.go("Abrir", "brush", Kit.MAIN, () -> open(a));
-    s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do desenho", "Nome", a.name, "Salvar", n -> rename(a, n)));
-    s.go("Duplicar", "copy", Kit.SECOND, () -> twin(Collections.singletonList(a)));
-    s.go(within == null ? "Guardar numa pilha" : "Mudar de pilha", "layers", Kit.SECOND, () -> pile(Collections.singletonList(a)));
-    s.go("Usar na tela de bloqueio", "lock", Kit.SECOND, () -> io.execute(() -> {
+    s.go(T.s("Open"), "brush", Kit.MAIN, () -> open(a));
+    s.go(T.s("Rename"), "edit", Kit.SECOND, () -> k.ask(T.s("Drawing name"), T.s("Name"), a.name, T.s("Save"), n -> rename(a, n)));
+    s.go(T.s("Duplicate"), "copy", Kit.SECOND, () -> twin(Collections.singletonList(a)));
+    s.go(within == null ? T.s("Put in a stack") : T.s("Move to another stack"), "layers", Kit.SECOND, () -> pile(Collections.singletonList(a)));
+    s.go(T.s("Use on the lock screen"), "lock", Kit.SECOND, () -> io.execute(() -> {
       boolean ok;
       try {
         ok = os.cloudpanels.cloude.Smith.keep(this, Work.look(a.file, 1024), 0);
@@ -551,18 +551,18 @@ public final class Gallery extends Activity {
       boolean yes = ok;
       handler.post(() -> {
         if (yes) os.cloudpanels.cloude.Smith.chosen(k);
-        else k.toast("Não deu para usar este desenho. Abra e salve de novo.");
+        else k.toast(T.s("This drawing could not be used. Open it and save it again."));
       });
     }));
-    s.go("Guardar uma cópia do projeto", "file", Kit.SECOND, () -> Out.place(this, k, io, a.name, Out.PROJECT, (f, step) -> {
+    s.go(T.s("Keep a copy of the project"), "file", Kit.SECOND, () -> Out.place(this, k, io, a.name, Out.PROJECT, (f, step) -> {
       try (FileInputStream in = new FileInputStream(a.file);
           FileOutputStream o = new FileOutputStream(f)) {
         Work.copy(in, o, Long.MAX_VALUE);
       }
       return true;
     }));
-    s.go("Apagar", "trash", Kit.DANGER, () -> remove(Collections.singletonList(a)));
-    s.say("Para enviar em PNG, PSD ou vídeo, abra o desenho e toque na ferramenta, no alto.");
+    s.go(T.s("Delete"), "trash", Kit.DANGER, () -> remove(Collections.singletonList(a)));
+    s.say(T.s("To share it as PNG, PSD or video, open the drawing and tap the wrench, at the top."));
     s.show();
   }
 
@@ -580,7 +580,7 @@ public final class Gallery extends Activity {
           }
           boolean done = ok;
           handler.post(() -> {
-            if (!done) k.toast("Não foi possível mudar o nome.");
+            if (!done) k.toast(T.s("Could not rename."));
             else if (a.file.getName().equals(p.getString("lastArt", ""))) p.edit().putString("lastArtName", n).apply();
             load();
           });
@@ -588,7 +588,7 @@ public final class Gallery extends Activity {
   }
 
   private void twin(List<Art> some) {
-    k.toast("Duplicando…");
+    k.toast(T.s("Duplicating…"));
     io.execute(
         () -> {
           boolean ok = true;
@@ -597,21 +597,21 @@ public final class Gallery extends Activity {
             try {
               String n = a.name.length() > 52 ? a.name.substring(0, 52) : a.name;
               File to = Work.fresh(folder);
-              Work.rename(a.file, to, n + " cópia");
+              Work.rename(a.file, to, T.s("{0} copy", n));
               if (m.containsKey(a.file.getName())) Piles.put(p, Collections.singleton(to.getName()), m.get(a.file.getName()));
             } catch (Exception e) {
               ok = false;
             }
           boolean done = ok;
           handler.post(() -> {
-            if (!done) k.toast("Não foi possível duplicar. Veja se há espaço no tablet.");
+            if (!done) k.toast(T.s("Could not duplicate. Check whether there is room on the tablet."));
             load();
           });
         });
   }
 
   private void remove(List<Art> some) {
-    k.confirm(some.size() == 1 ? "Apagar “" + some.get(0).name + "”?" : "Apagar " + some.size() + " desenhos?", "Não dá para trazer de volta. Quem quiser guardar, faça antes uma cópia do projeto.", "Apagar", Kit.DANGER, () -> {
+    k.confirm(some.size() == 1 ? T.s("Delete “{0}”?", some.get(0).name) : T.s("Delete {0} drawings?", some.size()), T.s("This cannot be undone. To keep it, make a copy of the project first."), T.s("Delete"), Kit.DANGER, () -> {
       for (Art a : some) {
         if (!a.file.delete()) continue;
         Reel.of(a.file).delete();
@@ -630,15 +630,15 @@ public final class Gallery extends Activity {
     // In the order they were made, the way pages are drawn; the first one is the cover.
     List<Art> pages = new ArrayList<>(some);
     Collections.sort(pages, (a, b) -> a.name.compareToIgnoreCase(b.name));
-    StringBuilder s = new StringBuilder("As páginas entram pela ordem do nome:\n");
+    StringBuilder s = new StringBuilder(T.s("The pages go in by order of name:\n"));
     for (int i = 0; i < Math.min(8, pages.size()); i++) s.append("\n").append(i + 1).append(". ").append(pages.get(i).name);
-    if (pages.size() > 8) s.append("\n… e mais ").append(pages.size() - 8);
-    Kit.Sheet q = k.sheet("Virar uma HQ");
+    if (pages.size() > 8) s.append(T.s("\n… and ")).append(pages.size() - 8);
+    Kit.Sheet q = k.sheet(T.s("Make a comic~2"));
     q.say(s);
-    q.go("Escolher o título", "book", Kit.MAIN, () -> k.ask("Título da HQ", "Título", "Minha HQ", "Criar", name -> {
-      Kit.Sheet w = k.sheet("Montando a HQ…");
+    q.go(T.s("Choose the title"), "book", Kit.MAIN, () -> k.ask(T.s("Comic title"), T.s("Title"), T.s("My comic"), T.s("Create"), name -> {
+      Kit.Sheet w = k.sheet(T.s("Putting the comic together…"));
       w.dialog.setCancelable(false);
-      TextView t = w.say("Página 1 de " + pages.size());
+      TextView t = w.say(T.s("Page 1 of {0}", pages.size()));
       w.show();
       io.execute(() -> {
         File to = Home.shelf(this, name);
@@ -649,7 +649,7 @@ public final class Gallery extends Activity {
           z.setLevel(0);
           for (int i = 0; i < pages.size(); i++) {
             int n = i + 1;
-            handler.post(() -> t.setText("Página " + n + " de " + pages.size()));
+            handler.post(() -> t.setText(T.s("Page {0} of {1}", n, pages.size())));
             Work d = Work.read(this, pages.get(i).file, false);
             Bitmap b = null;
             try {
@@ -674,13 +674,13 @@ public final class Gallery extends Activity {
           w.close();
           if (isDestroyed()) return;
           if (!done) {
-            k.toast("Não foi possível montar a HQ. Veja se há espaço no tablet.");
+            k.toast(T.s("Could not put the comic together. Check whether there is room on the tablet."));
             return;
           }
-          Kit.Sheet r = k.sheet("Sua HQ está na biblioteca");
-          r.say("“" + name + "” aparece no CloudPanels, junto das que estão neste tablet.");
-          r.go("Ler agora", "library", Kit.MAIN, () -> startActivity(new Intent(this, Home.class).putExtra("destino", "biblioteca")));
-          r.go("Continuar aqui", null, Kit.SECOND, () -> {});
+          Kit.Sheet r = k.sheet(T.s("Your comic is in the library"));
+          r.say(T.s("“{0}” shows up in CloudPanels, with the ones that are on this tablet.", name));
+          r.go(T.s("Read now"), "library", Kit.MAIN, () -> startActivity(new Intent(this, Home.class).putExtra("destino", "biblioteca")));
+          r.go(T.s("Stay here"), null, Kit.SECOND, () -> {});
           r.show();
         });
       });
@@ -691,34 +691,34 @@ public final class Gallery extends Activity {
   // ---- New ones -------------------------------------------------------------------------------------------
 
   private static final Object[][] SIZES = {
-    {"Tablet em pé", 900, 1536, "Preenche a tela. Bom para começar."},
-    {"Tablet deitado", 1536, 900, "Preenche a tela virada."},
-    {"Página de HQ", 1100, 1692, "Com os quadros prontos, se quiser."},
-    {"Quadrado", 1400, 1400, "Para o Instagram."},
-    {"Retrato para o celular", 1080, 1920, "Stories e papel de parede."},
-    {"Folha A5", 1240, 1754, "Para imprimir pequeno."},
-    {"Folha A4", 1654, 2339, "Para imprimir. Poucas camadas."},
-    {"Leve", 768, 1024, "Muitas camadas, traço rápido."}
+    {T.s("Tablet upright"), 900, 1536, T.s("Fills the screen. Good to start with.")},
+    {T.s("Tablet sideways"), 1536, 900, T.s("Fills the screen on its side.")},
+    {T.s("Comic page"), 1100, 1692, T.s("With the panels ready, if you like.")},
+    {T.s("Square"), 1400, 1400, T.s("For Instagram.")},
+    {T.s("Portrait for the phone"), 1080, 1920, T.s("Stories and wallpapers.")},
+    {T.s("A5 sheet"), 1240, 1754, T.s("For small prints.")},
+    {T.s("A4 sheet"), 1654, 2339, T.s("For printing. Few layers.")},
+    {T.s("Light"), 768, 1024, T.s("Many layers, fast strokes.")}
   };
 
   private void fresh() {
-    Kit.Sheet s = k.sheet("Folha nova");
+    Kit.Sheet s = k.sheet(T.s("New canvas"));
     for (Object[] o : SIZES) {
       int w = (Integer) o[1], h = (Integer) o[2], most = Work.most(this, w, h);
-      LinearLayout l = k.line(s.body, null, (String) o[0], w + " × " + h + "   ·   " + most + " camadas\n" + o[3], () -> {
+      LinearLayout l = k.line(s.body, null, (String) o[0], T.s("{0} × {1}   ·   {2} layers\n{3}", w, h, most, o[3]), () -> {
         s.close();
-        if (o[0].equals("Página de HQ")) panels(w, h);
+        if (o[0].equals(T.s("Comic page"))) panels(w, h);
         else start(w, h, 0);
       });
       l.setContentDescription((String) o[0]);
     }
-    s.go("Outro tamanho", "edit", Kit.SECOND, this::other);
-    s.go("A partir de uma foto", "image", Kit.SECOND, () -> {
+    s.go(T.s("Another size"), "edit", Kit.SECOND, this::other);
+    s.go(T.s("From a photo"), "image", Kit.SECOND, () -> {
       photoW = 1200;
       photoH = 1200;
       ask("image/*", PHOTO);
     });
-    if (p.getBoolean("brisaFora", false)) s.go("O exemplo da raposa", "star", Kit.SECOND, () -> {
+    if (p.getBoolean("brisaFora", false)) s.go(T.s("The fox example"), "star", Kit.SECOND, () -> {
       p.edit().remove("brisaFora").apply();
       startActivity(new Intent(this, Atelier.class).putExtra("brisa", true));
     });
@@ -726,7 +726,7 @@ public final class Gallery extends Activity {
   }
 
   private void panels(int w, int h) {
-    Kit.Sheet s = k.sheet("Quadros da página");
+    Kit.Sheet s = k.sheet(T.s("Page panels~2"));
     LinearLayout r = null;
     for (int i = 0; i < Pages.NAMES.length; i++) {
       int n = i;
@@ -744,7 +744,7 @@ public final class Gallery extends Activity {
       v.setImageBitmap(b);
       k.add(c, v, 78, 120);
       k.gap(c, 7);
-      k.add(c, k.one(k.text(Pages.NAMES[i], 12.5f, Ink.TEXT)), -2, -2);
+      k.add(c, k.fit(k.text(Pages.NAMES[i], 12.5f, Ink.TEXT)), -2, -2);
       c.setContentDescription(Pages.NAMES[i]);
       k.act(c, () -> {
         s.close();
@@ -756,7 +756,7 @@ public final class Gallery extends Activity {
   }
 
   private void other() {
-    Kit.Sheet s = k.sheet("Outro tamanho");
+    Kit.Sheet s = k.sheet(T.s("Another size"));
     int[] v = {p.getInt("folhaW", 1200), p.getInt("folhaH", 1600)};
     TextView t = k.strong("", 22, Ink.TEXT), n = k.text("", 13.5f, Ink.MUTED);
     TextView[] go = new TextView[1];
@@ -768,23 +768,23 @@ public final class Gallery extends Activity {
       t.setText(v[0] + " × " + v[1]);
       boolean ok = Work.size(v[0], v[1]);
       int most = ok ? Work.most(this, v[0], v[1]) : 0;
-      n.setText(!ok ? "Grande demais para este tablet." : "Até " + most + " camadas." + (most < 6 ? " Com folha menor cabem mais." : ""));
+      n.setText(!ok ? T.s("Too large for this tablet.") : T.s("Up to {0} layers.{1}", most, most < 6 ? T.s(" A smaller canvas holds more.") : ""));
       n.setTextColor(ok ? Ink.MUTED : Ink.RED);
       if (go[0] != null) go[0].setEnabled(ok);
       if (go[0] != null) go[0].setAlpha(ok ? 1 : .4f);
     };
     k.gap(s.body, 8);
-    k.put(s.body, k.text("Largura", 13, Ink.DIM));
-    k.put(s.body, k.slider("Largura", 10, 200, v[0] / 20, (x, up) -> {
+    k.put(s.body, k.text(T.s("Width"), 13, Ink.DIM));
+    k.put(s.body, k.slider(T.s("Width"), 10, 200, v[0] / 20, (x, up) -> {
       v[0] = x * 20;
       tell.run();
     }));
-    k.put(s.body, k.text("Altura", 13, Ink.DIM));
-    k.put(s.body, k.slider("Altura", 10, 200, v[1] / 20, (x, up) -> {
+    k.put(s.body, k.text(T.s("Height"), 13, Ink.DIM));
+    k.put(s.body, k.slider(T.s("Height"), 10, 200, v[1] / 20, (x, up) -> {
       v[1] = x * 20;
       tell.run();
     }));
-    go[0] = s.go("Criar", "check", Kit.MAIN, () -> {
+    go[0] = s.go(T.s("Create"), "check", Kit.MAIN, () -> {
       p.edit().putInt("folhaW", v[0]).putInt("folhaH", v[1]).apply();
       start(v[0], v[1], 0);
     });
@@ -798,16 +798,16 @@ public final class Gallery extends Activity {
 
   private String next() {
     int n = 0;
-    for (Art a : all) if (a.name.matches("Desenho [0-9]{1,6}")) n = Math.max(n, Integer.parseInt(a.name.substring(8)));
-    return "Desenho " + (n + 1);
+    for (Art a : all) if (a.name.matches("(?:Drawing|Desenho|Dibujo|Dessin|Disegno|Zeichnung) [0-9]{1,6}")) n = Math.max(n, Integer.parseInt(a.name.substring(a.name.lastIndexOf(' ') + 1)));
+    return T.s("Drawing {0}", n + 1);
   }
 
   // ---- From elsewhere ----------------------------------------------------------------------------------------
 
   private void bring() {
-    Kit.Sheet s = k.sheet("Trazer");
-    s.say("Projetos da Brisa (.cpstudio), arquivos PSD do Procreate ou do Photoshop, com as camadas, imagens, pincéis (.brush e .brushset) e paletas (.swatches) do Procreate.");
-    s.go("Escolher o arquivo", "file", Kit.MAIN, () -> ask("*/*", FILE));
+    Kit.Sheet s = k.sheet(T.s("Import"));
+    s.say(T.s("Brisa projects (.cpstudio), PSD files from Procreate or Photoshop, with their layers, images, brushes (.brush and .brushset) and palettes (.swatches) from Procreate."));
+    s.go(T.s("Choose the file"), "file", Kit.MAIN, () -> ask("*/*", FILE));
     s.show();
   }
 
@@ -819,7 +819,7 @@ public final class Gallery extends Activity {
       } catch (ActivityNotFoundException next) {
         continue;
       }
-    k.toast("Este tablet não tem de onde escolher arquivos.");
+    k.toast(T.s("This tablet has nowhere to choose files from."));
   }
 
   protected void onActivityResult(int what, int result, Intent i) {
@@ -833,7 +833,7 @@ public final class Gallery extends Activity {
 
   /** A sheet in the shape of the picture. */
   private void photo(Uri u) {
-    k.toast("Abrindo a imagem…");
+    k.toast(T.s("Opening the image…"));
     io.execute(
         () -> {
           int w = 0, h = 0;
@@ -851,7 +851,7 @@ public final class Gallery extends Activity {
           int nw = Math.max(64, Math.round(w * s)), nh = Math.max(64, Math.round(h * s));
           handler.post(
               () -> {
-                if (s == 0 || !Work.size(nw, nh)) k.toast("Esta imagem não abriu. Tente PNG ou JPG.");
+                if (s == 0 || !Work.size(nw, nh)) k.toast(T.s("This image did not open. Try PNG or JPG."));
                 else startActivity(new Intent(this, Atelier.class).putExtra("w", nw).putExtra("h", nh).putExtra("nome", next()).putExtra("pilha", within).putExtra("foto", u.toString()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setData(u));
               });
         });
@@ -864,22 +864,22 @@ public final class Gallery extends Activity {
     Brush.keep(p, mine);
     StringBuilder s = new StringBuilder();
     for (int i = 0; i < Math.min(8, n); i++) s.append(i == 0 ? "" : ", ").append(more.get(i).name);
-    if (n > 8) s.append(" e mais ").append(n - 8);
-    Kit.Sheet q = k.sheet(n == 1 ? "Pincel novo" : n + " pincéis novos");
-    q.say(s + ".\n\nEstão no estúdio, em Pincéis, Meus pincéis. O traço fica parecido com o do Procreate, não igual: dá para acertar cada um na oficina.");
-    q.go("Entendi", null, Kit.MAIN, () -> {});
+    if (n > 8) s.append(T.s(" and ")).append(n - 8);
+    Kit.Sheet q = k.sheet(n == 1 ? T.s("New brush") : T.s("{0} new brushes", n));
+    q.say(T.s("{0}.\n\nThey are in the studio, under Brushes, My brushes. The stroke is close to the one in Procreate, not the same: you can fine-tune each one in the workshop.", s));
+    q.go(T.s("Got it"), null, Kit.MAIN, () -> {});
     q.show();
   }
 
   /** A project, with its layers, or a picture. */
   private void file(Uri u) {
-    Kit.Sheet s = k.sheet("Trazendo…");
+    Kit.Sheet s = k.sheet(T.s("Importing…"));
     s.dialog.setCancelable(false);
-    s.say("Lendo o arquivo. Os grandes levam um pouco.");
+    s.say(T.s("Reading the file. Large ones take a while."));
     s.show();
     io.execute(
         () -> {
-          String bad = null, name = "file".equals(u.getScheme()) && u.getLastPathSegment() != null ? u.getLastPathSegment().replaceAll("[.][A-Za-z0-9]{2,9}$", "") : "Importado";
+          String bad = null, name = "file".equals(u.getScheme()) && u.getLastPathSegment() != null ? u.getLastPathSegment().replaceAll("[.][A-Za-z0-9]{2,9}$", "") : T.s("Imported");
           File got = null, t = null;
           boolean picture = false;
           List<Brush> more = new ArrayList<>();
@@ -893,7 +893,7 @@ public final class Gallery extends Activity {
           } catch (RuntimeException unnamed) {
             // The name it had serves.
           }
-          if (name.trim().isEmpty()) name = "Importado";
+          if (name.trim().isEmpty()) name = T.s("Imported");
           if (name.length() > 60) name = name.substring(0, 60);
           try {
             t = File.createTempFile("trazer", ".tmp", getCacheDir());
@@ -935,9 +935,9 @@ public final class Gallery extends Activity {
               }
             } else picture = true;
           } catch (OutOfMemoryError e) {
-            bad = "Este desenho é grande demais para a memória do tablet.";
+            bad = T.s("This drawing is too large for the memory of the tablet.");
           } catch (Exception e) {
-            bad = "cores".equals(e.getMessage()) ? "Este PSD usa outro tipo de cor. Salve em RGB de 8 bits e tente de novo." : "Não reconheci este arquivo, ou ele é grande demais para o tablet.";
+            bad = "cores".equals(e.getMessage()) ? T.s("This PSD uses another kind of color. Save it as 8-bit RGB and try again.") : T.s("I did not recognize this file, or it is too large for the tablet.");
           } finally {
             if (t != null) t.delete();
           }
@@ -953,9 +953,9 @@ public final class Gallery extends Activity {
                   return;
                 }
                 if (colors != null) {
-                  Kit.Sheet q = k.sheet("Paleta nova");
-                  q.say(colors + ".\n\nEstá no estúdio: toque na cor, no alto, e em Paletas.");
-                  q.go("Entendi", null, Kit.MAIN, () -> {});
+                  Kit.Sheet q = k.sheet(T.s("New palette~2"));
+                  q.say(T.s("{0}.\n\nIt is in the studio: tap the color, at the top, and then Palettes.", colors));
+                  q.go(T.s("Got it"), null, Kit.MAIN, () -> {});
                   q.show();
                   return;
                 }

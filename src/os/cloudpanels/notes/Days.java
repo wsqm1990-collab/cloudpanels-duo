@@ -1,12 +1,15 @@
 package os.cloudpanels.notes;
 
 import java.util.*;
+import os.cloudpanels.cloude.T;
 
 /** Days as plain numbers, counted from the first of 1970, with no clocks and no time zones in the way. */
 public final class Days {
-  static final String[] MONTHS = {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"};
-  static final String[] WEEK = {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"};
-  static final String[] SHORT = {"dom", "seg", "ter", "qua", "qui", "sex", "sáb"};
+  static final String[] MONTHS = {T.s("January"), T.s("February"), T.s("March"), T.s("April"), T.s("May"), T.s("June"), T.s("July"), T.s("August"), T.s("September"), T.s("October"), T.s("November"), T.s("December")};
+  static final String[] WEEK = {T.s("Sunday"), T.s("Monday"), T.s("Tuesday"), T.s("Wednesday"), T.s("Thursday"), T.s("Friday"), T.s("Saturday")};
+  static final String[] SHORT = {T.s("Sun"), T.s("Mon"), T.s("Tue"), T.s("Wed"), T.s("Thu"), T.s("Fri"), T.s("Sat")};
+  /** The months in three or four letters. */
+  static final String[] MON = {T.s("Jan"), T.s("Feb"), T.s("Mar"), T.s("Apr"), T.s("May~2"), T.s("Jun"), T.s("Jul"), T.s("Aug"), T.s("Sep"), T.s("Oct"), T.s("Nov"), T.s("Dec")};
 
   private Days() {}
 
@@ -58,23 +61,56 @@ public final class Days {
   }
 
   static String day(int d) {
-    return d == 1 ? "1º" : "" + d;
+    return d == 1 ? T.s("1") : "" + d;
+  }
+
+  /** "December 28". */
+  private static String written(int[] d) {
+    return T.s("{1} {0}", day(d[2]), MONTHS[d[1] - 1]);
+  }
+
+  /** With the year, when it is another one. */
+  static String yearly(String s, int year) {
+    return year == date(today())[0] ? s : T.s("{0}, {1}~2", s, year);
+  }
+
+  /** "December 2026". */
+  static String monthly(int y, int m) {
+    return T.s("{0} {1}", MONTHS[m - 1], y);
   }
 
   /** "hoje", "amanhã", or the date. */
   static String near(int day) {
     int t = today(), far = day - t;
-    if (far == 0) return "hoje";
-    if (far == 1) return "amanhã";
-    if (far == -1) return "ontem";
+    if (far == 0) return T.s("today");
+    if (far == 1) return T.s("tomorrow");
+    if (far == -1) return T.s("yesterday");
     int[] d = date(day);
     if (far > 1 && far < 7) return WEEK[week(day)];
-    return day(d[2]) + " de " + MONTHS[d[1] - 1] + (d[0] == date(t)[0] ? "" : " de " + d[0]);
+    return yearly(written(d), d[0]);
   }
 
-  static String whole(int day) {
-    int[] d = date(day);
-    return WEEK[week(day)] + ", " + day(d[2]) + " de " + MONTHS[d[1] - 1];
+  /** "Monday, December 28". */
+  public static String whole(int day) {
+    return T.s("{0}, {1}", WEEK[week(day)], written(date(day)));
+  }
+
+  /** "Mon, December 28". */
+  static String brief(int day) {
+    return T.s("{0}, {1}", SHORT[week(day)], written(date(day)));
+  }
+
+  /** The first day of a week: Sunday in Brazil and in English, Monday in most of Europe. */
+  static final int FIRST = T.code().equals("en") || T.code().equals("pt") ? 0 : 1;
+
+  /** The day that the week of this one begins. */
+  static int begin(int day) {
+    return day - (week(day) - FIRST + 7) % 7;
+  }
+
+  /** The month and the day of the week, by themselves. */
+  public static String[] tile(int day) {
+    return new String[] {MONTHS[date(day)[1] - 1], WEEK[week(day)]};
   }
 
   // ---- The holidays of Brazil ---------------------------------------------------------------------
@@ -87,16 +123,16 @@ public final class Days {
     if (all == null) {
       all = new HashMap<>();
       Object[][] fixed = {
-        {1, 1, "Ano-Novo"}, {4, 21, "Tiradentes"}, {5, 1, "Dia do Trabalho"}, {9, 7, "Independência"}, {10, 12, "N. Sra. Aparecida"}, {11, 2, "Finados"}, {11, 15, "Proclamação da República"}, {11, 20, "Consciência Negra"}, {12, 25, "Natal"}
+        {1, 1, T.s("New Year's Day")}, {4, 21, T.s("Tiradentes")}, {5, 1, T.s("Labor Day")}, {9, 7, T.s("Independence Day")}, {10, 12, T.s("Our Lady of Aparecida")}, {11, 2, T.s("All Souls' Day")}, {11, 15, T.s("Republic Day")}, {11, 20, T.s("Black Awareness Day")}, {12, 25, T.s("Christmas")}
       };
       for (Object[] f : fixed) all.put(of(y, (Integer) f[0], (Integer) f[1]), (String) f[2]);
       int e = easter(y);
-      all.put(e - 48, "Carnaval");
-      all.put(e - 47, "Carnaval");
-      all.put(e - 46, "Quarta de Cinzas");
-      all.put(e - 2, "Sexta-feira Santa");
-      all.put(e, "Páscoa");
-      all.put(e + 60, "Corpus Christi");
+      all.put(e - 48, T.s("Carnival"));
+      all.put(e - 47, T.s("Carnival"));
+      all.put(e - 46, T.s("Ash Wednesday"));
+      all.put(e - 2, T.s("Good Friday"));
+      all.put(e, T.s("Easter"));
+      all.put(e + 60, T.s("Corpus Christi"));
       years.put(y, all);
     }
     return all.get(day);

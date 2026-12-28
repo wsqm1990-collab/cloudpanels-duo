@@ -11,6 +11,7 @@ import android.widget.*;
 import java.io.File;
 import java.util.*;
 import os.cloudpanels.duo.lite.R;
+import os.cloudpanels.notes.Days;
 import os.cloudpanels.notes.Store;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Shelves;
@@ -19,7 +20,7 @@ import os.cloudpanels.reader.Updater;
 
 /** What the tablet shows when it is turned on: the hour, and the way back to what one was doing. */
 public final class Desk extends Activity {
-  private static final int START = 0, SETTINGS = 1, TOUR = 2;
+  private static final int START = 0, SETTINGS = 1, TOUR = 2, TONGUE = 3;
   private Kit k;
   private SharedPreferences pref, reading;
   private Together together;
@@ -42,7 +43,7 @@ public final class Desk extends Activity {
           if (page == START) fill();
           if (Health.calm() || !Updater.online(c)) return;
           together.visit();
-          if (page != TOUR) Care.news(Desk.this, Desk.this::fill);
+          if (page < TOUR) Care.news(Desk.this, Desk.this::fill);
         }
       };
 
@@ -56,10 +57,22 @@ public final class Desk extends Activity {
     together = Together.of(this);
     if (!reading.contains("vol")) reading.edit().putBoolean("vol", true).apply();
     if (!pref.contains("dedicated")) pref.edit().putBoolean("dedicated", true).apply();
-    if (!pref.getBoolean("tour060", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
-    else if (state != null && state.getInt("page") == SETTINGS) settings();
-    else start();
+    if (!T.chosen(this)) tongue();
+    else open(state != null && state.getInt("page") == SETTINGS || "ajustes".equals(getIntent().getStringExtra("destino")));
     Health.wake(this);
+  }
+
+  private void open(boolean settings) {
+    if (!pref.getBoolean("tour060", false) || "tutorial".equals(getIntent().getStringExtra("destino"))) tour();
+    else if (settings) settings();
+    else start();
+    getIntent().removeExtra("destino");
+  }
+
+  /** Before anything else is said. */
+  private void tongue() {
+    page = TONGUE;
+    root(Tongue.first(k, () -> open(false)));
   }
 
   protected void onSaveInstanceState(Bundle b) {
@@ -71,13 +84,14 @@ public final class Desk extends Activity {
     super.onNewIntent(i);
     setIntent(i);
     k.closeAll();
+    if (page == TONGUE) return;
     if ("tutorial".equals(i.getStringExtra("destino"))) {
       i.removeExtra("destino");
       tour();
     } else if ("ajustes".equals(i.getStringExtra("destino"))) {
       i.removeExtra("destino");
       settings();
-    } else if (page != START) start();
+    } else if (page != START && !(page == TOUR && i.getBooleanExtra("voltou", false))) start();
     else Kit.whole(this);
   }
 
@@ -95,7 +109,7 @@ public final class Desk extends Activity {
     if (!Health.calm()) {
       together.visit();
       Shelves.of(this).warm();
-      if (page != TOUR) Care.news(this, this::fill);
+      if (page < TOUR) Care.news(this, this::fill);
     }
     if (page == START) {
       tick();
@@ -125,6 +139,7 @@ public final class Desk extends Activity {
     super.onConfigurationChanged(c);
     if (page == START) start();
     else if (page == SETTINGS) settings();
+    else if (page == TONGUE) tongue();
     else tour.turned();
     k.turned();
   }
@@ -138,11 +153,11 @@ public final class Desk extends Activity {
     if (page == TOUR) {
       if (!tour.back()) start();
     } else if (page == SETTINGS) start();
-    else if (!Care.home(this)) super.onBackPressed();
+    else if (page == TONGUE || !Care.home(this)) super.onBackPressed();
   }
 
   public boolean onKeyDown(int key, KeyEvent e) {
-    if (key == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0 && page != TOUR) {
+    if (key == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0 && page < TOUR) {
       if (k.open.isEmpty()) Quick.panel(k, page == SETTINGS ? null : this::settings);
       else k.closeAll();
       return true;
@@ -175,7 +190,7 @@ public final class Desk extends Activity {
       startActivity(new Intent().setClassName(this, activity).putExtra("destino", where));
       overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     } catch (ActivityNotFoundException e) {
-      k.toast("Esta parte não está no app.");
+      k.toast(T.s("This part is not in the app."));
     }
   }
 
@@ -187,24 +202,24 @@ public final class Desk extends Activity {
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     pref.edit().putInt("novidade", NEWS).apply();
     if (seen >= 70) {
-      Kit.Sheet s = k.sheet("Novo: tela de bloqueio");
+      Kit.Sheet s = k.sheet(T.s("New: lock screen"));
       Pic p = new Pic(this, k.dp(14));
       p.fy = .2f;
       p.load(null, "tranca/guardiao-pe.webp", 400);
       k.add(s.body, p, Kit.FILL, k.land() ? 170 : 330);
       k.gap(s.body, 8);
-      s.say("O tablet agora pode trancar, com uma imagem sua, um código de números ou um padrão de desenho.");
-      s.go("Escolher como abrir", "lock", Kit.MAIN, () -> Smith.open(k, null));
-      s.go("Depois", null, Kit.SECOND, () -> {});
-      s.say("Fica em Ajustes, Tela de bloqueio.");
+      s.say(T.s("The tablet can now lock, with a picture of yours, a number code or a drawn pattern."));
+      s.go(T.s("Choose how to open"), "lock", Kit.MAIN, () -> Smith.open(k, null));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("It is in Settings, Lock screen."));
       s.show();
       return;
     }
-    Kit.Sheet s = k.sheet("Novo: o seu MEGA aqui dentro");
-    s.say("Agora você entra no MEGA com o e-mail e a senha, como no CloudPanels do iPad, e escolhe a pasta direto no tablet. O QR Code e o link continuam funcionando.");
-    s.go("Entrar no MEGA", "cloud", Kit.MAIN, () -> toRead("mega"));
-    s.go("Depois", null, Kit.SECOND, () -> {});
-    s.say("Fica em Biblioteca, Adicionar.");
+    Kit.Sheet s = k.sheet(T.s("New: your MEGA in here"));
+    s.say(T.s("Now you sign in to MEGA with your email and password, as in CloudPanels on the iPad, and choose the folder right on the tablet. The QR code and the link still work."));
+    s.go(T.s("Sign in to MEGA"), "cloud", Kit.MAIN, () -> toRead("mega"));
+    s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+    s.say(T.s("It is in Library, Add."));
     s.show();
   }
 
@@ -236,7 +251,7 @@ public final class Desk extends Activity {
     sign.setImageResource(R.drawable.sinal);
     k.add(top, sign, 32, 32);
     k.gap(top, 9);
-    k.add(top, k.title("Cloude", 21), -2, -2);
+    k.add(top, k.title(T.s("Cloude"), 21), -2, -2);
     k.gap(top, 6);
     TextView os = k.title("OS", 21);
     os.setTextColor(Ink.LIME);
@@ -287,11 +302,11 @@ public final class Desk extends Activity {
     boolean on = Radio.level(this) >= 0;
     k.add(r, Quick.square(k, on ? "wifi" : "nowifi", "Wi-Fi", on, () -> Quick.networks(k)), 0, Kit.FILL, 1);
     k.gap(r, 13);
-    k.add(r, Quick.square(k, "sun", "Brilho", false, () -> Quick.panel(k, this::settings)), 0, Kit.FILL, 1);
+    k.add(r, Quick.square(k, "sun", T.s("Brightness"), false, () -> Quick.panel(k, this::settings)), 0, Kit.FILL, 1);
     k.gap(r, 13);
-    k.add(r, Quick.square(k, "sound", "Som", false, () -> Quick.panel(k, this::settings)), 0, Kit.FILL, 1);
+    k.add(r, Quick.square(k, "sound", T.s("Sound"), false, () -> Quick.panel(k, this::settings)), 0, Kit.FILL, 1);
     k.gap(r, 13);
-    k.add(r, Quick.square(k, "settings", "Ajustes", false, this::settings), 0, Kit.FILL, 1);
+    k.add(r, Quick.square(k, "settings", T.s("Settings"), false, this::settings), 0, Kit.FILL, 1);
     r.setTag(on);
     quick = r;
     return r;
@@ -299,15 +314,10 @@ public final class Desk extends Activity {
 
   private LinearLayout quick;
 
-  private static final String[] DAYS = {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"};
-  private static final String[] MONTHS = {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"};
-
   private void tick() {
     if (page != START || clock == null) return;
     clock.setText(Bits.hour(this));
-    Calendar t = Calendar.getInstance();
-    int d = t.get(Calendar.DAY_OF_MONTH);
-    date.setText(DAYS[t.get(Calendar.DAY_OF_WEEK) - 1] + ", " + (d == 1 ? "1º" : "" + d) + " de " + MONTHS[t.get(Calendar.MONTH)]);
+    date.setText(Days.whole(Days.today()));
   }
 
   /** What was read or drawn may have changed, here or on the iPad. */
@@ -317,8 +327,8 @@ public final class Desk extends Activity {
     draw.fill();
     write.fill();
     String s = Health.calm()
-        ? "O app fechou sozinho 2 vezes. Toque para ver."
-        : Care.fresh != null ? "Versão nova do CLOUDE OS. Toque para atualizar." : together.on() ? "Junto com o iPad   ·   " + together.state() : "";
+        ? T.s("The app closed by itself twice. Tap to see.")
+        : Care.fresh != null ? T.s("New version of CLOUDE OS. Tap to update.") : together.on() ? T.s("Along with the iPad   ·   {0}", together.state()) : "";
     news.setText(s);
     news.setTextColor(Health.calm() || Care.fresh != null ? Ink.LIME : Ink.DIM);
     boolean on = Radio.level(this) >= 0;
@@ -367,16 +377,16 @@ public final class Desk extends Activity {
       how = k.put(copy, k.text("", 13.5f, Ink.DIM));
       k.push(copy);
       LinearLayout foot = k.row();
-      TextView all = k.button("Biblioteca", "library", Kit.SECOND, () -> toRead("biblioteca"));
+      TextView all = k.button(T.s("Library"), "library", Kit.SECOND, () -> toRead("biblioteca"));
       k.add(foot, all, -2, 48);
       k.push(foot);
-      ImageView go = k.icon("arrow", "Ler", 25, Ink.ONLIME, Ink.LIME, this::open);
+      ImageView go = k.icon("arrow", T.s("Read"), 25, Ink.ONLIME, Ink.LIME, this::open);
       go.setBackground(Ink.touch(k.density, Ink.LIME, 28, 0));
       k.add(foot, go, 56, 56);
       k.put(copy, foot);
       k.add(r, copy, 0, -1, 1);
       k.act(this, this::open);
-      setContentDescription("Ler");
+      setContentDescription(T.s("Read"));
     }
 
     private void open() {
@@ -396,10 +406,10 @@ public final class Desk extends Activity {
     void fill() {
       any = !reading.getString("ultimaId", "").isEmpty();
       int at = reading.getInt("ultimaPagina", 1), of = reading.getInt("ultimaTotal", 0);
-      label.setText(any ? "CONTINUAR LENDO" : "COMECE POR AQUI");
-      name.setText(any ? reading.getString("ultimaTitulo", "HQ") : "Suas HQs");
-      where.setText(any ? "Página " + at + (of > 0 ? " de " + of : "") : "Do MEGA, do tablet ou do cartão de memória.");
-      how.setText(any && reading.getBoolean("ultimaLonge", false) ? "Você parou no iPad" : "");
+      label.setText(any ? T.s("KEEP READING") : T.s("START HERE"));
+      name.setText(any ? reading.getString("ultimaTitulo", T.s("Comic")) : T.s("Your comics"));
+      where.setText(any ? T.s("Page {0}{1}", at, of > 0 ? T.s(" of {0}", of) : "") : T.s("From MEGA, from the tablet or from the memory card."));
+      how.setText(any && reading.getBoolean("ultimaLonge", false) ? T.s("You stopped on the iPad") : "");
       part.set(any && of > 0 ? at / (float) of : 0);
       File f = Health.calm() ? null : Shelves.of(Desk.this).cover();
       cover.load(f, "capa-ler.jpg", 240);
@@ -471,7 +481,7 @@ public final class Desk extends Activity {
     }
 
     private Draw(Pic p) {
-      super(p, "Desenhar", "grid", "Galeria", () -> toDraw(Health.calm() ? null : art()), () -> toDraw(null));
+      super(p, T.s("Draw"), "grid", T.s("Gallery"), () -> toDraw(Health.calm() ? null : art()), () -> toDraw(null));
       pic = p;
       pic.shade = .62f;
       pic.fy = .22f;
@@ -479,7 +489,7 @@ public final class Desk extends Activity {
 
     void fill() {
       File art = art(), look = new File(getFilesDir(), "capa-desenho.jpg");
-      what.setText(art == null ? "Comece um desenho novo" : pref.getString("lastArtName", "Continuar o desenho"));
+      what.setText(art == null ? T.s("Start a new drawing") : pref.getString("lastArtName", T.s("Continue the drawing")));
       boolean mine = art != null && !Health.calm() && art.getName().equals(pref.getString("lookOf", "")) && look.isFile();
       pic.load(mine ? look : null, "capa-desenhar.jpg", 380);
     }
@@ -501,12 +511,12 @@ public final class Desk extends Activity {
   /** The agenda, with the leaf of today, and the notebooks. */
   private final class Write extends Door {
     Write() {
-      super(new Day(), "Escrever", "notebook", "Cadernos", () -> toWrite(0), () -> toWrite(1));
+      super(new Day(), T.s("Write"), "notebook", T.s("Notebooks"), () -> toWrite(0), () -> toWrite(1));
     }
 
     void fill() {
       String[] s = Store.of(Desk.this).next();
-      what.setText(s == null ? "Nada marcado para hoje" : s[1].isEmpty() ? s[0] : s[1] + ": " + s[0]);
+      what.setText(s == null ? T.s("Nothing planned for today") : s[1].isEmpty() ? s[0] : s[1] + ": " + s[0]);
       getChildAt(0).invalidate();
     }
   }
@@ -570,8 +580,9 @@ public final class Desk extends Activity {
           p.setTextAlign(android.graphics.Paint.Align.CENTER);
           p.setTypeface(k.semi);
           p.setTextSize(side * .115f);
+          String[] tile = Days.tile(Days.today());
           p.setColor(0xfffff4ea);
-          c.drawText(MONTHS[t.get(Calendar.MONTH)].toUpperCase(new Locale("pt")), 0, up + side * .16f, p);
+          c.drawText(tile[0].toUpperCase(T.locale), 0, up + side * .16f, p);
           p.setTypeface(Ink.title(Desk.this));
           p.setTextSize(side * .47f);
           p.setColor(0xff22262f);
@@ -579,7 +590,7 @@ public final class Desk extends Activity {
           p.setTypeface(k.medium);
           p.setTextSize(side * .1f);
           p.setColor(0xff8a7f69);
-          c.drawText(DAYS[t.get(Calendar.DAY_OF_WEEK) - 1].replace("-feira", ""), 0, up + side * .87f, p);
+          c.drawText(tile[1].replace("-feira", ""), 0, up + side * .87f, p);
         }
         c.restore();
       }
@@ -601,9 +612,9 @@ public final class Desk extends Activity {
     LinearLayout all = k.col();
     boolean narrow = k.width() < 420;
     LinearLayout top = k.pad(k.row(), narrow ? 6 : 14, 10, narrow ? 14 : 24, 4);
-    k.add(top, k.icon("back", "Voltar", this::start), 46, 46);
+    k.add(top, k.icon("back", T.s("Back"), this::start), 46, 46);
     k.gap(top, 4);
-    k.add(top, k.title("Ajustes", 27), 0, -2, 1);
+    k.add(top, k.title(T.s("Settings"), 27), 0, -2, 1);
     k.add(top, new Bits(k, true), -2, -2);
     k.put(all, top);
     ScrollView scroll = new ScrollView(this);
@@ -612,40 +623,42 @@ public final class Desk extends Activity {
     scroll.addView(in);
     k.add(all, scroll, -1, 0, 1);
 
-    LinearLayout c = part(in, "Tela e som");
+    LinearLayout c = part(in, T.s("Screen and sound"));
     Quick.light(k, c);
     Quick.sound(k, c);
-    k.setting(c, "clock", "Apagar a tela sozinha", "Depois de um tempo sem tocar no tablet.", k.select(rest(Light.rest(this)), this::rest));
-    k.setting(c, "rotate", "Girar a tela com o tablet", null, k.flip("Girar a tela", Light.turns(this), yes -> Light.turns(this, yes)));
+    k.setting(c, "clock", T.s("Turn the screen off automatically"), T.s("After a while without touching the tablet."), k.select(rest(Light.rest(this)), this::rest));
+    k.setting(c, "rotate", T.s("Rotate the screen with the tablet"), null, k.flip(T.s("Rotate the screen"), Light.turns(this), yes -> Light.turns(this, yes)));
 
-    c = part(in, "Tela de bloqueio");
-    k.line(c, "lock", "Imagem, código ou padrão", Smith.state(this), () -> Smith.open(k, () -> {
+    c = part(in, T.s("Lock screen"));
+    k.line(c, "lock", T.s("Picture, code or pattern"), Smith.state(this), () -> Smith.open(k, () -> {
       if (page == SETTINGS) settings();
     }));
 
-    c = part(in, "Conexões");
+    c = part(in, T.s("Connections"));
     String net = Radio.name(this);
-    k.line(c, "wifi", "Wi-Fi", net.isEmpty() ? Radio.on(this) ? "Nenhuma rede" : "Desligado" : net, () -> Quick.networks(k));
+    k.line(c, "wifi", "Wi-Fi", net.isEmpty() ? Radio.on(this) ? T.s("No network") : T.s("Off~2") : net, () -> Quick.networks(k));
     BluetoothAdapter blue = Quick.blue();
-    k.setting(c, "link", "Bluetooth", "Para trazer arquivos do celular.", k.flip("Bluetooth", blue != null && blue.isEnabled(), yes -> {
+    k.setting(c, "link", T.s("Bluetooth"), T.s("To bring files from the phone."), k.flip(T.s("Bluetooth"), blue != null && blue.isEnabled(), yes -> {
       if (!Quick.blue(yes)) Quick.system(k, Settings.ACTION_BLUETOOTH_SETTINGS);
     }));
-    k.line(c, "sync", "Ler junto com o iPad", together.on() ? together.email() + "   ·   " + together.state() : "Desligado", () -> Care.account(k, this::settings));
+    k.line(c, "sync", T.s("Read along with the iPad"), together.on() ? together.email() + "   ·   " + together.state() : T.s("Off~2"), () -> Care.account(k, this::settings));
 
-    c = part(in, "Leitura");
-    k.line(c, "cloud", "Pastas do MEGA", "Entrar na conta, escolher pastas ou usar um link.", () -> toRead("pastas"));
-    k.setting(c, "sound", "Virar páginas com o volume", "Volume − avança e volume + volta.", k.flip("Virar com o volume", reading.getBoolean("vol", false), yes -> reading.edit().putBoolean("vol", yes).apply()));
+    c = part(in, T.s("Reading"));
+    k.line(c, "cloud", T.s("MEGA folders"), T.s("Sign in, choose folders or use a link."), () -> toRead("pastas"));
+    k.setting(c, "sound", T.s("Turn pages with the volume"), T.s("Volume − goes forward and volume + goes back."), k.flip(T.s("Turn with the volume"), reading.getBoolean("vol", false), yes -> reading.edit().putBoolean("vol", yes).apply()));
 
-    c = part(in, "Sistema");
+    c = part(in, T.s("System"));
     boolean home = Care.home(this);
-    if (home) k.line(c, "home", "Voltar ao início da Samsung", "O CLOUDE OS deixa de abrir sozinho.", () -> Care.leave(k));
-    else k.line(c, "home", "Usar como sistema do tablet", "Liga já no CLOUDE OS, e o botão de início volta para cá.", () -> Care.settle(k));
-    if (Updater.possible()) k.line(c, "sync", "Atualizar o CLOUDE OS", Care.fresh != null ? "Versão " + Care.fresh.name + " pronta para baixar." : "Você está na " + Care.version(this) + ".", () -> Care.renew(k));
+    if (home) k.line(c, "home", T.s("Back to the Samsung home"), T.s("CLOUDE OS stops opening by itself."), () -> Care.leave(k));
+    else k.line(c, "home", T.s("Use as the tablet's system"), T.s("It starts straight into CLOUDE OS, and the home button comes back here."), () -> Care.settle(k));
+    if (Updater.possible()) k.line(c, "sync", T.s("Update CLOUDE OS"), Care.fresh != null ? T.s("Version {0} ready to download.", Care.fresh.name) : T.s("You are on {0}.", Care.version(this)), () -> Care.renew(k));
     rooms(c);
-    k.line(c, "calendar", "Data e hora", null, () -> Quick.system(k, Settings.ACTION_DATE_SETTINGS));
-    k.line(c, "play", "Ver o tutorial", null, this::tour);
-    k.line(c, "tool", "Manutenção", "Memória, conexões e o que fazer se algo falhar.", () -> Care.maintenance(k));
-    k.line(c, "tablet", "Configurações do Android", null, () -> Quick.system(k, Settings.ACTION_SETTINGS));
+    // In English too: whoever chose a language by mistake has to find the way back.
+    k.line(c, "globe", T.code().equals("en") ? T.s("Language") : T.s("Language") + "  ·  Language", T.named(), () -> Tongue.choose(k));
+    k.line(c, "calendar", T.s("Date and time"), null, () -> Quick.system(k, Settings.ACTION_DATE_SETTINGS));
+    k.line(c, "play", T.s("See the tutorial"), null, this::tour);
+    k.line(c, "tool", T.s("Maintenance"), T.s("Memory, connections and what to do if something fails."), () -> Care.maintenance(k));
+    k.line(c, "tablet", T.s("Android settings"), null, () -> Quick.system(k, Settings.ACTION_SETTINGS));
     root(all);
     scroll.post(() -> scroll.scrollTo(0, settingsAt));
   }
@@ -660,7 +673,7 @@ public final class Desk extends Activity {
   private static final int[] RESTS = {30, 60, 120, 300, 600, 1800};
 
   private static String rest(int s) {
-    return s < 60 ? s + " segundos" : s / 60 + (s < 120 ? " minuto" : " minutos");
+    return s < 60 ? T.s("{0} seconds", s) : s / 60 + (s < 120 ? T.s(" minute") : T.s(" minutes"));
   }
 
   private void rest() {
@@ -670,7 +683,7 @@ public final class Desk extends Activity {
       names.add(rest(RESTS[i]));
       if (RESTS[i] == Light.rest(this)) on = i;
     }
-    k.choose("Apagar a tela sozinha", names, on, n -> {
+    k.choose(T.s("Turn the screen off automatically"), names, on, n -> {
       if (!Light.rest(this, RESTS[n])) Quick.system(k, Settings.ACTION_DISPLAY_SETTINGS);
       settings();
     });
@@ -678,7 +691,7 @@ public final class Desk extends Activity {
 
   /** The room left inside the tablet and on the card. */
   private void rooms(LinearLayout c) {
-    LinearLayout box = k.setting(c, "card", "Espaço", null, null);
+    LinearLayout box = k.setting(c, "card", T.s("Storage"), null, null);
     LinearLayout copy = (LinearLayout) box.getChildAt(2);
     final Handler main = new Handler();
     // A large card may take some seconds to say how much is free, the first time.
@@ -689,11 +702,11 @@ public final class Desk extends Activity {
         main.post(
             () -> {
               if (isFinishing()) return;
-              room(copy, "Tablet", in);
-              if (card != null) room(copy, "Cartão", card);
+              room(copy, T.s("Tablet"), in);
+              if (card != null) room(copy, T.s("Card"), card);
               else {
                 k.gap(copy, 5);
-                k.put(copy, k.text("Nenhum cartão de memória no tablet.", 13, Ink.MUTED));
+                k.put(copy, k.text(T.s("No memory card in the tablet."), 13, Ink.MUTED));
               }
             });
       }
@@ -712,7 +725,7 @@ public final class Desk extends Activity {
   private void room(LinearLayout copy, String name, long[] n) {
     if (n == null || n[1] <= 0) return;
     k.gap(copy, 7);
-    k.put(copy, k.text(name + "   ·   " + gigas(n[0]) + " livres de " + gigas(n[1]), 13, Ink.MUTED));
+    k.put(copy, k.text(T.s("{0}   ·   {1} free of {2}", name, gigas(n[0]), gigas(n[1])), 13, Ink.MUTED));
     k.gap(copy, 6);
     Part p = new Part();
     k.add(copy, p, -1, 5);
@@ -720,6 +733,6 @@ public final class Desk extends Activity {
   }
 
   static String gigas(long n) {
-    return n >= 1L << 30 ? String.format(new Locale("pt", "BR"), "%.1f GB", n / (double) (1L << 30)) : (n >> 20) + " MB";
+    return n >= 1L << 30 ? String.format(T.locale, "%.1f GB", n / (double) (1L << 30)) : (n >> 20) + " MB";
   }
 }

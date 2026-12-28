@@ -128,6 +128,11 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
     if (!here && SystemClock.uptimeMillis() - left > 1500) front();
   }
 
+  /** The app is about to open again by its own hand, with whoever is using it here: it comes back as it is now. */
+  static void pass() {
+    if (one != null && !one.shut) one.keep.p.edit().putLong("fora", SystemClock.elapsedRealtime()).putLong("ligado", System.currentTimeMillis() - SystemClock.elapsedRealtime()).commit();
+  }
+
   /** The app closed for lack of memory while something else was on the screen, and here it is again. */
   private boolean recent() {
     long at = keep.p.getLong("fora", -1), now = SystemClock.elapsedRealtime();
