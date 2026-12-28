@@ -560,6 +560,7 @@ def passos(passo):
         foto('jogar-opcoes')
         toca('Velocidade neste tablet', exato=True, depois=.8)
         foto('jogar-velocidade')
+        assert len([x for x in textos() if re.fullmatch(r'\d+ por segundo', x)]) > 6, textos()
         tecla(4, .6)
         toca('Mais opções', exato=True, depois=.8)
         toca('Quem fez os motores e os jogos livres', exato=True, depois=.8)

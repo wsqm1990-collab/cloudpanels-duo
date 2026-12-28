@@ -24,8 +24,8 @@ import os.cloudpanels.cloude.T;
 public final class Stage extends Activity implements SurfaceHolder.Callback, Pad.Ear {
   /** What comes with the order to open: which game, and how. */
   static final String ID = "id", FILE = "arquivo", MACHINE = "console", TITLE = "titulo", FRESH = "novo", SAFE = "seguro";
-  /** What goes back: why it closed, and how fast it went. */
-  static final String WHY = "motivo", SPEED = "velocidade";
+  /** What goes back: why it closed, how fast it went, and how many pictures it showed in a second. */
+  static final String WHY = "motivo", SPEED = "velocidade", SEEN = "vistas";
   static final int DARK = 2, REFUSED = 3;
   private static final int EVERY = 45000;
 
@@ -64,7 +64,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   final Map<String, String> wishes = new LinkedHashMap<>();
   /** Where the picture is, in points of the screen. */
   final RectF shown = new RectF();
-  private double fast = 0;
+  private double fast, seen;
   private int counted;
 
   private final BroadcastReceiver ear =
@@ -342,10 +342,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       loop.post(() -> {
         Engine.meter(numbers);
         long at = SystemClock.elapsedRealtime();
-        double each = facts[0] > 0 ? facts[0] : 60, v = measured > 0 ? numbers[0] * 1000.0 / (at - measured) / each : 0;
+        double each = facts[0] > 0 ? facts[0] : 60, second = (at - measured) / 1000.0, v = measured > 0 ? numbers[0] / second / each : 0;
         measured = at;
         if (v <= 0 || loop.speed > 1 || loop.back) return;
         fast += v;
+        seen += numbers[1] / second;
         counted++;
         String s = T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0));
         main.post(() -> meter.setText(p.getBoolean("medidor", false) ? s : ""));
@@ -642,7 +643,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     settle(4000);
     Intent back = new Intent().putExtra(ID, id).putExtra(WHY, why);
     if (chosen) back.putExtra("capa", true);
-    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted));
+    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted)).putExtra(SEEN, (int) Math.round(seen / counted));
     setResult(RESULT_OK, back);
     if (why != DARK) Gate.left(this);
     finish();

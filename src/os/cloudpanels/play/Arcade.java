@@ -851,7 +851,7 @@ public final class Arcade extends Activity {
         g.chosen = true;
         repaint(g.id);
       }
-      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100));
+      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0));
       games.save();
       games.again();
       if (why == Stage.DARK) {
@@ -1203,11 +1203,15 @@ public final class Arcade extends Activity {
   private void speeds() {
     Kit.Sheet s = k.sheet(T.s("Speed on this tablet"));
     List<String[]> l = Pace.lines(this);
-    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How fast each console ran here, on average. 100% is the speed of the real one."));
+    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one."));
     for (String[] x : l) {
       LinearLayout r = k.pad(k.row(), 0, 6);
       k.add(r, k.text(x[0], 15, Ink.MUTED), 0, -2, 1);
-      k.add(r, k.strong(x[1], 15, Ink.TEXT), -2, -2);
+      k.add(r, k.text(x[2], 13.5f, Ink.DIM), -2, -2);
+      k.gap(r, 12);
+      TextView much = k.strong(x[1], 15, Ink.TEXT);
+      much.setGravity(Gravity.RIGHT);
+      k.add(r, much, 48, -2);
       k.put(s.body, r);
     }
     s.go(T.s("OK"), null, Kit.MAIN, () -> {});
