@@ -42,7 +42,7 @@ jogo() { # alvo, pasta, opções da máquina
   if [ ! -f "$to" ] || [ -n "$(find play -newer "$to" -print -quit)" ]; then
     mkdir -p "$(dirname "$to")"
     "$NDK/clang" --target="$1" ${@:3} -std=gnu11 -O3 -fomit-frame-pointer -fPIC -fvisibility=hidden -ffunction-sections -Wall -Wno-unused-parameter \
-      -shared -Wl,-soname,libjogo.so -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -o "$to" play/*.c -lEGL -lGLESv2 -lOpenSLES -ljnigraphics -landroid -ldl -lz -lm
+      -shared -Wl,-soname,libjogo.so -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -o "$to" play/*.c -llog -lEGL -lGLESv2 -lOpenSLES -ljnigraphics -landroid -ldl -lz -lm
   fi
   cp "$to" "$OUT/stage/lib/$2/"
   for m in fceumm snes9x snes9xleve picodrive gambatte gpsp stella; do
