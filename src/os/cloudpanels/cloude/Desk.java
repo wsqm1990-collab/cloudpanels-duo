@@ -91,7 +91,7 @@ public final class Desk extends Activity {
     } else if ("ajustes".equals(i.getStringExtra("destino"))) {
       i.removeExtra("destino");
       settings();
-    } else if (page != START) start();
+    } else if (page != START && !(page == TOUR && i.getBooleanExtra("voltou", false))) start();
     else Kit.whole(this);
   }
 

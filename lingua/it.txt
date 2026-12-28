@@ -2365,7 +2365,7 @@ It starts with\s	Inizia con\s
 Up next:\s	A seguire:\s
 Spin again	Gira di nuovo
 Start reading	Inizia a leggere
-Wheel	Ruota
+Wheel	La ruota
 
 # reader/Zones
 How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	Come leggere. Tocca a destra per andare avanti, a sinistra per tornare e al centro per vedere i controlli.
