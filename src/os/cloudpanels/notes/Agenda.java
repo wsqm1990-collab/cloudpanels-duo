@@ -109,7 +109,7 @@ final class Agenda {
       int[] f = Days.date(Days.begin(at)), l = Days.date(Days.begin(at) + 6);
       return Days.yearly(f[1] != l[1] ? T.s("{1} {0} to {3} {2}", f[2], Days.MON[f[1] - 1], l[2], Days.MON[l[1] - 1]) : T.s("{2} {0} to {1}", f[2], l[2], Days.MONTHS[l[1] - 1]), l[0]);
     }
-    return Days.yearly(big(Days.whole(at)), d[0]);
+    return Days.yearly(big(k.width() < 700 && at != Days.today() ? Days.brief(at) : Days.whole(at)), d[0]);
   }
 
   static String big(String s) {
