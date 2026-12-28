@@ -90,3 +90,26 @@ def passos(passo):
         espera('Draw', exato=True)
         for x in (sh('dumpsys activity recents') or '').split('\n'):
             assert 'Again' not in x, x
+
+    @passo('idioma: num aparelho novo, escolher o português mostra o tutorial em português', 'idioma')
+    def _():
+        sh(f'pm clear {PKG}')
+        sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
+        espera('Choose your language', 40, exato=True)
+        antes = pid()
+        toca('Português', exato=True, depois=2)
+        espera('Este é o CLOUDE OS', 30, exato=True)
+        time.sleep(2)
+        assert acha('Este é o CLOUDE OS', exato=True), f'o tutorial abriu e sumiu: {textos()[:14]}'
+        assert pid() and pid() != antes, 'o app não abriu de novo'
+        foto('tutorial-em-portugues')
+        toca('Avançar', exato=True, depois=1)
+        espera('Página 2 de 11')
+        toca('Voltar', exato=True, depois=1)
+        toca('Pular', exato=True, depois=1)
+        espera('Desenhar', exato=True)
+        foto('inicio-em-portugues')
+        fecha()
+        abre()
+        espera('Desenhar', exato=True)
+        assert not acha('Este é o CLOUDE OS'), 'o tutorial abriu outra vez'

@@ -45,7 +45,7 @@ public final class Again extends Activity {
       int old = getIntent().getIntExtra("era", 0);
       if (old > 0 && old != android.os.Process.myPid()) android.os.Process.killProcess(old);
       h.postDelayed(() -> {
-        startActivity(new Intent(this, Desk.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("destino", getIntent().getStringExtra("destino")));
+        startActivity(new Intent(this, Desk.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("destino", getIntent().getStringExtra("destino")).putExtra("voltou", true));
         overridePendingTransition(0, 0);
         finish();
         h.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);

@@ -5,6 +5,7 @@ import android.graphics.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
+import os.cloudpanels.play.Film;
 import os.cloudpanels.reader.Together;
 
 /** The first minutes with the tablet, in moving pictures. It can be seen again from the settings. */
@@ -12,7 +13,7 @@ final class Tour {
   private static final String[][] PAGES = {
     {
       T.s("This is CLOUDE OS"),
-      T.s("The tablet now only does what you like: read your comics, draw and write. No stores, no notifications, no distractions.")
+      T.s("The tablet now only does what you like: read your comics, draw, write and play. No stores, no notifications, no distractions.")
     },
     {
       T.s("Pick up where you left off"),
@@ -39,6 +40,10 @@ final class Tour {
       T.s("A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.")
     },
     {
+      T.s("Play the consoles of before"),
+      T.s("NES, Super Nintendo, Mega Drive, Game Boy and others. Upright, the tablet has buttons; lying down, the game takes the whole screen. And it always waits where you stopped.")
+    },
+    {
       T.s("Wi-Fi, light and sound at hand"),
       T.s("The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.")
     },
@@ -52,14 +57,17 @@ final class Tour {
     }
   };
 
-  /** Which film goes with each page. */
-  private static final int[] FILMS = {0, 1, 2, 3, 4, 5, 8, 6, 9, 7};
+  /** Which film goes with each page. The one of the games is painted by who takes care of them. */
+  private static final int PLAY = 100;
+
+  private static final int[] FILMS = {0, 1, 2, 3, 4, 5, 8, PLAY, 6, 9, 7};
 
   private final Kit k;
   private final Runnable end;
   private int page;
   private TextView title, text, next, back, extra;
   private Scene scene;
+  private Film film;
   private Dots dots;
   private LinearLayout all;
 
@@ -73,13 +81,17 @@ final class Tour {
     all = land ? k.row() : k.col();
     k.pad(all, narrow ? 18 : 30, narrow ? 14 : 24);
     scene = new Scene();
+    film = new Film(k.a, Film.HANDS, k.dp(24));
+    FrameLayout show = new FrameLayout(k.a);
+    show.addView(scene, new FrameLayout.LayoutParams(-1, -1));
+    show.addView(film, new FrameLayout.LayoutParams(-1, -1));
     LinearLayout copy = k.col();
     if (land) {
-      k.add(all, scene, 0, Kit.FILL, 1);
+      k.add(all, show, 0, Kit.FILL, 1);
       k.gap(all, 28);
       k.add(all, copy, 0, Kit.FILL, 1);
     } else {
-      k.add(all, scene, Kit.FILL, 0, 1.7f);
+      k.add(all, show, Kit.FILL, 0, 1.7f);
       k.add(all, copy, Kit.FILL, 0, 1);
     }
     if (land) k.push(copy);
@@ -143,8 +155,8 @@ final class Tour {
           T.s("Sign in to MEGA now"),
           () -> k.a.startActivity(new Intent().setClassName(k.a, "os.cloudpanels.reader.Home").putExtra("destino", "mega")));
     if (n == 4 && !Together.of(k.a).on()) show(T.s("Sign in now"), () -> Care.account(k, () -> go(4)));
-    if (n == 7 && Radio.level(k.a) < 0) show(T.s("Connect to Wi-Fi now"), () -> Quick.networks(k));
-    if (n == 8 && !Gate.on()) show(T.s("Choose how to open now"), () -> Smith.open(k, () -> go(8)));
+    if (n == 8 && Radio.level(k.a) < 0) show(T.s("Connect to Wi-Fi now"), () -> Quick.networks(k));
+    if (n == 9 && !Gate.on()) show(T.s("Choose how to open now"), () -> Smith.open(k, () -> go(9)));
     if (last && !Care.home(k.a))
       show(
           T.s("Use as the tablet's system"),
@@ -152,7 +164,12 @@ final class Tour {
             end.run();
             Care.settle(k);
           });
-    scene.show(n);
+    boolean game = FILMS[n] == PLAY;
+    film.setVisibility(game ? View.VISIBLE : View.GONE);
+    scene.setVisibility(game ? View.GONE : View.VISIBLE);
+    if (game) film.show(Film.HANDS);
+    else scene.show(n);
+    film.setContentDescription(PAGES[n][0]);
     dots.invalidate();
   }
 

@@ -104,6 +104,8 @@ public final class Ink {
     int press = (fill >>> 24) < 40 ? 0x22c5ef62 : fill == LIME ? 0xffa9d34a : mix(fill, 0xffffffff, .13f) | 0xff000000;
     s.addState(new int[] {android.R.attr.state_pressed}, box(density, press, radius, line));
     s.addState(new int[] {-android.R.attr.state_enabled}, box(density, alpha(fill, .45f), radius, line == 0 ? 0 : alpha(line, .5f)));
+    // Where the arrows of a controller or of a keyboard are.
+    s.addState(new int[] {android.R.attr.state_focused, android.R.attr.state_window_focused}, box(density, fill, radius, BRIGHT));
     s.addState(new int[0], box(density, fill, radius, line));
     return s;
   }
@@ -177,6 +179,17 @@ public final class Ink {
     i("rotate", "M8 4h8v16H8zM3 9a9 9 0 0 1 2.5-4.5M21 15a9 9 0 0 1-2.5 4.5");
     i("image", "M4 5h16v14H4ZM4 16l4.5-4.5 3.5 3.5 3-3 5 5" + circle(15.5f, 9.3f, 1.5f));
     i("filter", "M4 6h16M7 12h10M10 18h4");
+    i("pad", "M7.5 7.5h9a5 5 0 0 1 4.9 6l-.6 2.9a2.3 2.3 0 0 1-4 1l-1.7-2H8.9l-1.7 2a2.3 2.3 0 0 1-4-1l-.6-2.9a5 5 0 0 1 4.9-6ZM8.2 9.8v3.4M6.5 11.5h3.4M15.2 12.8h.01M17.4 10.6h.01");
+    i("save", "M12 3.5v10.5M7.5 9.8l4.5 4.5 4.5-4.5M4.5 15.5v4.3h15v-4.3");
+    i("load", "M12 14.5V4M7.5 8.4 12 4l4.5 4.4M4.5 15.5v4.3h15v-4.3");
+    i("fast", "M4.5 6v12l7.5-6ZM12.5 6v12L20 12Z");
+    i("rewind", "M19.5 6v12L12 12ZM11.5 6v12L4 12Z");
+    i("erase", "M9 6h11.500v12H9L3.500 12ZM12.200 9.500l4.800 5M17 9.500l-4.800 5");
+    i("swap", "M4 8h14M14.500 4.500 18 8l-3.500 3.500M20 16H6M9.500 12.500 6 16l3.500 3.500");
+    i("again", "M5 12a7 7 0 1 0 2.2-5.1M4.5 4v4.3h4.3");
+    i("screen", "M3.5 5h17v11.5h-17ZM8.5 20h7M12 16.5V20");
+    i("star", "m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z");
+    i("cart", "M6 4h12v13.5h-1.8V20H7.800V17.500H6ZM8.500 7h7v6.500h-7Z");
     i("sort", "M7 5v14M3.5 15.5 7 19l3.5-3.5M13 7h8M13 12h6M13 17h4");
   }
 

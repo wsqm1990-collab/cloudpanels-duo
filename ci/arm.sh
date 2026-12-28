@@ -60,6 +60,8 @@ FIM
 liga 4969155 comum || liga 4266726 comum || liga 4969155 unix -qemu -clock unix || liga 5395263 unix -qemu -clock unix || { echo "nenhum ligou"; exit 1; }
 adb root > /dev/null 2>&1; sleep 5; timeout 60 adb wait-for-device
 adb shell getprop ro.product.cpu.abi; adb shell cat /proc/cpuinfo | head -12
+# Só os motores dos videogames, sem o app.
+if [ -n "${ARM_MOTORES:-}" ]; then RITMO=1 bash tests/jogos/android.sh armeabi-v7a test-out/arm; R=$?; kill $P 2>/dev/null; exit $R; fi
 # Com a tela apagada, ele dormiria de verdade e não responderia mais: veja emulador.sh.
 adb shell "chmod 000 /sys/power/state /sys/power/wakeup_count" > /dev/null 2>&1
 adb shell setprop sys.boot_completed 0; adb shell stop; sleep 3; adb shell start

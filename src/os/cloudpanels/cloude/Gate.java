@@ -43,6 +43,8 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
   private long power;
   private int returns;
   private long since;
+  /** What is to be done when it opens. */
+  private final List<Runnable> waiting = new ArrayList<>();
 
   private Gate(Application app) {
     this.app = app;
@@ -81,6 +83,23 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
   /** Whether the tablet shuts at all. */
   public static boolean on() {
     return one != null && one.keep.kind() != Keep.OFF;
+  }
+
+  /** The same, asked from the process of a game, where there is no lock: there the game waits, and it is the shelf that is covered. */
+  public static boolean set(Context c) {
+    return new Keep(c).kind() != Keep.OFF;
+  }
+
+  /** From there too: whoever was playing goes on using the tablet, even if the rest of the app has to begin again. */
+  public static void left(Context c) {
+    Keep k = new Keep(c);
+    if (k.kind() != Keep.OFF) k.p.edit().putLong("fora", SystemClock.elapsedRealtime()).putLong("ligado", System.currentTimeMillis() - SystemClock.elapsedRealtime()).commit();
+  }
+
+  /** As soon as it is open; now, if it is. */
+  public static void when(Runnable r) {
+    if (one == null || !one.shut) r.run();
+    else one.waiting.add(r);
   }
 
   /** Now, without waiting for the screen to go dark. */
@@ -156,6 +175,9 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
       } else if (show && here && c.a == last) c.leave();
       else c.off();
     }
+    List<Runnable> now = new ArrayList<>(waiting);
+    waiting.clear();
+    for (Runnable r : now) main.post(r);
   }
 
   private void cover(Activity a) {
