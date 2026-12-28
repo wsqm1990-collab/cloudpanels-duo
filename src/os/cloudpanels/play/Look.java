@@ -44,5 +44,11 @@ final class Look {
       o.put("gambatte_gb_internal_palette", t[1]);
     }
     if (s.m == Machine.MD) o.put("picodrive_input1", s.six ? "6 button pad" : "3 button pad");
+    if (s.m.disc()) {
+      boolean light = s.p.getBoolean("leve-" + s.id, false);
+      o.put("pcsx_rearmed_spu_reverb", light ? "disabled" : "enabled");
+      o.put("pcsx_rearmed_spu_interpolation", light ? "off" : "simple");
+      o.put("pcsx_rearmed_dithering", light ? "disabled" : "enabled");
+    }
   }
 }

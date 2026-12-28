@@ -21,11 +21,16 @@ gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefin
 # Os pincéis do Procreate, com arquivos feitos aqui no mesmo formato.
 mkdir "$T/lista"; javac -encoding UTF-8 -nowarn -d "$T/lista" src/os/cloudpanels/brisa/Plist.java tests/ListaCheck.java
 python3 tests/pincel.py - "$T/um.archive"; java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/lista" os.cloudpanels.brisa.ListaCheck "$T/um.archive"
+# Quanto a bateria gasta por hora, com e sem a economia.
+mkdir "$T/medidor"; javac -encoding UTF-8 -nowarn -d "$T/medidor" src/os/cloudpanels/cloude/Gauge.java tests/MedidorCheck.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/medidor" os.cloudpanels.cloude.MedidorCheck
 R=src/os/cloudpanels/reader
 # Os botões de combo dos videogames, quadro por quadro.
 gcc -std=gnu11 -O2 -Wall -o "$T/combo" tests/jogos/combo.c play/combo.c && "$T/combo"
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync}.java src/os/cloudpanels/play/Machine.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync}.java src/os/cloudpanels/play/{Machine,Disc}.java tests/jogos/Discos.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
+# Os jogos em disco, com um disco feito aqui.
+python3 tests/jogos/ps1.py "$T/ps1" && java -cp "$T" os.cloudpanels.play.Discos "$T/ps1/ensaio.bin"
 mkdir "$T/qr"; javac -encoding UTF-8 -nowarn -d "$T/qr" -cp lib/zxing-3.3.3.jar $R/QREye.java tests/QRCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/qr:lib/zxing-3.3.3.jar" os.cloudpanels.reader.QRCheck
 node tests/ordem.mjs "$T:$LIB"

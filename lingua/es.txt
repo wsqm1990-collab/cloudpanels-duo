@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Escribe y marca tus días
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Agenda por día, semana y mes, con recordatorios. Cuadernos para escribir a mano, como en el papel. Y listas para tachar lo que ya está.
 Wi-Fi, light and sound at hand	Wi-Fi, luz y sonido a mano
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Los botones de abajo cuidan de la red, del brillo, de la luz cálida para leer de noche y del sonido. La tecla Menú abre el mismo panel.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	Los botones de abajo cuidan de la red, del brillo, de la luz cálida para leer de noche y del sonido. La tecla Menú abre el mismo panel, donde también ahorras batería.
 Only those you choose get in	Solo entra quien tú quieres
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Elige la imagen de la pantalla de bloqueo y cómo abrir: deslizando, con un código de números o con un patrón dibujado.
 The tablet starts right here	La tableta ya se enciende aquí
@@ -2436,7 +2436,7 @@ Tap to start	Toca para empezar
 See why a game closed by itself	Ver por qué un juego se cerró solo
 Why the game closed	Por qué se cerró el juego
 New: play the classics	Nuevo: juega a los clásicos
-The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Las consolas con las que creciste ya están en CLOUDE OS: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance y Atari.
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation.	Las consolas con las que creciste ya están en CLOUDE OS: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari y PlayStation.
 See the shelf	Ver la estantería
 It is on the home screen, in Play.	Está en la pantalla de inicio, en Jugar.
 Play	Jugar
@@ -2470,13 +2470,13 @@ Look again	Buscar otra vez
 The game closed by itself	El juego se cerró solo
 Only the game closed: everything else is in its place, and so is what was saved. It may work another way.	Solo se cerró el juego: todo lo demás está en su sitio, y lo guardado también. Puede que funcione de otra manera.
 Try the safe way	Probar del modo seguro
-Start over, without the last moment	Empezar de nuevo, sin el último momento
+Start over, without the last moment	Reiniciar, sin el último momento
 Leave it	Dejarlo
 {0} played	{0} de juego
 The file is not in its place.	El archivo no está en su sitio.
 By {0}. Free: {1}.	De {0}. Libre: {1}.
-Start over	Empezar de nuevo
-Start over?	¿Empezar de nuevo?
+Start over	Reiniciar
+Start over?	¿Reiniciar?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	El juego se abre desde el principio. Lo que guarda el propio cartucho sigue, y los momentos que guardaste también.
 Change the name	Cambiar el nombre
 Name of the game	Nombre del juego
@@ -2492,7 +2492,7 @@ Look on the tablet and on the card	Buscar en la tableta y en la tarjeta
 From my MEGA	De mi MEGA
 From a MEGA link	De un enlace de MEGA
 From the phone, by Bluetooth	Del teléfono, por Bluetooth
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	La estantería abre los archivos de los juegos que son tuyos: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, y estos dentro de un .zip.
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip.	La estantería abre los archivos de los juegos que son tuyos: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba y .a26, y los discos de PlayStation: .cue con su .bin, .chd, .pbp e .iso. Pueden estar dentro de un .zip.
 Looking for games	Buscando juegos
 Going through the folders…	Recorriendo las carpetas…
 1 game found…	1 juego encontrado…
@@ -2511,7 +2511,7 @@ The link of a file or of a folder of yours, with the key that comes after the #.
 Games in this link	Juegos de este enlace
 Asking MEGA…	Preguntando a MEGA…
 Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Primero entra en tu MEGA, con el correo y la contraseña. Es la misma entrada de los cómics.
-No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	No se encontraron juegos allí. Los archivos deben terminar en .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba o .a26. Un .zip se encuentra cuando su carpeta tiene un nombre como Juegos.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.	No se encontraron juegos allí. Los archivos deben terminar en .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba o .a26, o ser discos de PlayStation: .cue con su .bin, .chd o .pbp. Un .zip se encuentra cuando su carpeta tiene un nombre como Juegos.
 All of these are already on the shelf.	Todos estos ya están en la estantería.
 They come to the card, and are played without internet. In MEGA nothing changes.	Vienen a la tarjeta, y se juegan sin internet. En MEGA no cambia nada.
 Bring it	Traerlo
@@ -2526,7 +2526,8 @@ How it works	Cómo funciona
 Speed on this tablet	Velocidad en esta tableta
 Who made the engines and the free games	Quién hizo los motores y los juegos libres
 Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Juega un rato con cada consola, y aquí ves a qué velocidad fue cada una en esta tableta. 100% es la velocidad de la verdadera.
-How fast each console ran here, on average. 100% is the speed of the real one.	La velocidad de cada consola aquí, de media. 100% es la de la verdadera.
+How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one.	Cómo funcionó cada consola aquí, de media: cuántas imágenes mostró por segundo, y la velocidad. 100% es la de la verdadera.
+{0} a second	{0} por segundo
 Who made this possible	Quién hizo esto posible
 The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Los motores son proyectos libres, hechos por mucha gente durante muchos años. CLOUDE OS solo les da una estantería, una pantalla y botones, y es gratuito, como ellos piden. El código de todos acompaña a cada versión, en la página de la app.
 non-commercial	no comercial
@@ -2536,7 +2537,7 @@ Read the licenses	Leer las licencias
 There was no game in this file.	No había ningún juego en este archivo.
 There is no more room on the card.	Ya no hay espacio en la tarjeta.
 The consoles you grew up with	Las consolas con las que creciste
-NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance y Atari, todas en una estantería. Toca un cartucho y juega.
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari y PlayStation, todas en una estantería. Toca un juego y empieza.
 A console in your hands	Una consola en tus manos
 Missed the jump? Go back	¿Fallaste el salto? Vuelve atrás
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Mantén ⏪ y el tiempo va hacia atrás. Suelta e inténtalo de nuevo. Y cuando sales, el juego te espera en el mismo punto.
@@ -2691,3 +2692,68 @@ There is no room for another one. Delete one that you do not use.	No cabe ningun
 Now drag it to where you want it.	Ahora arrástralo a donde quieras.
 Combo {0}	Combo {0}
 Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Sostén la tableta de pie y tiene botones. Túmbala y el juego ocupa toda la pantalla. Tú eliges dónde va cada botón, y puedes crear uno que pulse varios.
+New: PlayStation	Nuevo: PlayStation
+The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Los discos de la primera PlayStation también funcionan en la estantería: el .cue con su .bin, .chd, .pbp o .iso, de la tarjeta o de tu MEGA. Un juego de más de un disco es una sola caja.
+This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Este disco tiene que salir de su ZIP, y no hay espacio para él en la tableta ni en la tarjeta.
+The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes.	El disco está saliendo de su ZIP hacia la tarjeta. Es solo la primera vez, y tarda unos minutos.
+{0} discs	{0} discos
+Disc {0} of {1}: change it	Disco {0} de {1}: cambiar
+Discs	Discos
+When the game asks for another disc, choose it here.	Cuando el juego pida otro disco, elígelo aquí.
+Disc {0}	Disco {0}
+it is in	es el que está puesto
+While holding ⏩	Mientras mantienes ⏩
+In this console time does not go back: a moment of it is too large. Use Save and Load.	En esta consola el tiempo no vuelve atrás: cada momento es demasiado grande. Usa Guardar y Cargar.
+This disc could not be read.	No se pudo leer este disco.
+Disc {0} is in	El disco {0} está puesto
+Lighter picture and sound	Imagen y sonido más ligeros
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Solo para este juego. El sonido pierde el eco, y los colores, un poco de suavidad.
+# Bateria
+New: battery saving	Nuevo: ahorro de batería
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	La batería dura más y nada va más lento: menos luz, una pantalla que se apaga sola, y Wi-Fi y Bluetooth solo cuando sirven para algo.
+See how it works	Ver cómo funciona
+It starts off. It is in Settings, Battery.	Empieza desactivado. Está en Ajustes, Batería.
+Battery	Batería
+Battery saving	Ahorro de batería
+Off~3	Desactivado
+On~3	Activado
+Automatic~3	Automático
+Automatic, from {0}% down	Automático, a partir del {0}%
+Battery saving off	Ahorro de batería desactivado
+Battery saving on	Ahorro de batería activado
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Actívalo para que la batería dure más. Nada va más lento: el procesador sigue a toda velocidad.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Siempre está ahorrando. Nada va más lento: el procesador sigue a toda velocidad.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Se activa solo cuando la batería baja al {0}% y se desactiva con el cargador. Nada va más lento: el procesador sigue a toda velocidad.
+Start saving at	Empezar a ahorrar al
+What it does	Qué hace
+Less light on the screen	Menos luz en la pantalla
+It is what uses the most battery.	Es lo que más batería gasta.
+Brightness while saving	Brillo durante el ahorro
+The screen goes dark sooner	La pantalla se apaga antes
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Tras 1 minuto sin tocar. Al leer, dibujar o escribir, tras 3. En un juego, tras 6.
+Wi-Fi sleeps with the screen	El Wi-Fi duerme con la pantalla
+It wakes when you turn the screen on. While something is downloading, it waits.	Despierta cuando enciendes la pantalla. Si algo se está descargando, espera.
+Bluetooth does not stay on for nothing	El Bluetooth no se queda encendido en vano
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Se apaga tras 10 minutos sin nada conectado y vuelve cuando abres Jugar.
+Hidden work waits for the charger	El trabajo oculto espera al cargador
+Looking for the covers of the games, and saving the next comics.	Buscar las portadas de los juegos y guardar los próximos cómics.
+What this tablet uses	Cuánto gasta esta tableta
+On the charger	Cargando
+Off the charger	Sin el cargador
+At this pace, less than an hour more	A este ritmo, menos de una hora más
+At this pace, about {0} h more of use	A este ritmo, unas {0} h más de uso
+Screen off	Pantalla apagada
+Without saving	Sin ahorro
+Saving	Ahorrando
+measuring	midiendo
+{0}% an hour	{0}% por hora
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	De llena a vacía, la batería da unas {0} h de pantalla sin ahorrar y unas {1} h ahorrando. Solo cuenta lo medido aquí, sin el cargador.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	La tableta se mide sola mientras la usas sin el cargador. Úsala un rato con el ahorro y otro sin él, y aquí aparece la diferencia.
+For this tablet	Para esta tableta
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	La tableta no tiene tarjeta SIM y gasta batería buscando señal. Activa el modo avión y luego vuelve a encender solo el Wi-Fi.
+Open airplane mode	Abrir el modo avión
+Android's location is on, and CLOUDE OS does not use it.	La ubicación de Android está activada, y CLOUDE OS no la usa.
+Open the location settings	Abrir los ajustes de ubicación
+Battery at {0}%: saving from now on	Batería al {0}%: ahorrando a partir de ahora
+Battery saving is off again	El ahorro de batería se desactivó
+Saver	Ahorro
