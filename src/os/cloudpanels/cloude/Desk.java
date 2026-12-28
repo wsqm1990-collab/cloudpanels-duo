@@ -200,7 +200,7 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 100;
+  private static final int NEWS = 110;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
@@ -208,10 +208,20 @@ public final class Desk extends Activity {
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     pref.edit().putInt("novidade", NEWS).apply();
     if (seen >= 80) {
+      if (seen >= 100) {
+        Kit.Sheet s = k.sheet(T.s("New: PlayStation"));
+        k.add(s.body, new Film(this, Film.HANDS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+        k.gap(s.body, 10);
+        s.say(T.s("The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box."));
+        s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+        s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+        s.show();
+        return;
+      }
       Kit.Sheet s = k.sheet(T.s("New: play the classics"));
       k.add(s.body, new Film(this, Film.SHELF, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
       k.gap(s.body, 10);
-      s.say(T.s("The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari."));
+      s.say(T.s("The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.say(T.s("It is on the home screen, in Play."));

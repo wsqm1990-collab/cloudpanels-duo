@@ -138,6 +138,51 @@ def _():
     return ', '.join(tempos)
 
 
+@mao.passo('ARM: um disco de PlayStation')
+def _():
+    """Este motor traduz o programa do disco para o processador do tablet enquanto joga: só um ARM mostra se ele acerta."""
+    from jogos import discos, quadrado
+    discos()
+    novo = sh('getprop ro.build.version.sdk').strip() != '19'
+    d = f'/sdcard/Android/data/{PKG}/files/Jogos/Ensaio'
+    sh(f'mkdir -p {d}')
+    for x in ('ensaio.bin', 'ensaio.cue'):
+        adb('push', f'/tmp/ps1/{x}', f'{d}/{x}', timeout=600)
+    if novo:
+        sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE')
+    fecha()
+    intenta('os.cloudpanels.play.Arcade')
+    toca('Adicionar jogos', S, exato=True, depois=6)
+    toca('Procurar no tablet e no cartão', S, exato=True, depois=10)
+    try:
+        espera('Adicionar jogos', S)
+        p = acha_rolando('Ensaio', 6, exato=True)
+        t = time.time()
+        ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 4)
+        while True:
+            raiz = tela()
+            if acha('Controle: direcional', raiz) and not acha('Ensaio', raiz, exato=True):
+                break
+            assert not acha('O jogo fechou sozinho', raiz) and not acha('Este jogo não abriu', raiz) and time.time() < t + S, textos()[:12]
+            time.sleep(2)
+        n = time.time() - t
+        time.sleep(15)
+        foto('arm-jogo-ps1')
+        a = quadrado()
+        sh('input swipe 215 793 215 793 700', timeout=120)  # O lado direito do direcional.
+        time.sleep(2)
+        foto('arm-jogo-ps1-andou')
+        b = quadrado()
+        assert b > a + 10, f'o direcional não fez nada: {a} {b}'
+        assert 'sinal' not in sh(f'cat /data/data/{PKG}/files/jogos/queda.txt'), 'o motor caiu'
+        return f'abriu em {n:.0f} s, e o quadrado foi de {a} a {b}'
+    except AssertionError as e:
+        # Um Android novo traduz o ARM por conta própria, e nem sempre o que é escrito na hora. O tablet não faz isso.
+        if not novo:
+            raise
+        return f'não vale para o tablet: {e}'
+
+
 @mao.passo('ARM: a segurança das conexões')
 def _():
     fecha()

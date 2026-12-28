@@ -171,6 +171,7 @@ final class Menu {
       k.put(page, l);
       k.gap(page, 10);
     }
+    if (s.discs > 1) k.put(page, k.button(T.s("Disc {0} of {1}: change it", s.disc + 1, s.discs), "disc", Kit.SECOND, this::discs));
     go.requestFocus();
   }
 
@@ -189,6 +190,22 @@ final class Menu {
     l.setContentDescription(name);
     k.act(l, r);
     return l;
+  }
+
+  private void discs() {
+    show(this::discs, false);
+    head(T.s("Discs"));
+    k.put(page, k.text(T.s("When the game asks for another disc, choose it here."), 14, Ink.MUTED));
+    k.gap(page, 12);
+    for (int i = 0; i < s.discs; i++) {
+      int n = i;
+      boolean in = i == s.disc;
+      k.put(page, k.button(T.s("Disc {0}", i + 1) + (in ? "   ·   " + T.s("it is in") : ""), "disc", in ? Kit.MAIN : Kit.SECOND, () -> {
+        if (n != s.disc) s.insert(n);
+        play();
+      }));
+      k.gap(page, 9);
+    }
   }
 
   // ---- The moments --------------------------------------------------------------------------------------------------
@@ -257,10 +274,11 @@ final class Menu {
     s.loop.post(() -> {
       byte[] state = s.state();
       Bitmap b = s.shot();
+      String kind = s.kind();
       s.disk.execute(() -> {
         boolean ok = state != null;
         try {
-          if (ok) Moment.write(f, s.engine, state, b);
+          if (ok) Moment.write(f, kind, state, b);
         } catch (IOException full) {
           ok = false;
         }
@@ -276,12 +294,14 @@ final class Menu {
   private void load(File f) {
     s.disk.execute(() -> {
       byte[] state = Moment.read(f, s.engine);
+      int disc = Moment.disc(f);
       if (state == null) {
         s.runOnUiThread(() -> s.say(T.s("This moment could not be opened.")));
         return;
       }
       s.loop.post(() -> {
-        boolean ok = Engine.back(state);
+        // It was with another disc in: that one goes in first.
+        boolean ok = (disc < 0 || disc == s.disc || s.change(disc)) && Engine.back(state);
         if (ok) {
           Engine.run(1, true);
           Engine.draw();
@@ -384,12 +404,25 @@ final class Menu {
   private void speed() {
     show(this::speed, false);
     head(T.s("Speed"));
-    LinearLayout c = part(T.s("While holding ⏩, or the right trigger"));
+    LinearLayout c = part(s.m.disc() ? T.s("While holding ⏩") : T.s("While holding ⏩, or the right trigger"));
     int v = s.p.getInt("pressa", 3);
     k.put(c, choices(new String[] {"2×", "3×", "4×", "6×"}, v == 6 ? 3 : v - 2, n -> {
       s.p.edit().putInt("pressa", n == 3 ? 6 : n + 2).commit();
       speed();
     }));
+    if (s.m.disc()) {
+      k.gap(page, 12);
+      k.put(page, k.text(T.s("In this console time does not go back: a moment of it is too large. Use Save and Load."), 14, Ink.MUTED));
+      c = part(T.s("If it is slow"));
+      k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("leve-" + s.id, yes).commit();
+        Look.tell(s, s.wishes);
+        s.loop.post(() -> {
+          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
+        });
+      }));
+      return;
+    }
     c = part(T.s("While holding ⏪, or the left trigger"));
     k.setting(c, null, T.s("Go back in time"), T.s("The last moments of the game are remembered, to undo a mistake. If the game is slow, turn it off. It counts from the next time that the game opens."), k.flip(T.s("Go back in time"), s.p.getBoolean("voltar", true), yes -> s.p.edit().putBoolean("voltar", yes).commit()));
     if (s.m == Machine.SNES) {

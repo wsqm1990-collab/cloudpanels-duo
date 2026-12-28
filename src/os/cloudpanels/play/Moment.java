@@ -48,11 +48,24 @@ final class Moment {
     part.renameTo(f);
   }
 
+  /** Which disc was in, beginning by zero. -1: it does not say. */
+  static int disc(File f) {
+    if (!f.isFile()) return -1;
+    try (DataInputStream in = new DataInputStream(new FileInputStream(f))) {
+      if (in.readInt() != MARK) return -1;
+      String s = in.readUTF();
+      int at = s.indexOf('#');
+      return at < 0 ? -1 : Integer.parseInt(s.substring(at + 1));
+    } catch (IOException | NumberFormatException broken) {
+      return -1;
+    }
+  }
+
   /** Null: it is not there, it is of another engine, or it is damaged. */
   static byte[] read(File f, String engine) {
     if (!f.isFile()) return null;
     try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(f)))) {
-      if (in.readInt() != MARK || !in.readUTF().equals(engine)) return null;
+      if (in.readInt() != MARK || !in.readUTF().replaceAll("#\\d+$", "").equals(engine)) return null;
       int n = in.readInt(), sum = in.readInt();
       if (n <= 0 || n > 32 << 20) return null;
       byte[] b = new byte[n];

@@ -2378,7 +2378,7 @@ Tap to start	Toque para começar
 See why a game closed by itself	Ver por que um jogo fechou sozinho
 Why the game closed	Por que o jogo fechou
 New: play the classics	Novo: jogue os clássicos
-The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Os videogames da sua infância agora estão no CLOUDE OS: Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance e Atari.
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation.	Os videogames da sua infância agora estão no CLOUDE OS: Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari e PlayStation.
 See the shelf	Ver a estante
 It is on the home screen, in Play.	Fica na tela inicial, em Jogar.
 Play	Jogar
@@ -2434,7 +2434,7 @@ Look on the tablet and on the card	Procurar no tablet e no cartão
 From my MEGA	Do meu MEGA
 From a MEGA link	De um link do MEGA
 From the phone, by Bluetooth	Do celular, por Bluetooth
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	A estante abre os arquivos dos jogos que são seus: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, e estes dentro de um .zip.
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip.	A estante abre os arquivos dos jogos que são seus: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba e .a26, e os discos de PlayStation: .cue com o .bin, .chd, .pbp e .iso. Podem estar dentro de um .zip.
 Looking for games	Procurando jogos
 Going through the folders…	Olhando as pastas…
 1 game found…	1 jogo achado…
@@ -2453,7 +2453,7 @@ The link of a file or of a folder of yours, with the key that comes after the #.
 Games in this link	Jogos deste link
 Asking MEGA…	Perguntando ao MEGA…
 Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Primeiro entre no seu MEGA, com o e-mail e a senha. É a mesma entrada dos quadrinhos.
-No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	Nenhum jogo achado lá. Os arquivos precisam terminar em .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba ou .a26. Um .zip é achado quando a pasta dele tem um nome como Jogos.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.	Nenhum jogo achado lá. Os arquivos precisam terminar em .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba ou .a26, ou ser discos de PlayStation: .cue com o .bin, .chd ou .pbp. Um .zip é achado quando a pasta dele tem um nome como Jogos.
 All of these are already on the shelf.	Todos estes já estão na estante.
 They come to the card, and are played without internet. In MEGA nothing changes.	Eles vêm para o cartão, e são jogados sem internet. No MEGA nada muda.
 Bring it	Trazer
@@ -2468,7 +2468,8 @@ How it works	Como funciona
 Speed on this tablet	Velocidade neste tablet
 Who made the engines and the free games	Quem fez os motores e os jogos livres
 Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Jogue um pouco com cada videogame, e aqui você vê a velocidade de cada um neste tablet. 100% é a velocidade do verdadeiro.
-How fast each console ran here, on average. 100% is the speed of the real one.	A velocidade de cada videogame aqui, em média. 100% é a do verdadeiro.
+How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one.	Como cada videogame rodou aqui, em média: quantas imagens mostrou por segundo, e a velocidade. 100% é a do verdadeiro.
+{0} a second	{0} por segundo
 Who made this possible	Quem tornou isto possível
 The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Os motores são projetos livres, feitos por muita gente durante muitos anos. O CLOUDE OS só dá a eles uma estante, uma tela e botões, e é gratuito, como eles pedem. O código de todos acompanha cada versão, na página do app.
 non-commercial	não comercial
@@ -2478,7 +2479,7 @@ Read the licenses	Ler as licenças
 There was no game in this file.	Não havia nenhum jogo neste arquivo.
 There is no more room on the card.	Não há mais espaço no cartão.
 The consoles you grew up with	Os videogames da sua infância
-NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance e Atari, todos numa estante só. Toque num cartucho e jogue.
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari e PlayStation, todos numa estante só. Toque num deles e jogue.
 A console in your hands	Um videogame nas mãos
 Missed the jump? Go back	Errou o pulo? Volte
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Segure ⏪ e o tempo volta. Solte e tente de novo. E quando você sai, o jogo espera no mesmo ponto.
@@ -2633,3 +2634,19 @@ There is no room for another one. Delete one that you do not use.	Não cabe mais
 Now drag it to where you want it.	Agora arraste para onde quiser.
 Combo {0}	Combo {0}
 Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Segure o tablet em pé e ele tem botões. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão, e pode criar um que aperta vários.
+New: PlayStation	Novo: PlayStation
+The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Os discos do primeiro PlayStation também rodam na estante: o .cue com o .bin, .chd, .pbp ou .iso, do cartão ou do seu MEGA. Um jogo de mais de um disco é uma caixa só.
+This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Este disco precisa sair do ZIP, e não há espaço para ele no tablet nem no cartão.
+The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes.	O disco está saindo do ZIP para o cartão. É só na primeira vez, e leva alguns minutos.
+{0} discs	{0} discos
+Disc {0} of {1}: change it	Disco {0} de {1}: trocar
+Discs	Discos
+When the game asks for another disc, choose it here.	Quando o jogo pedir outro disco, escolha aqui.
+Disc {0}	Disco {0}
+it is in	é o que está dentro
+While holding ⏩	Enquanto segura ⏩
+In this console time does not go back: a moment of it is too large. Use Save and Load.	Neste videogame o tempo não volta: cada momento dele é grande demais. Use Salvar e Carregar.
+This disc could not be read.	Não consegui ler este disco.
+Disc {0} is in	O disco {0} está dentro
+Lighter picture and sound	Imagem e som mais leves
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Só para este jogo. O som perde o eco, e as cores, um pouco da suavidade.

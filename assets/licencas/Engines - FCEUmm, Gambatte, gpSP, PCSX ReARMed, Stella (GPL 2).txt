@@ -1,6 +1,7 @@
 FCEUmm (NES) - github.com/libretro/libretro-fceumm
 Gambatte (Game Boy) - (C) Sindre Aamas - github.com/libretro/gambatte-libretro
 gpSP (Game Boy Advance) - (C) Exophase, notaz, David Guillen Fandos and others - github.com/libretro/gpsp
+PCSX ReARMed (PlayStation) - (C) PCSX Team, PCSX-df Team, PCSX-Reloaded Team, notaz, Ari64, Exophase and others - github.com/libretro/pcsx_rearmed
 Stella 2014 (Atari 2600) - (C) Bradford W. Mott, Stephen Anthony and the Stella Team - github.com/libretro/stella2014-libretro
 
 Each one is a program of its own, and comes unchanged. The source code of all of them, with the way they are built, is in the file CLOUDE_OS_motores_fontes.tar.xz, beside each version of the app, at github.com/wsqm1990-collab/cloudpanels-duo/releases

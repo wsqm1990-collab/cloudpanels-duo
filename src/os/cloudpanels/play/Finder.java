@@ -9,7 +9,7 @@ import java.util.zip.*;
 /** Goes through the tablet and the card, looking for games. */
 final class Finder {
   private static final int DEEP = 9, MANY = 60000;
-  private static final String LIKELY = ".*(jogo|game|juego|jeu|gioc|spiel|rom|emul|retro|nes|snes|nintend|mega|sega|genesis|master|gear|boy|gb|gba|atari|2600|bluetooth|download|cloude).*";
+  private static final String LIKELY = ".*(jogo|game|juego|jeu|gioc|spiel|rom|emul|retro|nes|snes|nintend|mega|sega|genesis|master|gear|boy|gb|gba|atari|2600|playst|psx|ps1|bluetooth|download|cloude).*";
   private final Context c;
   private final Map<String, Game> found = new LinkedHashMap<>();
   private int seen;
@@ -61,14 +61,18 @@ final class Finder {
     File[] all = dir.listFiles();
     if (all == null) return;
     boolean likely = sure || dir.getName().toLowerCase(Locale.US).matches(LIKELY);
+    // The discs first: they are more than one file each, and the parts of one are not games.
+    Set<String> parts = new HashSet<>();
+    for (Game g : discs(all, parts)) if (found.put(g.id, g) == null) count++;
     for (File f : all) {
       if (stop) return;
       seen++;
       String n = f.getName();
-      if (n.startsWith(".")) continue;
+      if (n.startsWith(".") || parts.contains(n.toLowerCase(Locale.US))) continue;
       if (Machine.ending(n).isEmpty() || f.isDirectory()) {
         // The folders of the other apps, and the photos, are none of our business.
-        if (f.isDirectory() && !(depth == 0 && n.matches("Android|DCIM|LOST\\.DIR"))) walk(f, depth + 1, likely);
+        // And what was taken out of a ZIP is the game of that ZIP.
+        if (f.isDirectory() && !(depth == 0 && n.matches("Android|DCIM|LOST\\.DIR")) && !n.matches("zip-[0-9a-f]{16}")) walk(f, depth + 1, likely);
       } else if (likely || Machine.named(n) != null) {
         Game g = of(f, likely);
         if (g != null && found.put(g.id, g) == null) count++;
@@ -76,14 +80,54 @@ final class Finder {
     }
   }
 
+  /** The games in discs that these files make; and in parts, in small letters, the names of the files that they take. */
+  static List<Game> discs(File[] all, Set<String> parts) {
+    List<Game> out = new ArrayList<>();
+    if (all == null) return out;
+    for (Disc.Pack p : Disc.in(all, parts)) {
+      File f = p.discs.get(0);
+      Game g = new Game(Machine.PS1, f.getPath(), null, p.size);
+      if (p.discs.size() > 1) {
+        g.title = Game.pretty(Disc.same(f.getName()) + ".");
+        g.discs = new String[p.discs.size()];
+        for (int i = 0; i < g.discs.length; i++) g.discs[i] = p.discs.get(i).getPath();
+      }
+      out.add(g);
+    }
+    // They may also come each one in its ZIP.
+    Map<String, TreeMap<Integer, File>> boxes = new LinkedHashMap<>();
+    for (File f : all) {
+      String n = f.getName();
+      if (!Disc.boxed(n) || !f.isFile() || f.length() > Disc.most("zip")) continue;
+      String k = Disc.same(n).toLowerCase(Locale.US);
+      TreeMap<Integer, File> m = boxes.get(k);
+      if (m == null) boxes.put(k, m = new TreeMap<>());
+      if (!m.containsKey(Disc.number(n))) m.put(Disc.number(n), f);
+    }
+    for (TreeMap<Integer, File> m : boxes.values()) {
+      File f = m.firstEntry().getValue();
+      Game g = zipped(f);
+      if (g == null || g.machine != Machine.PS1) continue;
+      g.title = Game.pretty(Disc.same(f.getName()) + ".");
+      if (m.size() > 1) g.discs = new String[m.size()];
+      int i = 0;
+      for (File x : m.values()) {
+        parts.add(x.getName().toLowerCase(Locale.US));
+        if (g.discs != null) g.discs[i++] = x.getPath();
+      }
+      out.add(g);
+    }
+    return out;
+  }
+
   /** The game in a file. Null: it is something else. */
   static Game of(File f, boolean likely) {
     String n = f.getName(), e = Machine.ending(n);
     long size = f.length();
+    if (e.equals("zip")) return likely && size > 512 && size <= Disc.most(e) ? zipped(f) : null;
     if (size < 512 || size > 64L << 20) return null;
-    if (e.equals("zip")) return likely ? zipped(f) : null;
     Machine m = Machine.named(n);
-    if (m == null && !e.equals("bin") && !e.equals("rom")) return null;
+    if (m == null && !e.equals("bin") && !e.equals("rom") || m == Machine.PS1) return null;
     if (m == null && !likely) return null;
     // Endings that other files use too: a look inside tells.
     if (m == null || e.equals("md") || e.equals("dmg") || e.equals("gen") || e.equals("fig")) {
@@ -109,8 +153,9 @@ final class Finder {
   /** A ZIP with a game inside, and not with pages. */
   private static Game zipped(File f) {
     try (ZipFile z = new ZipFile(f)) {
-      if (z.size() > 60) return null;
-      Game best = null;
+      if (z.size() > 200) return null;
+      Game best = Zips.disc(f, z);
+      if (best != null || z.size() > 60) return best;
       for (Enumeration<? extends ZipEntry> all = z.entries(); all.hasMoreElements(); ) {
         ZipEntry e = all.nextElement();
         String n = e.getName();

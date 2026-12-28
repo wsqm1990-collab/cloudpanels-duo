@@ -24,8 +24,8 @@ import os.cloudpanels.cloude.T;
 public final class Stage extends Activity implements SurfaceHolder.Callback, Pad.Ear {
   /** What comes with the order to open: which game, and how. */
   static final String ID = "id", FILE = "arquivo", MACHINE = "console", TITLE = "titulo", FRESH = "novo", SAFE = "seguro";
-  /** What goes back: why it closed, and how fast it went. */
-  static final String WHY = "motivo", SPEED = "velocidade";
+  /** What goes back: why it closed, how fast it went, and how many pictures it showed in a second. */
+  static final String WHY = "motivo", SPEED = "velocidade", SEEN = "vistas";
   static final int DARK = 2, REFUSED = 3;
   private static final int EVERY = 45000;
 
@@ -55,6 +55,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** For how long it was played before today, in seconds. */
   private int before;
   private int touch, touchMade, sum;
+  /** How many discs the game has, and which one is in. */
+  volatile int discs, disc;
   /** The buttons that he made, for this console and for this game. */
   List<Combo> combos = new ArrayList<>();
   private boolean backing, hurry, stay;
@@ -62,7 +64,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   final Map<String, String> wishes = new LinkedHashMap<>();
   /** Where the picture is, in points of the screen. */
   final RectF shown = new RectF();
-  private double fast = 0;
+  private double fast, seen;
   private int counted;
 
   private final BroadcastReceiver ear =
@@ -160,15 +162,22 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (getIntent().getBooleanExtra(SAFE, false)) {
       wishes.put("gpsp_drc", "disabled");
       wishes.put("picodrive_drc", "disabled");
+      wishes.put("pcsx_rearmed_drc", "disabled");
       Engine.plain(true);
     }
     for (Map.Entry<String, String> e : wishes.entrySet()) Engine.option(e.getKey(), e.getValue());
     File sys = new File(Game.root(this), "sistema");
     sys.mkdirs();
+    if (m.disc()) which();
     int bad = Engine.open(getApplicationInfo().nativeLibraryDir + "/lib" + engine + ".so", game.getPath(), sys.getPath(), folder.getPath());
     if (bad != 0) {
       main.post(() -> refused(bad));
       return;
+    }
+    if (m.disc()) {
+      int n = Engine.discs();
+      discs = n / 1000;
+      disc = n % 1000;
     }
     byte[] battery = Games.read(new File(folder, "bateria.sav")), clock = Games.read(new File(folder, "relogio.rtc"));
     if (battery == null) battery = other();
@@ -184,15 +193,45 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Engine.facts(facts);
     AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
     int rate = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE), 44100), burst = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER), 1024);
-    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) ? 8 : 0);
+    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) && !m.disc() ? 8 : 0);
     Engine.rest(true);
     main.post(this::opened);
+  }
+
+  /** It begins with the disc that was in when he left: the moment of then says which. */
+  private void which() {
+    int i = again || !getIntent().getBooleanExtra(FRESH, false) ? Moment.disc(new File(folder, "auto.mom")) : 0;
+    if (i <= 0) return;
+    // The list has the file of each one. Without a list, they are all in the same file.
+    byte[] list = game.getName().endsWith(".m3u") ? Games.read(game) : null;
+    String[] l = list == null ? null : new String(list, java.nio.charset.Charset.forName("UTF-8")).split("\n");
+    Engine.first(i, l == null ? game.getPath() : i < l.length ? l[i] : "");
+  }
+
+  /** Another disc goes in. */
+  void insert(int i) {
+    loop.post(() -> {
+      boolean ok = change(i);
+      main.post(() -> say(ok ? T.s("Disc {0} is in", i + 1) : T.s("This disc could not be read.")));
+    });
+  }
+
+  /** The same, on the thread of the game. */
+  boolean change(int i) {
+    if (!Engine.disc(i)) return false;
+    disc = i;
+    return true;
+  }
+
+  /** Of which engine a moment is, and with which disc in. */
+  String kind() {
+    return m.disc() ? engine + "#" + disc : engine;
   }
 
   /** What another program had saved of this game, when it is beside the file, with the same name. */
   private byte[] other() {
     String name = game.getPath(), bare = name.substring(0, Math.max(name.lastIndexOf('/') + 1, name.lastIndexOf('.')));
-    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV"}) {
+    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV", ".mcr", ".mcd", ".MCR", ".MCD"}) {
       File f = new File(bare + e);
       if (f.length() >= 128 && f.length() <= 1 << 18) return Games.read(f);
     }
@@ -296,17 +335,18 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       if (since == 0) return;
       main.postDelayed(this, 1000);
       long now = SystemClock.elapsedRealtime();
-      if (now - last > EVERY) {
+      if (now - last > (m.disc() ? 3 * EVERY : EVERY)) { // A moment of a disc is large.
         last = now;
         keep();
       }
       loop.post(() -> {
         Engine.meter(numbers);
         long at = SystemClock.elapsedRealtime();
-        double each = facts[0] > 0 ? facts[0] : 60, v = measured > 0 ? numbers[0] * 1000.0 / (at - measured) / each : 0;
+        double each = facts[0] > 0 ? facts[0] : 60, second = (at - measured) / 1000.0, v = measured > 0 ? numbers[0] / second / each : 0;
         measured = at;
         if (v <= 0 || loop.speed > 1 || loop.back) return;
         fast += v;
+        seen += numbers[1] / second;
         counted++;
         String s = T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0));
         main.post(() -> meter.setText(p.getBoolean("medidor", false) ? s : ""));
@@ -324,11 +364,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       byte[] battery = n != sum ? Engine.memory(0) : null, clock = Engine.memory(1), state = state();
       sum = n;
       Bitmap b = shot();
+      String kind = kind();
       disk.execute(() -> {
         try {
           if (battery != null) Moment.bytes(new File(folder, "bateria.sav"), battery);
           if (clock != null) Moment.bytes(new File(folder, "relogio.rtc"), clock);
-          if (state != null) Moment.write(new File(folder, "auto.mom"), engine, state, b);
+          if (state != null) Moment.write(new File(folder, "auto.mom"), kind, state, b);
           Games.time(folder, time);
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
@@ -478,10 +519,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     loop.post(() -> {
       byte[] state = state();
       Bitmap b = shot();
+      String kind = kind();
       if (state == null) return;
       disk.execute(() -> {
         try {
-          Moment.write(new File(folder, "1.mom"), engine, state, b);
+          Moment.write(new File(folder, "1.mom"), kind, state, b);
           main.post(() -> say(T.s("Saved in place 1")));
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
@@ -536,7 +578,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       pause();
       return;
     }
-    if (m != Machine.ATARI) {
+    if (m != Machine.ATARI && !m.disc()) {
       back((n >> Machine.L2 & 1) != 0);
       hurry((n >> Machine.R2 & 1) != 0);
     }
@@ -601,7 +643,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     settle(4000);
     Intent back = new Intent().putExtra(ID, id).putExtra(WHY, why);
     if (chosen) back.putExtra("capa", true);
-    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted));
+    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted)).putExtra(SEEN, (int) Math.round(seen / counted));
     setResult(RESULT_OK, back);
     if (why != DARK) Gate.left(this);
     finish();

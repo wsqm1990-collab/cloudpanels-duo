@@ -643,6 +643,8 @@ public final class Arcade extends Activity {
 
   private void want(Game g) {
     if (g.gone || p.getInt("semcapa-" + g.id, 0) >= 2) return;
+    // A disc comes out of its ZIP when he plays it, and not only for its picture.
+    if (g.machine.disc() && g.inner != null && g.played == 0) return;
     faceless.add(g);
   }
 
@@ -664,9 +666,9 @@ public final class Arcade extends Activity {
       p.edit().putInt("semcapa-" + g.id, p.getInt("semcapa-" + g.id, 0) + 1).apply();
       games.disk.execute(() -> {
         try {
-          File f = g.file(Arcade.this);
+          File f = g.machine.disc() && g.inner != null ? Zips.had(Arcade.this, g) : g.file(Arcade.this);
           startService(new Intent(Arcade.this, Painter.class).putExtra(Stage.ID, g.id).putExtra(Stage.MACHINE, g.machine.id).putExtra(Stage.FILE, f.getPath()));
-          main.postDelayed(late, 40000);
+          main.postDelayed(late, g.machine.disc() ? 200000 : 40000);
         } catch (Exception e) {
           main.post(late);
         }
@@ -737,13 +739,21 @@ public final class Arcade extends Activity {
     }
     launching = true;
     main.postDelayed(() -> launching = false, 1500);
+    Wait wait = g.machine.disc() && g.inner != null ? new Wait(g) : null;
     games.disk.execute(() -> {
       File f;
       try {
-        f = g.file(this);
+        f = g.file(this, wait);
+        if (wait != null && !wait.end()) return;
       } catch (IOException e) {
+        boolean gave = wait != null && !wait.end(), full = "lugar".equals(e.getMessage());
         main.post(() -> {
           launching = false;
+          if (gave || isFinishing()) return;
+          if (full) {
+            k.confirm(T.s("There is no room"), T.s("This disc has to come out of its ZIP, and the tablet and the card do not have room for it."), T.s("OK"), () -> {});
+            return;
+          }
           games.again();
           k.confirm(T.s("The game is not in its place"), T.s("Check that the memory card is in. If the file went to another folder, look for games again."), T.s("Look again"), this::look);
         });
@@ -764,6 +774,57 @@ public final class Arcade extends Activity {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
       });
     });
+  }
+
+  /** While a disc comes out of its ZIP: it takes minutes, and happens only once. */
+  private final class Wait implements Game.Going, Runnable {
+    private final Game g;
+    private Kit.Sheet s;
+    private TextView say;
+    private volatile long done, all;
+    private volatile boolean gave, over;
+
+    Wait(Game g) {
+      this.g = g;
+      main.postDelayed(this, 700);
+    }
+
+    public boolean out(long done, long all) {
+      this.done = done;
+      this.all = all;
+      return !gave;
+    }
+
+    /** False: he did not want to wait. */
+    boolean end() {
+      over = true;
+      main.post(() -> {
+        if (s == null) return;
+        s.onClose = null;
+        s.close();
+      });
+      return !gave;
+    }
+
+    public void run() {
+      if (over || isFinishing()) return;
+      if (s == null) {
+        s = k.sheet(g.title);
+        s.say(T.s("The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes."));
+        LinearLayout r = k.row();
+        k.add(r, new ProgressBar(Arcade.this), 42, 42);
+        k.gap(r, 16);
+        say = k.strong("", 15, Ink.TEXT);
+        k.add(r, say, 0, -2, 1);
+        k.put(s.body, r);
+        k.gap(s.body, 10);
+        s.go(T.s("Stop"), null, Kit.SECOND, () -> {});
+        s.onClose = () -> gave = true;
+        s.show();
+      }
+      say.setText(all <= 0 ? "" : T.s("{0} of {1} MB", done >> 20, all >> 20));
+      main.postDelayed(this, 500);
+    }
   }
 
   protected void onActivityResult(int what, int result, Intent i) {
@@ -790,7 +851,7 @@ public final class Arcade extends Activity {
         g.chosen = true;
         repaint(g.id);
       }
-      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100));
+      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0));
       games.save();
       games.again();
       if (why == Stage.DARK) {
@@ -822,6 +883,7 @@ public final class Arcade extends Activity {
     String size = g.size >= 1 << 20 ? String.format(T.locale, "%.1f MB", g.size / 1048576f) : (g.size >> 10) + " KB";
     StringBuilder t = new StringBuilder(g.machine.title()).append("   ·   ").append(size);
     if (g.seconds >= 60) t.append("   ·   ").append(T.s("{0} played", time(g.seconds)));
+    if (g.discs != null) t.append("   ·   ").append(T.s("{0} discs", g.discs.length));
     if (g.gone) t.append('\n').append(T.s("The file is not in its place."));
     s.say(t);
     if (g.free) for (String[] f : Games.FREE) if (f[0].equals(g.path)) s.say(T.s("By {0}. Free: {1}.", f[2], f[3]));
@@ -859,7 +921,16 @@ public final class Arcade extends Activity {
 
   private void away(Game g, boolean file, boolean everything) {
     games.remove(g, everything);
-    if (file) games.disk.execute(() -> new File(g.path).delete());
+    games.disk.execute(() -> {
+      if (g.machine.disc()) Zips.forget(this, g);
+      if (!file) return;
+      if (!g.machine.disc() || g.inner != null) {
+        new File(g.path).delete();
+        return;
+      }
+      for (File f : Disc.files(g.discs != null ? g.discs : new String[] {g.path})) f.delete();
+      new File(g.path).getParentFile().delete(); // Its folder, when nothing else is in it.
+    });
     if (!g.free && !file) {
       Set<String> no = new HashSet<>(p.getStringSet("nao", new HashSet<String>()));
       no.add(g.id);
@@ -883,7 +954,7 @@ public final class Arcade extends Activity {
     s.go(T.s("From my MEGA"), "cloud", Kit.SECOND, this::mega);
     s.go(T.s("From a MEGA link"), "link", Kit.SECOND, this::link);
     s.go(T.s("From the phone, by Bluetooth"), "tablet", Kit.SECOND, this::phone);
-    s.say(T.s("The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip."));
+    s.say(T.s("The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip."));
     s.show();
   }
 
@@ -1054,12 +1125,13 @@ public final class Arcade extends Activity {
     long sum = 0;
     for (Depot.Item i : l) {
       Machine m = Machine.named(i.name);
+      if (i.parts != null && Carrier.has(this, i)) continue;
       if (m != null && had.contains(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size))) continue;
       fresh.add(i);
       sum += i.size;
     }
     if (fresh.isEmpty()) {
-      s.say(l.isEmpty() ? T.s("No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.") : T.s("All of these are already on the shelf."));
+      s.say(l.isEmpty() ? T.s("No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.") : T.s("All of these are already on the shelf."));
       s.go(T.s("OK"), null, Kit.MAIN, () -> {});
       return;
     }
@@ -1131,11 +1203,15 @@ public final class Arcade extends Activity {
   private void speeds() {
     Kit.Sheet s = k.sheet(T.s("Speed on this tablet"));
     List<String[]> l = Pace.lines(this);
-    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How fast each console ran here, on average. 100% is the speed of the real one."));
+    s.say(l.isEmpty() ? T.s("Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.") : T.s("How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one."));
     for (String[] x : l) {
       LinearLayout r = k.pad(k.row(), 0, 6);
       k.add(r, k.text(x[0], 15, Ink.MUTED), 0, -2, 1);
-      k.add(r, k.strong(x[1], 15, Ink.TEXT), -2, -2);
+      k.add(r, k.text(x[2], 13.5f, Ink.DIM), -2, -2);
+      k.gap(r, 12);
+      TextView much = k.strong(x[1], 15, Ink.TEXT);
+      much.setGravity(Gravity.RIGHT);
+      k.add(r, much, 48, -2);
       k.put(s.body, r);
     }
     s.go(T.s("OK"), null, Kit.MAIN, () -> {});
@@ -1145,7 +1221,7 @@ public final class Arcade extends Activity {
   private void credits() {
     Kit.Sheet s = k.sheet(T.s("Who made this possible"));
     s.say(T.s("The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app."));
-    s.say("FCEUmm  ·  GPL 2\nSnes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\nGambatte  ·  GPL 2\ngpSP  ·  GPL 2\nStella 2014  ·  GPL 2\nlibretro  ·  MIT");
+    s.say("FCEUmm  ·  GPL 2\nSnes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\nGambatte  ·  GPL 2\ngpSP  ·  GPL 2\nPCSX ReARMed  ·  GPL 2\nStella 2014  ·  GPL 2\nlibretro  ·  MIT");
     s.say(T.s("The games that came with the app:"));
     StringBuilder o = new StringBuilder();
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);

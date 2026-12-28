@@ -86,6 +86,7 @@ final class Skin {
       case GB: return 0xffa83a72;
       case GBC: return 0xffb44bc0;
       case GBA: return 0xff6f63dd;
+      case PS1: return kind == COMIC ? 0xfffff3d0 : 0xff2b3444;
       default: return 0xffd98a34;
     }
   }
@@ -426,6 +427,16 @@ final class Skin {
       p.setStyle(Paint.Style.FILL);
       p.setShader(null);
     }
+    int shape = s.length() == 1 ? SHAPES.indexOf(s) : -1;
+    if (shape >= 0) {
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(r * .155f);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      p.setStrokeJoin(Paint.Join.ROUND);
+      p.setColor(key != 0 ? letter(face) : (kind == COMIC ? new int[] {0xffcf3f88, 0xff2b6fd6, 0xffe6352b, 0xff1c9464} : new int[] {0xffe88db8, 0xff82abf2, 0xfff26a61, 0xff43cc9e})[shape]);
+      symbol(c, shape, x, y, r * .46f, p);
+      return;
+    }
     float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
     int cut = tall < r * .46f ? cut(s) : 0;
     if (cut == 0) {
@@ -437,6 +448,80 @@ final class Skin {
     tall = Math.min(room(a, r * .54f, r * 1.42f, type, p), room(b, r * .54f, r * 1.42f, type, p));
     write(c, a, x, y - tall * .58f, tall, letter(face), type, down, p);
     write(c, b, x, y + tall * .58f, tall, letter(face), type, down, p);
+  }
+
+  /** The four buttons that have a sign, and not a letter. The fonts of Android 4.4 have them small, or do not have them. */
+  static final String SHAPES = "□✕○△";
+
+  /** How wide a name is, where each sign takes the room of a large letter. */
+  private static float wide(String s, Paint p) {
+    float w = 0;
+    int from = 0;
+    for (int i = 0; i <= s.length(); i++)
+      if (i == s.length() || SHAPES.indexOf(s.charAt(i)) >= 0) {
+        if (i > from) w += p.measureText(s.substring(from, i));
+        if (i < s.length()) w += p.getTextSize() * .92f;
+        from = i + 1;
+      }
+    return w;
+  }
+
+  /** A name with signs in it, from x on. */
+  private void mixed(Canvas c, String s, float x, float y, float size, int color, Paint p) {
+    Rect b = new Rect();
+    p.setTextAlign(Paint.Align.LEFT);
+    p.getTextBounds("X", 0, 1, b);
+    float by = y - (b.top + b.bottom) / 2f;
+    int from = 0;
+    for (int i = 0; i <= s.length(); i++) {
+      int shape = i < s.length() ? SHAPES.indexOf(s.charAt(i)) : -1;
+      if (i < s.length() && shape < 0) continue;
+      if (i > from) {
+        String t = s.substring(from, i);
+        p.setStyle(Paint.Style.FILL);
+        if (kind != COMIC) {
+          p.setColor(0x55000000);
+          c.drawText(t, x, by + size * .045f, p);
+        }
+        p.setColor(color);
+        c.drawText(t, x, by, p);
+        x += p.measureText(t);
+      }
+      if (shape >= 0) {
+        p.setColor(color);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(size * .12f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        symbol(c, shape, x + size * .46f, y, size * .33f, p);
+        p.setStyle(Paint.Style.FILL);
+        x += size * .92f;
+      }
+      from = i + 1;
+    }
+  }
+
+  /** The four that have no letter: a square, a cross, a circle and a triangle. */
+  private static void symbol(Canvas c, int shape, float x, float y, float r, Paint p) {
+    if (shape == 2) {
+      c.drawCircle(x, y, r * 1.04f, p);
+      return;
+    }
+    Path t = new Path();
+    float q = r * .88f;
+    if (shape == 0) t.addRect(x - q, y - q, x + q, y + q, Path.Direction.CW);
+    else if (shape == 1) {
+      t.moveTo(x - q, y - q);
+      t.lineTo(x + q, y + q);
+      t.moveTo(x + q, y - q);
+      t.lineTo(x - q, y + q);
+    } else {
+      t.moveTo(x, y - r * 1.12f);
+      t.lineTo(x + r * 1.08f, y + r * .74f);
+      t.lineTo(x - r * 1.08f, y + r * .74f);
+      t.close();
+    }
+    c.drawPath(t, p);
   }
 
   /** Where a long name may be cut in two, the nearest to the middle: before a "+", at a space, or between two arrows. 0: nowhere. */
@@ -454,7 +539,7 @@ final class Skin {
   private static float room(String s, float size, float wide, Typeface type, Paint p) {
     p.setTypeface(type);
     p.setTextSize(size);
-    float w = p.measureText(s);
+    float w = wide(s, p);
     return w > wide ? size * wide / w : size;
   }
 
@@ -463,6 +548,11 @@ final class Skin {
     p.setTextSize(size);
     p.setTextAlign(Paint.Align.CENTER);
     Rect b = new Rect();
+    for (int i = 0; i < SHAPES.length(); i++)
+      if (s.indexOf(SHAPES.charAt(i)) >= 0) {
+        mixed(c, s, x - wide(s, p) / 2, y, size, color, p);
+        return;
+      }
     p.getTextBounds(s, 0, s.length(), b);
     float by = y - (b.top + b.bottom) / 2f;
     if (kind != COMIC) {

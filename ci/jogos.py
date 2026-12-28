@@ -71,6 +71,10 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
 
 def abre_jogo(nome, vezes=6):
     p = acha_rolando(nome, vezes, exato=True)
+    if p[3] < 130:  # O cartucho está, no todo ou em parte, debaixo do alto da tela.
+        sh('input swipe 300 400 300 700 500')
+        time.sleep(1)
+        p = espera(nome, exato=True)
     ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, .4)
     return jogando()
 
@@ -161,6 +165,20 @@ def arquivos(pasta):
     return [x for x in sh(f'ls {pasta}').split('\n') if x and 'No such' not in x]
 
 
+def quadrado():
+    """Onde está, de lado a lado, o quadrado amarelo do disco de ensaio, que obedece ao controle."""
+    im = agora().crop((16, 320, 584, 440))
+    p = im.load()
+    xs = [x for y in range(0, im.height, 3) for x in range(0, im.width, 3) if p[x, y][0] > 200 and p[x, y][1] > 200 and p[x, y][2] < 90]
+    assert xs, 'o quadrado não está na tela'
+    return sum(xs) // len(xs)
+
+
+def discos():
+    """O disco de PlayStation que é feito aqui."""
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'jogos', 'ps1.py'), '/tmp/ps1'], check=True, stdout=subprocess.DEVNULL)
+
+
 def passos(passo):
     @passo('jogar: na primeira vez, a lição em quatro páginas', 'jogos')
     def _():
@@ -245,8 +263,9 @@ def passos(passo):
     def _():
         continua()
         a = agora()
-        segura_em(195, 752, 2500)
+        segura_em(105, 752, 2000)  # Para a esquerda, onde há chão.
         b = agora()
+        assert muda(a, b) > .02, f'o jogo não andou: {muda(a, b):.3f}'
         dedos((0, 'D', 0, [(0, 238, 550, 16)]))
         time.sleep(1.2)
         assert 'Voltando no tempo' in textos_ja(), textos_ja()[:12]
@@ -254,7 +273,7 @@ def passos(passo):
         time.sleep(1.6)
         dedos((0, 'U', 0, [(0, 238, 550, 16)]))
         c = agora()
-        assert muda(a, c) < muda(a, b) or muda(b, c) > .02, f'o tempo não voltou: {muda(a, b):.3f} {muda(a, c):.3f} {muda(b, c):.3f}'
+        assert muda(b, c) > .02, f'o tempo não voltou: {muda(a, b):.3f} {muda(a, c):.3f} {muda(b, c):.3f}'
         assert 'Voltando no tempo' not in textos_ja()
         dedos((0, 'D', 0, [(0, 362, 550, 16)]))
         time.sleep(.8)
@@ -541,6 +560,7 @@ def passos(passo):
         foto('jogar-opcoes')
         toca('Velocidade neste tablet', exato=True, depois=.8)
         foto('jogar-velocidade')
+        assert len([x for x in textos() if re.fullmatch(r'\d+ por segundo', x)]) > 6, textos()
         tecla(4, .6)
         toca('Mais opções', exato=True, depois=.8)
         toca('Quem fez os motores e os jogos livres', exato=True, depois=.8)
@@ -623,8 +643,129 @@ def passos(passo):
         foto('jogar-procura')
         tecla(4, .8)
 
+    @passo('jogar: os discos de PlayStation: soltos, em dois discos, dentro de um ZIP', 'jogos')
+    def _():
+        import zipfile
+        discos()
+        P = f'{SD}/Jogos/PS1'
+        sh(f"mkdir -p '{P}'")
+        cue = open('/tmp/ps1/ensaio.cue').read()
+        for n in (1, 2):
+            open(f'/tmp/ps1/d{n}.cue', 'w').write(cue.replace('ensaio.bin', f'Viagem Longa (Brazil) (Disc {n}).bin'))
+            adb('push', '/tmp/ps1/ensaio.bin', f'{P}/Viagem Longa (Brazil) (Disc {n}).bin')
+            adb('push', f'/tmp/ps1/d{n}.cue', f'{P}/Viagem Longa (Brazil) (Disc {n}).cue')
+        with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+            z.write('/tmp/ps1/ensaio.bin', 'Volta Rapida (Europe)/Volta Rapida (Europe).bin')
+            z.writestr('Volta Rapida (Europe)/Volta Rapida (Europe).cue', cue.replace('ensaio.bin', 'Volta Rapida (Europe).bin'))
+        adb('push', '/tmp/z.zip', f'{P}/volta.zip')
+        # Um jogo em dois discos, cada um no seu ZIP, e outro com os dois no mesmo.
+        for zips in ((('Saga CD1.zip', 1),), (('Saga CD2.zip', 2),), (('dupla.zip', 1), ('dupla.zip', 2))):
+            with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+                for zip_, n in zips:
+                    nome = 'faixa' if 'Saga' in zip_ else f'Dupla (Disc {n})'
+                    z.write('/tmp/ps1/ensaio.bin', nome + '.bin')
+                    z.writestr(nome + '.cue', cue.replace('ensaio.bin', nome + '.bin'))
+            adb('push', '/tmp/z.zip', f'{P}/{zips[0][0]}')
+        adb('push', '/tmp/ps1/ensaio.pbp', f'{P}/Aventura.pbp')
+        adb('push', '/tmp/ps1/ensaio.iso', f'{P}/Dados.iso')
+        adb('push', '/tmp/ps1/ensaio.bin', f'{P}/sozinho.img')
+        estante()
+        toca('Adicionar jogos', exato=True, depois=.8)
+        toca('Procurar no tablet e no cartão', exato=True, depois=2)
+        time.sleep(4)
+        espera('Adicionar jogos', 60)
+        t = []
+        for _ in range(4):
+            t += textos()
+            rola()
+        fora = lambda: sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1')
+        assert 'zip-' not in fora(), 'um disco saiu do ZIP sem ninguém pedir'
+        for x in ('Aventura', 'Dados', 'Dupla', 'Saga', 'Viagem Longa', 'Volta Rapida', 'Sozinho'):
+            assert x in t, (x, t)
+        assert not any('Disc' in x for x in t), t
+        topo()
+        abre_jogo('Viagem Longa')
+        time.sleep(2)
+        foto('ps1-em-pe')
+        a = quadrado()
+        segura_em(215, 793, 300)  # O lado direito do direcional.
+        b = quadrado()
+        assert b > a + 30, f'o direcional não fez nada: {a} {b}'
+        pausa()
+        foto('ps1-menu')
+        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
+        foto('ps1-discos')
+        toca('Disco 2', exato=True, depois=2)
+        jogando()
+        pausa()
+        espera('Disco 2 de 2: trocar', exato=True)
+        toca('Velocidade', exato=True, depois=.8)
+        foto('ps1-velocidade')
+        tecla(4, .6)
+        toca('Controle', exato=True, depois=.8)
+        toca('Novo botão de combo', exato=True, depois=1)
+        foto('ps1-combos')
+        toca('L1 + R1', exato=True, depois=1)
+        toca('Pronto', exato=True, depois=1)
+        tecla(4, .6)
+        continua()
+        gira(1)
+        foto('ps1-deitado')
+        gira(0)
+        sai()
+        # Ele volta com o mesmo disco dentro, e do mesmo ponto.
+        abre_jogo('Viagem Longa')
+        pausa()
+        espera('Disco 2 de 2: trocar', exato=True)
+        sai()
+        topo()
+        abre_jogo('Volta Rapida')
+        foto('ps1-do-zip')
+        sai()
+        # Dois discos num arquivo só. Um momento guardado com o segundo disco dentro volta com ele.
+        topo()
+        abre_jogo('Aventura')
+        pausa()
+        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
+        toca('Disco 2', exato=True, depois=2)
+        jogando()
+        pausa()
+        toca('Salvar', exato=True, depois=.8)
+        toca('Lugar 1', depois=2)
+        tecla(4, .6)
+        toca('Disco 2 de 2: trocar', exato=True, depois=.8)
+        toca('Disco 1', exato=True, depois=2)
+        jogando()
+        pausa()
+        espera('Disco 1 de 2: trocar', exato=True)
+        toca('Carregar', exato=True, depois=.8)
+        toca('Lugar 1', depois=2)
+        jogando()
+        pausa()
+        espera('Disco 2 de 2: trocar', exato=True)
+        sai()
+        topo()
+        abre_jogo('Dados')
+        foto('ps1-iso')
+        sai()
+        for nome in ('Saga', 'Dupla'):
+            topo()
+            abre_jogo(nome)
+            pausa()
+            toca('Disco 1 de 2: trocar', exato=True, depois=.8)
+            toca('Disco 2', exato=True, depois=2)
+            jogando()
+            pausa()
+            espera('Disco 2 de 2: trocar', exato=True)
+            sai()
+        assert 'pronto.txt' in sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1/*') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1/*'), 'o disco não saiu do ZIP'
+        rola(4)
+        time.sleep(20)  # As capas dos discos são achadas sem pressa.
+        foto('ps1-estante')
+
     @passo('jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet', 'jogos')
     def _():
+        discos()
         mesa(conta={'jogos': 1, 'codigo': None})
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
@@ -642,6 +783,7 @@ def passos(passo):
         foto('jogar-mega-lista')
         t = textos()
         assert any('Corrida Renegada' in x for x in t) and any('Castelo' in x for x in t) and not any('leia' in x for x in t), t
+        assert t.count('Nave do MEGA') in (1, 2) and not any('instalador' in x or 'Track' in x for x in t), t
         toca('Trazer todos', depois=1)
         espera('Corrida Renegada', 60, exato=True)
         time.sleep(3)
@@ -652,6 +794,7 @@ def passos(passo):
         t += textos()
         for x in ('Corrida Renegada', 'O Castelo', 'Bro Voador'):
             assert x in t, (x, t)
+        assert acha_rolando('Nave do MEGA', 8, exato=True)
         mesa(set={'down': True})
         try:
             topo()
@@ -732,14 +875,16 @@ def passos(passo):
     def _():
         fecha()
         estante()
-        abre_jogo('Old Towers')
-        time.sleep(3)
         r = []
-        for fim, nome in ((':jogo', 'o jogo'), ('', 'o resto do app')):
-            for q in processo(fim):
-                m = sh(f'dumpsys meminfo {q}')
-                open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
-                t = re.search(r'TOTAL\s+(\d+)', m)
-                r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
-        sai()
+        for jogo, partes in (('Old Towers', ((':jogo', 'um cartucho'), ('', 'o resto do app'))), ('Viagem Longa', ((':jogo', 'um disco'),))):
+            topo()
+            abre_jogo(jogo)
+            time.sleep(3)
+            for fim, nome in partes:
+                for q in processo(fim):
+                    m = sh(f'dumpsys meminfo {q}')
+                    open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
+                    t = re.search(r'TOTAL\s+(\d+)', m)
+                    r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
+            sai()
         return ', '.join(r)

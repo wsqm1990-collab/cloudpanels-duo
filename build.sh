@@ -45,7 +45,7 @@ jogo() { # alvo, pasta, opções da máquina
       -shared -Wl,-soname,libjogo.so -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -o "$to" play/*.c -llog -lEGL -lGLESv2 -lOpenSLES -ljnigraphics -landroid -ldl -lz -lm
   fi
   cp "$to" "$OUT/stage/lib/$2/"
-  for m in fceumm snes9x snes9xleve picodrive gambatte gpsp stella; do
+  for m in fceumm snes9x snes9xleve picodrive gambatte gpsp stella pcsx; do
     [ -f "out-motores/$2/lib$m.so" ] || { echo "Falta o motor $m para $2: rode antes motores/monta.sh"; exit 1; }
     cp "out-motores/$2/lib$m.so" "$OUT/stage/lib/$2/"
   done

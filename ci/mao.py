@@ -184,13 +184,16 @@ def religa():
     time.sleep(5)
 
 
-COMECO, LIMITE = time.time(), 34 * 60 * LENTO
+COMECO, LIMITE = time.time(), 40 * 60 * LENTO
 
 
 def passo(nome, bloco=''):
     def d(f):
         global feitos
         if so and bloco and bloco not in so.split(','):
+            return f
+        # Para olhar de novo só uma parte: SO_PASSOS diz os nomes.
+        if os.environ.get('SO_PASSOS') and not re.search(os.environ['SO_PASSOS'], nome):
             return f
         if time.time() - COMECO > LIMITE:
             falhas.append(nome)
