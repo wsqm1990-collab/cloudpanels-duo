@@ -468,7 +468,7 @@ def passos(passo):
         ponto(*lugar('Dois'), .6)
         espera('Combo Dois')
         toca('Mudar o combo', exato=True, depois=1)
-        toca_rolando('Apagar este combo', exato=True, depois=1)
+        toca('Apagar este combo', exato=True, depois=1)
         assert not acha('Combo Dois'), textos()[:12]
         toca('Pronto', exato=True, depois=1)
         c.desliga()
