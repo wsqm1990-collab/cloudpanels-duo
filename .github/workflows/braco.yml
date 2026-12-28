@@ -47,7 +47,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "motor ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-motor
@@ -87,7 +87,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "traduzido ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-traduzido
@@ -117,7 +117,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "antigo ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-antigo
@@ -147,7 +147,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r && cp -r test-out /tmp/r/teste && echo "publicado ${{ github.run_number }} (${{ github.sha }}): ${{ job.status }}" > /tmp/r/RESUMO.txt
-          git checkout -q --orphan r && git rm -rfq . && git clean -fdq -e /tmp && cp -r /tmp/r/. .
+          git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "ARM ${{ github.run_number }}"
           git push -qf origin HEAD:resultados-publicado

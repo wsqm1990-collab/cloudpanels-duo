@@ -65,6 +65,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             touch(p, i.getBooleanExtra("topo", false) ? top() : null);
           }
         });
+    hear("duo.tecla", new Ear() {
+          void hear(Intent i) {
+            keys(i.getStringExtra("p"));
+          }
+        });
     hear("duo.queda", new Ear() {
           void hear(Intent i) {
             throw new IllegalStateException("queda de ensaio, com um título que não pode aparecer");
@@ -247,6 +252,26 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     if (t != null && t.length() > 0) s.append(t).append('|');
     if (v.getContentDescription() != null) s.append(v.getContentDescription()).append('|');
     if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) words(((ViewGroup) v).getChildAt(i), s);
+  }
+
+  /** ms,tecla,1 ou 0 e outra vez depois de um ponto e vírgula: como se viessem de um controle, para a janela que está por cima. */
+  private static void keys(String film) {
+    int id = 0;
+    for (int d : InputDevice.getDeviceIds()) if (d > 0 && (id == 0 || (InputDevice.getDevice(d).getSources() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD)) id = d;
+    final int device = id;
+    final Handler h = new Handler();
+    final long start = SystemClock.uptimeMillis() + 20;
+    for (String step : film.split(";")) {
+      String[] f = step.split(",");
+      final int ms = Integer.parseInt(f[0]), code = Integer.parseInt(f[1]);
+      final boolean down = f[2].equals("1");
+      h.postAtTime(
+          () -> {
+            View v = top();
+            if (v != null) v.dispatchKeyEvent(new KeyEvent(start + ms, start + ms, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, code, 0, 0, device, 0, 0, InputDevice.SOURCE_GAMEPAD));
+          },
+          start + ms);
+    }
   }
 
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */

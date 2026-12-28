@@ -5,6 +5,7 @@ import mao
 from mao import *
 
 S = 300
+mao.LIMITE = 115 * 60  # Aqui tudo demora: cada instrução é traduzida.
 
 
 def intenta(c):
@@ -19,6 +20,10 @@ def _():
     assert 'Success' in r, r
     n = time.time() - t
     intenta('os.cloudpanels.studio.Studio')
+    # Na primeira vez, ele pergunta o idioma, fecha e abre de novo.
+    espera('Choose your language', S)
+    foto('arm-idioma')
+    toca('Português', S, exato=True, depois=15)
     espera('Este é o CLOUDE OS', S)
     time.sleep(6)
     foto('arm-abertura')
@@ -147,8 +152,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal'):
+for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)
+sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu')) else 0)

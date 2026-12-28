@@ -209,14 +209,17 @@ final class Layout {
   }
 
   void load(SharedPreferences p) {
-    JSONObject kept = null;
+    first(kept(p));
+  }
+
+  private JSONObject kept(SharedPreferences p) {
     try {
       String s = p.getString(name(), null);
-      if (s != null) kept = new JSONObject(s);
+      return s == null ? null : new JSONObject(s);
     } catch (JSONException broken) {
       android.util.Log.w("duo", "botoes", broken);
+      return null;
     }
-    first(kept);
   }
 
   /** The button goes to where he left it. False: he never touched this one. */
@@ -230,9 +233,11 @@ final class Layout {
     return true;
   }
 
+  /** The ones that are not here, because they are of another game of this console, stay where they were. */
   void save(SharedPreferences p) {
     try {
-      JSONObject o = new JSONObject();
+      JSONObject o = kept(p);
+      if (o == null) o = new JSONObject();
       for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0));
       p.edit().putString(name(), o.toString()).commit();
     } catch (JSONException never) {
@@ -241,8 +246,26 @@ final class Layout {
   }
 
   void reset(SharedPreferences p) {
-    p.edit().remove(name()).commit();
+    JSONObject o = kept(p);
+    if (o != null) {
+      for (Key k : keys) o.remove(k.id);
+      p.edit().putString(name(), o.toString()).commit();
+    }
     first(null);
+  }
+
+  /** One that he made and does not want any more leaves every place that it had. */
+  static void forget(SharedPreferences p, String id) {
+    SharedPreferences.Editor e = p.edit();
+    for (Map.Entry<String, ?> x : p.getAll().entrySet())
+      if (x.getKey().startsWith("botoes-"))
+        try {
+          JSONObject o = new JSONObject(String.valueOf(x.getValue()));
+          if (o.remove(id) != null) e.putString(x.getKey(), o.toString());
+        } catch (JSONException broken) {
+          android.util.Log.w("duo", "botoes", broken);
+        }
+    e.commit();
   }
 
   private static double round(float v) {

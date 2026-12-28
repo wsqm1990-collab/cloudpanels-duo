@@ -1,6 +1,7 @@
 /*
  * When an engine falls, the game closes and nobody sees why. Before that, this writes down which piece fell and at what
- * point of it, for the maintenance screen: a photo of that screen is enough to find the place in the code.
+ * point of it, for the maintenance screen: a photo of that screen is enough to find the place in the code. And it leaves in
+ * silence: the shelf tells what happened, and Android does not put its own notice over it, as if the whole app had stopped.
  */
 #define _GNU_SOURCE
 #include "view.h"
@@ -12,9 +13,11 @@
 #include <string.h>
 #include <ucontext.h>
 #include <unistd.h>
+#ifdef __ANDROID__
+#include <android/log.h>
+#endif
 
 static char place[400], head[300], text[900];
-static struct sigaction before[32];
 static const int kinds[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
 
 static char *put(char *o, const char *s) {
@@ -45,15 +48,16 @@ static char *point(char *o, const char *name, uintptr_t at) {
 }
 
 static void fell(int s, siginfo_t *i, void *x) {
-  ucontext_t *u = x;
   uintptr_t pc = 0, lr = 0;
+  const ucontext_t *u = x;
+  (void) u;
+  alarm(4); /* whatever happens in here, it ends */
 #if defined(__arm__)
   pc = u->uc_mcontext.arm_pc;
   lr = u->uc_mcontext.arm_lr;
 #elif defined(__i386__)
   pc = (uintptr_t) u->uc_mcontext.gregs[REG_EIP];
 #endif
-  sigaction(s, &before[s], NULL); /* whoever was here before comes next: it falls again on the same spot */
   char *o = put(text, head);
   o = number(put(o, "\nsinal "), (uintptr_t) s, 10);
   o = number(put(o, " em 0x"), (uintptr_t) i->si_addr, 16);
@@ -64,7 +68,12 @@ static void fell(int s, siginfo_t *i, void *x) {
     if (write(f, text, (size_t) (o - text)) < 0) o = text;
     close(f);
   }
-  if (s == SIGABRT || i->si_code <= 0) raise(s);
+#ifdef __ANDROID__
+  *o = 0;
+  __android_log_write(ANDROID_LOG_ERROR, "jogo-caiu", text);
+#endif
+  kill(getpid(), SIGKILL);
+  _exit(1);
 }
 
 /* From the thread of the game: it gets a stack apart, for when the fall is for lack of it. */
@@ -80,5 +89,5 @@ void fall_watch(const char *file, const char *first) {
   memset(&a, 0, sizeof a);
   a.sa_sigaction = fell;
   a.sa_flags = SA_SIGINFO | SA_ONSTACK;
-  for (unsigned k = 0; k < sizeof kinds / sizeof *kinds; k++) sigaction(kinds[k], &a, &before[kinds[k]]);
+  for (unsigned k = 0; k < sizeof kinds / sizeof *kinds; k++) sigaction(kinds[k], &a, NULL);
 }

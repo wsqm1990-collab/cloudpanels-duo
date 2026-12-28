@@ -110,32 +110,47 @@ def lugar(nome, jogo='gb'):
 
 
 class Fisico:
-    """Um controle de verdade, para o Android simulado: tests/android/controle.c."""
+    """Um controle de verdade, para o Android simulado: tests/android/controle.c. Se este Android não deixa ligar um, as
+    teclas dele chegam direto à janela que está por cima, com o nome de outro aparelho."""
     A, B, X, Y, L1, R1, L2, R2, SELECT, START, MODE = 304, 305, 307, 308, 310, 311, 312, 313, 314, 315, 316
+    NOMES = {304: 96, 305: 97, 307: 99, 308: 100, 310: 102, 311: 103, 312: 104, 313: 105, 314: 109, 315: 108, 316: 110}
 
     def __init__(self):
         adb('push', f'{PASTA}/controle', '/data/local/tmp/controle')
         sh('chmod 755 /data/local/tmp/controle; rm -f /data/local/tmp/ordens; touch /data/local/tmp/ordens')
-        self.p = subprocess.Popen(['adb', 'shell', '/data/local/tmp/controle /data/local/tmp/ordens'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.p = subprocess.Popen(['adb', 'shell', '/data/local/tmp/controle /data/local/tmp/ordens > /data/local/tmp/controle.log 2>&1'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(3)
+        visto = sh('dumpsys input')
+        self.ligado = 'Controle de ensaio' in visto
+        open(f'{OUT}/controle.txt', 'w').write(sh('cat /data/local/tmp/controle.log; ls -l /dev/uinput /dev/input /data/local/tmp') + '\n' + visto)
 
     def manda(self, *ordens):
         sh(' ; '.join(f"echo '{o}' >> /data/local/tmp/ordens" for o in ordens))
 
+    def teclas(self, l, ms):
+        """Todas juntas, por este tempo."""
+        sh("am broadcast -a duo.tecla --es p '" + ';'.join([f'{10 * i},{k},1' for i, k in enumerate(l)] + [f'{ms + 10 * i},{k},0' for i, k in enumerate(l)]) + "'")
+
     def aperta(self, b, ms=120):
-        self.manda(f'k {b} 1', f'z {ms}', f'k {b} 0')
+        self.juntos(b, ms=ms)
+
+    def juntos(self, *l, ms=120):
+        if self.ligado:
+            self.manda(*[f'k {b} 1' for b in l], f'z {ms}', *[f'k {b} 0' for b in l])
+        else:
+            self.teclas([self.NOMES[b] for b in l], ms)
         time.sleep(ms / 1000 + .5)
 
-    def juntos(self, *l):
-        self.manda(*[f'k {b} 1' for b in l], 'z 120', *[f'k {b} 0' for b in l])
-        time.sleep(.6)
-
     def direcao(self, x, y, ms):
-        self.manda(f'e 16 {x}', f'e 17 {y}', f'z {ms}', 'e 16 0', 'e 17 0')
+        if self.ligado:
+            self.manda(f'e 16 {x}', f'e 17 {y}', f'z {ms}', 'e 16 0', 'e 17 0')
+        else:
+            self.teclas([k for k, sim in ((21, x < 0), (22, x > 0), (19, y < 0), (20, y > 0)) if sim], ms)
         time.sleep(ms / 1000 + .5)
 
     def desliga(self):
-        self.manda('fim')
+        if self.ligado:
+            self.manda('fim')
         time.sleep(1)
 
 
@@ -323,7 +338,6 @@ def passos(passo):
     @passo('jogar: um controle de verdade manda no jogo, abre o menu e pode ser ensinado', 'jogos')
     def _():
         c = fisico[0] = Fisico()
-        assert 'Controle de ensaio' in sh('dumpsys input'), 'o Android não viu o controle'
         gira(1)
         a = agora()
         c.direcao(1, 0, 900)
@@ -333,7 +347,7 @@ def passos(passo):
         # Com o controle na mão, os botões saem de cima do jogo; o primeiro toque só os traz de volta.
         ponto(60, 300, .8)
         d = agora()
-        assert muda(b, d, (380, 640, 560, 1000)) > .05 or muda(b, d, (380, 20, 560, 200)) > .05, 'os botões da tela não voltaram'
+        assert muda(b, d, (70, 30, 290, 230)) > .05, 'os botões da tela não voltaram'  # O direcional, na foto que sai de lado.
         c.juntos(c.SELECT, c.START)
         espera('Sair do jogo', exato=True)
         foto('controle-abre-o-menu')
@@ -356,6 +370,7 @@ def passos(passo):
         time.sleep(.5)
         foto('ensinar-fim')
         assert 'mapa-' in sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'), 'o que foi ensinado não ficou guardado'
+        return 'ligado ao Android' if c.ligado else 'só as teclas'
 
     @passo('jogar: um botão que aperta vários: um pronto, um montado em sequência, com nome e cor', 'jogos')
     def _():
@@ -388,7 +403,7 @@ def passos(passo):
         toca('Salvar', exato=True, depois=.8)
         toca_rolando('Cor 5', exato=True, depois=.5)
         foto('combo-montar-embaixo')
-        toca_rolando('Criar o botão', exato=True, depois=1)
+        toca('Criar o botão', exato=True, depois=1)
         espera('Combo Dois')
         foto('combo-dois')
         toca('Pronto', exato=True, depois=1)
@@ -429,7 +444,7 @@ def passos(passo):
         espera('No controle Bluetooth: R1', 8)
         toca_rolando('Comprido', exato=True, depois=.5)
         foto('combo-mudado')
-        toca_rolando('Pronto', exato=True, depois=1)
+        toca('Pronto', exato=True, depois=1)
         foto('combo-comprido')
         toca('Pronto', exato=True, depois=1)
         tecla(4, .6)
@@ -455,6 +470,18 @@ def passos(passo):
         c.desliga()
         x = sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml')
         assert 'combos-gb-' in x and 'Dois' not in x, x[:1500]
+        antes = lugar('')
+        sai()
+        # Noutro jogo do mesmo videogame ele não aparece, e mexer nos botões de lá não tira o lugar dele aqui.
+        abre_jogo('Shock Lobster')
+        foto('combo-so-no-outro')
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca('Mudar o lugar e o tamanho dos botões', depois=1)
+        ponto(*antes, .6)
+        assert not any('Combo' in x for x in textos()), textos()[:12]
+        toca('Pronto', exato=True, depois=1)
+        assert lugar('') == antes, (lugar(''), antes)
         sai()
 
     @passo('jogar: sair, e continuar do mesmo ponto pela tela inicial', 'jogos')
@@ -545,7 +572,7 @@ def passos(passo):
         assert not any('leia' in x.lower() for x in t), t
         topo()
         fim = time.time() + 150 * LENTO
-        while len(arquivos(f'{CASA}/capas')) < 15:
+        while len(arquivos(f'{CASA}/capas')) < 14:  # O Ralph começa numa tela quase vazia: fica com um rótulo com o nome.
             assert time.time() < fim, arquivos(f'{CASA}/capas')
             rola()
             time.sleep(4)
