@@ -541,6 +541,19 @@ public final class Gallery extends Activity {
     s.go("Mudar o nome", "edit", Kit.SECOND, () -> k.ask("Nome do desenho", "Nome", a.name, "Salvar", n -> rename(a, n)));
     s.go("Duplicar", "copy", Kit.SECOND, () -> twin(Collections.singletonList(a)));
     s.go(within == null ? "Guardar numa pilha" : "Mudar de pilha", "layers", Kit.SECOND, () -> pile(Collections.singletonList(a)));
+    s.go("Usar na tela de bloqueio", "lock", Kit.SECOND, () -> io.execute(() -> {
+      boolean ok;
+      try {
+        ok = os.cloudpanels.cloude.Smith.keep(this, Work.look(a.file, 1024), 0);
+      } catch (Exception | OutOfMemoryError e) {
+        ok = false;
+      }
+      boolean yes = ok;
+      handler.post(() -> {
+        if (yes) os.cloudpanels.cloude.Smith.chosen(k);
+        else k.toast("Não deu para usar este desenho. Abra e salve de novo.");
+      });
+    }));
     s.go("Guardar uma cópia do projeto", "file", Kit.SECOND, () -> Out.place(this, k, io, a.name, Out.PROJECT, (f, step) -> {
       try (FileInputStream in = new FileInputStream(a.file);
           FileOutputStream o = new FileOutputStream(f)) {

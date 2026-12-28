@@ -43,6 +43,7 @@ public final class Quill extends Activity {
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    os.cloudpanels.reader.Health.watch(this);
     Pictures.ready();
     p = getSharedPreferences("prefs", MODE_PRIVATE);
     k = new Kit(this);

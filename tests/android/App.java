@@ -25,7 +25,7 @@ public final class App extends Application implements Application.ActivityLifecy
               } catch (java.io.IOException e) {
                 throw new IllegalStateException(e);
               }
-            touch(p);
+            touch(p, i.getBooleanExtra("topo", false) ? top() : null);
           }
         },
         new IntentFilter("duo.toque"));
@@ -153,8 +153,25 @@ public final class App extends Application implements Application.ActivityLifecy
     }
   }
 
+  /** A janela que está por cima, seja da tela ou de um aviso aberto sobre ela. */
+  private static View top() {
+    View best = null;
+    try {
+      Class<?> g = Class.forName("android.view.WindowManagerGlobal");
+      java.lang.reflect.Field f = g.getDeclaredField("mViews");
+      f.setAccessible(true);
+      Object all = f.get(g.getMethod("getInstance").invoke(null));
+      for (Object o : new java.util.ArrayList<Object>((java.util.List<?>) all)) if (((View) o).hasWindowFocus()) best = (View) o;
+    } catch (Exception e) {
+      android.util.Log.w("duo", "sem janela", e);
+    }
+    return best;
+  }
+
   /** ms,ação,índice,id:x:y:largura/id:x:y:largura e outra vez depois de um ponto e vírgula. */
-  private void touch(String film) {
+  private void touch(String film, final View top) {
+    final int[] at = new int[2];
+    if (top != null) top.getLocationOnScreen(at);
     final Handler h = new Handler();
     final long start = SystemClock.uptimeMillis() + 30;
     for (final String step : film.split(";")) {
@@ -172,14 +189,15 @@ public final class App extends Application implements Application.ActivityLifecy
               who[i].id = Integer.parseInt(q[0]);
               who[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
               where[i] = new MotionEvent.PointerCoords();
-              where[i].x = Float.parseFloat(q[1]);
-              where[i].y = Float.parseFloat(q[2]);
+              where[i].x = Float.parseFloat(q[1]) - at[0];
+              where[i].y = Float.parseFloat(q[2]) - at[1];
               where[i].touchMajor = where[i].touchMinor = Float.parseFloat(q[3]);
               where[i].pressure = 1;
             }
             MotionEvent e =
                 MotionEvent.obtain(start, start + ms, action, fingers.length, who, where, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
-            if (now != null) now.dispatchTouchEvent(e);
+            if (top != null) top.dispatchTouchEvent(e);
+            else if (now != null) now.dispatchTouchEvent(e);
             e.recycle();
           },
           start + ms);

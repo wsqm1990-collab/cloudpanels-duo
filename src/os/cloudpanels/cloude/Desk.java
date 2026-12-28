@@ -129,6 +129,11 @@ public final class Desk extends Activity {
     k.turned();
   }
 
+  protected void onActivityResult(int what, int result, Intent i) {
+    super.onActivityResult(what, result, i);
+    if (what == Smith.PICTURE && result == RESULT_OK && i != null && i.getData() != null) Smith.came(k, i.getData());
+  }
+
   public void onBackPressed() {
     if (page == TOUR) {
       if (!tour.back()) start();
@@ -174,12 +179,27 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 70;
+  private static final int NEWS = 80;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
-    if (!active || page != START || Health.calm() || pref.getInt("novidade", 0) >= NEWS || !k.open.isEmpty()) return;
+    int seen = pref.getInt("novidade", 0);
+    if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     pref.edit().putInt("novidade", NEWS).apply();
+    if (seen >= 70) {
+      Kit.Sheet s = k.sheet("Novo: tela de bloqueio");
+      Pic p = new Pic(this, k.dp(14));
+      p.fy = .2f;
+      p.load(null, "tranca/guardiao-pe.webp", 400);
+      k.add(s.body, p, Kit.FILL, k.land() ? 170 : 330);
+      k.gap(s.body, 8);
+      s.say("O tablet agora pode trancar, com uma imagem sua, um código de números ou um padrão de desenho.");
+      s.go("Escolher como abrir", "lock", Kit.MAIN, () -> Smith.open(k, null));
+      s.go("Depois", null, Kit.SECOND, () -> {});
+      s.say("Fica em Ajustes, Tela de bloqueio.");
+      s.show();
+      return;
+    }
     Kit.Sheet s = k.sheet("Novo: o seu MEGA aqui dentro");
     s.say("Agora você entra no MEGA com o e-mail e a senha, como no CloudPanels do iPad, e escolhe a pasta direto no tablet. O QR Code e o link continuam funcionando.");
     s.go("Entrar no MEGA", "cloud", Kit.MAIN, () -> toRead("mega"));
@@ -597,6 +617,11 @@ public final class Desk extends Activity {
     Quick.sound(k, c);
     k.setting(c, "clock", "Apagar a tela sozinha", "Depois de um tempo sem tocar no tablet.", k.select(rest(Light.rest(this)), this::rest));
     k.setting(c, "rotate", "Girar a tela com o tablet", null, k.flip("Girar a tela", Light.turns(this), yes -> Light.turns(this, yes)));
+
+    c = part(in, "Tela de bloqueio");
+    k.line(c, "lock", "Imagem, código ou padrão", Smith.state(this), () -> Smith.open(k, () -> {
+      if (page == SETTINGS) settings();
+    }));
 
     c = part(in, "Conexões");
     String net = Radio.name(this);

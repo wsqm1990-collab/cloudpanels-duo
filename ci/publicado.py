@@ -26,15 +26,23 @@ def _():
     toca('Pular', S, exato=True, depois=4)
     espera('Desenhar', S)
     toca('Galeria', S, exato=True, depois=4)
-    toca('Testar', S, exato=True, depois=6)
-    espera('Salvar e voltar', S)
+    toca('Brisa, a raposa', S, exato=True, depois=8)
+    fim = time.time() + S
+    while not re.search('As três ferramentas|Camadas', ' '.join(textos())):
+        assert time.time() < fim, textos()[:20]
+        time.sleep(2)
+    if acha('As três ferramentas'):
+        tecla(4, 5)
+    espera('Camadas', S, exato=True)
+    time.sleep(6)
     for k in range(3):
         sh(f'input swipe 150 {430 + 60 * k} 450 {470 + 60 * k} 1800')
         time.sleep(3)
     foto('pub-antes-desenho')
-    tecla(4, 6)
-    espera('Galeria  ·  1', S)
+    toca('Galeria', S, exato=True, depois=8)
+    foto('pub-antes-galeria')
     tecla(4, 5)
+    espera('Ajustes', S, exato=True)
     foto('pub-antes-inicio')
     return versao()
 
@@ -74,11 +82,16 @@ def _():
         toca('Open', exato=True, depois=8)
     else:
         cresce()
-    espera('Página 6 de 9', S)
-    foto('pub-novidades')
-    while acha('Avançar', exato=True):
-        toca('Avançar', S, exato=True, depois=3)
-    toca('Começar', S, exato=True, depois=6)
+    # De uma versão antiga, o tutorial abre no que é novo. De uma recente, vem direto o início.
+    fim = time.time() + S
+    while not re.search('Página 6 de 10|Escrever', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(2)
+    if acha('Página 6 de 10'):
+        foto('pub-novidades')
+        while acha('Avançar', exato=True):
+            toca('Avançar', S, exato=True, depois=3)
+        toca('Começar', S, exato=True, depois=6)
     if acha('Novo: o seu MEGA'):
         foto('pub-novo-mega')
         toca('Depois', S, exato=True, depois=4)
@@ -86,12 +99,18 @@ def _():
     foto('pub-depois-inicio')
     toca('Desenhar', S, exato=True, depois=10)
     fim = time.time() + S
-    while not acha('As três ferramentas') and not acha('Camadas', exato=True):
+    while not re.search('As três ferramentas|Treine os gestos|Camadas', ' '.join(textos())):
         assert time.time() < fim, textos()[:20]
         time.sleep(2)
+    time.sleep(6)
     if acha('As três ferramentas'):
         tecla(4, 5)
-    dispensa()
+    if acha('Treine os gestos com os dedos'):
+        foto('pub-convite')
+        toca('Treinar agora', S, exato=True, depois=8)
+        espera('Números', S)
+        foto('pub-treino')
+        tecla(4, 6)
     toca('Camadas', S, exato=True, depois=5)
     foto('pub-depois-desenho')
     t = textos()
@@ -100,6 +119,21 @@ def _():
     tecla(4, 3)
     toca('Galeria', S, exato=True, depois=8)
     foto('pub-depois-galeria')
+
+
+@mao.passo('publicado: a caneta azul da agenda')
+def _():
+    tecla(4, 5)
+    if not acha('Escrever', exato=True):
+        tecla(4, 5)
+    toca('Escrever', S, exato=True, depois=8)
+    if acha('Começar', exato=True):
+        toca('Começar', S, exato=True, depois=5)
+    toca('Agenda', S, exato=True, depois=5)
+    toca('Marcar com a caneta', S, exato=True, depois=6)
+    espera('Pelo teclado do tablet', S)
+    foto('pub-caneta')
+    tecla(4, 4)
 
 
 @mao.passo('publicado: o arquivo baixado agora é o mesmo que o app instalou')
