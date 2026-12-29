@@ -1,12 +1,27 @@
-**CLOUDE OS 0.16.0: botões feitos para cada jogo**
+**CLOUDE OS 0.17.0: direcional, analógico ou os dois, e botões desenhados**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
+
+**Para andar, você escolhe em cada jogo**
+- Em **Menu → Controle → Para andar**: **Direcional**, a cruz de sempre; **Analógico**; ou **Os dois**, como no controle do PlayStation. Vale para os botões do videogame e para os flutuantes, em pé e deitado.
+- **Ficam parados no lugar.** O analógico só vai atrás do dedo se você ligar **O analógico vem até o dedo**.
+- Com os dois, **Trocar o grande pelo pequeno** põe debaixo do polegar o que você mais usa. **Andar assim em todos os jogos** leva a escolha para os outros.
+- Nos jogos em que se corre segurando um botão: com o analógico, empurre até o fim; com o direcional, aparece o botão **Correr**.
+
+**No PlayStation, o analógico é de verdade**
+- Nos jogos feitos para ele, liga sozinho: **pouco anda devagar, tudo corre**. O direcional continua ao lado, para os menus e para quem prefere.
+- Alguns jogos só ouvem o analógico depois do botão ANALOG do controle. Ele está em **Menu → Controle → Ligar o analógico**, e fica guardado naquele jogo.
+- As duas alavancas de um **controle Bluetooth** também funcionam nesses jogos, e os botões L3 e R3.
+
+**Botões desenhados**
+- Os 94 desenhos dos botões flutuantes foram refeitos: em vez de um símbolo branco, uma **ilustração colorida, em estilo de quadrinho**, que mostra a ação. O soco é um punho que acerta, a espada é de aço, a porta se abre.
+
+**Botões feitos para cada jogo, desde a 0.16.0**
 
 **A IA faz o controle de cada jogo, quando você pede**
 - Abra um jogo, toque no **Menu**, em **Controle** e em **Criar controle com IA**. Ela descobre que jogo é, pelo nome e por uma foto da tela, e faz botões redondos que **mostram o que cada um faz**: pular, bater, falar, abrir a porta. Se quiser, diga como você quer.
 - Os botões **flutuam por cima da imagem**, sem as letras do videogame. O que você mais usa é grande e fica **onde o polegar descansa**; os outros ficam em volta, e os que quase não se usam, mais longe.
 - **Nos jogos de luta**, os golpes ficam em duas fileiras iguais, como no fliperama: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
-- **A alavanca aparece onde o dedo toca.** Nos jogos em que se corre, empurre até o fim para correr.
 - **O nome aparece embaixo do desenho até você aprender**: depois de seis vezes, some. Dá para deixar sempre, ou nunca.
 - Ela sabe as medidas do Tab 3 e até onde o polegar chega. E o app **confere o que ela fez**: nenhum botão fica pequeno demais, longe demais ou encostado em outro.
 - Antes de usar, você vê o controle por cima do jogo e a lista do que cada botão faz. Se não gostar, **Pedir uma mudança**: um botão para fugir, um que fique ligado, menos botões.
@@ -22,9 +37,8 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Em **Menu → Controle** você escolhe entre **Do videogame**, como sempre foi, e **Flutuantes**. Nada muda enquanto você não tocar. Sem a IA, os flutuantes têm as letras do videogame.
 - Os combos que você criou continuam nos dois.
 
-**Também nesta versão**
+**Também desde a 0.16.0**
 - As réguas (brilho, força dos botões, tamanho) não mudam mais sem querer quando você rola a página com o dedo em cima delas.
-- Nos jogos de PlayStation que usam a alavanca, a dos botões flutuantes é gradual: pouco anda devagar, tudo corre.
 
 **A lista do MEGA acha os seus jogos onde estiverem, desde a 0.15.0**
 - Antes, um jogo de PlayStation só aparecia se o arquivo ou a pasta tivesse certos nomes. Agora ele aparece em **qualquer pasta** e em qualquer destes jeitos: `.7z`, `.rar`, `.zip`, `.cue` com o `.bin`, `.bin` sozinho, `.chd`, `.pbp`, `.iso`, `.img` com o `.ccd`, `.mdf` com o `.mds` e `.ecm`.
@@ -56,7 +70,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - **O jogo também treme**, onde o controle de verdade tremia: nos jogos do PlayStation feitos para o controle com vibração, e em alguns de Game Boy, Game Boy Color e Game Boy Advance. Com um controle Bluetooth na mão, quem treme é ele, se tiver motor, e não o tablet.
 - **Som de clique**, diferente em cada videogame. Vem desligado.
 - **Para escolher**: **Jogar → ⋯ → Toque dos botões**, com botões para apertar ali mesmo, sem abrir um jogo. Durante o jogo: **Menu → Controle → Toque dos botões**. A vibração pode ser leve, média, forte ou desligada, e quem já tinha desligado continua com ela desligada.
-- Se num jogo de PlayStation o direcional não responder bem, desligue **Controle que treme**, em **Menu → Controle**. Vale só para aquele jogo.
+- Se num jogo de PlayStation o direcional não responder bem, desligue **Controle DualShock**, em **Menu → Controle**. Vale só para aquele jogo.
 
 **Economia de bateria, desde a 0.12.0, em Ajustes → Bateria**
 - Ela vem **desligada**. Pode ficar **ligada** o tempo todo ou no **automático**: liga sozinha quando a bateria chega a 30% (ou ao tanto que você escolher) e desliga na tomada. Também está no painel rápido.
@@ -73,7 +87,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Os discos do primeiro PlayStation rodam na mesma estante, cada um numa caixa de CD: `.cue` com o `.bin`, `.chd`, `.pbp` e `.iso`. Não precisa de mais nenhum arquivo.
 - Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip`, `.7z` ou `.rar` também serve: na primeira vez o disco sai dele para o cartão.
 - Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu arquivo. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
-- O controle tem □ × ○ △, L1, L2, R1 e R2, com os mesmos seis materiais e os botões de combo.
+- O controle tem □ × ○ △, L1, L2, R1 e R2, o direcional e o analógico, com os mesmos seis materiais e os botões de combo.
 - Se um jogo pesado ficar lento: **Menu → Velocidade → Imagem e som mais leves**.
 - Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.
 

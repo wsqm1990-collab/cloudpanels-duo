@@ -31,7 +31,7 @@ int main(int c, char **v) {
     return 1;
   }
   static const int teclas[] = {BTN_A, BTN_B, BTN_X, BTN_Y, BTN_TL, BTN_TR, BTN_TL2, BTN_TR2, BTN_SELECT, BTN_START, BTN_MODE, BTN_THUMBL, BTN_THUMBR};
-  static const int eixos[] = {ABS_X, ABS_Y, ABS_HAT0X, ABS_HAT0Y};
+  static const int eixos[] = {ABS_X, ABS_Y, ABS_Z, ABS_RZ, ABS_HAT0X, ABS_HAT0Y};
   ioctl(fd, UI_SET_EVBIT, EV_KEY);
   ioctl(fd, UI_SET_EVBIT, EV_ABS);
   for (unsigned i = 0; i < sizeof teclas / sizeof *teclas; i++) ioctl(fd, UI_SET_KEYBIT, teclas[i]);

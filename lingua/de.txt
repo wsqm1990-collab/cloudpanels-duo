@@ -2588,11 +2588,7 @@ What it is made of	Woraus er ist
 On the screen	Auf dem Bildschirm
 Strength over the picture	Stärke über dem Bild
 Feel of the buttons	Knopfgefühl
-Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Hochkant hat das Tablet Knöpfe, die einsinken und unter dem Daumen vibrieren. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, wo jeder Knopf sitzt, und kannst einen machen, der mehrere drückt.
-Controller that shakes	Vibrierender Controller
-Only for this game. If the cross does not respond well in it, turn this off.	Nur für dieses Spiel. Reagiert das Steuerkreuz darin nicht gut, schalte dies aus.
 The cross is also the stick	Das Steuerkreuz ist auch der Stick
-Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross.	Nur für dieses Spiel. Für die, die den Controller mit Sticks verlangen, oder in denen sich mit dem Kreuz niemand bewegt.
 Buttons you can feel	Knöpfe, die man spürt
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Unter Controller, Knopfgefühl: wie stark sie vibrieren, das Klicken und ob auch das Spiel vibriert.
 New: buttons you can feel	Neu: Knöpfe, die man spürt
@@ -2908,16 +2904,13 @@ Open a game, and in its menu tap Controller.	Öffne ein Spiel und tippe in seine
 Buttons made for each game	Knöpfe für jedes Spiel
 Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Statt A und B ein Sprung, ein Schwert, eine Tür. Bitte die KI um einen Controller: Sie legt das, was du im Spiel tust, rund um deine Daumen über das Bild. Tippe im Menü des Spiels auf Controller.
 Attack	Angriff
-Hits. With the stick, hits in other ways	Schlägt. Mit dem Stick auf andere Arten
 Jump	Sprung
 Jumps, and jumps again in the air	Springt, und in der Luft noch einmal
 Special	Spezial
-A special move. With the stick, other ones	Ein Spezialangriff. Mit dem Stick andere
 Defend	Abwehr
 Holds the blows for as long as it is down	Hält Schläge ab, solange er gedrückt ist
 Begin	Start
 Goes on in the menus	Geht in den Menüs weiter
-In this game he only walks: everything is done with the stick.	In diesem Spiel geht er nur: Alles geschieht mit dem Stick.
 Begins the game	Beginnt das Spiel
 Shoot	Feuer
 Shoots for as long as it is down	Schießt, solange er gedrückt ist
@@ -2928,17 +2921,14 @@ Stops the game, and goes on	Hält das Spiel an und setzt es fort
 Hits with the broom	Schlägt mit dem Besen
 Magic	Magie
 Another attack, worth more points	Ein anderer Angriff, der mehr Punkte bringt
-He runs until he hits a wall: everything is done with the stick.	Er rennt bis zur Wand: Alles geschieht mit dem Stick.
 Swap	Wechseln
 In the towers with two heroes, changes to the other	In Türmen mit zwei Helden: zum anderen wechseln
 Restart	Neustart
 Begins this tower again	Beginnt diesen Turm von vorn
-The ship shoots by itself: you only aim it, with the stick.	Das Schiff schießt von selbst: Du zielst nur, mit dem Stick.
 Leaves the demonstration and begins	Verlässt die Vorführung und beginnt
 Missile	Rakete
 Fires, when the A bar is full	Feuert, wenn der Balken A voll ist
 The power of the car, when the S bar is full	Die Kraft des Autos, wenn der Balken S voll ist
-The stick chooses the pair of powers.	Der Stick wählt das Paar der Kräfte.
 Power 1	Kraft 1
 The first power of the pair. In the menus, chooses	Die erste Kraft des Paares. In den Menüs: wählen
 Power 2	Kraft 2
@@ -2947,12 +2937,10 @@ Shows what each power does	Zeigt, was jede Kraft tut
 Begins the battle, and stops it in the middle	Beginnt den Kampf und hält ihn an
 She jumps by herself when she lands on somebody.	Sie springt von selbst, wenn sie auf jemandem landet.
 Dash	Spurt
-Flies to where the stick points	Schießt dorthin, wohin der Stick zeigt
 Fly	Fliegen
 Goes up, while there is energy	Steigt, solange Energie da ist
 Hat	Hut
 Throws the hat. Once more, and he flies to it	Wirft den Hut. Noch einmal, und er fliegt hin
-Push the numbers with the stick: two that are the same become one.	Schieb die Zahlen mit dem Stick: Zwei gleiche werden eine.
 Begins a new game	Beginnt eine neue Partie
 Players	Spieler
 One player or two	Ein Spieler oder zwei
@@ -2960,3 +2948,30 @@ Begins again	Beginnt von vorn
 Controller: stick on the left; on the right,	Controller: Stick links; rechts,
 Where do your thumbs rest?	Wo liegen deine Daumen?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Halte das Tablet so, wie du spielst, hochkant oder quer, und tippe dahin, wo jeder Daumen liegt. Die Knöpfe ordnen sich darum herum an. Das machst du nur einmal.
+New: drawn buttons, and you choose how to walk	Neu: gezeichnete Knöpfe, und du wählst, wie du dich bewegst
+The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Die Knöpfe für jedes Spiel sind jetzt farbige Zeichnungen. Und zum Bewegen wählst du in jedem Spiel: das Steuerkreuz, den Stick an seinem festen Platz oder beide. Auf der PlayStation ist es ein echter Stick: Drück ihn nur wenig, und es geht langsam.
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Hochkant hat das Tablet Knöpfe, die einsinken und unter dem Daumen vibrieren. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, womit du dich bewegst, mit Steuerkreuz, Stick oder beiden, und wo jeder Knopf sitzt.
+To walk	Zum Bewegen
+Both	Beide
+With the cross, it has a button of its own.	Mit dem Steuerkreuz hat es einen eigenen Knopf.
+Swap the large one and the small one	Groß und klein tauschen
+Walk like this in all the games	In allen Spielen so bewegen
+This game uses the analog stick: push it a little to go slowly, and all the way to run.	Dieses Spiel nutzt den Analogstick: ein wenig drücken für langsam, ganz durch zum Rennen.
+Turn the analog on	Analogmodus einschalten
+As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off.	Wie die ANALOG-Taste des Controllers, nur in diesem Spiel. Manche reagieren erst danach auf den Stick. Reagiert das Spiel nicht mehr, schalte dies aus.
+Only for this game. For the ones where nobody walks with the cross.	Nur für dieses Spiel. Für die, in denen sich mit dem Kreuz nichts bewegt.
+DualShock controller	DualShock-Controller
+With analog and vibration, only in this game. If the cross does not respond well in it, turn this off.	Mit Analogstick und Vibration, nur in diesem Spiel. Reagiert das Steuerkreuz darin nicht gut, schalte dies aus.
+This game uses the analog stick. It is in the menu, in Controller.	Dieses Spiel nutzt den Analogstick. Er ist im Menü unter Controller.
+Controller: cross and stick on the left, buttons on the right, menu in the middle	Controller: Steuerkreuz und Stick links, Knöpfe rechts, Menü in der Mitte
+Controller: stick on the left, buttons on the right, menu in the middle	Controller: Stick links, Knöpfe rechts, Menü in der Mitte
+Controller: cross and stick on the left; on the right,	Controller: Steuerkreuz und Stick links; rechts,
+Controller: cross on the left; on the right,	Controller: Steuerkreuz links; rechts,
+Hits. With a direction, hits in other ways	Schlägt. Mit einer Richtung auf andere Arten
+A special move. With a direction, other ones	Ein Spezialangriff. Mit einer Richtung andere
+In this game he only walks: everything is done with the left thumb.	In diesem Spiel geht er nur: Alles geschieht mit dem linken Daumen.
+He runs until he hits a wall: everything is done with the left thumb.	Er rennt bis zur Wand: Alles geschieht mit dem linken Daumen.
+The ship shoots by itself: you only aim it, with the left thumb.	Das Schiff schießt von selbst: Du zielst nur, mit dem linken Daumen.
+Left and right choose the pair of powers.	Links und rechts wählen das Paar der Kräfte.
+Flies to where you point	Schießt dorthin, wohin du zeigst
+Push the numbers to one side: two that are the same become one.	Schieb die Zahlen zu einer Seite: Zwei gleiche werden eine.
