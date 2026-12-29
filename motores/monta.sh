@@ -18,6 +18,13 @@ grep -v '^#' motores/lista.txt | while read -r nome onde versao _; do
   fi
   echo "código de $nome: $(git -C "$d" rev-parse --short HEAD)"
 done
+# O que esta montagem muda neles: um remendo por motor, com o nome dele, sempre por cima do código limpo.
+for r in "$PWD"/motores/*.patch; do
+  m="$(basename "$r" .patch)"
+  git -C "$F/$m" checkout -q -- .
+  git -C "$F/$m" apply "$r"
+  echo "remendo em $m: $(git -C "$F/$m" diff --shortstat)"
+done
 arm="-O3 -marm -mfpu=neon -mtune=cortex-a9 -fomit-frame-pointer -ffunction-sections -w"
 x86="-O3 -mstackrealign -fomit-frame-pointer -ffunction-sections -w"
 monta() { # nome de saída, motor, pasta da receita, processadores, opções a mais
@@ -70,6 +77,10 @@ mkdir -p "$OUT/gnu"; ln -sf "$(command -v arm-linux-gnueabi-as || echo /usr/bin/
 lugares && monta picodrive picodrive jni armeabi-v7a "${rapido[@]}" || R=1
 x86="${x86/-O3/-O1}" # Com mais que isso, o compilador leva horas num dos arquivos.
 monta picodrive picodrive jni x86 || R=1
+# O app pergunta ao PlayStation se o jogo ouve o analógico.
+for so in "$OUT"/*/libpcsx.so; do
+  "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D "$so" | grep -q ' T retro_cloude_analog' || { echo "FALHOU: $so sem o remendo"; R=1; }
+done
 # Nada pode precisar de um endereço fixo: do Android 6 em diante, uma biblioteca assim nem abre.
 for so in "$OUT"/*/lib*.so; do
   ! "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$so" | grep -q TEXTREL || { echo "FALHOU: $so só funciona num endereço"; R=1; }

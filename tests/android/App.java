@@ -75,6 +75,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             keys(i.getStringExtra("p"));
           }
         });
+    hear("duo.eixos", new Ear() {
+          void hear(Intent i) {
+            sticks(i.getStringExtra("p"));
+          }
+        });
     hear("duo.queda", new Ear() {
           void hear(Intent i) {
             throw new IllegalStateException("queda de ensaio, com um título que não pode aparecer");
@@ -117,6 +122,19 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             bare();
           }
         });
+  }
+
+  /** As duas alavancas de um controle: "x y z rz", de -1 a 1. Este Android não deixa ligar um: elas chegam com o nome de outro aparelho. */
+  private void sticks(String s) {
+    String[] v = s.split(" ");
+    int[] axes = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ};
+    MotionEvent.PointerProperties p = new MotionEvent.PointerProperties();
+    MotionEvent.PointerCoords c = new MotionEvent.PointerCoords();
+    for (int i = 0; i < 4; i++) c.setAxisValue(axes[i], Float.parseFloat(v[i]));
+    long t = SystemClock.uptimeMillis();
+    MotionEvent e = MotionEvent.obtain(t, t, MotionEvent.ACTION_MOVE, 1, new MotionEvent.PointerProperties[] {p}, new MotionEvent.PointerCoords[] {c}, 0, 0, 1, 1, InputDevice.getDeviceIds()[0], 0, InputDevice.SOURCE_JOYSTICK, 0);
+    now.dispatchGenericMotionEvent(e);
+    e.recycle();
   }
 
   /** O Bluetooth de mentira. */

@@ -22,6 +22,10 @@ final class Skin {
 
   void cross(Canvas c, float x, float y, float size, int held) {}
 
+  void well(Canvas c, float x, float y, float size, int held) {}
+
+  void cap(Canvas c, float x, float y, float size, boolean on) {}
+
   void round(Canvas c, float x, float y, float size, int face, String s, Typeface type, boolean down) {}
 
   void pill(Canvas c, float x, float y, float w, float h, String s, Path icon, Typeface type, boolean down) {}

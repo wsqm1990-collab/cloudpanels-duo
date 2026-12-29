@@ -447,6 +447,81 @@ final class Skin {
     }
   }
 
+  /** Where the stick lives: the same dish as the one of the cross. held: up 1, down 2, left 4, right 8. */
+  void well(Canvas c, float x, float y, float size, int held) {
+    float s = size / 2, u = size / 180;
+    Paint p = new Paint(7);
+    if (kind == COMIC) {
+      p.setColor(0xff14121a);
+      c.drawCircle(x, y, s, p);
+      p.setColor(0xfffff3d0);
+      c.drawCircle(x, y, s - 5 * u, p);
+      p.setColor(0xff2a2733);
+      c.drawCircle(x, y, s * .8f, p);
+    } else {
+      shade(p, new LinearGradient(x, y - s, x, y + s, dark(bottom, .5f), light(top, .1f), Shader.TileMode.CLAMP));
+      c.drawCircle(x, y, s, p);
+      // It goes down to the dark, where the arm of the stick comes from.
+      shade(p, new RadialGradient(x, y + s * .06f, s * .95f, new int[] {0xff05070b, 0xff0b0f15, dark(bottom, .62f)}, new float[] {0, .7f, 1}, Shader.TileMode.CLAMP));
+      c.drawCircle(x, y, s * .94f, p);
+      p.setShader(null);
+    }
+    p.setStyle(Paint.Style.FILL);
+    for (int i = 0; i < 4; i++) {
+      boolean on = (held & 1 << i) != 0;
+      c.save();
+      c.rotate(new int[] {0, 180, 270, 90}[i], x, y);
+      Path a = new Path();
+      float b = s * .085f, t = y - s * .9f;
+      a.moveTo(x, t);
+      a.lineTo(x + b, t + b * 1.15f);
+      a.lineTo(x - b, t + b * 1.15f);
+      a.close();
+      p.setColor(on ? kind == COMIC ? 0xffd8433c : lamp : kind == COMIC ? 0xff14121a : 0x6affffff);
+      c.drawPath(a, p);
+      c.restore();
+    }
+  }
+
+  /** What the thumb pushes: rubber, with a rim and a hollow. on: under the thumb. */
+  void cap(Canvas c, float x, float y, float size, boolean on) {
+    float s = size / 2, u = size / 100;
+    Paint p = new Paint(7);
+    if (kind == COMIC) {
+      p.setColor(0xff14121a);
+      c.drawCircle(x, y + 3 * u, s, p);
+      p.setColor(on ? 0xffffd23a : plate);
+      c.drawCircle(x, y, s - 5 * u, p);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(4 * u);
+      p.setColor(0xff14121a);
+      c.drawCircle(x, y, s - 4 * u, p);
+      c.drawCircle(x, y, s * .6f, p);
+      p.setStyle(Paint.Style.FILL);
+      return;
+    }
+    shade(p, new RadialGradient(x, y + 8 * u, s * 1.14f, new int[] {0xb0000000, 0xb0000000, 0x00000000}, new float[] {0, .8f, 1}, Shader.TileMode.CLAMP));
+    c.drawCircle(x, y + 8 * u, s * 1.14f, p);
+    int rubber = 0xff232a34;
+    shade(p, new LinearGradient(x, y - s, x, y + s, new int[] {light(rubber, .36f), light(rubber, .1f), dark(rubber, .55f)}, new float[] {0, .5f, 1}, Shader.TileMode.CLAMP));
+    c.drawCircle(x, y, s * .97f, p);
+    shade(p, new LinearGradient(x, y - s * .8f, x, y + s * .8f, dark(rubber, .5f), light(rubber, .24f), Shader.TileMode.CLAMP));
+    c.drawCircle(x, y, s * .78f, p);
+    shade(p, new RadialGradient(x, y + s * .2f, s * .95f, on ? new int[] {mix(lamp, 0xffffffff, .2f), dark(lamp, .45f), dark(lamp, .72f)} : new int[] {light(rubber, .22f), light(rubber, .06f), dark(rubber, .3f)}, null, Shader.TileMode.CLAMP));
+    c.drawCircle(x, y, s * .72f, p);
+    p.setShader(null);
+    p.setColor(0x30ffffff);
+    for (int i = 0; i < 24; i++) {
+      double a = Math.toRadians(i * 15);
+      c.drawCircle(x + (float) Math.cos(a) * s * .875f, y + (float) Math.sin(a) * s * .875f, s * .026f, p);
+    }
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeWidth(1.4f * u);
+    p.setColor(0x48ffffff);
+    c.drawCircle(x, y, s * .96f, p);
+    p.setStyle(Paint.Style.FILL);
+  }
+
   /** a: half of how wide each arm is; up, down, left, right: how far each one goes; k: how round the corners are. */
   private static Path plus(float x, float y, float a, float up, float down, float left, float right, float k) {
     Path p = new Path();

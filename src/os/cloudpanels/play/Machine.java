@@ -17,7 +17,7 @@ public enum Machine {
   PS1("ps1", "pcsx", "cue chd pbp m3u", 0xff7f8fae);
 
   // The buttons, as the engines know them.
-  static final int B = 0, Y = 1, SELECT = 2, START = 3, UP = 4, DOWN = 5, LEFT = 6, RIGHT = 7, A = 8, X = 9, L = 10, R = 11, L2 = 12, R2 = 13;
+  static final int B = 0, Y = 1, SELECT = 2, START = 3, UP = 4, DOWN = 5, LEFT = 6, RIGHT = 7, A = 8, X = 9, L = 10, R = 11, L2 = 12, R2 = 13, L3 = 14, R3 = 15;
 
   /** What it is called in the folders, and never changes. */
   public final String id;

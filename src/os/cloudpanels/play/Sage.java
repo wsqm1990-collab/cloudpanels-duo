@@ -23,8 +23,11 @@ final class Sage {
     final Bitmap shot;
     /** The screen that it is played on, lying down, in millimetres. */
     final float wide, high;
+    /** What he walks with, as in Walk. */
+    final int walk;
 
-    Game(Machine machine, boolean six, String title, String known, Bitmap shot, float wide, float high) {
+    Game(Machine machine, boolean six, String title, String known, Bitmap shot, float wide, float high, int walk) {
+      this.walk = walk;
       this.wide = wide;
       this.high = high;
       this.machine = machine;
@@ -127,7 +130,7 @@ final class Sage {
     s.append("- strength: 0 for almost all. If the game has the same attack weak, medium and strong, each on its own button: 1 for the weak one, 2 for the medium one, 3 for the strong one. The app marks them with one, two and three dots.\n");
     s.append("- mode: \"hold\" for almost all: it is down while the finger is on it. \"toggle\" for what stays down for a long time while other buttons are used. \"turbo\" for what is mashed all the time, such as the shot of a ship without automatic fire. \"sequence\" when press has commas.\n");
     s.append("- hand: \"right\" for almost all. \"left\" only for one or two that are held while the right thumb does something else.\n");
-    s.append("- full_push: if the game has a button that is held to run or dash while walking, its name: it is held by itself when the stick is pushed all the way. Otherwise, empty. If that button does nothing else, do not also make a round one for it. full_push_label: what that is called in ").append(tongue()).append(", such as Run; or empty.\n");
+    s.append("- full_push: if the game has a button that is held to run or dash while walking, its name. Otherwise, empty. When the player walks with the stick, the app holds it by itself when the stick is pushed all the way; when the player walks with the cross, the app adds a round button for it. So, if that button does nothing else, do not make a round one for it. full_push_label: what that is called in ").append(tongue()).append(", such as Run; or empty.\n");
     s.append("- stick: \"4\" if the game only knows the four directions, or is played on a grid; \"8\" otherwise.\n");
     s.append("- analog: ").append(m.disc() ? "true only if this game needs the analog stick, or is clearly better with it; it must support the DualShock." : "false.").append("\n");
     s.append("- color: one hexadecimal color that reminds of this game, such as #ffb03a.\n");
@@ -152,7 +155,7 @@ final class Sage {
     boolean tab = Math.abs(g.wide - 154) < 3 && Math.abs(g.high - 90) < 3;
     s.append("\nThe hands (this matters as much as the game):\n");
     s.append(tab ? "- The player holds a Samsung Galaxy Tab 3 7.0 on its side, with both hands. " : "- The player holds a tablet on its side, with both hands. ").append("The screen is ").append(Math.round(g.wide)).append(" x ").append(Math.round(g.high)).append(" mm").append(tab ? ", with a frame of 17 mm at each side, where the palms are" : "").append(". Only the two thumbs play; the other fingers hold the tablet.\n");
-    s.append("- The left thumb never leaves the stick. The right thumb does everything else, alone, and it cannot hold one button and press another that is far from it.\n");
+    s.append("- The left thumb never leaves ").append(Walk.both(g.walk) ? "the cross (d-pad) or the stick, which the app draws one beside the other" : g.walk == Walk.STICK ? "the stick, which the app draws" : "the cross (d-pad), which the app draws").append(". The right thumb does everything else, alone, and it cannot hold one button and press another that is far from it.\n");
     s.append("- \"main\" is one button of ").append(size(Layout.FIRST, mm)).append(" mm right where the right thumb rests, neither at the bottom nor in the corner of the screen.\n");
     s.append("- \"near\" are at most ").append(Plan.NEAR).append(" buttons of ").append(size(Layout.SECOND, mm)).append(" mm around it, ").append(size(Layout.NEAR, mm)).append(" mm away: the thumb gets there without the hand moving and without looking, and may press one of them together with the main one. What is used in the middle of the action, or together with the main action (to jump while shooting), has to be main or near.\n");
     s.append("- \"far\" are buttons of ").append(size(Layout.THIRD, mm)).append(" mm, ").append(size(Layout.FAR, mm)).append(" mm away: the thumb has to stretch, and the eyes leave the game. Only for what is used calmly: menus, items, maps.\n");
