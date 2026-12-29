@@ -70,7 +70,7 @@ final class Dresser {
   }
 
   private String how() {
-    if (faces.busy) return T.s("Looking for the covers: {0} of {1}…", Math.min(faces.all, faces.done + 1), faces.all);
+    if (faces.busy) return faces.how();
     String s = T.s("Real covers on the shelf: {0} of {1}.", faces.many(games.all()), games.all().size());
     return faces.trouble == null ? s : s + "\n" + T.s("The collection did not answer now. Try again later.");
   }

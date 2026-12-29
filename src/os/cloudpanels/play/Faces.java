@@ -8,6 +8,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.zip.*;
+import os.cloudpanels.cloude.T;
 import os.cloudpanels.cloude.Thrift;
 import os.cloudpanels.reader.Posters;
 
@@ -16,7 +17,7 @@ import os.cloudpanels.reader.Posters;
  * it here. One at a time and away from the screen; only over Wi-Fi.
  */
 final class Faces {
-  /** Told on the main thread. id: the game that has another face. */
+  /** Told on the main thread. id: the game that has another face. Null: the search went on, or ended. */
   interface Ear {
     void face(String id);
   }
@@ -134,6 +135,7 @@ final class Faces {
           bad++;
         }
         done++;
+        told(null);
         work.execute(this);
       }
     });
@@ -146,6 +148,7 @@ final class Faces {
     later = null;
     askedLater = false;
     if (l != null) look(l, asked);
+    if (ear != null) ear.face(null);
   }
 
   private void find(Game g) throws Exception {
@@ -434,6 +437,11 @@ final class Faces {
       told(g.id);
     });
     main.postDelayed(() -> look(games, true), 200);
+  }
+
+  /** While it looks: which one it is at. */
+  String how() {
+    return T.s("Looking for the covers: {0} of {1}…", Math.min(all, done + 1), all);
   }
 
   /** How many games have their real cover. */

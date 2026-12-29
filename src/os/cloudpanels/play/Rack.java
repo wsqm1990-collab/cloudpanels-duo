@@ -41,13 +41,13 @@ final class Rack extends LinearLayout {
     int n = many == null ? 0 : many;
     FrameLayout f = new FrameLayout(k.a);
     f.setBackground(Ink.touch(k.density, on ? Ink.alpha(Ink.LIME, .12f) : 0xff101a26, 13, on ? Ink.alpha(Ink.LIME, .5f) : 0xff243143));
-    LinearLayout l = k.pad(k.col(), 4, 9, 4, 0);
+    LinearLayout l = k.pad(k.col(), 4, 8, 4, 0);
     l.setGravity(Gravity.CENTER_HORIZONTAL);
     ImageView i = new ImageView(k.a);
     i.setImageBitmap(icon(k, m));
     i.setImageAlpha(n > 0 ? 255 : 120);
-    k.add(l, i, 54, 40);
-    k.gap(l, 6);
+    k.add(l, i, 50, 37);
+    k.gap(l, 5);
     TextView t = k.most(on ? k.strong(m.title(), 12, Ink.LIME) : k.text(m.title(), 12, n > 0 ? 0xffd7e0ea : Ink.MUTED), 2);
     t.setGravity(Gravity.CENTER);
     k.add(l, t, -1, -2);
@@ -73,7 +73,7 @@ final class Rack extends LinearLayout {
 
   /** A cartridge of the console with a plain label, of its colour. */
   private static Bitmap icon(Kit k, Machine m) {
-    int w = k.dp(54), h = k.dp(40);
+    int w = k.dp(50), h = k.dp(37);
     String key = m.id + w;
     Bitmap b = icons.get(key);
     if (b != null) return b;

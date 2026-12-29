@@ -80,16 +80,27 @@ def esquece():
     mesa(clear=True)
 
 
+vista = []
+
+
 def folha_do_jogo(nome):
+    topo()
     p = na_estante(nome)
     sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
     time.sleep(.8)
+    if nome == 'Tanglewood PT-BR' and not vista:
+        vista.append(foto('capas-um-jogo'))
     toca_rolando('Trocar a capa', exato=True, depois=1.5)
 
 
 def cor_da_caixa(nome):
     """A cor que mais aparece no lugar da caixa deste jogo, na estante."""
+    topo()
     p = na_estante(nome)
+    if p[1] < 230:  # A caixa está debaixo do alto da tela.
+        sh('input swipe 300 400 300 700 500')
+        time.sleep(1)
+        p = espera(nome, exato=True)
     im = agora().crop((p[0] - 60, p[1] - 150, p[0] + 20, p[1] - 40)).resize((16, 22))
     return tuple(sum(c[k] for c in im.getdata()) // (16 * 22) for k in range(3))
 
@@ -170,6 +181,11 @@ def passos(passo):
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         espera('As Torres Antigas', 40, exato=True)
+        try:
+            espera('Buscando as capas: ', 12)  # O andamento, ao lado de Todos.
+            foto('capas-andamento')
+        except AssertionError:
+            assert len(caixas()) > 12, 'nem o andamento nem as capas'  # Já acabou.
         time.sleep(1)
         assert len(json.loads(sh(f'cat {CASA}/estante.json'))) == 22, sh(f'cat {CASA}/estante.json')[:1500]
         assert chegam(15) == 15, (caixas(), pedidos())

@@ -243,7 +243,7 @@ public final class Arcade extends Activity {
   private void fill() {
     if (head == null) return;
     head.removeAllViews();
-    boolean any = !games.all().isEmpty(), own = false;
+    boolean own = false;
     for (Game g : games.all()) own |= !g.free;
     if (search.isEmpty()) {
       Game last = games.latest();
@@ -266,7 +266,7 @@ public final class Arcade extends Activity {
         fill();
       }), -2, 44);
       k.put(head, r);
-    } else if (any) k.put(head, tabs());
+    } else if (games.ready()) k.put(head, tabs());
     List<Game> l = shown();
     Machine bare = search.isEmpty() ? Machine.of(shelf) : null;
     if (l.isEmpty() && games.ready() && bare != null) {
@@ -319,8 +319,20 @@ public final class Arcade extends Activity {
       k.gap(r, 8);
       k.add(r, tab(T.s("Favorites"), loved, 0xffff919d, LOVED), -2, 42);
     }
+    k.gap(r, 14);
+    seeking = k.one(k.text("", 13, Ink.MUTED));
+    seeking.setGravity(Gravity.RIGHT);
+    k.add(r, seeking, 0, -2, 1);
+    seek();
     k.put(l, r);
     return l;
+  }
+
+  /** How the search for the real covers goes, while it goes. */
+  private TextView seeking;
+
+  private void seek() {
+    if (seeking != null) seeking.setText(faces.busy ? faces.how() : "");
   }
 
   private View tab(String name, int n, int color, String which) {
@@ -723,7 +735,10 @@ public final class Arcade extends Activity {
     }
   };
 
+  /** Null: none of them. */
   private void repaint(String id) {
+    seek();
+    if (id == null) return;
     carts.forget(id);
     if (list == null || lesson != null) return;
     for (int i = 0; i < list.getChildCount(); i++)
@@ -912,11 +927,27 @@ public final class Arcade extends Activity {
     Kit.Sheet s = k.sheet(g.title);
     String size = g.size >= 1 << 20 ? String.format(T.locale, "%.1f MB", g.size / 1048576f) : (g.size >> 10) + " KB";
     StringBuilder t = new StringBuilder(g.machine.title()).append("   ·   ").append(size);
-    if (g.seconds >= 60) t.append("   ·   ").append(T.s("{0} played", time(g.seconds)));
-    if (g.discs != null) t.append("   ·   ").append(T.s("{0} discs", g.discs.length));
+    if (g.seconds >= 60) t.append('\n').append(T.s("{0} played", time(g.seconds)));
+    if (g.discs != null) t.append('\n').append(T.s("{0} discs", g.discs.length));
     if (g.gone) t.append('\n').append(T.s("The file is not in its place."));
-    s.say(t);
-    if (g.free) for (String[] f : Games.FREE) if (f[0].equals(g.path)) s.say(T.s("By {0}. Free: {1}.", f[2], f[3]));
+    // As it is on the shelf, and beside it what is known of it.
+    LinearLayout r = k.row();
+    ImageView face = new ImageView(this);
+    int fw = land ? 118 : 158, fh = land ? 92 : 124;
+    Bitmap now = carts.get(g, k.dp(fw), k.dp(fh), face::setImageBitmap);
+    if (now != null) face.setImageBitmap(now);
+    k.add(r, face, fw, fh);
+    k.gap(r, 18);
+    LinearLayout copy = k.col();
+    k.put(copy, k.text(t, 14.5f, Ink.MUTED));
+    if (g.free) for (String[] f : Games.FREE) if (f[0].equals(g.path)) {
+      k.gap(copy, 8);
+      k.put(copy, k.text(T.s("By {0}. Free: {1}.", f[2], f[3]), 14.5f, Ink.MUTED));
+    }
+    k.add(r, copy, 0, -2, 1);
+    k.gap(s.body, 6);
+    k.put(s.body, r);
+    k.gap(s.body, 6);
     s.go(g.played > 0 ? T.s("Continue") : T.s("Play"), "play", Kit.MAIN, () -> launch(g, false));
     if (g.played > 0) s.go(T.s("Start over"), "again", Kit.SECOND, () -> k.confirm(T.s("Start over?"), T.s("The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved."), T.s("Start over"), () -> launch(g, true)));
     s.go(g.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
