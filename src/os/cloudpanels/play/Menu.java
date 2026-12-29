@@ -444,41 +444,56 @@ final class Menu {
   private void controller() {
     show(this::controller, false);
     head(T.s("Controller"));
-    k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.MAIN, () -> bench(false)));
+    boolean own = s.plan != null && !s.plan.ours;
+    k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", Kit.MAIN, () -> {
+      if (s.asking) k.toast(T.s("The AI is still thinking. It takes about half a minute."));
+      else if (own && s.made == null) maker().came(s.plan, true);
+      else maker().open();
+    }));
+    k.gap(page, 9);
+    k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.SECOND, () -> bench(false)));
     k.gap(page, 9);
     k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> bench(true)));
     k.gap(page, 9);
     k.put(page, k.button(T.s("Feel of the buttons"), "touch", Kit.SECOND, this::touch));
-    LinearLayout c = part(T.s("What it is made of"));
-    LinearLayout l = null;
-    String on = s.p.getString("material", "noite");
-    for (int i = 0; i < Skin.ALL.length; i++) {
-      if (i % 3 == 0) {
-        if (l != null) k.gap(c, 10);
-        k.put(c, l = k.row());
-      } else k.gap(l, 10);
-      Skin skin = Skin.ALL[i];
-      k.add(l, new Swatch(skin, skin.id.equals(on)), 0, 84, 1);
+    LinearLayout c = part(T.s("Style of the buttons")), l = k.row();
+    k.add(l, new Maker.Style(s, false, !s.free, () -> style(false)), 0, 116, 1);
+    k.gap(l, 10);
+    k.add(l, new Maker.Style(s, true, s.free, () -> style(true)), 0, 116, 1);
+    k.put(c, l);
+    if (s.free) floating(c);
+    else {
+      c = part(T.s("What it is made of"));
+      l = null;
+      String on = s.p.getString("material", "noite");
+      for (int i = 0; i < Skin.ALL.length; i++) {
+        if (i % 3 == 0) {
+          if (l != null) k.gap(c, 10);
+          k.put(c, l = k.row());
+        } else k.gap(l, 10);
+        Skin skin = Skin.ALL[i];
+        k.add(l, new Swatch(skin, skin.id.equals(on)), 0, 84, 1);
+      }
     }
     c = part(T.s("On the screen"));
     LinearLayout r = k.row();
     k.add(r, k.text(T.s("Strength over the picture"), 14, Ink.TEXT), 0, -2, 1);
-    k.add(r, k.slider(T.s("Strength over the picture"), 15, 100, s.p.getInt("forca", 62), (v, done) -> {
+    k.add(r, k.slider(T.s("Strength over the picture"), 15, 100, s.strength(), (v, done) -> {
       s.pad.strength(v / 100f);
-      if (done) s.p.edit().putInt("forca", v).commit();
+      if (done) s.p.edit().putInt(s.free ? "forca-livre" : "forca", v).commit();
     }), 0, 46, 1.2f);
     k.put(c, r);
     if (s.m.disc() && s.feel.there() && Feel.games(s))
       k.setting(c, null, T.s("Controller that shakes"), T.s("Only for this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("Controller that shakes"), s.p.getBoolean("dual-" + s.id, true), yes -> {
         s.p.edit().putBoolean("dual-" + s.id, yes).commit();
-        shaken();
+        s.shaken();
       }));
     if (s.m.disc())
       k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
         s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
-        shaken();
+        s.shaken();
       }));
-    if (s.m == Machine.MD)
+    if (s.m == Machine.MD && !(s.free && s.plan != null)) // The one of this game already says how many it has.
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
         s.p.edit().putBoolean("seis-" + s.id, yes).commit();
@@ -496,16 +511,54 @@ final class Menu {
   private void touch() {
     show(this::touch, false);
     head(T.s("Feel of the buttons"));
-    new Touch(k, page, s.m, s.feel, this::shaken);
+    new Touch(k, page, s.m, s.feel, s::shaken);
   }
 
-  /** Which controller the game finds: the one with motors and sticks, or the plain one. */
-  private void shaken() {
-    if (!s.m.disc()) return;
-    Look.tell(s, s.wishes);
-    s.loop.post(() -> {
-      for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, s.wishes.get(key));
-    });
+  /** Of the ones that float: where the thumbs are, their names, and the stick. */
+  private void floating(LinearLayout c) {
+    if (s.plan != null && s.plan.ours) {
+      k.gap(c, 11);
+      k.put(c, k.button(T.s("What each button does"), "info", Kit.SECOND, () -> maker().came(s.plan, true)));
+    }
+    k.gap(c, 11);
+    k.put(c, k.button(T.s("Adjust to my hands"), "touch", Kit.SECOND, () -> hands(() -> {
+      open();
+      controller();
+    })));
+    k.gap(c, 5);
+    k.put(c, k.text(T.s("You touch where your thumbs rest, and the buttons go around them."), 13, Ink.MUTED));
+    if (s.plan != null) {
+      k.gap(c, 13);
+      k.put(c, k.text(T.s("Names on the buttons"), 14, Ink.TEXT));
+      k.gap(c, 7);
+      k.put(c, choices(new String[] {T.s("Until I learn"), T.s("Always"), T.s("Never")}, s.p.getInt("nomes", 0), n -> {
+        s.p.edit().putInt("nomes", n).commit();
+        again();
+      }));
+      k.gap(c, 6);
+    }
+    k.setting(c, null, T.s("The stick comes to the finger"), T.s("It appears where the left thumb touches. Turned off, it stays still in its place."), k.flip(T.s("The stick comes to the finger"), !s.p.getBoolean("alavanca-parada", false), yes -> {
+      s.p.edit().putBoolean("alavanca-parada", !yes).commit();
+      s.arrange();
+    }));
+    k.setting(c, null, T.s("Floating in all the games"), T.s("Also in the ones that you open from now on."), k.flip(T.s("Floating in all the games"), "livre".equals(s.p.getString("estilo", "")), yes -> s.p.edit().putString("estilo", yes ? "livre" : "").commit()));
+  }
+
+  private void style(boolean free) {
+    if (s.free == free) return;
+    s.floats(free);
+    again();
+  }
+
+  private Maker maker() {
+    return new Maker(s, () -> {
+      if (on()) controller();
+    }, this::play, () -> hands(this::play));
+  }
+
+  private void hands(Runnable end) {
+    close();
+    new Grip(s, end).open();
   }
 
   /** A material, as it is: a corner of the body with two buttons. */
@@ -650,6 +703,7 @@ final class Menu {
       {"rewind", T.s("Made a mistake?"), T.s("Hold ⏪ and time goes back. Let go and go on from there.")},
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
+      {"assistant", T.s("Buttons made for this game"), T.s("In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},
       {"pad", T.s("Your own controller"), T.s("Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.")}

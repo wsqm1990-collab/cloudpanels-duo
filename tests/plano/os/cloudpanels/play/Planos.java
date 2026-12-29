@@ -1,0 +1,344 @@
+package os.cloudpanels.play;
+
+import android.content.SharedPreferences;
+import java.nio.file.*;
+import java.util.*;
+import org.json.*;
+import os.cloudpanels.reader.Oracle;
+
+/**
+ * O controle de cada jogo: o que se pede à IA, o que se aproveita do que ela responde, e onde cada botão fica, com as medidas do
+ * Tab 3. Uso: Planos pasta-de-saída controles.json
+ */
+public final class Planos {
+  private static int certos, falhas;
+
+  private static void ve(String nome, Object veio, Object devia) {
+    boolean ok = String.valueOf(veio).equals(String.valueOf(devia));
+    if (ok) certos++;
+    else {
+      falhas++;
+      System.out.println("FALHA " + nome + "\n   veio  " + veio + "\n   devia " + devia);
+    }
+  }
+
+  private static void certo(String nome, boolean ok, Object como) {
+    if (ok) certos++;
+    else {
+      falhas++;
+      if (falhas < 40) System.out.println("FALHA " + nome + ": " + como);
+    }
+  }
+
+  private static String botao(String rotulo, String sinal, String aperta, String resto) {
+    return "{\"label\":\"" + rotulo + "\",\"does\":\"faz\",\"sign\":\"" + sinal + "\",\"press\":\"" + aperta + "\"" + (resto.isEmpty() ? "" : "," + resto) + "}";
+  }
+
+  private static Plan le(Machine m, boolean six, String topo, String... botoes) throws JSONException {
+    return Plan.read(new JSONObject("{" + (topo.isEmpty() ? "" : topo + ",") + "\"buttons\":[" + String.join(",", botoes) + "]}"), m, six);
+  }
+
+  private static String diz(Plan p, Machine m) {
+    if (p == null) return "nada";
+    StringBuilder s = new StringBuilder();
+    for (Plan.Deed d : p.deeds) s.append(s.length() > 0 ? " | " : "").append(d.label).append('/').append(d.sign).append('/').append(Plan.told(m, p.six, d)).append(d.stays ? "/fica" : "").append(d.left ? "/esq" : "").append(d.reach);
+    return s.toString();
+  }
+
+  public static void main(String[] a) throws Exception {
+    respostas();
+    pedido(a[0]);
+    lugares();
+    prontos(a[1]);
+    System.out.println(certos + " certos, " + falhas + " falhas");
+    if (falhas > 0) System.exit(1);
+  }
+
+  // ---- O que ela responde ----------------------------------------------------------------------------------------
+
+  private static void respostas() throws Exception {
+    Machine s = Machine.SNES, md = Machine.MD, ps = Machine.PS1;
+    ve("um jogo de conversar", diz(le(s, false, "\"full_push\":\"B\",\"stick\":\"8\"", botao("Falar", "talk", "A", "\"reach\":\"main\""), botao("Fugir", "exit", "L+R", "\"reach\":\"far\""), botao("Menu", "menu", "X", "\"reach\":\"near\""), botao("Mapa", "map", "SELECT", ""), botao("Pausar", "pause", "START", "")), s),
+        "Falar/talk/A0 | Menu/menu/X1 | Fugir/exit/L + R1 | Mapa/map/SELECT1 | Pausar/pause/START1");
+    ve("quem anda até o fim corre", le(s, false, "\"full_push\":\"B\"", botao("Falar", "talk", "A", "")).far, 1 << Machine.B);
+    ve("para o lado não é correr", le(s, false, "\"full_push\":\"RIGHT\"", botao("Falar", "talk", "A", "")).far, 0);
+    ve("dois botões para correr", le(s, false, "\"full_push\":\"Y+B\"", botao("Falar", "talk", "A", "")).far, 1 << Machine.B | 1 << Machine.Y);
+    ve("um botão que não existe", diz(le(s, false, "", botao("Voar", "fly", "Z", ""), botao("Pular", "jump", "B", "")), s), "Pular/jump/B0");
+    ve("nenhum botão que exista", le(s, false, "", botao("Voar", "fly", "L3", "")), null);
+    ve("só o de começar", diz(le(s, false, "", botao("Começar", "play", "START", "")), s), "Começar/play/START0");
+    ve("só os do meio", diz(le(s, false, "", botao("Trocar", "swap", "SELECT", ""), botao("Começar", "play", "START", "")), s), "Começar/play/START0 | Trocar/swap/SELECT1");
+    ve("sem botões", le(s, false, ""), null);
+    ve("o mesmo duas vezes", diz(le(s, false, "", botao("Pular", "jump", "B", ""), botao("Saltar", "jump", "b", "")), s), "Pular/jump/B0");
+    ve("um desenho que não existe", diz(le(s, false, "", botao("Pular", "salto", "B", "")), s), "Pular//B0");
+    ve("sem nome e sem desenho", diz(le(s, false, "", botao("", "", "L+A", "")), s), "L + A//L + A0");
+    ve("um nome comprido demais", le(s, false, "", botao("Golpe especial giratório", "special", "B", "")).deeds.get(0).label, "Golpe especial");
+    ve("um nome de uma palavra só", le(s, false, "", botao("Superhipermegagolpe", "special", "B", "")).deeds.get(0).label, "Superhipermega");
+    ve("letras de outra linha", le(s, false, "", "{\"label\":\"A\\nB\\u0007\\tC\",\"press\":\"B\"}").deeds.get(0).label, "A B C");
+    ve("nulos", diz(le(s, false, "\"game\":null,\"tip\":null,\"color\":null", "{\"label\":null,\"does\":null,\"sign\":null,\"press\":\"B\",\"mode\":null}"), s), "B//B0");
+    ve("o que não é botão", diz(le(s, false, "", "3", "\"x\"", "null", botao("Pular", "jump", "B", "")), s), "Pular/jump/B0");
+    ve("ligar e desligar, e a mão esquerda", diz(le(ps, false, "", botao("Atirar", "shoot", "CROSS", "\"reach\":\"main\""), botao("Mirar", "aim", "R1", "\"mode\":\"toggle\",\"hand\":\"left\"")), ps), "Atirar/shoot/✕0 | Mirar/aim/R1/fica/esq1");
+    ve("os nomes do PlayStation", diz(le(ps, false, "", botao("a", "", "square+triangle", ""), botao("b", "", "Circle", ""), botao("c", "", "L2 + R2", "")), ps), "a//□ + △0 | b//○1 | c//L2 + R21");
+    Plan golpe = le(s, false, "", botao("Soco", "punch", "Y", ""), botao("Bola", "fire", "DOWN, DOWN+FORWARD, FORWARD+Y", "\"mode\":\"sequence\""), botao("Rajada", "shoot", "B", "\"mode\":\"turbo\""));
+    ve("um golpe em sequência e um turbo", diz(golpe, s), "Soco/punch/Y0 | Bola/fire/↓  ↘  → + Y1 | Rajada/shoot/B »1");
+    ve("o golpe para os dois lados, e o turbo", golpe.chains().size(), 3);
+    ve("para a esquerda", golpe.chains().get(1).told(s, false), "↓   ↙   ← + Y");
+    ve("quem vem depois dos dele", golpe.at(golpe.deeds.get(1), 5) + " " + golpe.at(golpe.deeds.get(2), 5), "5 7");
+    ve("o turbo é rápido", golpe.chains().get(2).way + " " + golpe.chains().get(2).pace, Combo.AGAIN + " 0");
+    ve("seis botões do Mega", diz(le(md, true, "", botao("Chute", "kick", "C", ""), botao("Soco", "punch", "X", "")), md), "Chute/kick/C0 | Soco/punch/X1");
+    ve("três botões do Mega", diz(le(md, false, "", botao("Chute", "kick", "C", ""), botao("Soco", "punch", "X", "")), md), "Chute/kick/C0");
+    ve("o Atari", diz(le(Machine.ATARI, false, "", botao("Atirar", "shoot", "FIRE", ""), botao("Começar", "play", "RESET", "")), Machine.ATARI), "Atirar/shoot/●0 | Começar/play/RESET1");
+    ve("a cor", Integer.toHexString(le(s, false, "\"color\":\"#203040\"", botao("a", "", "B", "")).color), "ff78b4f0");
+    ve("uma cor sem cor", Integer.toHexString(le(s, false, "\"color\":\"#808080\"", botao("a", "", "B", "")).color), "fff2f5f9");
+    ve("uma cor que não é", le(s, false, "\"color\":\"azul\"", botao("a", "", "B", "")).color, Plan.PLAIN);
+    ve("a alavanca de verdade, só no PlayStation", le(ps, false, "\"analog\":true", botao("a", "", "CROSS", "")).analog + " " + le(s, false, "\"analog\":true", botao("a", "", "B", "")).analog, "true false");
+    ve("só quatro lados", le(s, false, "\"stick\":\"4\"", botao("a", "", "B", "")).four, true);
+    // Perto e longe: um só debaixo do polegar, cinco em volta, e os outros depois.
+    String[] muitos = new String[16];
+    String[] nomes = {"Y", "B", "A", "X", "L", "R", "L+A", "L+B", "L+X", "L+Y", "R+A", "R+B", "R+X", "R+Y", "Y+B", "A+X"};
+    for (int i = 0; i < 16; i++) muitos[i] = botao("n" + i, "", nomes[i], "\"reach\":\"" + (i == 7 ? "main" : i < 5 ? "far" : "near") + "\"");
+    Plan p = le(s, false, "", muitos);
+    StringBuilder o = new StringBuilder();
+    for (Plan.Deed d : p.deeds) o.append(d.label).append(':').append(d.reach).append(' ');
+    ve("quem fica perto", o.toString().trim(), "n7:0 n5:1 n6:1 n8:1 n9:1 n10:1 n11:2 n12:2 n13:2 n14:2 n15:2 n0:2");
+    p = le(s, false, "", botao("a", "", "Y", "\"hand\":\"left\""), botao("b", "", "B", "\"hand\":\"left\""), botao("c", "", "A", "\"hand\":\"left\""), botao("d", "", "X", "\"hand\":\"left\""), botao("e", "", "L", "\"hand\":\"left\""));
+    ve("tudo na mão esquerda", diz(p, s), "a//Y0 | e//L1 | b//B/esq1 | c//A/esq1 | d//X/esq1");
+    // O que se guarda volta igual.
+    for (Plan x : new Plan[] {golpe, p, le(ps, false, "\"known\":\"partly\",\"full_push\":\"SQUARE\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"analog\":true,\"stick\":\"4\"", botao("Mirar", "aim", "R1+L2", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "CROSS", ""))}) {
+      Machine m = x == golpe || x == p ? s : ps;
+      JSONObject w = new JSONObject(x.write(m).toString());
+      Plan y = Plan.read(w, m, false);
+      ve("guardar e voltar", y.write(m).toString(), x.write(m).toString());
+      ve("guardar e voltar, os botões", diz(y, m), diz(x, m));
+    }
+    SharedPreferences pr = new SharedPreferences();
+    Plan.save(pr, "jogo", s, golpe);
+    ve("nas preferências", diz(Plan.load(pr, "jogo", s), s), diz(golpe, s));
+    ve("noutro jogo não há", Plan.load(pr, "outro", s), null);
+    Plan.save(pr, "jogo", s, null);
+    ve("apagado", Plan.load(pr, "jogo", s), null);
+    pr.edit().putString("plano-ruim", "{isto não é nada");
+    ve("estragado", Plan.load(pr, "ruim", s), null);
+    // Milhares de respostas sorteadas: nenhuma derruba, e nenhuma passa do que cabe.
+    Random z = new Random(7);
+    String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "R2", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "FIRE", "SQUARE", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
+    List<String> sinais = new ArrayList<>(Signs.names());
+    for (int i = 0; i < 30000; i++) {
+      Machine m = Machine.values()[z.nextInt(Machine.values().length)];
+      String[] b = new String[z.nextInt(24)];
+      for (int k = 0; k < b.length; k++) {
+        StringBuilder t = new StringBuilder();
+        for (int n = z.nextInt(9); n > 0; n--) t.append(pecas[z.nextInt(pecas.length)]).append(z.nextInt(3) == 0 ? "+" : z.nextInt(5) == 0 ? "," : "");
+        b[k] = botao("r" + k, z.nextBoolean() ? sinais.get(z.nextInt(sinais.size())) : "?", t.toString(), "\"reach\":\"" + new String[] {"main", "near", "far", "x"}[z.nextInt(4)] + "\",\"hand\":\"" + (z.nextInt(4) == 0 ? "left" : "right") + "\",\"mode\":\"" + new String[] {"hold", "toggle", "turbo", "sequence", ""}[z.nextInt(5)] + "\"");
+      }
+      Plan q = le(m, z.nextBoolean() && m == Machine.MD, "\"full_push\":\"" + pecas[z.nextInt(pecas.length)] + "\"", b);
+      if (q == null) continue;
+      int redondos = 0, primeiros = 0, perto = 0, esquerda = 0;
+      for (Plan.Deed d : q.deeds) {
+        if (Plan.middle(m, q.six, d) && d.reach != 0) continue;
+        redondos++;
+        if (d.reach == 0) primeiros++;
+        else if (d.left) esquerda++;
+        else if (d.reach == 1) perto++;
+      }
+      certo("sorteio", redondos >= 1 && redondos <= Plan.MOST && primeiros == 1 && perto <= Plan.NEAR && esquerda <= 3 && q.chains().size() <= 8, redondos + " " + primeiros + " " + perto + " " + esquerda + " " + q.chains().size());
+    }
+  }
+
+  // ---- O que se pede a ela ------------------------------------------------------------------------------------------
+
+  private static void pedido(String pasta) throws Exception {
+    Files.createDirectories(Paths.get(pasta));
+    for (Machine m : Machine.values()) {
+      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90);
+      Oracle.answer = "Aqui está: {\"game\":\"\",\"known\":\"no\",\"buttons\":[{\"label\":\"Pular\",\"press\":\"" + Plan.name(m.face(false)[0]) + "\",\"sign\":\"jump\"}]} pronto";
+      Oracle.refuses = m == Machine.NES ? 1 : 0;
+      Plan p = Sage.ask(null, g, null, m == Machine.SNES ? "um botão para \"fugir\"" : "");
+      ve("a resposta com palavras em volta", p.deeds.get(0).label + " " + p.known + " " + p.game, "Pular 0 O \"Jogo\"");
+      JSONObject b = Oracle.asked;
+      JSONArray c = b.getJSONArray("messages").getJSONObject(0).getJSONArray("content");
+      ve("a foto e as palavras", c.length() + " " + c.getJSONObject(0).getString("type") + " " + c.getJSONObject(1).getString("type"), "2 image text");
+      String t = c.getJSONObject(1).getString("text");
+      Files.write(Paths.get(pasta, m.id + ".txt"), t.getBytes("UTF-8"));
+      Files.write(Paths.get(pasta, m.id + ".json"), b.toString().getBytes("UTF-8"));
+      ve("a forma da resposta", b.optJSONObject("output_config") != null, m != Machine.NES);
+      for (Machine.Knob k : Plan.knobs(m, m == Machine.MD)) certo("os botões do console", t.contains(Plan.name(k)), m + " " + k.name);
+      for (String n : Signs.names()) certo("os desenhos", t.contains(n), n);
+      certo("as medidas do Tab 3", t.contains("Samsung Galaxy Tab 3 7.0") && t.contains("154 x 90 mm") && t.contains("17 mm") && t.contains("17 mm away") && t.contains("29 mm away"), t);
+      certo("o que ele pediu", t.contains("um botão para 'fugir'") == (m == Machine.SNES), t);
+      if (m == Machine.NES) continue;
+      JSONObject f = b.getJSONObject("output_config").getJSONObject("format").getJSONObject("schema");
+      fechada(f, "raiz");
+    }
+    Oracle.answer = "não sei";
+    try {
+      Sage.ask(null, new Sage.Game(Machine.NES, false, "x", "", null, 200, 120), null, "");
+      ve("uma resposta que não serve", "passou", "ia-vazia");
+    } catch (java.io.IOException e) {
+      ve("uma resposta que não serve", e.getMessage(), "ia-vazia");
+    }
+    certo("sem foto, só palavras", Oracle.asked.getJSONArray("messages").getJSONObject(0).getJSONArray("content").length() == 1, "");
+    certo("noutro aparelho, não se fala do Tab 3", !Oracle.asked.toString().contains("Tab 3"), "");
+  }
+
+  /** O que a API exige: todos os campos pedidos, e nenhum outro. */
+  private static void fechada(JSONObject o, String onde) throws JSONException {
+    if ("array".equals(o.optString("type"))) {
+      fechada(o.getJSONObject("items"), onde + "[]");
+      return;
+    }
+    if (!"object".equals(o.optString("type"))) {
+      certo("um campo simples", o.optString("type").matches("string|boolean"), onde + " " + o);
+      return;
+    }
+    JSONObject p = o.getJSONObject("properties");
+    Set<String> pedidos = new TreeSet<>(), ha = new TreeSet<>();
+    JSONArray r = o.getJSONArray("required");
+    for (int i = 0; i < r.length(); i++) pedidos.add(r.getString(i));
+    for (Iterator<String> i = p.keys(); i.hasNext(); ) ha.add(i.next());
+    ve("todos os campos em " + onde, pedidos, ha);
+    ve("fechado em " + onde, String.valueOf(o.toString().contains("\"additionalProperties\":false")), "true");
+    for (String k : ha) fechada(p.getJSONObject(k), onde + "." + k);
+  }
+
+  // ---- Onde cada um fica ---------------------------------------------------------------------------------------------------
+
+  /** Quantos milímetros tem um ponto da tela do Tab 3. */
+  private static final double MM = 25.4 / 170;
+
+  private static Plan tantos(Machine m, boolean six, int direita, int esquerda, boolean meio) {
+    Plan p = new Plan();
+    p.six = six;
+    int n = 0;
+    for (int bits = 1; n < direita + esquerda; bits++) {
+      if (Integer.bitCount(bits) > 3 || (bits & (15 << Machine.UP | 1 << Machine.START | 1 << Machine.SELECT)) != 0) continue;
+      Plan.Deed d = new Plan.Deed();
+      d.label = "b" + n;
+      d.steps.add(bits);
+      d.left = n >= direita;
+      d.reach = n == 0 ? 0 : n > 5 ? 2 : 1;
+      p.deeds.add(d);
+      n++;
+    }
+    p.settle();
+    if (meio)
+      for (Machine.Knob k : m.middle(six)) {
+        Plan.Deed d = new Plan.Deed();
+        d.label = k.name;
+        d.steps.add(1 << k.bit);
+        p.deeds.add(d);
+      }
+    return p;
+  }
+
+  private static void lugares() {
+    Random z = new Random(3);
+    double pior = 99, longe = 0, borda = 0;
+    int vezes = 0;
+    for (Machine m : Machine.values())
+      for (int six = 0; six < (m == Machine.MD ? 2 : 1); six++)
+        for (int land = 0; land < 2; land++)
+          for (int direita = 1; direita <= Plan.MOST; direita++)
+            for (int esquerda = 0; esquerda <= Math.min(3, Plan.MOST - direita); esquerda++)
+              for (int mao = 0; mao < 9; mao++) {
+                float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, aspecto = new float[] {4 / 3f, 1.5f, 10 / 9f}[z.nextInt(3)], top = land == 1 ? 0 : 34 + Math.min(568 / aspecto, 471) + 50;
+                float[] maos = mao == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
+                Plan p = tantos(m, six == 1, direita, esquerda, z.nextBoolean());
+                Layout l = new Layout(m, land == 1, six == 1, w, h, top, new ArrayList<>(), true, p, "j", maos);
+                String onde = m + (land == 1 ? " deitado " : " em pé ") + direita + "+" + esquerda + " mãos " + Arrays.toString(maos);
+                Layout.Key casa = null;
+                for (Layout.Key k : l.keys) if (k.first) casa = k;
+                certo("há um principal", casa != null, onde);
+                vezes++;
+                for (Layout.Key k : l.keys) {
+                  if (!k.on) continue;
+                  float x = k.x * w, y = k.y * h, r = k.size / 2;
+                  if (k.kind != Layout.STICK) certo("inteiro na tela", x - r >= -.5 && x + r <= w + .5 && y - r >= (land == 1 ? -.5 : top - 1) && y + r <= h + .5, onde + " " + k.name + " " + x + "," + y + " r" + r);
+                  if (k.kind == Layout.ROUND) {
+                    certo("do tamanho de um dedo", k.size * MM >= 10.5, onde + " " + k.size * MM);
+                    double d = Math.hypot(x - casa.x * w, y - casa.y * h) * MM;
+                    if (!k.deed.left) {
+                      certo("ao alcance do polegar", d <= (k.deed.reach < 2 ? 16.9 : 29.2), onde + " " + k.name + " " + d);
+                      longe = Math.max(longe, d);
+                      if (mao == 0) borda = Math.max(borda, (w - x) * MM);
+                    } else certo("ao alcance da outra mão", x < w * .56, onde + " " + x);
+                    if (land == 1 && mao == 0 && k.deed.reach < 2) certo("nem no alto nem no canto de baixo", y > h * .25 && y < h * .86, onde + " " + k.name + " " + y);
+                  }
+                  for (Layout.Key o : l.keys) {
+                    if (o == k || !o.on) continue;
+                    double vao = Math.hypot(x - o.x * w, y - o.y * h) - r - o.size / 2;
+                    pior = Math.min(pior, vao);
+                    certo("nenhum sobre o outro", vao >= 2, onde + ": " + k.id + " e " + o.id + " " + vao);
+                  }
+                }
+              }
+    System.out.printf(Locale.US, "  %d arrumações; o menor vão entre dois botões: %.1f mm; o mais longe do polegar: %.1f mm; o mais longe da borda: %.1f mm%n", vezes, pior * MM, longe, borda);
+    // As letras que flutuam, onde ele disse que estão as mãos.
+    for (Machine m : Machine.values())
+      for (int land = 0; land < 2; land++)
+        for (int mao = 0; mao < 60; mao++) {
+          float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
+          float[] maos = mao == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
+          Layout l = new Layout(m, land == 1, false, w, h, top, new ArrayList<>(), true, null, "j", maos);
+          for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) certo("as letras inteiras na tela", k.x * w - k.size / 2 >= -1 && k.x * w + k.size / 2 <= w + 1 && k.y * h + k.size / 2 <= h + 1 && k.y * h - k.size / 2 >= top - 1, m + " " + land + " " + Arrays.toString(maos) + " " + k.name + " " + k.x * w + "," + k.y * h);
+        }
+    // Os que ele criou entram sem subir em cima dos outros; e um botão a mais não desmancha o que ele arrumou.
+    for (int land = 0; land < 2; land++) {
+      float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
+      List<Combo> dele = new ArrayList<>();
+      for (int i = 0; i < 3; i++) {
+        Combo c = new Combo("c" + i);
+        c.steps.add(3 << i);
+        c.only = i < 2;
+        dele.add(c);
+      }
+      SharedPreferences pr = new SharedPreferences();
+      Layout l = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 5, 0, true), "j", null);
+      ve("o combo de todos os jogos espera ser chamado", l.get("c0").on + " " + l.get("c2").on, "true false");
+      livre(l, w, h, "com combos dele");
+      Layout.Key k = l.get(l.plan.deeds.get(1).id());
+      k.x = .47f;
+      k.y = land == 1 ? .3f : .93f;
+      l.save(pr);
+      Layout n = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true), "j", null);
+      n.load(pr);
+      ve("o que ele mudou de lugar fica", Math.round(n.get(k.id).x * 100) + " " + Math.round(n.get(k.id).y * 100), land == 1 ? "47 30" : "47 93");
+      livre(n, w, h, "com mais quatro da IA");
+      Layout.forgetAll(pr, "j");
+      ve("esquecer os lugares", pr.getAll().size(), 0);
+    }
+  }
+
+  private static void livre(Layout l, float w, float h, String onde) {
+    for (Layout.Key k : l.keys)
+      for (Layout.Key o : l.keys) {
+        if (o == k || !o.on || !k.on || k.kind == Layout.PILL || o.kind == Layout.PILL) continue;
+        double vao = Math.hypot((k.x - o.x) * w, (k.y - o.y) * h) - k.size / 2 - o.size / 2;
+        certo("nenhum sobre o outro, " + onde, vao >= 1, k.id + " e " + o.id + " " + vao);
+      }
+  }
+
+  // ---- Os que vêm com o app ---------------------------------------------------------------------------------------------------
+
+  private static void prontos(String arquivo) throws Exception {
+    if (!Files.exists(Paths.get(arquivo))) return;
+    JSONObject o = new JSONObject(new String(Files.readAllBytes(Paths.get(arquivo)), "UTF-8"));
+    int n = 0;
+    for (Iterator<String> i = o.keys(); i.hasNext(); ) {
+      String k = i.next();
+      Machine m = Machine.named(k);
+      JSONObject q = o.getJSONObject(k);
+      Plan p = Plan.read(q, m, q.optBoolean("six_buttons"));
+      certo("pronto: " + k, p != null && p.deeds.size() == q.getJSONArray("buttons").length() && p.known == Plan.WELL, diz(p, m));
+      Set<String> desenhos = new HashSet<>();
+      int usados = 0;
+      for (Plan.Deed d : p.deeds) {
+        certo("com desenho: " + k, !d.sign.isEmpty() && desenhos.add(d.sign), d.label);
+        certo("com nome curto: " + k, !d.label.isEmpty() && d.label.replaceAll("~\\d$", "").length() <= 10, d.label);
+        for (int b : d.steps) usados |= b;
+      }
+      System.out.println("  " + k + ": " + diz(p, m));
+      n++;
+    }
+    System.out.println("  " + n + " jogos com o seu controle pronto");
+  }
+}

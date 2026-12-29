@@ -110,6 +110,11 @@ public final class T {
     return n > 2 && en.charAt(n - 2) == '~' && Character.isDigit(en.charAt(n - 1)) ? en.substring(0, n - 2) : en;
   }
 
+  /** The same, of words that are not in the code but in a file of the app, where ci/lingua.py looks for them too. */
+  public static String of(String en) {
+    return en.isEmpty() ? en : s(en);
+  }
+
   /** With {0}, {1}… in the place of what changes; {{ is a {. */
   public static String s(String en, Object... with) {
     String t = s(en);

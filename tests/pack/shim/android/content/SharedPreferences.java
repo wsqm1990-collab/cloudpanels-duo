@@ -28,6 +28,15 @@ public class SharedPreferences {
       return this;
     }
 
+    public Editor remove(String k) {
+      m.remove(k);
+      return this;
+    }
+
+    public boolean commit() {
+      return true;
+    }
+
     public void apply() {}
   }
 }

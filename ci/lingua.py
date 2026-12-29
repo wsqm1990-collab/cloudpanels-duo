@@ -55,6 +55,11 @@ def do_codigo():
                 continue
             k = json.loads(s.group(1))
             out.setdefault(k, (onde, s.group(2) == ','))
+    # O que está escrito nos botões dos jogos que vêm no app.
+    for jogo, c in json.load(open(f'{RAIZ}/assets/jogos/controles.json', encoding='utf-8')).items():
+        for x in [c['tip'], c['full_push_label']] + [b[k] for b in c['buttons'] for k in ('label', 'does')]:
+            if x:
+                out.setdefault(x, (jogo, False))
     return out
 
 
