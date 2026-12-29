@@ -104,7 +104,7 @@ def passos(passo):
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
-        espera('Novo: botões desenhados, e você escolhe como andar', 15, exato=True)
+        espera('Novo: você escolhe como andar', 15, exato=True)
         time.sleep(5)
         foto('novidade-andar')
         toca('Ver a estante', exato=True, depois=1.5)

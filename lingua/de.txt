@@ -2948,8 +2948,8 @@ Begins again	Beginnt von vorn
 Controller: stick on the left; on the right,	Controller: Stick links; rechts,
 Where do your thumbs rest?	Wo liegen deine Daumen?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Halte das Tablet so, wie du spielst, hochkant oder quer, und tippe dahin, wo jeder Daumen liegt. Die Knöpfe ordnen sich darum herum an. Das machst du nur einmal.
-New: drawn buttons, and you choose how to walk	Neu: gezeichnete Knöpfe, und du wählst, wie du dich bewegst
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Die Knöpfe für jedes Spiel sind jetzt farbige Zeichnungen. Und zum Bewegen wählst du in jedem Spiel: das Steuerkreuz, den Stick an seinem festen Platz oder beide. Auf der PlayStation ist es ein echter Stick: Drück ihn nur wenig, und es geht langsam.
+New: you choose how to walk	Neu: Du wählst, wie du dich bewegst
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	In jedem Spiel wählst du, wie du dich bewegst: mit dem Steuerkreuz, mit dem Stick, der an seinem Platz bleibt, oder mit beiden. Auf der PlayStation ist es ein echter Stick: ein wenig drücken für langsam, ganz durch zum Rennen.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Hochkant hat das Tablet Knöpfe, die einsinken und unter dem Daumen vibrieren. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, womit du dich bewegst, mit Steuerkreuz, Stick oder beiden, und wo jeder Knopf sitzt.
 To walk	Zum Bewegen
 Both	Beide
@@ -2975,3 +2975,4 @@ The ship shoots by itself: you only aim it, with the left thumb.	Das Schiff schi
 Left and right choose the pair of powers.	Links und rechts wählen das Paar der Kräfte.
 Flies to where you point	Schießt dorthin, wohin du zeigst
 Push the numbers to one side: two that are the same become one.	Schieb die Zahlen zu einer Seite: Zwei gleiche werden eine.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Unter Controller wählst du das Steuerkreuz, den Stick oder beide, für dieses Spiel oder für alle. In einem PlayStation-Spiel, das für den Stick gemacht ist, geht es bei leichtem Druck langsam.

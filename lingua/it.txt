@@ -2948,8 +2948,8 @@ Begins again	Ricomincia
 Controller: stick on the left; on the right,	Controller: levetta a sinistra; a destra,
 Where do your thumbs rest?	Dove riposano i tuoi pollici?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tieni il tablet come quando giochi, in piedi o sdraiato, e tocca dove cade ogni pollice. I pulsanti si sistemano intorno. Basta una volta sola.
-New: drawn buttons, and you choose how to walk	Novità: pulsanti disegnati, e scegli tu come muoverti
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	I pulsanti creati per ogni gioco ora sono disegni a colori. E per muoverti scegli in ogni gioco: la croce, la levetta ferma al suo posto, o tutte e due. Sulla PlayStation è una levetta vera: spingila poco per andare piano.
+New: you choose how to walk	Novità: scegli tu come muoverti
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	In ogni gioco scegli come muoverti: con la croce, con la levetta, che resta ferma al suo posto, o con tutte e due. Sulla PlayStation è una levetta vera: spingila poco per andare piano, e fino in fondo per correre.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Tieni il tablet in piedi e ha i pulsanti, che affondano e vibrano sotto il pollice. Mettilo di lato e il gioco occupa tutto lo schermo. Scegli tu come muoverti, con la croce, la levetta o tutte e due, e dove va ogni pulsante.
 To walk	Per muoverti
 Both	Tutte e due
@@ -2975,3 +2975,4 @@ The ship shoots by itself: you only aim it, with the left thumb.	La nave spara d
 Left and right choose the pair of powers.	Sinistra e destra scelgono la coppia di poteri.
 Flies to where you point	Parte verso dove punti
 Push the numbers to one side: two that are the same become one.	Spingi i numeri da un lato: due uguali diventano uno.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	In Controller, scegli la croce, la levetta o tutte e due, in questo gioco o in tutti. In un gioco PlayStation fatto per la levetta, spingerla poco vuol dire andare piano.

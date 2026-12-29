@@ -100,7 +100,7 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: botões desenhados, e você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
+        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
             espera(x, 15, exato=True)
             assert not acha('Novo: botões que você sente'), textos()[:12]
             toca('Depois', exato=True)

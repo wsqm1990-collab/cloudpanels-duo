@@ -289,7 +289,7 @@ def passos(passo):
     def _():
         pausa()
         foto('menu-primeiro')
-        for nome, ver in (('Imagem', 'O jeito da imagem'), ('Controle', 'De que ele é feito'), ('Velocidade', 'Voltar no tempo'), ('Ajuda', 'Ele se salva sozinho'), ('Salvar', 'Lugar 1')):
+        for nome, ver in (('Imagem', 'O jeito da imagem'), ('Controle', 'Estilo dos botões'), ('Velocidade', 'Voltar no tempo'), ('Ajuda', 'Ele se salva sozinho'), ('Salvar', 'Lugar 1')):
             toca(nome, exato=True, depois=.8)
             espera(ver)
             foto('menu-' + nome.lower())
@@ -380,7 +380,7 @@ def passos(passo):
         espera('Mostrar', exato=True)
         foto('bancada-a-escondido')
         toca('Pronto', exato=True, depois=1)
-        espera('De que ele é feito')
+        espera('Estilo dos botões')
         for m in ('Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
             toca_rolando(m, exato=True, depois=.7)
             tecla(4, .5)

@@ -2948,8 +2948,8 @@ Begins again	Recommence
 Controller: stick on the left; on the right,	Manette : stick à gauche ; à droite,
 Where do your thumbs rest?	Où reposent vos pouces ?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tenez la tablette comme pour jouer, debout ou couchée, et touchez là où tombe chaque pouce. Les boutons se placent autour. Une seule fois suffit.
-New: drawn buttons, and you choose how to walk	Nouveau : des boutons dessinés, et vous choisissez comment vous déplacer
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Les boutons faits pour chaque jeu sont maintenant des dessins en couleur. Et pour vous déplacer, vous choisissez dans chaque jeu : la croix, le stick qui reste à sa place, ou les deux. Sur la PlayStation, c'est un vrai stick : poussez-le un peu pour aller lentement.
+New: you choose how to walk	Nouveau : vous choisissez comment vous déplacer
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	Dans chaque jeu, vous choisissez comment vous déplacer : avec la croix, avec le stick, qui reste à sa place, ou avec les deux. Sur la PlayStation, c'est un vrai stick : poussez-le un peu pour aller lentement, et à fond pour courir.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Tenez la tablette debout et elle a des boutons, qui s'enfoncent et vibrent sous le pouce. Couchez-la et le jeu prend tout l'écran. Vous choisissez comment vous déplacer, avec la croix, le stick ou les deux, et la place de chaque bouton.
 To walk	Pour vous déplacer
 Both	Les deux
@@ -2975,3 +2975,4 @@ The ship shoots by itself: you only aim it, with the left thumb.	Le vaisseau tir
 Left and right choose the pair of powers.	Gauche et droite choisissent la paire de pouvoirs.
 Flies to where you point	File là où vous pointez
 Push the numbers to one side: two that are the same become one.	Poussez les nombres d'un côté : deux pareils n'en font plus qu'un.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Dans Manette, choisissez la croix, le stick ou les deux, dans ce jeu ou dans tous. Dans un jeu PlayStation fait pour le stick, le pousser un peu fait avancer lentement.
