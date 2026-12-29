@@ -25,7 +25,7 @@ final class Net {
   static HttpURLConnection oracle() throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL("http://" + HOST + ":" + SYNC_PORT + "/ia").openConnection();
     c.setConnectTimeout(5000);
-    c.setReadTimeout(20000);
+    c.setReadTimeout(90000);
     c.setDoOutput(true);
     c.setRequestProperty("content-type", "application/json");
     return c;

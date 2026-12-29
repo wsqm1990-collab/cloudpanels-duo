@@ -135,7 +135,8 @@ final class Maker {
             if (s.isFinishing()) return;
             s.made = got;
             if (shut[0]) {
-              s.say(got != null ? T.s("The controller of this game is ready: it is in the menu, in Controller.") : why);
+              s.tell(got != null ? T.s("The controller of this game is ready: it is in the menu, in Controller.") : why);
+              page.run();
               return;
             }
             a.close();
@@ -187,11 +188,11 @@ final class Maker {
       a.go(T.s("Leave it"), null, Kit.GHOST, () -> s.made = null);
       k.gap(a.body, 6);
     }
-    for (Plan.Deed d : p.deeds) k.put(a.body, line(p, d.sign, d.label, d.about, Plan.told(s.m, p.six, d) + (d.stays ? "  ·  " + T.s("stays") : "")));
+    for (Plan.Deed d : p.deeds) k.put(a.body, line(p, d, d.sign, d.label, d.about, Plan.told(s.m, p.six, d) + (d.stays ? "  ·  " + T.s("stays") : "")));
     if (p.far != 0) {
       Plan.Deed d = new Plan.Deed();
       d.steps.add(p.far);
-      k.put(a.body, line(p, "run", p.farther.isEmpty() ? T.s("Run") : p.farther, T.s("Push the stick all the way."), Plan.told(s.m, p.six, d)));
+      k.put(a.body, line(p, d, "run", p.farther.isEmpty() ? T.s("Run") : p.farther, T.s("Push the stick all the way."), Plan.told(s.m, p.six, d)));
     }
     if (!p.tip.isEmpty()) {
       k.gap(a.body, 8);
@@ -230,9 +231,9 @@ final class Maker {
     a.show();
   }
 
-  private View line(Plan p, String sign, String label, String about, String told) {
+  private View line(Plan p, Plan.Deed d, String sign, String label, String about, String told) {
     LinearLayout r = k.pad(k.row(), 0, 6);
-    k.add(r, new Mark(p, sign, label), 46, 46);
+    k.add(r, new Mark(p, sign, label, d.strength), 46, 46);
     k.gap(r, 13);
     LinearLayout c = k.col();
     k.put(c, k.strong(label.isEmpty() ? told : label, 15.5f, Ink.TEXT));
@@ -253,9 +254,11 @@ final class Maker {
   private final class Mark extends View {
     private final Glass g;
     private final String sign, letters;
+    private final int strength;
 
-    Mark(Plan p, String sign, String letters) {
+    Mark(Plan p, String sign, String letters, int strength) {
       super(s);
+      this.strength = strength;
       g = new Glass(p.color);
       this.sign = sign;
       this.letters = letters.isEmpty() ? "" : letters.substring(0, 1);
@@ -264,7 +267,7 @@ final class Maker {
 
     protected void onDraw(Canvas c) {
       float w = Math.min(getWidth(), getHeight());
-      g.round(c, getWidth() / 2f, getHeight() / 2f, w, sign, letters, "", false, false, k.semi);
+      g.round(c, getWidth() / 2f, getHeight() / 2f, w, sign, letters, "", false, false, k.semi, strength);
     }
   }
 

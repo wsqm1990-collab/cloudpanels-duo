@@ -280,6 +280,8 @@ final class Layout {
    * points are fifteen millimetres: the first is 17 wide, the ones around it are 12 wide and 17 away, and the last ones, 11 and 29.
    */
   static final float NEAR = 112, FAR = 194, FIRST = 112, SECOND = 78, THIRD = 72, STICK_WIDE = 166;
+  /** In two rows, they are all of one size: with three in each one, and with two. */
+  static final float EQUAL = 84, EQUAL_FEW = 92;
   /** The thumb goes most easily to the inside, and a little up. */
   private static final float EASY = 157, FIRST_OF_ALL = 172;
 
@@ -311,15 +313,32 @@ final class Layout {
     void add(List<Plan.Deed> l, float far, float size, List<Float> turns) {
       for (int i = 0; i < l.size(); i++) {
         double a = Math.toRadians(turns.get(i));
-        float x = (float) Math.cos(a) * far, y = -(float) Math.sin(a) * far, r = size / 2;
-        deeds.add(l.get(i));
-        spots.add(new float[] {x, y, size});
-        left = Math.max(left, r - x);
-        right = Math.max(right, x + r);
-        up = Math.max(up, r - y);
-        down = Math.max(down, y + r);
+        add(l.get(i), (float) Math.cos(a) * far, -(float) Math.sin(a) * far, size);
       }
     }
+
+    void add(Plan.Deed d, float x, float y, float size) {
+      float r = size / 2;
+      deeds.add(d);
+      spots.add(new float[] {x, y, size});
+      left = Math.max(left, r - x);
+      right = Math.max(right, x + r);
+      up = Math.max(up, r - y);
+      down = Math.max(down, y + r);
+    }
+  }
+
+  /** Two rows of equal ones, the first ones above, each row going up to the outside, as the thumb does. */
+  private static List<float[]> rows(int n) {
+    List<float[]> l = new ArrayList<>();
+    int above = (n + 1) / 2;
+    float step = n < 5 ? 100 : 88;
+    for (int i = 0; i < n; i++) {
+      boolean up = i < above;
+      float x = ((up ? i : i - above) - ((up ? above : n - above) - 1) / 2f) * step;
+      l.add(new float[] {x, (up ? -50 : 50) - x * .32f, n < 5 ? EQUAL_FEW : EQUAL});
+    }
+    return l;
   }
 
   /** Between the two, or halfway when they do not leave any room. */
@@ -329,7 +348,8 @@ final class Layout {
 
   /**
    * One for each thing to do, in the order in which the thumb needs them: the first is large and right where the thumb rests, neither at
-   * the bottom nor in the corner, where it would have to bend; the next five are around it; and the others, around those.
+   * the bottom nor in the corner, where it would have to bend; the next five are around it; and the others, around those. Or two rows of
+   * equal ones, with the thumb in the middle of them.
    */
   private void fan() {
     float s = scale(), air = 5 * s;
@@ -338,9 +358,14 @@ final class Layout {
     for (Plan.Deed d : plan.deeds)
       if (d.reach == 0) first = d;
       else (Plan.middle(machine, six, d) ? small : d.left ? left : d.reach == 1 ? near : far).add(d);
-    Bunch hand = new Bunch(FIRST * s), other = new Bunch(STICK_WIDE * s);
-    hand.add(near, NEAR * s, SECOND * s, turns(near.size(), near.size() < 5 ? 48 : 45));
-    hand.add(far, FAR * s, THIRD * s, turns(far.size(), 24));
+    Bunch hand = new Bunch(plan.rows ? 0 : FIRST * s), other = new Bunch(STICK_WIDE * s);
+    if (plan.rows) {
+      List<float[]> at = rows(near.size());
+      for (int i = 0; i < at.size(); i++) hand.add(near.get(i), at.get(i)[0] * s, at.get(i)[1] * s, at.get(i)[2] * s);
+      hand.right += 24 * s; // Too close to the side of the screen, the thumb has to bend for the last ones.
+    } else hand.add(near, NEAR * s, SECOND * s, turns(near.size(), near.size() < 5 ? 48 : 45));
+    boolean few = plan.rows && near.size() < 5;
+    hand.add(far, (few ? 162 : FAR) * s, THIRD * s, turns(far.size(), few ? 28 : 24));
     // The other hand has the stick, and only reaches what is above it.
     other.add(left, 131 * s, THIRD * s, Arrays.asList(90f, 53f, 127f));
     // Where the thumbs are, but with room around for all of them, and without one hand over the other.
@@ -355,10 +380,11 @@ final class Layout {
       cx = Math.min(w - hand.right - air, cx + over - back);
     }
     put(new Key("alavanca", STICK, "", null, 0, 0), lx, ly, STICK_WIDE * s);
-    Key one = deed(first, ROUND);
-    one.first = true;
-    put(one, cx, cy, FIRST * s);
-    for (int i = 0; i < hand.deeds.size(); i++) put(deed(hand.deeds.get(i), ROUND), cx + hand.spots.get(i)[0], cy + hand.spots.get(i)[1], hand.spots.get(i)[2]);
+    if (first != null) put(deed(first, ROUND), cx, cy, FIRST * s).first = true;
+    for (int i = 0; i < hand.deeds.size(); i++) {
+      Key k = put(deed(hand.deeds.get(i), ROUND), cx + hand.spots.get(i)[0], cy + hand.spots.get(i)[1], hand.spots.get(i)[2]);
+      k.first = plan.rows && i < (near.size() + 1) / 2; // One row in the colour of the game, to tell it from the other.
+    }
     for (int i = 0; i < other.deeds.size(); i++) put(deed(other.deeds.get(i), ROUND), lx + other.spots.get(i)[0], ly + other.spots.get(i)[1], other.spots.get(i)[2]);
     // The ones of the app, and the ones of the middle of the console, go above, out of the way of the thumbs.
     int from = keys.size();
@@ -369,7 +395,7 @@ final class Layout {
       for (Plan.Deed q : small) if (q.steps.get(0) == 1 << m[i].bit) d = q;
       Key k = d != null ? deed(d, SMALL) : new Key("m" + i, SMALL, m[i].name, null, 1 << m[i].bit, 0);
       // The last one begins the game: without it many do not leave the first picture.
-      k.on = d != null || i == m.length - 1 && first.bits() != k.bits;
+      k.on = d != null || i == m.length - 1 && (first == null || first.bits() != k.bits);
       put(k, land ? w - 42 * s : i == m.length - 1 ? w - 46 * s : 46 * s, land ? (i == m.length - 1 ? 148 : 210) * s : top + 40 * s, 56 * s);
     }
     // With the hands high, the thumbs are where these were: they go to the nearest place along the edge.

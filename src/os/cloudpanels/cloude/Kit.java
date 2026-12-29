@@ -624,10 +624,20 @@ public final class Kit {
       c.drawCircle(at, y, k.dp(11), p);
     }
 
+    private float x0, y0;
+    private boolean held;
+
     public boolean onTouchEvent(MotionEvent e) {
       if (!isEnabled()) return false;
       int what = e.getActionMasked();
-      boolean done = what == MotionEvent.ACTION_UP || what == MotionEvent.ACTION_CANCEL;
+      boolean up = what == MotionEvent.ACTION_UP, done = up || what == MotionEvent.ACTION_CANCEL;
+      if (what == MotionEvent.ACTION_DOWN) {
+        x0 = e.getX();
+        y0 = e.getY();
+        held = !rolls();
+      } else if (!held && !done) held = Math.abs(e.getX() - x0) > Math.max(k.dp(8), Math.abs(e.getY() - y0));
+      // On a page that rolls, a finger that goes up or down only passes by: it takes the page along, and changes nothing here.
+      if (!held && !up) return true;
       getParent().requestDisallowInterceptTouchEvent(!done);
       if (what != MotionEvent.ACTION_CANCEL) {
         float edge = k.dp(12);
@@ -635,6 +645,11 @@ public final class Kit {
       }
       slid.to(now, done);
       return true;
+    }
+
+    private boolean rolls() {
+      for (ViewParent v = getParent(); v != null; v = v.getParent()) if (v instanceof ScrollView || v instanceof AbsListView) return true;
+      return false;
     }
   }
 

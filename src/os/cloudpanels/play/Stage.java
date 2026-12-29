@@ -313,6 +313,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** Which controller the game finds: the one with motors and sticks, or the plain one. */
   void shaken() {
     if (!m.disc()) return;
+    pad.gentle = free && p.getBoolean("alavanca-" + id, false);
     Look.tell(this, wishes);
     loop.post(() -> {
       for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, wishes.get(key));
@@ -521,6 +522,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land));
     l.load(p);
     pad.still = p.getBoolean("alavanca-parada", false);
+    pad.gentle = free && m.disc() && p.getBoolean("alavanca-" + id, false);
     pad.names = p.getInt("nomes", 0);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
@@ -625,6 +627,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   void say(String s) {
     say(s, true);
+  }
+
+  /** The same, also when the menu is over the game. */
+  void tell(String s) {
+    if (menu.on()) k.toast(s);
+    else say(s);
   }
 
   private void say(String s, boolean passes) {

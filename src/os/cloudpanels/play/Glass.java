@@ -8,6 +8,8 @@ import os.cloudpanels.cloude.Ink;
  * There is no console around them, only the game. Each one is painted once, to a picture of its own.
  */
 final class Glass {
+  /** The small words have their letters where they belong, and not each one on the nearest dot. */
+  private static final int SHARP = Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.LINEAR_TEXT_FLAG;
   /** The light of the one that is pressed, and of the first of them all. */
   final int color;
 
@@ -29,7 +31,7 @@ final class Glass {
     else {
       String sign = b.deed != null ? b.deed.sign : "";
       Glass g = b.combo != null && b.combo.color > 0 ? new Glass(Combo.COLORS[b.combo.color]) : this;
-      g.round(c, x, y, w, sign, b.name, named ? b.name : "", b.first || g != this, down, strong);
+      g.round(c, x, y, w, sign, b.name, named ? b.name : "", b.first || g != this, down, strong, b.deed != null ? b.deed.strength : 0);
     }
   }
 
@@ -47,20 +49,43 @@ final class Glass {
 
   // ---- The round ones -------------------------------------------------------------------------------------------
 
-  /** sign: the drawing; empty: the letters. name: what is written under the drawing; empty: nothing. first: the one of every moment. */
   void round(Canvas c, float x, float y, float size, String sign, String letters, String name, boolean first, boolean down, Typeface face) {
+    round(c, x, y, size, sign, letters, name, first, down, face, 0);
+  }
+
+  /**
+   * sign: the drawing; empty: the letters. name: what is written under the drawing; empty: nothing. first: the one of every moment.
+   * strength: of the same attack, the weak one has one dot above the drawing, the medium one two, and the strong one three.
+   */
+  void round(Canvas c, float x, float y, float size, String sign, String letters, String name, boolean first, boolean down, Typeface face, int strength) {
     float r = size / 2;
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     disc(c, x, y, r, first, down, p);
     boolean drawn = !sign.isEmpty(), named = drawn && !name.isEmpty() && size > 58;
     int ink = down ? 0xff10151d : 0xf7ffffff;
     if (drawn) {
+      float line = Math.max(9.5f, size * .137f), low = strength > 0 ? size * .035f : 0;
+      p.setTypeface(face);
+      p.setTextSize(line);
+      // A name of two words takes two lines: in one, nobody would read it.
+      int cut = named && p.measureText(name) > size * .58f ? half(name) : -1;
       p.setColor(ink);
       if (!down) p.setShadowLayer(size * .03f, 0, size * .012f, 0x99000000);
-      Signs.draw(c, sign, x, named ? y - size * .085f : y, size * (named ? .47f : .58f), p);
+      Signs.draw(c, sign, x, y + low - (cut > 0 ? size * .13f : named ? size * .085f : 0), size * (cut > 0 ? .38f : named ? .47f : .58f) - low, p);
+      for (int i = 0; i < strength; i++) c.drawCircle(x + (i - (strength - 1) / 2f) * size * .1f, y - size * .38f, size * .032f, p);
       p.clearShadowLayer();
-      if (named) write(c, name, x, y + size * .315f, size * .7f, Math.max(9.5f, size * .137f), face, ink, down, p);
+      if (cut > 0) {
+        write(c, name.substring(0, cut), x, y + size * .19f, size * .78f, line, face, ink, down, p);
+        write(c, name.substring(cut + 1), x, y + size * .325f, size * .64f, line, face, ink, down, p);
+      } else if (named) write(c, name, x, y + size * .31f, size * .66f, line, face, ink, down, p);
     } else write(c, letters, x, y, size * .74f, size * (letters.length() == 1 ? .46f : .3f), face, ink, down, p);
+  }
+
+  /** The space that leaves the two halves most alike. Below zero: it is one word. */
+  private static int half(String s) {
+    int best = -1;
+    for (int i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) if (best < 0 || Math.abs(s.length() - 1 - 2 * i) < Math.abs(s.length() - 1 - 2 * best)) best = i;
+    return best;
   }
 
   /** The glass itself: dark enough for white to be read on it, whatever is behind. */
@@ -129,7 +154,7 @@ final class Glass {
 
   void pill(Canvas c, float x, float y, float w, float h, String s, Path icon, Typeface face, boolean down) {
     float k = h / 2, edge = Math.max(1.4f, h * .04f);
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     RectF r = new RectF(x - w / 2 + edge, y - k + edge, x + w / 2 - edge, y + k - edge);
     if (down) {
       p.setColor(Skin.fade(Skin.mix(color, 0xffffffff, .6f), .95f));
@@ -163,7 +188,7 @@ final class Glass {
 
   /** Around the one that is down. */
   void halo(Canvas c, float x, float y, float w, float h, float out) {
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     float k = h / 2;
     RectF r = new RectF(x - w / 2, y - k, x + w / 2, y + k);
     p.setMaskFilter(new BlurMaskFilter(out * .55f, BlurMaskFilter.Blur.NORMAL));
@@ -181,7 +206,7 @@ final class Glass {
   /** Where the stick lives. held: up 1, down 2, left 4, right 8. four: only to the four sides. far: it is all the way there, where it does something more. */
   void ring(Canvas c, float x, float y, float size, int held, boolean four, boolean far) {
     float r = size / 2, edge = size * .014f;
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     shade(p, new RadialGradient(x, y, r, new int[] {0x2e05080d, 0x4a05080d, 0x7005080d}, new float[] {0, .7f, 1}, Shader.TileMode.CLAMP));
     c.drawCircle(x, y, r - edge, p);
     p.setShader(null);
@@ -228,7 +253,7 @@ final class Glass {
   /** What the thumb pushes. sign: what it does when it is all the way there; empty: nothing. */
   void knob(Canvas c, float x, float y, float size, boolean on, String sign) {
     float r = size / 2, edge = size * .035f;
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     int body = on ? Skin.mix(color, 0xffffffff, .55f) : 0xffffffff;
     p.setColor(0x52000000);
     c.drawCircle(x, y + edge * .6f, r, p);
@@ -249,7 +274,7 @@ final class Glass {
 
   /** There is no picture under the hands then: a dark place, with a little of the colour of the game. glass: where the picture is. */
   void table(Canvas c, float w, float h, RectF glass, float u) {
-    Paint p = new Paint(7);
+    Paint p = new Paint(SHARP);
     shade(p, new LinearGradient(0, 0, 0, h, 0xff111823, 0xff06090e, Shader.TileMode.CLAMP));
     c.drawRect(0, 0, w, h, p);
     float y = (glass.bottom + h) / 2 + 40 * u;

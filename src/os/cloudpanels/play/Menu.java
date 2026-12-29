@@ -97,7 +97,11 @@ final class Menu {
     else first();
   }
 
+  /** The page of the controller is the one that is open. */
+  private boolean controlling;
+
   private void show(Runnable r, boolean first) {
+    controlling = false;
     now = r;
     top = first;
     page.removeAllViews();
@@ -443,6 +447,7 @@ final class Menu {
 
   private void controller() {
     show(this::controller, false);
+    controlling = true;
     head(T.s("Controller"));
     boolean own = s.plan != null && !s.plan.ours;
     k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", Kit.MAIN, () -> {
@@ -552,7 +557,7 @@ final class Menu {
 
   private Maker maker() {
     return new Maker(s, () -> {
-      if (on()) controller();
+      if (on() && controlling) controller();
     }, this::play, () -> hands(this::play));
   }
 
