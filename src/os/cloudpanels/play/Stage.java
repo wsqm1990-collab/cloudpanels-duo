@@ -360,9 +360,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     boolean begins = (v & 1) != 0 && (listens & 1) == 0;
     listens = v;
     pad.gentle = keys.analog = (v & 1) != 0;
-    if (!begins || Walk.stick(walk) || pad.hidden() || p.getBoolean("disse-analogico-" + id, false)) return;
+    if (!begins || p.getBoolean("disse-analogico-" + id, false)) return;
+    // Once for each game: it is worth knowing.
     p.edit().putBoolean("disse-analogico-" + id, true).commit();
-    say(T.s("This game uses the analog stick. It is in the menu, in Controller."));
+    say(Walk.stick(walk) || pad.hidden() ? T.s("This game uses the analog stick: push it a little to go slowly, and all the way to run.") : T.s("This game uses the analog stick. It is in the menu, in Controller."));
   }
 
   private int leanX, leanY;

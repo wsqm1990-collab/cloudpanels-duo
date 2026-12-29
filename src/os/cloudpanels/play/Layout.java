@@ -659,6 +659,8 @@ final class Layout {
     JSONObject o = kept(p);
     if (o != null) {
       for (Key k : keys) o.remove(k.id);
+      // Also of what he does not walk with now: it would take the other one to where it was.
+      for (String id : new String[] {"cruz", "alavanca", LESS + "cruz", LESS + "alavanca"}) o.remove(id);
       p.edit().putString(name(), o.toString()).commit();
     }
     first(null);

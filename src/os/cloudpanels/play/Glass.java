@@ -105,13 +105,13 @@ final class Glass {
         tag(c, name.substring(cut + 1), x, y + size * .335f, size * .64f, line, face, down, p);
       } else tag(c, name, x, y + size * .325f, size * .68f, line, face, down, p);
     }
-    for (int i = 0; i < strength; i++) {
-      float px = x + (i - (strength - 1) / 2f) * size * .115f, py = y - size * .4f;
-      p.setColor(0xe6000000);
-      c.drawCircle(px, py, size * .048f, p);
-      p.setColor(Skin.mix(color, 0xffffffff, .35f));
-      c.drawCircle(px, py, size * .034f, p);
-    }
+    if (strength == 0) return;
+    // Weak, medium or strong: so many lights on a small dark plate, that no drawing hides.
+    float dot = size * .045f, step = size * .125f, py = y - size * .4f, half = (strength - 1) / 2f * step + dot * 1.9f;
+    p.setColor(0xf205080d);
+    c.drawRoundRect(new RectF(x - half, py - dot * 1.75f, x + half, py + dot * 1.75f), dot * 1.75f, dot * 1.75f, p);
+    p.setColor(down ? 0xffffffff : Skin.mix(color, 0xffffffff, .45f));
+    for (int i = 0; i < strength; i++) c.drawCircle(x + (i - (strength - 1) / 2f) * step, py, dot, p);
   }
 
   /** A word with its own dark edge, to be read over any drawing. */

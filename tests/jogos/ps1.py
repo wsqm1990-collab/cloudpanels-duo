@@ -115,7 +115,7 @@ def programa(treme=False, anda=None):
     m.li('t0', 240 << 16 | 320)
     m.sw('t0', 0x10, 's0')
     # Um triângulo com uma cor em cada ponta, que muda com o tempo.
-    m.e('t1', 's2', 0xff)
+    m.e('t1', 's2', 0xff) if not anda else m.li('t1', 0x40)  # Parado, para não se confundir com os quadrados.
     m.li('t0', 0x300000ff)
     m.esq('t2', 't1', 8)
     m.ou('t0', 't0', 't2')

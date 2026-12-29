@@ -100,7 +100,7 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo'):  # As novidades seguintes, uma em cada vez.
+        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: botões desenhados, e você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
             espera(x, 15, exato=True)
             assert not acha('Novo: botões que você sente'), textos()[:12]
             toca('Depois', exato=True)
@@ -423,20 +423,15 @@ def passos(passo):
         assert not acha('Ligar o analógico', exato=True), textos()[:40]
         tecla(4, .5)
         continua()
-        # Um controle de verdade: a alavanca dele também anda pouco e muito.
-        c = Fisico()
-        if c.ligado:
-            onde = []
-            for x in (50, 127):
-                c.manda(f'e 0 {x}')
-                time.sleep(.7)
-                onde.append(no_disco()[0][0])
-                foto(f'analogico-de-verdade-{x}')
-            c.manda('e 0 0')
-            time.sleep(.5)
-            assert 185 < onde[0] < onde[1] - 25, onde
-            r.append(f'com o controle de verdade, {onde}')
-        c.desliga()
+        # Um controle de verdade: a alavanca dele também anda pouco e muito, e não aperta o direcional.
+        antes, onde = no_disco()[1], []
+        for x in ('0.4', '1', '0.05'):
+            sh(f"am broadcast -a duo.eixos --es p '{x} 0 0 0'")
+            time.sleep(.6)
+            onde.append(no_disco())
+        assert 185 < onde[0][0][0] < onde[1][0][0] - 25 and abs(onde[2][0][0] - 167) < 4 and all(x[1] == antes for x in onde), (antes, onde)
+        r.append(f'com um controle de verdade, {[x[0][0] for x in onde]}')
+        ponto(300, 620, .8)  # O primeiro toque traz de volta os botões da tela.
         gira(1)
         time.sleep(1)
         ponto(700, 200, .8)

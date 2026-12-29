@@ -264,9 +264,10 @@ def passos(passo):
         espera('Meu jogo não está aqui', 90, exato=True)
         fecha()
         abre()
-        espera('Novo: botões feitos para cada jogo', 15, exato=True)  # A novidade seguinte, na vez seguinte.
-        toca('Depois', exato=True)
-        fecha()
-        abre()
+        for x in ('Novo: botões feitos para cada jogo', 'Novo: botões desenhados, e você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
+            espera(x, 15, exato=True)
+            toca('Depois', exato=True)
+            fecha()
+            abre()
         time.sleep(3)
         assert not acha('Novo: '), textos()[:12]

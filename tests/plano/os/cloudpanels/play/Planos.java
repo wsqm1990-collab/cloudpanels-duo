@@ -338,6 +338,17 @@ public final class Planos {
       n.load(pr);
       ve("o que ele mudou de lugar fica", Math.round(n.get(k.id).x * 100) + " " + Math.round(n.get(k.id).y * 100), land == 1 ? "47 30" : "47 93");
       livre(n, w, h, "com mais quatro da IA");
+      // O que ele levou para outro lugar com um jeito de andar fica lá com o outro; e pôr tudo de volta é pôr tudo mesmo.
+      Layout.Key a = n.get("alavanca");
+      a.x = .5f;
+      a.y = .5f;
+      n.save(pr);
+      Layout x = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null, Walk.CROSS), novo = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null, Walk.CROSS);
+      x.load(pr);
+      ve("o direcional vai para onde estava o analógico", Math.round(x.get("cruz").x * 100) + " " + Math.round(x.get("cruz").y * 100) + " " + Math.round(x.get("cruz").size), "50 50 170");
+      x.reset(pr);
+      x.load(pr);
+      ve("pôr de volta", Math.round(x.get("cruz").x * w) + " " + Math.round(x.get("cruz").y * h), Math.round(novo.get("cruz").x * w) + " " + Math.round(novo.get("cruz").y * h));
       Layout.forgetAll(pr, "j");
       ve("esquecer os lugares", pr.getAll().size(), 0);
     }
