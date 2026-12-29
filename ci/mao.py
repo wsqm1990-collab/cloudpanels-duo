@@ -331,10 +331,12 @@ def rola(vezes=1):
 
 
 def acha_rolando(alvo, vezes=5, exato=False):
+    antes = None
     for i in range(vezes + 1):
         p = acha(alvo, exato=exato)
-        if p and p[1] < 940:
+        if p and (p[1] < 940 or p[1] == antes and p[1] < 1010):  # Já não rola mais: é ali mesmo.
             return p
+        antes = p and p[1]
         rola()
     raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
 
