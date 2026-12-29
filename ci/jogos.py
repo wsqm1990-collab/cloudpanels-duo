@@ -61,7 +61,7 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
     while time.time() < fim:
         t = textos_ja()
         assert 'Este jogo não abriu' not in t, 'o motor recusou o jogo'
-        if any(x.startswith('Controle: ') for x in t) and processo() and not any('Sair do jogo' == x for x in t):
+        if any(JOGO.match(x) for x in t) and processo() and not any('Sair do jogo' == x for x in t):
             im = agora()
             if cores(im, caixa) > 3:
                 return im

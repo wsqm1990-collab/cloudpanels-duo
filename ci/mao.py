@@ -34,6 +34,10 @@ def mesa(**q):
 n_foto = 0
 
 
+# O que os botões da tela dizem de si a quem a ouve, com o jogo aberto, também nos idiomas em que o começo da frase fica como está.
+JOGO = re.compile(r'(Controle|Controller|Manette|Mando) ?: ')
+
+
 def foto(nome):
     global n_foto
     n_foto += 1

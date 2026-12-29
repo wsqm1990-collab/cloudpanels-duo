@@ -115,6 +115,7 @@ final class Sage {
     hands(s, g);
     s.append("\nHow to design it:\n");
     s.append("- buttons: one for each action that the player needs, in the order in which the thumb needs them. Usually 2 to 6 round buttons, and never more than 12.\n");
+    s.append("- arrangement: \"thumb\" for almost all games: one large button right where the thumb rests, and the others around it, by their reach. \"rows\" only for one-on-one fighting games, and others where 4 to 6 attacks are used equally: two rows of equal buttons, as in the arcades. In \"rows\", the ones with reach \"near\" (4, 5 or 6 of them) are the two rows, in the order of the list: the upper one first, each from left to right, usually punches above and kicks below, from weak to strong. There is no main, and whatever else there is (to grab, to provoke) is \"far\".\n");
     s.append("- reach: \"main\" for only one, the action used all the time (attack, shoot, jump, accelerate, talk); \"near\" for the other ones used during the action, 5 at most; \"far\" for what is used calmly.\n");
     s.append("- Every button of the console that this game uses must be pressed by some button. Leave out the ones that do nothing in it.\n");
     s.append("- What needs two or more buttons at the same time, and players use often, gets a button of its own: \"L+R\". Do not invent moves that the game does not have.\n");
@@ -122,7 +123,8 @@ final class Sage {
     s.append("- ").append(start).append(" is always needed to begin: include it, with what it does during the game (pause, menu, map). ").append(m.middle(false).length > 1 ? "Include " + Plan.name(m.middle(false)[0]) + " only if the game uses it. " : "").append("These go in a small place above, wherever you put them in the list.\n");
     s.append("- label: what the button does, in a plain everyday word of ").append(tongue()).append(", 10 characters at most, with a capital letter: whoever never played this game understands it. No letters of the console, no abbreviations, no words of other languages, and not the special name that a move has in the game.\n");
     s.append("- does: one short sentence in ").append(tongue()).append(", 70 characters at most, with everything that the button does (in battle, in menus).\n");
-    s.append("- sign: the drawing that anybody understands as that action at a glance, one of: ").append(signs()).append(". Each drawing only once, and never two that look alike side by side.\n");
+    s.append("- sign: the drawing that anybody understands as that action at a glance, one of: ").append(signs()).append(". Each drawing only once, and never two that look alike side by side. Only the same attack in more than one strength repeats its drawing, and then strength tells them apart.\n");
+    s.append("- strength: 0 for almost all. If the game has the same attack weak, medium and strong, each on its own button: 1 for the weak one, 2 for the medium one, 3 for the strong one. The app marks them with one, two and three dots.\n");
     s.append("- mode: \"hold\" for almost all: it is down while the finger is on it. \"toggle\" for what stays down for a long time while other buttons are used. \"turbo\" for what is mashed all the time, such as the shot of a ship without automatic fire. \"sequence\" when press has commas.\n");
     s.append("- hand: \"right\" for almost all. \"left\" only for one or two that are held while the right thumb does something else.\n");
     s.append("- full_push: if the game has a button that is held to run or dash while walking, its name: it is held by itself when the stick is pushed all the way. Otherwise, empty. If that button does nothing else, do not also make a round one for it. full_push_label: what that is called in ").append(tongue()).append(", such as Run; or empty.\n");
@@ -154,6 +156,7 @@ final class Sage {
     s.append("- \"main\" is one button of ").append(size(Layout.FIRST, mm)).append(" mm right where the right thumb rests, neither at the bottom nor in the corner of the screen.\n");
     s.append("- \"near\" are at most ").append(Plan.NEAR).append(" buttons of ").append(size(Layout.SECOND, mm)).append(" mm around it, ").append(size(Layout.NEAR, mm)).append(" mm away: the thumb gets there without the hand moving and without looking, and may press one of them together with the main one. What is used in the middle of the action, or together with the main action (to jump while shooting), has to be main or near.\n");
     s.append("- \"far\" are buttons of ").append(size(Layout.THIRD, mm)).append(" mm, ").append(size(Layout.FAR, mm)).append(" mm away: the thumb has to stretch, and the eyes leave the game. Only for what is used calmly: menus, items, maps.\n");
+    s.append("- \"rows\" are 4 to 6 equal buttons of ").append(size(Layout.EQUAL, mm)).append(" mm with the resting thumb in the middle of them, none farther than ").append(size(124, mm)).append(" mm.\n");
     s.append("- The fewer the better: every button has to be reached and understood without thinking. Join what can be joined, and leave out what is almost never used. More than 6 round buttons is already hard to use.\n");
     s.append("- What has to stay pressed while other buttons are used (to run, to aim, to guard) does not fit in the same thumb: solve it with full_push, with mode \"toggle\", or with a button that presses both.\n");
   }
@@ -186,9 +189,10 @@ final class Sage {
 
   private static JSONObject shape(Machine m) throws JSONException {
     JSONObject button = new JSONObject().put("label", text()).put("does", text()).put("sign", one(Signs.names())).put("press", text())
-        .put("reach", one(Arrays.asList("main", "near", "far"))).put("mode", one(Arrays.asList("hold", "toggle", "turbo", "sequence"))).put("hand", one(Arrays.asList("right", "left")));
+        .put("reach", one(Arrays.asList("main", "near", "far"))).put("mode", one(Arrays.asList("hold", "toggle", "turbo", "sequence"))).put("hand", one(Arrays.asList("right", "left")))
+        .put("strength", new JSONObject().put("type", "integer").put("enum", new JSONArray(Arrays.asList(0, 1, 2, 3))));
     JSONObject all = new JSONObject().put("game", text()).put("known", one(Arrays.asList("yes", "partly", "no"))).put("color", text())
-        .put("stick", one(Arrays.asList("8", "4"))).put("full_push", text()).put("full_push_label", text()).put("analog", new JSONObject().put("type", "boolean"));
+        .put("arrangement", one(Arrays.asList("thumb", "rows"))).put("stick", one(Arrays.asList("8", "4"))).put("full_push", text()).put("full_push_label", text()).put("analog", new JSONObject().put("type", "boolean"));
     if (m == Machine.MD) all.put("six_buttons", new JSONObject().put("type", "boolean"));
     all.put("buttons", new JSONObject().put("type", "array").put("items", whole(button))).put("tip", text());
     return whole(all);

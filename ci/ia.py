@@ -25,7 +25,7 @@ def no_jogo():
     """Fecha o que estiver aberto por cima do jogo."""
     for _ in range(8):
         t = textos()
-        if t and all(x.startswith('Controle: ') for x in t):
+        if t and all(mao.JOGO.match(x) for x in t):
             return jogando()
         if acha('Continuar', exato=True):
             toca('Continuar', exato=True, depois=.9)
@@ -322,8 +322,8 @@ def passos(passo):
         espera('Fazendo o controle…', 5)
         tecla(4, .8)
         joga()
-        fim = time.time() + 40
-        while not any('O controle deste jogo está pronto' in x for x in textos_ja()):
+        fim = time.time() + 70
+        while not any('O controle deste jogo está pronto' in x for x in textos_ja()):  # Ele joga, e o aviso aparece por cima do jogo.
             assert time.time() < fim, textos_ja()[:12]
             time.sleep(.3)
         foto('ia-chegou-jogando')
@@ -399,6 +399,29 @@ def passos(passo):
             gira(0)
             sai()
 
+    @passo('ia: num jogo de luta, os golpes ficam em duas fileiras, com a força marcada', 'ia')
+    def _():
+        mesa(set={'controle': ''})
+        topo()
+        abre_jogo('Letras Super')
+        controle()
+        toca('Criar controle com IA', exato=True, depois=1.2)
+        toca_rolando('Criar o controle', exato=True, depois=.4)
+        espera('Usar este controle', 25, exato=True)
+        foto('ia-luta-o-que-veio')
+        toca_rolando('Usar este controle', exato=True, depois=1.2)
+        jogando()
+        time.sleep(1)
+        foto('ia-luta-em-pe')
+        gira(1)
+        jogando()
+        time.sleep(1.2)
+        foto('ia-luta-deitado')
+        plano = json.loads([v for k, v in prefs().items() if k.startswith('plano-')][0])
+        assert plano['arrangement'] == 'rows' and [x['strength'] for x in plano['buttons']] == [1, 2, 3, 1, 2, 3, 0, 0], plano
+        gira(0)
+        sai()
+
     @passo('ia: no PlayStation, o jogo que quer a alavanca ganha a alavanca: pouco é devagar, tudo é depressa', 'ia')
     def _():
         mesa(set={'controle': ''})
@@ -419,10 +442,11 @@ def passos(passo):
             a = quadrado()
             dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 + quanto, 800)), d(320, 'U', (150 + quanto, 800)))
             b = quadrado()
-            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 - 35, 800)), d(320, 'U', (150 - 35, 800)))
+            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 - 82, 800)), d(320, 'U', (150 - 82, 800)))
             return b - a
-        devagar, depressa = anda(32), anda(82)
-        assert devagar > 40 and 1.5 < depressa / devagar < 2.6, (devagar, depressa)
+        # Neste disco, a alavanca de verdade anda 3 a partir da metade, e o direcional, que só entra no fim dela, mais 3.
+        nada, devagar, depressa = anda(20), anda(50), anda(82)
+        assert nada < 12 and devagar > 40 and 1.5 < depressa / devagar < 2.6, (nada, devagar, depressa)
         gira(1)
         jogando()
         time.sleep(1.2)

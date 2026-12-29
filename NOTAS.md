@@ -5,6 +5,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 **A IA faz o controle de cada jogo, quando você pede**
 - Abra um jogo, toque no **Menu**, em **Controle** e em **Criar controle com IA**. Ela descobre que jogo é, pelo nome e por uma foto da tela, e faz botões redondos que **mostram o que cada um faz**: pular, bater, falar, abrir a porta. Se quiser, diga como você quer.
 - Os botões **flutuam por cima da imagem**, sem as letras do videogame. O que você mais usa é grande e fica **onde o polegar descansa**; os outros ficam em volta, e os que quase não se usam, mais longe.
+- **Nos jogos de luta**, os golpes ficam em duas fileiras iguais, como no fliperama: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
 - **A alavanca aparece onde o dedo toca.** Nos jogos em que se corre, empurre até o fim para correr.
 - **O nome aparece embaixo do desenho até você aprender**: depois de seis vezes, some. Dá para deixar sempre, ou nunca.
 - Ela sabe as medidas do Tab 3 e até onde o polegar chega. E o app **confere o que ela fez**: nenhum botão fica pequeno demais, longe demais ou encostado em outro.

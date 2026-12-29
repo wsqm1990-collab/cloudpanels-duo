@@ -146,6 +146,7 @@ final class Botoes {
       names(new Mesa(plan("8", ""), m, land));
       letters(new Mesa(null, m, land));
     }
+    gentle(m);
     luck(m);
     System.out.println("Botões que flutuam: " + right + " certos, " + wrong + " errados");
     if (wrong > 0) System.exit(1);
@@ -214,6 +215,25 @@ final class Botoes {
     t.down(0, far, ky);
     ok(t.bits == 0, "longe dela, nada");
     t.up(0);
+  }
+
+  /** Num jogo que ouve a alavanca de verdade, o direcional só entra quando ela vai até o fim. */
+  private static void gentle(Machine m) throws JSONException {
+    Mesa t = new Mesa(plan("8", ""), m, true);
+    t.pad.gentle = true;
+    float s = Layout.STICK_WIDE / 2;
+    t.down(0, 300, 380);
+    t.move(0, 300 + s * .5f, 380);
+    ok(t.bits == 0 && t.lx > 60 && t.lx < 90 && t.ly == 0, "pouco: só a alavanca: " + t.lx);
+    t.move(0, 300 + s * .95f, 380);
+    ok(t.way().equals("d") && t.lx == 127, "até o fim: os dois");
+    t.move(0, 300 + s * .5f, 380);
+    ok(t.bits == 0, "e de volta, só ela");
+    t.down(1, t.at("Pular")[0], t.at("Pular")[1]);
+    ok(t.bits == 1 << Machine.B, "os botões continuam");
+    t.up(1);
+    t.up(0);
+    ok(t.bits == 0 && t.lx == 0, "e tudo para");
   }
 
   /** Um lado de cada vez. */

@@ -29,7 +29,7 @@ final class Glass {
     else {
       String sign = b.deed != null ? b.deed.sign : "";
       Glass g = b.combo != null && b.combo.color > 0 ? new Glass(Combo.COLORS[b.combo.color]) : this;
-      g.round(c, x, y, w, sign, b.name, named ? b.name : "", b.first || g != this, down, strong);
+      g.round(c, x, y, w, sign, b.name, named ? b.name : "", b.first || g != this, down, strong, b.deed != null ? b.deed.strength : 0);
     }
   }
 
@@ -47,20 +47,43 @@ final class Glass {
 
   // ---- The round ones -------------------------------------------------------------------------------------------
 
-  /** sign: the drawing; empty: the letters. name: what is written under the drawing; empty: nothing. first: the one of every moment. */
   void round(Canvas c, float x, float y, float size, String sign, String letters, String name, boolean first, boolean down, Typeface face) {
+    round(c, x, y, size, sign, letters, name, first, down, face, 0);
+  }
+
+  /**
+   * sign: the drawing; empty: the letters. name: what is written under the drawing; empty: nothing. first: the one of every moment.
+   * strength: of the same attack, the weak one has one dot above the drawing, the medium one two, and the strong one three.
+   */
+  void round(Canvas c, float x, float y, float size, String sign, String letters, String name, boolean first, boolean down, Typeface face, int strength) {
     float r = size / 2;
     Paint p = new Paint(7);
     disc(c, x, y, r, first, down, p);
     boolean drawn = !sign.isEmpty(), named = drawn && !name.isEmpty() && size > 58;
     int ink = down ? 0xff10151d : 0xf7ffffff;
     if (drawn) {
+      float line = Math.max(9.5f, size * .137f), low = strength > 0 ? size * .035f : 0;
+      p.setTypeface(face);
+      p.setTextSize(line);
+      // A name of two words takes two lines: in one, nobody would read it.
+      int cut = named && p.measureText(name) > size * .58f ? half(name) : -1;
       p.setColor(ink);
       if (!down) p.setShadowLayer(size * .03f, 0, size * .012f, 0x99000000);
-      Signs.draw(c, sign, x, named ? y - size * .085f : y, size * (named ? .47f : .58f), p);
+      Signs.draw(c, sign, x, y + low - (cut > 0 ? size * .13f : named ? size * .085f : 0), size * (cut > 0 ? .38f : named ? .47f : .58f) - low, p);
+      for (int i = 0; i < strength; i++) c.drawCircle(x + (i - (strength - 1) / 2f) * size * .1f, y - size * .38f, size * .032f, p);
       p.clearShadowLayer();
-      if (named) write(c, name, x, y + size * .315f, size * .7f, Math.max(9.5f, size * .137f), face, ink, down, p);
+      if (cut > 0) {
+        write(c, name.substring(0, cut), x, y + size * .19f, size * .78f, line, face, ink, down, p);
+        write(c, name.substring(cut + 1), x, y + size * .325f, size * .64f, line, face, ink, down, p);
+      } else if (named) write(c, name, x, y + size * .31f, size * .66f, line, face, ink, down, p);
     } else write(c, letters, x, y, size * .74f, size * (letters.length() == 1 ? .46f : .3f), face, ink, down, p);
+  }
+
+  /** The space that leaves the two halves most alike. Below zero: it is one word. */
+  private static int half(String s) {
+    int best = -1;
+    for (int i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) if (best < 0 || Math.abs(s.length() - 1 - 2 * i) < Math.abs(s.length() - 1 - 2 * best)) best = i;
+    return best;
   }
 
   /** The glass itself: dark enough for white to be read on it, whatever is behind. */

@@ -37,6 +37,8 @@ final class Plan {
     boolean left;
     /** How far from where the thumb rests: 0, under it; 1, around it; 2, as far as it goes. */
     int reach = 1;
+    /** Of the same attack made weak, medium or strong, which one it is: 1, 2 or 3. 0: there is only one. */
+    int strength;
 
     /** The same for as long as it presses the same: that is how it finds the place where he left it. */
     String id() {
@@ -88,6 +90,10 @@ final class Plan {
   String farther = "";
   /** The game wants the stick of the PlayStation, and not the cross. */
   boolean analog;
+  /** Two rows of equal ones, as in the arcades, and not one large with the others around it: where all of them are used the same. */
+  boolean rows;
+  /** So many in the two rows; and around them, no more than so many. */
+  static final int ROWS = 6, AROUND = 4;
   /** Made for the controller of six buttons of the Mega Drive. */
   boolean six;
   /** It came with the app. */
@@ -209,6 +215,7 @@ final class Plan {
     p.color = color(o.optString("color"));
     p.four = "4".equals(o.optString("stick").trim());
     p.analog = m.disc() && o.optBoolean("analog");
+    p.rows = "rows".equals(o.optString("arrangement"));
     List<Integer> f = steps(m, six, o.optString("full_push"));
     if (f.size() == 1 && (f.get(0) & (AHEAD | BEHIND | 15 << Machine.UP)) == 0) {
       p.far = f.get(0);
@@ -244,10 +251,21 @@ final class Plan {
     for (Deed d : deeds) if (!d.left && first == null) first = d;
     if (first == null) (first = deeds.get(0)).left = false;
     int left = 0;
-    for (Deed d : deeds) {
-      if (d.left && ++left > 3) d.left = false; // The thumb of the stick has enough to do.
-      d.reach = d == first ? 0 : Math.max(1, d.reach);
+    for (Deed d : deeds) if (d.left && ++left > 3) d.left = false; // The thumb of the stick has enough to do.
+    int in = 0;
+    if (rows) for (Deed d : deeds) if (!d.left && d.reach < 2) d.reach = ++in <= ROWS ? 1 : 2;
+    rows &= in > 3;
+    if (rows) {
+      // In the order in which they came, the row above first; and what is not of them, or does not fit, around them.
+      Collections.sort(deeds, (x, y) -> (x.left ? 3 : x.reach) - (y.left ? 3 : y.reach));
+      int around = 0, other = 0;
+      for (Iterator<Deed> i = deeds.iterator(); i.hasNext(); ) {
+        Deed d = i.next();
+        if (d.left ? ++other > 2 : d.reach == 2 && ++around > AROUND) i.remove();
+      }
+      return;
     }
+    for (Deed d : deeds) d.reach = d == first ? 0 : Math.max(1, d.reach);
     Deed one = first;
     Collections.sort(deeds, (x, y) -> (x == one ? -1 : x.left ? 3 : x.reach) - (y == one ? -1 : y.left ? 3 : y.reach));
     int near = 0, all = 0;
@@ -278,6 +296,7 @@ final class Plan {
     d.left = "left".equals(q.optString("hand"));
     String r = q.optString("reach");
     d.reach = "main".equals(r) ? 0 : "far".equals(r) ? 2 : 1;
+    d.strength = Math.max(0, Math.min(3, q.optInt("strength")));
     if (d.label.isEmpty() && d.sign.isEmpty()) d.label = cut(told(m, six, d), 14);
     return d;
   }
@@ -320,9 +339,9 @@ final class Plan {
       JSONArray a = new JSONArray();
       for (Deed d : deeds)
         a.put(new JSONObject().put("label", d.label).put("does", d.about).put("sign", d.sign).put("press", written(m, six, d.steps))
-            .put("mode", d.way == Combo.AGAIN ? "turbo" : d.stays ? "toggle" : d.steps.size() > 1 ? "sequence" : "hold").put("reach", d.reach == 0 ? "main" : d.reach == 1 ? "near" : "far").put("hand", d.left ? "left" : "right"));
+            .put("mode", d.way == Combo.AGAIN ? "turbo" : d.stays ? "toggle" : d.steps.size() > 1 ? "sequence" : "hold").put("reach", d.reach == 0 ? "main" : d.reach == 1 ? "near" : "far").put("hand", d.left ? "left" : "right").put("strength", d.strength));
       return new JSONObject().put("game", game).put("known", known == NOTHING ? "no" : known == SOME ? "partly" : "yes").put("color", String.format("#%06x", color & 0xffffff))
-          .put("stick", four ? "4" : "8").put("analog", analog).put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
+          .put("arrangement", rows ? "rows" : "thumb").put("stick", four ? "4" : "8").put("analog", analog).put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
     } catch (JSONException never) {
       throw new IllegalStateException(never);
     }
