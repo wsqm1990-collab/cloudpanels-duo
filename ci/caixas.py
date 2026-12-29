@@ -353,8 +353,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="140"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="140"', '<int name="novidade" value="130"'))
+        assert '<int name="novidade" value="150"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="150"', '<int name="novidade" value="130"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -363,6 +363,10 @@ def passos(passo):
         foto('novidade-capas')
         toca('Ver a estante', exato=True, depois=1.5)
         espera('Adicionar jogos')
+        fecha()
+        abre()
+        espera('Novo: todos os seus jogos do MEGA', 15, exato=True)  # A novidade seguinte, na vez seguinte.
+        toca('Depois', exato=True)
         fecha()
         abre()
         time.sleep(3)

@@ -1,0 +1,44 @@
+# nome	tamanho em bytes ou MB	pasta	o que parece ser: jogo, parece, olhar, nao abre, nada
+Crash Bandicoot (USA).bin	705600000	MEGA / My MEGA	parece
+Crash Bandicoot.bin	500000000	MEGA / My MEGA	nada
+Crash Bandicoot.bin	524288000	MEGA / My MEGA / Jogos	parece
+Crash Bandicoot.iso	524288000	MEGA / My MEGA	olhar
+Crash Bandicoot.iso	524288000	MEGA / My MEGA / PSX	parece
+Crash Bandicoot.7z	312MB	MEGA / My MEGA	olhar
+Crash Bandicoot.7z	312MB	MEGA / My MEGA / Meus Jogos	parece
+Crash Bandicoot.rar	312MB	MEGA / My MEGA / Downloads	olhar
+Crash Bandicoot (USA).rar	312MB	MEGA / My MEGA / Downloads	parece
+Crash Bandicoot [SCUS-94900].zip	312MB	MEGA / My MEGA	parece
+Crash Bandicoot.zip	312MB	MEGA / My MEGA / PlayStation	parece
+Crash Bandicoot PSX.zip	312MB	MEGA / My MEGA	parece
+Crash.pbp	400MB	MEGA / My MEGA	jogo
+EBOOT.PBP	400MB	MEGA / My MEGA / Crash	jogo
+Crash.chd	300MB	MEGA / My MEGA	jogo
+Crash.cue	90	MEGA / My MEGA	jogo
+Crash.mdf	734400000	MEGA / My MEGA	parece
+Crash.mds	1200	MEGA / My MEGA	parece
+Crash.bin.ecm	450MB	MEGA / My MEGA	parece
+Crash.nrg	450MB	MEGA / My MEGA / Jogos	nao abre
+God of War.iso	4400MB	MEGA / My MEGA	nao abre
+God of War.7z	3300MB	MEGA / My MEGA / Jogos	nao abre
+Mario 64.z64	8MB	MEGA / My MEGA	nao abre
+Pokemon.nds	64MB	MEGA / My MEGA	nao abre
+Tekken 3	705600000	MEGA / My MEGA	olhar
+Sonic (USA, Europe).bin	524288	MEGA / My MEGA / Mega Drive	parece
+Sonic (USA, Europe).bin	524288	MEGA / My MEGA / Coisas	nada
+Sonic (USA, Europe).md	524288	MEGA / My MEGA / Coisas	jogo
+leia-me.md	4000	MEGA / My MEGA / Jogos	nada
+Mario.sfc	1MB	MEGA / My MEGA	jogo
+Hellboy 01.cbr	45MB	MEGA / My MEGA / HQs / Hellboy	nada
+Hellboy 01.zip	45MB	MEGA / My MEGA / HQs / Hellboy	olhar
+The Boys 12.rar	45MB	MEGA / My MEGA / HQs / The Boys	olhar
+Romance.zip	45MB	MEGA / My MEGA / HQs / Romance	olhar
+Batman 1989 (2018) (digital).zip	45MB	MEGA / My MEGA / HQs	olhar
+foto.jpg	4MB	MEGA / My MEGA / Jogos	nada
+filme.mp4	705600000	MEGA / My MEGA	nada
+filme.sub	96000	MEGA / My MEGA / Filmes	parece
+Crash.part1.rar	100MB	MEGA / My MEGA	olhar
+Crash.r00	100MB	MEGA / My MEGA	olhar
+Crash.7z.001	100MB	MEGA / My MEGA / Jogos	parece
+Crash (1996).zip	3MB	MEGA / My MEGA / Emuladores / Retrô	parece
+backup.zip	20000	MEGA / My MEGA	nada

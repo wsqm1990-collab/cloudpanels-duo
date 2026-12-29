@@ -66,10 +66,13 @@ public final class Arcade extends Activity {
     order(i);
   }
 
-  /** From the first screen: straight to the last game, or only to the shelf. */
+  /** From the first screen: straight to the last game, to the ones in MEGA, or only to the shelf. */
   private void order(Intent i) {
-    if (!"retomar".equals(i.getStringExtra("destino")) || lesson != null) return;
+    String to = i.getStringExtra("destino");
+    if (to == null || lesson != null) return;
     i.removeExtra("destino");
+    if (to.equals("mega")) ready(this::mega);
+    if (!to.equals("retomar")) return;
     ready(() -> {
       Game g = games.latest();
       if (g != null) launch(g, false);
@@ -295,8 +298,8 @@ public final class Arcade extends Activity {
     k.put(c, k.title(T.s("No games of {0} yet", m.title()), 21));
     k.gap(c, 7);
     String s = m.disc()
-        ? T.s("The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.")
-        : T.s("The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
+        ? T.s("The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin, also inside a .zip, a .7z or a .rar. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.")
+        : T.s("The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
     k.put(c, k.text(s, 15, Ink.MUTED));
     k.gap(c, 14);
     k.put(c, k.button(T.s("Add games"), "plus", Kit.MAIN, this::more));
@@ -483,6 +486,8 @@ public final class Arcade extends Activity {
   }
 
   private String carrying() {
+    String open = Carrier.opening;
+    if (open != null) return T.s("Opening {0}   ·   {1}%", open, Carrier.out);
     if (!Carrier.on()) return Carrier.failed == 1 ? T.s("One game did not come. {0}", Carrier.why) : T.s("{0} games did not come. {1}", Carrier.failed, Carrier.why);
     return T.s("Bringing from MEGA: {0} of {1}   ·   {2}%", Math.min(Carrier.total, Carrier.done + 1), Carrier.total, Carrier.all > 0 ? 100 * Carrier.bytes / Carrier.all : 0);
   }
@@ -686,7 +691,7 @@ public final class Arcade extends Activity {
 
   private void want(Game g) {
     if (g.gone || p.getInt("semcapa-" + g.id, 0) >= 2) return;
-    // A disc comes out of its ZIP when he plays it, and not only for its picture.
+    // A disc comes out of its box when he plays it, and not only for its picture.
     if (g.machine.disc() && g.inner != null && g.played == 0) return;
     faceless.add(g);
   }
@@ -797,8 +802,12 @@ public final class Arcade extends Activity {
         main.post(() -> {
           launching = false;
           if (gave || isFinishing()) return;
+          if (e instanceof Box.Shut) {
+            k.confirm(T.s("This file does not open"), Peek.words(((Box.Shut) e).why), T.s("OK"), () -> {});
+            return;
+          }
           if (full) {
-            k.confirm(T.s("There is no room"), T.s("This disc has to come out of its ZIP, and the tablet and the card do not have room for it."), T.s("OK"), () -> {});
+            k.confirm(T.s("There is no room"), T.s("This disc has to come out of the file where it is kept, and the tablet and the card do not have room for it."), T.s("OK"), () -> {});
             return;
           }
           games.again();
@@ -824,8 +833,8 @@ public final class Arcade extends Activity {
     });
   }
 
-  /** While a disc comes out of its ZIP: it takes minutes, and happens only once. */
-  private final class Wait implements Game.Going, Runnable {
+  /** While a disc comes out of its box: it takes minutes, and happens only once. */
+  private final class Wait implements Going, Runnable {
     private final Game g;
     private Kit.Sheet s;
     private TextView say;
@@ -858,7 +867,7 @@ public final class Arcade extends Activity {
       if (over || isFinishing()) return;
       if (s == null) {
         s = k.sheet(g.title);
-        s.say(T.s("The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes."));
+        s.say(T.s("The disc is coming out of the file where it is kept, to the card. It happens only the first time, and takes a few minutes."));
         LinearLayout r = k.row();
         k.add(r, new ProgressBar(Arcade.this), 42, 42);
         k.gap(r, 16);
@@ -1012,7 +1021,7 @@ public final class Arcade extends Activity {
     s.go(T.s("From my MEGA"), "cloud", Kit.SECOND, this::mega);
     s.go(T.s("From a MEGA link"), "link", Kit.SECOND, this::link);
     s.go(T.s("From the phone, by Bluetooth"), "tablet", Kit.SECOND, this::phone);
-    s.say(T.s("The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip."));
+    s.say(T.s("The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip, a .7z or a .rar."));
     s.show();
   }
 
@@ -1089,10 +1098,6 @@ public final class Arcade extends Activity {
 
   // ---- From MEGA -------------------------------------------------------------------------------------------------------------------------------------------------
 
-  private interface Ask {
-    List<Depot.Item> of() throws Exception;
-  }
-
   private void mega() {
     fetch(T.s("Your games in MEGA"), () -> Depot.mine(this), () -> {
       entering = true;
@@ -1131,105 +1136,16 @@ public final class Arcade extends Activity {
     k.keyboard(v);
   }
 
-  /** enter: where one goes to open the account, when that is what is missing. */
-  private void fetch(String name, Ask ask, Runnable enter) {
-    Kit.Sheet s = k.sheet(name).wide(600);
-    k.gap(s.body, 8);
-    LinearLayout r = k.row();
-    k.add(r, new ProgressBar(this), 42, 42);
-    k.gap(r, 16);
-    k.add(r, k.text(T.s("Asking MEGA…"), 14.5f, Ink.MUTED), 0, -2, 1);
-    k.put(s.body, r);
-    k.gap(s.body, 8);
-    s.show();
-    new Thread("mega") {
-      public void run() {
-        List<Depot.Item> got = null;
-        Throwable bad = null;
-        boolean in = true;
-        try {
-          if (enter != null) {
-            os.cloudpanels.reader.Shelves.of(Arcade.this);
-            in = Depot.open();
-          }
-          if (in) got = ask.of();
-        } catch (Throwable e) {
-          bad = e;
-        }
-        List<Depot.Item> l = got;
-        Throwable why = bad;
-        boolean entered = in;
-        main.post(() -> {
-          if (!s.on()) return;
-          s.body.removeAllViews();
-          if (!entered) {
-            s.say(T.s("Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics."));
-            s.go(T.s("Sign in to MEGA"), "lock", Kit.MAIN, enter);
-          } else if (why != null) {
-            s.say(Depot.trouble(why));
-            s.go(T.s("Try again"), "sync", Kit.MAIN, () -> fetch(name, ask, enter));
-          } else choose(s, l);
-          s.fit();
-        });
-      }
-    }.start();
-  }
-
-  /** The ones there are, to bring all or some. */
-  private void choose(Kit.Sheet s, List<Depot.Item> l) {
-    Set<String> had = new HashSet<>();
-    for (Game g : games.all()) had.add(g.id);
-    List<Depot.Item> fresh = new ArrayList<>();
-    long sum = 0;
-    for (Depot.Item i : l) {
-      Machine m = Machine.named(i.name);
-      if (i.parts != null && Carrier.has(this, i)) continue;
-      if (m != null && had.contains(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size))) continue;
-      fresh.add(i);
-      sum += i.size;
-    }
-    if (fresh.isEmpty()) {
-      s.say(l.isEmpty() ? T.s("No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.") : T.s("All of these are already on the shelf."));
-      s.go(T.s("OK"), null, Kit.MAIN, () -> {});
-      return;
-    }
-    s.say(T.s("They come to the card, and are played without internet. In MEGA nothing changes."));
-    s.go(fresh.size() == 1 ? T.s("Bring it") : T.s("Bring all: {0} games, {1} MB", fresh.size(), Math.max(1, sum >> 20)), "save", Kit.MAIN, () -> bring(fresh));
-    if (fresh.size() == 1) {
-      s.say(fresh.get(0).name);
-      return;
-    }
-    boolean[] on = new boolean[fresh.size()];
-    TextView some = s.stay(T.s("Or tap the ones you want"), null, Kit.SECOND, () -> {
-      List<Depot.Item> o = new ArrayList<>();
-      for (int i = 0; i < on.length; i++) if (on[i]) o.add(fresh.get(i));
-      if (o.isEmpty()) return;
-      s.close();
-      bring(o);
-    });
-    k.gap(s.body, 6);
-    s.rows(fresh.size(), (i, old) -> {
-      View v = k.line(old, "cart", Covers.pretty(fresh.get(i).name), kind(fresh.get(i)), () -> {
-        on[i] = !on[i];
-        int n = 0;
-        for (boolean b : on) if (b) n++;
-        some.setText(n == 0 ? T.s("Or tap the ones you want") : n == 1 ? T.s("Bring the one chosen") : T.s("Bring the {0} chosen", n));
-        s.again();
-      });
-      v.setAlpha(1);
-      v.setBackground(on[i] ? Ink.box(k.density, Ink.alpha(Ink.LIME, .14f), 12, Ink.alpha(Ink.LIME, .5f)) : null);
-      return v;
-    });
-  }
-
-  private static String kind(Depot.Item i) {
-    Machine m = Machine.named(i.name);
-    return (m == null ? "ZIP" : m.title()) + "   ·   " + (i.size >= 1 << 20 ? String.format(T.locale, "%.1f MB", i.size / 1048576f) : (i.size >> 10) + " KB");
+  private void fetch(String name, Fetch.Ask ask, Runnable enter) {
+    new Fetch(this, k, games, this::bring).start(name, ask, enter);
   }
 
   private void bring(List<Depot.Item> l) {
     long sum = 0;
-    for (Depot.Item i : l) sum += i.size;
+    for (Depot.Item i : l) {
+      Peek in = Peek.had(this, i);
+      sum += i.size + (in == null ? 0 : in.size); // What is inside, once it is out.
+    }
     long need = sum;
     games.disk.execute(() -> {
       File box = Carrier.place(this, need);
@@ -1284,7 +1200,7 @@ public final class Arcade extends Activity {
   private void credits() {
     Kit.Sheet s = k.sheet(T.s("Who made this possible"));
     s.say(T.s("The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app."));
-    s.say("FCEUmm  ·  GPL 2\nSnes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\nGambatte  ·  GPL 2\ngpSP  ·  GPL 2\nPCSX ReARMed  ·  GPL 2\nStella 2014  ·  GPL 2\nlibretro  ·  MIT");
+    s.say("FCEUmm  ·  GPL 2\nSnes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\nGambatte  ·  GPL 2\ngpSP  ·  GPL 2\nPCSX ReARMed  ·  GPL 2\nStella 2014  ·  GPL 2\nlibretro  ·  MIT\nlibarchive  ·  BSD\nXZ Utils  ·  0BSD");
     s.say(T.s("The games that came with the app:"));
     StringBuilder o = new StringBuilder();
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);

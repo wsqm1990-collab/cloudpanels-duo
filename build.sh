@@ -51,6 +51,15 @@ jogo() { # alvo, pasta, opções da máquina
     cp "out-motores/$2/lib$m.so" "$OUT/stage/lib/$2/"
   done
 }
+# O que abre os jogos guardados em .7z e .rar (pasta pack): a libarchive e a liblzma, só a parte que lê, e a ponte delas.
+caixa() { # alvo, pasta, opções da máquina
+  local to="$PWD/out-motor/$2/libcaixa.so"
+  if [ ! -f "$to" ] || [ -n "$(find pack -newer "$to" -print -quit)" ]; then
+    mkdir -p "$(dirname "$to")"
+    CPU="${*:3}" bash pack/fontes.sh "$NDK/clang --target=$1" "$to" pack/jni.c -shared -Wl,-soname,libcaixa.so -Wl,--hash-style=both -Wl,--no-undefined -Wl,-s -lz
+  fi
+  cp "$to" "$OUT/stage/lib/$2/"
+}
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
@@ -61,9 +70,11 @@ for abi in $ABIS; do
     armeabi-v7a) # O segundo é para os processadores com NEON, que são quase todos; o app olha antes de escolher.
       motor armv7a-linux-androideabi19 "$abi" brisa -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
       motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon
-      jogo armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon ;;
+      jogo armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon
+      caixa armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=vfpv3-d16 ;;
     x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse
-      jogo i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse ;;
+      jogo i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
+      caixa i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse ;;
   esac
   # Na versão da rede, falta de propósito a biblioteca de segurança do app: a do Android 4.4 tem de assumir.
   if [ "$ENSAIO" = rede ]; then rm "$OUT/stage/lib/$abi/libconscrypt_jni.so"; fi

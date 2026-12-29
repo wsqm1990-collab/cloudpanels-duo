@@ -13,6 +13,7 @@ import escrita
 import gestos
 import idioma
 import jogos
+import nuvem
 import peso
 import teclado
 import toque
@@ -71,6 +72,8 @@ if 'toque' in quais:
     toque.passos(mao.passo)
 if 'caixas' in quais:
     caixas.passos(mao.passo)
+if 'nuvem' in quais:
+    nuvem.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

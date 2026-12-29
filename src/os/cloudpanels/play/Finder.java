@@ -4,7 +4,6 @@ import android.content.Context;
 import android.os.Environment;
 import java.io.*;
 import java.util.*;
-import java.util.zip.*;
 
 /** Goes through the tablet and the card, looking for games. */
 final class Finder {
@@ -50,7 +49,7 @@ final class Finder {
     return found.values();
   }
 
-  /** One folder, chosen by him: in there every ZIP is looked into. */
+  /** One folder, chosen by him: in there every box is looked into. */
   Collection<Game> in(File folder) {
     walk(folder, 0, true);
     return found.values();
@@ -71,11 +70,10 @@ final class Finder {
       if (n.startsWith(".") || parts.contains(n.toLowerCase(Locale.US))) continue;
       if (Machine.ending(n).isEmpty() || f.isDirectory()) {
         // The folders of the other apps, and the photos, are none of our business.
-        // And what was taken out of a ZIP is the game of that ZIP.
+        // And what was taken out of a box is the game of that box.
         if (f.isDirectory() && !(depth == 0 && n.matches("Android|DCIM|LOST\\.DIR")) && !n.matches("zip-[0-9a-f]{16}")) walk(f, depth + 1, likely);
       } else if (likely || Machine.named(n) != null) {
-        Game g = of(f, likely);
-        if (g != null && found.put(g.id, g) == null) count++;
+        for (Game g : of(f, likely)) if (found.put(g.id, g) == null) count++;
       }
     }
   }
@@ -87,18 +85,20 @@ final class Finder {
     for (Disc.Pack p : Disc.in(all, parts)) {
       File f = p.discs.get(0);
       Game g = new Game(Machine.PS1, f.getPath(), null, p.size);
+      // "EBOOT.PBP" is how all of them were called in the PSP: the folder says which one it is.
+      if (Covers.poor(Disc.bare(f.getName())) && f.getParentFile() != null && !Covers.poor(f.getParentFile().getName())) g.title = Covers.pretty(f.getParentFile().getName() + ".");
       if (p.discs.size() > 1) {
-        g.title = Covers.pretty(Disc.same(f.getName()) + ".");
+        if (!Covers.poor(Disc.same(f.getName()))) g.title = Covers.pretty(Disc.same(f.getName()) + ".");
         g.discs = new String[p.discs.size()];
         for (int i = 0; i < g.discs.length; i++) g.discs[i] = p.discs.get(i).getPath();
       }
       out.add(g);
     }
-    // They may also come each one in its ZIP.
+    // They may also come each one in its box.
     Map<String, TreeMap<Integer, File>> boxes = new LinkedHashMap<>();
     for (File f : all) {
       String n = f.getName();
-      if (!Disc.boxed(n) || !f.isFile() || f.length() > Disc.most("zip")) continue;
+      if (!Disc.boxed(n) || !f.isFile() || f.length() > Disc.SOME) continue;
       String k = Disc.same(n).toLowerCase(Locale.US);
       TreeMap<Integer, File> m = boxes.get(k);
       if (m == null) boxes.put(k, m = new TreeMap<>());
@@ -106,8 +106,9 @@ final class Finder {
     }
     for (TreeMap<Integer, File> m : boxes.values()) {
       File f = m.firstEntry().getValue();
-      Game g = zipped(f);
-      if (g == null || g.machine != Machine.PS1) continue;
+      List<Game> in = boxed(f);
+      if (in.isEmpty() || in.get(0).machine != Machine.PS1) continue;
+      Game g = in.get(0);
       g.title = Covers.pretty(Disc.same(f.getName()) + ".");
       if (m.size() > 1) g.discs = new String[m.size()];
       int i = 0;
@@ -120,11 +121,16 @@ final class Finder {
     return out;
   }
 
-  /** The game in a file. Null: it is something else. */
-  static Game of(File f, boolean likely) {
+  /** The games in a file: one, or none; more than one only in a box. */
+  static List<Game> of(File f, boolean likely) {
     String n = f.getName(), e = Machine.ending(n);
     long size = f.length();
-    if (e.equals("zip")) return likely && size > 512 && size <= Disc.most(e) ? zipped(f) : null;
+    if (Box.is(n)) return likely && size > 512 && size <= Disc.SOME ? boxed(f) : Collections.<Game>emptyList();
+    Game g = Box.part(n) > 1 ? null : loose(f, n, e, size, likely);
+    return g == null ? Collections.<Game>emptyList() : Collections.singletonList(g);
+  }
+
+  private static Game loose(File f, String n, String e, long size, boolean likely) {
     if (size < 512 || size > 64L << 20) return null;
     Machine m = Machine.named(n);
     if (m == null && !e.equals("bin") && !e.equals("rom") || m == Machine.PS1) return null;
@@ -150,31 +156,31 @@ final class Finder {
     }
   }
 
-  /** A ZIP with a game inside, and not with pages. */
-  private static Game zipped(File f) {
-    try (ZipFile z = new ZipFile(f)) {
-      if (z.size() > 200) return null;
-      Game best = Zips.disc(f, z);
-      if (best != null || z.size() > 60) return best;
-      for (Enumeration<? extends ZipEntry> all = z.entries(); all.hasMoreElements(); ) {
-        ZipEntry e = all.nextElement();
-        String n = e.getName();
-        if (e.isDirectory() || e.getSize() < 512 || e.getSize() > 64L << 20) continue;
-        Machine m = Machine.named(n);
-        if (m == null && Machine.ending(n).equals("bin")) {
-          byte[] b = new byte[0x200];
-          try (DataInputStream in = new DataInputStream(z.getInputStream(e))) {
-            in.readFully(b);
-          } catch (IOException shorter) {
-            b = new byte[0];
-          }
-          m = Machine.inside(b, e.getSize());
-        }
-        if (m != null && !(Machine.ending(n).equals("md") && e.getSize() < 65536) && (best == null || e.getSize() > best.size)) best = new Game(m, f.getPath(), n, e.getSize());
+  /** The games in a box, and not the pages of a comic: a disc or, without one, all the cartridges. */
+  private static List<Game> boxed(File f) {
+    List<Game> l = new ArrayList<>();
+    try (Box b = Box.open(f)) {
+      Peek k = Peek.in(b);
+      if (k.machine == Machine.PS1) {
+        Box.One first = Peek.disc(b);
+        String list = null, way = first.name.substring(0, first.name.length() - Zips.name(first.name).length());
+        // The list says it better than the track; the one of the same disc, when there is more than one.
+        for (Box.One o : b.all) if (Machine.ending(o.name).equals("cue") && o.name.startsWith(way) && (list == null || o.name.compareTo(list) < 0)) list = o.name;
+        Game g = new Game(Machine.PS1, f.getPath(), list != null ? list : first.name, first.size);
+        String n = Disc.bare(Zips.name(g.inner)), box = Disc.bare(f.getName());
+        if (Covers.poor(n) && !Covers.poor(box)) g.title = Covers.pretty(Disc.same(box + ".") + ".");
+        else if (Disc.number(n + ".") > 0) g.title = Covers.pretty(Disc.same(n + ".") + ".");
+        l.add(g);
+        return l;
       }
-      return best;
+      if (b.all.size() > 1500) return l;
+      for (Box.One o : Peek.cartridges(b)) {
+        Machine m = Peek.of(b, o);
+        if (m != null) l.add(new Game(m, f.getPath(), o.name, o.size));
+      }
+      return l;
     } catch (IOException | RuntimeException broken) {
-      return null;
+      return l;
     }
   }
 }
