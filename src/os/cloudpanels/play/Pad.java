@@ -37,6 +37,8 @@ final class Pad extends View {
   /** How the ones that float are painted. */
   private Glass air = new Glass(Plan.PLAIN);
   Lean leans;
+  /** The game listens to how far it leans: the cross, that is all or nothing, is only pressed along with it when it is all the way there. */
+  boolean gentle;
   private Bitmap body;
   private final Map<Layout.Key, Bitmap[]> pics = new IdentityHashMap<>();
   /** Up to where a button hears the finger, and where its edge begins and ends for who has only the touch to know it. 1 is where it ends for the eye. */
@@ -438,7 +440,7 @@ final class Pad extends View {
       if (!down.contains(b)) b.live = b.made + (b.deed != null && b.deed.sided() && !right ? 1 : 0);
       many |= 1 << b.live;
     }
-    now |= (lean & 1) << Machine.UP | (lean >> 1 & 1) << Machine.DOWN | (lean >> 2 & 1) << Machine.LEFT | (lean >> 3 & 1) << Machine.RIGHT;
+    if (!gentle || rim || !cornered()) now |= (lean & 1) << Machine.UP | (lean >> 1 & 1) << Machine.DOWN | (lean >> 2 & 1) << Machine.LEFT | (lean >> 3 & 1) << Machine.RIGHT;
     if (rim && layout.plan != null) now |= layout.plan.far;
     // The console first, and only then the screen.
     tell(now, many);
@@ -642,6 +644,7 @@ final class Pad extends View {
   // ---- For who hears the screen --------------------------------------------------------------------------------
 
   void say() {
+    if (trial) return; // Who put them there says what they are.
     if (layout == null || !layout.free) {
       setContentDescription(T.s("Controller: cross on the left, buttons on the right, menu in the middle"));
       return;

@@ -41,7 +41,7 @@ public final class Planos {
   private static String diz(Plan p, Machine m) {
     if (p == null) return "nada";
     StringBuilder s = new StringBuilder();
-    for (Plan.Deed d : p.deeds) s.append(s.length() > 0 ? " | " : "").append(d.label).append('/').append(d.sign).append('/').append(Plan.told(m, p.six, d)).append(d.stays ? "/fica" : "").append(d.left ? "/esq" : "").append(d.reach);
+    for (Plan.Deed d : p.deeds) s.append(s.length() > 0 ? " | " : "").append(d.label).append('/').append(d.sign).append('/').append(Plan.told(m, p.six, d)).append(d.stays ? "/fica" : "").append(d.left ? "/esq" : "").append(d.strength > 0 ? "/força" + d.strength : "").append(d.reach);
     return s.toString();
   }
 
@@ -92,6 +92,15 @@ public final class Planos {
     ve("uma cor que não é", le(s, false, "\"color\":\"azul\"", botao("a", "", "B", "")).color, Plan.PLAIN);
     ve("a alavanca de verdade, só no PlayStation", le(ps, false, "\"analog\":true", botao("a", "", "CROSS", "")).analog + " " + le(s, false, "\"analog\":true", botao("a", "", "B", "")).analog, "true false");
     ve("só quatro lados", le(s, false, "\"stick\":\"4\"", botao("a", "", "B", "")).four, true);
+    // Um jogo de luta: duas fileiras iguais, na ordem em que vieram.
+    String[] luta = {botao("Leve", "punch", "Y", "\"strength\":1"), botao("Médio", "punch", "X", "\"strength\":2,\"reach\":\"main\""), botao("Forte", "punch", "L", "\"strength\":3"), botao("Chute leve", "kick", "B", "\"strength\":1,\"reach\":\"far\""), botao("Chute médio", "kick", "A", "\"strength\":2"), botao("Chute forte", "kick", "R", "\"strength\":3"), botao("Agarrar", "grab", "Y+B", ""), botao("Pausar", "pause", "START", "\"strength\":9")};
+    Plan briga = le(s, false, "\"arrangement\":\"rows\"", luta);
+    ve("as duas fileiras", briga.rows + " " + diz(briga, s), "true Leve/punch/Y/força11 | Médio/punch/X/força21 | Forte/punch/L/força31 | Chute médio/kick/A/força21 | Chute forte/kick/R/força31 | Agarrar/grab/B + Y1 | Chute leve/kick/B/força12 | Pausar/pause/START/força31");
+    Plan quatro = le(s, false, "\"arrangement\":\"rows\"", luta[0], luta[1], luta[4], luta[5], botao("Agarrar", "grab", "Y+B", "\"reach\":\"far\""));
+    ve("duas de dois, e um fora delas", quatro.rows + " " + diz(quatro, s), "true Leve/punch/Y/força11 | Médio/punch/X/força21 | Chute médio/kick/A/força21 | Chute forte/kick/R/força31 | Agarrar/grab/B + Y2");
+    ve("sem fileiras, um só é o principal", diz(le(s, false, "\"arrangement\":\"thumb\"", luta), s).substring(0, 26), "Médio/punch/X/força20 | Le");
+    ve("três não fazem duas fileiras", le(s, false, "\"arrangement\":\"rows\"", luta[0], luta[1], luta[2], luta[7]).rows, false);
+    ve("a mão esquerda fica fora delas", diz(le(s, false, "\"arrangement\":\"rows\"", botao("a", "", "L", "\"hand\":\"left\""), luta[0], luta[1], luta[4], luta[5]), s), "Leve/punch/Y/força11 | Médio/punch/X/força21 | Chute médio/kick/A/força21 | Chute forte/kick/R/força31 | a//L/esq1");
     // Perto e longe: um só debaixo do polegar, cinco em volta, e os outros depois.
     String[] muitos = new String[16];
     String[] nomes = {"Y", "B", "A", "X", "L", "R", "L+A", "L+B", "L+X", "L+Y", "R+A", "R+B", "R+X", "R+Y", "Y+B", "A+X"};
@@ -103,8 +112,8 @@ public final class Planos {
     p = le(s, false, "", botao("a", "", "Y", "\"hand\":\"left\""), botao("b", "", "B", "\"hand\":\"left\""), botao("c", "", "A", "\"hand\":\"left\""), botao("d", "", "X", "\"hand\":\"left\""), botao("e", "", "L", "\"hand\":\"left\""));
     ve("tudo na mão esquerda", diz(p, s), "a//Y0 | e//L1 | b//B/esq1 | c//A/esq1 | d//X/esq1");
     // O que se guarda volta igual.
-    for (Plan x : new Plan[] {golpe, p, le(ps, false, "\"known\":\"partly\",\"full_push\":\"SQUARE\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"analog\":true,\"stick\":\"4\"", botao("Mirar", "aim", "R1+L2", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "CROSS", ""))}) {
-      Machine m = x == golpe || x == p ? s : ps;
+    for (Plan x : new Plan[] {golpe, briga, p, le(ps, false, "\"known\":\"partly\",\"full_push\":\"SQUARE\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"analog\":true,\"stick\":\"4\"", botao("Mirar", "aim", "R1+L2", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "CROSS", ""))}) {
+      Machine m = x == golpe || x == briga || x == p ? s : ps;
       JSONObject w = new JSONObject(x.write(m).toString());
       Plan y = Plan.read(w, m, false);
       ve("guardar e voltar", y.write(m).toString(), x.write(m).toString());
@@ -130,17 +139,17 @@ public final class Planos {
         for (int n = z.nextInt(9); n > 0; n--) t.append(pecas[z.nextInt(pecas.length)]).append(z.nextInt(3) == 0 ? "+" : z.nextInt(5) == 0 ? "," : "");
         b[k] = botao("r" + k, z.nextBoolean() ? sinais.get(z.nextInt(sinais.size())) : "?", t.toString(), "\"reach\":\"" + new String[] {"main", "near", "far", "x"}[z.nextInt(4)] + "\",\"hand\":\"" + (z.nextInt(4) == 0 ? "left" : "right") + "\",\"mode\":\"" + new String[] {"hold", "toggle", "turbo", "sequence", ""}[z.nextInt(5)] + "\"");
       }
-      Plan q = le(m, z.nextBoolean() && m == Machine.MD, "\"full_push\":\"" + pecas[z.nextInt(pecas.length)] + "\"", b);
+      Plan q = le(m, z.nextBoolean() && m == Machine.MD, "\"full_push\":\"" + pecas[z.nextInt(pecas.length)] + "\",\"arrangement\":\"" + (z.nextInt(3) == 0 ? "rows" : "thumb") + "\"", b);
       if (q == null) continue;
       int redondos = 0, primeiros = 0, perto = 0, esquerda = 0;
       for (Plan.Deed d : q.deeds) {
-        if (Plan.middle(m, q.six, d) && d.reach != 0) continue;
+        if (Plan.middle(m, q.six, d) && d.reach != 0 && q.deeds.size() > 1) continue;
         redondos++;
         if (d.reach == 0) primeiros++;
         else if (d.left) esquerda++;
-        else if (d.reach == 1) perto++;
+        else if (d.reach == 1 && !d.left) perto++;
       }
-      certo("sorteio", redondos >= 1 && redondos <= Plan.MOST && primeiros == 1 && perto <= Plan.NEAR && esquerda <= 3 && q.chains().size() <= 8, redondos + " " + primeiros + " " + perto + " " + esquerda + " " + q.chains().size());
+      certo("sorteio", redondos >= 1 && redondos <= Plan.MOST && primeiros == (q.rows ? 0 : 1) && perto <= (q.rows ? Plan.ROWS : Plan.NEAR) && (!q.rows || perto > 3) && esquerda <= 3 && q.chains().size() <= 8, redondos + " " + primeiros + " " + perto + " " + esquerda + " " + q.chains().size());
     }
   }
 
@@ -187,7 +196,7 @@ public final class Planos {
       return;
     }
     if (!"object".equals(o.optString("type"))) {
-      certo("um campo simples", o.optString("type").matches("string|boolean"), onde + " " + o);
+      certo("um campo simples", o.optString("type").matches("string|boolean|integer"), onde + " " + o);
       return;
     }
     JSONObject p = o.getJSONObject("properties");
@@ -205,9 +214,13 @@ public final class Planos {
   /** Quantos milímetros tem um ponto da tela do Tab 3. */
   private static final double MM = 25.4 / 170;
 
-  private static Plan tantos(Machine m, boolean six, int direita, int esquerda, boolean meio) {
+  /** fora: em fileiras, depois de quantos os outros ficam em volta delas. */
+  private static int fora = 5;
+
+  private static Plan tantos(Machine m, boolean six, int direita, int esquerda, boolean meio, boolean fileiras) {
     Plan p = new Plan();
     p.six = six;
+    p.rows = fileiras;
     int n = 0;
     for (int bits = 1; n < direita + esquerda; bits++) {
       if (Integer.bitCount(bits) > 3 || (bits & (15 << Machine.UP | 1 << Machine.START | 1 << Machine.SELECT)) != 0) continue;
@@ -215,7 +228,7 @@ public final class Planos {
       d.label = "b" + n;
       d.steps.add(bits);
       d.left = n >= direita;
-      d.reach = n == 0 ? 0 : n > 5 ? 2 : 1;
+      d.reach = n == 0 ? 0 : n > (fileiras ? fora : 5) ? 2 : 1;
       p.deeds.add(d);
       n++;
     }
@@ -239,15 +252,30 @@ public final class Planos {
         for (int land = 0; land < 2; land++)
           for (int direita = 1; direita <= Plan.MOST; direita++)
             for (int esquerda = 0; esquerda <= Math.min(3, Plan.MOST - direita); esquerda++)
-              for (int mao = 0; mao < 9; mao++) {
+              for (int mao = 0; mao < (direita > 3 ? 18 : 9); mao++) {
                 float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, aspecto = new float[] {4 / 3f, 1.5f, 10 / 9f}[z.nextInt(3)], top = land == 1 ? 0 : 34 + Math.min(568 / aspecto, 471) + 50;
-                float[] maos = mao == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
-                Plan p = tantos(m, six == 1, direita, esquerda, z.nextBoolean());
+                float[] maos = mao % 9 == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
+                boolean fileiras = mao >= 9;
+                fora = 3 + z.nextInt(3);
+                int nelas = Math.min(direita, fora + 1);
+                Plan p = tantos(m, six == 1, direita, esquerda, z.nextBoolean(), fileiras);
                 Layout l = new Layout(m, land == 1, six == 1, w, h, top, new ArrayList<>(), true, p, "j", maos);
                 String onde = m + (land == 1 ? " deitado " : " em pé ") + direita + "+" + esquerda + " mãos " + Arrays.toString(maos);
-                Layout.Key casa = null;
-                for (Layout.Key k : l.keys) if (k.first) casa = k;
-                certo("há um principal", casa != null, onde);
+                // Onde o polegar descansa: no principal, ou no meio das duas fileiras.
+                double cx = 0, cy = 0;
+                int principais = 0;
+                for (Layout.Key k : l.keys)
+                  if (k.first && principais++ == 0) {
+                    cx = k.x * w;
+                    cy = k.y * h;
+                  }
+                certo("há um principal", principais == (fileiras ? (nelas + 1) / 2 : 1) && p.rows == fileiras, onde + " " + principais);
+                if (fileiras) {
+                  onde += " em fileiras";
+                  double x0 = -((nelas + 1) / 2 - 1) / 2.0 * (nelas < 5 ? 100 : 88);
+                  cx -= x0;
+                  cy -= -50 - x0 * .32;
+                }
                 vezes++;
                 for (Layout.Key k : l.keys) {
                   if (!k.on) continue;
@@ -255,13 +283,13 @@ public final class Planos {
                   if (k.kind != Layout.STICK) certo("inteiro na tela", x - r >= -.5 && x + r <= w + .5 && y - r >= (land == 1 ? -.5 : top - 1) && y + r <= h + .5, onde + " " + k.name + " " + x + "," + y + " r" + r);
                   if (k.kind == Layout.ROUND) {
                     certo("do tamanho de um dedo", k.size * MM >= 10.5, onde + " " + k.size * MM);
-                    double d = Math.hypot(x - casa.x * w, y - casa.y * h) * MM;
+                    double d = Math.hypot(x - cx, y - cy) * MM;
                     if (!k.deed.left) {
-                      certo("ao alcance do polegar", d <= (k.deed.reach < 2 ? 16.9 : 29.2), onde + " " + k.name + " " + d);
+                      certo("ao alcance do polegar", d <= (k.deed.reach < 2 ? fileiras ? 18.3 : 16.9 : 29.2), onde + " " + k.name + " " + d);
                       longe = Math.max(longe, d);
-                      if (mao == 0) borda = Math.max(borda, (w - x) * MM);
+                      if (mao % 9 == 0) borda = Math.max(borda, (w - x) * MM);
                     } else certo("ao alcance da outra mão", x < w * .56, onde + " " + x);
-                    if (land == 1 && mao == 0 && k.deed.reach < 2) certo("nem no alto nem no canto de baixo", y > h * .25 && y < h * .86, onde + " " + k.name + " " + y);
+                    if (land == 1 && mao % 9 == 0 && k.deed.reach < 2) certo("nem no alto nem no canto de baixo", y > h * .25 && y < h * .86, onde + " " + k.name + " " + y);
                   }
                   for (Layout.Key o : l.keys) {
                     if (o == k || !o.on) continue;
@@ -292,14 +320,14 @@ public final class Planos {
         dele.add(c);
       }
       SharedPreferences pr = new SharedPreferences();
-      Layout l = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 5, 0, true), "j", null);
+      Layout l = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 5, 0, true, false), "j", null);
       ve("o combo de todos os jogos espera ser chamado", l.get("c0").on + " " + l.get("c2").on, "true false");
       livre(l, w, h, "com combos dele");
       Layout.Key k = l.get(l.plan.deeds.get(1).id());
       k.x = .47f;
       k.y = land == 1 ? .3f : .93f;
       l.save(pr);
-      Layout n = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true), "j", null);
+      Layout n = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null);
       n.load(pr);
       ve("o que ele mudou de lugar fica", Math.round(n.get(k.id).x * 100) + " " + Math.round(n.get(k.id).y * 100), land == 1 ? "47 30" : "47 93");
       livre(n, w, h, "com mais quatro da IA");
