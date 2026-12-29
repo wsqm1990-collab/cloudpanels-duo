@@ -16,6 +16,9 @@ final class Loop extends Thread {
   volatile boolean back;
   /** Called from here after each picture that is new. */
   volatile Runnable drew;
+  /** Who feels it when the game shakes the controller. */
+  volatile Feel feel;
+  private int shook;
 
   Loop() {
     super("jogo");
@@ -57,6 +60,7 @@ final class Loop extends Thread {
         () -> {
           if (rests == yes) return;
           rests = yes;
+          if (yes) shake(0);
           Engine.rest(yes);
         });
   }
@@ -86,6 +90,13 @@ final class Loop extends Thread {
     }
   }
 
+  private void shake(int s) {
+    if (s == shook) return;
+    shook = s;
+    Feel f = feel;
+    if (f != null) f.game(s);
+  }
+
   public void run() {
     Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
     while (true) {
@@ -99,12 +110,16 @@ final class Loop extends Thread {
           }
         if (r == null && quit) break;
       }
-      if (r != null) r.run();
-      else if (Engine.step(speed, back)) {
-        Runnable d = drew;
-        if (d != null) d.run();
+      if (r != null) {
+        r.run();
+        continue;
       }
+      boolean fresh = Engine.step(speed, back);
+      shake(back ? 0 : Engine.shake());
+      Runnable d = drew;
+      if (fresh && d != null) d.run();
     }
+    shake(0);
     Engine.window(null);
     Engine.close();
   }
