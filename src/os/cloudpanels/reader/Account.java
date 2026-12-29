@@ -403,7 +403,7 @@ final class Account {
         byte[] key = names.key(wrapped);
         String title = names.name(n.getString("a"), key);
         // A picture alone may be a page in the folder of a link, but in his whole MEGA it is one of his photos.
-        if (kind == 1 || Cloud.valid(title) && !ArchiveIndex.image(title) || os.cloudpanels.play.Machine.file(title, size)) all.put(h, new Node(up, title, kind == 1, size, key));
+        if (kind == 1 || Cloud.valid(title) && !ArchiveIndex.image(title) || os.cloudpanels.play.Hint.kept(title, size)) all.put(h, new Node(up, title, kind == 1, size, key));
         else all.remove(h);
         return true;
       } catch (Exception another) {
@@ -510,7 +510,7 @@ final class Account {
     try {
       ByteArrayOutputStream bytes = new ByteArrayOutputStream(nodes.size() * 90 + 256);
       try (DataOutputStream out = new DataOutputStream(bytes)) {
-        out.writeByte(2); // The first ones did not have the games.
+        out.writeByte(3); // The first ones did not have the games, and the others not all of them.
         out.writeUTF(root);
         out.writeUTF(point);
         out.writeInt(nodes.size());
@@ -536,7 +536,7 @@ final class Account {
       byte[] b = safe.read(TREE);
       if (b == null) return;
       DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
-      ArchiveIndex.check(in.readByte() == 2);
+      ArchiveIndex.check(in.readByte() == 3);
       String r = in.readUTF(), p = in.readUTF();
       Map<String, Node> all = new HashMap<>();
       for (int i = in.readInt(); i > 0; i--) {

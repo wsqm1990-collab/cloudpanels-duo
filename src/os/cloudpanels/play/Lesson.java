@@ -10,12 +10,15 @@ final class Lesson {
   private static String[][] pages() {
     return new String[][] {
       {T.s("The consoles you grew up with"), T.s("NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.")},
-      {T.s("A console in your hands"), T.s("Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.")},
+      {T.s("A console in your hands"), T.s("Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.")},
+      {T.s("Buttons made for each game"), T.s("Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.")},
       {T.s("Missed the jump? Go back"), T.s("Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.")},
       {T.s("Bring the games you own"), T.s("Copy the files to the memory card, bring them from MEGA or send them from the phone. Some free games are already here for you to try.")}
     };
   }
 
+  /** The picture of each page. */
+  private static final int[] SCENES = {Film.SHELF, Film.HANDS, Film.AIR, Film.REWIND, Film.BRING};
   private final Kit k;
   private final Runnable end;
   private final String[][] pages = pages();
@@ -88,7 +91,7 @@ final class Lesson {
     text.setText(pages[n][1]);
     set(back, n == 0 ? T.s("Skip") : T.s("Back"), n == 0 ? end : () -> go(page - 1));
     set(next, n == pages.length - 1 ? T.s("Play") : T.s("Next~2"), () -> go(page + 1));
-    scene.show(n);
+    scene.show(SCENES[n]);
     scene.setContentDescription(pages[n][0]);
     dots.invalidate();
   }

@@ -25,9 +25,18 @@ final class Net {
   static HttpURLConnection oracle() throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL("http://" + HOST + ":" + SYNC_PORT + "/ia").openConnection();
     c.setConnectTimeout(5000);
-    c.setReadTimeout(20000);
+    c.setReadTimeout(90000);
     c.setDoOutput(true);
     c.setRequestProperty("content-type", "application/json");
+    return c;
+  }
+
+  /** As capas de ensaio, que o próprio ensaio desenha. */
+  static HttpURLConnection poster(int place, String library, String name) throws Exception {
+    HttpURLConnection c = (HttpURLConnection) new URL("http://" + HOST + ":" + SYNC_PORT + "/capas/" + place + "/" + android.net.Uri.encode(library) + "/" + android.net.Uri.encode(name) + ".png").openConnection();
+    c.setConnectTimeout(5000);
+    c.setReadTimeout(20000);
+    c.setUseCaches(false);
     return c;
   }
 

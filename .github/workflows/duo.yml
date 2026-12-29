@@ -106,6 +106,12 @@ jobs:
             so: 'bateria'
           - parte: toque
             so: 'toque'
+          - parte: caixas
+            so: 'caixas'
+          - parte: nuvem
+            so: 'nuvem'
+          - parte: ia
+            so: 'ia'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -181,7 +187,7 @@ jobs:
           cd site
           git checkout -q --orphan r && git rm -rfq .
           [ -d ../tudo/registros ] && cp -r ../tudo/registros montar
-          for p in teste estudio escrita novo tranca idioma jogos bateria toque; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
+          for p in teste estudio escrita novo tranca idioma jogos bateria toque caixas nuvem ia; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
           echo "run ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} assinado=${{ needs.montar.outputs.assinado }} testar=${{ needs.testar.result }} publicar=${{ needs.publicar.result }}" > RESUMO.txt
           git add -A
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"

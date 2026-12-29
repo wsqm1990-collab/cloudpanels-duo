@@ -18,10 +18,12 @@ extern Facts facts;
 extern uint16_t *picture;            /* the last picture, 5 6 5, one line right after the other */
 extern volatile unsigned picture_no; /* goes up when a new one comes */
 extern volatile uint32_t pads[4];    /* the buttons held now, one bit each; any thread may write */
+extern volatile uint32_t leaning;    /* how far the two sticks lean: of the left one, 8 bits with sign to the right, and 8 down; and of the right one */
 extern volatile uint32_t combos[4];  /* and the ones made by him, that press several: one bit each, by the order of combo_set */
 extern volatile uint32_t point;      /* a finger on the picture: 1 + x << 1 + y << 16, 0..32767 for y and 0..16383 * 2 for x */
 
-/* "host_dualshock" is the only one that is not of the engine: "enabled" gives the PlayStation the controller that shakes. */
+/* Two are not of the engine: "host_dualshock", with "enabled", gives the PlayStation the controller that shakes and has sticks; and
+   "host_stick" makes the cross move the left one. */
 void host_option(const char *key, const char *value);
 /* 0 when it went well; otherwise what failed: 1 the engine, 2 the file, 3 the engine refused the game. */
 int host_open(const char *engine, const char *game, const char *sys, const char *save);
@@ -29,6 +31,9 @@ void host_close(void);
 void host_reset(void);
 /* How much the game shakes the controller now: 0 to 255. */
 int host_shake(void);
+/* Whether the game listens to the sticks, in bits: 1, now; 2, it turns them on and off by itself; 4, the controller has them. want: 0 or 1
+   turns them off or on, as the ANALOG button of the controller; -1 only asks. */
+int host_analog(int want);
 /* The games of more than one disc: which one to begin with, said before opening; how many there are; and to change it. */
 void host_first(int i, const char *path);
 int host_discs(int *now);
@@ -47,7 +52,7 @@ void *host_memory(int which, size_t *n); /* 0: the battery of the cartridge; 1: 
 uint32_t host_sum(const void *p, size_t n);
 
 /* combo.c: the buttons that press others. All but combos[] is of the thread of the game. */
-#define COMBOS 24
+#define COMBOS 32
 #define COMBO_STEPS 16
 enum { COMBO_HOLD, COMBO_ONCE, COMBO_AGAIN }; /* for as long as the finger is there; once for each touch; over and over */
 void combo_clear(void);

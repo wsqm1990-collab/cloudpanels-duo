@@ -624,10 +624,20 @@ public final class Kit {
       c.drawCircle(at, y, k.dp(11), p);
     }
 
+    private float x0, y0;
+    private boolean held;
+
     public boolean onTouchEvent(MotionEvent e) {
       if (!isEnabled()) return false;
       int what = e.getActionMasked();
-      boolean done = what == MotionEvent.ACTION_UP || what == MotionEvent.ACTION_CANCEL;
+      boolean up = what == MotionEvent.ACTION_UP, done = up || what == MotionEvent.ACTION_CANCEL;
+      if (what == MotionEvent.ACTION_DOWN) {
+        x0 = e.getX();
+        y0 = e.getY();
+        held = !rolls();
+      } else if (!held && !done) held = Math.abs(e.getX() - x0) > Math.max(k.dp(8), Math.abs(e.getY() - y0));
+      // On a page that rolls, a finger that goes up or down only passes by: it takes the page along, and changes nothing here.
+      if (!held && !up) return true;
       getParent().requestDisallowInterceptTouchEvent(!done);
       if (what != MotionEvent.ACTION_CANCEL) {
         float edge = k.dp(12);
@@ -635,6 +645,11 @@ public final class Kit {
       }
       slid.to(now, done);
       return true;
+    }
+
+    private boolean rolls() {
+      for (ViewParent v = getParent(); v != null; v = v.getParent()) if (v instanceof ScrollView || v instanceof AbsListView) return true;
+      return false;
     }
   }
 
@@ -694,6 +709,10 @@ public final class Kit {
     View row(int i, View old);
   }
 
+  public interface Many {
+    int many();
+  }
+
   public final class Sheet {
     public final Dialog dialog;
     public final LinearLayout body;
@@ -730,7 +749,12 @@ public final class Kit {
     }
 
     /** A line for each of many things, under what is in the body. Only the ones on the screen exist. */
-    public Sheet rows(final int n, final Rows of) {
+    public Sheet rows(int n, Rows of) {
+      return rows(() -> n, of);
+    }
+
+    /** The same, when more of them may come: again() asks how many there are now. */
+    public Sheet rows(final Many now, final Rows of) {
       single();
       scroll.removeView(body);
       outer.removeView(scroll);
@@ -749,7 +773,7 @@ public final class Kit {
       many.setAdapter(
           new BaseAdapter() {
             public int getCount() {
-              return n;
+              return now.many();
             }
 
             public Object getItem(int i) {
@@ -782,7 +806,7 @@ public final class Kit {
               return f;
             }
           });
-      many.setFastScrollEnabled(n > 60);
+      many.setFastScrollEnabled(now.many() > 60);
       add(outer, many, FILL, WRAP, 1);
       return this;
     }

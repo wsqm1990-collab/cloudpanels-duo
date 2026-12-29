@@ -141,12 +141,18 @@ def _():
 @mao.passo('ARM: um disco de PlayStation')
 def _():
     """Este motor traduz o programa do disco para o processador do tablet enquanto joga: só um ARM mostra se ele acerta."""
-    from jogos import discos, quadrado
+    from jogos import discos, quadrado, topo
     discos()
     novo = sh('getprop ro.build.version.sdk').strip() != '19'
     d = f'/sdcard/Android/data/{PKG}/files/Jogos/Ensaio'
     sh(f'mkdir -p {d}')
-    for x in ('ensaio.bin', 'ensaio.cue'):
+    # Guardado do jeito mais apertado, para a biblioteca que abre os arquivos trabalhar toda: num .7z, e sem o que se refaz (.ecm).
+    aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+    for c in ([f'{aqui}/tests/pack/ecm.py', 'disco', '/tmp/ps1/misto.bin', '6', '/tmp/ps1/ensaio.bin'], [f'{aqui}/tests/pack/ecm.py', 'aperta', '/tmp/ps1/misto.bin', '/tmp/ps1/misto.ecm'],
+              [f'{aqui}/tests/pack/sete.py', '/tmp/ps1/Ensaio.7z', 'lzma2', '16', '/tmp/ps1/ensaio.cue=ensaio.cue', '/tmp/ps1/misto.ecm=ensaio.bin.ecm'],
+              [f'{aqui}/tests/pack/rar.py', '/tmp/ps1/Bolso.rar', f'{aqui}/assets/jogos/shock-lobster.gb=Lagosta Brava (World).gb']):
+        subprocess.run([sys.executable, *c], check=True)
+    for x in ('Ensaio.7z', 'Bolso.rar'):
         adb('push', f'/tmp/ps1/{x}', f'{d}/{x}', timeout=600)
     if novo:
         sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE')
@@ -156,6 +162,8 @@ def _():
     toca('Procurar no tablet e no cartão', S, exato=True, depois=10)
     try:
         espera('Adicionar jogos', S)
+        acha_rolando('Lagosta Brava', 6, exato=True)
+        topo()
         p = acha_rolando('Ensaio', 6, exato=True)
         t = time.time()
         ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 4)
@@ -163,7 +171,7 @@ def _():
             raiz = tela()
             if acha('Controle: direcional', raiz) and not acha('Ensaio', raiz, exato=True):
                 break
-            assert not acha('O jogo fechou sozinho', raiz) and not acha('Este jogo não abriu', raiz) and time.time() < t + S, textos()[:12]
+            assert not acha('O jogo fechou sozinho', raiz) and not acha('Este jogo não abriu', raiz) and not acha('Este arquivo não abre', raiz) and time.time() < t + 2 * S, textos()[:12]
             time.sleep(2)
         n = time.time() - t
         time.sleep(15)
@@ -197,8 +205,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu'):
+for q in ('FATAL EXCEPTION: ', 'Fatal signal', 'jogo-caiu'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu')) else 0)
+sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION: ', 'Fatal signal', 'jogo-caiu')) else 0)

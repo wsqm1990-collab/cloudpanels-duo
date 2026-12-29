@@ -1,6 +1,7 @@
 /*
  * Os motores dos videogames, sem Android: abre um jogo, aperta os botões pedidos, guarda fotos e confere que
  * salvar, voltar e recomeçar funcionam. Uso: pc motor jogo pasta quadros [quadro:botões:duração,...] [chave=valor...]
+ * Também são botões: @x/y, o analógico da esquerda, de -127 a 127 para a direita e para baixo; e analog, o do controle do PlayStation.
  */
 #include "../../play/host.h"
 #include <stdio.h>
@@ -79,7 +80,7 @@ static uint32_t botoes(const char *s, size_t n) {
   return m;
 }
 
-typedef struct { int de, ate; uint32_t m; } Toque;
+typedef struct { int de, ate; uint32_t m, lado; int liga; } Toque;
 static Toque t[256];
 static int nt;
 
@@ -96,7 +97,9 @@ int main(int c, char **v) {
       if (a && a < f) {
         char *b = strchr(a + 1, ':');
         int q = atoi(p), d = b && b < f ? atoi(b + 1) : 6;
-        t[nt++] = (Toque) {q, q + d, botoes(a + 1, (size_t) ((b && b < f ? b : f) - a - 1))};
+        int x = 0, y = 0;
+        if (a[1] == '@') sscanf(a + 2, "%d/%d", &x, &y);
+        t[nt++] = (Toque) {q, q + d, botoes(a + 1, (size_t) ((b && b < f ? b : f) - a - 1)), (uint32_t) (x & 255) | (uint32_t) (y & 255) << 8, !strncmp(a + 1, "analog", 6)};
       }
       p = *f ? f + 1 : f;
     }
@@ -113,16 +116,22 @@ int main(int c, char **v) {
   long tirados = 0;
   int cada = quadros / 12 ? quadros / 12 : 1, falhas = 0, mais = 0;
   void *m1 = malloc(n + 8), *m2 = malloc(n + 8);
-  int tremia = 0;
+  int tremia = 0, ouvia = 0;
   for (int q = 0; q < quadros; q++) {
-    uint32_t m = 0;
-    for (int i = 0; i < nt; i++) if (q >= t[i].de && q < t[i].ate) m |= t[i].m;
+    uint32_t m = 0, lado = 0;
+    for (int i = 0; i < nt; i++) if (q >= t[i].de && q < t[i].ate) {
+      m |= t[i].m;
+      lado |= t[i].lado;
+      if (t[i].liga && q == t[i].de) host_analog(!(host_analog(-1) & 1));
+    }
     pads[0] = m;
+    leaning = lado;
     double a = agora();
     host_run(1);
     double d = agora() - a;
     total += d;
     if (host_shake() != tremia) printf("  %d: treme com força %d\n", q, tremia = host_shake());
+    if (host_analog(-1) != ouvia) printf("  %d: analógico %d\n", q, ouvia = host_analog(-1));
     if (q > 5 && d > pior) pior = d;
     int k = (int) (48000 / facts.fps);
     k = mix_pull(som, k > 2048 ? 2048 : k);
@@ -160,7 +169,7 @@ int main(int c, char **v) {
     int bons = 0, tem = back_count();
     for (int i = 198; i >= 0 && back_pop(m2); i--) bons += host_sum(m2, n) == somas[i];
     printf("  voltar no tempo: %d momentos guardados, %d iguais (%.2f ms por momento, com o jogo)\n", tem, bons, g * 5);
-    falhas += bons != tem || tem < 20;
+    falhas += bons != tem || (tem < 20 && n < 2 << 20); /* Os de disco não cabem muitas vezes, e neles o app não volta no tempo. */
     back_stop();
   }
   host_reset();

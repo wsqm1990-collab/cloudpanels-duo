@@ -230,8 +230,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="130"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="130"', '<int name="novidade" value="110"'))
+        assert '<int name="novidade" value="170"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="170"', '<int name="novidade" value="110"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -243,10 +243,11 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        espera('Novo: botões que você sente', 15, exato=True)  # A novidade seguinte, na vez seguinte.
-        toca('Depois', exato=True)
-        fecha()
-        abre()
+        for x in ('Novo: botões que você sente', 'Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: botões desenhados, e você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
+            espera(x, 15, exato=True)
+            toca('Depois', exato=True)
+            fecha()
+            abre()
         time.sleep(3)
         assert not acha('Novo: ')
 
@@ -498,6 +499,8 @@ def passos(passo):
     def _():
         tempos(False)
         bateria('Ligada')
+        mesa(clear=True)
+        capas = lambda: [l for l in mesa(get=1)['log'] if l.startswith('capa ')]
         jogo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'jogos', 'old-towers.md')
         sh('mkdir -p /sdcard/Jogos/Mega')
         adb('push', jogo, '/sdcard/Jogos/Mega/Torres Antigas, As (Brazil).bin')
@@ -508,8 +511,9 @@ def passos(passo):
         time.sleep(16 * LENTO)
         antes = set(arquivos(f'{CASA}/capas'))
         foto('bateria-capa-esperando')
-        assert len(antes) == 12, antes
+        assert len([x for x in antes if not x.endswith('-caixa.jpg')]) == 12 and not capas(), (antes, capas())
         carga(80, True)
+        assert logo(lambda: any('Old Towers' in x for x in capas()), 40, 2), 'nem na tomada ele buscou a capa'
         assert logo(lambda: set(arquivos(f'{CASA}/capas')) > antes, 60, 2), 'nem na tomada ele procurou'
         time.sleep(1.5)
         foto('bateria-capa-achada')

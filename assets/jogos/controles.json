@@ -1,0 +1,464 @@
+{
+ "super-tilt-bro.nes": {
+  "game": "",
+  "known": "yes",
+  "color": "#7fd66b",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Attack",
+    "does": "Hits. With a direction, hits in other ways",
+    "sign": "punch",
+    "press": "A",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Jump",
+    "does": "Jumps, and jumps again in the air",
+    "sign": "jump",
+    "press": "UP",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Special",
+    "does": "A special move. With a direction, other ones",
+    "sign": "special",
+    "press": "B",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Defend",
+    "does": "Holds the blows for as long as it is down",
+    "sign": "block",
+    "press": "DOWN",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Begin",
+    "does": "Goes on in the menus",
+    "sign": "play",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "ralph-4.nes": {
+  "game": "",
+  "known": "yes",
+  "color": "#6fb7ff",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "In this game he only walks: everything is done with the left thumb.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Begin",
+    "does": "Begins the game",
+    "sign": "play",
+    "press": "START",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "horizontal-shooter.sfc": {
+  "game": "",
+  "known": "yes",
+  "color": "#ff8a5c",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Shoot",
+    "does": "Shoots for as long as it is down",
+    "sign": "shoot",
+    "press": "B",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Begin",
+    "does": "Begins, and begins again after losing",
+    "sign": "play",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "miniplanets.md": {
+  "game": "",
+  "known": "yes",
+  "color": "#7fd66b",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Jump",
+    "does": "Jumps",
+    "sign": "jump",
+    "press": "B",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "dragons-castle.md": {
+  "game": "",
+  "known": "yes",
+  "color": "#ff9f5a",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Attack",
+    "does": "Hits with the broom",
+    "sign": "sword",
+    "press": "B",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Jump",
+    "does": "Jumps",
+    "sign": "jump",
+    "press": "C",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Magic",
+    "does": "Another attack, worth more points",
+    "sign": "magic",
+    "press": "A",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "old-towers.md": {
+  "game": "",
+  "known": "yes",
+  "color": "#ff5fa8",
+  "stick": "4",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "He runs until he hits a wall: everything is done with the left thumb.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Swap",
+    "does": "In the towers with two heroes, changes to the other",
+    "sign": "swap",
+    "press": "B",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Restart",
+    "does": "Begins this tower again",
+    "sign": "turn-left",
+    "press": "C",
+    "reach": "far",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "data-storm.sms": {
+  "game": "",
+  "known": "yes",
+  "color": "#59d98c",
+  "stick": "4",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "The ship shoots by itself: you only aim it, with the left thumb.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Begin",
+    "does": "Leaves the demonstration and begins",
+    "sign": "play",
+    "press": "1",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "renegade-rush.gb": {
+  "game": "",
+  "known": "yes",
+  "color": "#ffb84d",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Missile",
+    "does": "Fires, when the A bar is full",
+    "sign": "missile",
+    "press": "A",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Special",
+    "does": "The power of the car, when the S bar is full",
+    "sign": "nitro",
+    "press": "B",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "shock-lobster.gb": {
+  "game": "",
+  "known": "yes",
+  "color": "#ff7f6b",
+  "stick": "4",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "Left and right choose the pair of powers.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Power 1",
+    "does": "The first power of the pair. In the menus, chooses",
+    "sign": "bolt",
+    "press": "A",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Power 2",
+    "does": "The second power of the pair. In the menus, goes back",
+    "sign": "water",
+    "press": "B",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Details",
+    "does": "Shows what each power does",
+    "sign": "search",
+    "press": "SELECT",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Begin",
+    "does": "Begins the battle, and stops it in the middle",
+    "sign": "play",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "tobu-tobu-girl-deluxe.gbc": {
+  "game": "",
+  "known": "yes",
+  "color": "#ff8fb8",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "She jumps by herself when she lands on somebody.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Dash",
+    "does": "Flies to where you point",
+    "sign": "dash",
+    "press": "A",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Fly",
+    "does": "Goes up, while there is energy",
+    "sign": "fly",
+    "press": "B",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "the-hat-chooses-the-wizard.gba": {
+  "game": "",
+  "known": "yes",
+  "color": "#5fd3ff",
+  "stick": "8",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Jump",
+    "does": "Jumps",
+    "sign": "jump",
+    "press": "B",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Hat",
+    "does": "Throws the hat. Once more, and he flies to it",
+    "sign": "throw",
+    "press": "A",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Pause",
+    "does": "Stops the game, and goes on",
+    "sign": "pause",
+    "press": "START",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ },
+ "2048.a26": {
+  "game": "",
+  "known": "yes",
+  "color": "#f2c14e",
+  "stick": "4",
+  "analog": false,
+  "full_push": "",
+  "full_push_label": "",
+  "tip": "Push the numbers to one side: two that are the same become one.",
+  "six_buttons": false,
+  "buttons": [
+   {
+    "label": "Begin",
+    "does": "Begins a new game",
+    "sign": "play",
+    "press": "FIRE",
+    "reach": "main",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Players",
+    "does": "One player or two",
+    "sign": "party",
+    "press": "SELECT",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   },
+   {
+    "label": "Restart",
+    "does": "Begins again",
+    "sign": "turn-left",
+    "press": "RESET",
+    "reach": "near",
+    "mode": "hold",
+    "hand": "right"
+   }
+  ]
+ }
+}

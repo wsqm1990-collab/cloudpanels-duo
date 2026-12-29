@@ -1,28 +1,98 @@
-**CLOUDE OS 0.12.0: economia de bateria**
+**CLOUDE OS 0.17.0: direcional, analógico ou os dois, e botões desenhados**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**Economia de bateria, em Ajustes → Bateria**
+**Para andar, você escolhe em cada jogo**
+- Em **Menu → Controle → Para andar**: **Direcional**, a cruz de sempre; **Analógico**; ou **Os dois**, como no controle do PlayStation. Vale para os botões do videogame e para os flutuantes, em pé e deitado.
+- **Ficam parados no lugar.** O analógico só vai atrás do dedo se você ligar **O analógico vem até o dedo**.
+- Com os dois, **Trocar o grande pelo pequeno** põe debaixo do polegar o que você mais usa. **Andar assim em todos os jogos** leva a escolha para os outros.
+- Nos jogos em que se corre segurando um botão: com o analógico, empurre até o fim; com o direcional, aparece o botão **Correr**.
+
+**No PlayStation, o analógico é de verdade**
+- Nos jogos feitos para ele, liga sozinho: **pouco anda devagar, tudo corre**. O direcional continua ao lado, para os menus e para quem prefere.
+- Alguns jogos só ouvem o analógico depois do botão ANALOG do controle. Ele está em **Menu → Controle → Ligar o analógico**, e fica guardado naquele jogo.
+- As duas alavancas de um **controle Bluetooth** também funcionam nesses jogos, e os botões L3 e R3.
+
+**Botões desenhados**
+- Os 94 desenhos dos botões flutuantes foram refeitos: em vez de um símbolo branco, uma **ilustração colorida, em estilo de quadrinho**, que mostra a ação. O soco é um punho que acerta, a espada é de aço, a porta se abre.
+
+**Botões feitos para cada jogo, desde a 0.16.0**
+
+**A IA faz o controle de cada jogo, quando você pede**
+- Abra um jogo, toque no **Menu**, em **Controle** e em **Criar controle com IA**. Ela descobre que jogo é, pelo nome e por uma foto da tela, e faz botões redondos que **mostram o que cada um faz**: pular, bater, falar, abrir a porta. Se quiser, diga como você quer.
+- Os botões **flutuam por cima da imagem**, sem as letras do videogame. O que você mais usa é grande e fica **onde o polegar descansa**; os outros ficam em volta, e os que quase não se usam, mais longe.
+- **Nos jogos de luta**, os golpes ficam em duas fileiras iguais, como no fliperama: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
+- **O nome aparece embaixo do desenho até você aprender**: depois de seis vezes, some. Dá para deixar sempre, ou nunca.
+- Ela sabe as medidas do Tab 3 e até onde o polegar chega. E o app **confere o que ela fez**: nenhum botão fica pequeno demais, longe demais ou encostado em outro.
+- Antes de usar, você vê o controle por cima do jogo e a lista do que cada botão faz. Se não gostar, **Pedir uma mudança**: um botão para fugir, um que fique ligado, menos botões.
+- Precisa de internet e da **sua chave da IA**, a mesma que lê os balões. Só o nome do jogo e uma foto da tela dele saem do tablet, e só quando você toca. Cada controle leva cerca de meio minuto e gasta poucos centavos de dólar. Feito uma vez, ele fica guardado e funciona sem internet.
+
+**Os 12 jogos livres já vêm com os deles**, prontos, sem precisar da IA.
+
+**Nas suas mãos**
+- **Ajustar às minhas mãos**: segure o tablet do seu jeito e toque onde os polegares caem. Os botões se arrumam em volta deles, em todos os jogos.
+- Cada botão continua podendo mudar de lugar, crescer, diminuir ou sumir, só naquele jogo.
+
+**É mais um estilo**
+- Em **Menu → Controle** você escolhe entre **Do videogame**, como sempre foi, e **Flutuantes**. Nada muda enquanto você não tocar. Sem a IA, os flutuantes têm as letras do videogame.
+- Os combos que você criou continuam nos dois.
+
+**Também desde a 0.16.0**
+- As réguas (brilho, força dos botões, tamanho) não mudam mais sem querer quando você rola a página com o dedo em cima delas.
+
+**A lista do MEGA acha os seus jogos onde estiverem, desde a 0.15.0**
+- Antes, um jogo de PlayStation só aparecia se o arquivo ou a pasta tivesse certos nomes. Agora ele aparece em **qualquer pasta** e em qualquer destes jeitos: `.7z`, `.rar`, `.zip`, `.cue` com o `.bin`, `.bin` sozinho, `.chd`, `.pbp`, `.iso`, `.img` com o `.ccd`, `.mdf` com o `.mds` e `.ecm`.
+- Quando o nome não basta, o app **olha dentro do arquivo sem baixar**, e diz de que videogame é o jogo, quantos discos ou quantos jogos ele tem.
+- **Meu jogo não está aqui**: um botão na lista mostra os outros arquivos do seu MEGA que podem ser jogos e **o motivo de cada um** não estar nela: tem senha, falta uma parte, é de outro videogame, está estragado. Toque em um, e ele olha por dentro na hora.
+- O caminho é o mesmo: **Jogar → + → Do meu MEGA**.
+
+**Arquivos .7z e .rar**
+- Abrem direto, do MEGA e do cartão, também quando estão **divididos em partes** (`.part1.rar`, `.7z.001`).
+- O que vem do MEGA já sai de dentro do arquivo ao chegar, e o arquivo compactado é apagado do cartão: ocupa menos espaço, e o jogo abre na hora.
+- Um arquivo com **vários cartuchos** põe todos na estante. Um com vários discos vira um jogo só.
+- Se os nomes de dentro não dizem nada (`game.bin`, `EBOOT.PBP`), o jogo fica com o nome do arquivo ou da pasta.
+- Com senha não abre: abra no celular e mande o que está dentro.
+
+**A capa certa em cada jogo, desde a 0.14.0**
+- O app **reconhece cada jogo** da estante, pelo nome, pelo conteúdo do arquivo ou pelo código do disco, e busca **a capa da caixa** que estava nas lojas. Ela vem uma vez só, pelo Wi-Fi, e fica guardada no tablet.
+- Na estante, a caixa fica na frente, e o cartucho atrás dela. Os discos de PlayStation ficam na caixinha de CD.
+- Quando ele **não tem certeza**, não põe nenhuma: o jogo fica com a tela de abertura dele.
+- **Para trocar**: segure o jogo e toque em **Trocar a capa**. Dá para escolher outra da coleção, buscar por outro nome, usar uma imagem do tablet ou a tela de abertura.
+- Em **Jogar → ⋯ → Capas dos jogos** você vê quantas já vieram, busca de novo e desliga a busca. Com a economia de bateria ligada, elas esperam a tomada.
+- As capas vêm da **libretro-thumbnails**, uma coleção pública cuidada por voluntários. Só o nome da capa sai do tablet.
+- **Os dez videogames ficam sempre à vista**, e o que estiver vazio diz que arquivos abre e como trazer.
+
+**O toque dos botões, em todos os videogames, desde a 0.13.0**
+- **Cada botão empurra o dedo do seu jeito**: uma vez quando desce, outra quando volta. O direcional, os botões de ação, os de cima (L e R), o START e os combos têm, cada um, a sua força. Um combo em sequência bate duas vezes.
+- **Cada videogame também**: o botão do Atari estala, o do Mega Drive é firme, o do Game Boy Advance é macio.
+- **Dá para sentir a borda**: um toque leve avisa que o dedo está escapando do botão, sem precisar olhar.
+- **O botão afunda na tela**, com uma luz em volta do dedo. No material Gibi, é um impacto de quadrinho.
+- **O jogo também treme**, onde o controle de verdade tremia: nos jogos do PlayStation feitos para o controle com vibração, e em alguns de Game Boy, Game Boy Color e Game Boy Advance. Com um controle Bluetooth na mão, quem treme é ele, se tiver motor, e não o tablet.
+- **Som de clique**, diferente em cada videogame. Vem desligado.
+- **Para escolher**: **Jogar → ⋯ → Toque dos botões**, com botões para apertar ali mesmo, sem abrir um jogo. Durante o jogo: **Menu → Controle → Toque dos botões**. A vibração pode ser leve, média, forte ou desligada, e quem já tinha desligado continua com ela desligada.
+- Se num jogo de PlayStation o direcional não responder bem, desligue **Controle DualShock**, em **Menu → Controle**. Vale só para aquele jogo.
+
+**Economia de bateria, desde a 0.12.0, em Ajustes → Bateria**
 - Ela vem **desligada**. Pode ficar **ligada** o tempo todo ou no **automático**: liga sozinha quando a bateria chega a 30% (ou ao tanto que você escolher) e desliga na tomada. Também está no painel rápido.
 - **Nada fica lento.** Ela não mexe no processador, e por isso não usa a economia do Android nem a da Samsung.
 - **O que ela faz**, cada coisa com a sua chave: menos luz na tela, com o brilho que você escolher; a tela apaga mais cedo quando ninguém toca; o Wi-Fi dorme junto com a tela e acorda com ela, mas espera se algo estiver baixando; o Bluetooth não fica ligado à toa; e procurar as capas dos jogos e guardar as próximas HQs espera a tomada.
 - **Um medidor** diz quanto o seu tablet gasta por hora, com e sem ela, com a tela acesa e com ela apagada. Ele só conta o que foi medido aí, fora da tomada.
 - Quando ela desliga, a luz, o Wi-Fi e o Bluetooth voltam como estavam.
 
-**Para todos, mesmo sem a economia**
+**Também desde a 0.12.0, mesmo sem a economia**
 - Um desenho, um caderno ou um jogo esquecido aberto não deixa mais a tela acesa para sempre: ela apaga depois de uns 15 minutos sem ninguém tocar, ou de uns 30 no jogo, que antes se salva.
 - Os jogos do MEGA continuam baixando com a tela apagada.
 
 **PlayStation, desde a 0.11.0**
 - Os discos do primeiro PlayStation rodam na mesma estante, cada um numa caixa de CD: `.cue` com o `.bin`, `.chd`, `.pbp` e `.iso`. Não precisa de mais nenhum arquivo.
-- Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip` também serve: na primeira vez o disco sai do ZIP para o cartão.
-- Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu ZIP. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
-- O controle tem □ × ○ △, L1, L2, R1 e R2, com os mesmos seis materiais e os botões de combo.
+- Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip`, `.7z` ou `.rar` também serve: na primeira vez o disco sai dele para o cartão.
+- Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu arquivo. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
+- O controle tem □ × ○ △, L1, L2, R1 e R2, o direcional e o analógico, com os mesmos seis materiais e os botões de combo.
 - Se um jogo pesado ficar lento: **Menu → Velocidade → Imagem e som mais leves**.
 - Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.
 
 **Jogar, desde a 0.10.0**
-- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante. Cada um tem a tela de abertura do próprio jogo.
+- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante.
 - **Em pé, o tablet vira um videogame de mão**, com os botões de cada console. **Deitado, o jogo ocupa a tela**, com os botões transparentes por cima.
 - **O controle é do seu jeito**: em **Menu → Controle** dá para arrastar cada botão, aumentar, diminuir ou esconder, para cada videogame e para cada posição do tablet. São seis materiais: Noite, Gibi, Cristal, Rubi, Marfim e Cobalto.
 - **Botões de combo**: em **Menu → Controle → Novo botão de combo**, um botão só aperta vários de uma vez. Já vêm prontos os de cima com os de baixo (L + A, R + B...), os pares, o turbo e os golpes dos jogos de luta (↓ ↘ → + soco). Ou monte o seu: juntos ou em sequência, com nome, cor e formato, só para um jogo ou para todos daquele videogame. Pode criar vários, e pôr um combo também num botão do controle Bluetooth.
@@ -33,7 +103,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - **Os jogos são os seus**: copie para uma pasta **Jogos** no cartão, traga do MEGA pelo botão **+** ou envie do celular por Bluetooth. Doze jogos livres já vêm junto, para experimentar.
 - **Mais opções → Velocidade neste tablet** mostra se cada videogame está na velocidade do verdadeiro.
 
-Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP, Stella e PCSX ReARMed. Dois deles não permitem venda, e o app é gratuito. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
+Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP, Stella e PCSX ReARMed. Dois deles não permitem venda, e o app é gratuito. Quem abre os `.7z` e os `.rar` são a libarchive e a XZ Utils, também livres. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
 
 **O idioma, desde a 0.9.0**
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.

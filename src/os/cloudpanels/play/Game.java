@@ -4,7 +4,6 @@ import android.content.Context;
 import java.io.*;
 import java.security.MessageDigest;
 import java.util.*;
-import java.util.zip.*;
 import org.json.*;
 
 /** One game of the shelf. */
@@ -14,7 +13,7 @@ final class Game {
   final Machine machine;
   /** The file. For one that came with the app, its name among them. */
   String path;
-  /** Its name inside the ZIP, when it is in one. */
+  /** Its name inside the ZIP, the .7z or the .rar, when it is in one. */
   final String inner;
   final long size;
   /** When it has more than one disc: the file of each. */
@@ -38,7 +37,7 @@ final class Game {
     String name = inner != null ? inner : path;
     name = name.substring(name.lastIndexOf('/') + 1);
     id = hash(machine.id + "/" + name.toLowerCase(Locale.US) + "/" + size);
-    title = pretty(name);
+    title = Covers.pretty(name);
   }
 
   private Game(JSONObject o) throws JSONException {
@@ -96,30 +95,6 @@ final class Game {
     }
   }
 
-  /**
-   * The name of a file as one would say it: without the ending, without what is in brackets, with the article back in its
-   * place ("Tower, The" is "The Tower") and with spaces.
-   */
-  static String pretty(String file) {
-    int dot = file.lastIndexOf('.');
-    String s = dot > 0 ? file.substring(0, dot) : file;
-    String bare = s.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]", "").trim();
-    if (!bare.isEmpty()) s = bare;
-    if (s.indexOf(' ') < 0) s = s.replaceAll("[_.]+", " ").replaceAll("(?<=\\p{L})-(?=\\p{L}|\\d)", " ").trim();
-    s = s.replaceFirst("^(.+?), (The|A|An|O|Os|As|El|La|Los|Las|Le|Les|Der|Die|Das|Il)( - .+|)$", "$2 $1$3");
-    s = s.replaceAll("\\s+", " ").trim();
-    if (s.isEmpty()) return file;
-    boolean low = s.equals(s.toLowerCase(Locale.US)), high = s.length() > 4 && s.equals(s.toUpperCase(Locale.US));
-    if (!low && !high) return s;
-    StringBuilder o = new StringBuilder();
-    boolean first = true;
-    for (char c : s.toLowerCase(Locale.US).toCharArray()) {
-      o.append(first ? Character.toUpperCase(c) : c);
-      first = c == ' ' || c == '-';
-    }
-    return o.toString();
-  }
-
   // ---- Its files ------------------------------------------------------------------------------------------
 
   static File root(Context c) {
@@ -131,13 +106,14 @@ final class Game {
     return new File(root(c), "guardado/" + id);
   }
 
+  /** Its opening screen. */
   File cover(Context c) {
     return new File(root(c), "capas/" + id + ".jpg");
   }
 
-  /** Taking a disc out of a ZIP may take minutes: how many bytes are out. False: he gave up. */
-  interface Going {
-    boolean out(long done, long all);
+  /** What was on the front of its box: the real cover, or one that he chose. */
+  File box(Context c) {
+    return new File(root(c), "capas/" + id + "-caixa.jpg");
   }
 
   File file(Context c) throws IOException {
@@ -152,6 +128,14 @@ final class Game {
       if (!f.isFile()) throw new FileNotFoundException();
       return f;
     }
+    // The one that looks for the covers may want the same file at the same time.
+    synchronized (Game.class) {
+      return apart(c);
+    }
+  }
+
+  /** The one that came with the app, or that is inside another file, in a file of its own. */
+  private File apart(Context c) throws IOException {
     File box = new File(free ? root(c) : c.getCacheDir(), free ? "livres" : "jogos");
     String name = inner != null ? inner : path;
     File f = new File(box, free ? path : id + "." + Machine.ending(name));
@@ -167,12 +151,11 @@ final class Game {
         copy(in, part);
       }
     else
-      try (ZipFile z = new ZipFile(path)) {
-        ZipEntry e = z.getEntry(inner);
-        if (e == null) throw new FileNotFoundException();
-        try (InputStream in = z.getInputStream(e)) {
-          copy(in, part);
-        }
+      try (Box b = Box.open(new File(path))) {
+        Map<Box.One, File> to = new HashMap<>();
+        for (Box.One o : b.all) if (o.name.equals(inner) && o.size == size) to.put(o, part);
+        if (to.size() != 1) throw new FileNotFoundException();
+        b.out(to, null, size);
       }
     if (part.length() != size || !part.renameTo(f)) {
       part.delete();
@@ -197,7 +180,7 @@ final class Game {
     return f;
   }
 
-  /** The last ones taken out of a ZIP stay for the next time, up to a point. */
+  /** The last ones taken out of their box stay for the next time, up to a point. */
   private static void room(File box, long need) {
     File[] all = box.listFiles();
     if (all == null) return;

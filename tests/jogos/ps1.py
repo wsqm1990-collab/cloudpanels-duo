@@ -65,8 +65,10 @@ class Monta:
         return struct.pack('<%dI' % len(self.w), *self.w)
 
 
-def programa(treme=False):
-    """treme: com o controle que tem dois motores, que tremem com o ✕ (o pesado) e com o ○ (o leve)."""
+def programa(treme=False, anda=None):
+    """treme: com o controle que tem dois motores, que tremem com o ✕ (o pesado) e com o ○ (o leve).
+    anda: um quadrado azul fica onde o analógico da esquerda aponta, e uma luz vermelha acende quando o jogo o ouve. 'novo' é um jogo que
+    conhece esse controle e liga o analógico sozinho; 'velho' é um que só o ouve se quem joga apertar o botão ANALOG."""
     m = Monta(0x80010000)
     m.li('sp', 0x801ffff0)
     m.li('s0', 0x1f801800)  # As portas do chip de imagem ficam em 0x1810 e 0x1814.
@@ -96,6 +98,8 @@ def programa(treme=False):
     for onde, v in ((0, 0x2fff), (2, 0x2fff), (4, 0x0800), (6, 0x200), (8, 0x00ff), (10, 0x1fc0), (14, 0x200), (0x188, 1)):
         m.li('t0', v)
         m.sh('t0', onde, 's1')
+    m.li('gp', 0x8080)  # onde está o analógico
+    m.li('fp', 0)
     m.li('s2', 0)  # quantas imagens já foram
     m.li('s3', 150)  # o quadrado
     m.li('s4', 180)
@@ -111,7 +115,7 @@ def programa(treme=False):
     m.li('t0', 240 << 16 | 320)
     m.sw('t0', 0x10, 's0')
     # Um triângulo com uma cor em cada ponta, que muda com o tempo.
-    m.e('t1', 's2', 0xff)
+    m.e('t1', 's2', 0xff) if not anda else m.li('t1', 0x40)  # Parado, para não se confundir com os quadrados.
     m.li('t0', 0x300000ff)
     m.esq('t2', 't1', 8)
     m.ou('t0', 't0', 't2')
@@ -137,6 +141,33 @@ def programa(treme=False):
     m.li('t0', 20 << 16 | 20)
     m.sw('t0', 0x10, 's0')
 
+    if anda:
+        # O azul: de 32 a 287 para a direita, e de 20 a 212 para baixo. No meio, em 160 e 116.
+        m.li('t0', 0x60ffff00)
+        m.sw('t0', 0x10, 's0')
+        m.e('t0', 'gp', 0xff)
+        m.soma('t0', 't0', 32)
+        m.dir('t1', 'gp', 8)
+        m.dir('t2', 't1', 2)
+        m.r(35, 't1', 't1', 't2')
+        m.soma('t1', 't1', 20)
+        m.esq('t1', 't1', 16)
+        m.ou('t0', 't0', 't1')
+        m.sw('t0', 0x10, 's0')
+        m.li('t0', 12 << 16 | 12)
+        m.sw('t0', 0x10, 's0')
+        # A luz do botão ANALOG.
+        m.li('t0', 0x60303030)
+        m.li('t1', 0x73)
+        m.outro('fp', 't1', 'apagada')
+        m.li('t0', 0x600000ff)
+        m.aqui('apagada')
+        m.sw('t0', 0x10, 's0')
+        m.li('t0', 6 << 16 | 300)
+        m.sw('t0', 0x10, 's0')
+        m.li('t0', 10 << 16 | 10)
+        m.sw('t0', 0x10, 's0')
+
     # Até a tela ser desenhada outra vez.
     m.li('t3', 0x1f801070)
     m.aqui('espera da tela')
@@ -147,7 +178,7 @@ def programa(treme=False):
     m.sw('t0', 0, 't3')
     m.soma('s2', 's2', 1)
 
-    if treme:
+    if treme or anda == 'novo':
         # Na imagem 40, o jogo se apresenta ao controle: entra nos ajustes dele, diz que quer os dois motores, e sai.
         m.li('t0', 40)
         m.outro('s2', 't0', 'apresentado')
@@ -184,16 +215,40 @@ def programa(treme=False):
                     m.esq('t1', 't0', b)
                     m.ou('a0', 'a0', 't1')
         m.vai('troca', True)
+        if (treme or anda) and n == 1:
+            m.ou('fp', 'v0', 'zero')  # Que controle é: 0x73 é o que tem analógicos ligados.
         if n == 3:
             m.ou('s5', 's5', 'v0')
         if n == 4:
             m.esq('v0', 'v0', 8)
             m.ou('s5', 's5', 'v0')
     if treme:
-        for _ in range(4):
+        for n in range(4):
             m.li('a0', 0)
             m.vai('troca', True)
+            if n == 2:  # O analógico da esquerda, para a direita: o quadrado anda o dobro.
+                m.li('t0', 0x73)
+                m.outro('fp', 't0', 'sem analógico')
+                m.dir('t0', 'v0', 6)
+                m.li('t1', 3)
+                m.outro('t0', 't1', 'sem analógico')
+                m.soma('s3', 's3', 3)
+                m.aqui('sem analógico')
         m.ou('s7', 's5', 'zero')
+    if anda:
+        for n in range(4):
+            m.li('a0', 0)
+            m.vai('troca', True)
+            if n == 2:
+                m.e('gp', 'v0', 0xff)
+            if n == 3:
+                m.e('v0', 'v0', 0xff)
+                m.esq('v0', 'v0', 8)
+                m.ou('gp', 'gp', 'v0')
+        m.li('t0', 0x73)
+        m.igual('fp', 't0', 'ouve')
+        m.li('gp', 0x8080)
+        m.aqui('ouve')
     m.sh('zero', 10, 's6')
     m.igual('s5', 'zero', 'imagem')
     for bit, quem, quanto in ((4, 's4', -3), (5, 's3', 3), (6, 's4', 3), (7, 's3', -3)):
@@ -204,7 +259,7 @@ def programa(treme=False):
         m.aqui(f'solto {bit}')
     m.vai('imagem')
 
-    if treme:
+    if treme or anda == 'novo':
         m.aqui('pausa')
         m.li('t1', 900)
         m.aqui('espera da pausa')
@@ -317,4 +372,7 @@ if __name__ == '__main__':
     open(f'{onde}/ensaio.iso', 'wb').write(b''.join(d[i + 24:i + 2072] for i in range(0, len(d), 2352)))
     open(f'{onde}/ensaio.pbp', 'wb').write(pbp([d, d]))
     open(f'{onde}/ensaio.cue', 'w').write('FILE "ensaio.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
-    print({f: os.path.getsize(f'{onde}/{f}') for f in sorted(os.listdir(onde)) if f.startswith('ensaio')})
+    for quem in ('novo', 'velho'):
+        open(f'{onde}/anda-{quem}.bin', 'wb').write(disco(programa(anda=quem)))
+        open(f'{onde}/anda-{quem}.cue', 'w').write(f'FILE "anda-{quem}.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+    print({f: os.path.getsize(f'{onde}/{f}') for f in sorted(os.listdir(onde)) if f.startswith(('ensaio', 'anda'))})

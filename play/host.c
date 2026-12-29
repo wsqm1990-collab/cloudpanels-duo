@@ -16,7 +16,7 @@
 Facts facts;
 uint16_t *picture;
 volatile unsigned picture_no;
-volatile uint32_t pads[4], point;
+volatile uint32_t pads[4], point, leaning;
 
 static struct {
   void *lib;
@@ -41,6 +41,7 @@ static struct {
   void (*unload_game)(void);
   void *(*get_memory_data)(unsigned);
   size_t (*get_memory_size)(unsigned);
+  int (*cloude_analog)(int); /* Only the PlayStation: see motores/pcsx.patch. */
 } core;
 
 typedef struct {
@@ -59,9 +60,10 @@ static uint32_t pressed[4];
 static struct retro_disk_control_ext_callback drawer;
 static unsigned first;
 static char first_path[1024];
-/* How much the game shakes the controller now, of each of its two motors; and whether the PlayStation has the one that shakes. */
+/* How much the game shakes the controller now, of each of its two motors; whether the PlayStation has the one that shakes, that also has two
+   sticks; and whether the cross moves the left one. */
 static uint16_t motor[2];
-static int dual;
+static int dual, stick;
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -81,16 +83,20 @@ static void option(const char *key, const char *value, int mine) {
   changed = 1;
 }
 
-/* The controller of the first player. The one of the PlayStation that shakes also has two sticks. */
+/* The controller of the first player. */
 static void hand(void) { core.set_controller_port_device(0, dual ? RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1) : RETRO_DEVICE_JOYPAD); }
 
 void host_option(const char *key, const char *value) {
+  int yes = !strcmp(value, "enabled");
+  /* These two are not of the engine. */
+  if (!strcmp(key, "host_stick")) {
+    stick = yes;
+    return;
+  }
   if (strcmp(key, "host_dualshock")) {
     option(key, value, 1);
     return;
   }
-  /* This one is not of the engine. */
-  int yes = !strcmp(value, "enabled");
   if (yes == dual) return;
   dual = yes;
   motor[0] = motor[1] = 0;
@@ -264,10 +270,13 @@ static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id)
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
     case RETRO_DEVICE_ANALOG:
-      /* There is no stick here: the cross moves the left one too, for the games that only listen to it when there is one. */
-      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || port) return 0;
+      /* The sticks of the first controller, on the screen or in the hands, little by little; and, if he wants it, the cross as the left one,
+         all at once. */
+      if (port || index > RETRO_DEVICE_INDEX_ANALOG_RIGHT || id > RETRO_DEVICE_ID_ANALOG_Y) return 0;
+      int lean = (int8_t) (leaning >> (index * 2 + id) * 8);
+      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || !stick || leaning & 0xffff) return (int16_t) (lean * 258);
       if (id == RETRO_DEVICE_ID_ANALOG_X) return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_RIGHT & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_LEFT & 1)) * 32767);
-      return id == RETRO_DEVICE_ID_ANALOG_Y ? (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767) : 0;
+      return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767);
     case RETRO_DEVICE_POINTER: {
       uint32_t p = point;
       if (index || !(p & 1)) return 0;
@@ -301,6 +310,7 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   F(init); F(deinit); F(get_system_info); F(get_system_av_info); F(set_controller_port_device); F(reset); F(run);
   F(serialize_size); F(serialize); F(unserialize); F(load_game); F(unload_game); F(get_memory_data); F(get_memory_size);
 #undef F
+  find(&core.cloude_analog, "retro_cloude_analog");
   if (!ok) {
     host_close();
     return 1;
@@ -396,6 +406,8 @@ void host_reset(void) {
   motor[0] = motor[1] = 0;
   if (core.open) core.reset();
 }
+
+int host_analog(int want) { return core.open && core.cloude_analog ? core.cloude_analog(want) : 0; }
 
 int host_shake(void) {
   /* The light one is only on or off, and is felt less. */

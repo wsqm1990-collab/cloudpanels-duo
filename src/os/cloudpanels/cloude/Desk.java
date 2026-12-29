@@ -201,14 +201,58 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 130;
+  private static final int NEWS = 170;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : seen < 150 ? 150 : seen < 160 ? 160 : NEWS).apply();
+    if (seen >= 160) {
+      Kit.Sheet s = k.sheet(T.s("New: drawn buttons, and you choose how to walk"));
+      k.add(s.body, new Film(this, Film.WALK, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("Open a game, and in its menu tap Controller."));
+      s.show();
+      return;
+    }
+    if (seen >= 150) {
+      Kit.Sheet s = k.sheet(T.s("New: buttons made for each game"));
+      k.add(s.body, new Film(this, Film.AIR, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("Open a game, and in its menu tap Controller."));
+      s.show();
+      return;
+    }
+    if (seen >= 140) {
+      Kit.Sheet s = k.sheet(T.s("New: all your games in MEGA"));
+      k.add(s.body, new Film(this, Film.BOXES, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The list finds your games in any folder, and opens .7z and .rar too. When one does not open, it says why."));
+      s.go(T.s("See my games in MEGA"), "cloud", Kit.MAIN, () -> toPlay("mega"));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("It is in Play, in the + button."));
+      s.show();
+      return;
+    }
+    if (seen >= 130) {
+      Kit.Sheet s = k.sheet(T.s("New: the real covers"));
+      k.add(s.body, new Film(this, Film.COVERS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("If a cover comes wrong, hold the game and tap Change the cover."));
+      s.show();
+      return;
+    }
     if (seen >= 120) {
       Touch.news(k);
       return;
