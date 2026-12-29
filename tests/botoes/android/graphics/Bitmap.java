@@ -22,4 +22,8 @@ public class Bitmap {
   public int getHeight() {
     return h;
   }
+
+  public static Bitmap createScaledBitmap(Bitmap b, int w, int h, boolean f) {
+    return b;
+  }
 }

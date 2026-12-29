@@ -251,8 +251,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="160"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="160"', '<int name="novidade" value="140"'))
+        assert '<int name="novidade" value="170"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="170"', '<int name="novidade" value="140"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -264,9 +264,10 @@ def passos(passo):
         espera('Meu jogo não está aqui', 90, exato=True)
         fecha()
         abre()
-        espera('Novo: botões feitos para cada jogo', 15, exato=True)  # A novidade seguinte, na vez seguinte.
-        toca('Depois', exato=True)
-        fecha()
-        abre()
+        for x in ('Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
+            espera(x, 15, exato=True)
+            toca('Depois', exato=True)
+            fecha()
+            abre()
         time.sleep(3)
         assert not acha('Novo: '), textos()[:12]

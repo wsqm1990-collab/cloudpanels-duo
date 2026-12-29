@@ -4,7 +4,7 @@ videogame; a força, o clique e o jogo que treme também; e como os botões fica
 (tests/android/Motor.java): anota o que lhe pediram."""
 import mao
 from mao import *
-from jogos import SD, Fisico, abre_jogo, agora, arquivos, continua, estante, jogando, muda, pausa, processo, quadrado, sai, topo
+from jogos import SD, Fisico, abre_jogo, agora, anda_no_disco, arquivos, continua, discos, estante, jogando, muda, no_disco, pausa, processo, quadrado, sai, topo
 from tranca import comeco
 
 CADERNO = f'/data/data/{PKG}/files/toques.txt'
@@ -78,8 +78,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="160"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="160"', '<int name="novidade" value="120"'))
+        assert '<int name="novidade" value="170"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="170"', '<int name="novidade" value="120"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -100,7 +100,7 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo'):  # As novidades seguintes, uma em cada vez.
+        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
             espera(x, 15, exato=True)
             assert not acha('Novo: botões que você sente'), textos()[:12]
             toca('Depois', exato=True)
@@ -350,6 +350,7 @@ def passos(passo):
                 um = anda()
                 pausa()
                 toca('Controle', exato=True, depois=.8)
+                toca_rolando('Direcional', exato=True, depois=1)  # Sem o analógico na tela.
                 toca_rolando('O direcional vale como analógico', exato=True)
                 foto('direcional-como-analogico')
                 tecla(4, .5)
@@ -361,7 +362,7 @@ def passos(passo):
                 pausa()
                 toca('Controle', exato=True, depois=.8)
                 toca_rolando('O direcional vale como analógico', exato=True)
-                toca_rolando('Controle que treme', exato=True)
+                toca_rolando('Controle DualShock', exato=True)
                 foto('treme-so-neste-jogo')
                 tecla(4, .5)
                 continua()
@@ -371,7 +372,7 @@ def passos(passo):
                 assert 'sempre' not in [x[1] for x in caderno()], caderno()
                 pausa()
                 toca('Controle', exato=True, depois=.8)
-                toca_rolando('Controle que treme', exato=True)
+                toca_rolando('Controle DualShock', exato=True)
                 tecla(4, .5)
                 toca('Controle', exato=True, depois=.8)
             toca('Toque dos botões', exato=True, depois=.8)
@@ -389,6 +390,77 @@ def passos(passo):
             toca_rolando('O jogo também treme', exato=True)
             tecla(4, .5)
             sai()
+        return '; '.join(r)
+
+
+    @passo('toque: o analógico do PlayStation: um jogo que o liga sozinho, e outro que só o ouve com o botão ANALOG', 'toque')
+    def _():
+        discos()
+        P = f'{SD}/Jogos/Anda'
+        sh(f'mkdir -p {P}')
+        for quem, nome in (('novo', 'Anda Sozinho'), ('velho', 'Anda Antigo')):
+            open('/tmp/ps1/x.cue', 'w').write(open(f'/tmp/ps1/anda-{quem}.cue').read().replace(f'anda-{quem}.bin', nome + '.bin'))
+            adb('push', f'/tmp/ps1/anda-{quem}.bin', f"{P}/{nome}.bin")
+            adb('push', '/tmp/ps1/x.cue', f"{P}/{nome}.cue")
+        estante()
+        toca('Adicionar jogos', exato=True, depois=.8)
+        toca('Procurar no tablet e no cartão', exato=True, depois=2)
+        time.sleep(3)
+        espera('Adicionar jogos', 60)
+        # Em pé, no controle do videogame: o direcional grande, e o analógico mais abaixo, como no controle de verdade.
+        DIRECIONAL, METADE, ANALOGICO, RAIO = (141, 794), 104, (274, 898), 61
+        topo()
+        abre_jogo('Anda Sozinho')
+        time.sleep(2.5)
+        foto('analogico-em-pe')
+        r = [anda_no_disco(ANALOGICO, RAIO, DIRECIONAL, METADE)]
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca_rolando('Os dois', exato=True, depois=.8)
+        foto('analogico-escolha')
+        acha_rolando('Este jogo usa o analógico')
+        foto('analogico-pagina')
+        assert not acha('Ligar o analógico', exato=True), textos()[:40]
+        tecla(4, .5)
+        continua()
+        # Um controle de verdade: a alavanca dele também anda pouco e muito, e não aperta o direcional.
+        antes, onde = no_disco()[1], []
+        for x in ('0.4', '1', '0.05'):
+            sh(f"am broadcast -a duo.eixos --es p '{x} 0 0 0'")
+            time.sleep(.6)
+            onde.append(no_disco())
+        assert 185 < onde[0][0][0] < onde[1][0][0] - 25 and abs(onde[2][0][0] - 167) < 4 and all(x[1] == antes for x in onde), (antes, onde)
+        r.append(f'com um controle de verdade, {[x[0][0] for x in onde]}')
+        ponto(300, 620, .8)  # O primeiro toque traz de volta os botões da tela.
+        gira(1)
+        time.sleep(1)
+        ponto(700, 200, .8)
+        foto('analogico-deitado')
+        gira(0)
+        sai()
+        # O antigo não conhece esse controle: o analógico da tela vale como direcional, até ele ligar o ANALOG.
+        topo()
+        abre_jogo('Anda Antigo')
+        time.sleep(2.5)
+        a = no_disco()
+        dedos(d(0, 'D', ANALOGICO), d(60, 'M', (ANALOGICO[0] + 40, ANALOGICO[1])), d(400, 'U', (ANALOGICO[0] + 40, ANALOGICO[1])))
+        b = no_disco()
+        assert not a[2] and not b[2] and a[0] == b[0] and a[1] != b[1], (a, b)
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca_rolando('Ligar o analógico', exato=True, depois=1.2)
+        foto('analogico-ligar')
+        tecla(4, .5)
+        continua()
+        time.sleep(2)
+        r.append('no antigo, ' + anda_no_disco(ANALOGICO, RAIO, DIRECIONAL, METADE))
+        sai()
+        # De volta, ele continua ligado.
+        topo()
+        abre_jogo('Anda Antigo')
+        time.sleep(3.5)
+        assert no_disco()[2], 'o ANALOG não ficou ligado'
+        sai()
         return '; '.join(r)
 
 

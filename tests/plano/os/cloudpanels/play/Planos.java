@@ -158,7 +158,7 @@ public final class Planos {
   private static void pedido(String pasta) throws Exception {
     Files.createDirectories(Paths.get(pasta));
     for (Machine m : Machine.values()) {
-      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90);
+      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90, m == Machine.NES ? Walk.STICK : m.disc() ? Walk.BOTH : Walk.CROSS);
       Oracle.answer = "Aqui está: {\"game\":\"\",\"known\":\"no\",\"buttons\":[{\"label\":\"Pular\",\"press\":\"" + Plan.name(m.face(false)[0]) + "\",\"sign\":\"jump\"}]} pronto";
       Oracle.refuses = m == Machine.NES ? 1 : 0;
       Plan p = Sage.ask(null, g, null, m == Machine.SNES ? "um botão para \"fugir\"" : "");
@@ -173,6 +173,7 @@ public final class Planos {
       for (Machine.Knob k : Plan.knobs(m, m == Machine.MD)) certo("os botões do console", t.contains(Plan.name(k)), m + " " + k.name);
       for (String n : Signs.names()) certo("os desenhos", t.contains(n), n);
       certo("as medidas do Tab 3", t.contains("Samsung Galaxy Tab 3 7.0") && t.contains("154 x 90 mm") && t.contains("17 mm") && t.contains("17 mm away") && t.contains("29 mm away"), t);
+      certo("com o que ele anda", t.contains("never leaves the cross (d-pad), which") == (m != Machine.NES && !m.disc()) && t.contains("never leaves the stick, which") == (m == Machine.NES) && t.contains("never leaves the cross (d-pad) or the stick, which") == m.disc(), t);
       certo("o que ele pediu", t.contains("um botão para 'fugir'") == (m == Machine.SNES), t);
       if (m == Machine.NES) continue;
       JSONObject f = b.getJSONObject("output_config").getJSONObject("format").getJSONObject("schema");
@@ -180,7 +181,7 @@ public final class Planos {
     }
     Oracle.answer = "não sei";
     try {
-      Sage.ask(null, new Sage.Game(Machine.NES, false, "x", "", null, 200, 120), null, "");
+      Sage.ask(null, new Sage.Game(Machine.NES, false, "x", "", null, 200, 120, Walk.CROSS), null, "");
       ve("uma resposta que não serve", "passou", "ia-vazia");
     } catch (java.io.IOException e) {
       ve("uma resposta que não serve", e.getMessage(), "ia-vazia");
@@ -243,6 +244,9 @@ public final class Planos {
     return p;
   }
 
+  /** O direcional, o analógico, os dois com o direcional maior, e os dois com o analógico maior. */
+  private static final int[] ANDA = {Walk.CROSS, Walk.STICK, Walk.BOTH, Walk.BOTH | Walk.STICK_FIRST};
+
   private static void lugares() {
     Random z = new Random(3);
     double pior = 99, longe = 0, borda = 0;
@@ -252,15 +256,16 @@ public final class Planos {
         for (int land = 0; land < 2; land++)
           for (int direita = 1; direita <= Plan.MOST; direita++)
             for (int esquerda = 0; esquerda <= Math.min(3, Plan.MOST - direita); esquerda++)
-              for (int mao = 0; mao < (direita > 3 ? 18 : 9); mao++) {
+              for (int vez = 0; vez < (direita > 3 ? 72 : 36); vez++) {
+                int mao = vez / 4, anda = ANDA[vez % 4];
                 float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, aspecto = new float[] {4 / 3f, 1.5f, 10 / 9f}[z.nextInt(3)], top = land == 1 ? 0 : 34 + Math.min(568 / aspecto, 471) + 50;
                 float[] maos = mao % 9 == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
                 boolean fileiras = mao >= 9;
                 fora = 3 + z.nextInt(3);
                 int nelas = Math.min(direita, fora + 1);
                 Plan p = tantos(m, six == 1, direita, esquerda, z.nextBoolean(), fileiras);
-                Layout l = new Layout(m, land == 1, six == 1, w, h, top, new ArrayList<>(), true, p, "j", maos);
-                String onde = m + (land == 1 ? " deitado " : " em pé ") + direita + "+" + esquerda + " mãos " + Arrays.toString(maos);
+                Layout l = new Layout(m, land == 1, six == 1, w, h, top, new ArrayList<>(), true, p, "j", maos, anda);
+                String onde = m + (land == 1 ? " deitado " : " em pé ") + direita + "+" + esquerda + " andar " + anda + " mãos " + Arrays.toString(maos);
                 // Onde o polegar descansa: no principal, ou no meio das duas fileiras.
                 double cx = 0, cy = 0;
                 int principais = 0;
@@ -280,7 +285,8 @@ public final class Planos {
                 for (Layout.Key k : l.keys) {
                   if (!k.on) continue;
                   float x = k.x * w, y = k.y * h, r = k.size / 2;
-                  if (k.kind != Layout.STICK) certo("inteiro na tela", x - r >= -.5 && x + r <= w + .5 && y - r >= (land == 1 ? -.5 : top - 1) && y + r <= h + .5, onde + " " + k.name + " " + x + "," + y + " r" + r);
+                  if (k.walks()) certo("anda com a mão esquerda", x < w * .62 && k.size * MM >= 13.5, onde + " " + k.id + " " + x + " de " + k.size * MM);
+                  if (!k.walks() || k.id.startsWith("segundo-")) certo("inteiro na tela", x - r >= -.5 && x + r <= w + .5 && y - r >= (land == 1 ? -.5 : top - 1) && y + r <= h + .5, onde + " " + k.name + " " + x + "," + y + " r" + r);
                   if (k.kind == Layout.ROUND) {
                     certo("do tamanho de um dedo", k.size * MM >= 10.5, onde + " " + k.size * MM);
                     double d = Math.hypot(x - cx, y - cy) * MM;
@@ -303,10 +309,11 @@ public final class Planos {
     // As letras que flutuam, onde ele disse que estão as mãos.
     for (Machine m : Machine.values())
       for (int land = 0; land < 2; land++)
-        for (int mao = 0; mao < 60; mao++) {
+        for (int mao = 0; mao < 240; mao++) {
           float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
-          float[] maos = mao == 0 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
-          Layout l = new Layout(m, land == 1, false, w, h, top, new ArrayList<>(), true, null, "j", maos);
+          float[] maos = mao < 4 ? null : new float[] {40 + z.nextInt(360), 40 + z.nextInt(500), 40 + z.nextInt(360), 40 + z.nextInt(500)};
+          Layout l = new Layout(m, land == 1, false, w, h, top, new ArrayList<>(), true, null, "j", maos, ANDA[mao % 4]);
+          for (Layout.Key k : l.keys) if (k.walks()) longeDosOutros(l, k, w, h, 0, m + " " + land + " andar " + ANDA[mao % 4] + " " + Arrays.toString(maos));
           for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) certo("as letras inteiras na tela", k.x * w - k.size / 2 >= -1 && k.x * w + k.size / 2 <= w + 1 && k.y * h + k.size / 2 <= h + 1 && k.y * h - k.size / 2 >= top - 1, m + " " + land + " " + Arrays.toString(maos) + " " + k.name + " " + k.x * w + "," + k.y * h);
         }
     // Os que ele criou entram sem subir em cima dos outros; e um botão a mais não desmancha o que ele arrumou.
@@ -320,19 +327,39 @@ public final class Planos {
         dele.add(c);
       }
       SharedPreferences pr = new SharedPreferences();
-      Layout l = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 5, 0, true, false), "j", null);
+      Layout l = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 5, 0, true, false), "j", null, Walk.STICK);
       ve("o combo de todos os jogos espera ser chamado", l.get("c0").on + " " + l.get("c2").on, "true false");
       livre(l, w, h, "com combos dele");
       Layout.Key k = l.get(l.plan.deeds.get(1).id());
       k.x = .47f;
       k.y = land == 1 ? .3f : .93f;
       l.save(pr);
-      Layout n = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null);
+      Layout n = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null, Walk.STICK);
       n.load(pr);
       ve("o que ele mudou de lugar fica", Math.round(n.get(k.id).x * 100) + " " + Math.round(n.get(k.id).y * 100), land == 1 ? "47 30" : "47 93");
       livre(n, w, h, "com mais quatro da IA");
+      // O que ele levou para outro lugar com um jeito de andar fica lá com o outro; e pôr tudo de volta é pôr tudo mesmo.
+      Layout.Key a = n.get("alavanca");
+      a.x = .5f;
+      a.y = .5f;
+      n.save(pr);
+      Layout x = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null, Walk.CROSS), novo = new Layout(Machine.SNES, land == 1, false, w, h, top, dele, true, tantos(Machine.SNES, false, 9, 0, true, false), "j", null, Walk.CROSS);
+      x.load(pr);
+      ve("o direcional vai para onde estava o analógico", Math.round(x.get("cruz").x * 100) + " " + Math.round(x.get("cruz").y * 100) + " " + Math.round(x.get("cruz").size), "50 50 170");
+      x.reset(pr);
+      x.load(pr);
+      ve("pôr de volta", Math.round(x.get("cruz").x * w) + " " + Math.round(x.get("cruz").y * h), Math.round(novo.get("cruz").x * w) + " " + Math.round(novo.get("cruz").y * h));
       Layout.forgetAll(pr, "j");
       ve("esquecer os lugares", pr.getAll().size(), 0);
+    }
+  }
+
+  /** Com que ele anda não fica por cima de nada, nem do que é comprido. */
+  private static void longeDosOutros(Layout l, Layout.Key k, float w, float h, double vao, String onde) {
+    for (Layout.Key o : l.keys) {
+      if (o == k || !o.on) continue;
+      double alto = o.high() / 2, lado = o.size / 2 - alto, dx = Math.max(0, Math.abs(k.x - o.x) * w - lado), dy = (k.y - o.y) * h, d = Math.hypot(dx, dy) - k.size / 2 - alto;
+      certo("o de andar longe dos outros", d >= vao, onde + ": " + k.id + " e " + o.id + " " + d);
     }
   }
 

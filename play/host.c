@@ -41,6 +41,7 @@ static struct {
   void (*unload_game)(void);
   void *(*get_memory_data)(unsigned);
   size_t (*get_memory_size)(unsigned);
+  int (*cloude_analog)(int); /* Only the PlayStation: see motores/pcsx.patch. */
 } core;
 
 typedef struct {
@@ -269,11 +270,13 @@ static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id)
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
     case RETRO_DEVICE_ANALOG:
-      /* For the games that listen to the stick, the one of the screen moves it, little by little; and the cross, all at once. */
-      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || port || !stick) return 0;
-      if (leaning && id <= RETRO_DEVICE_ID_ANALOG_Y) return (int16_t) ((int8_t) (leaning >> (id == RETRO_DEVICE_ID_ANALOG_X ? 0 : 8)) * 258);
+      /* The sticks of the first controller, on the screen or in the hands, little by little; and, if he wants it, the cross as the left one,
+         all at once. */
+      if (port || index > RETRO_DEVICE_INDEX_ANALOG_RIGHT || id > RETRO_DEVICE_ID_ANALOG_Y) return 0;
+      int lean = (int8_t) (leaning >> (index * 2 + id) * 8);
+      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || !stick || leaning & 0xffff) return (int16_t) (lean * 258);
       if (id == RETRO_DEVICE_ID_ANALOG_X) return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_RIGHT & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_LEFT & 1)) * 32767);
-      return id == RETRO_DEVICE_ID_ANALOG_Y ? (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767) : 0;
+      return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767);
     case RETRO_DEVICE_POINTER: {
       uint32_t p = point;
       if (index || !(p & 1)) return 0;
@@ -307,6 +310,7 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   F(init); F(deinit); F(get_system_info); F(get_system_av_info); F(set_controller_port_device); F(reset); F(run);
   F(serialize_size); F(serialize); F(unserialize); F(load_game); F(unload_game); F(get_memory_data); F(get_memory_size);
 #undef F
+  find(&core.cloude_analog, "retro_cloude_analog");
   if (!ok) {
     host_close();
     return 1;
@@ -402,6 +406,8 @@ void host_reset(void) {
   motor[0] = motor[1] = 0;
   if (core.open) core.reset();
 }
+
+int host_analog(int want) { return core.open && core.cloude_analog ? core.cloude_analog(want) : 0; }
 
 int host_shake(void) {
   /* The light one is only on or off, and is felt less. */

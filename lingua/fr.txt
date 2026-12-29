@@ -2588,11 +2588,7 @@ What it is made of	Sa matière
 On the screen	À l'écran
 Strength over the picture	Force sur l'image
 Feel of the buttons	Toucher des boutons
-Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tenez la tablette debout et elle a des boutons, qui s'enfoncent et vibrent sous le pouce. Couchez-la et le jeu prend tout l'écran. Vous choisissez la place de chaque bouton, et pouvez en créer un qui appuie sur plusieurs.
-Controller that shakes	Manette qui vibre
-Only for this game. If the cross does not respond well in it, turn this off.	Seulement pour ce jeu. Si la croix y répond mal, désactivez ceci.
 The cross is also the stick	La croix sert aussi de stick
-Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross.	Seulement pour ce jeu. Pour ceux qui demandent la manette à sticks, ou quand personne n'avance avec la croix.
 Buttons you can feel	Des boutons que l'on sent
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Dans Manette, Toucher des boutons : la force de la vibration, le clic, et si le jeu vibre aussi.
 New: buttons you can feel	Nouveau : des boutons que l'on sent
@@ -2908,16 +2904,13 @@ Open a game, and in its menu tap Controller.	Ouvrez un jeu et, dans son menu, to
 Buttons made for each game	Des boutons pour chaque jeu
 Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Au lieu de A et B, un saut, une épée, une porte. Demandez une manette à l'IA : elle place ce que vous faites dans chaque jeu autour de vos pouces, sur l'image. Dans le menu du jeu, touchez Manette.
 Attack	Frapper
-Hits. With the stick, hits in other ways	Frappe. Avec le stick, frappe autrement
 Jump	Sauter
 Jumps, and jumps again in the air	Saute, et saute encore en l'air
 Special	Spécial
-A special move. With the stick, other ones	Un coup spécial. Avec le stick, d'autres
 Defend	Parer
 Holds the blows for as long as it is down	Pare les coups tant qu'il est enfoncé
 Begin	Commencer
 Goes on in the menus	Avance dans les menus
-In this game he only walks: everything is done with the stick.	Dans ce jeu, il ne fait que marcher : tout se fait avec le stick.
 Begins the game	Commence le jeu
 Shoot	Tirer
 Shoots for as long as it is down	Tire tant qu'il est enfoncé
@@ -2928,17 +2921,14 @@ Stops the game, and goes on	Arrête le jeu, et reprend
 Hits with the broom	Frappe avec le balai
 Magic	Magie
 Another attack, worth more points	Une autre attaque, qui vaut plus de points
-He runs until he hits a wall: everything is done with the stick.	Il court jusqu'au mur : tout se fait avec le stick.
 Swap	Changer
 In the towers with two heroes, changes to the other	Dans les tours à deux héros, passe à l'autre
 Restart	Refaire
 Begins this tower again	Recommence cette tour
-The ship shoots by itself: you only aim it, with the stick.	Le vaisseau tire tout seul : vous visez, avec le stick.
 Leaves the demonstration and begins	Quitte la démonstration et commence
 Missile	Missile
 Fires, when the A bar is full	Tire, quand la barre A est pleine
 The power of the car, when the S bar is full	Le pouvoir de la voiture, quand la barre S est pleine
-The stick chooses the pair of powers.	Le stick choisit la paire de pouvoirs.
 Power 1	Pouvoir 1
 The first power of the pair. In the menus, chooses	Le premier pouvoir de la paire. Dans les menus, choisit
 Power 2	Pouvoir 2
@@ -2947,12 +2937,10 @@ Shows what each power does	Montre ce que fait chaque pouvoir
 Begins the battle, and stops it in the middle	Commence le combat, et l'arrête en cours
 She jumps by herself when she lands on somebody.	Elle saute toute seule quand elle tombe sur quelqu'un.
 Dash	Élan
-Flies to where the stick points	File là où pointe le stick
 Fly	Voler
 Goes up, while there is energy	Monte, tant qu'il y a de l'énergie
 Hat	Chapeau
 Throws the hat. Once more, and he flies to it	Lance le chapeau. Encore, et il vole jusqu'à lui
-Push the numbers with the stick: two that are the same become one.	Poussez les nombres avec le stick : deux pareils n'en font plus qu'un.
 Begins a new game	Commence une nouvelle partie
 Players	Joueurs
 One player or two	Un joueur ou deux
@@ -2960,3 +2948,31 @@ Begins again	Recommence
 Controller: stick on the left; on the right,	Manette : stick à gauche ; à droite,
 Where do your thumbs rest?	Où reposent vos pouces ?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tenez la tablette comme pour jouer, debout ou couchée, et touchez là où tombe chaque pouce. Les boutons se placent autour. Une seule fois suffit.
+New: you choose how to walk	Nouveau : vous choisissez comment vous déplacer
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	Dans chaque jeu, vous choisissez comment vous déplacer : avec la croix, avec le stick, qui reste à sa place, ou avec les deux. Sur la PlayStation, c'est un vrai stick : poussez-le un peu pour aller lentement, et à fond pour courir.
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Tenez la tablette debout et elle a des boutons, qui s'enfoncent et vibrent sous le pouce. Couchez-la et le jeu prend tout l'écran. Vous choisissez comment vous déplacer, avec la croix, le stick ou les deux, et la place de chaque bouton.
+To walk	Pour vous déplacer
+Both	Les deux
+With the cross, it has a button of its own.	Avec la croix, il a son propre bouton.
+Swap the large one and the small one	Échanger le grand et le petit
+Walk like this in all the games	Se déplacer ainsi dans tous les jeux
+This game uses the analog stick: push it a little to go slowly, and all the way to run.	Ce jeu utilise le stick analogique : poussez-le un peu pour aller lentement, et à fond pour courir.
+Turn the analog on	Activer l'analogique
+As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off.	Comme le bouton ANALOG de la manette, seulement dans ce jeu. Certains n'écoutent le stick qu'après cela. Si le jeu ne répond plus, désactivez ceci.
+Only for this game. For the ones where nobody walks with the cross.	Seulement pour ce jeu. Pour ceux où la croix ne fait pas avancer.
+DualShock controller	Manette DualShock
+With analog and vibration, only in this game. If the cross does not respond well in it, turn this off.	Avec stick analogique et vibrations, seulement dans ce jeu. Si la croix y répond mal, désactivez ceci.
+This game uses the analog stick. It is in the menu, in Controller.	Ce jeu utilise le stick analogique. Il est dans le menu, dans Manette.
+Controller: cross and stick on the left, buttons on the right, menu in the middle	Manette : croix et stick à gauche, boutons à droite, menu au milieu
+Controller: stick on the left, buttons on the right, menu in the middle	Manette : stick à gauche, boutons à droite, menu au milieu
+Controller: cross and stick on the left; on the right,	Manette : croix et stick à gauche ; à droite,
+Controller: cross on the left; on the right,	Manette : croix à gauche ; à droite,
+Hits. With a direction, hits in other ways	Frappe. Avec une direction, frappe autrement
+A special move. With a direction, other ones	Un coup spécial. Avec une direction, d'autres
+In this game he only walks: everything is done with the left thumb.	Dans ce jeu, il ne fait que marcher : tout se fait avec le pouce gauche.
+He runs until he hits a wall: everything is done with the left thumb.	Il court jusqu'au mur : tout se fait avec le pouce gauche.
+The ship shoots by itself: you only aim it, with the left thumb.	Le vaisseau tire tout seul : vous visez, avec le pouce gauche.
+Left and right choose the pair of powers.	Gauche et droite choisissent la paire de pouvoirs.
+Flies to where you point	File là où vous pointez
+Push the numbers to one side: two that are the same become one.	Poussez les nombres d'un côté : deux pareils n'en font plus qu'un.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Dans Manette, choisissez la croix, le stick ou les deux, dans ce jeu ou dans tous. Dans un jeu PlayStation fait pour le stick, le pousser un peu fait avancer lentement.

@@ -12,7 +12,7 @@
   "buttons": [
    {
     "label": "Attack",
-    "does": "Hits. With the stick, hits in other ways",
+    "does": "Hits. With a direction, hits in other ways",
     "sign": "punch",
     "press": "A",
     "reach": "main",
@@ -30,7 +30,7 @@
    },
    {
     "label": "Special",
-    "does": "A special move. With the stick, other ones",
+    "does": "A special move. With a direction, other ones",
     "sign": "special",
     "press": "B",
     "reach": "near",
@@ -65,7 +65,7 @@
   "analog": false,
   "full_push": "",
   "full_push_label": "",
-  "tip": "In this game he only walks: everything is done with the stick.",
+  "tip": "In this game he only walks: everything is done with the left thumb.",
   "six_buttons": false,
   "buttons": [
    {
@@ -198,7 +198,7 @@
   "analog": false,
   "full_push": "",
   "full_push_label": "",
-  "tip": "He runs until he hits a wall: everything is done with the stick.",
+  "tip": "He runs until he hits a wall: everything is done with the left thumb.",
   "six_buttons": false,
   "buttons": [
    {
@@ -238,7 +238,7 @@
   "analog": false,
   "full_push": "",
   "full_push_label": "",
-  "tip": "The ship shoots by itself: you only aim it, with the stick.",
+  "tip": "The ship shoots by itself: you only aim it, with the left thumb.",
   "six_buttons": false,
   "buttons": [
    {
@@ -300,7 +300,7 @@
   "analog": false,
   "full_push": "",
   "full_push_label": "",
-  "tip": "The stick chooses the pair of powers.",
+  "tip": "Left and right choose the pair of powers.",
   "six_buttons": false,
   "buttons": [
    {
@@ -354,7 +354,7 @@
   "buttons": [
    {
     "label": "Dash",
-    "does": "Flies to where the stick points",
+    "does": "Flies to where you point",
     "sign": "dash",
     "press": "A",
     "reach": "main",
@@ -429,7 +429,7 @@
   "analog": false,
   "full_push": "",
   "full_push_label": "",
-  "tip": "Push the numbers with the stick: two that are the same become one.",
+  "tip": "Push the numbers to one side: two that are the same become one.",
   "six_buttons": false,
   "buttons": [
    {

@@ -467,7 +467,8 @@ final class Menu {
     k.add(l, new Maker.Style(s, true, s.free, () -> style(true)), 0, 116, 1);
     k.put(c, l);
     if (s.free) floating(c);
-    else {
+    walking();
+    if (!s.free) {
       c = part(T.s("What it is made of"));
       l = null;
       String on = s.p.getString("material", "noite");
@@ -488,16 +489,6 @@ final class Menu {
       if (done) s.p.edit().putInt(s.free ? "forca-livre" : "forca", v).commit();
     }), 0, 46, 1.2f);
     k.put(c, r);
-    if (s.m.disc() && s.feel.there() && Feel.games(s))
-      k.setting(c, null, T.s("Controller that shakes"), T.s("Only for this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("Controller that shakes"), s.p.getBoolean("dual-" + s.id, true), yes -> {
-        s.p.edit().putBoolean("dual-" + s.id, yes).commit();
-        s.shaken();
-      }));
-    if (s.m.disc())
-      k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
-        s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
-        s.shaken();
-      }));
     if (s.m == Machine.MD && !(s.free && s.plan != null)) // The one of this game already says how many it has.
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
@@ -512,6 +503,53 @@ final class Menu {
     k.line(c, null, T.s("Teach the buttons"), who, this::teach);
   }
 
+  /** The cross, the stick or both: in this game, or in all of them. */
+  private void walking() {
+    LinearLayout c = part(T.s("To walk")), l = k.row();
+    for (int w : new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH}) {
+      if (w != Walk.CROSS) k.gap(l, 10);
+      boolean both = Walk.both(w), on = both ? Walk.both(s.walk) : s.walk == w;
+      int v = both && (on ? Walk.leads(s.walk) : s.free && s.plan != null && s.plan.analog) ? w | Walk.STICK_FIRST : w;
+      k.add(l, new Ways.Tile(s, v, on, null, () -> walk(v)), 0, 128, 1);
+    }
+    k.put(c, l);
+    if (Walk.both(s.walk)) {
+      k.gap(c, 11);
+      k.put(c, k.button(T.s("Swap the large one and the small one"), "swap", Kit.SECOND, () -> walk(s.walk ^ Walk.STICK_FIRST)));
+    }
+    k.gap(c, 4);
+    if (s.free && s.walk == Walk.STICK)
+      k.setting(c, null, T.s("The stick comes to the finger"), T.s("It appears where the left thumb touches. Turned off, it stays still in its place."), k.flip(T.s("The stick comes to the finger"), s.p.getBoolean("alavanca-vem", false), yes -> {
+        s.p.edit().putBoolean("alavanca-vem", yes).commit();
+        s.arrange();
+      }));
+    k.setting(c, null, T.s("Walk like this in all the games"), T.s("Also in the ones that you open from now on."), k.flip(T.s("Walk like this in all the games"), Walk.everywhere(s.p, s.walk), yes -> Walk.everywhere(s.p, yes, s.walk)));
+    if (!s.m.disc()) return;
+    boolean dual = s.p.getBoolean("dual-" + s.id, true);
+    if (dual && (s.listens & 3) == 3) {
+      k.gap(c, 6);
+      k.put(c, k.text(T.s("This game uses the analog stick: push it a little to go slowly, and all the way to run."), 14, Ink.LIME));
+      k.gap(c, 6);
+    } else if (dual)
+      k.setting(c, null, T.s("Turn the analog on"), T.s("As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off."), k.flip(T.s("Turn the analog on"), (s.listens & 1) != 0 || s.analog(), s::analog));
+    if (!Walk.stick(s.walk))
+      k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
+        s.shaken();
+      }));
+    k.setting(c, null, T.s("DualShock controller"), T.s("With analog and vibration, only in this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("DualShock controller"), dual, yes -> {
+      s.p.edit().putBoolean("dual-" + s.id, yes).commit();
+      s.shaken();
+      again();
+    }));
+  }
+
+  private void walk(int w) {
+    if (s.walk == w) return;
+    Walk.choose(s.p, s.id, w);
+    again();
+  }
+
   /** How they are felt, with some of them to press right there. */
   private void touch() {
     show(this::touch, false);
@@ -519,7 +557,7 @@ final class Menu {
     new Touch(k, page, s.m, s.feel, s::shaken);
   }
 
-  /** Of the ones that float: where the thumbs are, their names, and the stick. */
+  /** Of the ones that float: where the thumbs are, and their names. */
   private void floating(LinearLayout c) {
     if (s.plan != null && s.plan.ours) {
       k.gap(c, 11);
@@ -542,10 +580,6 @@ final class Menu {
       }));
       k.gap(c, 6);
     }
-    k.setting(c, null, T.s("The stick comes to the finger"), T.s("It appears where the left thumb touches. Turned off, it stays still in its place."), k.flip(T.s("The stick comes to the finger"), !s.p.getBoolean("alavanca-parada", false), yes -> {
-      s.p.edit().putBoolean("alavanca-parada", !yes).commit();
-      s.arrange();
-    }));
     k.setting(c, null, T.s("Floating in all the games"), T.s("Also in the ones that you open from now on."), k.flip(T.s("Floating in all the games"), "livre".equals(s.p.getString("estilo", "")), yes -> s.p.edit().putString("estilo", yes ? "livre" : "").commit()));
   }
 
@@ -708,6 +742,7 @@ final class Menu {
       {"rewind", T.s("Made a mistake?"), T.s("Hold ⏪ and time goes back. Let go and go on from there.")},
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
+      {"ways", T.s("To walk"), T.s("In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.")},
       {"assistant", T.s("Buttons made for this game"), T.s("In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},

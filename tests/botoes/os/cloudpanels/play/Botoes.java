@@ -6,7 +6,10 @@ import java.util.*;
 import org.json.*;
 import os.cloudpanels.cloude.Kit;
 
-/** Os botões que flutuam, com dedos de mentira: a alavanca que vem até o dedo, correr empurrando tudo, os que ficam ligados, os golpes para os dois lados. */
+/**
+ * Os botões que flutuam, com dedos de mentira: o direcional e o analógico parados no lugar, o que vem até o dedo, correr empurrando tudo,
+ * os que ficam ligados, os golpes para os dois lados.
+ */
 final class Botoes {
   private static int right, wrong;
 
@@ -29,8 +32,17 @@ final class Botoes {
     final TreeMap<Integer, float[]> fingers = new TreeMap<>();
     long now = 1000;
     int lx, ly;
+    /** Com que ele anda. */
+    final int walk;
 
+    /** Com o analógico que vem até o dedo. */
     Mesa(Plan p, Machine m, boolean land) {
+      this(p, m, land, Walk.STICK);
+      pad.still = false;
+    }
+
+    Mesa(Plan p, Machine m, boolean land, int walk) {
+      this.walk = walk;
       pad = new Pad(new Kit(), this);
       pad.feel = feel;
       pad.leans = (x, y) -> {
@@ -43,7 +55,7 @@ final class Botoes {
     void turn(Plan p, Machine m, boolean land) {
       pad.wide = land ? 1024 : 600;
       pad.tall = land ? 600 : 1024;
-      l = new Layout(m, land, p != null && p.six, pad.wide, pad.tall, land ? 0 : 494, new ArrayList<>(), true, p, "x", null);
+      l = new Layout(m, land, p != null && p.six, pad.wide, pad.tall, land ? 0 : 494, new ArrayList<>(), true, p, "x", null, walk);
       pad.set(l, new Skin(), land ? new RectF(112, 0, 912, 600) : new RectF(16, 34, 584, 460), .62f);
       draw();
     }
@@ -147,6 +159,15 @@ final class Botoes {
       letters(new Mesa(null, m, land));
     }
     gentle(m);
+    for (boolean land : new boolean[] {true, false}) {
+      cross(new Mesa(plan("8", "R"), m, land, Walk.CROSS));
+      four(new Mesa(plan("4", ""), m, land, Walk.CROSS), "cruz");
+      four(new Mesa(plan("4", ""), m, land, Walk.STICK), "alavanca");
+      fixed(new Mesa(plan("8", "R"), m, land, Walk.STICK), "alavanca");
+      both(new Mesa(plan("8", "R"), m, land, Walk.BOTH), "cruz", "segundo-alavanca");
+      both(new Mesa(plan("8", "R"), m, land, Walk.BOTH | Walk.STICK_FIRST), "segundo-cruz", "alavanca");
+      both(new Mesa(null, m, land, Walk.BOTH), "cruz", "segundo-alavanca");
+    }
     luck(m);
     System.out.println("Botões que flutuam: " + right + " certos, " + wrong + " errados");
     if (wrong > 0) System.exit(1);
@@ -211,10 +232,107 @@ final class Botoes {
     t.move(0, kx - 30, ky);
     ok(t.way().equals("e"), "e ela não anda atrás do dedo");
     t.up(0);
-    float far = kx > t.pad.wide * .24f ? kx - s * 1.5f : kx + s * 1.5f;
+    float far = kx > t.pad.wide * .24f ? kx - s * 1.7f : kx + s * 1.7f;
     t.down(0, far, ky);
     ok(t.bits == 0, "longe dela, nada");
     t.up(0);
+  }
+
+  private static final String[] LADOS = {"d", "bd", "b", "be", "e", "ce", "c", "cd"};
+
+  /** O direcional parado no lugar: os oito lados, o toque de um botão de verdade, e correr num botão só dele. */
+  private static void cross(Mesa t) {
+    Layout.Key k = t.l.get("cruz");
+    ok(k != null && k.kind == Layout.CROSS && t.l.get("alavanca") == null, "só o direcional");
+    float x = k.x * t.pad.wide, y = k.y * t.pad.tall, s = k.size / 2;
+    int downs = t.feel.downs, ups = t.feel.ups;
+    t.down(0, x + s * .6f, y);
+    ok(t.way().equals("d"), "encostou num lado, já vai: " + t.way());
+    ok(t.feel.downs == downs + 1, "e o dedo sente o clique");
+    ok(t.lx == 0, "sem mexer no analógico");
+    t.move(0, x, y);
+    ok(t.bits == 0 && t.feel.ups == ups + 1, "no meio, solta");
+    for (int i = 0; i < 8; i++) {
+      double g = Math.toRadians(i * 45);
+      t.move(0, x + (float) Math.cos(g) * s * .7f, y + (float) Math.sin(g) * s * .7f);
+      ok(t.way().equals(LADOS[i]), "direcional para " + LADOS[i] + ", e foi " + t.way());
+    }
+    // Longe, ainda é dele; e ele não sai do lugar.
+    t.move(0, x + s * 3, y);
+    ok(t.way().equals("d") && !t.has(Machine.R), "o dedo escapou para longe, e continua indo, sem correr");
+    t.move(0, x - s * .5f, y);
+    ok(t.way().equals("e"), "e ele não anda atrás do dedo");
+    // Dois dedos nele: vale o que chegou por último, e nunca dois lados opostos.
+    t.down(1, x + s * .7f, y);
+    ok(t.way().equals("d"), "dois dedos no direcional: " + t.way());
+    t.up(1);
+    ok(t.way().equals("e"), "e volta a valer o primeiro: " + t.way());
+    t.up(0);
+    ok(t.bits == 0, "soltou");
+    t.down(0, x + s * 1.6f, y);
+    ok(t.bits == 0, "longe dele, nada nasce");
+    t.up(0);
+    t.down(0, t.at("Correr")[0], t.at("Correr")[1]);
+    ok(t.bits == 1 << Machine.R, "correr tem o seu botão");
+    t.up(0);
+  }
+
+  /** O analógico parado no lugar. */
+  private static void fixed(Mesa t, String id) {
+    Layout.Key k = t.l.get(id);
+    float x = k.x * t.pad.wide, y = k.y * t.pad.tall, s = k.size / 2;
+    for (Layout.Key b : t.l.keys) ok(!b.name.equals("Correr"), "com o analógico, correr não precisa de botão");
+    t.down(0, x, y);
+    for (int i = 0; i < 8; i++) {
+      double g = Math.toRadians(i * 45);
+      t.move(0, x + (float) Math.cos(g) * s * .5f, y + (float) Math.sin(g) * s * .5f);
+      ok(t.way().equals(LADOS[i]) && !t.has(Machine.R), "analógico para " + LADOS[i] + ", e foi " + t.way());
+      double d = Math.hypot(t.lx, t.ly);
+      ok(d > 55 && d < 95, "a meio caminho, meia força: " + d);
+    }
+    t.move(0, x + s * .96f, y);
+    ok(t.has(Machine.R) && t.lx == 127, "até o fim, corre");
+    t.move(0, x + s * 4, y);
+    t.move(0, x - s * .5f, y);
+    ok(t.way().equals("e") && t.lx < -55, "foi longe, voltou, e ele ficou no lugar");
+    t.up(0);
+    ok(t.bits == 0 && t.lx == 0, "soltou");
+    t.down(0, x, y - s * 1.7f);
+    t.move(0, x + 60, y - s * 1.7f);
+    ok(t.way().isEmpty(), "longe dele, nada nasce");
+    t.up(0);
+  }
+
+  /** Os dois juntos: cada um no seu lugar, com o seu desenho, e nunca dois lados opostos. */
+  private static void both(Mesa t, String cross, String stick) {
+    Layout.Key a = t.l.get(cross), b = t.l.get(stick);
+    ok(a != null && a.kind == Layout.CROSS && b != null && b.kind == Layout.STICK, "os dois: " + cross + ", " + stick);
+    ok((a.size > b.size) == cross.equals("cruz"), "o grande e o pequeno");
+    float ax = a.x * t.pad.wide, ay = a.y * t.pad.tall, bx = b.x * t.pad.wide, by = b.y * t.pad.tall;
+    ok(bx > 0 && Math.hypot(ax - bx, ay - by) > (a.size + b.size) / 2, "um não está em cima do outro");
+    t.down(0, ax + a.size * .3f, ay);
+    ok(t.way().equals("d") && t.lx == 0 && Glass.crossed == 8, "o direcional, com o lado aceso");
+    t.up(0);
+    t.down(0, bx, by);
+    t.move(0, bx - b.size * .3f, by);
+    ok(t.way().equals("e") && t.lx < -60 && Glass.ringed == 4 && t.pad.gentle == false, "o analógico: " + t.way() + " " + t.lx);
+    // Um dedo em cada um: vale o direcional.
+    t.down(1, ax + a.size * .3f, ay);
+    ok(t.way().equals("d"), "um dedo em cada um: " + t.way());
+    t.up(1);
+    ok(t.way().equals("e"), "e volta a valer o outro");
+    t.up(0);
+    ok(t.bits == 0 && t.lx == 0 && t.ly == 0, "soltou os dois");
+    // Num jogo que ouve o analógico, ele não aperta o direcional nem quando vai até o fim: para isso há o outro.
+    t.pad.gentle = true;
+    t.down(0, bx, by);
+    t.move(0, bx + b.size * .5f, by);
+    ok(t.way().isEmpty() && t.lx == 127, "até o fim, só o analógico: " + t.way() + " " + t.lx);
+    t.up(0);
+    t.down(0, ax, ay - a.size * .3f);
+    ok(t.way().equals("c") && t.lx == 0 && t.ly == 0, "e o direcional continua sendo ele mesmo");
+    t.up(0);
+    t.pad.gentle = false;
   }
 
   /** Num jogo que ouve a alavanca de verdade, o direcional só entra quando ela vai até o fim. */
@@ -236,9 +354,14 @@ final class Botoes {
     ok(t.bits == 0 && t.lx == 0, "e tudo para");
   }
 
-  /** Um lado de cada vez. */
   private static void four(Mesa t) {
-    float x = t.pad.wide * .28f, y = t.pad.tall * .72f, s = Layout.STICK_WIDE / 2;
+    four(t, null);
+  }
+
+  /** Um lado de cada vez. id: do que fica parado no lugar. */
+  private static void four(Mesa t, String id) {
+    Layout.Key k = id == null ? null : t.l.get(id);
+    float x = k == null ? t.pad.wide * .28f : k.x * t.pad.wide, y = k == null ? t.pad.tall * .72f : k.y * t.pad.tall, s = Layout.STICK_WIDE / 2;
     t.down(0, x, y);
     String before = "";
     int changes = 0;
@@ -407,8 +530,9 @@ final class Botoes {
     for (int round = 0; round < 300; round++) {
       boolean land = r.nextBoolean();
       Plan p = r.nextInt(5) == 0 ? null : plan(r.nextBoolean() ? "4" : "8", r.nextBoolean() ? "R" : "");
-      Mesa t = new Mesa(p, m, land);
-      t.pad.still = r.nextInt(6) == 0;
+      Mesa t = new Mesa(p, m, land, new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH, Walk.BOTH | Walk.STICK_FIRST}[r.nextInt(4)]);
+      t.pad.still = t.walk != Walk.STICK || r.nextInt(3) == 0;
+      t.pad.gentle = r.nextInt(3) == 0;
       for (int i = 0; i < 160; i++) {
         int id = r.nextInt(4);
         float x = r.nextFloat() * t.pad.wide, y = r.nextFloat() * t.pad.tall;
