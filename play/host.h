@@ -21,11 +21,18 @@ extern volatile uint32_t pads[4];    /* the buttons held now, one bit each; any 
 extern volatile uint32_t combos[4];  /* and the ones made by him, that press several: one bit each, by the order of combo_set */
 extern volatile uint32_t point;      /* a finger on the picture: 1 + x << 1 + y << 16, 0..32767 for y and 0..16383 * 2 for x */
 
+/* "host_dualshock" is the only one that is not of the engine: "enabled" gives the PlayStation the controller that shakes. */
 void host_option(const char *key, const char *value);
 /* 0 when it went well; otherwise what failed: 1 the engine, 2 the file, 3 the engine refused the game. */
 int host_open(const char *engine, const char *game, const char *sys, const char *save);
 void host_close(void);
 void host_reset(void);
+/* How much the game shakes the controller now: 0 to 255. */
+int host_shake(void);
+/* The games of more than one disc: which one to begin with, said before opening; how many there are; and to change it. */
+void host_first(int i, const char *path);
+int host_discs(int *now);
+int host_disc(int i);
 /* Runs one picture of the game. draw: 0 when nobody will see it. */
 void host_run(int draw);
 void host_hush(int on);

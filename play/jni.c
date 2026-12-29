@@ -41,6 +41,20 @@ F(void, close)(JNIEnv *e, jclass k) {
 }
 
 F(void, reset)(JNIEnv *e, jclass k) { host_reset(); }
+
+F(void, first)(JNIEnv *e, jclass k, jint i, jstring path) {
+  const char *a = (*e)->GetStringUTFChars(e, path, NULL);
+  if (a) host_first(i, a);
+  if (a) (*e)->ReleaseStringUTFChars(e, path, a);
+}
+
+/* How many, and which one is in, a thousand times each. */
+F(jint, discs)(JNIEnv *e, jclass k) {
+  int now, n = host_discs(&now);
+  return n * 1000 + now;
+}
+
+F(jboolean, disc)(JNIEnv *e, jclass k, jint i) { return (jboolean) host_disc(i); }
 F(jstring, name)(JNIEnv *e, jclass k) { return (*e)->NewStringUTF(e, host_name()); }
 
 F(void, facts)(JNIEnv *e, jclass k, jdoubleArray out) {
@@ -60,6 +74,7 @@ F(void, rest)(JNIEnv *e, jclass k, jboolean yes) {
 }
 
 F(jboolean, step)(JNIEnv *e, jclass k, jint speed, jboolean back) { return (jboolean) pace_step(speed, back, view_draw); }
+F(jint, shake)(JNIEnv *e, jclass k) { return host_shake(); }
 
 /* As fast as it goes, with no screen and no sound: for the covers. */
 F(void, run)(JNIEnv *e, jclass k, jint n, jboolean draw) {

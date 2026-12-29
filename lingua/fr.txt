@@ -1214,7 +1214,7 @@ One finger or the pen draws. Two fingers move and zoom the canvas. A quick tap w
 Write and plan your days	Écrivez et notez vos jours
 A planner by day, week and month, with reminders. Notebooks to write by hand, as on paper. And lists to cross off what is done.	Un agenda par jour, semaine et mois, avec rappels. Des carnets pour écrire à la main, comme sur papier. Et des listes à cocher.
 Wi-Fi, light and sound at hand	Wi-Fi, lumière et son à portée
-The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel.	Les boutons du bas s'occupent du réseau, de la luminosité, de la lumière chaude pour lire la nuit et du son. La touche Menu ouvre le même panneau.
+The buttons at the bottom take care of the network, the brightness, the warm light for reading at night and the sound. The Menu key opens the same panel, where you also save battery.	Les boutons du bas s'occupent du réseau, de la luminosité, de la lumière chaude pour lire la nuit et du son. La touche Menu ouvre le même panneau, où l'on économise aussi la batterie.
 Only those you choose get in	N'entre que qui vous voulez
 Choose the lock screen picture and how to open it: sliding, with a number code or with a drawn pattern.	Choisissez l'image de l'écran de verrouillage et comment l'ouvrir : en glissant, avec un code à chiffres ou avec un schéma dessiné.
 The tablet starts right here	La tablette s'allume ici
@@ -2436,7 +2436,7 @@ Tap to start	Touchez pour commencer
 See why a game closed by itself	Voir pourquoi un jeu s'est fermé
 Why the game closed	Pourquoi le jeu s'est fermé
 New: play the classics	Nouveau : jouez aux classiques
-The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari.	Les consoles de votre enfance sont maintenant dans CLOUDE OS : NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance et Atari.
+The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation.	Les consoles de votre enfance sont maintenant dans CLOUDE OS : NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari et PlayStation.
 See the shelf	Voir l'étagère
 It is on the home screen, in Play.	C'est sur l'écran d'accueil, dans Jouer.
 Play	Jouer
@@ -2492,7 +2492,7 @@ Look on the tablet and on the card	Chercher sur la tablette et la carte
 From my MEGA	De mon MEGA
 From a MEGA link	D'un lien MEGA
 From the phone, by Bluetooth	Du téléphone, par Bluetooth
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, and these inside a .zip.	L'étagère ouvre les fichiers des jeux que vous possédez : .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba, .a26, et ceux-ci dans un .zip.
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip.	L'étagère ouvre les fichiers des jeux que vous possédez : .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba et .a26, et les disques de PlayStation : .cue avec son .bin, .chd, .pbp et .iso. Ils peuvent être dans un .zip.
 Looking for games	Recherche de jeux
 Going through the folders…	Parcours des dossiers…
 1 game found…	1 jeu trouvé…
@@ -2511,7 +2511,7 @@ The link of a file or of a folder of yours, with the key that comes after the #.
 Games in this link	Jeux de ce lien
 Asking MEGA…	Demande à MEGA…
 Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Connectez-vous d'abord à votre MEGA, avec l'e-mail et le mot de passe. C'est la même connexion que pour les BD.
-No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26. A .zip is found when its folder has a name like Games.	Aucun jeu trouvé là-bas. Les fichiers doivent finir par .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba ou .a26. Un .zip est trouvé quand son dossier porte un nom comme Jeux.
+No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.	Aucun jeu trouvé là-bas. Les fichiers doivent finir par .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba ou .a26, ou être des disques de PlayStation : .cue avec son .bin, .chd ou .pbp. Un .zip est trouvé quand son dossier porte un nom comme Jeux.
 All of these are already on the shelf.	Ils sont tous déjà sur l'étagère.
 They come to the card, and are played without internet. In MEGA nothing changes.	Ils viennent sur la carte, et se jouent sans internet. Dans MEGA, rien ne change.
 Bring it	L'apporter
@@ -2526,7 +2526,8 @@ How it works	Comment ça marche
 Speed on this tablet	Vitesse sur cette tablette
 Who made the engines and the free games	Qui a fait les moteurs et les jeux libres
 Play for a while with each console, and here you see how fast each one ran on this tablet. 100% is the speed of the real one.	Jouez un moment avec chaque console, et vous verrez ici la vitesse de chacune sur cette tablette. 100% est la vitesse de la vraie.
-How fast each console ran here, on average. 100% is the speed of the real one.	La vitesse de chaque console ici, en moyenne. 100% est celle de la vraie.
+How each console ran here, on average: how many pictures it showed in a second, and its speed. 100% is the speed of the real one.	Comment chaque console a tourné ici, en moyenne : combien d'images elle a montrées par seconde, et sa vitesse. 100% est celle de la vraie.
+{0} a second	{0} par seconde
 Who made this possible	Ceux qui ont rendu cela possible
 The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app.	Les moteurs sont des projets libres, faits par beaucoup de gens pendant de longues années. CLOUDE OS ne leur donne qu'une étagère, un écran et des boutons, et il est gratuit, comme ils le demandent. Le code de tous accompagne chaque version, sur la page de l'app.
 non-commercial	non commercial
@@ -2536,7 +2537,7 @@ Read the licenses	Lire les licences
 There was no game in this file.	Il n'y avait pas de jeu dans ce fichier.
 There is no more room on the card.	Il n'y a plus de place sur la carte.
 The consoles you grew up with	Les consoles de votre enfance
-NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance and Atari, all on one shelf. Tap a cartridge and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance et Atari, toutes sur une étagère. Touchez une cartouche et jouez.
+NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari et PlayStation, toutes sur une étagère. Touchez un jeu et jouez.
 A console in your hands	Une console entre les mains
 Missed the jump? Go back	Saut raté ? Revenez en arrière
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Maintenez ⏪ et le temps recule. Lâchez et réessayez. Et quand vous partez, le jeu vous attend au même point.
@@ -2591,7 +2592,36 @@ Move and resize the buttons	Déplacer et redimensionner les boutons
 What it is made of	Sa matière
 On the screen	À l'écran
 Strength over the picture	Force sur l'image
-Vibrate when pressing	Vibrer à l'appui
+Feel of the buttons	Toucher des boutons
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tenez la tablette debout et elle a des boutons, qui s'enfoncent et vibrent sous le pouce. Couchez-la et le jeu prend tout l'écran. Vous choisissez la place de chaque bouton, et pouvez en créer un qui appuie sur plusieurs.
+Controller that shakes	Manette qui vibre
+Only for this game. If the cross does not respond well in it, turn this off.	Seulement pour ce jeu. Si la croix y répond mal, désactivez ceci.
+Buttons you can feel	Des boutons que l'on sent
+In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Dans Manette, Toucher des boutons : la force de la vibration, le clic, et si le jeu vibre aussi.
+New: buttons you can feel	Nouveau : des boutons que l'on sent
+Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge.	Essayez-les ici. Chacun a son toucher : un quand il s'enfonce, un autre quand il remonte, et un tout léger quand le doigt glisse hors du bord.
+Choose how it feels	Choisir le toucher
+It is in Play, in the three dots, and in the menu of each game, in Controller.	C'est dans Jouer, dans les trois points, et dans le menu de chaque jeu, dans Manette.
+Light~3	Légère
+Medium~2	Moyenne
+Strong~2	Forte
+Low~2	Faible
+High~2	Fort
+Previous console	Console précédente
+Next console	Console suivante
+Press, hold, let go, and slide off the edge: each one has its own touch.	Appuyez, maintenez, relâchez et glissez hors du bord : chacun a son toucher.
+This device has no motor to vibrate with. The light around the button and the click still say that it went down.	Cet appareil n'a pas de moteur pour vibrer. La lumière autour du bouton et le clic disent toujours qu'il est enfoncé.
+Vibration	Vibration
+When letting go too	Au relâchement aussi
+The button that comes back up is also felt.	On sent aussi le bouton qui remonte.
+The edge of the button	Le bord du bouton
+A small tap when the finger is slipping off it.	Une petite touche quand le doigt en glisse.
+Click sound	Son de clic
+On some devices the sound comes a little after the finger.	Sur certains appareils, le son arrive un peu après le doigt.
+The game	Le jeu
+The game shakes too	Le jeu vibre aussi
+In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance.	Dans les jeux qui faisaient vibrer la manette : ceux de PlayStation et certains de Game Boy, Game Boy Color et Game Boy Advance.
+Buttons to try	Boutons à essayer
 Six buttons	Six boutons
 For the games that use X, Y and Z, such as the fighting ones.	Pour les jeux qui utilisent X, Y et Z, comme ceux de combat.
 Bluetooth controller	Manette Bluetooth
@@ -2646,7 +2676,7 @@ Put everything back?	Tout remettre en place ?
 The buttons of this console go back to where they came, with the tablet as it is now.	Les boutons de cette console reviennent à leur place de départ, avec la tablette dans sa position actuelle.
 Put back	Remettre
 The menu button always stays.	Le bouton du menu reste toujours.
-Touch a button and drag it	Touchez un bouton et faites-le glisser
+Touch a button and drag it	Faites glisser un bouton
 Hide	Cacher
 Show	Montrer
 Cross	Croix
@@ -2690,4 +2720,69 @@ Leave it only on the screen	Le laisser seulement à l'écran
 There is no room for another one. Delete one that you do not use.	Il n'y a plus de place pour un autre. Supprimez-en un que vous n'utilisez pas.
 Now drag it to where you want it.	Maintenant, faites-le glisser où vous voulez.
 Combo {0}	Combo {0}
-Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tenez la tablette debout et elle a des boutons. Couchez-la et le jeu prend tout l'écran. Vous choisissez la place de chaque bouton, et pouvez en créer un qui appuie sur plusieurs.
+New: PlayStation	Nouveau : PlayStation
+The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Les disques de la première PlayStation marchent aussi sur l'étagère : le .cue avec son .bin, .chd, .pbp ou .iso, depuis la carte ou votre MEGA. Un jeu de plusieurs disques ne fait qu'une boîte.
+This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Ce disque doit sortir de son ZIP, et il n'y a pas de place pour lui sur la tablette ni sur la carte.
+The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes.	Le disque sort de son ZIP vers la carte. C'est seulement la première fois, et cela prend quelques minutes.
+{0} discs	{0} disques
+Disc {0} of {1}: change it	Disque {0} sur {1} : changer
+Discs	Disques
+When the game asks for another disc, choose it here.	Quand le jeu demande un autre disque, choisissez-le ici.
+Disc {0}	Disque {0}
+it is in	c'est celui qui est dedans
+While holding ⏩	En maintenant ⏩
+In this console time does not go back: a moment of it is too large. Use Save and Load.	Sur cette console, le temps ne revient pas en arrière : chaque instant est trop lourd. Utilisez Enregistrer et Charger.
+This disc could not be read.	Impossible de lire ce disque.
+Disc {0} is in	Le disque {0} est dedans
+Lighter picture and sound	Image et son plus légers
+Only for this game. The sound loses its echo, and the colors a little of their softness.	Seulement pour ce jeu. Le son perd son écho, et les couleurs un peu de leur douceur.
+# Bateria
+New: battery saving	Nouveau : économie de batterie
+The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	La batterie dure plus longtemps et rien ne ralentit : moins de lumière, un écran qui s'éteint tout seul, et le Wi-Fi et le Bluetooth seulement quand ils servent.
+See how it works	Voir comment ça marche
+It starts off. It is in Settings, Battery.	Elle est désactivée au départ. Elle est dans Réglages, Batterie.
+Battery	Batterie
+Battery saving	Économie de batterie
+Off~3	Désactivée
+On~3	Activée
+Automatic~3	Automatique
+Automatic, from {0}% down	Automatique, à partir de {0} %
+Battery saving off	Économie de batterie désactivée
+Battery saving on	Économie de batterie activée
+Turn it on for the battery to last longer. Nothing gets slower: the processor keeps its full speed.	Activez-la pour que la batterie dure plus longtemps. Rien ne ralentit : le processeur garde toute sa vitesse.
+It is always saving. Nothing gets slower: the processor keeps its full speed.	Elle économise tout le temps. Rien ne ralentit : le processeur garde toute sa vitesse.
+It turns on by itself when the battery gets down to {0}%, and off on the charger. Nothing gets slower: the processor keeps its full speed.	Elle s'active toute seule quand la batterie descend à {0} %, et se désactive sur le chargeur. Rien ne ralentit : le processeur garde toute sa vitesse.
+Start saving at	Commencer à économiser à
+What it does	Ce qu'elle fait
+Less light on the screen	Moins de lumière à l'écran
+It is what uses the most battery.	C'est ce qui use le plus la batterie.
+It is what uses the most battery. Choose how bright it stays:	C'est ce qui use le plus la batterie. Choisissez la luminosité :
+Brightness while saving	Luminosité pendant l'économie
+The screen goes dark sooner	L'écran s'éteint plus tôt
+After 1 minute without a touch. While reading, drawing or writing, after 3. In a game, after 6.	Après 1 minute sans toucher. En lisant, dessinant ou écrivant, après 3. Dans un jeu, après 6.
+Wi-Fi sleeps with the screen	Le Wi-Fi dort avec l'écran
+It wakes when you turn the screen on. While something is downloading, it waits.	Il se réveille quand vous allumez l'écran. Si quelque chose se télécharge, il attend.
+Bluetooth does not stay on for nothing	Le Bluetooth ne reste pas allumé pour rien
+It turns off when nothing is connected for 10 minutes, and comes back when you open Play.	Il s'éteint après 10 minutes sans rien de connecté, et revient quand vous ouvrez Jouer.
+Hidden work waits for the charger	Le travail caché attend le chargeur
+Looking for the covers of the games, and saving the next comics.	Chercher les images des jeux et enregistrer les prochaines BD.
+What this tablet uses	Ce que cette tablette consomme
+On the charger	En charge
+Off the charger	Hors charge
+At this pace, less than an hour more	À ce rythme, moins d'une heure encore
+At this pace, about {0} h more of use	À ce rythme, encore environ {0} h d'utilisation
+Screen off	Écran éteint
+Without saving	Sans économie
+Saving	En économie
+measuring	mesure en cours
+{0}% an hour	{0} % par heure
+From full to empty, the battery gives about {0} h of screen without saving, and about {1} h saving. It only counts what was measured here, off the charger.	De pleine à vide, la batterie donne environ {0} h d'écran sans économiser et environ {1} h en économisant. Seul compte ce qui a été mesuré ici, hors charge.
+The tablet measures itself while you use it off the charger. Use it for a while with the saving and for a while without it, and the difference shows up here.	La tablette se mesure toute seule quand vous l'utilisez hors charge. Utilisez-la un moment avec l'économie et un moment sans, et la différence apparaît ici.
+For this tablet	Pour cette tablette
+There is no SIM card in the tablet, and it spends battery looking for a signal. Turn on airplane mode, and then only the Wi-Fi again.	La tablette n'a pas de carte SIM et use la batterie à chercher du réseau. Activez le mode avion, puis rallumez seulement le Wi-Fi.
+Open airplane mode	Ouvrir le mode avion
+Android's location is on, and CLOUDE OS does not use it.	La localisation d'Android est activée, et CLOUDE OS ne s'en sert pas.
+Open the location settings	Ouvrir les réglages de localisation
+Battery at {0}%: saving from now on	Batterie à {0} % : économie à partir de maintenant
+Battery saving is off again	L'économie de batterie s'est désactivée
+Saver	Économie

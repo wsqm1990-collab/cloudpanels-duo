@@ -13,6 +13,7 @@ import javax.crypto.Cipher;
 import javax.crypto.Mac;
 import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
+import os.cloudpanels.cloude.Thrift;
 
 /** The services the app talks to, and nothing else: MEGA, the owner's sync account and, with his own key, his assistant. */
 final class Net {
@@ -33,6 +34,7 @@ final class Net {
         url.getProtocol().equals("https")
             && url.getUserInfo() == null
             && (host.endsWith(".mega.co.nz") || host.endsWith(".mega.nz")));
+    Thrift.reach();
     HttpsURLConnection c = (HttpsURLConnection) url.openConnection();
     if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
     c.setConnectTimeout(12000);
@@ -43,6 +45,7 @@ final class Net {
   }
 
   static HttpURLConnection oracle() throws Exception {
+    Thrift.reach();
     HttpsURLConnection c = (HttpsURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
     if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
     c.setConnectTimeout(15000);

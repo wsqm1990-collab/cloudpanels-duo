@@ -113,6 +113,7 @@ int main(int c, char **v) {
   long tirados = 0;
   int cada = quadros / 12 ? quadros / 12 : 1, falhas = 0, mais = 0;
   void *m1 = malloc(n + 8), *m2 = malloc(n + 8);
+  int tremia = 0;
   for (int q = 0; q < quadros; q++) {
     uint32_t m = 0;
     for (int i = 0; i < nt; i++) if (q >= t[i].de && q < t[i].ate) m |= t[i].m;
@@ -121,6 +122,7 @@ int main(int c, char **v) {
     host_run(1);
     double d = agora() - a;
     total += d;
+    if (host_shake() != tremia) printf("  %d: treme com força %d\n", q, tremia = host_shake());
     if (q > 5 && d > pior) pior = d;
     int k = (int) (48000 / facts.fps);
     k = mix_pull(som, k > 2048 ? 2048 : k);

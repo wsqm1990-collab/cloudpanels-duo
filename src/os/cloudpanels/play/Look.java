@@ -44,5 +44,13 @@ final class Look {
       o.put("gambatte_gb_internal_palette", t[1]);
     }
     if (s.m == Machine.MD) o.put("picodrive_input1", s.six ? "6 button pad" : "3 button pad");
+    if (s.m.disc()) {
+      boolean light = s.p.getBoolean("leve-" + s.id, false);
+      o.put("pcsx_rearmed_spu_reverb", light ? "disabled" : "enabled");
+      o.put("pcsx_rearmed_spu_interpolation", light ? "off" : "simple");
+      o.put("pcsx_rearmed_dithering", light ? "disabled" : "enabled");
+      // The controller that shakes also has sticks, and a game or another does not like that.
+      o.put("host_dualshock", Feel.games(s) && s.p.getBoolean("dual-" + s.id, true) ? "enabled" : "disabled");
+    }
   }
 }

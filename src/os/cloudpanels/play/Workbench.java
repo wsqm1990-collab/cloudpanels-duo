@@ -106,7 +106,7 @@ final class Workbench implements Pad.Bench {
     new Mixer(s).choose(c -> {
       if (c == null) return;
       s.combos.add(c);
-      renew(c.id, false);
+      renew(c.id);
       k.toast(T.s("Now drag it to where you want it."));
     });
   }
@@ -121,23 +121,18 @@ final class Workbench implements Pad.Bench {
           else s.combos.set(i, c);
           break;
         }
-      renew(c == null ? null : c.id, c != null && c.wide != was.wide);
+      renew(c == null ? null : c.id);
       if (c == null) Layout.forget(s.p, was.id);
     });
   }
 
-  /** With one more, one less or one that is different, and the others where they are. shape: it became another. */
-  private void renew(String id, boolean shape) {
+  /** With one more, one less or one that is different, and the others where they are. */
+  private void renew(String id) {
     pad.layout.save(s.p);
     s.combined();
     s.arrange();
-    Layout.Key b = id == null ? null : pad.layout.get(id);
-    if (b != null && shape) {
-      b.size = Layout.size(b.combo.wide, pad.layout.land);
-      pad.drop();
-    }
     pad.layout.save(s.p);
-    pick(b);
+    pick(id == null ? null : pad.layout.get(id));
     pad.invalidate();
   }
 

@@ -14,9 +14,17 @@ public final class Bits extends View {
   private final RectF r = new RectF();
   private int percent = -1, level = -1;
   private boolean plugged, listening;
+  private Ink.Glyph leaf;
   /** Over a picture: all in white, with a little shadow. */
   boolean bright;
   private String now = "";
+  private boolean saving;
+  private final Runnable thrift = () -> {
+    if (saving == Thrift.on()) return;
+    saving = Thrift.on();
+    requestLayout();
+    invalidate();
+  };
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -36,7 +44,7 @@ public final class Bits extends View {
     return i == null ? -1 : percent(i);
   }
 
-  private static int percent(Intent i) {
+  static int percent(Intent i) {
     int n = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), of = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
     return n < 0 || of <= 0 ? -1 : Math.min(100, Math.round(100f * n / of));
   }
@@ -73,16 +81,19 @@ public final class Bits extends View {
     f.addAction("android.net.wifi.RSSI_CHANGED");
     getContext().registerReceiver(ear, f);
     listening = true;
+    Thrift.hear(thrift);
+    thrift.run();
   }
 
   protected void onDetachedFromWindow() {
     super.onDetachedFromWindow();
     if (listening) getContext().unregisterReceiver(ear);
     listening = false;
+    Thrift.deaf(thrift);
   }
 
   protected void onMeasure(int w, int h) {
-    setMeasuredDimension(k.dp(hour ? 160 : 96), k.dp(40));
+    setMeasuredDimension(k.dp((hour ? 160 : 96) + (saving ? 20 : 0)), k.dp(40));
   }
 
   protected void onDraw(Canvas c) {
@@ -110,6 +121,15 @@ public final class Bits extends View {
       r.set(x - 21 * u, y - 3.5f * u, x - 21 * u + Math.max(2 * u, 16 * u * percent / 100), y + 3.5f * u);
       c.drawRoundRect(r, 1.5f * u, 1.5f * u, p);
       x -= 23 * u + 11 * u;
+      if (saving) {
+        // A leaf: the battery is being saved.
+        if (leaf == null) leaf = k.glyph("leaf", 16, Ink.LIME);
+        c.save();
+        c.translate(x - 13 * u, y - leaf.getIntrinsicHeight() / 2f);
+        leaf.draw(c);
+        c.restore();
+        x -= 20 * u;
+      }
     }
     // The Wi-Fi: a dot and three waves, lit as far as it reaches.
     p.setStyle(Paint.Style.STROKE);

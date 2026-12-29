@@ -206,8 +206,9 @@ public final class Games {
         n++;
       } else if (had.gone || !had.free && !new File(had.path).isFile()) {
         had.path = g.path; // It only went to another folder.
+        had.discs = g.discs;
         had.gone = false;
-      }
+      } else if (g.discs != null) had.discs = g.discs; // One more disc has come.
     }
     all = sorted(m.values());
     save();
@@ -279,6 +280,11 @@ public final class Games {
 
   private static File fell(Context c) {
     return new File(Game.root(c), "queda.txt");
+  }
+
+  /** Whether games are coming from MEGA now. */
+  public static boolean bringing() {
+    return Carrier.on();
   }
 
   /** From the process of the game, before the engine begins: whatever happens next has where to be written. */

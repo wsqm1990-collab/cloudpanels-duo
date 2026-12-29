@@ -171,6 +171,7 @@ final class Menu {
       k.put(page, l);
       k.gap(page, 10);
     }
+    if (s.discs > 1) k.put(page, k.button(T.s("Disc {0} of {1}: change it", s.disc + 1, s.discs), "disc", Kit.SECOND, this::discs));
     go.requestFocus();
   }
 
@@ -189,6 +190,22 @@ final class Menu {
     l.setContentDescription(name);
     k.act(l, r);
     return l;
+  }
+
+  private void discs() {
+    show(this::discs, false);
+    head(T.s("Discs"));
+    k.put(page, k.text(T.s("When the game asks for another disc, choose it here."), 14, Ink.MUTED));
+    k.gap(page, 12);
+    for (int i = 0; i < s.discs; i++) {
+      int n = i;
+      boolean in = i == s.disc;
+      k.put(page, k.button(T.s("Disc {0}", i + 1) + (in ? "   ·   " + T.s("it is in") : ""), "disc", in ? Kit.MAIN : Kit.SECOND, () -> {
+        if (n != s.disc) s.insert(n);
+        play();
+      }));
+      k.gap(page, 9);
+    }
   }
 
   // ---- The moments --------------------------------------------------------------------------------------------------
@@ -257,10 +274,11 @@ final class Menu {
     s.loop.post(() -> {
       byte[] state = s.state();
       Bitmap b = s.shot();
+      String kind = s.kind();
       s.disk.execute(() -> {
         boolean ok = state != null;
         try {
-          if (ok) Moment.write(f, s.engine, state, b);
+          if (ok) Moment.write(f, kind, state, b);
         } catch (IOException full) {
           ok = false;
         }
@@ -276,12 +294,14 @@ final class Menu {
   private void load(File f) {
     s.disk.execute(() -> {
       byte[] state = Moment.read(f, s.engine);
+      int disc = Moment.disc(f);
       if (state == null) {
         s.runOnUiThread(() -> s.say(T.s("This moment could not be opened.")));
         return;
       }
       s.loop.post(() -> {
-        boolean ok = Engine.back(state);
+        // It was with another disc in: that one goes in first.
+        boolean ok = (disc < 0 || disc == s.disc || s.change(disc)) && Engine.back(state);
         if (ok) {
           Engine.run(1, true);
           Engine.draw();
@@ -298,6 +318,10 @@ final class Menu {
   // ---- The picture -----------------------------------------------------------------------------------------------------
 
   private LinearLayout part(String name) {
+    return part(k, page, name);
+  }
+
+  static LinearLayout part(Kit k, LinearLayout page, String name) {
     k.gap(page, 8);
     k.put(page, k.strong(name, 13.5f, Ink.LIME));
     k.gap(page, 8);
@@ -306,8 +330,12 @@ final class Menu {
     return k.put(page, c);
   }
 
-  /** A few names side by side, all of the same width. */
   View choices(String[] names, int on, Kit.Pick pick) {
+    return choices(k, names, on, pick);
+  }
+
+  /** A few names side by side, all of the same width. */
+  static View choices(Kit k, String[] names, int on, Kit.Pick pick) {
     LinearLayout l = k.row();
     k.pad(l, 4, 4);
     l.setBackground(Ink.box(k.density, 0xff0a111b, 11, 0xff2c394b));
@@ -384,12 +412,25 @@ final class Menu {
   private void speed() {
     show(this::speed, false);
     head(T.s("Speed"));
-    LinearLayout c = part(T.s("While holding ⏩, or the right trigger"));
+    LinearLayout c = part(s.m.disc() ? T.s("While holding ⏩") : T.s("While holding ⏩, or the right trigger"));
     int v = s.p.getInt("pressa", 3);
     k.put(c, choices(new String[] {"2×", "3×", "4×", "6×"}, v == 6 ? 3 : v - 2, n -> {
       s.p.edit().putInt("pressa", n == 3 ? 6 : n + 2).commit();
       speed();
     }));
+    if (s.m.disc()) {
+      k.gap(page, 12);
+      k.put(page, k.text(T.s("In this console time does not go back: a moment of it is too large. Use Save and Load."), 14, Ink.MUTED));
+      c = part(T.s("If it is slow"));
+      k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("leve-" + s.id, yes).commit();
+        Look.tell(s, s.wishes);
+        s.loop.post(() -> {
+          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
+        });
+      }));
+      return;
+    }
     c = part(T.s("While holding ⏪, or the left trigger"));
     k.setting(c, null, T.s("Go back in time"), T.s("The last moments of the game are remembered, to undo a mistake. If the game is slow, turn it off. It counts from the next time that the game opens."), k.flip(T.s("Go back in time"), s.p.getBoolean("voltar", true), yes -> s.p.edit().putBoolean("voltar", yes).commit()));
     if (s.m == Machine.SNES) {
@@ -406,6 +447,8 @@ final class Menu {
     k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.MAIN, () -> bench(false)));
     k.gap(page, 9);
     k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> bench(true)));
+    k.gap(page, 9);
+    k.put(page, k.button(T.s("Feel of the buttons"), "touch", Kit.SECOND, this::touch));
     LinearLayout c = part(T.s("What it is made of"));
     LinearLayout l = null;
     String on = s.p.getString("material", "noite");
@@ -425,10 +468,11 @@ final class Menu {
       if (done) s.p.edit().putInt("forca", v).commit();
     }), 0, 46, 1.2f);
     k.put(c, r);
-    k.setting(c, null, T.s("Vibrate when pressing"), null, k.flip(T.s("Vibrate when pressing"), s.p.getBoolean("treme", true), yes -> {
-      s.p.edit().putBoolean("treme", yes).commit();
-      s.arrange();
-    }));
+    if (s.m.disc() && s.feel.there() && Feel.games(s))
+      k.setting(c, null, T.s("Controller that shakes"), T.s("Only for this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("Controller that shakes"), s.p.getBoolean("dual-" + s.id, true), yes -> {
+        s.p.edit().putBoolean("dual-" + s.id, yes).commit();
+        shaken();
+      }));
     if (s.m == Machine.MD)
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
@@ -441,6 +485,20 @@ final class Menu {
     List<InputDevice> all = Keys.all();
     String who = all.isEmpty() ? T.s("None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.") : all.get(0).getName();
     k.line(c, null, T.s("Teach the buttons"), who, this::teach);
+  }
+
+  /** How they are felt, with some of them to press right there. */
+  private void touch() {
+    show(this::touch, false);
+    head(T.s("Feel of the buttons"));
+    new Touch(k, page, s.m, s.feel, this::shaken);
+  }
+
+  /** Which controller the game finds: the one with motors, or the plain one. */
+  private void shaken() {
+    if (!s.m.disc()) return;
+    Look.tell(s, s.wishes);
+    s.loop.post(() -> Engine.option("host_dualshock", s.wishes.get("host_dualshock")));
   }
 
   /** A material, as it is: a corner of the body with two buttons. */
@@ -586,6 +644,7 @@ final class Menu {
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
+      {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},
       {"pad", T.s("Your own controller"), T.s("Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.")}
     };
     LinearLayout c = k.card();

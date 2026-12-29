@@ -86,6 +86,7 @@ final class Skin {
       case GB: return 0xffa83a72;
       case GBC: return 0xffb44bc0;
       case GBA: return 0xff6f63dd;
+      case PS1: return kind == COMIC ? 0xfffff3d0 : 0xff2b3444;
       default: return 0xffd98a34;
     }
   }
@@ -277,6 +278,90 @@ final class Skin {
       }
   }
 
+  // ---- The light of what is pressed ----------------------------------------------------------------------
+
+  /** How far out of the button its light goes, in points: a thumb covers the button, and what is seen is what is around it. */
+  static final int GLOW = 22;
+
+  /** Around a button that is down. out: as far as it goes. */
+  void halo(Canvas c, float x, float y, float w, float h, float out) {
+    Paint p = new Paint(7);
+    if (kind == COMIC) {
+      burst(c, x, y, w / 2 - 3, h / 2 - 3, 0, 360, out, p);
+      return;
+    }
+    RectF r = new RectF(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+    float k = h / 2;
+    r.inset(-out * .3f, -out * .3f);
+    p.setMaskFilter(new BlurMaskFilter(out * .62f, BlurMaskFilter.Blur.NORMAL));
+    p.setColor(lamp);
+    c.drawRoundRect(r, k + out * .3f, k + out * .3f, p);
+    p.setMaskFilter(null);
+    r.inset(out * .2f, out * .2f);
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeWidth(out * .11f);
+    p.setColor(light(lamp, .55f));
+    c.drawRoundRect(r, k + out * .1f, k + out * .1f, p);
+  }
+
+  /** The same for the cross: only on the side to where it leans. */
+  void beam(Canvas c, float x, float y, float size, int held, float out) {
+    Paint p = new Paint(7);
+    float s = size / 2, to = (float) Math.toDegrees(Math.atan2(down(held), right(held)));
+    if (kind == COMIC) {
+      burst(c, x, y, s - 3, s - 3, to - 54, 108, out, p);
+      return;
+    }
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeCap(Paint.Cap.ROUND);
+    RectF r = new RectF(x - s, y - s, x + s, y + s);
+    p.setMaskFilter(new BlurMaskFilter(out * .55f, BlurMaskFilter.Blur.NORMAL));
+    p.setStrokeWidth(out * .8f);
+    p.setColor(lamp);
+    c.drawArc(r, to - 40, 80, false, p);
+    p.setMaskFilter(null);
+    r.inset(-out * .1f, -out * .1f);
+    p.setStrokeWidth(out * .13f);
+    p.setColor(light(lamp, .55f));
+    c.drawArc(r, to - 40, 80, false, p);
+  }
+
+  private static int right(int held) {
+    return (held >> 3 & 1) - (held >> 2 & 1);
+  }
+
+  private static int down(int held) {
+    return (held >> 1 & 1) - (held & 1);
+  }
+
+  /** The points of a blow, as in the comic books, that come from behind it. a, b: half of what it is behind; from, sweep: which part of the turn. */
+  private void burst(Canvas c, float x, float y, float a, float b, float from, float sweep, float out, Paint p) {
+    int n = Math.round(sweep / 360 * Math.max(16, (a + b) / out * 3.4f));
+    boolean whole = sweep >= 360;
+    float square = a - b;
+    Path t = new Path();
+    for (int i = 0; i <= 2 * n; i++) {
+      if (whole && i == 2 * n) break;
+      double g = Math.toRadians(from + sweep * i / (2 * n));
+      float far = i % 2 == 0 ? 0 : out * (i % 4 == 1 ? .97f : .66f), cos = (float) Math.cos(g), sin = (float) Math.sin(g);
+      // A long one is a round one that was pulled to the sides.
+      float px = x + cos * (b + far) + square * Math.max(-1, Math.min(1, cos * 1.6f)), py = y + sin * (b + far);
+      if (i == 0) t.moveTo(px, py);
+      else t.lineTo(px, py);
+    }
+    if (!whole) t.lineTo(x, y);
+    t.close();
+    p.setStyle(Paint.Style.FILL);
+    p.setColor(0xffffffff);
+    c.drawPath(t, p);
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeJoin(Paint.Join.ROUND);
+    p.setStrokeWidth(out * .12f);
+    p.setColor(0xff14121a);
+    c.drawPath(t, p);
+    p.setStyle(Paint.Style.FILL);
+  }
+
   // ---- The pieces --------------------------------------------------------------------------------------
 
   /** The dish and the cross. held: up 1, down 2, left 4, right 8. */
@@ -301,25 +386,31 @@ final class Skin {
       p.setStyle(Paint.Style.FILL);
     }
     float round = arm * .34f;
-    // The side that is pressed goes down, and the shadow with it.
-    float dx = ((held & 8) != 0 ? 1 : 0) - ((held & 4) != 0 ? 1 : 0), dy = ((held & 2) != 0 ? 1 : 0) - ((held & 1) != 0 ? 1 : 0);
-    Path t = plus(x, y, arm, reach, round);
+    // It is one piece, on a ball in the middle: the side that is pressed goes down and looks shorter, and the other one comes up.
+    float dx = right(held), dy = down(held), sunk = reach * .945f, up = reach * 1.012f;
+    Path t = plus(x, y, arm, dy < 0 ? sunk : dy > 0 ? up : reach, dy > 0 ? sunk : dy < 0 ? up : reach, dx < 0 ? sunk : dx > 0 ? up : reach, dx > 0 ? sunk : dx < 0 ? up : reach, round);
     if (kind != COMIC) {
       p.setMaskFilter(new BlurMaskFilter(9 * u, BlurMaskFilter.Blur.NORMAL));
       p.setColor(0x9a000000);
       c.save();
-      c.translate(-dx * 3 * u, 7 * u - dy * 3 * u);
+      c.translate(-dx * 6 * u, 7 * u - dy * 6 * u);
       c.drawPath(t, p);
       c.restore();
       p.setMaskFilter(null);
       p.setColor(dark(plate, .45f));
       c.save();
-      c.translate(0, 4 * u);
+      c.translate(-dx * 2.5f * u, 4 * u - dy * 2.5f * u);
       c.drawPath(t, p);
       c.restore();
     }
     shade(p, new LinearGradient(x - reach, y - reach, x + reach, y + reach, light(plate, kind == COMIC ? .0f : .2f), kind == COMIC ? plate : dark(plate, .12f), Shader.TileMode.CLAMP));
     c.drawPath(t, p);
+    if (held != 0) {
+      // The light falls less on what goes down.
+      float n = (float) Math.hypot(dx, dy), ex = dx / n * reach, ey = dy / n * reach;
+      shade(p, new LinearGradient(x - ex, y - ey, x + ex, y + ey, new int[] {0x2cffffff, 0, 0x78000000}, new float[] {0, .45f, 1}, Shader.TileMode.CLAMP));
+      c.drawPath(t, p);
+    }
     p.setShader(null);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);
@@ -334,49 +425,52 @@ final class Skin {
     p.setShader(null);
     for (int i = 0; i < 4; i++) {
       boolean on = (held & 1 << i) != 0;
+      float far = on ? sunk : reach;
       c.save();
       c.rotate(new int[] {0, 180, 270, 90}[i], x, y);
       if (on) {
-        shade(p, new LinearGradient(x, y - reach, x, y - arm, fade(lamp, .75f), fade(lamp, .0f), Shader.TileMode.CLAMP));
-        r.set(x - arm + 2 * u, y - reach + 2 * u, x + arm - 2 * u, y - arm * .6f);
+        int lit = kind == COMIC ? 0xffffd23a : lamp;
+        shade(p, new LinearGradient(x, y - far, x, y - arm, fade(lit, .75f), fade(lit, .0f), Shader.TileMode.CLAMP));
+        r.set(x - arm + 2 * u, y - far + 2 * u, x + arm - 2 * u, y - arm * .6f);
         c.drawRoundRect(r, round, round, p);
         p.setShader(null);
       }
       Path a = new Path();
-      float top_ = y - reach + arm * .42f, b = arm * .4f;
+      float top_ = y - far + arm * .42f, b = arm * .4f;
       a.moveTo(x, top_);
       a.lineTo(x + b, top_ + b * 1.15f);
       a.lineTo(x - b, top_ + b * 1.15f);
       a.close();
-      p.setColor(on ? 0xffffffff : kind == COMIC ? 0xfffff3d0 : 0x6affffff);
+      p.setColor(on ? kind == COMIC ? 0xff14121a : 0xffffffff : kind == COMIC ? 0xfffff3d0 : 0x6affffff);
       c.drawPath(a, p);
       c.restore();
     }
   }
 
-  private static Path plus(float x, float y, float a, float b, float k) {
+  /** a: half of how wide each arm is; up, down, left, right: how far each one goes; k: how round the corners are. */
+  private static Path plus(float x, float y, float a, float up, float down, float left, float right, float k) {
     Path p = new Path();
-    p.moveTo(x - a + k, y - b);
-    p.lineTo(x + a - k, y - b);
-    p.quadTo(x + a, y - b, x + a, y - b + k);
+    p.moveTo(x - a + k, y - up);
+    p.lineTo(x + a - k, y - up);
+    p.quadTo(x + a, y - up, x + a, y - up + k);
     p.lineTo(x + a, y - a);
-    p.lineTo(x + b - k, y - a);
-    p.quadTo(x + b, y - a, x + b, y - a + k);
-    p.lineTo(x + b, y + a - k);
-    p.quadTo(x + b, y + a, x + b - k, y + a);
+    p.lineTo(x + right - k, y - a);
+    p.quadTo(x + right, y - a, x + right, y - a + k);
+    p.lineTo(x + right, y + a - k);
+    p.quadTo(x + right, y + a, x + right - k, y + a);
     p.lineTo(x + a, y + a);
-    p.lineTo(x + a, y + b - k);
-    p.quadTo(x + a, y + b, x + a - k, y + b);
-    p.lineTo(x - a + k, y + b);
-    p.quadTo(x - a, y + b, x - a, y + b - k);
+    p.lineTo(x + a, y + down - k);
+    p.quadTo(x + a, y + down, x + a - k, y + down);
+    p.lineTo(x - a + k, y + down);
+    p.quadTo(x - a, y + down, x - a, y + down - k);
     p.lineTo(x - a, y + a);
-    p.lineTo(x - b + k, y + a);
-    p.quadTo(x - b, y + a, x - b, y + a - k);
-    p.lineTo(x - b, y - a + k);
-    p.quadTo(x - b, y - a, x - b + k, y - a);
+    p.lineTo(x - left + k, y + a);
+    p.quadTo(x - left, y + a, x - left, y + a - k);
+    p.lineTo(x - left, y - a + k);
+    p.quadTo(x - left, y - a, x - left + k, y - a);
     p.lineTo(x - a, y - a);
-    p.lineTo(x - a, y - b + k);
-    p.quadTo(x - a, y - b, x - a + k, y - b);
+    p.lineTo(x - a, y - up + k);
+    p.quadTo(x - a, y - up, x - a + k, y - up);
     p.close();
     return p;
   }
@@ -387,12 +481,14 @@ final class Skin {
     Paint p = new Paint(7);
     if (kind == COMIC) {
       p.setColor(0xff14121a);
-      if (!down) c.drawCircle(x + 4 * u, y + 5 * u, r, p);
-      float ox = down ? 3 * u : 0, oy = down ? 4 * u : 0;
-      x += ox;
-      y += oy;
+      c.drawCircle(x + 4 * u, y + 5 * u, r, p);
+      if (down) {
+        // All the way in: it covers the shadow it had.
+        x += 4 * u;
+        y += 5 * u;
+      }
       c.drawCircle(x, y, r, p);
-      p.setColor(down ? light(face, .3f) : face);
+      p.setColor(down ? dark(face, .12f) : face);
       c.drawCircle(x, y, r - 4 * u, p);
       p.setColor(0x66ffffff);
       p.setStyle(Paint.Style.STROKE);
@@ -407,26 +503,48 @@ final class Skin {
       p.setShader(null);
       p.setColor(fade(dark(bottom, .5f), .9f));
       c.drawCircle(x, y, size / 2 * .94f, p);
-      float up = down ? 0 : 5 * u;
-      if (!down) {
+      if (down) {
+        // At the bottom of the well: smaller, darker, and with the shadow of the wall on it.
+        float well = size / 2 * .94f;
+        r *= .95f;
+        y += 2.5f * u;
+        shade(p, new RadialGradient(x, y + r * .5f, r * 1.7f, new int[] {light(face, .1f), dark(face, .12f), dark(face, .42f)}, new float[] {0, .5f, 1}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, p);
+        shade(p, new RadialGradient(x, y + r * .2f, r * 1.24f, new int[] {0, 0, 0x96000000}, new float[] {0, .7f, 1}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.6f * u);
+        shade(p, new LinearGradient(x, y - well, x, y + well, 0xb0000000, fade(lamp, .8f), Shader.TileMode.CLAMP));
+        c.drawCircle(x, y - 2.5f * u, well, p);
+      } else {
         p.setMaskFilter(new BlurMaskFilter(7 * u, BlurMaskFilter.Blur.NORMAL));
         p.setColor(0x90000000);
         c.drawCircle(x, y + 5 * u, r * .96f, p);
         p.setMaskFilter(null);
+        p.setColor(dark(face, .45f));
+        c.drawCircle(x, y + 2 * u, r, p);
+        y -= 2.5f * u;
+        shade(p, new RadialGradient(x - r * .3f, y - r * .45f, r * 1.7f, new int[] {light(face, .34f), face, dark(face, .26f)}, new float[] {0, .5f, 1}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r - u, p);
+        shade(p, new LinearGradient(x, y - r, x, y + r * .3f, 0x66ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.2f * u);
+        c.drawCircle(x, y, r - 3 * u, p);
       }
-      p.setColor(dark(face, .45f));
-      c.drawCircle(x, y + (down ? 1 * u : 2 * u), r, p);
-      y -= up * .5f;
-      shade(p, new RadialGradient(x - r * .3f, y - r * .45f, r * 1.7f, new int[] {light(face, down ? .12f : .34f), face, dark(face, .26f)}, new float[] {0, .5f, 1}, Shader.TileMode.CLAMP));
-      c.drawCircle(x, y, r - u, p);
-      shade(p, new LinearGradient(x, y - r, x, y + r * .3f, down ? 0x18ffffff : 0x66ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
-      p.setStyle(Paint.Style.STROKE);
-      p.setStrokeWidth(2.2f * u);
-      c.drawCircle(x, y, r - 3 * u, p);
       p.setStyle(Paint.Style.FILL);
       p.setShader(null);
     }
-    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * 1.56f, type, p);
+    int shape = s.length() == 1 ? SHAPES.indexOf(s) : -1;
+    if (shape >= 0) {
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(r * .155f);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      p.setStrokeJoin(Paint.Join.ROUND);
+      p.setColor(key != 0 ? letter(face) : (kind == COMIC ? new int[] {0xffcf3f88, 0xff2b6fd6, 0xffe6352b, 0xff1c9464} : new int[] {0xffe88db8, 0xff82abf2, 0xfff26a61, 0xff43cc9e})[shape]);
+      symbol(c, shape, x, y, r * .46f, p);
+      return;
+    }
+    float tall = room(s, r * (s.length() > 2 ? .62f : s.length() > 1 ? .72f : .98f), r * (s.length() > 4 ? 1.44f : 1.56f), type, p);
     int cut = tall < r * .46f ? cut(s) : 0;
     if (cut == 0) {
       write(c, s, x, y, tall, letter(face), type, down, p);
@@ -437,6 +555,80 @@ final class Skin {
     tall = Math.min(room(a, r * .54f, r * 1.42f, type, p), room(b, r * .54f, r * 1.42f, type, p));
     write(c, a, x, y - tall * .58f, tall, letter(face), type, down, p);
     write(c, b, x, y + tall * .58f, tall, letter(face), type, down, p);
+  }
+
+  /** The four buttons that have a sign, and not a letter. The fonts of Android 4.4 have them small, or do not have them. */
+  static final String SHAPES = "□✕○△";
+
+  /** How wide a name is, where each sign takes the room of a large letter. */
+  private static float wide(String s, Paint p) {
+    float w = 0;
+    int from = 0;
+    for (int i = 0; i <= s.length(); i++)
+      if (i == s.length() || SHAPES.indexOf(s.charAt(i)) >= 0) {
+        if (i > from) w += p.measureText(s.substring(from, i));
+        if (i < s.length()) w += p.getTextSize() * .92f;
+        from = i + 1;
+      }
+    return w;
+  }
+
+  /** A name with signs in it, from x on. */
+  private void mixed(Canvas c, String s, float x, float y, float size, int color, Paint p) {
+    Rect b = new Rect();
+    p.setTextAlign(Paint.Align.LEFT);
+    p.getTextBounds("X", 0, 1, b);
+    float by = y - (b.top + b.bottom) / 2f;
+    int from = 0;
+    for (int i = 0; i <= s.length(); i++) {
+      int shape = i < s.length() ? SHAPES.indexOf(s.charAt(i)) : -1;
+      if (i < s.length() && shape < 0) continue;
+      if (i > from) {
+        String t = s.substring(from, i);
+        p.setStyle(Paint.Style.FILL);
+        if (kind != COMIC) {
+          p.setColor(0x55000000);
+          c.drawText(t, x, by + size * .045f, p);
+        }
+        p.setColor(color);
+        c.drawText(t, x, by, p);
+        x += p.measureText(t);
+      }
+      if (shape >= 0) {
+        p.setColor(color);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(size * .12f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        symbol(c, shape, x + size * .46f, y, size * .33f, p);
+        p.setStyle(Paint.Style.FILL);
+        x += size * .92f;
+      }
+      from = i + 1;
+    }
+  }
+
+  /** The four that have no letter: a square, a cross, a circle and a triangle. */
+  private static void symbol(Canvas c, int shape, float x, float y, float r, Paint p) {
+    if (shape == 2) {
+      c.drawCircle(x, y, r * 1.04f, p);
+      return;
+    }
+    Path t = new Path();
+    float q = r * .88f;
+    if (shape == 0) t.addRect(x - q, y - q, x + q, y + q, Path.Direction.CW);
+    else if (shape == 1) {
+      t.moveTo(x - q, y - q);
+      t.lineTo(x + q, y + q);
+      t.moveTo(x + q, y - q);
+      t.lineTo(x - q, y + q);
+    } else {
+      t.moveTo(x, y - r * 1.12f);
+      t.lineTo(x + r * 1.08f, y + r * .74f);
+      t.lineTo(x - r * 1.08f, y + r * .74f);
+      t.close();
+    }
+    c.drawPath(t, p);
   }
 
   /** Where a long name may be cut in two, the nearest to the middle: before a "+", at a space, or between two arrows. 0: nowhere. */
@@ -454,7 +646,7 @@ final class Skin {
   private static float room(String s, float size, float wide, Typeface type, Paint p) {
     p.setTypeface(type);
     p.setTextSize(size);
-    float w = p.measureText(s);
+    float w = wide(s, p);
     return w > wide ? size * wide / w : size;
   }
 
@@ -463,6 +655,11 @@ final class Skin {
     p.setTextSize(size);
     p.setTextAlign(Paint.Align.CENTER);
     Rect b = new Rect();
+    for (int i = 0; i < SHAPES.length(); i++)
+      if (s.indexOf(SHAPES.charAt(i)) >= 0) {
+        mixed(c, s, x - wide(s, p) / 2, y, size, color, p);
+        return;
+      }
     p.getTextBounds(s, 0, s.length(), b);
     float by = y - (b.top + b.bottom) / 2f;
     if (kind != COMIC) {
@@ -488,29 +685,33 @@ final class Skin {
     if (kind == COMIC) {
       p.setColor(0xff14121a);
       r.inset(2 * u, 2 * u);
-      if (!down) {
-        r.offset(3 * u, 4 * u);
-        c.drawRoundRect(r, k, k, p);
-        r.offset(-3 * u, -4 * u);
-      } else r.offset(2 * u, 3 * u);
+      r.offset(3 * u, 4 * u);
+      c.drawRoundRect(r, k, k, p);
+      if (!down) r.offset(-3 * u, -4 * u);
       c.drawRoundRect(r, k, k, p);
       r.inset(3.2f * u, 3.2f * u);
-      p.setColor(down ? own != 0 ? light(face, .3f) : 0xffffffff : face);
+      p.setColor(down ? own != 0 ? dark(face, .12f) : 0xffffd23a : face);
       c.drawRoundRect(r, k, k, p);
     } else {
       shade(p, new LinearGradient(x, r.top, x, r.bottom, 0x66000000, 0x34ffffff, Shader.TileMode.CLAMP));
       c.drawRoundRect(r, k, k, p);
       p.setShader(null);
       r.inset(2.4f * u, 2.4f * u);
-      p.setColor(dark(face, .5f));
+      p.setColor(dark(face, down ? .7f : .5f));
       c.drawRoundRect(r, k, k, p);
-      r.bottom -= down ? 0 : 2.6f * u;
-      shade(p, new LinearGradient(x, r.top, x, r.bottom, light(face, down ? .06f : .2f), dark(face, .1f), Shader.TileMode.CLAMP));
+      if (down) {
+        r.inset(1.6f * u, 1.6f * u);
+        r.offset(0, 1.2f * u);
+        shade(p, new LinearGradient(x, r.top, x, r.bottom, new int[] {dark(face, .55f), dark(face, .2f), dark(face, .06f)}, new float[] {0, .34f, 1}, Shader.TileMode.CLAMP));
+      } else {
+        r.bottom -= 2.6f * u;
+        shade(p, new LinearGradient(x, r.top, x, r.bottom, light(face, .2f), dark(face, .1f), Shader.TileMode.CLAMP));
+      }
       c.drawRoundRect(r, k, k, p);
       p.setShader(null);
       p.setStyle(Paint.Style.STROKE);
       p.setStrokeWidth(1.2f * u);
-      p.setColor(0x26ffffff);
+      p.setColor(down ? fade(lamp, .5f) : 0x26ffffff);
       r.inset(.8f * u, .8f * u);
       c.drawRoundRect(r, k, k, p);
       p.setStyle(Paint.Style.FILL);

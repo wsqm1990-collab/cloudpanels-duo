@@ -25,6 +25,15 @@ final class Engine {
 
   static native void close();
 
+  /** The disc to begin with, of a list of them. Before open. */
+  static native void first(int i, String path);
+
+  /** How many discs the game has, times a thousand, and the one that is in. */
+  static native int discs();
+
+  /** Opens the drawer, changes the disc and closes it. */
+  static native boolean disc(int i);
+
   static native void reset();
 
   static native String name();
@@ -39,6 +48,9 @@ final class Engine {
 
   /** One more picture on the screen. True: it is a new one. */
   static native boolean step(int speed, boolean back);
+
+  /** How much the game shakes the controller, in the picture that was made now: 0 to 255. */
+  static native int shake();
 
   /** So many pictures as fast as it goes, with no screen and no sound. */
   static native void run(int n, boolean draw);

@@ -1,0 +1,4 @@
+# Os que tremem: tests/jogos/treme.py. Cada um começa a tremer duas vezes, e para duas.
+gambatte treme.gb 400 100:a:40,250:a:20
+gpsp treme.gba 400 100:a:40,250:a:20
+pcsx treme.cue 500 200:b:40,300:a:30 host_dualshock=enabled

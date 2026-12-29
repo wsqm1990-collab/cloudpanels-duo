@@ -17,6 +17,8 @@ final class Game {
   /** Its name inside the ZIP, when it is in one. */
   final String inner;
   final long size;
+  /** When it has more than one disc: the file of each. */
+  String[] discs;
   String title;
   boolean free, loved;
   long added, played;
@@ -53,6 +55,10 @@ final class Game {
     added = o.optLong("a");
     played = o.optLong("j");
     falls = o.optInt("q");
+    JSONArray d = o.optJSONArray("d");
+    if (d == null) return;
+    discs = new String[d.length()];
+    for (int i = 0; i < discs.length; i++) discs[i] = d.getString(i);
   }
 
   static Game from(JSONObject o) {
@@ -71,6 +77,11 @@ final class Game {
     if (chosen) o.put("capa", true);
     if (played > 0) o.put("j", played);
     if (falls > 0) o.put("q", falls);
+    if (discs != null) {
+      JSONArray d = new JSONArray();
+      for (String s : discs) d.put(s);
+      o.put("d", d);
+    }
     return o;
   }
 
@@ -124,8 +135,18 @@ final class Game {
     return new File(root(c), "capas/" + id + ".jpg");
   }
 
-  /** The game as a file of its own, which is what the engines open. Not on the main thread. */
+  /** Taking a disc out of a ZIP may take minutes: how many bytes are out. False: he gave up. */
+  interface Going {
+    boolean out(long done, long all);
+  }
+
   File file(Context c) throws IOException {
+    return file(c, null);
+  }
+
+  /** The game as a file of its own, which is what the engines open. Not on the main thread. */
+  File file(Context c, Going going) throws IOException {
+    if (machine.disc()) return disc(c, going);
     if (!free && inner == null) {
       File f = new File(path);
       if (!f.isFile()) throw new FileNotFoundException();
@@ -157,6 +178,22 @@ final class Game {
       part.delete();
       throw new IOException("size");
     }
+    return f;
+  }
+
+  /** Discs are too large to be copied: they are opened where they are. With more than one, a list says to the engine which they are. */
+  private File disc(Context c, Going going) throws IOException {
+    if (inner != null) return Zips.open(c, this, going);
+    if (discs == null) {
+      File f = new File(path);
+      if (!f.isFile()) throw new FileNotFoundException();
+      return f;
+    }
+    StringBuilder s = new StringBuilder();
+    for (String d : discs) if (new File(d).isFile()) s.append(d).append('\n');
+    if (s.length() == 0) throw new FileNotFoundException();
+    File f = new File(root(c), "discos/" + id + ".m3u");
+    Moment.bytes(f, s.toString().getBytes("UTF-8"));
     return f;
   }
 

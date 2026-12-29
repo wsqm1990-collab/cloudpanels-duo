@@ -36,6 +36,7 @@ public final class Writer extends Table {
   int tool, kind, markColor = LIGHTS[0];
   float size = 5, markSize = 30;
   boolean rubFine;
+  private Awake awake;
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -45,7 +46,7 @@ public final class Writer extends Table {
     k.accent = Ink.SKY;
     Pictures.ready();
     Kit.whole(this);
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    awake = new Awake(this);
     book = Notebook.of(this, getIntent().getStringExtra("caderno"));
     if (book == null) {
       finish();
@@ -837,7 +838,13 @@ public final class Writer extends Table {
     finish();
   }
 
+  public void onUserInteraction() {
+    super.onUserInteraction();
+    awake.touched();
+  }
+
   protected void onPause() {
+    awake.leave();
     Health.at(this, null);
     if (leaf != null) {
       leaf.stop();
@@ -849,6 +856,7 @@ public final class Writer extends Table {
 
   protected void onResume() {
     super.onResume();
+    awake.come();
     Health.at(this, "caderno");
     if (leaf != null) {
       leaf.touch.usual = p.getFloat("touch", 0);
