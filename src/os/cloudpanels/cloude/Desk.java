@@ -210,10 +210,10 @@ public final class Desk extends Activity {
     // Who skipped a version hears of that one first, and of this one the next time.
     pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : seen < 150 ? 150 : seen < 160 ? 160 : NEWS).apply();
     if (seen >= 160) {
-      Kit.Sheet s = k.sheet(T.s("New: drawn buttons, and you choose how to walk"));
+      Kit.Sheet s = k.sheet(T.s("New: you choose how to walk"));
       k.add(s.body, new Film(this, Film.WALK, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
       k.gap(s.body, 10);
-      s.say(T.s("The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly."));
+      s.say(T.s("In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.say(T.s("Open a game, and in its menu tap Controller."));

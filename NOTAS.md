@@ -1,4 +1,4 @@
-**CLOUDE OS 0.17.0: direcional, analógico ou os dois, e botões desenhados**
+**CLOUDE OS 0.17.0: direcional, analógico ou os dois**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
@@ -12,9 +12,6 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Nos jogos feitos para ele, liga sozinho: **pouco anda devagar, tudo corre**. O direcional continua ao lado, para os menus e para quem prefere.
 - Alguns jogos só ouvem o analógico depois do botão ANALOG do controle. Ele está em **Menu → Controle → Ligar o analógico**, e fica guardado naquele jogo.
 - As duas alavancas de um **controle Bluetooth** também funcionam nesses jogos, e os botões L3 e R3.
-
-**Botões desenhados**
-- Os 94 desenhos dos botões flutuantes foram refeitos: em vez de um símbolo branco, uma **ilustração colorida, em estilo de quadrinho**, que mostra a ação. O soco é um punho que acerta, a espada é de aço, a porta se abre.
 
 **Botões feitos para cada jogo, desde a 0.16.0**
 

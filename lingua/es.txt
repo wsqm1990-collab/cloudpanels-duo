@@ -2948,8 +2948,8 @@ Begins again	Vuelve a empezar
 Controller: stick on the left; on the right,	Mando: stick a la izquierda; a la derecha,
 Where do your thumbs rest?	¿Dónde descansan tus pulgares?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Sostén la tableta como cuando juegas, de pie o tumbada, y toca donde cae cada pulgar. Los botones se colocan alrededor. Solo hace falta una vez.
-New: drawn buttons, and you choose how to walk	Nuevo: botones dibujados, y tú eliges cómo moverte
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Los botones hechos para cada juego ahora son dibujos en color. Y para moverte eliges en cada juego: la cruceta, el stick fijo en su sitio, o los dos. En la PlayStation es un stick de verdad: empújalo un poco para ir despacio.
+New: you choose how to walk	Nuevo: tú eliges cómo moverte
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	En cada juego eliges cómo moverte: con la cruceta, con el stick, que se queda en su sitio, o con los dos. En la PlayStation el stick es de verdad: empújalo un poco para ir despacio, y hasta el fondo para correr.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Sostén la tableta de pie y tiene botones, que se hunden y vibran bajo el pulgar. Túmbala y el juego ocupa toda la pantalla. Tú eliges cómo moverte, con la cruceta, el stick o los dos, y dónde va cada botón.
 To walk	Para moverte
 Both	Los dos
@@ -2975,3 +2975,4 @@ The ship shoots by itself: you only aim it, with the left thumb.	La nave dispara
 Left and right choose the pair of powers.	Izquierda y derecha eligen la pareja de poderes.
 Flies to where you point	Sale hacia donde apuntas
 Push the numbers to one side: two that are the same become one.	Empuja los números hacia un lado: dos iguales se vuelven uno.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	En Mando, elige la cruceta, el stick o los dos, en este juego o en todos. En un juego de PlayStation hecho para el stick, empujarlo un poco es ir despacio.

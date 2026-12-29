@@ -365,7 +365,7 @@ def passos(passo):
         espera('Adicionar jogos')
         fecha()
         abre()
-        for x in ('Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: botões desenhados, e você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
+        for x in ('Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar'):  # As novidades seguintes, uma em cada vez.
             espera(x, 15, exato=True)
             toca('Depois', exato=True)
             fecha()
