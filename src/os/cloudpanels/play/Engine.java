@@ -70,6 +70,9 @@ final class Engine {
   /** held: the buttons down now, one bit each. made: the ones that he made, by the order they have in combos. */
   static native void pad(int port, int held, int made);
 
+  /** How far the stick of the screen leans, from -127 to 127: to the right, and down. Any thread may call it. */
+  static native void lean(int x, int y);
+
   /** Of each one, in order: how many steps, how many pictures each lasts, what happens while it is held, and its steps. */
   static native void combos(int[] all);
 

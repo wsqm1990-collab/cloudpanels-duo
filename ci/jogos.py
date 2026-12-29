@@ -61,7 +61,7 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
     while time.time() < fim:
         t = textos_ja()
         assert 'Este jogo não abriu' not in t, 'o motor recusou o jogo'
-        if any(x.startswith('Controle: direcional') for x in t) and processo() and not any('Sair do jogo' == x for x in t):
+        if any(JOGO.match(x) for x in t) and processo() and not any('Sair do jogo' == x for x in t):
             im = agora()
             if cores(im, caixa) > 3:
                 return im
@@ -196,7 +196,7 @@ def discos():
 
 
 def passos(passo):
-    @passo('jogar: na primeira vez, a lição em quatro páginas', 'jogos')
+    @passo('jogar: na primeira vez, a lição em cinco páginas', 'jogos')
     def _():
         espera('Desenhar', exato=True)
         time.sleep(2)
@@ -204,9 +204,9 @@ def passos(passo):
         toca('Jogar', exato=True, depois=1.5)
         espera('Os videogames da sua infância')
         time.sleep(2)
-        for i in range(4):
+        for i in range(5):
             foto(f'jogar-licao-{i + 1}')
-            if i < 3:
+            if i < 4:
                 toca('Avançar', exato=True, depois=2.2)
         toca('Jogar', exato=True, depois=1.5)
         espera('Escolha um cartucho')
@@ -336,7 +336,7 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         espera('De que ele é feito')
         for m in ('Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
-            toca(m, exato=True, depois=.7)
+            toca_rolando(m, exato=True, depois=.7)
             tecla(4, .5)
             continua()
             foto('material-' + m.lower())
@@ -347,7 +347,7 @@ def passos(passo):
         toca('Voltar ao lugar', exato=True, depois=.8)
         foto('bancada-como-veio')
         toca('Pronto', exato=True, depois=1)
-        toca('Gibi', exato=True, depois=.7)
+        toca_rolando('Gibi', exato=True, depois=.7)
 
     @passo('jogar: imagem nítida, suave, de TV e de bolso', 'jogos')
     def _():
@@ -392,8 +392,7 @@ def passos(passo):
         espera('Sair do jogo', exato=True)
         gira(0)
         toca('Controle', exato=True, depois=.8)
-        rola(2)  # É o último da página, e fica no pé dela.
-        toca('Ensinar os botões', exato=True, depois=.8)
+        toca_rolando('Ensinar os botões', vezes=8, exato=True, depois=.8)
         espera('No seu controle, aperte o botão que vai ser:')
         foto('ensinar')
         for _ in range(4):

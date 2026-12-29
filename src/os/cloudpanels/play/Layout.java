@@ -6,7 +6,7 @@ import org.json.*;
 
 /** Where each button of the screen is, how large, and what it presses: for one console, with the tablet upright or lying down. */
 final class Layout {
-  static final int CROSS = 0, ROUND = 1, PILL = 2, SMALL = 3;
+  static final int CROSS = 0, ROUND = 1, PILL = 2, SMALL = 3, STICK = 4;
   /** What the buttons of the app itself do. */
   static final int MENU = 1, BACK = 2, FAST = 3, KEEP = 4;
 
@@ -25,8 +25,13 @@ final class Layout {
     /** One that he made, and which one of them it is. */
     Combo combo;
     int made = -1;
+    /** Which one the engine was told of, the last time that it went down: the move to one side, or to the other. */
+    int live;
     /** Since when it is down. */
     long since;
+    /** One that says what it does in this game, and whether it is the one of every moment. */
+    Plan.Deed deed;
+    boolean first;
 
     Key(String id, int kind, String name, String icon, int bits, int act) {
       this.id = id;
@@ -37,6 +42,21 @@ final class Layout {
       this.act = act;
     }
 
+    /** One touch leaves it down. */
+    boolean stays() {
+      return deed != null && deed.stays;
+    }
+
+    /** One button of the console, and only one: the thumb may be on it and on the one beside. */
+    boolean alone() {
+      return kind == ROUND && made < 0 && Integer.bitCount(bits) == 1;
+    }
+
+    /** Where the thumb walks: the cross, or the stick that comes to where the finger is. */
+    boolean walks() {
+      return kind == CROSS || kind == STICK;
+    }
+
     float high() {
       return kind == PILL ? size * (size > 125 ? .32f : .345f) : size;
     }
@@ -44,6 +64,7 @@ final class Layout {
     /** What it is for the finger. */
     int feel() {
       if (combo != null) return combo.steps.size() > 1 ? Feel.CHAIN : Feel.COMBO;
+      if (deed != null) return deed.steps.size() > 1 || deed.way == Combo.AGAIN ? Feel.CHAIN : kind == SMALL ? Feel.MIDDLE : Integer.bitCount(deed.steps.get(0)) > 1 ? Feel.COMBO : Feel.FACE;
       if (act != 0) return Feel.OWN;
       if (kind == ROUND) return Feel.FACE;
       return (bits & (1 << Machine.L | 1 << Machine.R | 1 << Machine.L2 | 1 << Machine.R2)) != 0 ? Feel.ABOVE : Feel.MIDDLE;
@@ -53,12 +74,28 @@ final class Layout {
   final List<Key> keys = new ArrayList<>();
   final Machine machine;
   final boolean land, six;
+  /** The buttons float over the picture, with no console around them. */
+  final boolean free;
+  /** What each one does in this game. Null: they are the ones of the console, with their letters. */
+  final Plan plan;
+  private final String game;
+  /** Where his thumbs rest, when he said it. */
+  private final float[] hands;
   private final float w, h, top;
   private final List<Combo> combos;
 
   /** w, h: the screen, in points. top: where the picture ends, when the tablet is upright. */
   Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos) {
+    this(m, land, six, w, h, top, combos, false, null, "", null);
+  }
+
+  /** free: they float. plan: of this game, or null. game: which one it is, for the place of each button to be only of it. hands: as in rest(), or null. */
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands) {
     machine = m;
+    this.free = free;
+    this.plan = free ? plan : null;
+    this.game = game;
+    this.hands = free && hands != null && hands.length == 4 ? hands : null;
     this.land = land;
     this.six = six;
     this.w = w;
@@ -86,15 +123,28 @@ final class Layout {
   /** kept: as he left it. Null: as it comes. */
   private void first(JSONObject kept) {
     keys.clear();
-    if (land) lying();
+    if (plan != null) fan();
+    else if (land) lying();
     else standing();
-    for (Key k : keys) back(k, kept);
-    mine(kept);
+    List<Key> fresh = new ArrayList<>();
+    for (Key k : keys) if (!back(k, kept)) fresh.add(k);
+    List<Key> lost = mine(kept);
+    if (plan != null && kept != null) {
+      // The AI changed something, and he had moved the others: a new one does not go over them.
+      float s = scale();
+      for (Key k : fresh) if (k.on && k.kind == ROUND && apart(k, k.x * w, k.y * h) < 0) room(k, 5 * s, s);
+    }
+    if (plan != null) others(kept);
+    settle(lost);
   }
 
-  /** The ones that he made: where he left them, and the others where there is room. */
-  private void mine(JSONObject kept) {
-    float s = land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600);
+  private float scale() {
+    return land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600);
+  }
+
+  /** The ones that he made, where he left them. What comes back are the ones that have no place yet. */
+  private List<Key> mine(JSONObject kept) {
+    float s = scale();
     List<Key> lost = new ArrayList<>();
     for (int i = 0; i < combos.size(); i++) {
       Combo c = combos.get(i);
@@ -102,9 +152,17 @@ final class Layout {
       k.combo = c;
       k.made = i;
       k.size = size(c.wide, land) * s;
+      // Where each button says what it does, the ones that are for every game of this console wait to be called.
+      k.on = plan == null || c.only;
       if (back(k, kept)) keys.add(k);
       else lost.add(k);
     }
+    return lost;
+  }
+
+  /** Where there is room. */
+  private void settle(List<Key> lost) {
+    float s = scale();
     for (Key k : lost) {
       if (!room(k, 7 * s, s)) {
         k.size *= .8f;
@@ -138,7 +196,7 @@ final class Layout {
   private float apart(Key k, float x, float y) {
     float near = 1000, tall = k.high() / 2, flat = k.size / 2 - tall;
     for (Key o : keys) {
-      if (!o.on) continue;
+      if (!o.on || o == k) continue;
       float t = o.high() / 2, dx = Math.max(0, Math.abs(x - o.x * w) - flat - (o.size / 2 - t)), dy = y - o.y * h;
       near = Math.min(near, (float) Math.sqrt(dx * dx + dy * dy) - tall - t);
     }
@@ -178,8 +236,10 @@ final class Layout {
     boolean shoulders = machine.shoulders().length > 0;
     Machine.Knob[] l = machine.shoulders();
     if (shoulders) y += (l.length > 2 ? 42 : 14) * s;
-    put(new Key("cruz", CROSS, "", null, 0, 0), 150 * s, y, 232 * s);
-    face(w - 152 * s, y, s);
+    if (hands == null) {
+      walk(150 * s, y, 232 * s);
+      face(w - 152 * s, y, s);
+    } else hold(s);
     for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 92 * s : w - 92 * s, top + (l.length > 2 && i < 2 ? 96 : 40) * s, 150 * s);
     middle(w / 2, h - 86 * s, 128 * s, 112 * s);
     small(w / 2, top + 40 * s, 62 * s, 48 * s, false);
@@ -187,8 +247,10 @@ final class Layout {
 
   private void lying() {
     float s = Math.min(1.1f, h / 600), y = h * .655f;
-    put(new Key("cruz", CROSS, "", null, 0, 0), 132 * s, y, 216 * s);
-    face(w - 138 * s, y, s * .94f);
+    if (hands == null) {
+      walk(132 * s, y, 216 * s);
+      face(w - 138 * s, y, s * .94f);
+    } else hold(s * .94f);
     Machine.Knob[] l = machine.shoulders();
     for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 84 * s : w - 84 * s, (l.length > 2 && i < 2 ? 160 : l.length > 2 ? 104 : 112) * s, 142 * s);
     Machine.Knob[] m = machine.middle(six);
@@ -196,10 +258,198 @@ final class Layout {
     small(w - 44 * s, 38 * s, 58 * s, 46 * s, true);
   }
 
+  /** The stick and the letters where he said that his thumbs are. */
+  private void hold(float s) {
+    int n = machine.face(six).length;
+    float half = (n < 3 ? 116 : n == 3 ? 137 : 134) * s, stick = 232 * s * .78f / 2, above = land ? 0 : top + (machine.shoulders().length > 2 ? 124 : 72) * s;
+    float cx = within(w - hands[0], w / 2 + half - 40 * s, w - half - 4 * s), lx = within(hands[2], stick + 4 * s, w / 2 - stick);
+    put(new Key("alavanca", STICK, "", null, 0, 0), lx, within(h - hands[3], above + stick, h - stick - 4 * s), 232 * s * .78f);
+    face(cx, within(h - hands[1], above + half, h - half - (land ? 62 : 110) * s), s);
+  }
+
+  /** The cross, or the stick in its place. */
+  private void walk(float x, float y, float size) {
+    if (free) put(new Key("alavanca", STICK, "", null, 0, 0), x + size * .06f, y, size * .78f);
+    else put(new Key("cruz", CROSS, "", null, 0, 0), x, y, size);
+  }
+
+  // ---- Around the thumb ---------------------------------------------------------------------------------------
+
+  /**
+   * From where the thumb rests: how far the others are, and how large each one is. In a tablet of seven inches, a hundred of these
+   * points are fifteen millimetres: the first is 17 wide, the ones around it are 12 wide and 17 away, and the last ones, 11 and 29.
+   */
+  static final float NEAR = 112, FAR = 194, FIRST = 112, SECOND = 78, THIRD = 72, STICK_WIDE = 166;
+  /** In two rows, they are all of one size: with three in each one, and with two. */
+  static final float EQUAL = 84, EQUAL_FEW = 92;
+  /** The thumb goes most easily to the inside, and a little up. */
+  private static final float EASY = 157, FIRST_OF_ALL = 172;
+
+  /** Where the thumbs rest: the right one, in points from the right side and from below; the left one, from the left side and from below. */
+  static float[] rest(boolean land, float w, float h, float top) {
+    float s = land ? Math.min(1.1f, h / 600) : Math.min(1, w / 600), y = land ? h * .355f : (h - top) * .47f;
+    return new float[] {118 * s, y, 140 * s, y};
+  }
+
+  /** So many places around a point, in degrees, the easiest first. step: from one to the next. */
+  private static List<Float> turns(int n, float step) {
+    List<Float> l = new ArrayList<>();
+    for (int i = 0; i < n; i++) l.add(EASY + step * ((n - 1) / 2f - i));
+    Collections.sort(l, (x, y) -> Float.compare(Math.abs(x - FIRST_OF_ALL), Math.abs(y - FIRST_OF_ALL)));
+    return l;
+  }
+
+  /** The ones of one hand, by how far they are from the thumb and how large, and how much room they take to each side of it. */
+  private static final class Bunch {
+    final List<Plan.Deed> deeds = new ArrayList<>();
+    final List<float[]> spots = new ArrayList<>();
+    float left, right, up, down;
+
+    /** size: of what is under the thumb itself. */
+    Bunch(float size) {
+      left = right = up = down = size / 2;
+    }
+
+    void add(List<Plan.Deed> l, float far, float size, List<Float> turns) {
+      for (int i = 0; i < l.size(); i++) {
+        double a = Math.toRadians(turns.get(i));
+        add(l.get(i), (float) Math.cos(a) * far, -(float) Math.sin(a) * far, size);
+      }
+    }
+
+    void add(Plan.Deed d, float x, float y, float size) {
+      float r = size / 2;
+      deeds.add(d);
+      spots.add(new float[] {x, y, size});
+      left = Math.max(left, r - x);
+      right = Math.max(right, x + r);
+      up = Math.max(up, r - y);
+      down = Math.max(down, y + r);
+    }
+  }
+
+  /** Two rows of equal ones, the first ones above, each row going up to the outside, as the thumb does. */
+  private static List<float[]> rows(int n) {
+    List<float[]> l = new ArrayList<>();
+    int above = (n + 1) / 2;
+    float step = n < 5 ? 100 : 88;
+    for (int i = 0; i < n; i++) {
+      boolean up = i < above;
+      float x = ((up ? i : i - above) - ((up ? above : n - above) - 1) / 2f) * step;
+      l.add(new float[] {x, (up ? -50 : 50) - x * .32f, n < 5 ? EQUAL_FEW : EQUAL});
+    }
+    return l;
+  }
+
+  /** Between the two, or halfway when they do not leave any room. */
+  private static float within(float v, float a, float b) {
+    return a > b ? (a + b) / 2 : bound(v, a, b);
+  }
+
+  /**
+   * One for each thing to do, in the order in which the thumb needs them: the first is large and right where the thumb rests, neither at
+   * the bottom nor in the corner, where it would have to bend; the next five are around it; and the others, around those. Or two rows of
+   * equal ones, with the thumb in the middle of them.
+   */
+  private void fan() {
+    float s = scale(), air = 5 * s;
+    List<Plan.Deed> near = new ArrayList<>(), far = new ArrayList<>(), left = new ArrayList<>(), small = new ArrayList<>();
+    Plan.Deed first = null;
+    for (Plan.Deed d : plan.deeds)
+      if (d.reach == 0) first = d;
+      else (Plan.middle(machine, six, d) ? small : d.left ? left : d.reach == 1 ? near : far).add(d);
+    Bunch hand = new Bunch(plan.rows ? 0 : FIRST * s), other = new Bunch(STICK_WIDE * s);
+    if (plan.rows) {
+      List<float[]> at = rows(near.size());
+      for (int i = 0; i < at.size(); i++) hand.add(near.get(i), at.get(i)[0] * s, at.get(i)[1] * s, at.get(i)[2] * s);
+      hand.right += 24 * s; // Too close to the side of the screen, the thumb has to bend for the last ones.
+    } else hand.add(near, NEAR * s, SECOND * s, turns(near.size(), near.size() < 5 ? 48 : 45));
+    boolean few = plan.rows && near.size() < 5;
+    hand.add(far, (few ? 162 : FAR) * s, THIRD * s, turns(far.size(), few ? 28 : 24));
+    // The other hand has the stick, and only reaches what is above it.
+    other.add(left, 131 * s, THIRD * s, Arrays.asList(90f, 53f, 127f));
+    // Where the thumbs are, but with room around for all of them, and without one hand over the other.
+    float[] at = hands == null ? rest(land, w, h, top) : hands;
+    float above = land ? air : top + 72 * s, most = w * .36f; // No thumb rests farther than this.
+    float cx = within(w - Math.min(most, at[0]), hand.left + air, w - hand.right - air), cy = within(h - at[1], above + hand.up, h - hand.down - air);
+    float lx = within(Math.min(most, at[2]), other.left + air, w - other.right - air), ly = within(h - at[3], above + other.up, h - other.down - air);
+    float over = lx + other.right + air - (cx - hand.left);
+    if (over > 0) {
+      float back = Math.min(over, Math.max(0, lx - other.left - air));
+      lx -= back;
+      cx = Math.min(w - hand.right - air, cx + over - back);
+    }
+    put(new Key("alavanca", STICK, "", null, 0, 0), lx, ly, STICK_WIDE * s);
+    if (first != null) put(deed(first, ROUND), cx, cy, FIRST * s).first = true;
+    for (int i = 0; i < hand.deeds.size(); i++) {
+      Key k = put(deed(hand.deeds.get(i), ROUND), cx + hand.spots.get(i)[0], cy + hand.spots.get(i)[1], hand.spots.get(i)[2]);
+      k.first = plan.rows && i < (near.size() + 1) / 2; // One row in the colour of the game, to tell it from the other.
+    }
+    for (int i = 0; i < other.deeds.size(); i++) put(deed(other.deeds.get(i), ROUND), lx + other.spots.get(i)[0], ly + other.spots.get(i)[1], other.spots.get(i)[2]);
+    // The ones of the app, and the ones of the middle of the console, go above, out of the way of the thumbs.
+    int from = keys.size();
+    small(land ? w - 42 * s : w / 2, land ? 34 * s : top + 40 * s, (land ? 54 : 62) * s, (land ? 46 : 48) * s, land);
+    Machine.Knob[] m = machine.middle(six);
+    for (int i = m.length - 1; i >= 0; i--) {
+      Plan.Deed d = null;
+      for (Plan.Deed q : small) if (q.steps.get(0) == 1 << m[i].bit) d = q;
+      Key k = d != null ? deed(d, SMALL) : new Key("m" + i, SMALL, m[i].name, null, 1 << m[i].bit, 0);
+      // The last one begins the game: without it many do not leave the first picture.
+      k.on = d != null || i == m.length - 1 && (first == null || first.bits() != k.bits);
+      put(k, land ? w - 42 * s : i == m.length - 1 ? w - 46 * s : 46 * s, land ? (i == m.length - 1 ? 148 : 210) * s : top + 40 * s, 56 * s);
+    }
+    // With the hands high, the thumbs are where these were: they go to the nearest place along the edge.
+    if (land) for (Key k : keys.subList(from, keys.size())) if (k.on && apart(k, k.x * w, k.y * h) < 3 * s) edge(k, s);
+  }
+
+  /** The nearest free place along the three sides that are above the hands. */
+  private void edge(Key k, float s) {
+    float r = k.size / 2 + 8 * s, best = Float.MAX_VALUE, x0 = k.x * w, y0 = k.y * h, bx = x0, by = y0;
+    for (int side = 0; side < 3; side++)
+      for (float t = r; t <= (side == 1 ? w : h) - r; t += 6 * s) {
+        float x = side == 0 ? w - r : side == 1 ? w - t : r, y = side == 1 ? r : t, cost = Math.abs(x - x0) + Math.abs(y - y0);
+        if (cost >= best || apart(k, x, y) < 4 * s) continue;
+        best = cost;
+        bx = x;
+        by = y;
+      }
+    k.x = bx / w;
+    k.y = by / h;
+  }
+
+  private Key deed(Plan.Deed d, int kind) {
+    Key k = new Key(d.id(), kind, d.label, null, d.bits(), 0);
+    k.deed = d;
+    if (!d.plain()) k.made = plan.at(d, combos.size());
+    return k;
+  }
+
+  /** The buttons of the console that the plan forgot, or that the game does not use: hidden, but at hand. */
+  private void others(JSONObject kept) {
+    int used = plan.far;
+    for (Plan.Deed d : plan.deeds) if (d.steps.size() == 1) for (int b : d.steps) if (Integer.bitCount(b) == 1) used |= b;
+    float s = scale();
+    for (Machine.Knob[] some : new Machine.Knob[][] {machine.face(six), machine.shoulders()})
+      for (Machine.Knob b : some) {
+        if ((used & 1 << b.bit) != 0) continue;
+        Key k = new Key("o" + b.bit, ROUND, b.name, null, 1 << b.bit, 0);
+        k.size = 66 * s;
+        k.on = false;
+        if (!back(k, kept) && !room(k, 5 * s, s)) room(k, -1000, s);
+        keys.add(k);
+      }
+  }
+
   /** The ones of the app: back in time, the menu, faster; and a quick save, for who wants it. */
   private void small(float x, float y, float apart, float size, boolean corner) {
     Key back = new Key("volta", SMALL, "", "tras", 0, BACK), menu = new Key("menu", SMALL, "", "menu", 0, MENU), fast = new Key("rapido", SMALL, "", "frente", 0, FAST), keep = new Key("salva", SMALL, "", "salva", 0, KEEP);
-    if (machine.disc()) {
+    if (plan != null && corner) {
+      // One below the other, beside the picture and not over it.
+      put(menu, x, y, size);
+      put(fast, x, y + apart, size);
+      if (!machine.disc()) put(back, w - x, y, size);
+      put(keep, w - x, machine.disc() ? y : y + apart, size);
+    } else if (machine.disc()) {
       // Here time does not go back.
       put(menu, corner ? x : x - apart / 2, y, size);
       put(fast, corner ? x - apart : x + apart / 2, y, size);
@@ -246,7 +496,12 @@ final class Layout {
   // ---- As he left it -------------------------------------------------------------------------------------------
 
   private String name() {
-    return "botoes-" + machine.id + (six ? "-seis" : "") + (land ? "-deitado" : "-pe");
+    return "botoes-" + (plan != null ? "livre-" + game : (free ? "livre-" : "") + machine.id + (six ? "-seis" : "")) + (land ? "-deitado" : "-pe");
+  }
+
+  /** Every button of this game goes back to where it came. */
+  static void forgetAll(SharedPreferences p, String game) {
+    p.edit().remove("botoes-livre-" + game + "-deitado").remove("botoes-livre-" + game + "-pe").commit();
   }
 
   void load(SharedPreferences p) {
