@@ -92,7 +92,8 @@ async function controle(q, last, pedido, reply, res) {
   const recusa = (codigo, tipo) => { res.writeHead(codigo, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'error', error: { type: tipo, message: tipo } })); };
   if (modo === 'sem-forma' && q.output_config) return recusa(400, 'invalid_request_error');
   if (modo === 'sem-credito') { res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}'); }
-  if (modo === 'demora') await new Promise(r => setTimeout(r, 9000));
+  if (modo === 'calma') await new Promise(r => setTimeout(r, 5000));
+  if (modo === 'demora') await new Promise(r => setTimeout(r, 14000));
   if (modo === 'nada') return reply('end_turn', { type: 'text', text: 'Não conheço esse jogo.' });
   // O que ele pediu volta como mais um botão.
   const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(castelo));

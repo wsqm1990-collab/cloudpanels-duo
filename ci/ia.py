@@ -8,8 +8,8 @@ from PIL import Image
 from jogos import abre_jogo, agora, estante, jogando, muda, pausa, sai, segura_em
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
-# Na tela do Tab 3, em pé: onde o jogo aparece, e onde ficam a alavanca e o botão grande do Dragon's Castle.
-VIDRO, DEITADO = (16, 34, 584, 460), (112, 0, 912, 600)
+# Deitado, na tela do Tab 3: onde o jogo aparece, sem os botões que ficam por cima dele à direita.
+DEITADO = (112, 0, 700, 600)
 
 
 def d(ms, acao, *onde, i=0):
@@ -21,22 +21,61 @@ def prefs():
     return {k: html.unescape(v) for k, v in re.findall(r'<string name="([^"]+)">([^<]*)</string>', sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'))}
 
 
+def no_jogo():
+    """Fecha o que estiver aberto por cima do jogo."""
+    for _ in range(8):
+        t = textos()
+        if t and all(x.startswith('Controle: ') for x in t):
+            return jogando()
+        if acha('Continuar', exato=True):
+            toca('Continuar', exato=True, depois=.9)
+        else:
+            tecla(4, .8)
+    raise AssertionError(f'não voltou ao jogo: {textos()[:20]}')
+
+
 def controle():
     """A página do controle, com o jogo parado."""
+    no_jogo()
     pausa()
     toca('Controle', exato=True, depois=.9)
     espera('Mudar o lugar e o tamanho dos botões')
 
 
+def deitado(raiz=None):
+    n = next(e for e in (tela() if raiz is None else raiz).iter('node') if e.get('bounds'))
+    x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', n.get('bounds')))
+    return x2 - x1 > y2 - y1
+
+
+def no_menu(alvo, depois=.8):
+    """Rola devagar: em pé o menu tem só a metade de baixo da tela; deitado, só o lado direito."""
+    antes = None
+    for _ in range(16):
+        raiz = tela()
+        de = deitado(raiz)
+        p = acha(alvo, raiz, exato=True)
+        if p and (p[1] < (545 if de else 960) or p[1] == antes):
+            sh(f'input tap {p[0]} {p[1]}')
+            time.sleep(depois)
+            return p
+        antes = p and p[1]
+        sh('input swipe 800 480 800 280 300' if de else 'input swipe 300 900 300 690 300')
+        time.sleep(.7)
+    raise AssertionError(f'não achei no menu: {alvo!r}. Na tela: {textos()[:30]}')
+
+
 def joga():
-    toca_rolando('Continuar', exato=True, depois=.8) if acha('Continuar', exato=True) else tecla(4, .8)
-    if acha('Continuar', exato=True):
-        toca('Continuar', exato=True, depois=.8)
-    jogando()
+    no_jogo()
+
+
+def direita(im):
+    """Com o tablet deitado, a foto deste Android sai de lado."""
+    return im.rotate(90, expand=True) if im.height > im.width else im
 
 
 def recorte(arquivo, caixa):
-    return Image.open(arquivo).convert('RGB').crop(caixa)
+    return direita(Image.open(arquivo).convert('RGB')).crop(caixa)
 
 
 # O Dragon's Castle deitado: o botão grande onde o polegar descansa, o pulo ao lado dele, e o que começa, no alto.
@@ -71,10 +110,10 @@ def passos(passo):
         abre_jogo("Dragon's Castle")
         controle()
         foto('ia-pagina-do-controle')
-        toca_rolando('Flutuantes', exato=True, depois=1.2)
+        no_menu('Flutuantes', depois=1.2)
         assert prefs().get([k for k in prefs() if k.startswith('estilo-')][0]) == 'livre', prefs()
         foto('ia-pagina-flutuantes')
-        toca_rolando('O que cada botão faz', exato=True, depois=1.2)
+        no_menu('O que cada botão faz', depois=1.2)
         espera('Bate com a vassoura')
         foto('ia-o-que-cada-um-faz')
         tecla(4, .7)
@@ -89,17 +128,19 @@ def passos(passo):
     @passo('ia: a alavanca nasce onde o dedo toca, e os botões mandam no jogo', 'ia')
     def _():
         # Deitado: o START e o MENU do jogo ficam no alto, à direita; o botão grande, onde o polegar descansa.
+        no_jogo()
         segura_em(*COMECA, 200)
         time.sleep(1.5)
         segura_em(*COMECA, 200)
-        time.sleep(2.5)
-        a = agora()
+        time.sleep(3)
+        foto('ia-na-fase')
+        a = direita(agora())
         # Bem longe de onde ela estava desenhada: a alavanca vem até aqui.
         dedos(d(0, 'D', (260, 300)), d(80, 'M', (300, 302)), d(160, 'M', (345, 304)))
         time.sleep(1.6)
         foto('ia-alavanca-longe')
         dedos(d(0, 'U', (345, 304)))
-        b_ = agora()
+        b_ = direita(agora())
         assert muda(a, b_, DEITADO) > .03, 'a alavanca não moveu ninguém'
         # O botão grande, apertado, e o pulo, que fica em volta dele.
         dedos(d(0, 'D', GRANDE))
@@ -126,7 +167,6 @@ def passos(passo):
 
     @passo('ia: sem a chave, ele fica sabendo onde ligar a IA', 'ia')
     def _():
-        jogando()
         controle()
         toca('Criar controle com IA', exato=True, depois=1.5)
         espera('Precisa de internet e da sua chave da IA, com crédito.')
@@ -144,7 +184,7 @@ def passos(passo):
 
     @passo('ia: ela olha o jogo e faz o controle, ele confere e usa', 'ia')
     def _():
-        mesa(set={'controle': '', 'controles': 0}, clear=1)
+        mesa(set={'controle': 'calma', 'controles': 0}, clear=1)
         abre_jogo("Dragon's Castle")
         controle()
         toca('Criar controle com IA', exato=True, depois=1.2)
@@ -202,10 +242,10 @@ def passos(passo):
 
     @passo('ia: ajustar às mãos: ele toca onde os polegares caem, e os botões vão para lá', 'ia')
     def _():
+        no_jogo()
         gira(1)
-        jogando()
         controle()
-        toca_rolando('Ajustar às minhas mãos', exato=True, depois=1)
+        no_menu('Ajustar às minhas mãos', depois=1)
         espera('O seu polegar direito')
         foto('ia-maos-1')
         dedos(d(0, 'D', (850, 330)), d(120, 'M', (852, 332)))
@@ -226,7 +266,7 @@ def passos(passo):
     @passo('ia: mudar de lugar um botão que flutua, e esconder outro', 'ia')
     def _():
         controle()
-        toca_rolando('Mudar o lugar e o tamanho dos botões', exato=True, depois=1)
+        no_menu('Mudar o lugar e o tamanho dos botões', depois=1)
         ponto(852, 332, .6)
         espera('Bater', exato=True)
         foto('ia-mudar-de-lugar')
@@ -240,7 +280,7 @@ def passos(passo):
 
     @passo('ia: a internet cai, a chave não vale, ela não conhece o jogo: ele fica sabendo', 'ia')
     def _():
-        jogando()
+        no_jogo()
         for modo, frase in (('nada', 'A IA respondeu sem nenhum botão'), ('sem-credito', 'sem crédito')):
             mesa(set={'controle': modo})
             controle()
@@ -251,7 +291,6 @@ def passos(passo):
             espera(frase, 5)
             foto(f'ia-{modo}')
             toca('Fechar', exato=True, depois=.8)
-            joga()
         # Ela não aceita a forma pedida: o app pede de novo, só com palavras. E desta vez é um palpite.
         mesa(set={'controle': 'palpite'})
         controle()
@@ -260,14 +299,21 @@ def passos(passo):
         toca('Pedir à IA', exato=True, depois=.5)
         espera('A IA não conhece este jogo', 30)
         foto('ia-palpite')
-        toca_rolando('Deixar para lá', exato=True, depois=.8) if acha('Deixar para lá', exato=True) else tecla(4, .8)
+        toca_rolando('Deixar para lá', exato=True, depois=.8)
         mesa(set={'controle': 'sem-forma'})
+        controle()
+        toca('Controle deste jogo', exato=True, depois=1)
+        toca_rolando('Pedir uma mudança', exato=True, depois=1)
+        toca('Pedir à IA', exato=True, depois=.5)
+        espera('Usar este controle', 30, exato=True)
+        foto('ia-sem-forma')
+        toca_rolando('Deixar para lá', exato=True, depois=.8)
 
     @passo('ia: ele fecha a espera e continua jogando; o controle chega e espera por ele', 'ia')
     def _():
         mesa(set={'controle': 'demora'})
-        if not acha('Pedir uma mudança'):
-            toca('Controle deste jogo', exato=True, depois=1)
+        controle()
+        toca('Controle deste jogo', exato=True, depois=1)
         toca_rolando('Pedir uma mudança', exato=True, depois=1)
         toca('Pedir à IA', exato=True, depois=.5)
         espera('Fazendo o controle…', 5)
@@ -284,11 +330,11 @@ def passos(passo):
     @passo('ia: voltar aos botões do videogame, e apagar o controle', 'ia')
     def _():
         controle()
-        toca_rolando('Do videogame', exato=True, depois=1)
+        no_menu('Do videogame', depois=1)
         joga()
         foto('ia-de-volta-ao-videogame')
         controle()
-        toca_rolando('Flutuantes', exato=True, depois=1)
+        no_menu('Flutuantes', depois=1)
         joga()
         foto('ia-de-volta-aos-flutuantes')
         controle()
@@ -296,6 +342,7 @@ def passos(passo):
         toca_rolando('Apagar este controle', exato=True, depois=1)
         toca('Apagar', exato=True, depois=1)
         espera('Criar controle com IA')
+        joga()
         assert not [k for k in prefs() if k.startswith('plano-')], prefs().keys()
         sai()
 
@@ -304,7 +351,7 @@ def passos(passo):
         for nome in ('Super Tilt Bro', 'Horizontal Shooter', 'Renegade Rush', 'The Hat Chooses the Wizard', 'Data Storm', '2048 2600'):
             abre_jogo(nome)
             controle()
-            toca_rolando('Flutuantes', exato=True, depois=1)
+            no_menu('Flutuantes', depois=1)
             joga()
             time.sleep(1.2)
             foto('ia-flutuante-' + nome.lower().replace(' ', '-'))

@@ -373,7 +373,7 @@ final class Maker {
         k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.NES, 1, 2), "A", s.k.semi, false);
       }
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-      p.setColor(0xa0000000);
+      p.setColor(0xd8080b10);
       c.drawRect(0, h - 26 * u, w, h, p);
       p.setColor(0xffffffff);
       p.setTypeface(s.k.medium);

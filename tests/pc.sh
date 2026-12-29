@@ -28,6 +28,12 @@ R=src/os/cloudpanels/reader
 # Os botões de combo dos videogames, quadro por quadro.
 gcc -std=gnu11 -O2 -Wall -o "$T/combo" tests/jogos/combo.c play/combo.c && "$T/combo"
 G=src/os/cloudpanels/play
+# O controle de cada jogo: o que a IA responde, ordenado e conferido, em 8 mil arranjos; e os dedos nos botões que flutuam.
+mkdir "$T/plano" "$T/botoes"
+javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Plan,Signs,Sage,Covers}.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/plano" os.cloudpanels.play.Planos "$T/plano/pedidos" assets/jogos/controles.json
+javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java tests/plano/os/cloudpanels/play/Disc.java $G/{Machine,Combo,Layout,Plan,Signs,Covers,Pad}.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/botoes" os.cloudpanels.play.Botoes
 javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Disc,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java tests/jogos/Discos.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos em disco, com um disco feito aqui.

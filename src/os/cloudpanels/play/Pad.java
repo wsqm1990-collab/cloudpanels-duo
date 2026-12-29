@@ -321,7 +321,7 @@ final class Pad extends View {
     if (knobs[n] == null) {
       int side = Math.round(w * Glass.KNOB) + 6;
       knobs[n] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-      air.knob(new Canvas(knobs[n]), side / 2f, side / 2f, w * Glass.KNOB, n > 0 && lean != 0 || run, run ? "run" : "");
+      air.knob(new Canvas(knobs[n]), side / 2f, side / 2f, w * Glass.KNOB, n > 0, run ? "run" : "");
     }
     p.setAlpha(Math.round(255 * (!b.on ? .25f : held ? Math.min(1, s + .1f) : s * .8f)));
     c.drawBitmap(rings[i], x - rings[i].getWidth() / 2f, y - rings[i].getHeight() / 2f, p);
@@ -382,6 +382,7 @@ final class Pad extends View {
     }
     if (what == MotionEvent.ACTION_CANCEL) {
       release();
+      again();
       return true;
     }
     if (feel != null) feel.hands(null);

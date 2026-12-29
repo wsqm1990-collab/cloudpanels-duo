@@ -493,7 +493,7 @@ final class Menu {
         s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
         s.shaken();
       }));
-    if (s.m == Machine.MD)
+    if (s.m == Machine.MD && !(s.free && s.plan != null)) // The one of this game already says how many it has.
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
         s.p.edit().putBoolean("seis-" + s.id, yes).commit();

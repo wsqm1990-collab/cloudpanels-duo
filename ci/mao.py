@@ -324,25 +324,26 @@ def toca_ultimo(alvo, depois=.6):
     ponto(*melhor, depois)
 
 
-def rola(vezes=1):
+def rola(vezes=1, ate=330):
+    """ate: até onde o dedo sobe. Perto, quando a parte que rola é só a metade de baixo da tela."""
     for _ in range(vezes):
-        sh('input swipe 300 850 300 330 260')
+        sh(f'input swipe 300 850 300 {ate} 260')
         time.sleep(.7)
 
 
-def acha_rolando(alvo, vezes=5, exato=False):
+def acha_rolando(alvo, vezes=5, exato=False, ate=330):
     antes = None
     for i in range(vezes + 1):
         p = acha(alvo, exato=exato)
         if p and (p[1] < 940 or p[1] == antes and p[1] < 1010):  # Já não rola mais: é ali mesmo.
             return p
         antes = p and p[1]
-        rola()
+        rola(ate=ate)
     raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
 
 
-def toca_rolando(alvo, vezes=5, exato=False, depois=.6):
-    p = acha_rolando(alvo, vezes, exato)
+def toca_rolando(alvo, vezes=5, exato=False, depois=.6, ate=330):
+    p = acha_rolando(alvo, vezes, exato, ate)
     sh(f'input tap {p[0]} {p[1]}')
     time.sleep(depois)
     return p
