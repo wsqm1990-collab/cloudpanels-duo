@@ -946,6 +946,16 @@ def main():
         espera('Capas verdadeiras na estante: 6 de 12.')
         foto('capas-pagina-de-verdade')
         tecla(4)
+        for _ in range(3):
+            sh('input swipe 300 330 300 900 160')
+            time.sleep(.4)
+        p = acha_rolando('Miniplanets', exato=True)
+        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
+        time.sleep(1.2)
+        foto('capas-folha-de-verdade')
+        toca_rolando('Trocar a capa', exato=True, depois=8)
+        foto('capas-trocar-de-verdade')
+        tecla(4)
         sem_queda()
         ruins = {l.split('capas, lugar ')[1].strip()[:160] for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l}
         return '; '.join(sorted(ruins)) or 'o primeiro lugar respondeu a tudo'

@@ -33,6 +33,9 @@ public class Capas {
       }
     }
     if (erros > 0) throw new AssertionError(erros + " nomes com a capa errada");
+    // O que se oferece para ele escolher tem de lembrar o nome, e não só o número.
+    igual(0, abre("nes").named("Ralph 4.nes", 6).names.size(), "parecidos com Ralph 4");
+    if (abre("snes").named("Donkey Kong 2.smc", 6).names.size() < 3) throw new AssertionError("poucos parecidos com Donkey Kong 2");
     // Pelo número: um jogo livre que está na lista, com um nome que nada diz; e um que não está.
     byte[] b = Files.readAllBytes(Paths.get("assets/jogos/old-towers.md"));
     java.util.zip.CRC32 c = new java.util.zip.CRC32();

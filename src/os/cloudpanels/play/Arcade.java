@@ -110,6 +110,7 @@ public final class Arcade extends Activity {
     active = false;
     if (games.onChange != null) games.onChange = null;
     faces.ear = null;
+    faces.rest();
     main.removeCallbacks(dress);
     main.removeCallbacks(paint);
     main.removeCallbacks(late);
@@ -806,6 +807,7 @@ public final class Arcade extends Activity {
       File file = f;
       main.post(() -> {
         if (isFinishing()) return;
+        faces.hush();
         open = g.id;
         // Already now: with the home button, this screen goes away together with the game, and hears nothing more of it.
         before = g.played;

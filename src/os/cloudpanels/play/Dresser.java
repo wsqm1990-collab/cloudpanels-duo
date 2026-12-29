@@ -88,7 +88,14 @@ final class Dresser {
     s.go(T.s("Look by another name"), "search", Kit.SECOND, () -> k.ask(T.s("Look by another name"), T.s("Name of the game"), words == null ? g.title : words, T.s("Search"), n -> one(g, n)));
     s.go(T.s("A picture of the tablet"), "image", Kit.SECOND, () -> pick(g));
     s.go(T.s("The opening screen of the game"), "screen", Kit.SECOND, () -> faces.screen(g));
-    s.go(T.s("Let the app choose"), "again", Kit.SECOND, () -> faces.again(g, games.all()));
+    s.go(T.s("Let the app choose"), "again", Kit.SECOND, () -> {
+      if (!faces.here(g) && !Posters.ready(a)) {
+        k.toast(T.s("Connect to the Wi-Fi first."));
+        return;
+      }
+      faces.again(g);
+      games.save();
+    });
     s.show();
     if (Posters.ready(a)) faces.like(g, words, MOST, l -> {
       if (!s.on()) return;
@@ -136,7 +143,10 @@ final class Dresser {
       k.put(this, t);
       setContentDescription(name.replace('_', '&'));
       k.act(this, () -> {
-        if (b == null) return;
+        if (b == null) {
+          if (f.none) k.toast(T.s("This picture did not open."));
+          return;
+        }
         faces.choose(g, place, b);
         s.close();
       });

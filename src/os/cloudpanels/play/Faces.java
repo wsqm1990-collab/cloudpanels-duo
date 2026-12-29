@@ -44,7 +44,7 @@ final class Faces {
   /** Why it stopped before the end. Null: it did not. */
   volatile Throwable trouble;
   /** What came to the shelf while it was looking. Only on the main thread. */
-  private List<Game> later;
+  private Set<Game> later;
   private boolean askedLater;
 
   private Faces(Context c) {
@@ -91,14 +91,16 @@ final class Faces {
   private boolean missing(Game g, boolean again) {
     if (g.gone || g.box(c).isFile()) return false;
     String s = p.getString(g.id, "");
-    if (s.equals(OWN) || g.free && ours(g) == null) return false;
-    return !s.startsWith(NONE) || again || System.currentTimeMillis() / 86400000L - Long.parseLong(s.substring(1)) > DAYS;
+    // He had put a moment of the game on it, before there were covers: it stays.
+    if (s.equals(OWN) || s.isEmpty() && g.chosen || g.free && ours(g) == null) return false;
+    return !s.startsWith(NONE) || again || Math.abs(System.currentTimeMillis() / 86400000L - Long.parseLong(s.substring(1))) > DAYS;
   }
 
   /** Those that have none. asked: he wants it now, whatever the battery. */
-  void look(List<Game> games, boolean asked) {
+  void look(Collection<Game> games, boolean asked) {
     if (busy) {
-      later = games;
+      if (later == null) later = new LinkedHashSet<>();
+      later.addAll(games);
       askedLater |= asked;
       return;
     }
@@ -143,12 +145,34 @@ final class Faces {
 
   private void ended() {
     busy = false;
-    List<Game> l = later;
+    Set<Game> l = later;
     boolean asked = askedLater;
     later = null;
     askedLater = false;
     if (l != null) look(l, asked);
     if (ear != null) ear.face(null);
+  }
+
+  /** A game begins: the tablet is all its own. The rest comes when he is back on the shelf. */
+  void hush() {
+    stop = true;
+    later = null;
+    askedLater = false;
+  }
+
+  /** The shelf is not in sight: what is only good to look with does not need to be here. */
+  void rest() {
+    work.execute(() -> {
+      if (busy) return;
+      covers = null;
+      list = "";
+    });
+  }
+
+  /** It left the shelf, with everything. */
+  void forget(Game g) {
+    g.box(c).delete();
+    p.edit().remove(g.id).apply();
   }
 
   private void find(Game g) throws Exception {
@@ -428,15 +452,21 @@ final class Faces {
     });
   }
 
+  /** Whether it can choose without the internet. */
+  boolean here(Game g) {
+    return HERE.contains(g.path);
+  }
+
   /** As if it had just come to the shelf. */
-  void again(Game g, List<Game> games) {
+  void again(Game g) {
+    g.chosen = false;
     p.edit().remove(g.id).apply();
     work.execute(() -> {
       g.box(c).delete();
       dress(g);
       told(g.id);
     });
-    main.postDelayed(() -> look(games, true), 200);
+    main.postDelayed(() -> look(Collections.singleton(g), true), 200);
   }
 
   /** While it looks: which one it is at. */

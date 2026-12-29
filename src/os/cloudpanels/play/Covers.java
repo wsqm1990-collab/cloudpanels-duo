@@ -387,10 +387,12 @@ final class Covers {
     float same = 0, all = 0;
     int numbers = 0;
     boolean[] used = new boolean[b.length];
+    boolean named = false, only = true;
     for (String x : a) {
       float w = weight(x);
       all += w;
       boolean digit = Character.isDigit(x.charAt(0));
+      only &= digit;
       int at = -1;
       for (int i = 0; i < used.length && at < 0; i++) if (!used[i] && x.equals(b[i])) at = i;
       for (int i = 0; i < used.length && at < 0 && !digit; i++) if (!used[i] && near(x, b[i])) at = i;
@@ -399,8 +401,11 @@ final class Covers {
         continue;
       }
       used[at] = true;
+      named |= !digit;
       same += 2 * w;
     }
+    // "Ralph 4" and "Pachio Kun 4" have only the number in common.
+    if (!named && !only) return 0;
     for (int i = 0; i < used.length; i++) {
       all += weight(b[i]);
       if (!used[i] && Character.isDigit(b[i].charAt(0))) numbers++;
