@@ -49,6 +49,9 @@ final class Engine {
   /** One more picture on the screen. True: it is a new one. */
   static native boolean step(int speed, boolean back);
 
+  /** How much the game shakes the controller, in the picture that was made now: 0 to 255. */
+  static native int shake();
+
   /** So many pictures as fast as it goes, with no screen and no sound. */
   static native void run(int n, boolean draw);
 

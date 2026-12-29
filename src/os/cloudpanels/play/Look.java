@@ -49,6 +49,8 @@ final class Look {
       o.put("pcsx_rearmed_spu_reverb", light ? "disabled" : "enabled");
       o.put("pcsx_rearmed_spu_interpolation", light ? "off" : "simple");
       o.put("pcsx_rearmed_dithering", light ? "disabled" : "enabled");
+      // The controller that shakes also has sticks, and a game or another does not like that.
+      o.put("host_dualshock", Feel.games(s) && s.p.getBoolean("dual-" + s.id, true) ? "enabled" : "disabled");
     }
   }
 }

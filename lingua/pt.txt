@@ -2534,7 +2534,36 @@ Move and resize the buttons	Mudar o lugar e o tamanho dos botões
 What it is made of	De que ele é feito
 On the screen	Na tela
 Strength over the picture	Força sobre a imagem
-Vibrate when pressing	Vibrar ao apertar
+Feel of the buttons	Toque dos botões
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão, e pode criar um que aperta vários.
+Controller that shakes	Controle que treme
+Only for this game. If the cross does not respond well in it, turn this off.	Só para este jogo. Se o direcional não responder bem nele, desligue aqui.
+Buttons you can feel	Botões que você sente
+In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Em Controle, Toque dos botões: a força da vibração, o clique, e se o jogo também treme.
+New: buttons you can feel	Novo: botões que você sente
+Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge.	Experimente aqui. Cada um tem o seu toque: um ao afundar, outro ao voltar, e um bem leve quando o dedo está escapando da borda.
+Choose how it feels	Escolher como sentir
+It is in Play, in the three dots, and in the menu of each game, in Controller.	Fica em Jogar, nos três pontinhos, e no menu de cada jogo, em Controle.
+Light~3	Leve
+Medium~2	Média
+Strong~2	Forte
+Low~2	Baixo
+High~2	Alto
+Previous console	Videogame anterior
+Next console	Próximo videogame
+Press, hold, let go, and slide off the edge: each one has its own touch.	Aperte, segure, solte e escorregue para fora: cada um tem o seu toque.
+This device has no motor to vibrate with. The light around the button and the click still say that it went down.	Este aparelho não tem motor para vibrar. A luz em volta do botão e o clique ainda avisam que ele desceu.
+Vibration	Vibração
+When letting go too	Também ao soltar
+The button that comes back up is also felt.	Você sente também o botão que volta.
+The edge of the button	A borda do botão
+A small tap when the finger is slipping off it.	Um toque leve quando o dedo está escapando dele.
+Click sound	Som de clique
+On some devices the sound comes a little after the finger.	Em alguns aparelhos o som chega um pouco depois do dedo.
+The game	O jogo
+The game shakes too	O jogo também treme
+In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance.	Nos jogos que faziam o controle tremer: os de PlayStation e alguns de Game Boy, Game Boy Color e Game Boy Advance.
+Buttons to try	Botões para experimentar
 Six buttons	Seis botões
 For the games that use X, Y and Z, such as the fighting ones.	Para os jogos que usam X, Y e Z, como os de luta.
 Bluetooth controller	Controle Bluetooth
@@ -2633,7 +2662,6 @@ Leave it only on the screen	Deixar só na tela
 There is no room for another one. Delete one that you do not use.	Não cabe mais nenhum. Apague um que você não usa.
 Now drag it to where you want it.	Agora arraste para onde quiser.
 Combo {0}	Combo {0}
-Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Segure o tablet em pé e ele tem botões. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão, e pode criar um que aperta vários.
 New: PlayStation	Novo: PlayStation
 The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Os discos do primeiro PlayStation também rodam na estante: o .cue com o .bin, .chd, .pbp ou .iso, do cartão ou do seu MEGA. Um jogo de mais de um disco é uma caixa só.
 This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Este disco precisa sair do ZIP, e não há espaço para ele no tablet nem no cartão.

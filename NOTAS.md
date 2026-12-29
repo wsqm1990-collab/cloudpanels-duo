@@ -1,15 +1,25 @@
-**CLOUDE OS 0.12.0: economia de bateria**
+**CLOUDE OS 0.13.0: botões que você sente**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**Economia de bateria, em Ajustes → Bateria**
+**O toque dos botões, em todos os videogames**
+- **Cada botão empurra o dedo do seu jeito**: uma vez quando desce, outra quando volta. O direcional, os botões de ação, os de cima (L e R), o START e os combos têm, cada um, a sua força. Um combo em sequência bate duas vezes.
+- **Cada videogame também**: o botão do Atari estala, o do Mega Drive é firme, o do Game Boy Advance é macio.
+- **Dá para sentir a borda**: um toque leve avisa que o dedo está escapando do botão, sem precisar olhar.
+- **O botão afunda na tela**, com uma luz em volta do dedo. No material Gibi, é um impacto de quadrinho.
+- **O jogo também treme**, onde o controle de verdade tremia: nos jogos do PlayStation feitos para o controle com vibração, e em alguns de Game Boy, Game Boy Color e Game Boy Advance. Com um controle Bluetooth na mão, quem treme é ele, se tiver motor, e não o tablet.
+- **Som de clique**, diferente em cada videogame. Vem desligado.
+- **Para escolher**: **Jogar → ⋯ → Toque dos botões**, com botões para apertar ali mesmo, sem abrir um jogo. Durante o jogo: **Menu → Controle → Toque dos botões**. A vibração pode ser leve, média, forte ou desligada, e quem já tinha desligado continua com ela desligada.
+- Se num jogo de PlayStation o direcional não responder bem, desligue **Controle que treme**, em **Menu → Controle**. Vale só para aquele jogo.
+
+**Economia de bateria, desde a 0.12.0, em Ajustes → Bateria**
 - Ela vem **desligada**. Pode ficar **ligada** o tempo todo ou no **automático**: liga sozinha quando a bateria chega a 30% (ou ao tanto que você escolher) e desliga na tomada. Também está no painel rápido.
 - **Nada fica lento.** Ela não mexe no processador, e por isso não usa a economia do Android nem a da Samsung.
 - **O que ela faz**, cada coisa com a sua chave: menos luz na tela, com o brilho que você escolher; a tela apaga mais cedo quando ninguém toca; o Wi-Fi dorme junto com a tela e acorda com ela, mas espera se algo estiver baixando; o Bluetooth não fica ligado à toa; e procurar as capas dos jogos e guardar as próximas HQs espera a tomada.
 - **Um medidor** diz quanto o seu tablet gasta por hora, com e sem ela, com a tela acesa e com ela apagada. Ele só conta o que foi medido aí, fora da tomada.
 - Quando ela desliga, a luz, o Wi-Fi e o Bluetooth voltam como estavam.
 
-**Para todos, mesmo sem a economia**
+**Também desde a 0.12.0, mesmo sem a economia**
 - Um desenho, um caderno ou um jogo esquecido aberto não deixa mais a tela acesa para sempre: ela apaga depois de uns 15 minutos sem ninguém tocar, ou de uns 30 no jogo, que antes se salva.
 - Os jogos do MEGA continuam baixando com a tela apagada.
 

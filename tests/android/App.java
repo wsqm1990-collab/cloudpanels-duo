@@ -52,6 +52,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     String me = String.valueOf(line("/proc/self/cmdline"));
     if (me.contains(":outra") || me.contains(":capas")) return;
     apart = me.contains(":jogo");
+    os.cloudpanels.play.Motor.put(this);
     thrift();
     registerActivityLifecycleCallbacks(this);
     Thread eye = new Thread(this::stalls, "olheiro");

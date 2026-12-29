@@ -122,6 +122,11 @@ public enum Machine {
     return size > 0 && size <= 65536 && size % 1024 == 0 ? ATARI : null;
   }
 
+  /** One that had games that shook what one had in the hands. */
+  boolean shakes() {
+    return this == PS1 || this == GB || this == GBC || this == GBA;
+  }
+
   /** The library that runs this file. light: with the lighter sound, asked for by him. */
   String engine(java.io.File f, boolean light) {
     return this == SNES && (light || helped(f)) ? "snes9xleve" : engine;
@@ -219,12 +224,14 @@ public enum Machine {
       case PS1:
         o.put("pcsx_rearmed_frameskip_type", "auto");
         o.put("pcsx_rearmed_memcard2", "none");
-        o.put("pcsx_rearmed_vibration", "disabled");
+        o.put("pcsx_rearmed_vibration", "enabled");
+        o.put("pcsx_rearmed_analog_combo", "disabled"); // L1 and R1 with SELECT are of the game.
         // The sound is worked out by the other processor, when there is one.
         o.put("pcsx_rearmed_spu_thread", Runtime.getRuntime().availableProcessors() > 1 ? "enabled" : "disabled");
         if (System.getProperty("os.arch", "").matches("i.86|x86.*")) o.put("pcsx_rearmed_drc", "disabled");
         break;
       default:
+        o.put("gambatte_rumble_level", "10");
         o.put("gambatte_gb_colorization", "auto");
         o.put("gambatte_gb_internal_palette", "GB - Pocket");
     }

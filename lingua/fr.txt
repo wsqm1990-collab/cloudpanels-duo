@@ -2592,7 +2592,36 @@ Move and resize the buttons	Déplacer et redimensionner les boutons
 What it is made of	Sa matière
 On the screen	À l'écran
 Strength over the picture	Force sur l'image
-Vibrate when pressing	Vibrer à l'appui
+Feel of the buttons	Toucher des boutons
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tenez la tablette debout et elle a des boutons, qui s'enfoncent et vibrent sous le pouce. Couchez-la et le jeu prend tout l'écran. Vous choisissez la place de chaque bouton, et pouvez en créer un qui appuie sur plusieurs.
+Controller that shakes	Manette qui vibre
+Only for this game. If the cross does not respond well in it, turn this off.	Seulement pour ce jeu. Si la croix y répond mal, désactivez ceci.
+Buttons you can feel	Des boutons que l'on sent
+In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Dans Manette, Toucher des boutons : la force de la vibration, le clic, et si le jeu vibre aussi.
+New: buttons you can feel	Nouveau : des boutons que l'on sent
+Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge.	Essayez-les ici. Chacun a son toucher : un quand il s'enfonce, un autre quand il remonte, et un tout léger quand le doigt glisse hors du bord.
+Choose how it feels	Choisir le toucher
+It is in Play, in the three dots, and in the menu of each game, in Controller.	C'est dans Jouer, dans les trois points, et dans le menu de chaque jeu, dans Manette.
+Light~3	Légère
+Medium~2	Moyenne
+Strong~2	Forte
+Low~2	Faible
+High~2	Fort
+Previous console	Console précédente
+Next console	Console suivante
+Press, hold, let go, and slide off the edge: each one has its own touch.	Appuyez, maintenez, relâchez et glissez hors du bord : chacun a son toucher.
+This device has no motor to vibrate with. The light around the button and the click still say that it went down.	Cet appareil n'a pas de moteur pour vibrer. La lumière autour du bouton et le clic disent toujours qu'il est enfoncé.
+Vibration	Vibration
+When letting go too	Au relâchement aussi
+The button that comes back up is also felt.	On sent aussi le bouton qui remonte.
+The edge of the button	Le bord du bouton
+A small tap when the finger is slipping off it.	Une petite touche quand le doigt en glisse.
+Click sound	Son de clic
+On some devices the sound comes a little after the finger.	Sur certains appareils, le son arrive un peu après le doigt.
+The game	Le jeu
+The game shakes too	Le jeu vibre aussi
+In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance.	Dans les jeux qui faisaient vibrer la manette : ceux de PlayStation et certains de Game Boy, Game Boy Color et Game Boy Advance.
+Buttons to try	Boutons à essayer
 Six buttons	Six boutons
 For the games that use X, Y and Z, such as the fighting ones.	Pour les jeux qui utilisent X, Y et Z, comme ceux de combat.
 Bluetooth controller	Manette Bluetooth
@@ -2691,7 +2720,6 @@ Leave it only on the screen	Le laisser seulement à l'écran
 There is no room for another one. Delete one that you do not use.	Il n'y a plus de place pour un autre. Supprimez-en un que vous n'utilisez pas.
 Now drag it to where you want it.	Maintenant, faites-le glisser où vous voulez.
 Combo {0}	Combo {0}
-Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tenez la tablette debout et elle a des boutons. Couchez-la et le jeu prend tout l'écran. Vous choisissez la place de chaque bouton, et pouvez en créer un qui appuie sur plusieurs.
 New: PlayStation	Nouveau : PlayStation
 The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Les disques de la première PlayStation marchent aussi sur l'étagère : le .cue avec son .bin, .chd, .pbp ou .iso, depuis la carte ou votre MEGA. Un jeu de plusieurs disques ne fait qu'une boîte.
 This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Ce disque doit sortir de son ZIP, et il n'y a pas de place pour lui sur la tablette ni sur la carte.
