@@ -3,9 +3,10 @@ package os.cloudpanels.reader;
 import android.content.Context;
 import java.io.*;
 import java.util.*;
+import os.cloudpanels.play.Hint;
 import os.cloudpanels.play.Machine;
 
-/** What the shelf of games asks of MEGA: which ones there are, and to bring some of them. Like all the rest here, it only reads. */
+/** What the shelf of games asks of MEGA: which ones there are, to look inside them, and to bring some. Like all the rest here, it only reads. */
 public final class Depot {
   private Depot() {}
 
@@ -14,84 +15,221 @@ public final class Depot {
     public final String name, place;
     public final long size;
     private final Cloud file;
-    /** The files that make it, when it is a game in discs. */
-    public List<Item> parts;
+    /** The files that make it: the ones of a game in discs or, if it is split, the parts of one file, in order. */
+    public final List<Item> parts;
+    public final boolean split;
+    /** What it seems to be, by its name: see Hint. */
+    public int hint;
+    /** Why it does not open here, when the name alone says it: see Peek. 0: nothing is known against it. */
+    public int why;
 
-    /** A game that is more than one file: its name ends as the one that opens it. */
-    Item(String name, List<Cloud> all) {
-      file = null;
-      this.name = name + ".cue";
-      place = all.get(0).dir;
-      parts = new ArrayList<>();
-      long sum = 0;
-      for (Cloud c : all) {
-        parts.add(new Item(c));
-        sum += c.size();
-      }
-      size = sum;
-      Collections.sort(parts, (a, b) -> ArchiveIndex.order(a.name, b.name));
-    }
-
-    Item(Cloud c) {
+    private Item(Cloud c) {
       file = c;
       name = c.name;
       place = c.dir;
       size = c.size();
+      parts = null;
+      split = false;
+      hint = Hint.of(name, size, place);
+      if (hint == Hint.SHUT) why = Hint.why(name, size);
+    }
+
+    private Item(String name, List<Item> parts, boolean split) {
+      file = null;
+      this.name = name;
+      this.parts = parts;
+      this.split = split;
+      place = parts.get(0).place;
+      long sum = 0;
+      for (Item i : parts) sum += i.size;
+      size = sum;
+    }
+
+    /** The same for the same thing, in any other day. */
+    public String key() {
+      return parts == null ? file.share + "/" + file.node : parts.get(0).key() + "+" + parts.size();
+    }
+
+    /** Its bytes, any of them, without bringing the others. */
+    public ArchiveIndex.Source source() {
+      if (parts == null) return file.twin();
+      List<ArchiveIndex.Source> l = new ArrayList<>();
+      for (Item i : parts) l.add(i.source());
+      return new Joined(l);
+    }
+
+    /** Each file that has to come. */
+    public List<Item> files() {
+      if (parts == null) return Collections.singletonList(this);
+      List<Item> l = new ArrayList<>();
+      for (Item i : parts) l.addAll(i.files());
+      return l;
     }
   }
 
-  private static final String LIKELY = ".*(jogo|game|juego|jeu|gioc|spiel|rom|emul|retro|nes|snes|nintend|mega ?drive|sega|genesis|master ?system|gear|boy|gba?|atari|2600|playst|psx|ps1).*", DISCS = ".*(playst|play station|psx|ps1).*";
+  /** Several files, one after the other, as only one. */
+  private static final class Joined implements ArchiveIndex.Source {
+    private final List<ArchiveIndex.Source> all;
+
+    Joined(List<ArchiveIndex.Source> all) {
+      this.all = all;
+    }
+
+    public long size() {
+      long n = 0;
+      for (ArchiveIndex.Source s : all) n += s.size();
+      return n;
+    }
+
+    public byte[] part(long start, int length) throws Exception {
+      byte[] out = new byte[length];
+      int got = 0;
+      for (ArchiveIndex.Source s : all) {
+        if (got < length && start < s.size()) {
+          byte[] b = s.part(start, (int) Math.min(length - got, s.size() - start));
+          System.arraycopy(b, 0, out, got, b.length);
+          got += b.length;
+          start = 0;
+        } else start -= Math.min(start, s.size());
+      }
+      ArchiveIndex.check(got == length);
+      return out;
+    }
+  }
+
+  /** What was found. */
+  public static final class Found {
+    /** What is a game, or seems one, by the name. */
+    public final List<Item> games = new ArrayList<>();
+    /** What only a look inside will tell, beginning by the likeliest; and what does not open here. */
+    public final List<Item> doubts = new ArrayList<>(), shut = new ArrayList<>();
+    /** Whose account it is. Null: it came from a link. */
+    public String who;
+  }
 
   /** Whether his account is open here. Not on the main thread. */
   public static boolean open() {
     return Account.email() != null && !Account.over;
   }
 
-  /** The games in his whole account; and the ZIPs, where the folders say that they are games. */
-  public static List<Item> mine(Context c) throws Exception {
+  /** What there is in his whole account. */
+  public static Found mine(Context c) throws Exception {
     Shelves.of(c); // It is what knows where the account is kept.
-    List<Cloud> all = new ArrayList<>();
-    for (Cloud f : Account.games((n, size) -> Machine.file(n, size) || zip(n, size))) if (Machine.file(f.name, f.size()) || likely(f.dir) && fits(f)) all.add(f);
-    return items(all);
+    Found f = sorted(Account.games(Hint::kept));
+    f.who = Account.email();
+    return f;
   }
 
-  private static boolean zip(String name, long size) {
-    return ArchiveIndex.ext(name).equals("zip") && size > 1024 && size < 2L << 30;
+  public static Found link(String uri) throws Exception {
+    Found f = sorted(Cloud.list(Cloud.normalize(uri), Hint::kept));
+    // He says that this is where his games are: what is in doubt is shown at once.
+    f.games.addAll(f.doubts);
+    f.doubts.clear();
+    order(f.games);
+    return f;
   }
 
-  /** A large ZIP may only be a disc, and then its folder says so. */
-  private static boolean fits(Cloud f) {
-    return f.size() < 64L << 20 || f.dir.toLowerCase(Locale.US).matches(DISCS);
-  }
-
-  public static List<Item> link(String uri) throws Exception {
-    return items(Cloud.list(Cloud.normalize(uri), (n, size) -> Machine.file(n, size) || zip(n, size)));
-  }
-
-  private static List<Item> items(List<Cloud> all) {
+  static Found sorted(List<Cloud> all) {
     List<Item> l = new ArrayList<>();
-    Map<String, List<Cloud>> sets = new LinkedHashMap<>();
-    for (Cloud f : all) {
-      String s = Machine.set(f.name, f.size());
-      if (s == null) {
-        l.add(new Item(f));
-        continue;
+    Map<String, TreeMap<Integer, Item>> split = new LinkedHashMap<>();
+    for (Cloud c : all) {
+      int n = Hint.part(c.name);
+      if (n == 0) l.add(new Item(c));
+      else {
+        String k = c.dir + "\n" + Hint.whole(c.name).toLowerCase(Locale.US);
+        TreeMap<Integer, Item> m = split.get(k);
+        if (m == null) split.put(k, m = new TreeMap<>());
+        m.put(n, new Item(c));
       }
-      String key = f.dir + "\n" + s.toLowerCase(Locale.US);
-      List<Cloud> same = sets.get(key);
-      if (same == null) sets.put(key, same = new ArrayList<>());
-      same.add(f);
     }
-    for (List<Cloud> same : sets.values()) {
-      boolean sure = likely(same.get(0).dir), large = false;
-      for (Cloud f : same) {
-        sure |= Machine.head(f.name);
-        large |= f.size() > 1 << 20;
+    Found f = new Found();
+    // The oldest way has the first part without a number: x.rar, x.r00, x.r01.
+    if (!split.isEmpty())
+      for (Iterator<Item> i = l.iterator(); i.hasNext(); ) {
+        Item x = i.next();
+        TreeMap<Integer, Item> m = split.get(x.place + "\n" + x.name.toLowerCase(Locale.US));
+        if (m == null || m.containsKey(1)) continue;
+        m.put(1, x);
+        i.remove();
       }
-      if (sure && large) l.add(new Item(Machine.set(same.get(0).name, same.get(0).size()), same));
+    for (TreeMap<Integer, Item> m : split.values()) {
+      Item i = new Item(Hint.whole(m.firstEntry().getValue().name), new ArrayList<>(m.values()), true);
+      i.hint = Hint.of(i.name, i.size, i.place);
+      if (i.hint == Hint.SHUT) i.why = Hint.why(i.name, i.size);
+      else if (i.hint > Hint.NO && (m.firstKey() != 1 || m.lastKey() != m.size() || m.size() < 2)) {
+        i.hint = Hint.SHUT;
+        i.why = Hint.PARTS;
+      }
+      l.add(i);
     }
-    Collections.sort(l, (a, b) -> ArchiveIndex.order(a.name, b.name));
-    return l;
+    Map<String, List<Item>> sets = new LinkedHashMap<>();
+    for (Item i : l) {
+      String s = i.hint == Hint.SHUT ? null : Machine.set(i.name, i.size);
+      if (s == null) put(f, i);
+      else {
+        String k = i.place + "\n" + s.toLowerCase(Locale.US);
+        List<Item> same = sets.get(k);
+        if (same == null) sets.put(k, same = new ArrayList<>());
+        same.add(i);
+      }
+    }
+    join(sets);
+    for (List<Item> same : sets.values()) {
+      int hint = Hint.NO;
+      boolean disc = false;
+      for (Item i : same) {
+        hint = Math.max(hint, i.hint);
+        disc |= Hint.holds(i.name, i.size);
+      }
+      if (!disc) continue; // Only what goes beside a disc, and not the disc.
+      Collections.sort(same, (a, b) -> ArchiveIndex.order(a.name, b.name));
+      Item one = same.get(0), i = same.size() == 1 ? one : new Item(Machine.set(one.name, one.size) + ".cue", same, false);
+      i.hint = hint;
+      put(f, i);
+    }
+    order(f.games);
+    order(f.shut);
+    Collections.sort(f.doubts, (a, b) -> {
+      int x = (Hint.other(a.name, a.place) ? 2 : 0) + (Hint.rare(a.name) ? 0 : 1), y = (Hint.other(b.name, b.place) ? 2 : 0) + (Hint.rare(b.name) ? 0 : 1);
+      return x != y ? x - y : Long.compare(b.size, a.size);
+    });
+    return f;
+  }
+
+  /** A list whose tracks have another name: when it is the only one in its folder, the tracks that nobody calls are the ones that it calls. */
+  private static void join(Map<String, List<Item>> sets) {
+    Map<String, List<Item>> alone = new HashMap<>(), loose = new HashMap<>();
+    Set<String> many = new HashSet<>();
+    for (List<Item> same : sets.values()) {
+      boolean list = false, disc = false;
+      for (Item i : same) {
+        list |= Hint.lists(i.name);
+        disc |= Hint.holds(i.name, i.size);
+      }
+      String at = same.get(0).place;
+      if (list && (disc || alone.put(at, same) != null)) many.add(at);
+      if (!list && disc && !loose.containsKey(at)) loose.put(at, new ArrayList<>());
+      if (!list && disc) loose.get(at).addAll(same);
+    }
+    for (Map.Entry<String, List<Item>> x : alone.entrySet()) {
+      List<Item> tracks = loose.get(x.getKey());
+      if (many.contains(x.getKey()) || tracks == null) continue;
+      for (Iterator<List<Item>> i = sets.values().iterator(); i.hasNext(); ) {
+        List<Item> same = i.next();
+        if (same != x.getValue() && tracks.containsAll(same)) i.remove();
+      }
+      x.getValue().addAll(tracks);
+    }
+  }
+
+  private static void put(Found f, Item i) {
+    if (i.hint >= Hint.LIKELY) f.games.add(i);
+    else if (i.hint == Hint.MAYBE) f.doubts.add(i);
+    else if (i.hint == Hint.SHUT) f.shut.add(i);
+  }
+
+  private static void order(List<Item> l) {
+    Collections.sort(l, (a, b) -> ArchiveIndex.order(Hint.title(a.name, a.place), Hint.title(b.name, b.place)));
   }
 
   public interface Heard {
@@ -99,7 +237,7 @@ public final class Depot {
     boolean came(long done);
   }
 
-  /** Brings one, going on from where it had stopped. */
+  /** Brings one file, going on from where it had stopped. */
   public static void bring(Item i, File to, Heard heard) throws Exception {
     File part = new File(to.getPath() + ".part");
     long had = part.length();
@@ -128,9 +266,5 @@ public final class Depot {
   /** MEGA asked for its sum, and the tablet is working it out. */
   public static boolean solving() {
     return Cloud.solving;
-  }
-
-  static boolean likely(String place) {
-    return place.toLowerCase(Locale.US).matches(LIKELY);
   }
 }

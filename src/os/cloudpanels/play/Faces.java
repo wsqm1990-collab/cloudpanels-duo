@@ -7,7 +7,7 @@ import android.os.Process;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.zip.*;
+import java.util.zip.CRC32;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.cloude.Thrift;
 import os.cloudpanels.reader.Posters;
@@ -246,7 +246,7 @@ final class Faces {
     for (String l : lists(g)) {
       Covers all = covers(l);
       Covers.Found f = all.named(file, 4);
-      // Inside a ZIP the name may say little, and the one of the ZIP itself more.
+      // The name inside of a box may say little, and the one of the box itself more.
       if (!f.sure && g.inner != null) f = all.named(g.path.substring(g.path.lastIndexOf('/') + 1), 4);
       if (!f.sure) {
         if (numbers == null) numbers = numbers(g);
@@ -272,8 +272,7 @@ final class Faces {
     if (g.gone) return new int[0];
     try {
       if (g.machine.disc()) return new int[] {code(g)};
-      try (ZipFile z = g.inner == null ? null : new ZipFile(g.path);
-          InputStream in = z == null ? new FileInputStream(g.path) : z.getInputStream(z.getEntry(g.inner))) {
+      try (InputStream in = new FileInputStream(g.file(c))) {
         // What some programs put before the game is not of the game: 512 bytes in the Super Nintendo, 16 in the NES.
         int skip = g.machine == Machine.SNES && g.size % 1024 == 512 ? 512 : g.machine == Machine.NES ? 16 : 0;
         byte[] b = new byte[1 << 15], head = new byte[skip];

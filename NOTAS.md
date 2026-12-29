@@ -1,18 +1,28 @@
-**CLOUDE OS 0.14.0: as capas verdadeiras dos jogos**
+**CLOUDE OS 0.15.0: todos os seus jogos do MEGA**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**A capa certa em cada jogo**
+**A lista do MEGA acha os seus jogos onde estiverem**
+- Antes, um jogo de PlayStation só aparecia se o arquivo ou a pasta tivesse certos nomes. Agora ele aparece em **qualquer pasta** e em qualquer destes jeitos: `.7z`, `.rar`, `.zip`, `.cue` com o `.bin`, `.bin` sozinho, `.chd`, `.pbp`, `.iso`, `.img` com o `.ccd`, `.mdf` com o `.mds` e `.ecm`.
+- Quando o nome não basta, o app **olha dentro do arquivo sem baixar**, e diz de que videogame é o jogo, quantos discos ou quantos jogos ele tem.
+- **Meu jogo não está aqui**: um botão na lista mostra os outros arquivos do seu MEGA que podem ser jogos e **o motivo de cada um** não estar nela: tem senha, falta uma parte, é de outro videogame, está estragado. Toque em um, e ele olha por dentro na hora.
+- O caminho é o mesmo: **Jogar → + → Do meu MEGA**.
+
+**Arquivos .7z e .rar**
+- Abrem direto, do MEGA e do cartão, também quando estão **divididos em partes** (`.part1.rar`, `.7z.001`).
+- O que vem do MEGA já sai de dentro do arquivo ao chegar, e o arquivo compactado é apagado do cartão: ocupa menos espaço, e o jogo abre na hora.
+- Um arquivo com **vários cartuchos** põe todos na estante. Um com vários discos vira um jogo só.
+- Se os nomes de dentro não dizem nada (`game.bin`, `EBOOT.PBP`), o jogo fica com o nome do arquivo ou da pasta.
+- Com senha não abre: abra no celular e mande o que está dentro.
+
+**A capa certa em cada jogo, desde a 0.14.0**
 - O app **reconhece cada jogo** da estante, pelo nome, pelo conteúdo do arquivo ou pelo código do disco, e busca **a capa da caixa** que estava nas lojas. Ela vem uma vez só, pelo Wi-Fi, e fica guardada no tablet.
 - Na estante, a caixa fica na frente, e o cartucho atrás dela. Os discos de PlayStation ficam na caixinha de CD.
 - Quando ele **não tem certeza**, não põe nenhuma: o jogo fica com a tela de abertura dele.
 - **Para trocar**: segure o jogo e toque em **Trocar a capa**. Dá para escolher outra da coleção, buscar por outro nome, usar uma imagem do tablet ou a tela de abertura.
 - Em **Jogar → ⋯ → Capas dos jogos** você vê quantas já vieram, busca de novo e desliga a busca. Com a economia de bateria ligada, elas esperam a tomada.
 - As capas vêm da **libretro-thumbnails**, uma coleção pública cuidada por voluntários. Só o nome da capa sai do tablet.
-- Dos doze jogos que vêm com o app, seis têm capa de verdade. Os outros seis nunca tiveram uma: ficam com a tela de abertura ou com um rótulo feito com os desenhos do próprio jogo.
-
-**Os dez videogames sempre à vista**
-- Antes, um videogame sem jogos não aparecia, e o PlayStation parecia não existir. Agora os dez ficam na estante, e o que estiver vazio diz que arquivos abre e como trazer.
+- **Os dez videogames ficam sempre à vista**, e o que estiver vazio diz que arquivos abre e como trazer.
 
 **O toque dos botões, em todos os videogames, desde a 0.13.0**
 - **Cada botão empurra o dedo do seu jeito**: uma vez quando desce, outra quando volta. O direcional, os botões de ação, os de cima (L e R), o START e os combos têm, cada um, a sua força. Um combo em sequência bate duas vezes.
@@ -37,8 +47,8 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 
 **PlayStation, desde a 0.11.0**
 - Os discos do primeiro PlayStation rodam na mesma estante, cada um numa caixa de CD: `.cue` com o `.bin`, `.chd`, `.pbp` e `.iso`. Não precisa de mais nenhum arquivo.
-- Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip` também serve: na primeira vez o disco sai do ZIP para o cartão.
-- Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu ZIP. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
+- Traga do cartão ou do seu **MEGA**: o app junta sozinho todas as partes do disco. Dentro de um `.zip`, `.7z` ou `.rar` também serve: na primeira vez o disco sai dele para o cartão.
+- Um jogo de **vários discos** é uma caixa só, também quando cada disco está no seu arquivo. Quando ele pedir o próximo, abra o **Menu** e toque em **Disco 1 de 3: trocar**. O cartão de memória é o mesmo para todos.
 - O controle tem □ × ○ △, L1, L2, R1 e R2, com os mesmos seis materiais e os botões de combo.
 - Se um jogo pesado ficar lento: **Menu → Velocidade → Imagem e som mais leves**.
 - Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.
@@ -55,7 +65,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - **Os jogos são os seus**: copie para uma pasta **Jogos** no cartão, traga do MEGA pelo botão **+** ou envie do celular por Bluetooth. Doze jogos livres já vêm junto, para experimentar.
 - **Mais opções → Velocidade neste tablet** mostra se cada videogame está na velocidade do verdadeiro.
 
-Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP, Stella e PCSX ReARMed. Dois deles não permitem venda, e o app é gratuito. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
+Os motores que rodam os jogos são projetos livres de outras pessoas: FCEUmm, Snes9x, PicoDrive, Gambatte, gpSP, Stella e PCSX ReARMed. Dois deles não permitem venda, e o app é gratuito. Quem abre os `.7z` e os `.rar` são a libarchive e a XZ Utils, também livres. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
 
 **O idioma, desde a 0.9.0**
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.
