@@ -62,6 +62,14 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   volatile int discs, disc;
   /** The buttons that he made, for this console and for this game. */
   List<Combo> combos = new ArrayList<>();
+  /** The buttons float over the picture, with no console around them; and what each one does in this game. Null: nobody said it yet. */
+  boolean free;
+  Plan plan;
+  /** One that the AI made and he did not see yet; and whether it is making one now. */
+  Plan made;
+  boolean asking;
+  /** How many times he pressed each one that says what it does: with a few, he does not need its name any more. */
+  Map<String, Integer> used = new HashMap<>();
   private boolean backing, hurry, stay;
   private Awake awake;
   /** Every thing that the engine is told, by the name it has there. */
@@ -99,6 +107,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     keys = new Keys(p);
     keys.combos = combos = Combo.load(p, m, id);
     six = m == Machine.MD && p.getBoolean("seis-" + id, false);
+    free = Plan.floats(p, id);
+    plan = Plan.load(p, id, m);
+    if (plan == null) plan = Plan.ready(this, game, m);
+    used = Plan.used(p, id);
     engine = m.engine(game, p.getBoolean("leve-" + id, false));
     turned(p.getInt("girar", 0));
     setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -120,6 +132,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     feel = new Feel(this, m);
     pad = new Pad(k, this);
     pad.feel = feel;
+    pad.used = used;
+    if (m.disc()) pad.leans = Engine::lean;
     pad.say();
     all.addView(pad, new FrameLayout.LayoutParams(-1, -1));
     meter = k.text("", 12, 0xffd5e4f5);
@@ -199,7 +213,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       byte[] state = Moment.read(new File(folder, "auto.mom"), engine);
       if (state != null && Engine.back(state)) Engine.run(1, true);
     }
-    Engine.combos(Combo.all(combos));
+    Engine.combos(Combo.all(chains()));
     Engine.facts(facts);
     AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
     int rate = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE), 44100), burst = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER), 1024);
@@ -251,8 +265,64 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** Something of them changed: it is kept, and the engine is told. */
   void combined() {
     Combo.save(p, m, id, combos);
-    int[] all = Combo.all(combos);
+    chained();
+  }
+
+  /** What the engine has to press by itself: the ones that he made, and after them the ones of the plan of this game. */
+  private List<Combo> chains() {
+    List<Combo> l = new ArrayList<>(combos);
+    if (free && plan != null) l.addAll(plan.chains());
+    return l;
+  }
+
+  private void chained() {
+    int[] all = Combo.all(chains());
     loop.post(() -> Engine.combos(all));
+  }
+
+  // ---- The buttons of this game ------------------------------------------------------------------------------
+
+  /** The ones of the console, or the ones that float. Only in this game. */
+  void floats(boolean yes) {
+    free = yes;
+    Plan.floats(p, id, yes);
+    chained();
+    arrange();
+  }
+
+  /** From now on the buttons of this game are these. Null: they go away. */
+  void planned(Plan q) {
+    Plan.save(p, id, m, q);
+    plan = q != null ? q : Plan.ready(this, game, m);
+    if (q == null) Layout.forgetAll(p, id);
+    else {
+      if (m == Machine.MD && q.six != six) {
+        six = q.six;
+        p.edit().putBoolean("seis-" + id, six).commit();
+        Look.tell(this, wishes);
+        loop.post(() -> Engine.option("picodrive_input1", wishes.get("picodrive_input1")));
+      }
+      if (m.disc() && q.analog && !p.getBoolean("alavanca-" + id, false)) {
+        p.edit().putBoolean("alavanca-" + id, true).commit();
+        shaken();
+      }
+    }
+    floats(q != null);
+  }
+
+  /** Which controller the game finds: the one with motors and sticks, or the plain one. */
+  void shaken() {
+    if (!m.disc()) return;
+    Look.tell(this, wishes);
+    loop.post(() -> {
+      for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, wishes.get(key));
+    });
+  }
+
+  /** What the public collection of covers calls this game, when it knows it. */
+  String known() {
+    String s = getSharedPreferences("capas", 0).getString(id, "");
+    return s.startsWith("=") ? s.substring(s.lastIndexOf('/') + 1) : "";
   }
 
   /** For whoever needs a row of names to choose from. */
@@ -299,6 +369,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     since = SystemClock.elapsedRealtime();
     ((AudioManager) getSystemService(AUDIO_SERVICE)).requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
     awake.come();
+    pad.again();
     loop.rest(false);
     pad.lamp(true);
     main.removeCallbacks(tick);
@@ -327,6 +398,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.lamp(false);
     awake.leave();
     main.removeCallbacks(tick);
+    if (plan != null && free) Plan.used(p, id, used);
     keep();
   }
 
@@ -407,6 +479,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   // ---- Where things are --------------------------------------------------------------------------------------
 
+  /** How much the buttons show over the picture. The ones that float are clear already. */
+  int strength() {
+    return p.getInt(free ? "forca-livre" : "forca", free ? 92 : 62);
+  }
+
   void turned(int how) {
     setRequestedOrientation(how == 1 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : how == 2 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
   }
@@ -415,7 +492,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     int w = all.getWidth(), h = all.getHeight();
     if (w == 0 || h == 0 || gone) return;
     boolean turns = pad.bench != null && pad.layout != null && pad.layout.land != w > h;
-    if (turns) pad.layout.save(p); // What he was moving stays, on the side where it was.
+    if (turns && pad.bench instanceof Workbench) pad.layout.save(p); // What he was moving stays, on the side where it was.
     float d = k.density, aspect = facts[2] > .3 ? (float) facts[2] : 4 / 3f;
     boolean land = w > h;
     int how = p.getInt("proporcao", 0);
@@ -441,9 +518,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.height = gh;
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
-    Layout l = new Layout(m, land, six, w / d, h / d, (shown.bottom + 50 * d) / d, combos);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land));
     l.load(p);
-    pad.set(l, Skin.of(p.getString("material", "noite")), shown, p.getInt("forca", 62) / 100f);
+    pad.still = p.getBoolean("alavanca-parada", false);
+    pad.names = p.getInt("nomes", 0);
+    pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
     int filter = Look.filter(p, m);
     boolean glow = p.getBoolean("luz", true);
@@ -552,7 +631,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     note.setText(s);
     note.setVisibility(View.VISIBLE);
     main.removeCallbacks(quiet);
-    if (passes) main.postDelayed(quiet, 1700);
+    if (passes) main.postDelayed(quiet, Math.min(6000, 1500 + 50 * s.length())); // As long as it takes to be read.
   }
 
   public boolean dispatchTouchEvent(MotionEvent e) {

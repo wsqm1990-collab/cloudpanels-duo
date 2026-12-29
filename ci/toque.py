@@ -78,8 +78,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="150"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="150"', '<int name="novidade" value="120"'))
+        assert '<int name="novidade" value="160"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="160"', '<int name="novidade" value="120"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -100,9 +100,14 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        espera('Novo: as capas verdadeiras', 15, exato=True)  # A novidade seguinte, na vez seguinte.
-        assert not acha('Novo: botões que você sente'), textos()[:12]
-        toca('Depois', exato=True)
+        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo'):  # As novidades seguintes, uma em cada vez.
+            espera(x, 15, exato=True)
+            assert not acha('Novo: botões que você sente'), textos()[:12]
+            toca('Depois', exato=True)
+            fecha()
+            abre()
+        time.sleep(3)
+        assert not acha('Novo: '), textos()[:12]
         return f'empurrões de {[x[-1] for x in v]} ms'
 
     @passo('toque: a página: a força, o soltar, a borda, e nada quando está desligada', 'toque')

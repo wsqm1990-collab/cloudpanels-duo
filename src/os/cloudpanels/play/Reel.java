@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -41,6 +41,7 @@ final class Reel {
       case 2: rewind(c, t); break;
       case 4: covers(c, t); break;
       case 5: boxes(c, t); break;
+      case 6: air(c, t); break;
       default: bring(c, t);
     }
     c.restore();
@@ -52,7 +53,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -101,6 +102,24 @@ final class Reel {
     } else if (kind == 5) {
       parts = new Bitmap[] {paper("RAR", 0xffb98ae8), paper("7Z", 0xffc6f04d), paper("ZIP", 0xffffb347), disc(), cart(Machine.PS1, 150, 1), cart(Machine.PS1, 150, 3), cart(Machine.PS1, 150, 5)};
       plank(c, 176);
+    } else if (kind == 6) {
+      parts = new Bitmap[AIR.length * 2 + 6];
+      Glass g = new Glass(0xffffb84d);
+      for (int i = 0; i < AIR.length; i++)
+        for (int on = 0; on < 2; on++) parts[2 * i + on] = glass(g, i, on == 1);
+      for (int i = 0; i < 4; i++) {
+        // The letters that they were before.
+        Bitmap b = Bitmap.createBitmap(70, 70, Bitmap.Config.ARGB_8888);
+        Skin.ALL[0].round(new Canvas(b), 35, 35, 62, Skin.ALL[0].key(Machine.SNES, i, 4), new String[] {"Y", "B", "A", "X"}[i], strong, false);
+        parts[AIR.length * 2 + i] = b;
+      }
+      Bitmap b = Bitmap.createBitmap(130, 130, Bitmap.Config.ARGB_8888);
+      g.ring(new Canvas(b), 65, 65, 122, 0, false, false);
+      parts[AIR.length * 2 + 4] = b;
+      b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+      g.knob(new Canvas(b), 32, 32, 54, true, "run");
+      parts[AIR.length * 2 + 5] = b;
+      screen(c, -250, -160, 500, 320);
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
       tablet(c);
@@ -455,6 +474,76 @@ final class Reel {
       p.setAlpha(255);
     }
     c.restore();
+  }
+
+  // ---- The buttons of one game ---------------------------------------------------------------------------------------------------
+
+  /** The drawing of each one, where it is, how large, and from which letter it came. */
+  private static final Object[][] AIR = {{"jump", 172f, 62f, 84f, 1}, {"sword", 92f, 78f, 58f, 0}, {"magic", 110f, 4f, 58f, 3}, {"bag", 176f, -24f, 58f, 2}};
+
+  private Bitmap glass(Glass g, int i, boolean on) {
+    float size = (Float) AIR[i][3];
+    int side = Math.round(size) + 40;
+    Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    if (on) g.halo(c, side / 2f, side / 2f, size, size, 18);
+    g.round(c, side / 2f, side / 2f, size, (String) AIR[i][0], "", "", i == 0, on, strong);
+    return b;
+  }
+
+  /** The letters of the console become what they do in this game, and go around the thumb; and then he plays with them. */
+  private void air(Canvas c, float t) {
+    float at = t * 430, jump = 0;
+    boolean pressed = false;
+    for (float j : new float[] {.6f, .82f}) {
+      float k = (t - j) / .1f;
+      if (k > 0 && k < 1) jump = (float) Math.sin(k * Math.PI);
+      pressed |= t > j - .012f && t < j + .06f;
+    }
+    int foot = Toy.roof(Math.round(at) + 52);
+    float y = foot > Toy.H ? 84 : foot;
+    toy.draw(at, y - 26 * jump, jump > .05f ? 2 : (int) (t * 60) % 2, false, (int) (t * 200));
+    game(c, toy.b, -250, -160, 500, 320, 12);
+    float walk = ease((t - .44f) / .07f);
+    int n = AIR.length * 2;
+    float x0 = -168, y0 = 62;
+    p.setAlpha(Math.round(255 * (.35f + .65f * walk)));
+    c.drawBitmap(parts[n + 4], x0 - 65, y0 - 65, p);
+    c.drawBitmap(parts[n + 5], x0 - 32 + 26 * walk, y0 - 32, p);
+    float[][] was = {{128, 40}, {166, 78}, {204, 40}, {166, 2}};
+    for (int i = 0; i < AIR.length; i++) {
+      // One after the other: the letter goes away, and the drawing comes where the thumb wants it.
+      float k = ease((t - .2f - i * .045f) / .13f), x = (Float) AIR[i][1], q = (Float) AIR[i][2];
+      int letter = (Integer) AIR[i][4];
+      float px = was[letter][0] + (x - was[letter][0]) * k, py = was[letter][1] + (q - was[letter][1]) * k;
+      if (k < 1) {
+        p.setAlpha(Math.round(255 * (1 - k)));
+        c.drawBitmap(parts[n + letter], px - 35, py - 35, p);
+      }
+      if (k <= 0) continue;
+      Bitmap b = parts[2 * i + (i == 0 && pressed ? 1 : 0)];
+      float grow = .6f + .4f * land((t - .2f - i * .045f) / .16f);
+      p.setAlpha(Math.round(255 * k));
+      r.set(px - b.getWidth() / 2f * grow, py - b.getHeight() / 2f * grow, px + b.getWidth() / 2f * grow, py + b.getHeight() / 2f * grow);
+      c.drawBitmap(b, null, r, p);
+    }
+    p.setAlpha(255);
+    // The spark that does it.
+    float k = (t - .14f) / .24f;
+    if (k <= 0 || k >= 1) return;
+    float sx = 60 + 170 * k, sy = 90 - 120 * (float) Math.sin(k * 2.6f), a = (float) Math.sin(k * Math.PI);
+    p.setColor(Skin.fade(0xffffe9b0, a));
+    for (int i = 0; i < 3; i++) {
+      float z = (i == 0 ? 17 : 8) * a, zx = sx + (i == 1 ? -20 : i == 2 ? 17 : 0), zy = sy + (i == 1 ? 15 : i == 2 ? 20 : 0);
+      Path s = new Path();
+      s.moveTo(zx, zy - z);
+      s.quadTo(zx, zy, zx + z, zy);
+      s.quadTo(zx, zy, zx, zy + z);
+      s.quadTo(zx, zy, zx - z, zy);
+      s.quadTo(zx, zy, zx, zy - z);
+      c.drawPath(s, p);
+    }
+    p.setColor(0xff000000);
   }
 
   // ---- Back in time ------------------------------------------------------------------------------------------------------------

@@ -70,6 +70,7 @@ async function ia(req, res) {
     const itens = s.agenda === 'varios' ? [{ titulo: 'Feira', dia: em(2), hora: '09:00', ate: '', repete: 'semana', nota: '', tarefa: false }, { titulo: 'Aniversário da mãe', dia: em(12), hora: '', ate: '', repete: 'ano', nota: '', tarefa: false }, { titulo: 'Pagar a luz', dia: '', hora: '', ate: '', repete: '', nota: '', tarefa: true }] : s.agenda === 'nenhum' ? [] : [{ titulo: 'Dentista', dia: em(quinta), hora: '15:00', ate: '', repete: '', nota: 'Levar os exames', tarefa: false }];
     return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
   }
+  if (/You design the touch controls/.test(pedido)) return controle(q, last, pedido, reply, res);
   if (Array.isArray(last) && last.some(b => b.type === 'image')) return reply('end_turn', { type: 'text', text: JSON.stringify(falas) });
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];
@@ -77,4 +78,26 @@ async function ia(req, res) {
   if (/ordem|order|orden|ordre|ordine|reihenfolge/i.test(first) && !/Cartão mostrado|Card shown|Tarjeta mostrada|Carte affichée|Scheda mostrata|Karte angezeigt/.test(results)) return reply('tool_use', { type: 'tool_use', id: 't2', name: 'propose_collection', input: { name: 'Série Longa em ordem', order: [...refs.slice(0, 4).map(ref => ({ ref })), { missing: 'Série Longa #13' }] } });
   if (/Cartão mostrado|Card shown|Tarjeta mostrada|Carte affichée|Scheda mostrata|Karte angezeigt/.test(results)) return reply('end_turn', { type: 'text', text: 'Montei a ordem da **Série Longa** com o que você tem. Falta só a edição 13. É só conferir e confirmar no cartão.' });
   return reply('end_turn', { type: 'text', text: `Para agora, eu iria de [[${refs[0]}]]: começa leve e pega ritmo rápido.\n\nDepois:\n- [[${refs[1]}]]\n- [[${refs[2]}]]\n\nVocê tem as **doze edições**, então dá para ler de uma vez.` });
+}
+
+// ---- O controle de um jogo, como ela o faria: o pedido e a foto ficam guardados, para conferir o que sairia do tablet ----
+const b = (label, sign, press, does, mais = {}) => ({ label, sign, press, does, reach: 'near', mode: 'hold', hand: 'right', ...mais });
+const castelo = { game: "Dragon's Castle", known: 'yes', color: '#ff9f5a', stick: '8', analog: false, six_buttons: false, full_push: '', full_push_label: '', tip: 'Segure a magia longe dos inimigos: ela demora mais que a vassoura.',
+  buttons: [b('Mágica', 'magic', 'A', 'Outro ataque, que vale mais pontos'), b('Bater', 'sword', 'B', 'Bate com a vassoura', { reach: 'main' }), b('Pular', 'jump', 'C', 'Pula'), b('Voar', 'fly', 'Z', 'Este botão não existe'), b('Pausar', 'pause', 'START', 'Para o jogo')] };
+async function controle(q, last, pedido, reply, res) {
+  s.controles = (s.controles || 0) + 1;
+  const im = last.find(x => x.type === 'image')?.source, n = s.controles, modo = s.controle || '';
+  if (im) fs.writeFileSync(`test-out/ia-controle-${n}.jpg`, Buffer.from(im.data, 'base64'));
+  fs.writeFileSync(`test-out/ia-controle-${n}.txt`, pedido + '\n\n' + JSON.stringify(q.output_config || 'sem forma'));
+  const recusa = (codigo, tipo) => { res.writeHead(codigo, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'error', error: { type: tipo, message: tipo } })); };
+  if (modo === 'sem-forma' && q.output_config) return recusa(400, 'invalid_request_error');
+  if (modo === 'sem-credito') { res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}'); }
+  if (modo === 'calma') await new Promise(r => setTimeout(r, 5000));
+  if (modo === 'demora') await new Promise(r => setTimeout(r, 14000));
+  if (modo === 'nada') return reply('end_turn', { type: 'text', text: 'Não conheço esse jogo.' });
+  // O que ele pediu volta como mais um botão.
+  const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(castelo));
+  if (quer) o.buttons.splice(4, 0, b('Fugir', 'run', 'DOWN+C', 'Pula para baixo e sai de perto'), b('Girar', 'special', 'DOWN, DOWN+FORWARD, FORWARD+B', 'Um golpe em sequência', { mode: 'sequence' }), b('Guardar', 'block', 'A+B', 'Fica apertado até tocar de novo', { mode: 'toggle', reach: 'far' }));
+  if (modo === 'palpite') { o.known = 'no'; o.game = ''; }
+  return reply('end_turn', { type: 'text', text: modo === 'sem-forma' ? 'Aqui está:\n```json\n' + JSON.stringify(o) + '\n```' : JSON.stringify(o) });
 }
