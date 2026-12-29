@@ -148,19 +148,29 @@ final class Toy {
     String[] s = HERO[pose];
     for (int j = 0; j < s.length; j++)
       for (int i = 0; i < 16; i++) {
-        int c;
-        switch (s[j].charAt(i)) {
-          case 'h': c = 0xff2a1a1c; break;
-          case 's': c = 0xffe9b48c; break;
-          case 'e': c = 0xff1a1420; break;
-          case 'b': c = 0xff2f66d0; break;
-          case 'c': c = 0xffe2383c; break;
-          case 'y': c = 0xffffd34a; break;
-          case 'r': c = 0xffffd34a; break;
-          case 'k': c = 0xffb82630; break;
-          default: continue;
-        }
-        box(x + i, y + j, 1, 1, c);
+        int c = ink(s[j].charAt(i));
+        if (c != 0) box(x + i, y + j, 1, 1, c);
       }
+  }
+
+  private static int ink(char c) {
+    switch (c) {
+      case 'h': return 0xff2a1a1c;
+      case 's': return 0xffe9b48c;
+      case 'e': return 0xff1a1420;
+      case 'b': return 0xff2a3350;
+      case 'c': return 0xffc5ef62;
+      case 'y': return 0xffc5ef62;
+      case 'r': return 0xffff8a3c;
+      case 'k': return 0xffff8a3c;
+      default: return 0;
+    }
+  }
+
+  /** Only him, sixteen dots by sixteen. */
+  static Bitmap hero(int pose) {
+    Bitmap b = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888);
+    for (int j = 0; j < 16; j++) for (int i = 0; i < 16; i++) b.setPixel(i, j, ink(HERO[pose][j].charAt(i)));
+    return b;
   }
 }

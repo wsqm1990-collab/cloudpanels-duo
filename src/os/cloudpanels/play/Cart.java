@@ -4,8 +4,9 @@ import android.graphics.*;
 import java.util.*;
 
 /**
- * A game as it stands on the shelf: a cartridge in the shape of its console, with the opening screen of the game itself on the
- * label. Before that screen is known, the label is made here: the colour of the console, stars, and the name.
+ * A game as it stands on the shelf. With its real cover, it is the box that was in the shops, and the cartridge behind it. Without
+ * one, a cartridge in the shape of its console, with the opening screen of the game itself on the label; and before that screen is
+ * known, the label is made here: the colour of the console, stars, and the name.
  */
 final class Cart {
   private Cart() {}
@@ -72,6 +73,70 @@ final class Cart {
     p.setStyle(Paint.Style.FILL);
     label(c, r, 5 * u, u, m, cover, title, face, p);
     return r;
+  }
+
+  /** The box, whole and in the shape it had, and the cartridge that came out of it. art: what was on the front. */
+  static void box(Canvas c, float width, float height, Machine m, Bitmap art, Typeface face) {
+    if (m == Machine.PS1) {
+      // Its box is the one of the disc, and it has the shape of the cover.
+      paint(c, width, height, m, art, "", face);
+      return;
+    }
+    float a = Math.max(.5f, Math.min(1.8f, (float) art.getWidth() / art.getHeight())), side = Math.max(2, width * .028f), h = height, w = h * a, cw, ch;
+    boolean tall = a < .92f;
+    // One that is wide or square leaves room above it; one that is tall, beside it.
+    if (!tall) {
+      h = Math.min(height * .86f, (width * .93f - side) / a);
+      w = h * a;
+    }
+    float k = shape(m), group, x, y = height - h, cx;
+    if (tall) {
+      ch = Math.min(height * .6f, width * .62f / k);
+      cw = ch * k;
+      group = Math.min(width, w + side + cw * .5f);
+      x = (width - group) / 2;
+      cx = x + group - cw;
+    } else {
+      cw = Math.min(w * .8f, height * .8f * k);
+      ch = cw / k;
+      x = (width - w - side) / 2;
+      cx = x + (w - cw) * .62f;
+    }
+    c.save();
+    c.translate(cx, tall ? 0 : y - ch * .2f - (height - ch));
+    paint(c, cw, height, m, art, "", face);
+    c.restore();
+    Paint p = new Paint(7);
+    // The shadow of the box on what is behind it.
+    p.setMaskFilter(new BlurMaskFilter(side * 1.6f, BlurMaskFilter.Blur.NORMAL));
+    p.setColor(0x90000000);
+    c.save();
+    c.clipRect(0, 0, width, height);
+    c.drawRect(x + side * .6f, y + side * .2f, x + w + side * 1.7f, height + side, p);
+    c.restore();
+    p.setMaskFilter(null);
+    // The side of the card, darker, with the colour that the cover has at its edge.
+    int edge = art.getPixel(art.getWidth() - 1, art.getHeight() / 2);
+    Path t = new Path();
+    t.moveTo(x + w, y);
+    t.lineTo(x + w + side, y + side * .7f);
+    t.lineTo(x + w + side, height);
+    t.lineTo(x + w, height);
+    t.close();
+    shade(p, new LinearGradient(x + w, 0, x + w + side, 0, Skin.dark(edge | 0xff000000, .5f), Skin.dark(edge | 0xff000000, .72f), Shader.TileMode.CLAMP));
+    c.drawPath(t, p);
+    p.setShader(null);
+    RectF r = new RectF(x, y, x + w, height);
+    p.setColor(0xff000000);
+    p.setFilterBitmap(true);
+    c.drawBitmap(art, null_(art), r, p);
+    // The light on the card, and its edges.
+    shade(p, new LinearGradient(r.left, r.top, r.right, r.bottom, new int[] {0x34ffffff, 0x08ffffff, 0x00ffffff, 0x20000000}, new float[] {0, .28f, .55f, 1}, Shader.TileMode.CLAMP));
+    c.drawRect(r, p);
+    p.setShader(null);
+    p.setColor(0x58ffffff);
+    c.drawRect(r.left, r.top, r.right, r.top + Math.max(1, side * .16f), p);
+    c.drawRect(r.left, r.top, r.left + Math.max(1, side * .16f), r.bottom, p);
   }
 
   private static void shade(Paint p, Shader s) {

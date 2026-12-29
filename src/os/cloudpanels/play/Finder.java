@@ -88,7 +88,7 @@ final class Finder {
       File f = p.discs.get(0);
       Game g = new Game(Machine.PS1, f.getPath(), null, p.size);
       if (p.discs.size() > 1) {
-        g.title = Game.pretty(Disc.same(f.getName()) + ".");
+        g.title = Covers.pretty(Disc.same(f.getName()) + ".");
         g.discs = new String[p.discs.size()];
         for (int i = 0; i < g.discs.length; i++) g.discs[i] = p.discs.get(i).getPath();
       }
@@ -108,7 +108,7 @@ final class Finder {
       File f = m.firstEntry().getValue();
       Game g = zipped(f);
       if (g == null || g.machine != Machine.PS1) continue;
-      g.title = Game.pretty(Disc.same(f.getName()) + ".");
+      g.title = Covers.pretty(Disc.same(f.getName()) + ".");
       if (m.size() > 1) g.discs = new String[m.size()];
       int i = 0;
       for (File x : m.values()) {

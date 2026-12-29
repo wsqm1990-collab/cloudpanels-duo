@@ -31,6 +31,9 @@ javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos em disco, com um disco feito aqui.
 python3 tests/jogos/ps1.py "$T/ps1" && java -cp "$T" os.cloudpanels.play.Discos "$T/ps1/ensaio.bin"
+# A capa de cada jogo, por nomes como os que os arquivos têm, pelo número e pelo código do disco.
+mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" src/os/cloudpanels/play/Covers.java tests/jogos/Capas.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/capas" os.cloudpanels.play.Capas tests/jogos/capas.txt
 mkdir "$T/qr"; javac -encoding UTF-8 -nowarn -d "$T/qr" -cp lib/zxing-3.3.3.jar $R/QREye.java tests/QRCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/qr:lib/zxing-3.3.3.jar" os.cloudpanels.reader.QRCheck
 node tests/ordem.mjs "$T:$LIB"

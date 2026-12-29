@@ -2480,7 +2480,6 @@ Start over?	¿Reiniciar?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	El juego se abre desde el principio. Lo que guarda el propio cartucho sigue, y los momentos que guardaste también.
 Change the name	Cambiar el nombre
 Name of the game	Nombre del juego
-Look for its picture again	Buscar su imagen otra vez
 Take off the shelf	Quitar de la estantería
 Take off the shelf?	¿Quitar de la estantería?
 It came with the app: it can come back, in More options.	Vino con la app: puede volver, en Más opciones.
@@ -2788,3 +2787,30 @@ Open the location settings	Abrir los ajustes de ubicación
 Battery at {0}%: saving from now on	Batería al {0}%: ahorrando a partir de ahora
 Battery saving is off again	El ahorro de batería se desactivó
 Saver	Ahorro
+New: the real covers	Novedad: las carátulas de verdad
+Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them.	La app reconoce cada juego de la estantería y trae su carátula de verdad por Wi-Fi, una sola vez. Y las diez consolas están siempre a la vista: las que no tienen juegos dicen cómo traerlos.
+If a cover comes wrong, hold the game and tap Change the cover.	Si alguna carátula sale mal, mantén pulsado el juego y toca Cambiar la carátula.
+No games of {0} yet	Aún no hay juegos de {0}
+The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	La consola está lista y espera el primer disco. Lee .chd, .pbp, .iso y .cue con su .bin. Un disco ocupa de 100 a 700 MB: ponlo en la tarjeta de memoria o tráelo de tu MEGA.
+The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.	La consola está lista y espera el primer juego. Lee archivos que terminan en {0}, también dentro de un .zip. Ponlos en la tarjeta de memoria, envíalos desde el móvil o tráelos de tu MEGA.
+Change the cover	Cambiar la carátula
+Covers of the games	Carátulas de los juegos
+The covers come from libretro-thumbnails, kept by volunteers, and the list that tells which is the one of each game was made from libretro-database (CC BY-SA 4.0). Each cover belongs to who made its game.	Las carátulas vienen de libretro-thumbnails, mantenida por voluntarios, y la lista que dice cuál es la de cada juego se hizo a partir de libretro-database (CC BY-SA 4.0). Cada carátula es de quien hizo su juego.
+Look for them now	Buscar ahora
+Connect to the Wi-Fi first.	Conéctate primero al Wi-Fi.
+There is no other cover to look for.	No hay otra carátula que buscar.
+Look for the real covers	Buscar las carátulas de verdad
+Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	La app reconoce cada juego nuevo por su archivo, y la carátula llega una sola vez, por Wi-Fi.
+They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Vienen de libretro-thumbnails, una colección pública mantenida por voluntarios. Solo el nombre de la carátula sale de la tableta. Si alguna sale mal, mantén pulsado el juego y toca Cambiar la carátula.
+Looking for the covers: {0} of {1}…	Buscando las carátulas: {0} de {1}…
+Real covers on the shelf: {0} of {1}.	Carátulas de verdad en la estantería: {0} de {1}.
+The collection did not answer now. Try again later.	La colección no respondió ahora. Inténtalo más tarde.
+Looking for the covers…	Buscando las carátulas…
+Connect to the Wi-Fi to see the covers of the collection.	Conéctate al Wi-Fi para ver las carátulas de la colección.
+Look by another name	Buscar por otro nombre
+A picture of the tablet	Una imagen de la tableta
+The opening screen of the game	La pantalla de inicio del juego
+Let the app choose	Dejar que elija la app
+The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La colección no tiene carátulas con ese nombre. Prueba otro, más corto, en inglés o como está escrito en la caja.
+This picture did not open.	Esta imagen no se abrió.
+{0}, no games yet	{0}, aún sin juegos
