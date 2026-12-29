@@ -38,6 +38,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   File folder;
   final double[] facts = new double[6];
   Loop loop;
+  Feel feel;
   Pad pad;
   Keys keys;
   boolean six;
@@ -116,7 +117,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     glass = new SurfaceView(this);
     glass.getHolder().addCallback(this);
     all.addView(glass, new FrameLayout.LayoutParams(-1, -1));
+    feel = new Feel(this, m);
     pad = new Pad(k, this);
+    pad.feel = feel;
     pad.say();
     all.addView(pad, new FrameLayout.LayoutParams(-1, -1));
     meter = k.text("", 12, 0xffd5e4f5);
@@ -136,6 +139,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Kit.whole(this);
     registerReceiver(ear, new IntentFilter(Intent.ACTION_SCREEN_OFF));
     loop = new Loop();
+    loop.feel = feel;
     loop.start();
     loop.post(this::open);
   }
@@ -439,7 +443,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     glass.setLayoutParams(at);
     Layout l = new Layout(m, land, six, w / d, h / d, (shown.bottom + 50 * d) / d, combos);
     l.load(p);
-    pad.set(l, Skin.of(p.getString("material", "noite")), shown, p.getInt("forca", 62) / 100f, p.getBoolean("treme", true));
+    pad.set(l, Skin.of(p.getString("material", "noite")), shown, p.getInt("forca", 62) / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
     int filter = Look.filter(p, m);
     boolean glow = p.getBoolean("luz", true);
@@ -567,7 +571,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       return true;
     }
     if (keys.key(e)) {
-      felt();
+      felt(e.getDevice());
       return true;
     }
     return super.dispatchKeyEvent(e);
@@ -578,14 +582,14 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (gone || !opened || pad.bench != null) return super.dispatchGenericMotionEvent(e);
     if (menu.on()) return menu.motion(e) || super.dispatchGenericMotionEvent(e);
     if (keys.motion(e)) {
-      felt();
+      felt(e.getDevice());
       return true;
     }
     return super.dispatchGenericMotionEvent(e);
   }
 
   /** The two triggers are time and speed, and the two buttons of the middle together are the menu. */
-  private void felt() {
+  private void felt(InputDevice d) {
     int n = keys.held(0), both = 1 << Machine.SELECT | 1 << Machine.START;
     if ((n & both) == both) {
       pause();
@@ -596,6 +600,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       hurry((n >> Machine.R2 & 1) != 0);
     }
     pad.hide(true);
+    feel.hands(d);
     held();
   }
 
@@ -670,6 +675,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     unregisterReceiver(ear);
     ((AudioManager) getSystemService(AUDIO_SERVICE)).abandonAudioFocus(focus);
     gone = true;
+    feel.close();
     loop.quit();
     disk.shutdown();
     // The engines keep things of their own between one game and another: a new process has none of them.

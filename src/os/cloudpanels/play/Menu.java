@@ -318,6 +318,10 @@ final class Menu {
   // ---- The picture -----------------------------------------------------------------------------------------------------
 
   private LinearLayout part(String name) {
+    return part(k, page, name);
+  }
+
+  static LinearLayout part(Kit k, LinearLayout page, String name) {
     k.gap(page, 8);
     k.put(page, k.strong(name, 13.5f, Ink.LIME));
     k.gap(page, 8);
@@ -326,8 +330,12 @@ final class Menu {
     return k.put(page, c);
   }
 
-  /** A few names side by side, all of the same width. */
   View choices(String[] names, int on, Kit.Pick pick) {
+    return choices(k, names, on, pick);
+  }
+
+  /** A few names side by side, all of the same width. */
+  static View choices(Kit k, String[] names, int on, Kit.Pick pick) {
     LinearLayout l = k.row();
     k.pad(l, 4, 4);
     l.setBackground(Ink.box(k.density, 0xff0a111b, 11, 0xff2c394b));
@@ -439,6 +447,8 @@ final class Menu {
     k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.MAIN, () -> bench(false)));
     k.gap(page, 9);
     k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> bench(true)));
+    k.gap(page, 9);
+    k.put(page, k.button(T.s("Feel of the buttons"), "touch", Kit.SECOND, this::touch));
     LinearLayout c = part(T.s("What it is made of"));
     LinearLayout l = null;
     String on = s.p.getString("material", "noite");
@@ -458,10 +468,16 @@ final class Menu {
       if (done) s.p.edit().putInt("forca", v).commit();
     }), 0, 46, 1.2f);
     k.put(c, r);
-    k.setting(c, null, T.s("Vibrate when pressing"), null, k.flip(T.s("Vibrate when pressing"), s.p.getBoolean("treme", true), yes -> {
-      s.p.edit().putBoolean("treme", yes).commit();
-      s.arrange();
-    }));
+    if (s.m.disc() && s.feel.there() && Feel.games(s))
+      k.setting(c, null, T.s("Controller that shakes"), T.s("Only for this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("Controller that shakes"), s.p.getBoolean("dual-" + s.id, true), yes -> {
+        s.p.edit().putBoolean("dual-" + s.id, yes).commit();
+        shaken();
+      }));
+    if (s.m.disc())
+      k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
+        shaken();
+      }));
     if (s.m == Machine.MD)
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
@@ -474,6 +490,22 @@ final class Menu {
     List<InputDevice> all = Keys.all();
     String who = all.isEmpty() ? T.s("None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.") : all.get(0).getName();
     k.line(c, null, T.s("Teach the buttons"), who, this::teach);
+  }
+
+  /** How they are felt, with some of them to press right there. */
+  private void touch() {
+    show(this::touch, false);
+    head(T.s("Feel of the buttons"));
+    new Touch(k, page, s.m, s.feel, this::shaken);
+  }
+
+  /** Which controller the game finds: the one with motors and sticks, or the plain one. */
+  private void shaken() {
+    if (!s.m.disc()) return;
+    Look.tell(s, s.wishes);
+    s.loop.post(() -> {
+      for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, s.wishes.get(key));
+    });
   }
 
   /** A material, as it is: a corner of the body with two buttons. */
@@ -619,6 +651,7 @@ final class Menu {
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
+      {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},
       {"pad", T.s("Your own controller"), T.s("Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.")}
     };
     LinearLayout c = k.card();

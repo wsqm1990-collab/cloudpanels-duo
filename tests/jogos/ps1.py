@@ -65,7 +65,8 @@ class Monta:
         return struct.pack('<%dI' % len(self.w), *self.w)
 
 
-def programa():
+def programa(treme=False):
+    """treme: com o controle que tem dois motores, que tremem com o ✕ (o pesado) e com o ○ (o leve)."""
     m = Monta(0x80010000)
     m.li('sp', 0x801ffff0)
     m.li('s0', 0x1f801800)  # As portas do chip de imagem ficam em 0x1810 e 0x1814.
@@ -146,6 +147,21 @@ def programa():
     m.sw('t0', 0, 't3')
     m.soma('s2', 's2', 1)
 
+    if treme:
+        # Na imagem 40, o jogo se apresenta ao controle: entra nos ajustes dele, diz que quer os dois motores, e sai.
+        m.li('t0', 40)
+        m.outro('s2', 't0', 'apresentado')
+        for frase in ((1, 0x43, 0, 1, 0), (1, 0x44, 0, 1, 3, 0, 0, 0, 0), (1, 0x4d, 0, 0, 1, 0xff, 0xff, 0xff, 0xff), (1, 0x43, 0, 0, 0, 0, 0, 0, 0)):
+            m.li('t0', 0x1003)
+            m.sh('t0', 10, 's6')
+            m.vai('pausa', True)
+            for v in frase:
+                m.li('a0', v)
+                m.vai('troca', True)
+            m.sh('zero', 10, 's6')
+            m.vai('pausa', True)
+        m.li('s7', 0xffff)
+        m.aqui('apresentado')
     # O controle: cinco bytes vão, cinco vêm; os dois últimos dizem o que está apertado, com 0.
     m.li('t0', 0x1003)
     m.sh('t0', 10, 's6')
@@ -156,12 +172,38 @@ def programa():
     m.li('s5', 0)
     for n, v in enumerate((1, 0x42, 0, 0, 0)):
         m.li('a0', v)
+        if treme and n > 2:
+            # O motor leve é um sim ou não, com o ○; e o pesado tem força: muita com o ✕, média com o △, pouca com o □.
+            # Vale o que estava apertado antes.
+            m.li('a0', 0)
+            for bit, onde in ((13, (0,)),) if n == 3 else ((14, (7, 6)), (12, (6, 5, 4)), (15, (6,))):
+                m.dir('t0', 's7', bit)
+                m.i(14, 't0', 't0', 1)
+                m.e('t0', 't0', 1)
+                for b in onde:
+                    m.esq('t1', 't0', b)
+                    m.ou('a0', 'a0', 't1')
         m.vai('troca', True)
+        if treme and n == 1:
+            m.ou('fp', 'v0', 'zero')  # Que controle é: 0x73 é o que tem analógicos ligados.
         if n == 3:
             m.ou('s5', 's5', 'v0')
         if n == 4:
             m.esq('v0', 'v0', 8)
             m.ou('s5', 's5', 'v0')
+    if treme:
+        for n in range(4):
+            m.li('a0', 0)
+            m.vai('troca', True)
+            if n == 2:  # O analógico da esquerda, para a direita: o quadrado anda o dobro.
+                m.li('t0', 0x73)
+                m.outro('fp', 't0', 'sem analógico')
+                m.dir('t0', 'v0', 6)
+                m.li('t1', 3)
+                m.outro('t0', 't1', 'sem analógico')
+                m.soma('s3', 's3', 3)
+                m.aqui('sem analógico')
+        m.ou('s7', 's5', 'zero')
     m.sh('zero', 10, 's6')
     m.igual('s5', 'zero', 'imagem')
     for bit, quem, quanto in ((4, 's4', -3), (5, 's3', 3), (6, 's4', 3), (7, 's3', -3)):
@@ -172,6 +214,13 @@ def programa():
         m.aqui(f'solto {bit}')
     m.vai('imagem')
 
+    if treme:
+        m.aqui('pausa')
+        m.li('t1', 900)
+        m.aqui('espera da pausa')
+        m.soma('t1', 't1', -1)
+        m.outro('t1', 'zero', 'espera da pausa')
+        m.volta()
     m.aqui('troca')
     m.sb('a0', 0, 's6')
     m.li('t1', 2000)

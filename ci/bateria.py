@@ -230,8 +230,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="120"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="120"', '<int name="novidade" value="110"'))
+        assert '<int name="novidade" value="130"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="130"', '<int name="novidade" value="110"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -243,8 +243,12 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
+        espera('Novo: botões que você sente', 15, exato=True)  # A novidade seguinte, na vez seguinte.
+        toca('Depois', exato=True)
+        fecha()
+        abre()
         time.sleep(3)
-        assert not acha('Novo: economia de bateria')
+        assert not acha('Novo: ')
 
     @passo('bateria: o medidor conta quanto vai por hora, com e sem ela', 'bateria')
     def _():

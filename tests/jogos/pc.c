@@ -113,6 +113,7 @@ int main(int c, char **v) {
   long tirados = 0;
   int cada = quadros / 12 ? quadros / 12 : 1, falhas = 0, mais = 0;
   void *m1 = malloc(n + 8), *m2 = malloc(n + 8);
+  int tremia = 0;
   for (int q = 0; q < quadros; q++) {
     uint32_t m = 0;
     for (int i = 0; i < nt; i++) if (q >= t[i].de && q < t[i].ate) m |= t[i].m;
@@ -121,6 +122,7 @@ int main(int c, char **v) {
     host_run(1);
     double d = agora() - a;
     total += d;
+    if (host_shake() != tremia) printf("  %d: treme com força %d\n", q, tremia = host_shake());
     if (q > 5 && d > pior) pior = d;
     int k = (int) (48000 / facts.fps);
     k = mix_pull(som, k > 2048 ? 2048 : k);
@@ -158,7 +160,7 @@ int main(int c, char **v) {
     int bons = 0, tem = back_count();
     for (int i = 198; i >= 0 && back_pop(m2); i--) bons += host_sum(m2, n) == somas[i];
     printf("  voltar no tempo: %d momentos guardados, %d iguais (%.2f ms por momento, com o jogo)\n", tem, bons, g * 5);
-    falhas += bons != tem || tem < 20;
+    falhas += bons != tem || (tem < 20 && n < 2 << 20); /* Os de disco não cabem muitas vezes, e neles o app não volta no tempo. */
     back_stop();
   }
   host_reset();
