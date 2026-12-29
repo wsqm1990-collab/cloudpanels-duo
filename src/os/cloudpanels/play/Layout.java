@@ -25,6 +25,8 @@ final class Layout {
     /** One that he made, and which one of them it is. */
     Combo combo;
     int made = -1;
+    /** Since when it is down. */
+    long since;
 
     Key(String id, int kind, String name, String icon, int bits, int act) {
       this.id = id;
@@ -37,6 +39,14 @@ final class Layout {
 
     float high() {
       return kind == PILL ? size * (size > 125 ? .32f : .345f) : size;
+    }
+
+    /** What it is for the finger. */
+    int feel() {
+      if (combo != null) return combo.steps.size() > 1 ? Feel.CHAIN : Feel.COMBO;
+      if (act != 0) return Feel.OWN;
+      if (kind == ROUND) return Feel.FACE;
+      return (bits & (1 << Machine.L | 1 << Machine.R | 1 << Machine.L2 | 1 << Machine.R2)) != 0 ? Feel.ABOVE : Feel.MIDDLE;
     }
   }
 
@@ -206,6 +216,31 @@ final class Layout {
       put(keep, x, y + apart, size);
     }
     keep.on = false;
+  }
+
+  static final int TRIAL_WIDE = 552, TRIAL_HIGH = 216;
+
+  /** One of each kind side by side, only to be felt: the cross, the right hand and, between them, one of each of the others. */
+  static Layout trial(Machine m, float w, float h) {
+    Layout l = new Layout(m, true, false, w, h, 0, new ArrayList<>());
+    l.keys.clear();
+    float s = Math.min(w / TRIAL_WIDE, h / TRIAL_HIGH), y = h / 2;
+    Machine.Knob[] f = m.face(false), up = m.shoulders(), mid = m.middle(false);
+    float half = (f.length == 1 ? 67 : f.length == 3 ? 135 : 112) * .84f, right = w - (half + 24) * s;
+    l.put(new Key("cruz", CROSS, "", null, 0, 0), 112 * s, y, 172 * s);
+    l.face(right, y, .84f * s);
+    float from = 204 * s, to = right - (half + 8) * s, x = (from + to) / 2, room = Math.min(150 * s, to - from);
+    boolean two = up.length > 0;
+    if (two) for (int i = 0; i < 2; i++) l.put(new Key("o" + i, PILL, up[i].name, null, 1 << up[i].bit, 0), x + (i - .5f) * room / 2, y - 66 * s, room / 2 - 5 * s);
+    Machine.Knob start = mid[mid.length - 1];
+    l.put(new Key("m0", PILL, start.name, null, 1 << start.bit, 0), x, y - (two ? 14 : 40) * s, Math.min(room, 104 * s));
+    Combo c = Combo.fresh();
+    c.steps.add(two ? 1 << up[0].bit | 1 << f[f.length - 1].bit : f.length > 1 ? 1 << f[0].bit | 1 << f[1].bit : 1 << Machine.UP | 1 << f[0].bit);
+    Key k = new Key(c.id, ROUND, c.label(m, false), null, 0, 0);
+    k.combo = c;
+    k.made = 0;
+    l.put(k, x, y + (two ? 50 : 32) * s, 70 * s);
+    return l;
   }
 
   // ---- As he left it -------------------------------------------------------------------------------------------

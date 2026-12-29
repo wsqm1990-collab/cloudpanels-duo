@@ -1197,6 +1197,10 @@ public final class Arcade extends Activity {
     s.go(T.s("Add games"), "plus", Kit.MAIN, this::more);
     if (games.missing()) s.go(T.s("Bring back the free games"), "again", Kit.SECOND, games::restore);
     s.go(T.s("How it works"), "play", Kit.SECOND, this::lesson);
+    s.go(T.s("Feel of the buttons"), "touch", Kit.SECOND, () -> {
+      Game last = games.latest();
+      Touch.open(k, last == null ? Machine.SNES : last.machine);
+    });
     s.go(T.s("Speed on this tablet"), "clock", Kit.SECOND, this::speeds);
     s.go(T.s("Who made the engines and the free games"), "info", Kit.SECOND, this::credits);
     s.show();

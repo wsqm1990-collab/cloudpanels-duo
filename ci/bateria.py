@@ -7,7 +7,7 @@ from tranca import comeco, acesa
 from jogos import CASA, arquivos, estante, abre_jogo, sai, segura_em
 
 # Em milissegundos: a soneca dos rádios, o Bluetooth sozinho, a tela de qualquer lugar, a de quem lê ou desenha com a economia, e sem ela.
-TEMPOS = '4000 9000 25000 45000 60000'
+TEMPOS = '4000 14000 25000 45000 60000'
 LUZ = 200  # A de antes, de 0 a 255.
 
 
@@ -205,13 +205,33 @@ def passos(passo):
         toca('Economia', exato=True, depois=1)
         assert not poupando() and luz() == LUZ, luz()
 
+    @passo('bateria: com a tela de bloqueio ligada, o painel tem duas fileiras', 'bateria')
+    def _():
+        comeco()
+        toca('Ajustes', exato=True)
+        espera('Tela e som')
+        toca_rolando('Imagem, código ou padrão', depois=1.2)
+        toca('Deslizar', exato=True, depois=1)
+        tecla(4, .8)
+        tecla(4, .8)
+        toca('Brilho', exato=True)
+        espera('Luz quente')
+        time.sleep(.5)
+        foto('painel-com-tranca')
+        t = textos()
+        for x in ('Girar tela', 'Economia', 'Trancar', 'Ajustes'):
+            assert x in t, (x, t)
+        tecla(4)
+        fecha()
+        sh(f'rm /data/data/{PKG}/shared_prefs/tranca.xml')
+
     @passo('bateria: quem já estava aqui fica sabendo, uma vez só', 'bateria')
     def _():
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="120"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="120"', '<int name="novidade" value="110"'))
+        assert '<int name="novidade" value="130"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="130"', '<int name="novidade" value="110"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -223,8 +243,12 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
+        espera('Novo: botões que você sente', 15, exato=True)  # A novidade seguinte, na vez seguinte.
+        toca('Depois', exato=True)
+        fecha()
+        abre()
         time.sleep(3)
-        assert not acha('Novo: economia de bateria')
+        assert not acha('Novo: ')
 
     @passo('bateria: o medidor conta quanto vai por hora, com e sem ela', 'bateria')
     def _():
@@ -445,22 +469,27 @@ def passos(passo):
         tecla(4, .8)
         espera('Desenhar', exato=True)
 
-        def liga_azul():
-            """Como quem liga o Bluetooth nos ajustes do tablet: o Android avisa."""
-            radios(azul=1)
-            sh('am broadcast -a android.bluetooth.adapter.action.STATE_CHANGED --ei android.bluetooth.adapter.extra.STATE 12')
-
-        liga_azul()
+        radios(azul=1)
         assert radios()[1] == 1
-        assert logo(lambda: radios()[1] == 0, 20), 'ficou ligado à toa'
+        assert logo(lambda: radios()[1] == 0, 28), 'ficou ligado à toa'
         toca('Todos os jogos', exato=True, depois=1)
         assert radios()[1] == 1, 'não voltou com o Jogar'
         # Com um controle conectado, ele não desliga.
-        sh('am broadcast -a android.bluetooth.device.action.ACL_CONNECTED')
-        time.sleep(14 * LENTO)
+        radios(controle=1)
+        time.sleep(19 * LENTO)
         assert radios()[1] == 1, 'desligou com um controle conectado'
-        sh('am broadcast -a android.bluetooth.device.action.ACL_DISCONNECTED')
-        assert logo(lambda: radios()[1] == 0, 20), 'não desligou depois que o controle saiu'
+        radios(controle=0)
+        assert logo(lambda: radios()[1] == 0, 28), 'não desligou depois que o controle saiu'
+        # No escuro ele também tem o tempo dele, que não é o do Wi-Fi: dá para mandar um arquivo do celular.
+        sh('am broadcast -a duo.vigia')
+        if not acesa():  # Ninguém tocou nela durante a espera.
+            tecla(26, 1.5)
+        radios(azul=1, wifi=1)
+        tecla(26, .3)
+        assert not acesa()
+        assert logo(lambda: radios()[0] == 0) and radios()[1] == 1, 'o Bluetooth foi junto com o Wi-Fi'
+        assert logo(lambda: radios()[1] == 0, 35), 'no escuro, ficou ligado à toa'
+        tecla(26, 1.5)
         tecla(4, 1)
         toca('Todos os jogos', exato=True, depois=1.5)
         assert radios()[1] == 1, 'não voltou com o Jogar'

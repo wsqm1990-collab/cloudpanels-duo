@@ -2592,7 +2592,36 @@ Move and resize the buttons	Sposta e ridimensiona i pulsanti
 What it is made of	Di che cosa è fatto
 On the screen	Sullo schermo
 Strength over the picture	Forza sull'immagine
-Vibrate when pressing	Vibra quando premi
+Feel of the buttons	Tatto dei pulsanti
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tieni il tablet in piedi e ha i pulsanti, che affondano e vibrano sotto il pollice. Mettilo di lato e il gioco occupa tutto lo schermo. Scegli tu dove va ogni pulsante, e puoi crearne uno che ne preme più di uno.
+Controller that shakes	Controller che vibra
+Only for this game. If the cross does not respond well in it, turn this off.	Solo per questo gioco. Se la croce non risponde bene, disattivalo qui.
+Buttons you can feel	Pulsanti che si sentono
+In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	In Controller, Tatto dei pulsanti: la forza della vibrazione, il clic e se vibra anche il gioco.
+New: buttons you can feel	Novità: pulsanti che si sentono
+Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge.	Provali qui. Ognuno ha il suo tatto: uno quando affonda, uno quando torna su, e uno leggero quando il dito sta scivolando fuori dal bordo.
+Choose how it feels	Scegli come sentirli
+It is in Play, in the three dots, and in the menu of each game, in Controller.	È in Gioca, nei tre puntini, e nel menu di ogni gioco, in Controller.
+Light~3	Leggera
+Medium~2	Media
+Strong~2	Forte
+Low~2	Basso
+High~2	Alto
+Previous console	Console precedente
+Next console	Console successiva
+Press, hold, let go, and slide off the edge: each one has its own touch.	Premi, tieni premuto, lascia e scivola fuori dal bordo: ognuno ha il suo tatto.
+This device has no motor to vibrate with. The light around the button and the click still say that it went down.	Questo dispositivo non ha un motore per vibrare. La luce intorno al pulsante e il clic dicono comunque che è sceso.
+Vibration	Vibrazione
+When letting go too	Anche quando lasci
+The button that comes back up is also felt.	Si sente anche il pulsante che torna su.
+The edge of the button	Il bordo del pulsante
+A small tap when the finger is slipping off it.	Un tocco leggero quando il dito sta scivolando via.
+Click sound	Suono del clic
+On some devices the sound comes a little after the finger.	Su alcuni dispositivi il suono arriva un po' dopo il dito.
+The game	Il gioco
+The game shakes too	Vibra anche il gioco
+In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance.	Nei giochi che facevano vibrare il controller: quelli di PlayStation e alcuni di Game Boy, Game Boy Color e Game Boy Advance.
+Buttons to try	Pulsanti da provare
 Six buttons	Sei pulsanti
 For the games that use X, Y and Z, such as the fighting ones.	Per i giochi che usano X, Y e Z, come quelli di lotta.
 Bluetooth controller	Controller Bluetooth
@@ -2691,7 +2720,6 @@ Leave it only on the screen	Lascialo solo sullo schermo
 There is no room for another one. Delete one that you do not use.	Non ce ne sta un altro. Eliminane uno che non usi.
 Now drag it to where you want it.	Ora trascinalo dove vuoi.
 Combo {0}	Combo {0}
-Hold the tablet upright and it has buttons. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tieni il tablet in piedi e ha i pulsanti. Mettilo di lato e il gioco occupa tutto lo schermo. Scegli tu dove va ogni pulsante, e puoi crearne uno che ne preme più di uno.
 New: PlayStation	Novità: PlayStation
 The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Anche i dischi della prima PlayStation girano sullo scaffale: il .cue con il suo .bin, .chd, .pbp o .iso, dalla scheda o dal tuo MEGA. Un gioco con più dischi è una scatola sola.
 This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Questo disco deve uscire dal suo ZIP, e non c'è spazio per lui né sul tablet né sulla scheda.

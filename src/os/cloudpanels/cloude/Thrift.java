@@ -49,6 +49,8 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
   private volatile boolean on, plugged;
   private boolean dark;
   private int level = -1;
+  /** Since when nothing is connected by Bluetooth. */
+  private long alone;
   /** The screen of the app that is in front. */
   private Activity last;
 
@@ -103,7 +105,7 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
         f);
     // The tablet was turned off, or the app closed, with the Wi-Fi asleep.
     if (!dark) wake();
-    lonely();
+    left();
   }
 
   /** Wherever the app can begin, in its main part. */
@@ -213,7 +215,7 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
   public static void playing() {
     if (one == null) return;
     one.back("azulMeu", blue);
-    one.lonely();
+    one.left();
   }
 
   /** Whoever goes to the internet right after the screen is lit gives the Wi-Fi some seconds to arrive. */
@@ -264,14 +266,14 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
         break;
       case BluetoothDevice.ACTION_ACL_DISCONNECTED:
         links.remove(who);
-        lonely();
+        left();
         break;
       case BluetoothAdapter.ACTION_STATE_CHANGED:
         links.clear();
         // Whoever turned it on, from now on it is not for this to bring it back.
         if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_ON) {
           p.edit().remove("azulMeu").apply();
-          lonely();
+          left();
         }
         break;
     }
@@ -337,7 +339,7 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
         break;
       case BLUE:
         if (!yes) back("azulMeu", blue);
-        else lonely();
+        else left();
         break;
     }
   }
@@ -411,7 +413,7 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
       return;
     }
     if (part(app, WIFI) && wifi.on() && wifi.turn(false)) mark("wifiMeu");
-    apart();
+    lonely();
   }
 
   private void mark(String flag) {
@@ -433,16 +435,23 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
     Log.i("duo", "economia: volta " + flag);
   }
 
-  private final Runnable apart = this::apart;
+  private final Runnable lonely = this::lonely;
 
-  /** The Bluetooth, with nothing connected to it for some time. */
-  private void apart() {
-    if (on && !plugged && part(app, BLUE) && blue.on() && !linked() && blue.turn(false)) mark("azulMeu");
+  /** From now on nothing is connected by Bluetooth, or somebody is about to connect something. */
+  private void left() {
+    alone = now();
+    lonely();
   }
 
+  /** The Bluetooth goes when nothing was connected to it for some time. In the dark it is the alarm that comes back to see. */
   private void lonely() {
-    main.removeCallbacks(apart);
-    if (on && part(app, BLUE)) main.postDelayed(apart, ALONE);
+    main.removeCallbacks(lonely);
+    if (!on || plugged || !part(app, BLUE) || !blue.on() || linked()) return;
+    long wait = Math.max(alone + ALONE - now(), looking() ? 60000 : 0);
+    if (wait <= 0) {
+      if (blue.turn(false)) mark("azulMeu");
+    } else if (dark) later(part(app, WIFI) && wifi.on() ? Math.min(NAP, wait) : wait);
+    else main.postDelayed(lonely, wait);
   }
 
   private boolean linked() {
@@ -452,9 +461,19 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
     try {
       // One that calls, one that plays music, and one with buttons: a controller, a keyboard.
       for (int kind : new int[] {1, 2, 4}) if (b.getProfileConnectionState(kind) > 0) return true;
-      return b.isDiscovering();
+      return false;
     } catch (RuntimeException e) {
       return true;
+    }
+  }
+
+  /** Somebody is searching for something to connect. */
+  private static boolean looking() {
+    BluetoothAdapter b = Quick.blue();
+    try {
+      return b != null && b.isDiscovering();
+    } catch (RuntimeException e) {
+      return false;
     }
   }
 

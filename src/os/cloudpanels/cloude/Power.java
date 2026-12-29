@@ -304,9 +304,17 @@ final class Power {
       p.setStyle(Paint.Style.FILL);
       if (!saving && !plugged) return;
       // Over what is full it is dark; over what is empty, light.
-      float side = h * .52f, cx = body / 2, cy = h / 2;
-      boolean over = in + (body - 2 * in) * level / 100f > cx + side * .3f;
-      int ink = over ? 0xff16230b : Ink.LIME;
+      float side = h * .52f, cx = body / 2, cy = h / 2, edge = in + (body - 2 * in) * Math.max(4, level) / 100f;
+      for (int k = 0; k < 2; k++) {
+        c.save();
+        if (k == 0) c.clipRect(0, 0, edge, h);
+        else c.clipRect(edge, 0, w, h);
+        sign(c, cx, cy, side, k == 0 ? 0xff16230b : Ink.LIME);
+        c.restore();
+      }
+    }
+
+    private void sign(Canvas c, float cx, float cy, float side, int ink) {
       if (saving) {
         leaf.tint(ink);
         c.save();
@@ -314,19 +322,19 @@ final class Power {
         c.scale(side / leaf.getIntrinsicWidth(), side / leaf.getIntrinsicHeight());
         leaf.draw(c);
         c.restore();
-      } else {
-        bolt.reset();
-        float u = side / 24;
-        bolt.moveTo(cx + 2 * u, cy - 12 * u);
-        bolt.lineTo(cx - 7.5f * u, cy + 1.5f * u);
-        bolt.lineTo(cx - .8f * u, cy + 1.5f * u);
-        bolt.lineTo(cx - 2 * u, cy + 12 * u);
-        bolt.lineTo(cx + 7.5f * u, cy - 1.8f * u);
-        bolt.lineTo(cx + .8f * u, cy - 1.8f * u);
-        bolt.close();
-        p.setColor(ink);
-        c.drawPath(bolt, p);
+        return;
       }
+      float u = side / 24;
+      bolt.reset();
+      bolt.moveTo(cx + 2 * u, cy - 12 * u);
+      bolt.lineTo(cx - 7.5f * u, cy + 1.5f * u);
+      bolt.lineTo(cx - .8f * u, cy + 1.5f * u);
+      bolt.lineTo(cx - 2 * u, cy + 12 * u);
+      bolt.lineTo(cx + 7.5f * u, cy - 1.8f * u);
+      bolt.lineTo(cx + .8f * u, cy - 1.8f * u);
+      bolt.close();
+      p.setColor(ink);
+      c.drawPath(bolt, p);
     }
   }
 }

@@ -111,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria')):
+    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria', 'Novo: botões que você sente')):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
@@ -155,6 +155,28 @@ def _():
     tecla(4, 4)
 
 
+@mao.passo('publicado: a economia de bateria baixa a luz, e devolve')
+def _():
+    for _ in range(4):
+        if acha('Ajustes', exato=True) and acha('Desenhar', exato=True):
+            break
+        tecla(4, 5)
+    sh('settings put system screen_brightness_mode 0; settings put system screen_brightness 200')
+    toca('Ajustes', S, exato=True, depois=5)
+    espera('Tela e som', S)
+    toca_rolando('Economia de bateria', exato=True, depois=5)
+    espera('Automática', S, exato=True)
+    toca('Ligada', S, exato=True, depois=6)
+    n = int(sh('settings get system screen_brightness'))
+    foto('pub-bateria')
+    toca('Desligada', S, exato=True, depois=6)
+    depois = int(sh('settings get system screen_brightness'))
+    assert 40 < n < 110 and depois == 200, (n, depois)
+    tecla(4, 4)
+    tecla(4, 4)
+    return f'luz 200 → {n} → {depois}'
+
+
 @mao.passo('publicado: o arquivo baixado agora é o mesmo que o app instalou')
 def _():
     import hashlib
@@ -180,7 +202,11 @@ def _():
     escreve('esta conta nao existe')
     t = time.time()
     tecla(66, 1)
-    espera('respondendo sozinho', S)
+    # Quase sempre o MEGA pede a verificação antes de responder. Às vezes responde na hora.
+    fim = time.time() + S
+    while not re.search('respondendo sozinho|não conferem', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(1)
     foto('pub-mega-espera')
     espera('não conferem', 1700)  # A verificação, com cada instrução traduzida, demora muito mais do que no tablet.
     foto('pub-mega')
