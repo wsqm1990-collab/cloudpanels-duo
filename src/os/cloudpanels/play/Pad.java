@@ -312,16 +312,20 @@ final class Pad extends View {
     felt(held, lean, slips, e.getEventTime());
     for (Layout.Key b : held) if (b.act != 0 && !down.contains(b)) ear.act(b.act, true);
     for (Layout.Key b : down) if (b.act != 0 && !held.contains(b)) ear.act(b.act, false);
-    boolean changed = lean != cross || !held.equals(down);
+    for (Layout.Key b : layout.keys) if (b.kind == Layout.CROSS ? lean != cross : held.contains(b) != down.contains(b)) stain(b);
     bits = now;
     made = many;
     cross = lean;
-    if (changed) {
-      down.clear();
-      down.addAll(held);
-      invalidate();
-    }
+    down.clear();
+    down.addAll(held);
     return true;
+  }
+
+  /** Only the place of this one is painted again, with the light around it: the chip has the picture of the game to paint too. */
+  private void stain(Layout.Key b) {
+    RectF q = place(b);
+    float out = Skin.GLOW * u() + 3;
+    invalidate((int) (q.left - out), (int) (q.top - out), (int) (q.right + out) + 1, (int) (q.bottom + out) + 1);
   }
 
   /** One thing at a time for the thumbs: what goes down comes before what comes back, and the edge is the last. */

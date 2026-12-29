@@ -4,7 +4,7 @@ videogame; a força, o clique e o jogo que treme também; e como os botões fica
 (tests/android/Motor.java): anota o que lhe pediram."""
 import mao
 from mao import *
-from jogos import CASA, SD, Fisico, abre_jogo, agora, arquivos, continua, discos, estante, jogando, pausa, sai, topo
+from jogos import SD, Fisico, abre_jogo, agora, arquivos, continua, estante, jogando, muda, pausa, processo, sai, topo
 from tranca import comeco
 
 CADERNO = f'/data/data/{PKG}/files/toques.txt'
@@ -50,7 +50,7 @@ def tira():
     p = espera('Botões para experimentar', exato=True)
     x1, y1, x2, y2 = p[2:6]
     s = min((x2 - x1) / 552, (y2 - y1) / 216)
-    return (round(x1 + 112 * s), p[1]), lambda n: (round(x2 - ((67 if n == 1 else 135 if n == 3 else 112) * .84 + 24) * s), p[1]), s * .84
+    return (round(x1 + 106 * s), p[1]), lambda n: (round(x2 - ((67 if n == 1 else 135 if n == 3 else 112) * .78 + 24) * s), p[1]), s * .78
 
 
 def primeiro(n):
@@ -159,9 +159,13 @@ def passos(passo):
     def _():
         rola()
         foto('toque-pagina-embaixo')
+        soa = lambda: len(re.findall(rf'(?m)^.*\b{processo("")[0]}\b.*\b44100\b.*$', sh('dumpsys media.audio_flinger')))
+        antes = soa()
         toca('Baixo', exato=True, depois=1.5)
         assert len([x for x in arquivos(f'/data/data/{PKG}/cache') if x.startswith('clique-')]) == 2, arquivos(f'/data/data/{PKG}/cache')
         toca('Alto', exato=True, depois=1.2)
+        open(f'{OUT}/som.txt', 'w').write(sh('dumpsys media.audio_flinger'))
+        assert soa() > antes, 'o clique não chegou ao som do Android'
         foto('toque-clique')
         toca_rolando('O jogo também treme', exato=True)
         apaga()
@@ -174,7 +178,8 @@ def passos(passo):
         x = sh(f'cat /data/data/{PKG}/shared_prefs/toque.xml')
         assert '<int name="clique" value="2"' in x and '<boolean name="jogo" value="true"' in x, x
         fecha()
-        assert 'SoundPool' not in ''.join(l for l in open(f'{OUT}/logcat.txt', errors='replace') if ' E/' in l), 'o som de clique não abriu'
+        erro = [l for l in open(f'{OUT}/logcat.txt', errors='replace') if 'clique' in l]
+        assert not erro, erro
         # Quem tinha desligado a vibração antes desta versão continua com ela desligada.
         sh(f'rm /data/data/{PKG}/shared_prefs/toque.xml')
         c = f'/data/data/{PKG}/shared_prefs/controles.xml'
@@ -237,7 +242,7 @@ def passos(passo):
             b = agora()
             dedos((0, 'L', 2, [(0, 212, 766, 16), (1, *A, 16), (2, *R, 16)]), d(80, 'L', (212, 766), A, i=1), d(160, 'U', (212, 766)))
             for nome, caixa in (('direcional', (255, 700, 285, 830)), ('A', (548, 740, 582, 800)), ('R', (450, 510, 565, 524))):
-                assert muda_(a, b, caixa) > .1, f'{m}: nada mudou em volta do {nome}'
+                assert muda(a, b, caixa) > .1, f'{m}: nada mudou em volta do {nome}'
         gira(1)
         time.sleep(1)
         # Deitado, o direcional está em (132, 393) e o A, à direita dele.
@@ -355,11 +360,6 @@ def passos(passo):
             tecla(4, .5)
             sai()
         return '; '.join(r)
-
-
-def muda_(a, b, caixa):
-    from jogos import muda
-    return muda(a, b, caixa)
 
 
 def sai_do_menu():

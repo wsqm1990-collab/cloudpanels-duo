@@ -226,12 +226,12 @@ final class Layout {
     l.keys.clear();
     float s = Math.min(w / TRIAL_WIDE, h / TRIAL_HIGH), y = h / 2;
     Machine.Knob[] f = m.face(false), up = m.shoulders(), mid = m.middle(false);
-    float half = (f.length == 1 ? 67 : f.length == 3 ? 135 : 112) * .84f, right = w - (half + 24) * s;
-    l.put(new Key("cruz", CROSS, "", null, 0, 0), 112 * s, y, 172 * s);
-    l.face(right, y, .84f * s);
-    float from = 204 * s, to = right - (half + 8) * s, x = (from + to) / 2, room = Math.min(150 * s, to - from);
+    float half = (f.length == 1 ? 67 : f.length == 3 ? 135 : 112) * .78f, right = w - (half + 24) * s;
+    l.put(new Key("cruz", CROSS, "", null, 0, 0), 106 * s, y, 160 * s);
+    l.face(right, y, .78f * s);
+    float from = 194 * s, to = right - (half + 6) * s, x = (from + to) / 2, room = Math.min(170 * s, to - from);
     boolean two = up.length > 0;
-    if (two) for (int i = 0; i < 2; i++) l.put(new Key("o" + i, PILL, up[i].name, null, 1 << up[i].bit, 0), x + (i - .5f) * room / 2, y - 66 * s, room / 2 - 5 * s);
+    if (two) for (int i = 0; i < 2; i++) l.put(new Key("o" + i, PILL, up[i].name, null, 1 << up[i].bit, 0), x + (i - .5f) * room / 2, y - 68 * s, room / 2 - 5 * s);
     Machine.Knob start = mid[mid.length - 1];
     l.put(new Key("m0", PILL, start.name, null, 1 << start.bit, 0), x, y - (two ? 14 : 40) * s, Math.min(room, 104 * s));
     Combo c = Combo.fresh();

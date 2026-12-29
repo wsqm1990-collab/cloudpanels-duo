@@ -160,7 +160,7 @@ int main(int c, char **v) {
     int bons = 0, tem = back_count();
     for (int i = 198; i >= 0 && back_pop(m2); i--) bons += host_sum(m2, n) == somas[i];
     printf("  voltar no tempo: %d momentos guardados, %d iguais (%.2f ms por momento, com o jogo)\n", tem, bons, g * 5);
-    falhas += bons != tem || tem < 20;
+    falhas += bons != tem || (tem < 20 && n < 2 << 20); /* Os de disco não cabem muitas vezes, e neles o app não volta no tempo. */
     back_stop();
   }
   host_reset();
