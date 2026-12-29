@@ -8,15 +8,16 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.zip.*;
+import os.cloudpanels.cloude.T;
 import os.cloudpanels.cloude.Thrift;
 import os.cloudpanels.reader.Posters;
 
 /**
  * The real covers: finds out which game each file is, brings the picture of its box from the public collection, once, and keeps
- * it here. One at a time and away from the screen; only over Wi-Fi.
+ * it here. One at a time and away from the screen; only over Wi-Fi, unless he asks.
  */
 final class Faces {
-  /** Told on the main thread. id: the game that has another face. */
+  /** Told on the main thread. id: the game that has another face. Null: the search went on, or ended. */
   interface Ear {
     void face(String id);
   }
@@ -43,7 +44,7 @@ final class Faces {
   /** Why it stopped before the end. Null: it did not. */
   volatile Throwable trouble;
   /** What came to the shelf while it was looking. Only on the main thread. */
-  private List<Game> later;
+  private Set<Game> later;
   private boolean askedLater;
 
   private Faces(Context c) {
@@ -90,18 +91,20 @@ final class Faces {
   private boolean missing(Game g, boolean again) {
     if (g.gone || g.box(c).isFile()) return false;
     String s = p.getString(g.id, "");
-    if (s.equals(OWN) || g.free && ours(g) == null) return false;
-    return !s.startsWith(NONE) || again || System.currentTimeMillis() / 86400000L - Long.parseLong(s.substring(1)) > DAYS;
+    // He had put a moment of the game on it, before there were covers: it stays.
+    if (s.equals(OWN) || s.isEmpty() && g.chosen || g.free && ours(g) == null) return false;
+    return !s.startsWith(NONE) || again || Math.abs(System.currentTimeMillis() / 86400000L - Long.parseLong(s.substring(1))) > DAYS;
   }
 
-  /** Those that have none. asked: he wants it now, whatever the battery. */
-  void look(List<Game> games, boolean asked) {
+  /** Those that have none. asked: he wants it now, whatever the battery and the connection. */
+  void look(Collection<Game> games, boolean asked) {
     if (busy) {
-      later = games;
+      if (later == null) later = new LinkedHashSet<>();
+      later.addAll(games);
       askedLater |= asked;
       return;
     }
-    if (!asked && (!on() || Thrift.quiet(c)) || !Posters.ready(c)) return;
+    if (!asked && (!on() || Thrift.quiet(c)) || !net(asked)) return;
     List<Game> l = new ArrayList<>();
     for (Game g : games) if (missing(g, asked)) l.add(g);
     if (l.isEmpty()) return;
@@ -117,7 +120,7 @@ final class Faces {
       private int bad;
 
       public void run() {
-        if (stop || bad > 2 || !left.hasNext() || !Posters.ready(c)) {
+        if (stop || bad > 2 || !left.hasNext() || !net(asked)) {
           covers = null;
           list = "";
           main.post(Faces.this::ended);
@@ -134,23 +137,52 @@ final class Faces {
           bad++;
         }
         done++;
+        told(null);
         work.execute(this);
       }
     });
   }
 
+  private boolean net(boolean asked) {
+    return asked ? Posters.online(c) : Posters.ready(c);
+  }
+
   private void ended() {
     busy = false;
-    List<Game> l = later;
+    Set<Game> l = later;
     boolean asked = askedLater;
     later = null;
     askedLater = false;
     if (l != null) look(l, asked);
+    if (ear != null) ear.face(null);
+  }
+
+  /** A game begins: the tablet is all its own. The rest comes when he is back on the shelf. */
+  void hush() {
+    stop = true;
+    later = null;
+    askedLater = false;
+  }
+
+  /** The shelf is not in sight: what is only good to look with does not need to be here. */
+  void rest() {
+    work.execute(() -> {
+      if (busy) return;
+      covers = null;
+      list = "";
+    });
+  }
+
+  /** It left the shelf, with everything. */
+  void forget(Game g) {
+    g.box(c).delete();
+    p.edit().remove(g.id).apply();
   }
 
   private void find(Game g) throws Exception {
     for (String at : which(g)) {
-      byte[] b = Posters.cover(at.substring(0, at.indexOf('/')), at.substring(at.indexOf('/') + 1));
+      byte[] b = Games.read(seen(at));
+      if (b == null) b = Posters.cover(at.substring(0, at.indexOf('/')), at.substring(at.indexOf('/') + 1));
       if (b == null || !keep(g, b)) continue;
       p.edit().putString(g.id, HAS + at).apply();
       told(g.id);
@@ -381,9 +413,14 @@ final class Faces {
     });
   }
 
+  /** Where the ones that he looked at stay for a while. */
+  private File seen(String place) {
+    return new File(c.getCacheDir(), "capas/" + Game.hash(place) + ".png");
+  }
+
   /** From here, when it was already seen. */
   private byte[] bytes(String place) throws Exception {
-    File f = new File(c.getCacheDir(), "capas/" + Game.hash(place) + ".png");
+    File f = seen(place);
     byte[] b = Games.read(f);
     if (b != null) return b;
     b = Posters.cover(place.substring(0, place.indexOf('/')), place.substring(place.indexOf('/') + 1));
@@ -425,15 +462,26 @@ final class Faces {
     });
   }
 
+  /** Whether it can choose without the internet. */
+  boolean here(Game g) {
+    return HERE.contains(g.path);
+  }
+
   /** As if it had just come to the shelf. */
-  void again(Game g, List<Game> games) {
+  void again(Game g) {
+    g.chosen = false;
     p.edit().remove(g.id).apply();
     work.execute(() -> {
       g.box(c).delete();
       dress(g);
       told(g.id);
     });
-    main.postDelayed(() -> look(games, true), 200);
+    main.postDelayed(() -> look(Collections.singleton(g), true), 200);
+  }
+
+  /** While it looks: which one it is at. */
+  String how() {
+    return T.s("Looking for the covers: {0} of {1}…", Math.min(all, done + 1), all);
   }
 
   /** How many games have their real cover. */

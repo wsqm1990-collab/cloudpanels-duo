@@ -2814,3 +2814,6 @@ Let the app choose	Laisser l'app choisir
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La collection n'a pas de jaquette à ce nom. Essayez-en un autre, plus court, en anglais ou tel qu'il est écrit sur la boîte.
 This picture did not open.	Cette image ne s'est pas ouverte.
 {0}, no games yet	{0}, pas encore de jeux
+Use mobile data?	Utiliser les données mobiles ?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	La tablette n'est pas en Wi-Fi. Chaque jaquette fait jusqu'à 1 Mo.
+Use it	Les utiliser

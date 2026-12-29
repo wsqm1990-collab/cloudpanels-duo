@@ -6,7 +6,7 @@ import shutil, zipfile
 from PIL import Image, ImageDraw, ImageFont
 import mao
 from mao import *
-from jogos import CASA, SD, abre_jogo, agora, arquivos, cores, discos, estante, muda, na_estante, sai, topo
+from jogos import CASA, SD, abre_jogo, agora, arquivos, discos, estante, na_estante, pausa, sai, topo
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 COLECAO = '/tmp/capas'
@@ -80,11 +80,16 @@ def esquece():
     mesa(clear=True)
 
 
+vista = []
+
+
 def folha_do_jogo(nome):
     topo()
     p = na_estante(nome)
     sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
     time.sleep(.8)
+    if nome == 'Tanglewood PT-BR' and not vista:
+        vista.append(foto('capas-um-jogo'))
     toca_rolando('Trocar a capa', exato=True, depois=1.5)
 
 
@@ -176,6 +181,11 @@ def passos(passo):
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         espera('As Torres Antigas', 40, exato=True)
+        try:
+            espera('Buscando as capas: ', 12)  # O andamento, ao lado de Todos.
+            foto('capas-andamento')
+        except AssertionError:
+            assert len(caixas()) > 12, 'nem o andamento nem as capas'  # Já acabou.
         time.sleep(1)
         assert len(json.loads(sh(f'cat {CASA}/estante.json'))) == 22, sh(f'cat {CASA}/estante.json')[:1500]
         assert chegam(15) == 15, (caixas(), pedidos())
@@ -253,6 +263,46 @@ def passos(passo):
         foto('capas-a-minha')
         assert c[0] > 120 and c[2] < 110, c
         return str(c)
+
+    @passo('capas: um momento do jogo, posto no cartucho por ele, fica no lugar da capa', 'caixas')
+    def _():
+        mesa(clear=True)
+        antes = len(caixas())
+        topo()
+        abre_jogo('Miniplanets')
+        time.sleep(3)
+        pausa()
+        toca_rolando('Foto', exato=True, depois=1.5)
+        toca('Usar no cartucho', exato=True, depois=2)
+        sai()
+        assert len(caixas()) == antes - 1, caixas()
+        topo()
+        foto('capas-momento-no-cartucho')
+        fecha()
+        estante()
+        time.sleep(6)
+        assert not pedidos(), pedidos()
+        # Quem já tinha posto um momento antes desta versão também não o perde: o app não busca a capa desse.
+        fecha()
+        f = f'{CASA}/estante.json'
+        v = json.loads(sh(f'cat {f}'))
+        for x in v:
+            if x['p'].endswith('shock-lobster.gb'):
+                x['capa'], quem = True, x['id']
+        open('/tmp/estante.json', 'w').write(json.dumps(v))
+        adb('push', '/tmp/estante.json', '/data/local/tmp/estante.json')
+        sh(f'cat /data/local/tmp/estante.json > {f}; rm {CASA}/capas/{quem}-caixa.jpg')
+        c = f'/data/data/{PKG}/shared_prefs/capas.xml'
+        open('/tmp/capas.xml', 'w').write('\n'.join(l for l in sh(f'cat {c}').split('\n') if quem not in l) + '\n')
+        adb('push', '/tmp/capas.xml', '/data/local/tmp/capas.xml')
+        sh(f'cat /data/local/tmp/capas.xml > {c}')
+        mesa(clear=True)
+        estante()
+        time.sleep(6)
+        assert not pedidos(), pedidos()
+        folha_do_jogo('Shock Lobster')
+        toca_rolando('Deixar o app escolher', exato=True, depois=4)
+        assert [x[1] for x in pedidos()] == [f'{GB}/Shock Lobster (World).png'], pedidos()
 
     @passo('capas: a coleção que não responde, a segunda que entrega, e nada sai quando está desligada', 'caixas')
     def _():

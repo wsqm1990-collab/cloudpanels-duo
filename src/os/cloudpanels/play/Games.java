@@ -242,7 +242,7 @@ public final class Games {
       if (!everything) return;
       wipe(g.folder(app));
       g.cover(app).delete();
-      g.box(app).delete();
+      Faces.of(app).forget(g);
     });
   }
 

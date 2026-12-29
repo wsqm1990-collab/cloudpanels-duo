@@ -933,18 +933,36 @@ def main():
         toca('Pular', exato=True, depois=1)
         espera('Adicionar jogos')
         casa = f'/data/data/{PKG}/files/jogos/capas'
+        caixas = lambda: sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split())
+        time.sleep(8)
+        # O emulador diz que a internet dele é a do chip: sozinho, o app não a gasta. Se ele pedir, pergunta antes.
+        assert caixas() == 1, sh(f'ls -l {casa}')
+        toca('Mais opções', exato=True, depois=.8)
+        toca('Capas dos jogos', exato=True, depois=1)
+        toca('Buscar agora', exato=True, depois=1)
+        espera('Usar a internet do chip?', exato=True)
+        foto('capas-pelo-chip')
+        toca('Usar', exato=True, depois=1)
         fim = time.time() + 90
-        while sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split()) < 6:
+        while caixas() < 6:
             assert time.time() < fim, sh(f'ls -l {casa}') + ' '.join(l for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l)[-900:]
             time.sleep(2)
-        time.sleep(2)
+        time.sleep(1)
+        espera('Capas verdadeiras na estante: 6 de 12.')
+        foto('capas-pagina-de-verdade')
+        tecla(4, 1)
         foto('capas-da-internet')
         rola(2)
         foto('capas-da-internet-embaixo')
-        toca('Mais opções', exato=True, depois=.8)
-        toca('Capas dos jogos', exato=True, depois=1)
-        espera('Capas verdadeiras na estante: 6 de 12.')
-        foto('capas-pagina-de-verdade')
+        for _ in range(3):
+            sh('input swipe 300 330 300 900 160')
+            time.sleep(.4)
+        p = acha_rolando('Miniplanets', exato=True)
+        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
+        time.sleep(1.2)
+        foto('capas-folha-de-verdade')
+        toca_rolando('Trocar a capa', exato=True, depois=8)
+        foto('capas-trocar-de-verdade')
         tecla(4)
         sem_queda()
         ruins = {l.split('capas, lugar ')[1].strip()[:160] for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l}

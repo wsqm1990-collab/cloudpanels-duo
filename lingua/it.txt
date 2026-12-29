@@ -2814,3 +2814,6 @@ Let the app choose	Lascia scegliere all'app
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La raccolta non ha copertine con questo nome. Provane un altro, più corto, in inglese o come è scritto sulla scatola.
 This picture did not open.	Questa immagine non si è aperta.
 {0}, no games yet	{0}, ancora senza giochi
+Use mobile data?	Usare i dati mobili?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	Il tablet non è collegato al Wi-Fi. Ogni copertina pesa fino a 1 MB.
+Use it	Usali

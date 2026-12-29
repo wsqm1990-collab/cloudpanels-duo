@@ -2814,3 +2814,6 @@ Let the app choose	Dejar que elija la app
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La colección no tiene carátulas con ese nombre. Prueba otro, más corto, en inglés o como está escrito en la caja.
 This picture did not open.	Esta imagen no se abrió.
 {0}, no games yet	{0}, aún sin juegos
+Use mobile data?	¿Usar los datos móviles?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	La tableta no está en el Wi-Fi. Cada carátula ocupa hasta 1 MB.
+Use it	Usarlos

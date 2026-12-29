@@ -2756,3 +2756,6 @@ Let the app choose	Deixar o app escolher
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	A coleção não tem capa com esse nome. Tente outro, mais curto, em inglês ou como está escrito na caixa.
 This picture did not open.	Esta imagem não abriu.
 {0}, no games yet	{0}, ainda sem jogos
+Use mobile data?	Usar a internet do chip?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	O tablet não está no Wi-Fi. Cada capa tem até 1 MB.
+Use it	Usar
