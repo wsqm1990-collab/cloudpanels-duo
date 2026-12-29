@@ -2530,11 +2530,7 @@ What it is made of	De que ele é feito
 On the screen	Na tela
 Strength over the picture	Força sobre a imagem
 Feel of the buttons	Toque dos botões
-Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe o lugar de cada botão, e pode criar um que aperta vários.
-Controller that shakes	Controle que treme
-Only for this game. If the cross does not respond well in it, turn this off.	Só para este jogo. Se o direcional não responder bem nele, desligue aqui.
 The cross is also the stick	O direcional vale como analógico
-Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross.	Só para este jogo. Para os que pedem o controle com analógicos, ou em que ninguém anda com o direcional.
 Buttons you can feel	Botões que você sente
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Em Controle, Toque dos botões: a força da vibração, o clique, e se o jogo também treme.
 New: buttons you can feel	Novo: botões que você sente
@@ -2815,7 +2811,7 @@ Use this controller	Usar este controle
 Ask for a change	Pedir uma mudança
 stays	fica ligado
 Run	Correr
-Push the stick all the way.	Empurre a alavanca até o fim.
+Push the stick all the way.	Empurre o analógico até o fim.
 Delete this controller	Apagar este controle
 Delete this controller?	Apagar este controle?
 This game goes back to the buttons with the letters of the console.	Este jogo volta aos botões com as letras do videogame.
@@ -2833,7 +2829,7 @@ You touch where your thumbs rest, and the buttons go around them.	Você toca ond
 Names on the buttons	Nomes nos botões
 Until I learn	Até eu aprender
 Never	Nunca
-The stick comes to the finger	A alavanca vem até o dedo
+The stick comes to the finger	O analógico vem até o dedo
 It appears where the left thumb touches. Turned off, it stays still in its place.	Ela aparece onde o polegar esquerdo toca. Desligada, fica parada no lugar dela.
 Floating in all the games	Flutuantes em todos os jogos
 Also in the ones that you open from now on.	Também nos que você abrir daqui para a frente.
@@ -2843,23 +2839,20 @@ The AI knows a little of this game: try it before you keep it.	A IA conhece um p
 The AI does not know this game: this is a guess by the picture and by the kind of game.	A IA não conhece este jogo: isto é um palpite pela imagem e pelo tipo de jogo.
 The AI answered without any button that this console has. Try again, or write the name of the game better.	A IA respondeu sem nenhum botão que este videogame tenha. Tente de novo, ou escreva melhor o nome do jogo.
 The tablet ran out of memory for this. Close the game, open it again and try once more.	Faltou memória no tablet para isto. Feche o jogo, abra de novo e tente outra vez.
-Stick	Alavanca
+Stick	Analógico
 New: buttons made for each game	Novo: botões feitos para cada jogo
 The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs.	A IA descobre qual é o jogo e faz botões que mostram o que cada um faz, em volta dos seus polegares. Os jogos livres que vieram no app já têm os deles.
 Open a game, and in its menu tap Controller.	Abra um jogo e, no menu dele, toque em Controle.
 Buttons made for each game	Botões feitos para cada jogo
 Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Em vez de A e B, um pulo, uma espada, uma porta. Peça um controle à IA, e ela põe o que você faz em cada jogo em volta dos polegares, por cima da imagem. No menu do jogo, toque em Controle.
 Attack	Atacar
-Hits. With the stick, hits in other ways	Bate. Com a alavanca, bate de outros jeitos
 Jump	Pular
 Jumps, and jumps again in the air	Pula, e pula de novo no ar
 Special	Especial
-A special move. With the stick, other ones	Um golpe especial. Com a alavanca, outros
 Defend	Defender
 Holds the blows for as long as it is down	Segura os golpes enquanto estiver apertado
 Begin	Começar
 Goes on in the menus	Segue em frente nos menus
-In this game he only walks: everything is done with the stick.	Neste jogo ele só anda: tudo se faz com a alavanca.
 Begins the game	Começa o jogo
 Shoot	Atirar
 Shoots for as long as it is down	Atira enquanto estiver apertado
@@ -2870,17 +2863,14 @@ Stops the game, and goes on	Para o jogo, e continua
 Hits with the broom	Bate com a vassoura
 Magic	Magia
 Another attack, worth more points	Outro ataque, que vale mais pontos
-He runs until he hits a wall: everything is done with the stick.	Ele corre até bater na parede: tudo se faz com a alavanca.
 Swap	Trocar
 In the towers with two heroes, changes to the other	Nas torres com dois heróis, troca para o outro
 Restart	Recomeçar
 Begins this tower again	Recomeça esta torre
-The ship shoots by itself: you only aim it, with the stick.	A nave atira sozinha: você só mira, com a alavanca.
 Leaves the demonstration and begins	Sai da demonstração e começa
 Missile	Míssil
 Fires, when the A bar is full	Dispara, quando a barra A está cheia
 The power of the car, when the S bar is full	O poder do carro, quando a barra S está cheia
-The stick chooses the pair of powers.	A alavanca escolhe a dupla de poderes.
 Power 1	Poder 1
 The first power of the pair. In the menus, chooses	O primeiro poder da dupla. Nos menus, escolhe
 Power 2	Poder 2
@@ -2889,16 +2879,41 @@ Shows what each power does	Mostra o que cada poder faz
 Begins the battle, and stops it in the middle	Começa a batalha, e pausa no meio dela
 She jumps by herself when she lands on somebody.	Ela pula sozinha quando cai em cima de alguém.
 Dash	Impulso
-Flies to where the stick points	Dispara para onde a alavanca aponta
 Fly	Voar
 Goes up, while there is energy	Sobe, enquanto houver energia
 Hat	Chapéu
 Throws the hat. Once more, and he flies to it	Joga o chapéu. Mais uma vez, e ele voa até lá
-Push the numbers with the stick: two that are the same become one.	Empurre os números com a alavanca: dois iguais viram um só.
 Begins a new game	Começa uma partida nova
 Players	Jogadores
 One player or two	Um jogador ou dois
 Begins again	Começa de novo
-Controller: stick on the left; on the right,	Controle: alavanca à esquerda; à direita,
+Controller: stick on the left; on the right,	Controle: analógico à esquerda; à direita,
 Where do your thumbs rest?	Onde os seus polegares descansam?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Segure o tablet do jeito que você joga, em pé ou deitado, e toque onde cada polegar cai. Os botões se arrumam em volta deles. É uma vez só.
+New: drawn buttons, and you choose how to walk	Novo: botões desenhados, e você escolhe como andar
+The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Os botões feitos para cada jogo agora são desenhos coloridos. E para andar você escolhe em cada jogo: o direcional, o analógico parado no lugar, ou os dois. No PlayStation ele é de verdade: empurre pouco para ir devagar.
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe como andar, com o direcional, o analógico ou os dois, e o lugar de cada botão.
+To walk	Para andar
+Both	Os dois
+With the cross, it has a button of its own.	Com o direcional, tem um botão só para isso.
+Swap the large one and the small one	Trocar o grande pelo pequeno
+Walk like this in all the games	Andar assim em todos os jogos
+This game uses the analog stick: push it a little to go slowly, and all the way to run.	Este jogo usa o analógico: empurre pouco para ir devagar, e até o fim para correr.
+Turn the analog on	Ligar o analógico
+As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off.	Como faz o botão ANALOG do controle, só neste jogo. Alguns só ouvem o analógico depois disso. Se o jogo parar de responder, desligue.
+Only for this game. For the ones where nobody walks with the cross.	Só para este jogo. Para os que não andam com o direcional.
+DualShock controller	Controle DualShock
+With analog and vibration, only in this game. If the cross does not respond well in it, turn this off.	Com analógico e vibração, só neste jogo. Se o direcional não responder bem nele, desligue.
+This game uses the analog stick. It is in the menu, in Controller.	Este jogo usa o analógico. Ele está no menu, em Controle.
+Controller: cross and stick on the left, buttons on the right, menu in the middle	Controle: direcional e analógico à esquerda, botões à direita, menu no meio
+Controller: stick on the left, buttons on the right, menu in the middle	Controle: analógico à esquerda, botões à direita, menu no meio
+Controller: cross and stick on the left; on the right,	Controle: direcional e analógico à esquerda; à direita,
+Controller: cross on the left; on the right,	Controle: direcional à esquerda; à direita,
+Hits. With a direction, hits in other ways	Bate. Com uma direção, bate de outros jeitos
+A special move. With a direction, other ones	Um golpe especial. Com uma direção, outros
+In this game he only walks: everything is done with the left thumb.	Neste jogo ele só anda: tudo se faz com o polegar esquerdo.
+He runs until he hits a wall: everything is done with the left thumb.	Ele corre até bater na parede: tudo se faz com o polegar esquerdo.
+The ship shoots by itself: you only aim it, with the left thumb.	A nave atira sozinha: você só mira, com o polegar esquerdo.
+Left and right choose the pair of powers.	Esquerda e direita escolhem a dupla de poderes.
+Flies to where you point	Dispara para onde você aponta
+Push the numbers to one side: two that are the same become one.	Empurre os números para um lado: dois iguais viram um só.

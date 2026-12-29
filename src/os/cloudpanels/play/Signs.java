@@ -1,6 +1,9 @@
 package os.cloudpanels.play;
 
+import android.content.res.AssetManager;
 import android.graphics.*;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
 
@@ -13,7 +16,29 @@ final class Signs {
   private static final Map<String, String[]> ALL = new LinkedHashMap<>();
   private static final Map<String, Path[]> made = new HashMap<>();
 
+  /** Where the painted ones are, and the ones that were already asked for. */
+  private static AssetManager from;
+  private static final Map<String, Bitmap> painted = new HashMap<>();
+
   private Signs() {}
+
+  static void from(AssetManager a) {
+    from = a;
+  }
+
+  /** The painted one: a square, with nothing behind it. Null: there is only the plain one, that is drawn here. */
+  static Bitmap picture(String name) {
+    if (from == null || !ALL.containsKey(name)) return null;
+    if (painted.containsKey(name)) return painted.get(name);
+    Bitmap b = null;
+    try (InputStream in = from.open("sinais/" + name + ".webp")) {
+      b = BitmapFactory.decodeStream(in);
+    } catch (IOException none) {
+      // Not every one of them was painted.
+    }
+    painted.put(name, b);
+    return b;
+  }
 
   private static void s(String name, String full, String line) {
     ALL.put(name, new String[] {full, line});
@@ -123,6 +148,22 @@ final class Signs {
     s("pause", "M11 7H20V41H11ZM28 7H37V41H28Z", "");
     s("select", "M5.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM19.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM33.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z", "");
   }
+
+  /** The painted one, in the middle of x, y and as large as side. False: it was not painted. */
+  static boolean paint(Canvas c, String name, float x, float y, float side, Paint p) {
+    Bitmap b = picture(name);
+    if (b == null) return false;
+    // Made smaller by halves: in one go, the thin lines would be lost between one dot and the next.
+    if (side < b.getWidth() * .56f) {
+      Bitmap h = halves.get(name);
+      if (h == null) halves.put(name, h = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true));
+      b = h;
+    }
+    c.drawBitmap(b, null, new RectF(x - side / 2, y - side / 2, x + side / 2, y + side / 2), p);
+    return true;
+  }
+
+  private static final Map<String, Bitmap> halves = new HashMap<>();
 
   static boolean has(String name) {
     return ALL.containsKey(name);

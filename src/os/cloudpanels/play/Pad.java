@@ -37,7 +37,10 @@ final class Pad extends View {
   /** How the ones that float are painted. */
   private Glass air = new Glass(Plan.PLAIN);
   Lean leans;
-  /** The game listens to how far it leans: the cross, that is all or nothing, is only pressed along with it when it is all the way there. */
+  /**
+   * The game listens to how far it leans, and not only to the cross. Then the cross, that is all or nothing, is only pressed along with
+   * it when it is all the way there; and never when there is a cross on the screen too.
+   */
   boolean gentle;
   private Bitmap body;
   private final Map<Layout.Key, Bitmap[]> pics = new IdentityHashMap<>();
@@ -47,10 +50,14 @@ final class Pad extends View {
   private final Layout.Key[] owner = new Layout.Key[10];
   /** The fingers that are already past the edge, one bit each: it is felt once, on the way out. */
   private int out;
+  /** The last finger that came to the cross: with two on it, this is the one that counts, and never two sides that are opposite. */
+  private int lead = -1;
   /** Since when the cross is down, and when the thumb last went from one side of it to another. */
   private long leaning, leaned;
   private final Set<Layout.Key> down = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
-  private int cross, bits, made;
+  /** To where the cross is pressed, and to where the stick leans. */
+  private int cross, tilt;
+  private int bits, made;
   /** How much the buttons show, from 0 to 1, when they are over the picture. */
   private float strength = .62f;
   private boolean hidden;
@@ -65,7 +72,7 @@ final class Pad extends View {
   /** After so many, the drawing is enough. */
   static final int LEARNED = 6;
   /** The stick stays where it is drawn, and does not come to the finger. */
-  boolean still;
+  boolean still = true;
   /** The ones that stay down by themselves until they are touched again. */
   private final Set<Layout.Key> stuck = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
   /** Where the stick is now, how far it leans, and whether it is all the way there. */
@@ -314,18 +321,23 @@ final class Pad extends View {
     boolean held = bench == null && cornered(), four = layout.plan != null && layout.plan.four, run = held && rim && layout.plan != null && layout.plan.far != 0;
     RectF q = post(b);
     float x = q.centerX(), y = q.centerY(), w = b.size * u();
-    int lean = held ? cross : 0, i = lean | (run ? 16 : 0), n = !held ? 0 : run ? 2 : 1;
+    int lean = held ? tilt : 0, i = lean | (run ? 16 : 0), n = !held ? 0 : run ? 2 : 1;
     if (rings[i] == null) {
-      int side = Math.round(w) + 6;
+      int side = Math.round(w) + 8;
       rings[i] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-      air.ring(new Canvas(rings[i]), side / 2f, side / 2f, w, lean, four, run);
+      Canvas o = new Canvas(rings[i]);
+      if (layout.free) air.ring(o, side / 2f, side / 2f, w, lean, four, run);
+      else skin.well(o, side / 2f, side / 2f, w, lean);
     }
     if (knobs[n] == null) {
-      int side = Math.round(w * Glass.KNOB) + 6;
+      float wide = w * Glass.KNOB;
+      int side = Math.round(wide * 1.3f) + 6; // With room for its shadow.
       knobs[n] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-      air.knob(new Canvas(knobs[n]), side / 2f, side / 2f, w * Glass.KNOB, n > 0, run ? "run" : "");
+      Canvas o = new Canvas(knobs[n]);
+      if (layout.free) air.knob(o, side / 2f, side / 2f, wide, n > 0, run ? "run" : "");
+      else skin.cap(o, side / 2f, side / 2f, wide, n > 0);
     }
-    p.setAlpha(Math.round(255 * (!b.on ? .25f : held ? Math.min(1, s + .1f) : s * .8f)));
+    p.setAlpha(Math.round(255 * (!b.on ? .25f : held ? Math.min(1, s + .1f) : s)));
     c.drawBitmap(rings[i], x - rings[i].getWidth() / 2f, y - rings[i].getHeight() / 2f, p);
     if (held) {
       x += kx;
@@ -336,22 +348,29 @@ final class Pad extends View {
 
   private final Bitmap[] crosses = new Bitmap[16];
   private float crossSize;
-  private Skin crossSkin;
+  /** The material of the cross, or the colour of its light when it is of glass. */
+  private Object crossLook;
 
   /** The cross, leaning to where it is pressed: nine pictures, each made the first time it is needed. make: false only asks for it. */
   private Bitmap crossed(Layout.Key b, int held, boolean make) {
     float w = b.size * u();
-    if (w != crossSize || crossSkin != skin) {
+    Object look = layout.free ? (Object) air.color : skin;
+    if (w != crossSize || !look.equals(crossLook)) {
       Arrays.fill(crosses, null);
       crossSize = w;
-      crossSkin = skin;
+      crossLook = look;
     }
     if (crosses[held] == null && make) {
       int side = Math.round(w) + (held == 0 ? 8 : Math.round(2 * Skin.GLOW * u()) + 4);
       Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
       Canvas c = new Canvas(o);
-      if (held != 0) skin.beam(c, side / 2f, side / 2f, w, held, Skin.GLOW * u());
-      skin.cross(c, side / 2f, side / 2f, w, held);
+      if (layout.free) {
+        if (held != 0) air.beam(c, side / 2f, side / 2f, w, held, Skin.GLOW * u());
+        air.cross(c, side / 2f, side / 2f, w, held);
+      } else {
+        if (held != 0) skin.beam(c, side / 2f, side / 2f, w, held, Skin.GLOW * u());
+        skin.cross(c, side / 2f, side / 2f, w, held);
+      }
       crosses[held] = o;
     }
     return crosses[held];
@@ -368,7 +387,7 @@ final class Pad extends View {
     Arrays.fill(owner, null);
     for (Layout.Key b : new ArrayList<>(down)) if (b.act != 0) ear.act(b.act, false);
     down.clear();
-    cross = out = 0;
+    cross = tilt = out = 0;
     if (bits != 0 || made != 0) ear.held(bits = 0, made = 0);
     invalidate();
   }
@@ -393,12 +412,13 @@ final class Pad extends View {
       fresh = e.getPointerId(at);
       if (fresh < owner.length) {
         Layout.Key b = owner[fresh] = grabs(e.getX(at), e.getY(at));
-        if (b == null && layout.free) owner[fresh] = comes(e.getX(at), e.getY(at));
-        else if (b != null && b.stays() && !stuck.remove(b)) stuck.add(b);
+        if (b == null) owner[fresh] = comes(e.getX(at), e.getY(at));
+        else if (b.stays() && !stuck.remove(b)) stuck.add(b);
+        if (b != null && b.kind == Layout.CROSS) lead = fresh;
       }
       if (trial) getParent().requestDisallowInterceptTouchEvent(true);
     }
-    int lean = 0;
+    int lean = 0, turn = 0;
     boolean slips = false, far = rim;
     Set<Layout.Key> held = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
     for (int i = 0; i < e.getPointerCount(); i++) {
@@ -417,10 +437,11 @@ final class Pad extends View {
       float x = e.getX(i), y = e.getY(i), d = 0;
       boolean on = mine != null && mine.walks();
       if (on && mine.kind == Layout.STICK) {
-        lean |= walks(mine, x, y, e.getEventTime());
+        turn |= walks(mine, x, y, e.getEventTime());
         slips |= rim && !far && layout.plan != null && layout.plan.far != 0; // Felt: from here on he runs.
       } else if (on) {
-        lean |= lean(mine, x, y);
+        int to = lean(mine, x, y);
+        if (id == lead ? to != 0 : lean == 0) lean = to;
         d = far(mine, x, y);
       } else if (mine != null && (mine.act != 0 || mine.stays())) held.add(mine);
       else d = under(x, y, held);
@@ -430,7 +451,7 @@ final class Pad extends View {
         slips |= id != fresh && (on || d < HEARS);
       }
     }
-    if ((lean & 12) != 0) right = (lean & 8) != 0;
+    if (((lean | turn) & 12) != 0) right = ((lean | turn) & 8) != 0;
     int now = 0, many = 0;
     for (Layout.Key b : held) {
       if (b.stays()) continue;
@@ -440,18 +461,21 @@ final class Pad extends View {
       if (!down.contains(b)) b.live = b.made + (b.deed != null && b.deed.sided() && !right ? 1 : 0);
       many |= 1 << b.live;
     }
-    if (!gentle || rim || !cornered()) now |= (lean & 1) << Machine.UP | (lean >> 1 & 1) << Machine.DOWN | (lean >> 2 & 1) << Machine.LEFT | (lean >> 3 & 1) << Machine.RIGHT;
+    // Never two sides that are opposite: with a finger on each, the cross is the one that counts.
+    int goes = lean == 0 && (!gentle || rim && !Walk.both(layout.walk)) ? turn : lean;
+    now |= (goes & 1) << Machine.UP | (goes >> 1 & 1) << Machine.DOWN | (goes >> 2 & 1) << Machine.LEFT | (goes >> 3 & 1) << Machine.RIGHT;
     if (rim && layout.plan != null) now |= layout.plan.far;
     // The console first, and only then the screen.
     tell(now, many);
-    felt(held, lean, slips, e.getEventTime());
+    felt(held, lean, turn, slips, e.getEventTime());
     for (Layout.Key b : held) if (!down.contains(b)) {
       if (b.act != 0) ear.act(b.act, true);
       learns(b);
     }
     for (Layout.Key b : down) if (b.act != 0 && !held.contains(b)) ear.act(b.act, false);
-    for (Layout.Key b : layout.keys) if (b.kind == Layout.STICK ? lean != cross || rim != far : b.kind == Layout.CROSS ? lean != cross : held.contains(b) != down.contains(b)) stain(b);
+    for (Layout.Key b : layout.keys) if (b.kind == Layout.STICK ? turn != tilt || rim != far : b.kind == Layout.CROSS ? lean != cross : held.contains(b) != down.contains(b)) stain(b);
     cross = lean;
+    tilt = turn;
     down.clear();
     down.addAll(held);
     return true;
@@ -468,14 +492,14 @@ final class Pad extends View {
 
   // ---- The stick -----------------------------------------------------------------------------------------------
 
-  /** A finger where there is no button, on the side of the stick: the stick goes there. */
+  /** A finger on the stick, or near it; or, when it comes to the finger, anywhere on its side where there is no button. */
   private Layout.Key comes(float x, float y) {
     if (cornered()) return null;
     for (Layout.Key b : layout.keys) {
       if (b.kind != Layout.STICK || !b.on) continue;
       RectF q = place(b);
       float w = getWidth(), h = getHeight(), reach = q.width() / 2;
-      if (still ? Math.hypot(x - q.centerX(), y - q.centerY()) > reach * 1.3f : b.x < .5f ? x > w * .46f : x < w * .54f) return null;
+      if (still ? Math.hypot(x - q.centerX(), y - q.centerY()) > reach * (Walk.both(layout.walk) ? 1.3f : 1.55f) : b.x < .5f ? x > w * .46f : x < w * .54f) return null;
       if (!still && y < (layout.land ? h * .16f : glass.bottom + 66 * u())) return null;
       stain(b);
       // Whole, or almost: with the thumb in the corner, a part of it goes out of the screen.
@@ -524,13 +548,17 @@ final class Pad extends View {
       smudge();
     }
     if (d < reach * .2f) return 0;
-    double a = Math.toDegrees(Math.atan2(dy, dx));
+    return side(dx, dy, tilt);
+  }
+
+  /** To which side the thumb goes. before: the one where it was. */
+  private int side(float dx, float dy, int before) {
     if (layout.plan != null && layout.plan.four) {
       // Only one side at a time, and the one that he is on already holds a little more.
-      boolean flat = Math.abs(dx) > Math.abs(dy) * ((cross & 12) != 0 ? .8f : 1.25f);
+      boolean flat = Math.abs(dx) > Math.abs(dy) * ((before & 12) != 0 ? .8f : 1.25f);
       return flat ? dx > 0 ? 8 : 4 : dy > 0 ? 2 : 1;
     }
-    return eight(a);
+    return eight(Math.toDegrees(Math.atan2(dy, dx)));
   }
 
   /** Eight slices, the straight ones a little wider than the ones across. */
@@ -551,17 +579,17 @@ final class Pad extends View {
   }
 
   /** One thing at a time for the thumbs: what goes down comes before what comes back, and the edge is the last. */
-  private void felt(Set<Layout.Key> held, int lean, boolean slips, long now) {
+  private void felt(Set<Layout.Key> held, int lean, int turn, boolean slips, long now) {
     int hit = -1, back = -1;
     long most = 0;
     for (Layout.Key b : held) if (!down.contains(b)) {
       b.since = now;
       hit = Feel.stronger(hit, b.feel());
     }
+    // The cross is a button. A stick has no knock of its own: it is only felt going from one side to another.
     if (lean != 0 && cross == 0) {
       leaning = now;
-      // A stick has no knock of its own: it is only felt going from one side to another.
-      if (!layout.free) hit = Feel.stronger(hit, Feel.CROSS);
+      hit = Feel.stronger(hit, Feel.CROSS);
     }
     if (feel == null) return;
     if (hit >= 0) {
@@ -572,13 +600,13 @@ final class Pad extends View {
       back = Feel.stronger(back, b.feel());
       most = Math.max(most, now - b.since);
     }
-    if (lean == 0 && cross != 0 && !layout.free) {
+    if (lean == 0 && cross != 0) {
       back = Feel.stronger(back, Feel.CROSS);
       most = Math.max(most, now - leaning);
     }
     if (back >= 0) feel.up(back, most);
-    else if (slips && layout.free) feel.rim();
-    else if (lean != cross && lean != 0) {
+    else if (slips && turn != 0) feel.rim();
+    else if (lean != cross && lean != 0 || turn != tilt && turn != 0) {
       // A thumb that rests between two sides would never be quiet.
       if (now - leaned > 110) feel.lean();
       leaned = now;
@@ -638,18 +666,19 @@ final class Pad extends View {
     RectF q = place(b);
     float dx = x - q.centerX(), dy = y - q.centerY(), d = (float) Math.hypot(dx, dy);
     if (d < q.width() * .085f) return 0;
-    return eight(Math.toDegrees(Math.atan2(dy, dx)));
+    return side(dx, dy, cross);
   }
 
   // ---- For who hears the screen --------------------------------------------------------------------------------
 
   void say() {
     if (trial) return; // Who put them there says what they are.
+    int w = layout == null ? Walk.CROSS : layout.walk;
     if (layout == null || !layout.free) {
-      setContentDescription(T.s("Controller: cross on the left, buttons on the right, menu in the middle"));
+      setContentDescription(Walk.both(w) ? T.s("Controller: cross and stick on the left, buttons on the right, menu in the middle") : w == Walk.STICK ? T.s("Controller: stick on the left, buttons on the right, menu in the middle") : T.s("Controller: cross on the left, buttons on the right, menu in the middle"));
       return;
     }
-    StringBuilder s = new StringBuilder(T.s("Controller: stick on the left; on the right,"));
+    StringBuilder s = new StringBuilder(Walk.both(w) ? T.s("Controller: cross and stick on the left; on the right,") : w == Walk.STICK ? T.s("Controller: stick on the left; on the right,") : T.s("Controller: cross on the left; on the right,"));
     for (Layout.Key b : layout.keys) if (b.on && b.kind == Layout.ROUND) s.append(' ').append(b.name).append(',');
     s.setLength(s.length() - 1);
     setContentDescription(s);

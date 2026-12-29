@@ -5,7 +5,7 @@ import json, math, os
 import mao
 from mao import *
 from PIL import Image
-from jogos import abre_jogo, agora, estante, jogando, muda, pausa, quadrado, sai, segura_em, topo
+from jogos import abre_jogo, agora, anda_no_disco, discos, estante, jogando, muda, pausa, sai, segura_em, topo
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 # Deitado, na tela do Tab 3: onde o jogo aparece, sem os botões que ficam por cima dele à direita.
@@ -19,6 +19,11 @@ def d(ms, acao, *onde, i=0):
 def prefs():
     import html
     return {k: html.unescape(v) for k, v in re.findall(r'<string name="([^"]+)">([^<]*)</string>', sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'))}
+
+
+def inteiros(comeco):
+    x = sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml')
+    return {k: int(v) for k, v in re.findall(r'<int name="([^"]+)" value="(-?\d+)"', x) if k.startswith(comeco)}
 
 
 def no_jogo():
@@ -94,14 +99,14 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="160"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="160"', '<int name="novidade" value="150"'))
+        assert '<int name="novidade" value="170"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="170"', '<int name="novidade" value="160"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
-        espera('Novo: botões feitos para cada jogo', 15, exato=True)
-        time.sleep(3.4)
-        foto('novidade-ia')
+        espera('Novo: botões desenhados, e você escolhe como andar', 15, exato=True)
+        time.sleep(5)
+        foto('novidade-andar')
         toca('Ver a estante', exato=True, depois=1.5)
         espera('Adicionar jogos')
 
@@ -125,7 +130,7 @@ def passos(passo):
         time.sleep(1.5)
         foto('ia-flutuantes-deitado')
 
-    @passo('ia: a alavanca nasce onde o dedo toca, e os botões mandam no jogo', 'ia')
+    @passo('ia: o direcional fica parado no lugar, e os botões mandam no jogo', 'ia')
     def _():
         # Deitado: o START e o MENU do jogo ficam no alto, à direita; o botão grande, onde o polegar descansa.
         no_jogo()
@@ -135,20 +140,72 @@ def passos(passo):
         time.sleep(3)
         foto('ia-na-fase')
         a = direita(agora())
-        # Bem longe de onde ela estava desenhada: a alavanca vem até aqui.
-        dedos(d(0, 'D', (260, 300)), d(80, 'M', (300, 302)), d(160, 'M', (345, 304)))
-        time.sleep(1.6)
-        foto('ia-alavanca-longe')
-        dedos(d(0, 'U', (345, 304)))
+        dedos(d(0, 'D', (200, 387)))
+        time.sleep(1.5)
+        foto('ia-direcional-apertado')
+        dedos(d(0, 'U', (200, 387)))
         b_ = direita(agora())
-        assert muda(a, b_, DEITADO) > .03, 'a alavanca não moveu ninguém'
+        assert muda(a, b_, DEITADO) > .03, 'o direcional não moveu ninguém'
         # O botão grande, apertado, e o pulo, que fica em volta dele.
         dedos(d(0, 'D', GRANDE))
         time.sleep(.25)
         foto('ia-botao-apertado')
         dedos(d(0, 'U', GRANDE))
         time.sleep(.6)
-        return f'a imagem mudou {muda(a, b_, DEITADO):.0%} com a alavanca'
+        return f'a imagem mudou {muda(a, b_, DEITADO):.0%} com o direcional'
+
+    @passo('ia: para andar ele escolhe: o direcional, o analógico, que fica parado ou vem até o dedo, ou os dois', 'ia')
+    def _():
+        def fala_de(o_que):
+            t = [x for x in textos() if mao.JOGO.match(x)]
+            assert t and (o_que in t[0] or mao.fala.IDIOMA != 'pt'), (o_que, t)
+
+        controle()
+        no_menu('Os dois', depois=1.2)
+        foto('ia-andar-escolha')
+        no_menu('Trocar o grande pelo pequeno', depois=1.2)
+        foto('ia-andar-trocado')
+        joga()
+        time.sleep(1)
+        foto('ia-andar-os-dois-trocado')
+        fala_de('direcional e analógico à esquerda')
+        assert 7 in inteiros('andar-').values(), inteiros('andar-')
+        controle()
+        no_menu('Trocar o grande pelo pequeno', depois=1.2)
+        joga()
+        time.sleep(1)
+        foto('ia-andar-os-dois')
+        controle()
+        no_menu('Analógico', depois=1.2)
+        joga()
+        fala_de('analógico à esquerda')
+        a = direita(agora())
+        dedos(d(0, 'D', (140, 387)), d(80, 'M', (170, 387)), d(160, 'M', (196, 387)))
+        time.sleep(1.5)
+        foto('ia-analogico-no-lugar')
+        dedos(d(0, 'U', (196, 387)))
+        b_ = direita(agora())
+        assert muda(a, b_, DEITADO) > .03, 'o analógico não moveu ninguém'
+        controle()
+        no_menu('O analógico vem até o dedo', depois=.8)
+        joga()
+        a = direita(agora())
+        # Bem longe de onde ele estava desenhado: ele vem até aqui.
+        dedos(d(0, 'D', (260, 300)), d(80, 'M', (230, 302)), d(160, 'M', (195, 304)))
+        time.sleep(1.6)
+        foto('ia-analogico-vem')
+        dedos(d(0, 'U', (195, 304)))
+        assert muda(a, direita(agora()), DEITADO) > .03, 'o analógico não veio até o dedo'
+        controle()
+        no_menu('O analógico vem até o dedo', depois=.8)
+        no_menu('Andar assim em todos os jogos', depois=.8)
+        assert inteiros('andar').get('andar') == 2, inteiros('andar')
+        no_menu('Andar assim em todos os jogos', depois=.8)
+        assert 'andar' not in inteiros('andar'), inteiros('andar')
+        controle()
+        no_menu('Direcional', depois=1.2)
+        joga()
+        fala_de('direcional à esquerda;')
 
     @passo('ia: o nome some de cada botão depois que ele o aprende', 'ia')
     def _():
@@ -374,11 +431,10 @@ def passos(passo):
     def _():
         aqui = os.path.dirname(os.path.abspath(__file__))
         J = os.path.join(aqui, '..', 'assets', 'jogos')
-        subprocess.run([sys.executable, os.path.join(aqui, '..', 'tests', 'jogos', 'treme.py'), '/tmp/treme'], check=True, stdout=subprocess.DEVNULL)
-        cue = open('/tmp/treme/treme.cue').read()
-        open('/tmp/treme/letras.cue', 'w').write(cue.replace('treme.bin', 'Letras Disco.bin'))
+        discos()
+        open('/tmp/ps1/letras.cue', 'w').write(open('/tmp/ps1/anda-novo.cue').read().replace('anda-novo.bin', 'Letras Disco.bin'))
         sh('mkdir -p /sdcard/Jogos/Letras')
-        for de, para in ((f'{J}/old-towers.md', 'Letras Mega.md'), (f'{J}/horizontal-shooter.sfc', 'Letras Super.sfc'), ('/tmp/treme/treme.bin', 'Letras Disco.bin'), ('/tmp/treme/letras.cue', 'Letras Disco.cue')):
+        for de, para in ((f'{J}/old-towers.md', 'Letras Mega.md'), (f'{J}/horizontal-shooter.sfc', 'Letras Super.sfc'), ('/tmp/ps1/anda-novo.bin', 'Letras Disco.bin'), ('/tmp/ps1/letras.cue', 'Letras Disco.cue')):
             adb('push', de, f'/sdcard/Jogos/Letras/{para}')
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
@@ -417,14 +473,15 @@ def passos(passo):
         foto('ia-luta-em-pe')
         gira(1)
         jogando()
-        time.sleep(1.2)
+        segura_em(*COMECA, 200)
+        time.sleep(3)
         foto('ia-luta-deitado')
         plano = json.loads([v for k, v in prefs().items() if k.startswith('plano-')][0])
         assert plano['arrangement'] == 'rows' and [x['strength'] for x in plano['buttons']] == [1, 2, 3, 1, 2, 3, 0, 0], plano
         gira(0)
         sai()
 
-    @passo('ia: no PlayStation, o jogo que quer a alavanca ganha a alavanca: pouco é devagar, tudo é depressa', 'ia')
+    @passo('ia: no PlayStation, o jogo que quer o analógico ganha o analógico: pouco é pouco, tudo é tudo', 'ia')
     def _():
         mesa(set={'controle': ''})
         topo()
@@ -437,22 +494,15 @@ def passos(passo):
         foto('ia-disco-o-que-veio')
         toca_rolando('Usar este controle', exato=True, depois=1.2)
         jogando()
-        time.sleep(1.5)
+        time.sleep(2)
+        # Os dois, com o analógico maior: foi o que a IA disse deste jogo.
+        assert mao.fala.IDIOMA != 'pt' or any('direcional e analógico' in x for x in textos()), textos()
         foto('ia-disco-em-pe')
-
-        def anda(quanto):
-            a = quadrado()
-            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 + quanto, 800)), d(320, 'U', (150 + quanto, 800)))
-            b = quadrado()
-            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 - 82, 800)), d(320, 'U', (150 - 82, 800)))
-            return b - a
-        # Neste disco, a alavanca de verdade anda 3 a partir da metade, e o direcional, que só entra no fim dela, mais 3.
-        nada, devagar, depressa = anda(20), anda(50), anda(82)
-        assert nada < 12 and devagar > 40 and 1.5 < depressa / devagar < 2.6, (nada, devagar, depressa)
+        r = anda_no_disco((140, 782), 83, (257, 873), 61)
         gira(1)
         jogando()
         time.sleep(1.2)
         foto('ia-disco-deitado')
         gira(0)
         sai()
-        return f'empurrando pouco o quadrado andou {devagar}, e tudo, {depressa}'
+        return r

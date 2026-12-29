@@ -52,7 +52,7 @@ final class Layout {
       return kind == ROUND && made < 0 && Integer.bitCount(bits) == 1;
     }
 
-    /** Where the thumb walks: the cross, or the stick that comes to where the finger is. */
+    /** Where the thumb walks: the cross, or the stick. */
     boolean walks() {
       return kind == CROSS || kind == STICK;
     }
@@ -78,6 +78,8 @@ final class Layout {
   final boolean free;
   /** What each one does in this game. Null: they are the ones of the console, with their letters. */
   final Plan plan;
+  /** What there is to walk with, as in Walk. */
+  final int walk;
   private final String game;
   /** Where his thumbs rest, when he said it. */
   private final float[] hands;
@@ -86,12 +88,16 @@ final class Layout {
 
   /** w, h: the screen, in points. top: where the picture ends, when the tablet is upright. */
   Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos) {
-    this(m, land, six, w, h, top, combos, false, null, "", null);
+    this(m, land, six, w, h, top, combos, false, null, "", null, Walk.CROSS);
   }
 
-  /** free: they float. plan: of this game, or null. game: which one it is, for the place of each button to be only of it. hands: as in rest(), or null. */
-  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands) {
+  /**
+   * free: they float. plan: of this game, or null. game: which one it is, for the place of each button to be only of it. hands: as in
+   * rest(), or null. walk: as in Walk.
+   */
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk) {
     machine = m;
+    this.walk = walk;
     this.free = free;
     this.plan = free ? plan : null;
     this.game = game;
@@ -128,6 +134,15 @@ final class Layout {
     else standing();
     List<Key> fresh = new ArrayList<>();
     for (Key k : keys) if (!back(k, kept)) fresh.add(k);
+    // The long ones and the small ones give way to the thumbs, and not the other way round.
+    List<Key> yields = new ArrayList<>();
+    if (plan == null) for (Key k : fresh) if (k.on && (k.kind == PILL || k.kind == SMALL)) yields.add(k);
+    for (Key k : yields) k.on = false;
+    for (Key k : fresh) if (k.id.startsWith(LESS)) aside(k);
+    for (Key k : yields) {
+      k.on = true;
+      beside(k);
+    }
     List<Key> lost = mine(kept);
     if (plan != null && kept != null) {
       // The AI changed something, and he had moved the others: a new one does not go over them.
@@ -237,18 +252,19 @@ final class Layout {
     Machine.Knob[] l = machine.shoulders();
     if (shoulders) y += (l.length > 2 ? 42 : 14) * s;
     if (hands == null) {
-      walk(150 * s, y, 232 * s);
+      walk(150 * s, y, 232 * s, s);
       face(w - 152 * s, y, s);
     } else hold(s);
     for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 92 * s : w - 92 * s, top + (l.length > 2 && i < 2 ? 96 : 40) * s, 150 * s);
-    middle(w / 2, h - 86 * s, 128 * s, 112 * s);
+    // With two things to walk with, the second one is down there: these go up, under the ones of the app.
+    middle(w / 2, Walk.both(walk) ? top + 98 * s : h - 86 * s, 128 * s, 112 * s);
     small(w / 2, top + 40 * s, 62 * s, 48 * s, false);
   }
 
   private void lying() {
     float s = Math.min(1.1f, h / 600), y = h * .655f;
     if (hands == null) {
-      walk(132 * s, y, 216 * s);
+      walk(132 * s, y, 216 * s, s);
       face(w - 138 * s, y, s * .94f);
     } else hold(s * .94f);
     Machine.Knob[] l = machine.shoulders();
@@ -258,19 +274,97 @@ final class Layout {
     small(w - 44 * s, 38 * s, 58 * s, 46 * s, true);
   }
 
-  /** The stick and the letters where he said that his thumbs are. */
+  /** What he walks with and the letters where he said that his thumbs are. */
   private void hold(float s) {
     int n = machine.face(six).length;
-    float half = (n < 3 ? 116 : n == 3 ? 137 : 134) * s, stick = 232 * s * .78f / 2, above = land ? 0 : top + (machine.shoulders().length > 2 ? 124 : 72) * s;
-    float cx = within(w - hands[0], w / 2 + half - 40 * s, w - half - 4 * s), lx = within(hands[2], stick + 4 * s, w / 2 - stick);
-    put(new Key("alavanca", STICK, "", null, 0, 0), lx, within(h - hands[3], above + stick, h - stick - 4 * s), 232 * s * .78f);
+    float half = (n < 3 ? 116 : n == 3 ? 137 : 134) * s, one = 232 * s, above = land ? 0 : top + (machine.shoulders().length > 2 ? 124 : 72) * s;
+    float[] room = steps(one, s);
+    float cx = within(w - hands[0], w / 2, w - half - 4 * s), lx = within(hands[2], room[0] + 4 * s, w / 2), over = lx + room[1] + 5 * s - (cx - half);
+    if (over > 0) {
+      // Neither hand goes over the other.
+      float back = Math.min(over, Math.max(0, lx - room[0] - 4 * s));
+      lx -= back;
+      cx = Math.min(w - half - 4 * s, cx + over - back);
+    }
+    walkers(lx, within(h - hands[3], above + room[0], h - room[2] - 4 * s), one, s);
     face(cx, within(h - hands[1], above + half, h - half - (land ? 62 : 110) * s), s);
   }
 
-  /** The cross, or the stick in its place. */
-  private void walk(float x, float y, float size) {
-    if (free) put(new Key("alavanca", STICK, "", null, 0, 0), x + size * .06f, y, size * .78f);
-    else put(new Key("cruz", CROSS, "", null, 0, 0), x, y, size);
+  // ---- What he walks with ------------------------------------------------------------------------------------------
+
+  /** Before the name of the smaller one of the two: its place is not the one of when it is alone. */
+  private static final String LESS = "segundo-";
+  /** How wide the smaller one is, and to where it is from the large one: below and to the inside, as on the PlayStation. */
+  static final float LESSER = 122;
+  private static final double TO = Math.toRadians(38);
+
+  /** How wide the large one is, for the room that is given to it. The cross of a console has its own dish around it. */
+  private float wide(float size) {
+    return size * (Walk.leads(walk) ? .78f : free ? .8f : Walk.both(walk) ? .9f : 1);
+  }
+
+  private float to(float size, float s) {
+    return wide(size) / 2 + (LESSER / 2 + 4) * s;
+  }
+
+  /** How much room they take from the middle of the large one: to the outside and up; to the inside; and down. */
+  private float[] steps(float size, float s) {
+    float r = wide(size) / 2, d = to(size, s), l = LESSER * s / 2;
+    return Walk.both(walk) ? new float[] {r, Math.max(r, d * (float) Math.cos(TO) + l), Math.max(r, d * (float) Math.sin(TO) + l)} : new float[] {r, r, r};
+  }
+
+  private Key walker(boolean stick, boolean less) {
+    return new Key((less ? LESS : "") + (stick ? "alavanca" : "cruz"), stick ? STICK : CROSS, "", null, 0, 0);
+  }
+
+  /** The cross or the stick; or the two of them, with one where the thumb rests. */
+  private void walkers(float x, float y, float size, float s) {
+    boolean stick = Walk.leads(walk);
+    float d = to(size, s);
+    put(walker(stick, false), x, y, wide(size));
+    if (Walk.both(walk)) put(walker(!stick, true), x + d * (float) Math.cos(TO), y + d * (float) Math.sin(TO), LESSER * s);
+  }
+
+  /** In the corner, where the thumb is without him having said it. */
+  private void walk(float x, float y, float size, float s) {
+    walkers(x + (free || Walk.leads(walk) ? size * .06f : Walk.both(walk) ? -size * .04f : 0), y, size, s);
+  }
+
+  /** The smaller one is over another button: it goes to the nearest place where there is none, on the side of the hand that walks. */
+  private void aside(Key k) {
+    float air = 3 * scale(), x0 = k.x * w, y0 = k.y * h;
+    if (apart(k, x0, y0) >= .8f * air) return;
+    for (int more = 0; more < 3; more++, k.size *= .88f) {
+      float r = k.size / 2, best = Float.MAX_VALUE, bx = x0, by = y0, step = 6 * scale();
+      for (float y = (land ? 0 : top) + r + air; y <= h - r - air; y += step)
+        for (float x = r + air; x <= w * .62f; x += step) {
+          float d = (float) Math.hypot(x - x0, y - y0);
+          if (d >= best || apart(k, x, y) < air) continue;
+          best = d;
+          bx = x;
+          by = y;
+        }
+      if (best == Float.MAX_VALUE) continue;
+      k.x = bx / w;
+      k.y = by / h;
+      return;
+    }
+  }
+
+  /** One that is under the hands goes to the nearest place where there is nothing. */
+  private void beside(Key k) {
+    float s = scale(), air = 3 * s, x0 = k.x * w, y0 = k.y * h, a = k.size / 2 + air, b = k.high() / 2 + air, best = Float.MAX_VALUE, bx = x0, by = y0;
+    if (apart(k, x0, y0) >= .8f * air) return;
+    for (float y = (land ? 0 : top) + b; y <= h - b; y += 6 * s)
+      for (float x = a; x <= w - a; x += 6 * s) {
+        float d = (float) Math.hypot(x - x0, y - y0);
+        if (d >= best || apart(k, x, y) < air) continue;
+        best = d;
+        bx = x;
+        by = y;
+      }
+    k.x = bx / w;
+    k.y = by / h;
   }
 
   // ---- Around the thumb ---------------------------------------------------------------------------------------
@@ -280,6 +374,8 @@ final class Layout {
    * points are fifteen millimetres: the first is 17 wide, the ones around it are 12 wide and 17 away, and the last ones, 11 and 29.
    */
   static final float NEAR = 112, FAR = 194, FIRST = 112, SECOND = 78, THIRD = 72, STICK_WIDE = 166;
+  /** What the one to walk with asks for in the arrangement of the console, to be as wide as this here. */
+  private static final float WALK = STICK_WIDE / .78f;
   /** In two rows, they are all of one size: with three in each one, and with two. */
   static final float EQUAL = 84, EQUAL_FEW = 92;
   /** The thumb goes most easily to the inside, and a little up. */
@@ -355,10 +451,13 @@ final class Layout {
     float s = scale(), air = 5 * s;
     List<Plan.Deed> near = new ArrayList<>(), far = new ArrayList<>(), left = new ArrayList<>(), small = new ArrayList<>();
     Plan.Deed first = null;
-    for (Plan.Deed d : plan.deeds)
+    for (Plan.Deed d : plan.deeds(Walk.stick(walk)))
       if (d.reach == 0) first = d;
       else (Plan.middle(machine, six, d) ? small : d.left ? left : d.reach == 1 ? near : far).add(d);
-    Bunch hand = new Bunch(plan.rows ? 0 : FIRST * s), other = new Bunch(STICK_WIDE * s);
+    Bunch hand = new Bunch(plan.rows ? 0 : FIRST * s), other = new Bunch(wide(WALK * s));
+    float[] room = steps(WALK * s, s);
+    other.right = room[1];
+    other.down = room[2];
     if (plan.rows) {
       List<float[]> at = rows(near.size());
       for (int i = 0; i < at.size(); i++) hand.add(near.get(i), at.get(i)[0] * s, at.get(i)[1] * s, at.get(i)[2] * s);
@@ -379,7 +478,7 @@ final class Layout {
       lx -= back;
       cx = Math.min(w - hand.right - air, cx + over - back);
     }
-    put(new Key("alavanca", STICK, "", null, 0, 0), lx, ly, STICK_WIDE * s);
+    walkers(lx, ly, WALK * s, s);
     if (first != null) put(deed(first, ROUND), cx, cy, FIRST * s).first = true;
     for (int i = 0; i < hand.deeds.size(); i++) {
       Key k = put(deed(hand.deeds.get(i), ROUND), cx + hand.spots.get(i)[0], cy + hand.spots.get(i)[1], hand.spots.get(i)[2]);
@@ -521,6 +620,16 @@ final class Layout {
   /** The button goes to where he left it. False: he never touched this one. */
   private boolean back(Key k, JSONObject kept) {
     JSONArray a = kept == null ? null : kept.optJSONArray(k.id);
+    if (a == null && kept != null && k.walks() && !k.id.startsWith(LESS)) {
+      // He had taken the other one there: that is where his thumb is.
+      a = kept.optJSONArray(k.kind == STICK ? "cruz" : "alavanca");
+      if (a == null || a.length() < 4) return false;
+      float one = free ? .975f : .78f;
+      k.x = bound((float) a.optDouble(0, .5), 0, 1);
+      k.y = bound((float) a.optDouble(1, .5), 0, 1);
+      k.size = bound((float) a.optDouble(2, 160) * (k.kind == STICK ? one : 1 / one), 30, 420);
+      return true;
+    }
     if (a == null || a.length() < 4) return false;
     k.x = bound((float) a.optDouble(0, .5), 0, 1);
     k.y = bound((float) a.optDouble(1, .5), 0, 1);
@@ -550,6 +659,8 @@ final class Layout {
     JSONObject o = kept(p);
     if (o != null) {
       for (Key k : keys) o.remove(k.id);
+      // Also of what he does not walk with now: it would take the other one to where it was.
+      for (String id : new String[] {"cruz", "alavanca", LESS + "cruz", LESS + "alavanca"}) o.remove(id);
       p.edit().putString(name(), o.toString()).commit();
     }
     first(null);

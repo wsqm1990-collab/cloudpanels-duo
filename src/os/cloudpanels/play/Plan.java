@@ -100,6 +100,26 @@ final class Plan {
   boolean ours;
   final List<Deed> deeds = new ArrayList<>();
 
+  /** The things to do. stick: there is one on the screen, and pushing it all the way does the rest; without it, that is one more button. */
+  List<Deed> deeds(boolean stick) {
+    if (stick || far == 0) return deeds;
+    int near = 0;
+    for (Deed d : deeds) {
+      if (d.plain() && d.steps.get(0) == far) return deeds;
+      if (!d.left && d.reach == 1) near++;
+    }
+    Deed run = new Deed();
+    run.label = farther.isEmpty() ? T.s("Run") : farther;
+    run.sign = "run";
+    run.steps.add(far);
+    run.reach = !rows && near < NEAR ? 1 : 2;
+    List<Deed> l = new ArrayList<>(deeds);
+    int at = 0;
+    while (at < l.size() && !l.get(at).left && l.get(at).reach <= run.reach) at++;
+    l.add(at, run);
+    return l;
+  }
+
   // ---- For the engine -----------------------------------------------------------------------------------------
 
   /** The ones that it has to count pictures for, after the ones that he made. Of one that depends on the side, two: to the right, and to the left. */

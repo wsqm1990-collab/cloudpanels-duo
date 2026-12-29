@@ -195,6 +195,52 @@ def discos():
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'jogos', 'ps1.py'), '/tmp/ps1'], check=True, stdout=subprocess.DEVNULL)
 
 
+def no_disco(im=None):
+    """No disco que ouve o analógico (tests/jogos/ps1.py, anda): onde estão o quadrado azul, que é o analógico, e o amarelo, que é o
+    direcional, nos pontos do videogame; e se a luz do ANALOG está acesa. O tablet está em pé."""
+    im = (agora() if im is None else im).crop((16, 34, 584, 460)).resize((320, 240), Image.NEAREST)
+    p = im.load()
+
+    def meio(cor, onde=(0, 0, 320, 240)):
+        q = [(x, y) for y in range(onde[1], onde[3]) for x in range(onde[0], onde[2]) if cor(*p[x, y])]
+        # O triângulo passa por estas cores num ponto ou noutro: só vale onde há muitos juntos.
+        q = [(x, y) for x, y in q if all(cor(*p[min(319, max(0, x + a)), min(239, max(0, y + b))]) for a, b in ((-3, 0), (3, 0), (0, -3), (0, 3)))]
+        return (sum(x for x, _ in q) // len(q), sum(y for _, y in q) // len(q)) if q else None
+
+    return meio(lambda r, g, b: r < 70 and g > 190 and b > 190), meio(lambda r, g, b: r > 190 and g > 190 and b < 70), bool(meio(lambda r, g, b: r > 170 and g < 90 and b < 90, (292, 0, 320, 24)))
+
+
+def anda_no_disco(analogico, raio, direcional, metade):
+    """O analógico em (x, y), com este raio, e o direcional: pouco é pouco, tudo é tudo, e um não mexe no que é do outro."""
+    def empurrando(de, para):
+        dedos((0, 'D', 0, [(0, *de, 16)]), (60, 'M', 0, [(0, *para, 16)]))
+        time.sleep(.5)
+        im = agora()
+        r = no_disco(im)
+        dedos((0, 'U', 0, [(0, *para, 16)]))
+        return r
+
+    (ax, ay), (dx, dy) = analogico, direcional
+    time.sleep(6.5)  # O aviso de que este jogo usa o analógico, uma vez só, fica por cima da luz.
+    solto = no_disco()
+    pouco = empurrando(analogico, (ax + round(raio * .25), ay))
+    foto('disco-analogico-pouco')
+    muito = empurrando(analogico, (ax + round(raio * .45), ay))
+    tudo = empurrando(analogico, (ax + raio, ay))
+    baixo = empurrando(analogico, (ax, ay + raio))
+    volta = no_disco()
+    segura_em(dx + round(metade * .6), dy, 300)
+    andou = no_disco()
+    r = f'azul: solto {solto[0]}, pouco {pouco[0]}, muito {muito[0]}, tudo {tudo[0]}, para baixo {baixo[0]}; amarelo {solto[1]}, e com o direcional {andou[1]}'
+    assert solto[2] and pouco[2], 'a luz do ANALOG não acendeu: ' + r
+    assert abs(solto[0][0] - 167) < 4 and abs(solto[0][1] - 122) < 4 and abs(volta[0][0] - 167) < 4, 'solto, é no meio: ' + r
+    assert solto[0][0] + 25 < pouco[0][0] < muito[0][0] - 25 and muito[0][0] < tudo[0][0] - 10 and tudo[0][0] > 285, 'pouco é pouco, tudo é tudo: ' + r
+    assert baixo[0][1] > 205 and abs(baixo[0][0] - 167) < 6, 'para baixo: ' + r
+    assert solto[1] == muito[1] == tudo[1] == volta[1], 'o analógico mexeu no que é do direcional: ' + r
+    assert andou[1] != solto[1] and abs(andou[0][0] - 167) < 4, 'o direcional: ' + r
+    return r
+
+
 def passos(passo):
     @passo('jogar: na primeira vez, a lição em cinco páginas', 'jogos')
     def _():
