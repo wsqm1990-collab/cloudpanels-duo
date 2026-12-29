@@ -2845,3 +2845,116 @@ Files of this kind do not open here. As a .zip it opens.	Ce type de fichier ne s
 There is no game in this file.	Il n'y a aucun jeu dans ce fichier.
 More than one console	Plus d'une console
 {0} games	{0} jeux
+Your right thumb	Votre pouce droit
+Now the left one	Maintenant le gauche
+The buttons went to your thumbs	Les boutons sont venus à vos pouces
+Hold the tablet the way you play. Without stretching, touch where the thumb falls.	Tenez la tablette comme quand vous jouez. Sans vous étirer, touchez là où tombe le pouce.
+In the same way, touch where the left thumb falls.	De la même façon, touchez là où tombe le pouce gauche.
+It is like this in every game with floating buttons, with the tablet held this way. See if you reach them all.	C'est ainsi dans tous les jeux aux boutons flottants, avec la tablette dans cette position. Voyez si vous les atteignez tous.
+Do it again	Recommencer
+A controller for this game	Une manette pour ce jeu
+The AI finds out which game this is and makes buttons that show what each one does: to jump, to hit, to talk. The one you use the most is large, right under your thumb, and the others are around it.	L'IA trouve de quel jeu il s'agit et crée des boutons qui montrent ce que fait chacun : sauter, frapper, parler. Celui que vous utilisez le plus est grand, juste sous le pouce, et les autres sont autour.
+It needs internet and your AI key, with credit.	Il faut internet et votre clé d'IA, avec du crédit.
+Do you want something in it? You can leave it empty.	Voulez-vous y mettre quelque chose ? Vous pouvez laisser vide.
+Create the controller	Créer la manette
+Only this name and one picture of the game go to the AI. It takes about half a minute and costs a few US cents of your key.	Seuls ce nom et une image du jeu vont à l'IA. Cela prend environ une demi-minute et coûte quelques centimes de dollar de votre clé.
+For example: a button to run away	Par exemple : un bouton pour fuir
+What do you want different?	Que voulez-vous changer ?
+Say it in your own words. If you leave it empty, the AI looks at everything again.	Dites-le avec vos mots. Si vous laissez vide, l'IA regarde tout à nouveau.
+Ask the AI	Demander à l'IA
+Making the controller…	Création de la manette…
+Looking at the game…	L'IA regarde le jeu…
+You may close this and go on playing: it will be here when it is ready.	Vous pouvez fermer et continuer à jouer : elle sera ici quand elle sera prête.
+Thinking of what there is to do in it…	L'IA pense à ce qu'on y fait…
+Choosing the drawing of each button…	Choix du dessin de chaque bouton…
+The controller of this game is ready: it is in the menu, in Controller.	La manette de ce jeu est prête : elle est dans le menu, dans Manette.
+The controller did not come	La manette n'est pas venue
+Use this controller	Utiliser cette manette
+Ask for a change	Demander un changement
+stays	reste
+Run	Courir
+Push the stick all the way.	Poussez le stick à fond.
+Delete this controller	Supprimer cette manette
+Delete this controller?	Supprimer cette manette ?
+This game goes back to the buttons with the letters of the console.	Ce jeu revient aux boutons avec les lettres de la console.
+How the buttons look over the game	Les boutons par-dessus le jeu
+Floating	Flottants
+Of the console	De la console
+See the new controller	Voir la nouvelle manette
+Controller of this game	Manette de ce jeu
+Create a controller with AI	Créer une manette avec l'IA
+The AI is still thinking. It takes about half a minute.	L'IA réfléchit encore. Cela prend environ une demi-minute.
+Style of the buttons	Style des boutons
+What each button does	Ce que fait chaque bouton
+Adjust to my hands	Adapter à mes mains
+You touch where your thumbs rest, and the buttons go around them.	Touchez là où vos pouces se posent, et les boutons se placent autour.
+Names on the buttons	Noms sur les boutons
+Until I learn	Au début
+Never	Jamais
+The stick comes to the finger	Le stick vient sous le doigt
+It appears where the left thumb touches. Turned off, it stays still in its place.	Il apparaît là où le pouce gauche touche. Désactivé, il reste à sa place.
+Floating in all the games	Flottants dans tous les jeux
+Also in the ones that you open from now on.	Aussi dans ceux que vous ouvrirez à partir de maintenant.
+Buttons made for this game	Des boutons faits pour ce jeu
+In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.	Dans Manette, l'IA crée des boutons ronds qui montrent ce que fait chacun : sauter, frapper, parler. Ils flottent sur l'image, autour de vos pouces.
+The AI knows a little of this game: try it before you keep it.	L'IA connaît un peu ce jeu : essayez avant de la garder.
+The AI does not know this game: this is a guess by the picture and by the kind of game.	L'IA ne connaît pas ce jeu : c'est une supposition d'après l'image et le genre de jeu.
+The AI answered without any button that this console has. Try again, or write the name of the game better.	L'IA a répondu sans aucun bouton de cette console. Réessayez, ou écrivez mieux le nom du jeu.
+The tablet ran out of memory for this. Close the game, open it again and try once more.	La tablette a manqué de mémoire. Fermez le jeu, rouvrez-le et réessayez.
+Stick	Stick
+New: buttons made for each game	Nouveau : des boutons faits pour chaque jeu
+The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs.	L'IA trouve de quel jeu il s'agit et crée des boutons qui montrent ce que fait chacun, autour de vos pouces. Les jeux libres fournis avec l'appli ont déjà les leurs.
+Open a game, and in its menu tap Controller.	Ouvrez un jeu et, dans son menu, touchez Manette.
+Buttons made for each game	Des boutons pour chaque jeu
+Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Au lieu de A et B, un saut, une épée, une porte. Demandez une manette à l'IA : elle place ce que vous faites dans chaque jeu autour de vos pouces, sur l'image. Dans le menu du jeu, touchez Manette.
+Attack	Frapper
+Hits. With the stick, hits in other ways	Frappe. Avec le stick, frappe autrement
+Jump	Sauter
+Jumps, and jumps again in the air	Saute, et saute encore en l'air
+Special	Spécial
+A special move. With the stick, other ones	Un coup spécial. Avec le stick, d'autres
+Defend	Parer
+Holds the blows for as long as it is down	Pare les coups tant qu'il est enfoncé
+Begin	Commencer
+Goes on in the menus	Avance dans les menus
+In this game he only walks: everything is done with the stick.	Dans ce jeu, il ne fait que marcher : tout se fait avec le stick.
+Begins the game	Commence le jeu
+Shoot	Tirer
+Shoots for as long as it is down	Tire tant qu'il est enfoncé
+Begins, and begins again after losing	Commence, et recommence après avoir perdu
+Jumps	Saute
+Pause	Pause
+Stops the game, and goes on	Arrête le jeu, et reprend
+Hits with the broom	Frappe avec le balai
+Magic	Magie
+Another attack, worth more points	Une autre attaque, qui vaut plus de points
+He runs until he hits a wall: everything is done with the stick.	Il court jusqu'au mur : tout se fait avec le stick.
+Swap	Changer
+In the towers with two heroes, changes to the other	Dans les tours à deux héros, passe à l'autre
+Restart	Refaire
+Begins this tower again	Recommence cette tour
+The ship shoots by itself: you only aim it, with the stick.	Le vaisseau tire tout seul : vous visez, avec le stick.
+Leaves the demonstration and begins	Quitte la démonstration et commence
+Missile	Missile
+Fires, when the A bar is full	Tire, quand la barre A est pleine
+The power of the car, when the S bar is full	Le pouvoir de la voiture, quand la barre S est pleine
+The stick chooses the pair of powers.	Le stick choisit la paire de pouvoirs.
+Power 1	Pouvoir 1
+The first power of the pair. In the menus, chooses	Le premier pouvoir de la paire. Dans les menus, choisit
+Power 2	Pouvoir 2
+The second power of the pair. In the menus, goes back	Le second pouvoir de la paire. Dans les menus, revient
+Shows what each power does	Montre ce que fait chaque pouvoir
+Begins the battle, and stops it in the middle	Commence le combat, et l'arrête en cours
+She jumps by herself when she lands on somebody.	Elle saute toute seule quand elle tombe sur quelqu'un.
+Dash	Élan
+Flies to where the stick points	File là où pointe le stick
+Fly	Voler
+Goes up, while there is energy	Monte, tant qu'il y a de l'énergie
+Hat	Chapeau
+Throws the hat. Once more, and he flies to it	Lance le chapeau. Encore, et il vole jusqu'à lui
+Push the numbers with the stick: two that are the same become one.	Poussez les nombres avec le stick : deux pareils n'en font plus qu'un.
+Begins a new game	Commence une nouvelle partie
+Players	Joueurs
+One player or two	Un joueur ou deux
+Begins again	Recommence
+Controller: stick on the left; on the right,	Manette : stick à gauche ; à droite,

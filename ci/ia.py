@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""O controle feito para cada jogo: os botões que flutuam, o que a IA faz, o que ele pede de diferente, e onde os polegares dele
+descansam. A IA é de mentira (tests/e2e/mesa.mjs); o pedido e a foto que sairiam do tablet ficam guardados."""
+import json, math, os
+import mao
+from mao import *
+from PIL import Image
+from jogos import abre_jogo, agora, estante, jogando, muda, pausa, sai, segura_em
+
+CHAVE = 'sk-ant-ensaio-0000000000000000000000'
+# Na tela do Tab 3, em pé: onde o jogo aparece, e onde ficam a alavanca e o botão grande do Dragon's Castle.
+VIDRO, DEITADO = (16, 34, 584, 460), (112, 0, 912, 600)
+
+
+def d(ms, acao, *onde, i=0):
+    return (ms, acao, i, [(n, x, y, 16) for n, (x, y) in enumerate(onde)])
+
+
+def prefs():
+    import html
+    return {k: html.unescape(v) for k, v in re.findall(r'<string name="([^"]+)">([^<]*)</string>', sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'))}
+
+
+def controle():
+    """A página do controle, com o jogo parado."""
+    pausa()
+    toca('Controle', exato=True, depois=.9)
+    espera('Mudar o lugar e o tamanho dos botões')
+
+
+def joga():
+    toca_rolando('Continuar', exato=True, depois=.8) if acha('Continuar', exato=True) else tecla(4, .8)
+    if acha('Continuar', exato=True):
+        toca('Continuar', exato=True, depois=.8)
+    jogando()
+
+
+def recorte(arquivo, caixa):
+    return Image.open(arquivo).convert('RGB').crop(caixa)
+
+
+# O Dragon's Castle deitado: o botão grande onde o polegar descansa, o pulo ao lado dele, e o que começa, no alto.
+GRANDE, PULO, COMECA = (906, 387), (794, 389), (982, 148)
+
+
+def passos(passo):
+    @passo('ia: quem já estava aqui fica sabendo', 'ia')
+    def _():
+        toca('Todos os jogos', exato=True, depois=1.2)
+        while acha('Avançar', exato=True):
+            toca('Avançar', exato=True, depois=.8)
+        if acha('Jogar', exato=True) and not acha('Adicionar jogos'):
+            toca('Jogar', exato=True, depois=1.5)
+        espera('Adicionar jogos')
+        fecha()
+        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
+        x = sh(f'cat {f}')
+        assert '<int name="novidade" value="160"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="160"', '<int name="novidade" value="150"'))
+        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
+        sh(f'cat /data/local/tmp/prefs.xml > {f}')
+        abre()
+        espera('Novo: botões feitos para cada jogo', 15, exato=True)
+        time.sleep(3.4)
+        foto('novidade-ia')
+        toca('Ver a estante', exato=True, depois=1.5)
+        espera('Adicionar jogos')
+
+    @passo('ia: um jogo que veio no app já tem o seu: os botões flutuam, com o desenho do que fazem', 'ia')
+    def _():
+        abre_jogo("Dragon's Castle")
+        controle()
+        foto('ia-pagina-do-controle')
+        toca_rolando('Flutuantes', exato=True, depois=1.2)
+        assert prefs().get([k for k in prefs() if k.startswith('estilo-')][0]) == 'livre', prefs()
+        foto('ia-pagina-flutuantes')
+        toca_rolando('O que cada botão faz', exato=True, depois=1.2)
+        espera('Bate com a vassoura')
+        foto('ia-o-que-cada-um-faz')
+        tecla(4, .7)
+        joga()
+        time.sleep(1)
+        foto('ia-flutuantes-em-pe')
+        gira(1)
+        jogando()
+        time.sleep(1.5)
+        foto('ia-flutuantes-deitado')
+
+    @passo('ia: a alavanca nasce onde o dedo toca, e os botões mandam no jogo', 'ia')
+    def _():
+        # Deitado: o START e o MENU do jogo ficam no alto, à direita; o botão grande, onde o polegar descansa.
+        segura_em(*COMECA, 200)
+        time.sleep(1.5)
+        segura_em(*COMECA, 200)
+        time.sleep(2.5)
+        a = agora()
+        # Bem longe de onde ela estava desenhada: a alavanca vem até aqui.
+        dedos(d(0, 'D', (260, 300)), d(80, 'M', (300, 302)), d(160, 'M', (345, 304)))
+        time.sleep(1.6)
+        foto('ia-alavanca-longe')
+        dedos(d(0, 'U', (345, 304)))
+        b_ = agora()
+        assert muda(a, b_, DEITADO) > .03, 'a alavanca não moveu ninguém'
+        # O botão grande, apertado, e o pulo, que fica em volta dele.
+        dedos(d(0, 'D', GRANDE))
+        time.sleep(.25)
+        foto('ia-botao-apertado')
+        dedos(d(0, 'U', GRANDE))
+        time.sleep(.6)
+        return f'a imagem mudou {muda(a, b_, DEITADO):.0%} com a alavanca'
+
+    @passo('ia: o nome some de cada botão depois que ele o aprende', 'ia')
+    def _():
+        antes = recorte(foto('ia-nomes-antes'), (850, 330, 962, 444))
+        for i in range(7):
+            segura_em(*GRANDE, 70)
+            time.sleep(.12)
+        time.sleep(.5)
+        depois = recorte(foto('ia-nomes-depois'), (850, 330, 962, 444))
+        assert muda(antes, depois, (0, 0, *antes.size)) > .02, 'o botão grande continua com o nome'
+        pausa()
+        u = [v for k, v in prefs().items() if k.startswith('uso-')]
+        assert u and '6' in u[0], u
+        joga()
+        gira(0)
+
+    @passo('ia: sem a chave, ele fica sabendo onde ligar a IA', 'ia')
+    def _():
+        jogando()
+        controle()
+        toca('Criar controle com IA', exato=True, depois=1.5)
+        espera('Precisa de internet e da sua chave da IA, com crédito.')
+        time.sleep(2)
+        foto('ia-sem-chave')
+        toca('Ligar a IA', exato=True, depois=2.5)
+        espera('Digitar a chave', 25)
+        toca('Digitar a chave')
+        espera('Salvar chave')
+        escreve(CHAVE)
+        toca('Salvar chave', depois=3)
+        fecha()
+        abre()
+        estante()
+
+    @passo('ia: ela olha o jogo e faz o controle, ele confere e usa', 'ia')
+    def _():
+        mesa(set={'controle': '', 'controles': 0}, clear=1)
+        abre_jogo("Dragon's Castle")
+        controle()
+        toca('Criar controle com IA', exato=True, depois=1.2)
+        espera('Nome do jogo')
+        foto('ia-antes-de-criar')
+        toca_rolando('Criar o controle', exato=True, depois=.4)
+        espera('Fazendo o controle…', 5)
+        foto('ia-espera')
+        espera('Usar este controle', 25, exato=True)
+        time.sleep(1.2)
+        foto('ia-o-que-veio')
+        rola()
+        foto('ia-o-que-veio-lista')
+        t = ' '.join(textos())
+        assert 'Voar' not in t, 'um botão que o videogame não tem'
+        pedido = open(f'{OUT}/ia-controle-1.txt', encoding='utf-8').read()
+        assert 'Samsung Galaxy Tab 3 7.0' in pedido and "Dragon's Castle" in pedido and 'Mega Drive' in pedido, pedido[:600]
+        assert '154 x 90 mm' in pedido, re.findall(r'The screen is [^.]*', pedido)
+        assert os.path.getsize(f'{OUT}/ia-controle-1.jpg') > 2000
+        toca_rolando('Usar este controle', exato=True, depois=1.2)
+        jogando()
+        time.sleep(.8)
+        foto('ia-usando')
+        p = prefs()
+        plano = json.loads([v for k, v in p.items() if k.startswith('plano-')][0])
+        assert [x['label'] for x in plano['buttons']] == ['Bater', 'Mágica', 'Pular', 'Pausar'], plano
+        assert mesa(get=1)['log'][-1].startswith('ia com chave')
+
+    @passo('ia: ele pede uma mudança: fugir, um golpe em sequência e um botão que fica ligado', 'ia')
+    def _():
+        controle()
+        toca('Controle deste jogo', exato=True, depois=1.2)
+        espera('Pedir uma mudança')
+        foto('ia-deste-jogo')
+        toca_rolando('Pedir uma mudança', exato=True, depois=1)
+        espera('O que você quer diferente?')
+        campo = [e for e in tela().iter('node') if e.get('class') == 'android.widget.EditText'][0]
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', campo.get('bounds')))
+        ponto((x1 + x2) // 2, (y1 + y2) // 2, .8)
+        escreve('um botao para fugir')
+        foto('ia-o-que-mudar')
+        toca('Pedir à IA', exato=True, depois=.5)
+        espera('Usar este controle', 25, exato=True)
+        assert 'um botao para fugir' in open(f'{OUT}/ia-controle-2.txt', encoding='utf-8').read()
+        assert '"label"' in open(f'{OUT}/ia-controle-2.txt', encoding='utf-8').read(), 'ela não ficou sabendo do que ele já tinha'
+        foto('ia-mudado')
+        toca_rolando('Usar este controle', exato=True, depois=1.2)
+        gira(1)
+        jogando()
+        time.sleep(1.2)
+        foto('ia-mudado-deitado')
+        plano = json.loads([v for k, v in prefs().items() if k.startswith('plano-')][0])
+        assert [x['label'] for x in plano['buttons']] == ['Bater', 'Mágica', 'Pular', 'Fugir', 'Girar', 'Guardar', 'Pausar'], plano
+        gira(0)
+
+    @passo('ia: ajustar às mãos: ele toca onde os polegares caem, e os botões vão para lá', 'ia')
+    def _():
+        gira(1)
+        jogando()
+        controle()
+        toca_rolando('Ajustar às minhas mãos', exato=True, depois=1)
+        espera('O seu polegar direito')
+        foto('ia-maos-1')
+        dedos(d(0, 'D', (850, 330)), d(120, 'M', (852, 332)))
+        foto('ia-maos-tocando')
+        dedos(d(0, 'U', (852, 332)))
+        time.sleep(.6)
+        espera('Agora o esquerdo')
+        foto('ia-maos-2')
+        segura_em(180, 360, 200)
+        time.sleep(1)
+        espera('Os botões foram até os seus polegares')
+        foto('ia-maos-3')
+        assert prefs()['maos-deitado'] == '172 268 180 240', prefs()['maos-deitado']
+        toca('Pronto', exato=True, depois=1)
+        joga()
+        foto('ia-maos-jogando')
+
+    @passo('ia: mudar de lugar um botão que flutua, e esconder outro', 'ia')
+    def _():
+        controle()
+        toca_rolando('Mudar o lugar e o tamanho dos botões', exato=True, depois=1)
+        ponto(852, 332, .6)
+        espera('Bater', exato=True)
+        foto('ia-mudar-de-lugar')
+        dedos(d(0, 'D', (852, 332)), d(100, 'M', (800, 380)), d(220, 'M', (700, 440)), d(400, 'M', (690, 450)), d(520, 'U', (690, 450)))
+        time.sleep(.5)
+        foto('ia-mudou-de-lugar')
+        toca('Pronto', exato=True, depois=1)
+        joga()
+        foto('ia-no-lugar-novo')
+        gira(0)
+
+    @passo('ia: a internet cai, a chave não vale, ela não conhece o jogo: ele fica sabendo', 'ia')
+    def _():
+        jogando()
+        for modo, frase in (('nada', 'A IA respondeu sem nenhum botão'), ('sem-credito', 'sem crédito')):
+            mesa(set={'controle': modo})
+            controle()
+            toca('Controle deste jogo', exato=True, depois=1)
+            toca_rolando('Pedir uma mudança', exato=True, depois=1)
+            toca('Pedir à IA', exato=True, depois=.5)
+            espera('O controle não veio', 30)
+            espera(frase, 5)
+            foto(f'ia-{modo}')
+            toca('Fechar', exato=True, depois=.8)
+            joga()
+        # Ela não aceita a forma pedida: o app pede de novo, só com palavras. E desta vez é um palpite.
+        mesa(set={'controle': 'palpite'})
+        controle()
+        toca('Controle deste jogo', exato=True, depois=1)
+        toca_rolando('Pedir uma mudança', exato=True, depois=1)
+        toca('Pedir à IA', exato=True, depois=.5)
+        espera('A IA não conhece este jogo', 30)
+        foto('ia-palpite')
+        toca_rolando('Deixar para lá', exato=True, depois=.8) if acha('Deixar para lá', exato=True) else tecla(4, .8)
+        mesa(set={'controle': 'sem-forma'})
+
+    @passo('ia: ele fecha a espera e continua jogando; o controle chega e espera por ele', 'ia')
+    def _():
+        mesa(set={'controle': 'demora'})
+        if not acha('Pedir uma mudança'):
+            toca('Controle deste jogo', exato=True, depois=1)
+        toca_rolando('Pedir uma mudança', exato=True, depois=1)
+        toca('Pedir à IA', exato=True, depois=.5)
+        espera('Fazendo o controle…', 5)
+        tecla(4, .8)
+        joga()
+        espera('O controle deste jogo está pronto', 25)
+        foto('ia-chegou-jogando')
+        controle()
+        toca('Ver o controle novo', exato=True, depois=1.2)
+        espera('Usar este controle', exato=True)
+        toca_rolando('Usar este controle', exato=True, depois=1)
+        jogando()
+
+    @passo('ia: voltar aos botões do videogame, e apagar o controle', 'ia')
+    def _():
+        controle()
+        toca_rolando('Do videogame', exato=True, depois=1)
+        joga()
+        foto('ia-de-volta-ao-videogame')
+        controle()
+        toca_rolando('Flutuantes', exato=True, depois=1)
+        joga()
+        foto('ia-de-volta-aos-flutuantes')
+        controle()
+        toca('Controle deste jogo', exato=True, depois=1)
+        toca_rolando('Apagar este controle', exato=True, depois=1)
+        toca('Apagar', exato=True, depois=1)
+        espera('Criar controle com IA')
+        assert not [k for k in prefs() if k.startswith('plano-')], prefs().keys()
+        sai()
+
+    @passo('ia: as letras que flutuam, em cada videogame', 'ia')
+    def _():
+        for nome in ('Super Tilt Bro', 'Horizontal Shooter', 'Renegade Rush', 'The Hat Chooses the Wizard', 'Data Storm', '2048 2600'):
+            abre_jogo(nome)
+            controle()
+            toca_rolando('Flutuantes', exato=True, depois=1)
+            joga()
+            time.sleep(1.2)
+            foto('ia-flutuante-' + nome.lower().replace(' ', '-'))
+            gira(1)
+            jogando()
+            time.sleep(1.2)
+            foto('ia-flutuante-deitado-' + nome.lower().replace(' ', '-'))
+            gira(0)
+            sai()

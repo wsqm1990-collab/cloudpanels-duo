@@ -2787,3 +2787,116 @@ Files of this kind do not open here. As a .zip it opens.	Este tipo de arquivo n�
 There is no game in this file.	Não há nenhum jogo neste arquivo.
 More than one console	Mais de um videogame
 {0} games	{0} jogos
+Your right thumb	O seu polegar direito
+Now the left one	Agora o esquerdo
+The buttons went to your thumbs	Os botões foram até os seus polegares
+Hold the tablet the way you play. Without stretching, touch where the thumb falls.	Segure o tablet do jeito que você joga. Sem esticar, toque onde o polegar cai.
+In the same way, touch where the left thumb falls.	Do mesmo jeito, toque onde o polegar esquerdo cai.
+It is like this in every game with floating buttons, with the tablet held this way. See if you reach them all.	Fica assim em todos os jogos com botões flutuantes, com o tablet nesta posição. Veja se você alcança todos.
+Do it again	Fazer de novo
+A controller for this game	Um controle para este jogo
+The AI finds out which game this is and makes buttons that show what each one does: to jump, to hit, to talk. The one you use the most is large, right under your thumb, and the others are around it.	A IA descobre que jogo é este e faz botões que mostram o que cada um faz: pular, bater, falar. O que você mais usa é grande e fica debaixo do polegar, e os outros ficam em volta.
+It needs internet and your AI key, with credit.	Precisa de internet e da sua chave da IA, com crédito.
+Do you want something in it? You can leave it empty.	Quer alguma coisa nele? Pode deixar vazio.
+Create the controller	Criar o controle
+Only this name and one picture of the game go to the AI. It takes about half a minute and costs a few US cents of your key.	Só este nome e uma foto do jogo vão para a IA. Leva cerca de meio minuto e gasta poucos centavos de dólar da sua chave.
+For example: a button to run away	Por exemplo: um botão para fugir
+What do you want different?	O que você quer diferente?
+Say it in your own words. If you leave it empty, the AI looks at everything again.	Diga do seu jeito. Se deixar vazio, a IA olha tudo de novo.
+Ask the AI	Pedir à IA
+Making the controller…	Fazendo o controle…
+Looking at the game…	Olhando o jogo…
+You may close this and go on playing: it will be here when it is ready.	Pode fechar e continuar jogando: ele vai estar aqui quando ficar pronto.
+Thinking of what there is to do in it…	Pensando no que se faz nele…
+Choosing the drawing of each button…	Escolhendo o desenho de cada botão…
+The controller of this game is ready: it is in the menu, in Controller.	O controle deste jogo está pronto: fica no menu, em Controle.
+The controller did not come	O controle não veio
+Use this controller	Usar este controle
+Ask for a change	Pedir uma mudança
+stays	fica ligado
+Run	Correr
+Push the stick all the way.	Empurre a alavanca até o fim.
+Delete this controller	Apagar este controle
+Delete this controller?	Apagar este controle?
+This game goes back to the buttons with the letters of the console.	Este jogo volta aos botões com as letras do videogame.
+How the buttons look over the game	Como os botões ficam por cima do jogo
+Floating	Flutuantes
+Of the console	Do videogame
+See the new controller	Ver o controle novo
+Controller of this game	Controle deste jogo
+Create a controller with AI	Criar controle com IA
+The AI is still thinking. It takes about half a minute.	A IA ainda está pensando. Leva cerca de meio minuto.
+Style of the buttons	Estilo dos botões
+What each button does	O que cada botão faz
+Adjust to my hands	Ajustar às minhas mãos
+You touch where your thumbs rest, and the buttons go around them.	Você toca onde os polegares descansam, e os botões se arrumam em volta.
+Names on the buttons	Nomes nos botões
+Until I learn	Até eu aprender
+Never	Nunca
+The stick comes to the finger	A alavanca vem até o dedo
+It appears where the left thumb touches. Turned off, it stays still in its place.	Ela aparece onde o polegar esquerdo toca. Desligada, fica parada no lugar dela.
+Floating in all the games	Flutuantes em todos os jogos
+Also in the ones that you open from now on.	Também nos que você abrir daqui para a frente.
+Buttons made for this game	Botões feitos para este jogo
+In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.	Em Controle, a IA faz botões redondos que mostram o que cada um faz: pular, bater, falar. Eles flutuam por cima da imagem, em volta dos polegares.
+The AI knows a little of this game: try it before you keep it.	A IA conhece um pouco deste jogo: teste antes de ficar com ele.
+The AI does not know this game: this is a guess by the picture and by the kind of game.	A IA não conhece este jogo: isto é um palpite pela imagem e pelo tipo de jogo.
+The AI answered without any button that this console has. Try again, or write the name of the game better.	A IA respondeu sem nenhum botão que este videogame tenha. Tente de novo, ou escreva melhor o nome do jogo.
+The tablet ran out of memory for this. Close the game, open it again and try once more.	Faltou memória no tablet para isto. Feche o jogo, abra de novo e tente outra vez.
+Stick	Alavanca
+New: buttons made for each game	Novo: botões feitos para cada jogo
+The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs.	A IA descobre qual é o jogo e faz botões que mostram o que cada um faz, em volta dos seus polegares. Os jogos livres que vieram no app já têm os deles.
+Open a game, and in its menu tap Controller.	Abra um jogo e, no menu dele, toque em Controle.
+Buttons made for each game	Botões feitos para cada jogo
+Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Em vez de A e B, um pulo, uma espada, uma porta. Peça um controle à IA, e ela põe o que você faz em cada jogo em volta dos polegares, por cima da imagem. No menu do jogo, toque em Controle.
+Attack	Atacar
+Hits. With the stick, hits in other ways	Bate. Com a alavanca, bate de outros jeitos
+Jump	Pular
+Jumps, and jumps again in the air	Pula, e pula de novo no ar
+Special	Especial
+A special move. With the stick, other ones	Um golpe especial. Com a alavanca, outros
+Defend	Defender
+Holds the blows for as long as it is down	Segura os golpes enquanto estiver apertado
+Begin	Começar
+Goes on in the menus	Segue em frente nos menus
+In this game he only walks: everything is done with the stick.	Neste jogo ele só anda: tudo se faz com a alavanca.
+Begins the game	Começa o jogo
+Shoot	Atirar
+Shoots for as long as it is down	Atira enquanto estiver apertado
+Begins, and begins again after losing	Começa, e recomeça depois de perder
+Jumps	Pula
+Pause	Pausar
+Stops the game, and goes on	Para o jogo, e continua
+Hits with the broom	Bate com a vassoura
+Magic	Magia
+Another attack, worth more points	Outro ataque, que vale mais pontos
+He runs until he hits a wall: everything is done with the stick.	Ele corre até bater na parede: tudo se faz com a alavanca.
+Swap	Trocar
+In the towers with two heroes, changes to the other	Nas torres com dois heróis, troca para o outro
+Restart	Recomeçar
+Begins this tower again	Recomeça esta torre
+The ship shoots by itself: you only aim it, with the stick.	A nave atira sozinha: você só mira, com a alavanca.
+Leaves the demonstration and begins	Sai da demonstração e começa
+Missile	Míssil
+Fires, when the A bar is full	Dispara, quando a barra A está cheia
+The power of the car, when the S bar is full	O poder do carro, quando a barra S está cheia
+The stick chooses the pair of powers.	A alavanca escolhe a dupla de poderes.
+Power 1	Poder 1
+The first power of the pair. In the menus, chooses	O primeiro poder da dupla. Nos menus, escolhe
+Power 2	Poder 2
+The second power of the pair. In the menus, goes back	O segundo poder da dupla. Nos menus, volta
+Shows what each power does	Mostra o que cada poder faz
+Begins the battle, and stops it in the middle	Começa a batalha, e pausa no meio dela
+She jumps by herself when she lands on somebody.	Ela pula sozinha quando cai em cima de alguém.
+Dash	Impulso
+Flies to where the stick points	Dispara para onde a alavanca aponta
+Fly	Voar
+Goes up, while there is energy	Sobe, enquanto houver energia
+Hat	Chapéu
+Throws the hat. Once more, and he flies to it	Joga o chapéu. Mais uma vez, e ele voa até lá
+Push the numbers with the stick: two that are the same become one.	Empurre os números com a alavanca: dois iguais viram um só.
+Begins a new game	Começa uma partida nova
+Players	Jogadores
+One player or two	Um jogador ou dois
+Begins again	Começa de novo
+Controller: stick on the left; on the right,	Controle: alavanca à esquerda; à direita,

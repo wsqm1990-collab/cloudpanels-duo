@@ -175,6 +175,19 @@ public class Caixas {
         }
         ve(m + ": desistiu, e nada fica", parou + to.exists(), "simfalse");
       }
+      // Um pedaço trocado: a lista continua inteira, e o que está dentro não.
+      byte[] torto = Files.readAllBytes(f.toPath());
+      torto[torto.length / 2] ^= 64;
+      try (Box b = Box.open(grava(d, "torto-" + m + ".7z", torto))) {
+        File to = new File(d, "saiu");
+        int porque = 0;
+        try {
+          b.out(Collections.singletonMap(b.all.get(1), to), null, 0);
+        } catch (Box.Shut e) {
+          porque = e.why;
+        }
+        ve(m + ": estragado no meio", porque + " " + to.exists(), Crate.BROKEN + " false");
+      }
     }
     // O nome não importa: o que está dentro diz.
     Files.copy(new File(d, "lzma2.7z").toPath(), new File(d, "trocado.zip").toPath());

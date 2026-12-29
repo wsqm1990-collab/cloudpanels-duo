@@ -61,7 +61,7 @@ def jogando(s=40, caixa=(40, 60, 560, 420)):
     while time.time() < fim:
         t = textos_ja()
         assert 'Este jogo não abriu' not in t, 'o motor recusou o jogo'
-        if any(x.startswith('Controle: direcional') for x in t) and processo() and not any('Sair do jogo' == x for x in t):
+        if any(x.startswith('Controle: ') for x in t) and processo() and not any('Sair do jogo' == x for x in t):
             im = agora()
             if cores(im, caixa) > 3:
                 return im
@@ -196,7 +196,7 @@ def discos():
 
 
 def passos(passo):
-    @passo('jogar: na primeira vez, a lição em quatro páginas', 'jogos')
+    @passo('jogar: na primeira vez, a lição em cinco páginas', 'jogos')
     def _():
         espera('Desenhar', exato=True)
         time.sleep(2)
@@ -204,9 +204,9 @@ def passos(passo):
         toca('Jogar', exato=True, depois=1.5)
         espera('Os videogames da sua infância')
         time.sleep(2)
-        for i in range(4):
+        for i in range(5):
             foto(f'jogar-licao-{i + 1}')
-            if i < 3:
+            if i < 4:
                 toca('Avançar', exato=True, depois=2.2)
         toca('Jogar', exato=True, depois=1.5)
         espera('Escolha um cartucho')

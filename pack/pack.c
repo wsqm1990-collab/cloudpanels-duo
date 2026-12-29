@@ -617,7 +617,7 @@ int pack_out(pack_source *s, pack_where where, pack_going going, void *of) {
       la_int64_t from;
       r = archive_read_data_block(o.a, &b, &n, &from);
       if (r == ARCHIVE_EOF) break;
-      if (r < ARCHIVE_WARN) k.why = reason(&o);
+      if (r != ARCHIVE_OK) k.why = reason(&o); /* Also when it only warns: the sum of the file does not match. */
       else if (n > 0 && from != at) { /* What is only zeros may be left out; none of these does it, and a game cannot be missing a piece. */
         say("hole", 0);
         k.why = PACK_BROKEN;

@@ -201,14 +201,25 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 150;
+  private static final int NEWS = 160;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : seen < 150 ? 150 : NEWS).apply();
+    if (seen >= 150) {
+      Kit.Sheet s = k.sheet(T.s("New: buttons made for each game"));
+      k.add(s.body, new Film(this, Film.AIR, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("Open a game, and in its menu tap Controller."));
+      s.show();
+      return;
+    }
     if (seen >= 140) {
       Kit.Sheet s = k.sheet(T.s("New: all your games in MEGA"));
       k.add(s.body, new Film(this, Film.BOXES, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);

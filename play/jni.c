@@ -95,6 +95,8 @@ F(void, pad)(JNIEnv *e, jclass k, jint port, jint held, jint made) {
   combos[port] = (uint32_t) made;
 }
 
+F(void, lean)(JNIEnv *e, jclass k, jint x, jint y) { leaning = (uint32_t) (x & 255) | (uint32_t) (y & 255) << 8; }
+
 /* One after the other: how many steps, how long each lasts, what happens while it is held, and the buttons of each step. */
 F(void, combos)(JNIEnv *e, jclass k, jintArray from) {
   jint v[COMBOS * (COMBO_STEPS + 3)];
