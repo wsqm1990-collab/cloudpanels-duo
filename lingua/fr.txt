@@ -2803,7 +2803,7 @@ Look for the real covers	Chercher les vraies jaquettes
 Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	Chaque nouveau jeu est reconnu à son fichier, et sa jaquette arrive une seule fois, par le Wi-Fi.
 They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Elles viennent de libretro-thumbnails, une collection publique tenue par des bénévoles. Seul le nom de la jaquette quitte la tablette. Si l'une n'est pas la bonne, appuyez longuement sur le jeu, puis sur Changer la jaquette.
 Looking for the covers: {0} of {1}…	Recherche des jaquettes : {0} sur {1}…
-{0} of the {1} games on the shelf have their real cover.	{0} des {1} jeux de l'étagère ont leur vraie jaquette.
+Real covers on the shelf: {0} of {1}.	Vraies jaquettes sur l'étagère : {0} sur {1}.
 The collection did not answer now. Try again later.	La collection n'a pas répondu. Réessayez plus tard.
 Looking for the covers…	Recherche des jaquettes…
 Connect to the Wi-Fi to see the covers of the collection.	Connectez-vous au Wi-Fi pour voir les jaquettes de la collection.

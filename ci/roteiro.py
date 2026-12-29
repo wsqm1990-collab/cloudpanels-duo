@@ -943,7 +943,7 @@ def main():
         foto('capas-da-internet-embaixo')
         toca('Mais opções', exato=True, depois=.8)
         toca('Capas dos jogos', exato=True, depois=1)
-        espera('6 dos 12 jogos')
+        espera('Capas verdadeiras na estante: 6 de 12.')
         foto('capas-pagina-de-verdade')
         tecla(4)
         sem_queda()

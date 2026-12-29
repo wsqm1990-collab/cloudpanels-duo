@@ -200,8 +200,8 @@ def _():
     toca('Mais opções', S, exato=True, depois=5)
     toca('Capas dos jogos', S, exato=True, depois=6)
     foto('pub-capas')
-    t = [x for x in textos() if 'têm a capa verdadeira' in x]
-    assert t and t[0].startswith('6 dos '), textos()[:14]
+    t = [x for x in textos() if x.startswith('Capas verdadeiras na estante: ')]
+    assert t and ': 6 de ' in t[0], textos()[:14]
     tecla(4, 4)
     tecla(4, 4)
     return t[0].split('\n')[0]

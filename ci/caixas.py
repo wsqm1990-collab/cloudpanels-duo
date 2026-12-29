@@ -52,7 +52,7 @@ def colecao():
     for lugar, cor in ((f'{NES}/Micro Mages (World) (Aftermarket) (Unl)', (40, 60, 120)), (f'{MD}/Tanglewood (USA) (Unl)', (190, 90, 40)), (f'{GBA}/Celeste Classic (World)', (170, 60, 90)),
                        (f'{ATARI}/Halo 2600 (World)', (50, 110, 60)), (f'{SG}/Bank Panic (Japan)', (170, 130, 40)), (f'{PS1}/Metal Gear Solid (USA) (Disc 1)', (90, 100, 110))):
         capa(lugar, cor, 14 if 'Celeste' in lugar else 0)
-    capa(f'{MD}/Old Towers (USA) (Piepacker)', (30, 120, 120))
+    capa(f'{MD}/Tanglewood (Europe) (Unl)', (30, 120, 120))  # Outra do mesmo jogo, para ele escolher.
 
 
 def caixas():
@@ -169,10 +169,8 @@ def passos(passo):
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        espera('10 jogos novos na estante', 40)
-        foto('capas-achou')
-        if acha('OK', exato=True):
-            toca('OK', exato=True)
+        espera('As Torres Antigas', 40, exato=True)
+        assert acha('Todos', exato=True) and any(x.replace(' ', '') == 'Todos22' for x in textos()), textos()[:40]
         assert chegam(15) == 15, (caixas(), pedidos())
         v = [x[1][:-4] for x in pedidos()]
         for x in (f'{NES}/Micro Mages (World) (Aftermarket) (Unl)', f'{MD}/Tanglewood (USA) (Unl)', f'{GBA}/Celeste Classic (World)', f'{ATARI}/Halo 2600 (World)', f'{SG}/Bank Panic (Japan)', f'{MD}/Old Towers (World)', f'{NES}/Super Tilt Bro. (World) (v2.2) (UxROM)', f'{GB}/Tobu Tobu Girl (World)', f'{PS1}/Metal Gear Solid (USA) (Disc 1)'):
@@ -192,17 +190,17 @@ def passos(passo):
     def _():
         topo()
         mesa(clear=True)
-        folha_do_jogo('Old Towers')
-        espera('Old Towers (USA) (Piepacker)', 20, exato=True)
+        folha_do_jogo('Tanglewood PT BR')
+        espera('Tanglewood (Europe) (Unl)', 20, exato=True)
         time.sleep(2.5)
         foto('capas-trocar')
-        toca('Old Towers (USA) (Piepacker)', exato=True, depois=2)
+        toca('Tanglewood (Europe) (Unl)', exato=True, depois=2)
         espera('Adicionar jogos')
-        b = cor_da_caixa('Old Towers')
+        b = cor_da_caixa('Tanglewood PT BR')
         assert b[1] > b[0] * 1.5, b
         foto('capas-trocada')
         x = sh(f'cat /data/data/{PKG}/shared_prefs/capas.xml')
-        assert 'Old Towers (USA) (Piepacker)' in x, x
+        assert 'Tanglewood (Europe) (Unl)' in x, x
         folha_do_jogo("Dragon's Castle")
         toca_rolando('Buscar por outro nome', exato=True, depois=1)
         sh('input keyevent 123; ' + 'input keyevent 67; ' * 16)
@@ -219,10 +217,10 @@ def passos(passo):
         toca_rolando('A tela de abertura do jogo', exato=True, depois=1.5)
         d_ = cor_da_caixa("Dragon's Castle")
         assert sum(d_) < sum(c) * .7, (c, d_)
-        folha_do_jogo('Old Towers')
+        folha_do_jogo('Tanglewood PT BR')
         toca_rolando('Deixar o app escolher', exato=True, depois=2.5)
-        e = cor_da_caixa('Old Towers')
-        assert e[2] > e[1] * 1.5, e
+        e = cor_da_caixa('Tanglewood PT BR')
+        assert e[0] > e[2] * 1.6, e
         folha_do_jogo('Ralph 4')
         time.sleep(2)
         foto('capas-sem-nenhuma')
@@ -241,17 +239,7 @@ def passos(passo):
         folha_do_jogo('Ralph 4')
         toca_rolando('Uma imagem do tablet', exato=True, depois=3)
         foto('capas-escolher-imagem')
-        for tenta in ('minha-capa', 'Downloads', 'Imagens', 'Images', 'Galeria', 'Gallery'):
-            p = acha(tenta)
-            if p:
-                ponto(p[0], p[1], 2.5)
-                foto('capas-escolher-' + re.sub(r'\W+', '-', tenta.lower()))
-                if tenta == 'minha-capa':
-                    break
-                p = acha('minha-capa')
-                if p:
-                    ponto(p[0], p[1], 2.5)
-                    break
+        ponto(110, 150, 2.5)  # A única que há, a primeira das recentes do Android.
         espera('Adicionar jogos', 20)
         time.sleep(2)
         c = cor_da_caixa('Ralph 4')
@@ -283,7 +271,7 @@ def passos(passo):
         toca('Buscar agora', exato=True, depois=.5)
         chegam(14, 90)
         time.sleep(1)
-        t = [x for x in textos() if 'têm a capa verdadeira' in x]
+        t = [x for x in textos() if x.startswith('Capas verdadeiras na estante: ')]
         assert t, textos()
         foto('capas-pagina')
         toca('Buscar as capas verdadeiras', exato=True, depois=.8)

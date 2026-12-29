@@ -2803,7 +2803,7 @@ Look for the real covers	Cerca le copertine vere
 Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	Ogni gioco nuovo viene riconosciuto dal suo file, e la copertina arriva una volta sola, con il Wi-Fi.
 They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Vengono da libretro-thumbnails, una raccolta pubblica curata da volontari. Solo il nome della copertina esce dal tablet. Se una è sbagliata, tieni premuto il gioco e tocca Cambia la copertina.
 Looking for the covers: {0} of {1}…	Cerco le copertine: {0} di {1}…
-{0} of the {1} games on the shelf have their real cover.	{0} dei {1} giochi dello scaffale hanno la copertina vera.
+Real covers on the shelf: {0} of {1}.	Copertine vere sullo scaffale: {0} di {1}.
 The collection did not answer now. Try again later.	La raccolta non ha risposto adesso. Riprova più tardi.
 Looking for the covers…	Cerco le copertine…
 Connect to the Wi-Fi to see the covers of the collection.	Collegati al Wi-Fi per vedere le copertine della raccolta.

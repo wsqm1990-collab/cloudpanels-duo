@@ -60,7 +60,10 @@ final class Dresser {
       public void run() {
         if (!s.on()) return;
         String t = how();
-        if (!t.contentEquals(how.getText())) how.setText(t);
+        if (!t.contentEquals(how.getText())) {
+          how.setText(t);
+          s.fit();
+        }
         how.postDelayed(this, 500);
       }
     }, 500);
@@ -68,7 +71,7 @@ final class Dresser {
 
   private String how() {
     if (faces.busy) return T.s("Looking for the covers: {0} of {1}…", Math.min(faces.all, faces.done + 1), faces.all);
-    String s = T.s("{0} of the {1} games on the shelf have their real cover.", faces.many(games.all()), games.all().size());
+    String s = T.s("Real covers on the shelf: {0} of {1}.", faces.many(games.all()), games.all().size());
     return faces.trouble == null ? s : s + "\n" + T.s("The collection did not answer now. Try again later.");
   }
 

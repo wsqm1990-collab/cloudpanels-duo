@@ -2803,7 +2803,7 @@ Look for the real covers	Echte Cover suchen
 Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	Jedes neue Spiel wird an seiner Datei erkannt, und das Cover kommt einmal, über WLAN.
 They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Sie kommen von libretro-thumbnails, einer öffentlichen Sammlung, die Freiwillige pflegen. Nur der Name des Covers verlässt das Tablet. Ist eins falsch, halte das Spiel gedrückt und tippe auf Cover ändern.
 Looking for the covers: {0} of {1}…	Cover werden gesucht: {0} von {1}…
-{0} of the {1} games on the shelf have their real cover.	{0} von {1} Spielen im Regal haben ihr echtes Cover.
+Real covers on the shelf: {0} of {1}.	Echte Cover im Regal: {0} von {1}.
 The collection did not answer now. Try again later.	Die Sammlung hat gerade nicht geantwortet. Versuch es später noch einmal.
 Looking for the covers…	Cover werden gesucht…
 Connect to the Wi-Fi to see the covers of the collection.	Verbinde dich mit dem WLAN, um die Cover der Sammlung zu sehen.

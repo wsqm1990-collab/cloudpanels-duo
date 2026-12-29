@@ -41,14 +41,14 @@ final class Rack extends LinearLayout {
     int n = many == null ? 0 : many;
     FrameLayout f = new FrameLayout(k.a);
     f.setBackground(Ink.touch(k.density, on ? Ink.alpha(Ink.LIME, .12f) : 0xff101a26, 13, on ? Ink.alpha(Ink.LIME, .5f) : 0xff243143));
-    LinearLayout l = k.pad(k.col(), 4, 11, 4, 0);
+    LinearLayout l = k.pad(k.col(), 4, 9, 4, 0);
     l.setGravity(Gravity.CENTER_HORIZONTAL);
     ImageView i = new ImageView(k.a);
     i.setImageBitmap(icon(k, m));
     i.setImageAlpha(n > 0 ? 255 : 120);
     k.add(l, i, 54, 40);
-    k.gap(l, 8);
-    TextView t = k.fit(on ? k.strong(m.title(), 12.5f, Ink.LIME) : k.text(m.title(), 12.5f, n > 0 ? 0xffd7e0ea : Ink.MUTED));
+    k.gap(l, 6);
+    TextView t = k.most(on ? k.strong(m.title(), 12, Ink.LIME) : k.text(m.title(), 12, n > 0 ? 0xffd7e0ea : Ink.MUTED), 2);
     t.setGravity(Gravity.CENTER);
     k.add(l, t, -1, -2);
     f.addView(l, new FrameLayout.LayoutParams(-1, -1));

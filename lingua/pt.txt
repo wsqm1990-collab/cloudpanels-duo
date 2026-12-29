@@ -2745,7 +2745,7 @@ Look for the real covers	Buscar as capas verdadeiras
 Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	O app reconhece cada jogo novo pelo arquivo, e a capa vem uma vez só, pelo Wi-Fi.
 They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Elas vêm da libretro-thumbnails, uma coleção pública cuidada por voluntários. Só o nome da capa sai do tablet. Se alguma vier errada, segure o jogo e toque em Trocar a capa.
 Looking for the covers: {0} of {1}…	Buscando as capas: {0} de {1}…
-{0} of the {1} games on the shelf have their real cover.	{0} dos {1} jogos da estante têm a capa verdadeira.
+Real covers on the shelf: {0} of {1}.	Capas verdadeiras na estante: {0} de {1}.
 The collection did not answer now. Try again later.	A coleção não respondeu agora. Tente de novo mais tarde.
 Looking for the covers…	Buscando as capas…
 Connect to the Wi-Fi to see the covers of the collection.	Conecte ao Wi-Fi para ver as capas da coleção.

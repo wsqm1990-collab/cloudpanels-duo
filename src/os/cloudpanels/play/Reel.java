@@ -26,7 +26,7 @@ final class Reel {
       this.w = w;
       this.h = h;
       this.round = round;
-      u = Math.min(w / 540f, h / 560f);
+      u = Math.min(w / 540f, h / (kind == 4 ? 430f : 560f));
       back = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
       scenery(new Canvas(back));
     }

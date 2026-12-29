@@ -2803,7 +2803,7 @@ Look for the real covers	Buscar las carátulas de verdad
 Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	La app reconoce cada juego nuevo por su archivo, y la carátula llega una sola vez, por Wi-Fi.
 They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Vienen de libretro-thumbnails, una colección pública mantenida por voluntarios. Solo el nombre de la carátula sale de la tableta. Si alguna sale mal, mantén pulsado el juego y toca Cambiar la carátula.
 Looking for the covers: {0} of {1}…	Buscando las carátulas: {0} de {1}…
-{0} of the {1} games on the shelf have their real cover.	{0} de los {1} juegos de la estantería tienen su carátula de verdad.
+Real covers on the shelf: {0} of {1}.	Carátulas de verdad en la estantería: {0} de {1}.
 The collection did not answer now. Try again later.	La colección no respondió ahora. Inténtalo más tarde.
 Looking for the covers…	Buscando las carátulas…
 Connect to the Wi-Fi to see the covers of the collection.	Conéctate al Wi-Fi para ver las carátulas de la colección.
