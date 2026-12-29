@@ -124,7 +124,7 @@ final class Maker {
           Plan p = null;
           Throwable bad = null;
           try {
-            p = Sage.ask(s.getApplicationContext(), new Sage.Game(s.m, s.six, called, s.known(), b, side[0], side[1]), now, wish);
+            p = Sage.ask(s.getApplicationContext(), new Sage.Game(s.m, s.six, called, s.known(), b, side[0], side[1], s.walk), now, wish);
           } catch (Throwable e) {
             bad = e;
           }
@@ -176,6 +176,16 @@ final class Maker {
     Sight v = new Sight(p);
     k.add(a.body, v, Kit.FILL, Kit.WRAP);
     k.gap(a.body, 12);
+    // The cross or the stick is a matter of taste, and he sees it there right away.
+    k.put(a.body, k.text(T.s("To walk"), 14, Ink.TEXT));
+    k.gap(a.body, 7);
+    LinearLayout ways = k.put(a.body, k.row());
+    TextView[] run = {null};
+    walking(ways, p, () -> {
+      v.again();
+      if (run[0] != null) run[0].setText(pushes(p));
+    });
+    k.gap(a.body, 12);
     String sure = Plan.sure(p.known);
     if (!sure.isEmpty() && !mine) {
       TextView t = k.text(sure, 14, 0xffffcf7a);
@@ -192,7 +202,9 @@ final class Maker {
     if (p.far != 0) {
       Plan.Deed d = new Plan.Deed();
       d.steps.add(p.far);
-      k.put(a.body, line(p, d, "run", p.farther.isEmpty() ? T.s("Run") : p.farther, T.s("Push the stick all the way."), Plan.told(s.m, p.six, d)));
+      View r = line(p, d, "run", p.farther.isEmpty() ? T.s("Run") : p.farther, pushes(p), Plan.told(s.m, p.six, d));
+      run[0] = (TextView) r.findViewById(ABOUT);
+      k.put(a.body, r);
     }
     if (!p.tip.isEmpty()) {
       k.gap(a.body, 8);
@@ -206,6 +218,35 @@ final class Maker {
       }));
     }
     a.show();
+  }
+
+  private static final int ABOUT = 71;
+
+  private int walk(Plan p) {
+    return Walk.of(s.p, s.id, s.m, p);
+  }
+
+  /** How one runs in it: with the stick, or with one more button. */
+  private String pushes(Plan p) {
+    return Walk.stick(walk(p)) ? T.s("Push the stick all the way.") : T.s("With the cross, it has a button of its own.");
+  }
+
+  /** The three ways, with the one of now lit. then: he chose another. */
+  private void walking(LinearLayout l, Plan p, Runnable then) {
+    l.removeAllViews();
+    int now = walk(p);
+    for (int w : new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH}) {
+      if (w != Walk.CROSS) k.gap(l, 10);
+      boolean both = Walk.both(w), on = both ? Walk.both(now) : now == w;
+      int v = both && (on ? Walk.leads(now) : p.analog) ? w | Walk.STICK_FIRST : w;
+      k.add(l, new Ways.Tile(s, v, on, p, () -> {
+        if (now == v) return;
+        Walk.choose(s.p, s.id, v);
+        if (s.plan == p) s.arrange();
+        walking(l, p, then);
+        then.run();
+      }), 0, 104, 1);
+    }
   }
 
   private void use(Plan p) {
@@ -239,7 +280,7 @@ final class Maker {
     k.put(c, k.strong(label.isEmpty() ? told : label, 15.5f, Ink.TEXT));
     if (!about.isEmpty()) {
       k.gap(c, 1);
-      k.put(c, k.text(about, 13, Ink.MUTED));
+      k.put(c, k.text(about, 13, Ink.MUTED)).setId(ABOUT);
     }
     k.add(r, c, 0, -2, 1);
     k.gap(r, 10);
@@ -293,6 +334,11 @@ final class Maker {
       });
     }
 
+    void again() {
+      all = null;
+      invalidate();
+    }
+
     protected void onMeasure(int w, int h) {
       int x = MeasureSpec.getSize(w);
       setMeasuredDimension(x, Math.round(x * shape));
@@ -324,7 +370,7 @@ final class Maker {
       }
       // The screen of the tablet lying down, in points, made as small as this.
       float d = k.density, one = Math.max(s.all.getWidth(), s.all.getHeight()) / d, other = one * shape, u = w / one;
-      Layout l = new Layout(s.m, true, plan.six, one, other, 0, new ArrayList<>(), true, plan, s.id, Grip.read(s.p, true));
+      Layout l = new Layout(s.m, true, plan.six, one, other, 0, new ArrayList<>(), true, plan, s.id, Grip.read(s.p, true), walk(plan));
       new Glass(plan.color).all(c, l, w, h, u, true, k.semi, k.medium);
     }
   }
@@ -382,8 +428,7 @@ final class Maker {
         }
         Glass a = new Glass(s.plan == null ? Plan.PLAIN : s.plan.color);
         float z = h * .56f;
-        a.ring(c, w * .22f, y, z, 0, false, false);
-        a.knob(c, w * .22f, y, z * Glass.KNOB, false, "");
+        Ways.paint(c, a, null, s.walk, w * .23f, y, z, 0);
         a.round(c, w * .8f, y + h * .06f, h * .4f, "sword", "", "", true, false, s.k.semi);
         a.round(c, w * .8f - h * .4f, y + h * .13f, h * .28f, "jump", "", "", false, false, s.k.semi);
         a.round(c, w * .8f - h * .27f, y - h * .2f, h * .28f, "magic", "", "", false, false, s.k.semi);
@@ -393,7 +438,7 @@ final class Maker {
         c.translate(-20 * u, -70 * u);
         k.body(c, w + 40 * u, h + 70 * u, new RectF(0, -400 * u, w + 40 * u, -100 * u), u, "", s.k.medium);
         c.restore();
-        k.cross(c, w * .24f, y, h * .62f, 0);
+        Ways.paint(c, null, k, s.walk, w * .24f, y, h * .58f, 0);
         k.round(c, w * .7f, y + h * .1f, h * .34f, k.key(Machine.NES, 0, 2), "B", s.k.semi, false);
         k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.NES, 1, 2), "A", s.k.semi, false);
       }

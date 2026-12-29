@@ -95,7 +95,8 @@ F(void, pad)(JNIEnv *e, jclass k, jint port, jint held, jint made) {
   combos[port] = (uint32_t) made;
 }
 
-F(void, lean)(JNIEnv *e, jclass k, jint x, jint y) { leaning = (uint32_t) (x & 255) | (uint32_t) (y & 255) << 8; }
+F(void, lean)(JNIEnv *e, jclass k, jint x, jint y, jint rx, jint ry) { leaning = (uint32_t) (x & 255) | (uint32_t) (y & 255) << 8 | (uint32_t) (rx & 255) << 16 | (uint32_t) (ry & 255) << 24; }
+F(jint, analog)(JNIEnv *e, jclass k, jint want) { return host_analog(want); }
 
 /* One after the other: how many steps, how long each lasts, what happens while it is held, and the buttons of each step. */
 F(void, combos)(JNIEnv *e, jclass k, jintArray from) {

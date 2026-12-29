@@ -2588,11 +2588,7 @@ What it is made of	Di che cosa è fatto
 On the screen	Sullo schermo
 Strength over the picture	Forza sull'immagine
 Feel of the buttons	Tatto dei pulsanti
-Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Tieni il tablet in piedi e ha i pulsanti, che affondano e vibrano sotto il pollice. Mettilo di lato e il gioco occupa tutto lo schermo. Scegli tu dove va ogni pulsante, e puoi crearne uno che ne preme più di uno.
-Controller that shakes	Controller che vibra
-Only for this game. If the cross does not respond well in it, turn this off.	Solo per questo gioco. Se la croce non risponde bene, disattivalo qui.
 The cross is also the stick	La croce fa anche da levetta
-Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross.	Solo per questo gioco. Per quelli che chiedono il controller con le levette, o in cui nessuno cammina con la croce.
 Buttons you can feel	Pulsanti che si sentono
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	In Controller, Tatto dei pulsanti: la forza della vibrazione, il clic e se vibra anche il gioco.
 New: buttons you can feel	Novità: pulsanti che si sentono
@@ -2908,16 +2904,13 @@ Open a game, and in its menu tap Controller.	Apri un gioco e, nel suo menu, tocc
 Buttons made for each game	Pulsanti fatti per ogni gioco
 Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Invece di A e B, un salto, una spada, una porta. Chiedi un controller all'IA: mette quello che fai in ogni gioco intorno ai tuoi pollici, sull'immagine. Nel menu del gioco, tocca Controller.
 Attack	Attacca
-Hits. With the stick, hits in other ways	Colpisce. Con la levetta, in altri modi
 Jump	Salta
 Jumps, and jumps again in the air	Salta, e salta ancora in aria
 Special	Speciale
-A special move. With the stick, other ones	Un colpo speciale. Con la levetta, altri
 Defend	Difendi
 Holds the blows for as long as it is down	Para i colpi finché è premuto
 Begin	Inizia
 Goes on in the menus	Va avanti nei menu
-In this game he only walks: everything is done with the stick.	In questo gioco cammina e basta: si fa tutto con la levetta.
 Begins the game	Inizia il gioco
 Shoot	Spara
 Shoots for as long as it is down	Spara finché è premuto
@@ -2928,17 +2921,14 @@ Stops the game, and goes on	Ferma il gioco, e riprende
 Hits with the broom	Colpisce con la scopa
 Magic	Magia
 Another attack, worth more points	Un altro attacco, che vale più punti
-He runs until he hits a wall: everything is done with the stick.	Corre finché trova un muro: si fa tutto con la levetta.
 Swap	Cambia
 In the towers with two heroes, changes to the other	Nelle torri con due eroi, passa all'altro
 Restart	Ricomincia
 Begins this tower again	Ricomincia questa torre
-The ship shoots by itself: you only aim it, with the stick.	La nave spara da sola: tu miri soltanto, con la levetta.
 Leaves the demonstration and begins	Lascia la dimostrazione e inizia
 Missile	Missile
 Fires, when the A bar is full	Spara, quando la barra A è piena
 The power of the car, when the S bar is full	Il potere dell'auto, quando la barra S è piena
-The stick chooses the pair of powers.	La levetta sceglie la coppia di poteri.
 Power 1	Potere 1
 The first power of the pair. In the menus, chooses	Il primo potere della coppia. Nei menu, sceglie
 Power 2	Potere 2
@@ -2947,12 +2937,10 @@ Shows what each power does	Mostra che cosa fa ogni potere
 Begins the battle, and stops it in the middle	Inizia la battaglia, e la ferma a metà
 She jumps by herself when she lands on somebody.	Salta da sola quando cade su qualcuno.
 Dash	Scatto
-Flies to where the stick points	Parte verso dove punta la levetta
 Fly	Vola
 Goes up, while there is energy	Sale, finché c'è energia
 Hat	Cappello
 Throws the hat. Once more, and he flies to it	Lancia il cappello. Di nuovo, e vola da lui
-Push the numbers with the stick: two that are the same become one.	Spingi i numeri con la levetta: due uguali diventano uno.
 Begins a new game	Inizia una nuova partita
 Players	Giocatori
 One player or two	Un giocatore o due
@@ -2960,3 +2948,30 @@ Begins again	Ricomincia
 Controller: stick on the left; on the right,	Controller: levetta a sinistra; a destra,
 Where do your thumbs rest?	Dove riposano i tuoi pollici?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tieni il tablet come quando giochi, in piedi o sdraiato, e tocca dove cade ogni pollice. I pulsanti si sistemano intorno. Basta una volta sola.
+New: drawn buttons, and you choose how to walk	Novità: pulsanti disegnati, e scegli tu come muoverti
+The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	I pulsanti creati per ogni gioco ora sono disegni a colori. E per muoverti scegli in ogni gioco: la croce, la levetta ferma al suo posto, o tutte e due. Sulla PlayStation è una levetta vera: spingila poco per andare piano.
+Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Tieni il tablet in piedi e ha i pulsanti, che affondano e vibrano sotto il pollice. Mettilo di lato e il gioco occupa tutto lo schermo. Scegli tu come muoverti, con la croce, la levetta o tutte e due, e dove va ogni pulsante.
+To walk	Per muoverti
+Both	Tutte e due
+With the cross, it has a button of its own.	Con la croce, ha un pulsante tutto suo.
+Swap the large one and the small one	Scambia il grande e il piccolo
+Walk like this in all the games	Muoversi così in tutti i giochi
+This game uses the analog stick: push it a little to go slowly, and all the way to run.	Questo gioco usa la levetta analogica: spingila poco per andare piano, e fino in fondo per correre.
+Turn the analog on	Attivare l'analogico
+As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off.	Come fa il pulsante ANALOG del controller, solo in questo gioco. Alcuni ascoltano la levetta solo dopo. Se il gioco smette di rispondere, disattivalo.
+Only for this game. For the ones where nobody walks with the cross.	Solo per questo gioco. Per quelli in cui con la croce non ci si muove.
+DualShock controller	Controller DualShock
+With analog and vibration, only in this game. If the cross does not respond well in it, turn this off.	Con levetta analogica e vibrazione, solo in questo gioco. Se la croce non risponde bene, disattivalo.
+This game uses the analog stick. It is in the menu, in Controller.	Questo gioco usa la levetta analogica. È nel menu, in Controller.
+Controller: cross and stick on the left, buttons on the right, menu in the middle	Controller: croce e levetta a sinistra, pulsanti a destra, menu al centro
+Controller: stick on the left, buttons on the right, menu in the middle	Controller: levetta a sinistra, pulsanti a destra, menu al centro
+Controller: cross and stick on the left; on the right,	Controller: croce e levetta a sinistra; a destra,
+Controller: cross on the left; on the right,	Controller: croce a sinistra; a destra,
+Hits. With a direction, hits in other ways	Colpisce. Con una direzione, in altri modi
+A special move. With a direction, other ones	Un colpo speciale. Con una direzione, altri
+In this game he only walks: everything is done with the left thumb.	In questo gioco cammina e basta: si fa tutto con il pollice sinistro.
+He runs until he hits a wall: everything is done with the left thumb.	Corre finché trova un muro: si fa tutto con il pollice sinistro.
+The ship shoots by itself: you only aim it, with the left thumb.	La nave spara da sola: tu miri soltanto, con il pollice sinistro.
+Left and right choose the pair of powers.	Sinistra e destra scelgono la coppia di poteri.
+Flies to where you point	Parte verso dove punti
+Push the numbers to one side: two that are the same become one.	Spingi i numeri da un lato: due uguali diventano uno.

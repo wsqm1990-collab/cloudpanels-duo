@@ -11,4 +11,6 @@ public class Canvas {
   public void scale(float x, float y) {}
 
   public void drawPath(Path p, Paint q) {}
+
+  public void drawBitmap(Bitmap b, Object from, RectF to, Paint p) {}
 }

@@ -65,6 +65,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The buttons float over the picture, with no console around them; and what each one does in this game. Null: nobody said it yet. */
   boolean free;
   Plan plan;
+  /** What he walks with in it, as in Walk. */
+  int walk = Walk.CROSS;
+  /** Of the PlayStation: whether the game listens to the sticks now, as Engine.analog says. */
+  int listens;
+  /** The ANALOG button of the controller was already pressed for him so many times: a game that turns it off again has its reasons. */
+  private volatile int presses;
   /** One that the AI made and he did not see yet; and whether it is making one now. */
   Plan made;
   boolean asking;
@@ -90,6 +96,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
+    Signs.from(getAssets());
     Intent i = getIntent();
     id = i.getStringExtra(ID);
     m = Machine.of(i.getStringExtra(MACHINE));
@@ -133,7 +140,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad = new Pad(k, this);
     pad.feel = feel;
     pad.used = used;
-    if (m.disc()) pad.leans = Engine::lean;
+    if (m.disc()) pad.leans = (x, y) -> {
+      leanX = x;
+      leanY = y;
+      leans();
+    };
+    walk = Walk.of(p, id, m, free ? plan : null);
     pad.say();
     all.addView(pad, new FrameLayout.LayoutParams(-1, -1));
     meter = k.text("", 12, 0xffd5e4f5);
@@ -302,22 +314,65 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
         Look.tell(this, wishes);
         loop.post(() -> Engine.option("picodrive_input1", wishes.get("picodrive_input1")));
       }
-      if (m.disc() && q.analog && !p.getBoolean("alavanca-" + id, false)) {
-        p.edit().putBoolean("alavanca-" + id, true).commit();
-        shaken();
-      }
     }
+    presses = 0;
     floats(q != null);
   }
 
   /** Which controller the game finds: the one with motors and sticks, or the plain one. */
   void shaken() {
     if (!m.disc()) return;
-    pad.gentle = free && p.getBoolean("alavanca-" + id, false);
     Look.tell(this, wishes);
     loop.post(() -> {
       for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, wishes.get(key));
     });
+  }
+
+  /** Whether the ANALOG button of the controller is to be pressed in this game: as he said; or as the AI said, where the game does not do it by itself. */
+  boolean analog() {
+    return p.getBoolean("analogico-" + id, free && plan != null && plan.analog);
+  }
+
+  void analog(boolean yes) {
+    p.edit().putBoolean("analogico-" + id, yes).commit();
+    presses = 0;
+    loop.post(() -> {
+      Engine.analog(yes ? 1 : 0);
+      listen();
+    });
+  }
+
+  /** On the thread of the game, now and then: whether it listens to the sticks. */
+  private void listen() {
+    if (!m.disc() || broken) return;
+    int v = Engine.analog(-1);
+    boolean knows = (v & 2) != 0, said = p.contains("analogico-" + id);
+    if ((v & 5) == 4 && analog() && (said || !knows) && presses < 3) {
+      presses++;
+      v = Engine.analog(1);
+    }
+    int now = v;
+    if (now != listens) main.post(() -> heard(now));
+  }
+
+  private void heard(int v) {
+    if (gone) return;
+    boolean begins = (v & 1) != 0 && (listens & 1) == 0;
+    listens = v;
+    pad.gentle = keys.analog = (v & 1) != 0;
+    if (!begins || Walk.stick(walk) || pad.hidden() || p.getBoolean("disse-analogico-" + id, false)) return;
+    p.edit().putBoolean("disse-analogico-" + id, true).commit();
+    say(T.s("This game uses the analog stick. It is in the menu, in Controller."));
+  }
+
+  private int leanX, leanY;
+
+  /** The stick of the screen comes before the one of the controller. */
+  private void leans() {
+    if (!m.disc()) return;
+    boolean mine = leanX != 0 || leanY != 0;
+    int[] o = keys.sticks;
+    Engine.lean(mine ? leanX : o[0], mine ? leanY : o[1], o[2], o[3]);
   }
 
   /** What the public collection of covers calls this game, when it knows it. */
@@ -393,6 +448,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.release();
     keys.release();
     held();
+    leans();
     loop.speed = 1;
     loop.back = backing = hurry = false;
     loop.rest(true);
@@ -423,6 +479,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
         keep();
       }
       loop.post(() -> {
+        listen();
         Engine.meter(numbers);
         long at = SystemClock.elapsedRealtime();
         double each = facts[0] > 0 ? facts[0] : 60, second = (at - measured) / 1000.0, v = measured > 0 ? numbers[0] / second / each : 0;
@@ -519,10 +576,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.height = gh;
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land));
+    walk = Walk.of(p, id, m, free ? plan : null);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk);
     l.load(p);
-    pad.still = p.getBoolean("alavanca-parada", false);
-    pad.gentle = free && m.disc() && p.getBoolean("alavanca-" + id, false);
+    pad.still = !Walk.comes(p, free, walk);
+    pad.gentle = (listens & 1) != 0;
     pad.names = p.getInt("nomes", 0);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
@@ -565,8 +623,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   private void held() {
-    Engine.pad(0, touch | keys.held(0), touchMade | keys.made(0));
-    Engine.pad(1, keys.held(1), keys.made(1));
+    int all = m.disc() ? -1 : (1 << Machine.L3) - 1; // The sticks that are also buttons are only of the PlayStation.
+    Engine.pad(0, touch | keys.held(0) & all, touchMade | keys.made(0));
+    Engine.pad(1, keys.held(1) & all, keys.made(1));
   }
 
   public void act(int what, boolean down) {
@@ -689,6 +748,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.hide(true);
     feel.hands(d);
     held();
+    leans();
   }
 
   public void onBackPressed() {

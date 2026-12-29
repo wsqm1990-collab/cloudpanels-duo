@@ -22,6 +22,10 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Em **Menu → Controle** você escolhe entre **Do videogame**, como sempre foi, e **Flutuantes**. Nada muda enquanto você não tocar. Sem a IA, os flutuantes têm as letras do videogame.
 - Os combos que você criou continuam nos dois.
 
+**Também nesta versão**
+- As réguas (brilho, força dos botões, tamanho) não mudam mais sem querer quando você rola a página com o dedo em cima delas.
+- Nos jogos de PlayStation que usam a alavanca, a dos botões flutuantes é gradual: pouco anda devagar, tudo corre.
+
 **A lista do MEGA acha os seus jogos onde estiverem, desde a 0.15.0**
 - Antes, um jogo de PlayStation só aparecia se o arquivo ou a pasta tivesse certos nomes. Agora ele aparece em **qualquer pasta** e em qualquer destes jeitos: `.7z`, `.rar`, `.zip`, `.cue` com o `.bin`, `.bin` sozinho, `.chd`, `.pbp`, `.iso`, `.img` com o `.ccd`, `.mdf` com o `.mds` e `.ecm`.
 - Quando o nome não basta, o app **olha dentro do arquivo sem baixar**, e diz de que videogame é o jogo, quantos discos ou quantos jogos ele tem.

@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200, 9600};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -42,6 +42,7 @@ final class Reel {
       case 4: covers(c, t); break;
       case 5: boxes(c, t); break;
       case 6: air(c, t); break;
+      case 7: walk(c, t); break;
       default: bring(c, t);
     }
     c.restore();
@@ -53,7 +54,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}, {0xff2b3f6e, 0xff0d1426}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -113,12 +114,12 @@ final class Reel {
         Skin.ALL[0].round(new Canvas(b), 35, 35, 62, Skin.ALL[0].key(Machine.SNES, i, 4), new String[] {"Y", "B", "A", "X"}[i], strong, false);
         parts[AIR.length * 2 + i] = b;
       }
-      Bitmap b = Bitmap.createBitmap(130, 130, Bitmap.Config.ARGB_8888);
-      g.ring(new Canvas(b), 65, 65, 122, 0, false, false);
-      parts[AIR.length * 2 + 4] = b;
-      b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
-      g.knob(new Canvas(b), 32, 32, 54, true, "run");
-      parts[AIR.length * 2 + 5] = b;
+      for (int on = 0; on < 2; on++) parts[AIR.length * 2 + 4 + on] = cross(g, 128, on == 1 ? 8 : 0);
+      screen(c, -250, -160, 500, 320);
+    } else if (kind == 7) {
+      Glass g = new Glass(0xffffb84d);
+      // The cross, at rest and pressed; the stick, at rest, pushed and all the way; what the thumb pushes, at rest and in use; and the two small ones.
+      parts = new Bitmap[] {cross(g, 150, 0), cross(g, 150, 8), ring(g, 146, 0, false), ring(g, 146, 8, false), ring(g, 146, 8, true), knob(g, 146, false), knob(g, 146, true), ring(g, 104, 0, false), knob(g, 104, false), glass(g, 0, false), glass(g, 1, false)};
       screen(c, -250, -160, 500, 320);
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
@@ -491,6 +492,59 @@ final class Reel {
     return b;
   }
 
+  private static Bitmap cross(Glass g, float size, int held) {
+    int side = Math.round(size) + 40;
+    Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    if (held != 0) g.beam(c, side / 2f, side / 2f, size, held, 18);
+    g.cross(c, side / 2f, side / 2f, size, held);
+    return b;
+  }
+
+  private static Bitmap ring(Glass g, float size, int held, boolean far) {
+    int side = Math.round(size) + 10;
+    Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    g.ring(new Canvas(b), side / 2f, side / 2f, size, held, false, far);
+    return b;
+  }
+
+  private static Bitmap knob(Glass g, float size, boolean on) {
+    float wide = size * Glass.KNOB;
+    int side = Math.round(wide * 1.3f) + 6;
+    Bitmap b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    g.knob(new Canvas(b), side / 2f, side / 2f, wide, on, "");
+    return b;
+  }
+
+  private void put(Canvas c, Bitmap b, float x, float y, float alpha) {
+    p.setAlpha(Math.round(255 * Math.max(0, Math.min(1, alpha))));
+    c.drawBitmap(b, x - b.getWidth() / 2f, y - b.getHeight() / 2f, p);
+  }
+
+  /** The three ways to walk, one after the other: the cross; the stick, a little for slowly and all the way for running; and the two of them. */
+  private void walk(Canvas c, float t) {
+    float a = 1 - ease((t - .29f) / .04f), b = ease((t - .29f) / .04f) * (1 - ease((t - .71f) / .04f)), both = ease((t - .71f) / .04f) * (1 - ease((t - .97f) / .03f));
+    a += ease((t - .97f) / .03f);
+    // How far the stick is pushed, and how far he has gone until now.
+    float lean = .42f * ease((t - .37f) / .03f) + .58f * ease((t - .53f) / .03f) - ease((t - .67f) / .02f);
+    boolean press = t > .06f && t < .26f || t > .79f && t < .95f;
+    float at = 260 * (Math.min(.26f, Math.max(.06f, t)) - .06f) + 150 * (Math.min(.53f, Math.max(.37f, t)) - .37f) + 620 * (Math.min(.68f, Math.max(.53f, t)) - .53f) + 260 * (Math.min(.95f, Math.max(.79f, t)) - .79f);
+    boolean goes = press || t > .37f && t < .68f, runs = t > .54f && t < .68f;
+    int foot = Toy.roof(Math.round(at) + 52);
+    toy.draw(at, foot > Toy.H ? 84 : foot, goes ? (int) (t * (runs ? 170 : t < .53f && t > .37f ? 40 : 75)) % 2 : 0, false, (int) (t * 200));
+    game(c, toy.b, -250, -160, 500, 320, 12);
+    float x = -188, y = 100; // Large, and out of the way of who walks.
+    put(c, parts[press ? 1 : 0], x, y, a);
+    put(c, parts[lean > .7f ? 4 : lean > .1f ? 3 : 2], x, y, b);
+    put(c, parts[lean > .1f ? 6 : 5], x + 36 * lean, y, b);
+    put(c, parts[press ? 1 : 0], x, y - 12, both);
+    put(c, parts[7], x + 97, y + 52, both);
+    put(c, parts[8], x + 97, y + 52, both);
+    put(c, parts[9], 184, 92, 1);
+    put(c, parts[10], 98, 112, 1);
+    p.setAlpha(255);
+  }
+
   /** The letters of the console become what they do in this game, and go around the thumb; and then he plays with them. */
   private void air(Canvas c, float t) {
     float at = t * 430, jump = 0;
@@ -507,9 +561,8 @@ final class Reel {
     float walk = ease((t - .44f) / .07f);
     int n = AIR.length * 2;
     float x0 = -168, y0 = 62;
-    p.setAlpha(Math.round(255 * (.35f + .65f * walk)));
-    c.drawBitmap(parts[n + 4], x0 - 65, y0 - 65, p);
-    c.drawBitmap(parts[n + 5], x0 - 32 + 26 * walk, y0 - 32, p);
+    put(c, parts[walk > .5f ? n + 5 : n + 4], x0, y0, .35f + .65f * walk);
+    p.setAlpha(255);
     float[][] was = {{128, 40}, {166, 78}, {204, 40}, {166, 2}};
     for (int i = 0; i < AIR.length; i++) {
       // One after the other: the letter goes away, and the drawing comes where the thumb wants it.
