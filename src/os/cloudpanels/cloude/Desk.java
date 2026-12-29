@@ -16,6 +16,7 @@ import os.cloudpanels.notes.Store;
 import os.cloudpanels.play.Booth;
 import os.cloudpanels.play.Film;
 import os.cloudpanels.play.Games;
+import os.cloudpanels.play.Touch;
 import os.cloudpanels.reader.Health;
 import os.cloudpanels.reader.Shelves;
 import os.cloudpanels.reader.Together;
@@ -200,14 +201,18 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 120;
+  private static final int NEWS = 130;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : NEWS).apply();
+    if (seen >= 120) {
+      Touch.news(k);
+      return;
+    }
     if (seen >= 110) {
       Kit.Sheet s = k.sheet(T.s("New: battery saving"));
       k.gap(s.body, 6);

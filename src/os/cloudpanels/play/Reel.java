@@ -200,8 +200,10 @@ final class Reel {
     Bitmap b = Bitmap.createBitmap(500, 300, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(b);
     Skin s = Skin.ALL[1];
+    s.beam(c, 66, 216, 104, 8, 12);
     s.cross(c, 66, 216, 104, 8);
     s.round(c, 408, 236, 52, 0xffe5352c, "B", strong, false);
+    s.halo(c, 454, 200, 52, 52, 14);
     s.round(c, 454, 200, 52, 0xffe5352c, "A", strong, true);
     return b;
   }

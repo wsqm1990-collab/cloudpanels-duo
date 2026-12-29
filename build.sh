@@ -17,6 +17,7 @@ MANIFEST=AndroidManifest.xml
 if [ -n "$ENSAIO" ]; then
   mkdir -p "$OUT/src/os/cloudpanels/ensaio"
   cp tests/android/App.java "$OUT/src/os/cloudpanels/ensaio/App.java"
+  cp tests/android/Motor.java "$OUT/src/os/cloudpanels/play/Motor.java"
   MANIFEST="$OUT/AndroidManifest.xml"
   sed 's/"os\.cloudpanels\.cloude\.App"/"os.cloudpanels.ensaio.App"/' AndroidManifest.xml > "$MANIFEST"
   # ENSAIO=rede: as conexões de verdade, para conferir a segurança do MEGA e da conta num Android 4.4.

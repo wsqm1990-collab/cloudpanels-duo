@@ -111,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria')):
+    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria', 'Novo: botões que você sente')):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
@@ -202,7 +202,11 @@ def _():
     escreve('esta conta nao existe')
     t = time.time()
     tecla(66, 1)
-    espera('respondendo sozinho', S)
+    # Quase sempre o MEGA pede a verificação antes de responder. Às vezes responde na hora.
+    fim = time.time() + S
+    while not re.search('respondendo sozinho|não conferem', ' '.join(textos())):
+        assert time.time() < fim, textos()[:14]
+        time.sleep(1)
     foto('pub-mega-espera')
     espera('não conferem', 1700)  # A verificação, com cada instrução traduzida, demora muito mais do que no tablet.
     foto('pub-mega')

@@ -74,6 +74,7 @@ F(void, rest)(JNIEnv *e, jclass k, jboolean yes) {
 }
 
 F(jboolean, step)(JNIEnv *e, jclass k, jint speed, jboolean back) { return (jboolean) pace_step(speed, back, view_draw); }
+F(jint, shake)(JNIEnv *e, jclass k) { return host_shake(); }
 
 /* As fast as it goes, with no screen and no sound: for the covers. */
 F(void, run)(JNIEnv *e, jclass k, jint n, jboolean draw) {

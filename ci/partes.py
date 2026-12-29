@@ -14,6 +14,7 @@ import idioma
 import jogos
 import peso
 import teclado
+import toque
 import tranca
 
 quais = sys.argv[3].split(',')
@@ -65,6 +66,8 @@ if 'jogos' in quais:
     jogos.passos(mao.passo)
 if 'bateria' in quais:
     bateria.passos(mao.passo)
+if 'toque' in quais:
+    toque.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

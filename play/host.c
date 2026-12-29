@@ -59,6 +59,10 @@ static uint32_t pressed[4];
 static struct retro_disk_control_ext_callback drawer;
 static unsigned first;
 static char first_path[1024];
+/* How much the game shakes the controller now, of each of its two motors; whether the PlayStation has the one that shakes, that also has two
+   sticks; and whether the cross moves the left one. */
+static uint16_t motor[2];
+static int dual, stick;
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -78,7 +82,25 @@ static void option(const char *key, const char *value, int mine) {
   changed = 1;
 }
 
-void host_option(const char *key, const char *value) { option(key, value, 1); }
+/* The controller of the first player. */
+static void hand(void) { core.set_controller_port_device(0, dual ? RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1) : RETRO_DEVICE_JOYPAD); }
+
+void host_option(const char *key, const char *value) {
+  int yes = !strcmp(value, "enabled");
+  /* These two are not of the engine. */
+  if (!strcmp(key, "host_stick")) {
+    stick = yes;
+    return;
+  }
+  if (strcmp(key, "host_dualshock")) {
+    option(key, value, 1);
+    return;
+  }
+  if (yes == dual) return;
+  dual = yes;
+  motor[0] = motor[1] = 0;
+  if (core.open) hand();
+}
 
 /* The oldest way: "What it is; first|second|third", where the first is the usual one. */
 static void old_option(const char *key, const char *text) {
@@ -130,8 +152,16 @@ static void measure(const struct retro_game_geometry *g) {
   facts.aspect = g->aspect_ratio > 0 ? g->aspect_ratio : g->base_height ? (float) g->base_width / g->base_height : 4 / 3.f;
 }
 
+/* Two motors: a heavy one, and a light one. The one of the tablet does for both. */
+static bool shakes(unsigned port, enum retro_rumble_effect which, uint16_t strength) {
+  if (port || which > RETRO_RUMBLE_WEAK) return false;
+  motor[which] = strength;
+  return true;
+}
+
 static bool world(unsigned cmd, void *d) {
   switch (cmd) {
+    case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE: ((struct retro_rumble_interface *) d)->set_rumble_state = shakes; return true;
     case RETRO_ENVIRONMENT_GET_CAN_DUPE: *(bool *) d = true; return true;
     case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS: return true;
     case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
@@ -238,6 +268,11 @@ static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id)
   uint32_t now = pressed[port];
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
+    case RETRO_DEVICE_ANALOG:
+      /* There is no stick here: for the games that only listen to it, the cross moves the left one too. */
+      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || port || !stick) return 0;
+      if (id == RETRO_DEVICE_ID_ANALOG_X) return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_RIGHT & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_LEFT & 1)) * 32767);
+      return id == RETRO_DEVICE_ID_ANALOG_Y ? (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767) : 0;
     case RETRO_DEVICE_POINTER: {
       uint32_t p = point;
       if (index || !(p & 1)) return 0;
@@ -330,11 +365,13 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   measure(&a.geometry);
   if (a.timing.fps > 1) facts.fps = a.timing.fps;
   if (a.timing.sample_rate > 1000) facts.rate = a.timing.sample_rate;
-  for (unsigned i = 0; i < 2; i++) core.set_controller_port_device(i, RETRO_DEVICE_JOYPAD);
+  hand();
+  core.set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
   return 0;
 }
 
 void host_close(void) {
+  motor[0] = motor[1] = 0;
   if (core.open) core.unload_game();
   if (core.loaded) core.deinit();
   if (core.lib) dlclose(core.lib);
@@ -360,7 +397,16 @@ int host_disc(int i) {
   return drawer.set_eject_state(false) && ok;
 }
 
-void host_reset(void) { if (core.open) core.reset(); }
+void host_reset(void) {
+  motor[0] = motor[1] = 0;
+  if (core.open) core.reset();
+}
+
+int host_shake(void) {
+  /* The light one is only on or off, and is felt less. */
+  int heavy = motor[RETRO_RUMBLE_STRONG] >> 8, light = (motor[RETRO_RUMBLE_WEAK] >> 8) * 5 / 8;
+  return heavy > light ? heavy : light;
+}
 
 void host_run(int draw) {
   if (!core.open) return;
@@ -377,7 +423,11 @@ const char *host_name(void) { return name; }
 
 size_t host_size(void) { return core.open ? core.serialize_size() : 0; }
 int host_keep(void *to, size_t n) { return core.open && core.serialize(to, n); }
-int host_back(const void *from, size_t n) { return core.open && core.unserialize(from, n); }
+int host_back(const void *from, size_t n) {
+  /* What shook then is said again only when it changes. */
+  motor[0] = motor[1] = 0;
+  return core.open && core.unserialize(from, n);
+}
 
 void *host_memory(int which, size_t *n) {
   unsigned id = which ? RETRO_MEMORY_RTC : RETRO_MEMORY_SAVE_RAM;
