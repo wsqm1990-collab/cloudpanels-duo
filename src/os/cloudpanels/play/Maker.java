@@ -146,11 +146,15 @@ final class Maker {
     });
   }
 
-  /** How large the screen is, the long side first. Some devices lie about it: then, as large as one of seven inches. */
+  /**
+   * How large the screen is, the long side first. Not all of them say it right: the Tab 3, and whatever says that it is almost as large
+   * and has as many dots, is one of seven inches, and so is one that says something that cannot be.
+   */
   private float[] millimetres() {
     android.util.DisplayMetrics d = new android.util.DisplayMetrics();
     s.getWindowManager().getDefaultDisplay().getRealMetrics(d);
     float a = d.widthPixels / d.xdpi * 25.4f, b = d.heightPixels / d.ydpi * 25.4f, wide = Math.max(a, b), high = Math.min(a, b);
+    if (android.os.Build.MODEL.startsWith("SM-T21") || Math.max(d.widthPixels, d.heightPixels) == 1024 && Math.min(d.widthPixels, d.heightPixels) == 600 && wide > 145 && wide < 170) return new float[] {154, 90};
     return wide > 90 && wide < 340 && high > 45 && high < 260 && wide / high < 2.6f ? new float[] {wide, high} : new float[] {154, 90};
   }
 
