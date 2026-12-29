@@ -170,7 +170,8 @@ def passos(passo):
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         espera('As Torres Antigas', 40, exato=True)
-        assert acha('Todos', exato=True) and any(x.replace(' ', '') == 'Todos22' for x in textos()), textos()[:40]
+        time.sleep(1)
+        assert len(json.loads(sh(f'cat {CASA}/estante.json'))) == 22, sh(f'cat {CASA}/estante.json')[:1500]
         assert chegam(15) == 15, (caixas(), pedidos())
         v = [x[1][:-4] for x in pedidos()]
         for x in (f'{NES}/Micro Mages (World) (Aftermarket) (Unl)', f'{MD}/Tanglewood (USA) (Unl)', f'{GBA}/Celeste Classic (World)', f'{ATARI}/Halo 2600 (World)', f'{SG}/Bank Panic (Japan)', f'{MD}/Old Towers (World)', f'{NES}/Super Tilt Bro. (World) (v2.2) (UxROM)', f'{GB}/Tobu Tobu Girl (World)', f'{PS1}/Metal Gear Solid (USA) (Disc 1)'):
@@ -190,13 +191,13 @@ def passos(passo):
     def _():
         topo()
         mesa(clear=True)
-        folha_do_jogo('Tanglewood PT BR')
+        folha_do_jogo('Tanglewood PT-BR')
         espera('Tanglewood (Europe) (Unl)', 20, exato=True)
         time.sleep(2.5)
         foto('capas-trocar')
         toca('Tanglewood (Europe) (Unl)', exato=True, depois=2)
         espera('Adicionar jogos')
-        b = cor_da_caixa('Tanglewood PT BR')
+        b = cor_da_caixa('Tanglewood PT-BR')
         assert b[1] > b[0] * 1.5, b
         foto('capas-trocada')
         x = sh(f'cat /data/data/{PKG}/shared_prefs/capas.xml')
@@ -217,9 +218,9 @@ def passos(passo):
         toca_rolando('A tela de abertura do jogo', exato=True, depois=1.5)
         d_ = cor_da_caixa("Dragon's Castle")
         assert sum(d_) < sum(c) * .7, (c, d_)
-        folha_do_jogo('Tanglewood PT BR')
+        folha_do_jogo('Tanglewood PT-BR')
         toca_rolando('Deixar o app escolher', exato=True, depois=2.5)
-        e = cor_da_caixa('Tanglewood PT BR')
+        e = cor_da_caixa('Tanglewood PT-BR')
         assert e[0] > e[2] * 1.6, e
         folha_do_jogo('Ralph 4')
         time.sleep(2)
