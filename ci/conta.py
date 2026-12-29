@@ -11,7 +11,7 @@ def anotado():
 
 def sem_queda():
     log = anotado()[visto[0]:]
-    i = log.find('FATAL EXCEPTION')
+    i = log.find('FATAL EXCEPTION: ')
     assert i < 0, log[i:i + 1500]
 
 

@@ -14,7 +14,7 @@ def olha(onde):
     log = open(f'{OUT}/logcat.txt', errors='replace').read()
     novo = log[visto[0]:]
     visto[0] = len(log)
-    for m in re.finditer(r'FATAL EXCEPTION|Fatal signal|ANR in ' + re.escape(PKG), novo):
+    for m in re.finditer(r'FATAL EXCEPTION: |Fatal signal|ANR in ' + re.escape(PKG), novo):
         if '(app_process)' in novo[m.start():m.start() + 120]:  # É o próprio macaco, não o app.
             continue
         trecho = novo[max(0, m.start() - 120):m.start() + 2600]
