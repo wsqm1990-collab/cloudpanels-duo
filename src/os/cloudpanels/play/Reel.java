@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -26,7 +26,7 @@ final class Reel {
       this.w = w;
       this.h = h;
       this.round = round;
-      u = Math.min(w / 540f, h / 560f);
+      u = Math.min(w / 540f, h / (kind == 4 ? 430f : 560f));
       back = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
       scenery(new Canvas(back));
     }
@@ -39,6 +39,7 @@ final class Reel {
       case 0: shelf(c, t); break;
       case 1: hands(c, t); break;
       case 2: rewind(c, t); break;
+      case 4: covers(c, t); break;
       default: bring(c, t);
     }
     c.restore();
@@ -50,7 +51,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -94,6 +95,13 @@ final class Reel {
       }
       parts = b;
       screen(c, -230, -205, 460, 322);
+    } else if (kind == 4) {
+      parts = new Bitmap[12];
+      for (int i = 0; i < 6; i++) {
+        parts[i] = cart(SHOP[i], 156, i);
+        parts[i + 6] = Bitmap.createBitmap(156, 156, Bitmap.Config.ARGB_8888);
+        Cart.box(new Canvas(parts[i + 6]), 156, 156, SHOP[i], poster(i), strong);
+      }
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
       tablet(c);
@@ -171,6 +179,84 @@ final class Reel {
         float x = -163 + i * 163;
         c.drawBitmap(parts[n], x - 75, y - 150 - up - jump, p);
         p.setAlpha(255);
+      }
+    }
+  }
+
+  // ---- Each one with its cover -------------------------------------------------------------------------------------------
+
+  private static final Machine[] SHOP = {Machine.MD, Machine.SNES, Machine.NES, Machine.GBA, Machine.ATARI, Machine.GB};
+  /** Of games that never were: how wide the box is for its height, its three colours and its name. */
+  private static final float[] WIDTH = {.7f, 1.36f, .72f, 1, .74f, 1};
+  private static final int[][] PRINT = {{0xffff9a3c, 0xffd42a5b, 0xfffff1b8}, {0xff34c6d8, 0xff2247a8, 0xffffffff}, {0xffffd84a, 0xffe2562c, 0xffffffff}, {0xffb06cf0, 0xff3b2391, 0xffffe066}, {0xff5fd38a, 0xff12624f, 0xfffff7d6}, {0xffff7f8f, 0xff8c2050, 0xffffffff}};
+  private static final String[] NAMES = {"LUMEN", "TURBO", "PIXEL", "BRISA", "RETRO", "DUO"};
+
+  /** The front of a box: rays, somebody with a cape, and the name in large letters. */
+  private Bitmap poster(int n) {
+    float a = WIDTH[n];
+    int w = Math.round(a >= 1 ? 260 : 260 * a), h = Math.round(w / a);
+    Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    int[] ink = PRINT[n];
+    shade(new LinearGradient(0, 0, w * .2f, h, ink[0], ink[1], Shader.TileMode.CLAMP));
+    c.drawRect(0, 0, w, h, p);
+    p.setShader(null);
+    float x = w * .5f, y = h * .64f, far = w + h;
+    p.setColor(0x2cffffff);
+    for (int i = 0; i < 12; i++) {
+      double from = Math.PI * 2 * i / 12 + n, to = from + Math.PI / 12;
+      Path ray = new Path();
+      ray.moveTo(x, y);
+      ray.lineTo(x + far * (float) Math.cos(from), y + far * (float) Math.sin(from));
+      ray.lineTo(x + far * (float) Math.cos(to), y + far * (float) Math.sin(to));
+      ray.close();
+      c.drawPath(ray, p);
+    }
+    p.setColor(Skin.dark(ink[1], .45f));
+    for (int i = 0; i < 9; i++) c.drawRect(w * i / 9f, h * (.86f + .05f * ((i * 5 + n) % 3)), w * (i + 1) / 9f + 1, h, p);
+    float side = Math.min(w * .8f, h * .56f);
+    p.setColor(0xff000000);
+    p.setFilterBitmap(false);
+    c.drawBitmap(Toy.hero(n % 3), null, new RectF(x - side / 2, h * .94f - side, x + side / 2, h * .94f), p);
+    p.setFilterBitmap(true);
+    p.setTypeface(strong);
+    p.setTextSkewX(-.16f);
+    p.setTextAlign(Paint.Align.CENTER);
+    p.setTextSize(100);
+    p.setTextSize(Math.min(100 * w * .86f / p.measureText(NAMES[n]), h * .3f));
+    float base = h * .08f + p.getTextSize() * .76f;
+    p.setColor(Skin.dark(ink[1], .6f));
+    p.setStyle(Paint.Style.FILL_AND_STROKE);
+    p.setStrokeJoin(Paint.Join.ROUND);
+    p.setStrokeWidth(p.getTextSize() * .16f);
+    c.drawText(NAMES[n], x + 2, base + 3, p);
+    p.setStyle(Paint.Style.FILL);
+    p.setColor(ink[2]);
+    c.drawText(NAMES[n], x, base, p);
+    p.setTextSkewX(0);
+    p.setTextAlign(Paint.Align.LEFT);
+    return b;
+  }
+
+  /** They stand with a screen of the game on the label, and one after the other turn into what was in the shops. */
+  private void covers(Canvas c, float t) {
+    for (int row = 0; row < 2; row++) {
+      float y = -20 + row * 214;
+      r.set(-248, y, 248, y + 16);
+      shade(new LinearGradient(0, y, 0, y + 16, 0xff56609c, 0xff2a3166, Shader.TileMode.CLAMP));
+      c.drawRoundRect(r, 5, 5, p);
+      p.setShader(null);
+      p.setColor(0x50ffffff);
+      c.drawRect(-244, y, 244, y + 1.5f, p);
+      for (int i = 0; i < 3; i++) {
+        int n = row * 3 + i;
+        float q = ease((t - .1f - n * .075f) / .1f) - ease((t - .92f) / .07f), x = -163 + i * 163, wide = Math.max(.02f, Math.abs(1 - 2 * q)), pop = 1 + .1f * (float) Math.sin(Math.PI * q);
+        c.save();
+        c.translate(x, y);
+        c.scale(wide * pop, pop);
+        p.setAlpha(255);
+        c.drawBitmap(parts[q > .5f ? n + 6 : n], -78, -156, p);
+        c.restore();
       }
     }
   }

@@ -21,6 +21,8 @@ public final class Arcade extends Activity {
   Games games;
   private SharedPreferences p;
   private Carts carts;
+  private Faces faces;
+  private Dresser dresser;
   private ListView list;
   private LinearLayout head;
   private Rows rows;
@@ -44,7 +46,12 @@ public final class Arcade extends Activity {
     p = getSharedPreferences("jogos", MODE_PRIVATE);
     shelf = p.getString("prateleira", ALL);
     carts = new Carts(this, k.semi);
-    if (b != null) open = b.getString("aberto");
+    faces = Faces.of(this);
+    dresser = new Dresser(this, k, games);
+    if (b != null) {
+      open = b.getString("aberto");
+      dresser.waits(b.getString("capa"));
+    }
     all = new FrameLayout(this);
     setContentView(all);
     if (!p.getBoolean("licao", false)) lesson();
@@ -80,6 +87,7 @@ public final class Arcade extends Activity {
   protected void onSaveInstanceState(Bundle b) {
     super.onSaveInstanceState(b);
     b.putString("aberto", open);
+    b.putString("capa", dresser.waits());
   }
 
   protected void onResume() {
@@ -93,12 +101,16 @@ public final class Arcade extends Activity {
     watch();
     entered();
     Thrift.playing();
-    main.postDelayed(paint, 900);
+    faces.ear = this::repaint;
+    main.postDelayed(dress, 1200);
+    main.postDelayed(paint, 1500);
   }
 
   protected void onPause() {
     active = false;
     if (games.onChange != null) games.onChange = null;
+    faces.ear = null;
+    main.removeCallbacks(dress);
     main.removeCallbacks(paint);
     main.removeCallbacks(late);
     super.onPause();
@@ -198,8 +210,18 @@ public final class Arcade extends Activity {
   }
 
   private void changed() {
-    if (lesson == null && active) fill();
+    if (lesson != null || !active) return;
+    fill();
+    main.removeCallbacks(dress);
+    main.postDelayed(dress, 2500);
   }
+
+  /** The covers of the games that have come. */
+  private final Runnable dress = new Runnable() {
+    public void run() {
+      if (active && games.ready()) faces.look(games.all(), false);
+    }
+  };
 
   private List<Game> shown() {
     List<Game> l = new ArrayList<>();
@@ -221,7 +243,7 @@ public final class Arcade extends Activity {
   private void fill() {
     if (head == null) return;
     head.removeAllViews();
-    boolean any = !games.all().isEmpty(), own = false;
+    boolean own = false;
     for (Game g : games.all()) own |= !g.free;
     if (search.isEmpty()) {
       Game last = games.latest();
@@ -244,9 +266,13 @@ public final class Arcade extends Activity {
         fill();
       }), -2, 44);
       k.put(head, r);
-    } else if (any) k.put(head, tabs());
+    } else if (games.ready()) k.put(head, tabs());
     List<Game> l = shown();
-    if (l.isEmpty() && games.ready()) {
+    Machine bare = search.isEmpty() ? Machine.of(shelf) : null;
+    if (l.isEmpty() && games.ready() && bare != null) {
+      k.gap(head, 14);
+      k.put(head, nothing(bare));
+    } else if (l.isEmpty() && games.ready()) {
       k.gap(head, 26);
       TextView t = k.text(!search.isEmpty() ? T.s("No game with this name.") : shelf.equals(LOVED) ? T.s("Hold a cartridge and choose Favorite to have it here.") : T.s("No games here yet."), 15, Ink.MUTED);
       t.setGravity(Gravity.CENTER);
@@ -259,7 +285,22 @@ public final class Arcade extends Activity {
     return games.latest() != null;
   }
 
-  /** All, the favourites, and each console that has something. */
+  /** A console that has no game yet: what it plays, and how a game comes to it. */
+  private View nothing(Machine m) {
+    LinearLayout c = k.card();
+    k.pad(c, 20, 18);
+    k.put(c, k.title(T.s("No games of {0} yet", m.title()), 21));
+    k.gap(c, 7);
+    String s = m.disc()
+        ? T.s("The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.")
+        : T.s("The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
+    k.put(c, k.text(s, 15, Ink.MUTED));
+    k.gap(c, 14);
+    k.put(c, k.button(T.s("Add games"), "plus", Kit.MAIN, this::more));
+    return c;
+  }
+
+  /** The consoles, and under them all the games, and the favourites. */
   private View tabs() {
     Map<Machine, Integer> n = new EnumMap<>(Machine.class);
     int loved = 0;
@@ -268,30 +309,19 @@ public final class Arcade extends Activity {
       n.put(g.machine, c == null ? 1 : c + 1);
       if (g.loved) loved++;
     }
-    if (!shelf.equals(ALL) && !shelf.equals(LOVED) && !n.containsKey(Machine.of(shelf)) || shelf.equals(LOVED) && loved == 0) shelf = ALL;
+    if (!shelf.equals(ALL) && !shelf.equals(LOVED) && Machine.of(shelf) == null || shelf.equals(LOVED) && loved == 0) shelf = ALL;
+    LinearLayout l = k.col();
+    k.put(l, new Rack(k, n, Machine.of(shelf), m -> shelf(m == null ? ALL : m.id)));
+    k.gap(l, 12);
     LinearLayout r = k.row();
     k.add(r, tab(T.s("All"), games.all().size(), 0, ALL), -2, 42);
     if (loved > 0) {
       k.gap(r, 8);
       k.add(r, tab(T.s("Favorites"), loved, 0xffff919d, LOVED), -2, 42);
     }
-    for (Map.Entry<Machine, Integer> e : n.entrySet()) {
-      k.gap(r, 8);
-      k.add(r, tab(e.getKey().title(), e.getValue(), e.getKey().color, e.getKey().id), -2, 42);
-    }
-    HorizontalScrollView h = new HorizontalScrollView(this);
-    h.setHorizontalScrollBarEnabled(false);
-    h.addView(r);
-    h.setTag(r);
-    int at = p.getInt("abas", 0);
-    h.post(() -> h.scrollTo(at, 0));
-    h.getViewTreeObserver().addOnScrollChangedListener(() -> {
-      if (h.getScrollX() != at && h.getWindowToken() != null) tabsAt = h.getScrollX();
-    });
-    return h;
+    k.put(l, r);
+    return l;
   }
-
-  private int tabsAt;
 
   private View tab(String name, int n, int color, String which) {
     boolean on = shelf.equals(which);
@@ -306,10 +336,7 @@ public final class Arcade extends Activity {
       v.setCompoundDrawablePadding(k.dp(8));
     }
     v.setContentDescription(name);
-    k.act(v, () -> {
-      p.edit().putInt("abas", tabsAt).apply();
-      shelf(which);
-    });
+    k.act(v, () -> shelf(which));
     return v;
   }
 
@@ -595,7 +622,7 @@ public final class Arcade extends Activity {
         b = x;
         invalidate();
       });
-      if (!g.cover(Arcade.this).isFile()) want(g);
+      if (!g.cover(Arcade.this).isFile() && !g.box(Arcade.this).isFile()) want(g);
     }
 
     protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -653,13 +680,14 @@ public final class Arcade extends Activity {
   private final Runnable paint = new Runnable() {
     public void run() {
       if (!active || painting != null) return;
-      if (faceless.isEmpty() || Thrift.quiet(Arcade.this)) {
+      // While the real covers come, the opening screens wait: they may not be needed.
+      if (faceless.isEmpty() || Thrift.quiet(Arcade.this) || faces.busy) {
         main.postDelayed(this, 1500);
         return;
       }
       Game g = faceless.iterator().next();
       faceless.remove(g);
-      if (g.cover(Arcade.this).isFile() || g.gone || !playable()) {
+      if (g.cover(Arcade.this).isFile() || g.box(Arcade.this).isFile() || g.gone || !playable()) {
         main.post(this);
         return;
       }
@@ -831,7 +859,7 @@ public final class Arcade extends Activity {
 
   protected void onActivityResult(int what, int result, Intent i) {
     super.onActivityResult(what, result, i);
-    if (what != PLAY) return;
+    if (dresser.came(what, result, i) || what != PLAY) return;
     String id = open != null ? open : p.getString("aberto", "");
     open = null;
     launching = false;
@@ -851,7 +879,7 @@ public final class Arcade extends Activity {
       }
       if (i.getBooleanExtra("capa", false)) {
         g.chosen = true;
-        repaint(g.id);
+        faces.screen(g);
       }
       if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0));
       games.save();
@@ -899,14 +927,7 @@ public final class Arcade extends Activity {
       g.title = n;
       games.add(new ArrayList<Game>());
     }));
-    if (g.cover(this).isFile() || p.getInt("semcapa-" + g.id, 0) > 0)
-      s.go(T.s("Look for its picture again"), "image", Kit.SECOND, () -> {
-        g.cover(this).delete();
-        g.chosen = false;
-        p.edit().remove("semcapa-" + g.id).apply();
-        repaint(g.id);
-        games.save();
-      });
+    s.go(T.s("Change the cover"), "image", Kit.SECOND, () -> dresser.one(g, null));
     s.go(T.s("Take off the shelf"), "trash", Kit.DANGER, () -> out(g));
     s.show();
   }
@@ -1153,7 +1174,7 @@ public final class Arcade extends Activity {
     });
     k.gap(s.body, 6);
     s.rows(fresh.size(), (i, old) -> {
-      View v = k.line(old, "cart", Game.pretty(fresh.get(i).name), kind(fresh.get(i)), () -> {
+      View v = k.line(old, "cart", Covers.pretty(fresh.get(i).name), kind(fresh.get(i)), () -> {
         on[i] = !on[i];
         int n = 0;
         for (boolean b : on) if (b) n++;
@@ -1197,6 +1218,7 @@ public final class Arcade extends Activity {
     s.go(T.s("Add games"), "plus", Kit.MAIN, this::more);
     if (games.missing()) s.go(T.s("Bring back the free games"), "again", Kit.SECOND, games::restore);
     s.go(T.s("How it works"), "play", Kit.SECOND, this::lesson);
+    s.go(T.s("Covers of the games"), "image", Kit.SECOND, dresser::all);
     s.go(T.s("Feel of the buttons"), "touch", Kit.SECOND, () -> {
       Game last = games.latest();
       Touch.open(k, last == null ? Machine.SNES : last.machine);
@@ -1232,6 +1254,7 @@ public final class Arcade extends Activity {
     StringBuilder o = new StringBuilder();
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);
     s.say(o);
+    s.say(T.s("The covers come from libretro-thumbnails, kept by volunteers, and the list that tells which is the one of each game was made from libretro-database (CC BY-SA 4.0). Each cover belongs to who made its game."));
     s.say(T.s("The names of the consoles belong to their owners, and are here only to say which games each engine opens."));
     s.go(T.s("Read the licenses"), "file", Kit.SECOND, this::licences);
     s.show();

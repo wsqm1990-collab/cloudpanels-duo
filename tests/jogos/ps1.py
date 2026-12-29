@@ -184,15 +184,25 @@ def programa(treme=False):
                     m.esq('t1', 't0', b)
                     m.ou('a0', 'a0', 't1')
         m.vai('troca', True)
+        if treme and n == 1:
+            m.ou('fp', 'v0', 'zero')  # Que controle é: 0x73 é o que tem analógicos ligados.
         if n == 3:
             m.ou('s5', 's5', 'v0')
         if n == 4:
             m.esq('v0', 'v0', 8)
             m.ou('s5', 's5', 'v0')
     if treme:
-        for _ in range(4):
+        for n in range(4):
             m.li('a0', 0)
             m.vai('troca', True)
+            if n == 2:  # O analógico da esquerda, para a direita: o quadrado anda o dobro.
+                m.li('t0', 0x73)
+                m.outro('fp', 't0', 'sem analógico')
+                m.dir('t0', 'v0', 6)
+                m.li('t1', 3)
+                m.outro('t0', 't1', 'sem analógico')
+                m.soma('s3', 's3', 3)
+                m.aqui('sem analógico')
         m.ou('s7', 's5', 'zero')
     m.sh('zero', 10, 's6')
     m.igual('s5', 'zero', 'imagem')

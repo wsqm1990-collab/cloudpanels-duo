@@ -4,7 +4,7 @@ videogame; a força, o clique e o jogo que treme também; e como os botões fica
 (tests/android/Motor.java): anota o que lhe pediram."""
 import mao
 from mao import *
-from jogos import SD, Fisico, abre_jogo, agora, arquivos, continua, estante, jogando, muda, pausa, processo, sai, topo
+from jogos import SD, Fisico, abre_jogo, agora, arquivos, continua, estante, jogando, muda, pausa, processo, quadrado, sai, topo
 from tranca import comeco
 
 CADERNO = f'/data/data/{PKG}/files/toques.txt'
@@ -78,8 +78,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="130"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="130"', '<int name="novidade" value="120"'))
+        assert '<int name="novidade" value="140"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="140"', '<int name="novidade" value="120"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -100,8 +100,9 @@ def passos(passo):
         tecla(4, 1)
         fecha()
         abre()
-        time.sleep(3)
+        espera('Novo: as capas verdadeiras', 15, exato=True)  # A novidade seguinte, na vez seguinte.
         assert not acha('Novo: botões que você sente'), textos()[:12]
+        toca('Depois', exato=True)
         return f'empurrões de {[x[-1] for x in v]} ms'
 
     @passo('toque: a página: a força, o soltar, a borda, e nada quando está desligada', 'toque')
@@ -144,7 +145,7 @@ def passos(passo):
         nomes, r = {'Nintendinho': (2, 36), 'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Master System': (2, 40), 'Game Gear': (2, 32), 'Game Boy': (2, 32), 'Game Boy Color': (2, 31), 'Game Boy Advance': (2, 29), 'Atari 2600': (1, 49), 'PlayStation': (4, 34)}, []
         for _ in range(10):
             t = textos()
-            nome = [x for x in t if x in nomes]
+            nome = [n for n in nomes if any(n in (x, getattr(x, 'visto', x)) for x in t)]  # Noutro idioma, "Atari 2600" parece uma data.
             assert len(nome) == 1, t
             n, ms = nomes.pop(nome[0])
             v = aperta(primeiro(n), 400, True)
@@ -331,6 +332,30 @@ def passos(passo):
                 pausa()
             toca('Controle', exato=True, depois=.8)
             if nome == 'Treme Disco':
+                # O direcional também mexe o analógico, para o jogo que só ouve ele: neste disco, o quadrado anda o dobro.
+                def anda():
+                    a = quadrado()
+                    dedos(d(0, 'D', (215, 793)), d(300, 'U', (215, 793)))
+                    b = quadrado()
+                    dedos(d(0, 'D', (85, 793)), d(300, 'U', (85, 793)))
+                    return b - a
+
+                tecla(4, .5)
+                continua()
+                um = anda()
+                pausa()
+                toca('Controle', exato=True, depois=.8)
+                toca_rolando('O direcional vale como analógico', exato=True)
+                foto('direcional-como-analogico')
+                tecla(4, .5)
+                continua()
+                time.sleep(1.5)
+                dois = anda()
+                assert um > 40 and 1.5 < dois / um < 2.5, (um, dois)
+                r.append(f'com o analógico o quadrado andou {dois}, e sem ele {um}')
+                pausa()
+                toca('Controle', exato=True, depois=.8)
+                toca_rolando('O direcional vale como analógico', exato=True)
                 toca_rolando('Controle que treme', exato=True)
                 foto('treme-so-neste-jogo')
                 tecla(4, .5)

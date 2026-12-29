@@ -473,6 +473,11 @@ final class Menu {
         s.p.edit().putBoolean("dual-" + s.id, yes).commit();
         shaken();
       }));
+    if (s.m.disc())
+      k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
+        s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
+        shaken();
+      }));
     if (s.m == Machine.MD)
       k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
@@ -494,11 +499,13 @@ final class Menu {
     new Touch(k, page, s.m, s.feel, this::shaken);
   }
 
-  /** Which controller the game finds: the one with motors, or the plain one. */
+  /** Which controller the game finds: the one with motors and sticks, or the plain one. */
   private void shaken() {
     if (!s.m.disc()) return;
     Look.tell(s, s.wishes);
-    s.loop.post(() -> Engine.option("host_dualshock", s.wishes.get("host_dualshock")));
+    s.loop.post(() -> {
+      for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, s.wishes.get(key));
+    });
   }
 
   /** A material, as it is: a corner of the body with two buttons. */

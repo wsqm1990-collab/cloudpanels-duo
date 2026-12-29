@@ -3,6 +3,7 @@ package os.cloudpanels.reader;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import java.io.IOException;
 import java.net.*;
@@ -15,7 +16,7 @@ import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
 import os.cloudpanels.cloude.Thrift;
 
-/** The services the app talks to, and nothing else: MEGA, the owner's sync account and, with his own key, his assistant. */
+/** The services the app talks to, and nothing else: MEGA, the owner's sync account, with his own key his assistant, and the public covers of games. */
 final class Net {
   static final String MEGA = "https://g.api.mega.co.nz/";
 
@@ -55,6 +56,21 @@ final class Net {
     c.setDoOutput(true);
     c.setRequestProperty("content-type", "application/json");
     c.setRequestProperty("anthropic-version", "2023-06-01");
+    return c;
+  }
+
+  /** A picture of the public collection of covers. place: the site of the collection, or the project that keeps it. */
+  static HttpURLConnection poster(int place, String library, String name) throws Exception {
+    Thrift.reach();
+    String at = place == 0 ? "https://thumbnails.libretro.com/" + Uri.encode(library) : "https://raw.githubusercontent.com/libretro-thumbnails/" + Uri.encode(library.replace(' ', '_')) + "/master";
+    HttpsURLConnection c = (HttpsURLConnection) new URL(at + "/Named_Boxarts/" + Uri.encode(name) + ".png").openConnection();
+    if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
+    c.setConnectTimeout(12000);
+    c.setReadTimeout(30000);
+    c.setInstanceFollowRedirects(false);
+    c.setUseCaches(false);
+    c.setRequestProperty("User-Agent", "CLOUDE-OS");
+    c.setRequestProperty("Accept-Encoding", "identity");
     return c;
   }
 

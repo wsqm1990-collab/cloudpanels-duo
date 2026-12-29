@@ -176,6 +176,11 @@ def arquivos(pasta):
     return [x for x in sh(f'ls {pasta}').split('\n') if x and 'No such' not in x]
 
 
+def aberturas():
+    """As telas de abertura guardadas, sem as capas das caixas."""
+    return [x for x in arquivos(f'{CASA}/capas') if not x.endswith('-caixa.jpg')]
+
+
 def quadrado():
     """Onde está, de lado a lado, o quadrado amarelo do disco de ensaio, que obedece ao controle."""
     im = agora().crop((16, 320, 584, 440))
@@ -212,7 +217,7 @@ def passos(passo):
         t += textos()
         falta = [x for x in LIVRES if x not in t]
         assert not falta, f'faltam na estante: {falta}'
-        assert len(arquivos(f'{CASA}/capas')) == 12, arquivos(f'{CASA}/capas')
+        assert len(aberturas()) == 12, arquivos(f'{CASA}/capas')
         foto('jogar-estante-embaixo')
 
     @passo('jogar: um cartucho de Mega Drive abre, e os botões da tela mandam nele', 'jogos')
@@ -607,7 +612,7 @@ def passos(passo):
         assert not any('leia' in x.lower() for x in t), t
         topo()
         fim = time.time() + 150 * LENTO
-        while len(arquivos(f'{CASA}/capas')) < 14:  # O Ralph começa numa tela quase vazia: fica com um rótulo com o nome.
+        while len(aberturas()) < 14:  # O Ralph começa numa tela quase vazia: fica com um rótulo com o nome.
             assert time.time() < fim, arquivos(f'{CASA}/capas')
             rola()
             time.sleep(4)

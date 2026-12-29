@@ -923,6 +923,33 @@ def main():
         sem_queda()
         return t + ' · entrada no MEGA: ' + disse[:60]
 
+    @passo('as capas verdadeiras dos jogos vêm da coleção, pela internet', 'assinado')
+    def _():
+        if not assinado:
+            return 'sem a chave nesta montagem'
+        fecha()
+        abre()
+        toca('Todos os jogos', exato=True, depois=1.5)
+        toca('Pular', exato=True, depois=1)
+        espera('Adicionar jogos')
+        casa = f'/data/data/{PKG}/files/jogos/capas'
+        fim = time.time() + 90
+        while sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split()) < 6:
+            assert time.time() < fim, sh(f'ls -l {casa}') + ' '.join(l for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l)[-900:]
+            time.sleep(2)
+        time.sleep(2)
+        foto('capas-da-internet')
+        rola(2)
+        foto('capas-da-internet-embaixo')
+        toca('Mais opções', exato=True, depois=.8)
+        toca('Capas dos jogos', exato=True, depois=1)
+        espera('Capas verdadeiras na estante: 6 de 12.')
+        foto('capas-pagina-de-verdade')
+        tecla(4)
+        sem_queda()
+        ruins = {l.split('capas, lugar ')[1].strip()[:160] for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l}
+        return '; '.join(sorted(ruins)) or 'o primeiro lugar respondeu a tudo'
+
     @passo('atualizar pelo próprio app: baixa a versão publicada e o Android pergunta se instala', 'assinado')
     def _():
         if not assinado:
