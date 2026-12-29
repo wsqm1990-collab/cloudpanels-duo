@@ -2958,3 +2958,5 @@ Players	Jugadores
 One player or two	Un jugador o dos
 Begins again	Vuelve a empezar
 Controller: stick on the left; on the right,	Mando: stick a la izquierda; a la derecha,
+Where do your thumbs rest?	¿Dónde descansan tus pulgares?
+Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Sostén la tableta como cuando juegas, de pie o tumbada, y toca donde cae cada pulgar. Los botones se colocan alrededor. Solo hace falta una vez.

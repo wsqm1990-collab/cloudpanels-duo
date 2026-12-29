@@ -324,26 +324,33 @@ def toca_ultimo(alvo, depois=.6):
     ponto(*melhor, depois)
 
 
-def rola(vezes=1, ate=330):
-    """ate: até onde o dedo sobe. Perto, quando a parte que rola é só a metade de baixo da tela."""
+def rola(vezes=1):
     for _ in range(vezes):
-        sh(f'input swipe 300 850 300 {ate} 260')
+        sh('input swipe 300 850 300 330 260')
         time.sleep(.7)
 
 
-def acha_rolando(alvo, vezes=5, exato=False, ate=330):
-    antes = None
-    for i in range(vezes + 1):
-        p = acha(alvo, exato=exato)
+def acha_rolando(alvo, vezes=5, exato=False):
+    antes, i = None, 0
+    while i <= vezes:
+        raiz = tela()
+        p = acha(alvo, raiz, exato=exato)
         if p and (p[1] < 940 or p[1] == antes and p[1] < 1010):  # Já não rola mais: é ali mesmo.
             return p
         antes = p and p[1]
-        rola(ate=ate)
+        # O menu de um jogo só tem a metade de baixo da tela: rolar tudo de uma vez passaria por cima de alguma coisa.
+        if any(e.get('scrollable') == 'true' and int(re.findall(r'-?\d+', e.get('bounds'))[1]) > 300 for e in raiz.iter('node')):
+            sh('input swipe 300 900 300 660 500')
+            time.sleep(.7)
+            i += .34
+        else:
+            rola()
+            i += 1
     raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
 
 
-def toca_rolando(alvo, vezes=5, exato=False, depois=.6, ate=330):
-    p = acha_rolando(alvo, vezes, exato, ate)
+def toca_rolando(alvo, vezes=5, exato=False, depois=.6):
+    p = acha_rolando(alvo, vezes, exato)
     sh(f'input tap {p[0]} {p[1]}')
     time.sleep(depois)
     return p

@@ -336,7 +336,7 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         espera('De que ele é feito')
         for m in ('Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
-            toca(m, exato=True, depois=.7)
+            toca_rolando(m, exato=True, depois=.7)
             tecla(4, .5)
             continua()
             foto('material-' + m.lower())
@@ -347,7 +347,7 @@ def passos(passo):
         toca('Voltar ao lugar', exato=True, depois=.8)
         foto('bancada-como-veio')
         toca('Pronto', exato=True, depois=1)
-        toca('Gibi', exato=True, depois=.7)
+        toca_rolando('Gibi', exato=True, depois=.7)
 
     @passo('jogar: imagem nítida, suave, de TV e de bolso', 'jogos')
     def _():
@@ -392,8 +392,7 @@ def passos(passo):
         espera('Sair do jogo', exato=True)
         gira(0)
         toca('Controle', exato=True, depois=.8)
-        rola(2)  # É o último da página, e fica no pé dela.
-        toca('Ensinar os botões', exato=True, depois=.8)
+        toca_rolando('Ensinar os botões', vezes=8, exato=True, depois=.8)
         espera('No seu controle, aperte o botão que vai ser:')
         foto('ensinar')
         for _ in range(4):

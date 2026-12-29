@@ -2958,3 +2958,5 @@ Players	Spieler
 One player or two	Ein Spieler oder zwei
 Begins again	Beginnt von vorn
 Controller: stick on the left; on the right,	Controller: Stick links; rechts,
+Where do your thumbs rest?	Wo liegen deine Daumen?
+Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Halte das Tablet so, wie du spielst, hochkant oder quer, und tippe dahin, wo jeder Daumen liegt. Die Knöpfe ordnen sich darum herum an. Das machst du nur einmal.

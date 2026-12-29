@@ -631,7 +631,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     note.setText(s);
     note.setVisibility(View.VISIBLE);
     main.removeCallbacks(quiet);
-    if (passes) main.postDelayed(quiet, 1700);
+    if (passes) main.postDelayed(quiet, Math.min(6000, 1500 + 50 * s.length())); // As long as it takes to be read.
   }
 
   public boolean dispatchTouchEvent(MotionEvent e) {

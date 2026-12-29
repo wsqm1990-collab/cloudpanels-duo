@@ -5,7 +5,7 @@ import json, math, os
 import mao
 from mao import *
 from PIL import Image
-from jogos import abre_jogo, agora, estante, jogando, muda, pausa, sai, segura_em
+from jogos import abre_jogo, agora, estante, jogando, muda, pausa, quadrado, sai, segura_em, topo
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 # Deitado, na tela do Tab 3: onde o jogo aparece, sem os botões que ficam por cima dele à direita.
@@ -205,6 +205,9 @@ def passos(passo):
         assert '154 x 90 mm' in pedido, re.findall(r'The screen is [^.]*', pedido)
         assert os.path.getsize(f'{OUT}/ia-controle-1.jpg') > 2000
         toca_rolando('Usar este controle', exato=True, depois=1.2)
+        espera('Onde os seus polegares descansam?', exato=True)  # Só na primeira vez.
+        foto('ia-oferta-das-maos')
+        toca('Agora não', exato=True, depois=1.2)
         jogando()
         time.sleep(.8)
         foto('ia-usando')
@@ -319,7 +322,10 @@ def passos(passo):
         espera('Fazendo o controle…', 5)
         tecla(4, .8)
         joga()
-        espera('O controle deste jogo está pronto', 25)
+        fim = time.time() + 40
+        while not any('O controle deste jogo está pronto' in x for x in textos_ja()):
+            assert time.time() < fim, textos_ja()[:12]
+            time.sleep(.3)
         foto('ia-chegou-jogando')
         controle()
         toca('Ver o controle novo', exato=True, depois=1.2)
@@ -346,7 +352,7 @@ def passos(passo):
         assert not [k for k in prefs() if k.startswith('plano-')], prefs().keys()
         sai()
 
-    @passo('ia: as letras que flutuam, em cada videogame', 'ia')
+    @passo('ia: o controle que veio com cada jogo livre, em pé e deitado', 'ia')
     def _():
         for nome in ('Super Tilt Bro', 'Horizontal Shooter', 'Renegade Rush', 'The Hat Chooses the Wizard', 'Data Storm', '2048 2600'):
             abre_jogo(nome)
@@ -361,3 +367,66 @@ def passos(passo):
             foto('ia-flutuante-deitado-' + nome.lower().replace(' ', '-'))
             gira(0)
             sai()
+
+    @passo('ia: num jogo dele, antes de pedir à IA, flutuam as letras do videogame', 'ia')
+    def _():
+        aqui = os.path.dirname(os.path.abspath(__file__))
+        J = os.path.join(aqui, '..', 'assets', 'jogos')
+        subprocess.run([sys.executable, os.path.join(aqui, '..', 'tests', 'jogos', 'treme.py'), '/tmp/treme'], check=True, stdout=subprocess.DEVNULL)
+        cue = open('/tmp/treme/treme.cue').read()
+        open('/tmp/treme/letras.cue', 'w').write(cue.replace('treme.bin', 'Letras Disco.bin'))
+        sh('mkdir -p /sdcard/Jogos/Letras')
+        for de, para in ((f'{J}/old-towers.md', 'Letras Mega.md'), (f'{J}/horizontal-shooter.sfc', 'Letras Super.sfc'), ('/tmp/treme/treme.bin', 'Letras Disco.bin'), ('/tmp/treme/letras.cue', 'Letras Disco.cue')):
+            adb('push', de, f'/sdcard/Jogos/Letras/{para}')
+        estante()
+        toca('Adicionar jogos', exato=True, depois=.8)
+        toca('Procurar no tablet e no cartão', exato=True, depois=2)
+        time.sleep(3)
+        espera('Adicionar jogos', 60)
+        for nome in ('Letras Mega', 'Letras Super', 'Letras Disco'):
+            topo()
+            abre_jogo(nome)
+            controle()
+            no_menu('Flutuantes', depois=1)
+            assert not acha('O que cada botão faz') and not acha('Nomes nos botões'), textos()[:30]
+            joga()
+            time.sleep(1.2)
+            foto('ia-' + nome.lower().replace(' ', '-'))
+            gira(1)
+            jogando()
+            time.sleep(1.2)
+            foto('ia-deitado-' + nome.lower().replace(' ', '-'))
+            gira(0)
+            sai()
+
+    @passo('ia: no PlayStation, o jogo que quer a alavanca ganha a alavanca: pouco é devagar, tudo é depressa', 'ia')
+    def _():
+        mesa(set={'controle': ''})
+        topo()
+        abre_jogo('Letras Disco')
+        controle()
+        toca('Criar controle com IA', exato=True, depois=1.2)
+        toca_rolando('Criar o controle', exato=True, depois=.4)
+        espera('Usar este controle', 25, exato=True)
+        espera('A IA conhece um pouco deste jogo')
+        foto('ia-disco-o-que-veio')
+        toca_rolando('Usar este controle', exato=True, depois=1.2)
+        jogando()
+        time.sleep(1.5)
+        foto('ia-disco-em-pe')
+
+        def anda(quanto):
+            a = quadrado()
+            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 + quanto, 800)), d(320, 'U', (150 + quanto, 800)))
+            b = quadrado()
+            dedos(d(0, 'D', (150, 800)), d(20, 'M', (150 - 35, 800)), d(320, 'U', (150 - 35, 800)))
+            return b - a
+        devagar, depressa = anda(32), anda(82)
+        assert devagar > 40 and 1.5 < depressa / devagar < 2.6, (devagar, depressa)
+        gira(1)
+        jogando()
+        time.sleep(1.2)
+        foto('ia-disco-deitado')
+        gira(0)
+        sai()
+        return f'empurrando pouco o quadrado andou {devagar}, e tudo, {depressa}'

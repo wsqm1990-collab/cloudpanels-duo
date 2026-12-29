@@ -2958,3 +2958,5 @@ Players	Giocatori
 One player or two	Un giocatore o due
 Begins again	Ricomincia
 Controller: stick on the left; on the right,	Controller: levetta a sinistra; a destra,
+Where do your thumbs rest?	Dove riposano i tuoi pollici?
+Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tieni il tablet come quando giochi, in piedi o sdraiato, e tocca dove cade ogni pollice. I pulsanti si sistemano intorno. Basta una volta sola.

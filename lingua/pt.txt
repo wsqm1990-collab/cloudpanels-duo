@@ -2900,3 +2900,5 @@ Players	Jogadores
 One player or two	Um jogador ou dois
 Begins again	Começa de novo
 Controller: stick on the left; on the right,	Controle: alavanca à esquerda; à direita,
+Where do your thumbs rest?	Onde os seus polegares descansam?
+Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Segure o tablet do jeito que você joga, em pé ou deitado, e toque onde cada polegar cai. Os botões se arrumam em volta deles. É uma vez só.

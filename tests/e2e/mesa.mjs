@@ -84,6 +84,8 @@ async function ia(req, res) {
 const b = (label, sign, press, does, mais = {}) => ({ label, sign, press, does, reach: 'near', mode: 'hold', hand: 'right', ...mais });
 const castelo = { game: "Dragon's Castle", known: 'yes', color: '#ff9f5a', stick: '8', analog: false, six_buttons: false, full_push: '', full_push_label: '', tip: 'Segure a magia longe dos inimigos: ela demora mais que a vassoura.',
   buttons: [b('Mágica', 'magic', 'A', 'Outro ataque, que vale mais pontos'), b('Bater', 'sword', 'B', 'Bate com a vassoura', { reach: 'main' }), b('Pular', 'jump', 'C', 'Pula'), b('Voar', 'fly', 'Z', 'Este botão não existe'), b('Pausar', 'pause', 'START', 'Para o jogo')] };
+const disco = { game: 'Quadrado', known: 'partly', color: '#7fd0ff', stick: '8', analog: true, full_push: '', full_push_label: '', tip: 'Empurre pouco para andar devagar.',
+  buttons: [b('Forte', 'bomb', 'CROSS', 'Treme com força', { reach: 'main' }), b('Leve', 'bolt', 'CIRCLE', 'Treme de leve'), b('Médio', 'star', 'TRIANGLE', 'Treme mais ou menos'), b('Pouco', 'drop', 'SQUARE', 'Treme pouco'), b('Olhar', 'eye', 'L1', 'Olha em volta', { hand: 'left' }), b('Mapa', 'map', 'SELECT', 'Mostra o mapa'), b('Pausar', 'pause', 'START', 'Para o jogo')] };
 async function controle(q, last, pedido, reply, res) {
   s.controles = (s.controles || 0) + 1;
   const im = last.find(x => x.type === 'image')?.source, n = s.controles, modo = s.controle || '';
@@ -96,7 +98,7 @@ async function controle(q, last, pedido, reply, res) {
   if (modo === 'demora') await new Promise(r => setTimeout(r, 14000));
   if (modo === 'nada') return reply('end_turn', { type: 'text', text: 'Não conheço esse jogo.' });
   // O que ele pediu volta como mais um botão.
-  const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(castelo));
+  const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(/Console: Sony PlayStation/.test(pedido) ? disco : castelo));
   if (quer) o.buttons.splice(4, 0, b('Fugir', 'run', 'DOWN+C', 'Pula para baixo e sai de perto'), b('Girar', 'special', 'DOWN, DOWN+FORWARD, FORWARD+B', 'Um golpe em sequência', { mode: 'sequence' }), b('Guardar', 'block', 'A+B', 'Fica apertado até tocar de novo', { mode: 'toggle', reach: 'far' }));
   if (modo === 'palpite') { o.known = 'no'; o.game = ''; }
   return reply('end_turn', { type: 'text', text: modo === 'sem-forma' ? 'Aqui está:\n```json\n' + JSON.stringify(o) + '\n```' : JSON.stringify(o) });

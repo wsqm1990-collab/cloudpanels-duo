@@ -16,15 +16,16 @@ import os.cloudpanels.reader.Oracle;
 final class Maker {
   private final Stage s;
   private final Kit k;
-  /** The page of the menu, again; and out of it, to the game. */
-  private final Runnable page, play;
+  /** The page of the menu, again; out of it, to the game; and to where he says where his thumbs are, and then to the game. */
+  private final Runnable page, play, hands;
   /** What it is called, as he wrote it now. */
   private String name;
 
-  Maker(Stage s, Runnable page, Runnable play) {
+  Maker(Stage s, Runnable page, Runnable play, Runnable hands) {
     this.s = s;
     this.page = page;
     this.play = play;
+    this.hands = hands;
     k = s.k;
     name = s.title;
   }
@@ -209,7 +210,24 @@ final class Maker {
   private void use(Plan p) {
     s.made = null;
     s.planned(p);
-    play.run();
+    if (s.p.getBoolean("maos-oferta", false) || Grip.read(s.p, true) != null || Grip.read(s.p, false) != null) {
+      play.run();
+      return;
+    }
+    // Only the first time: the hands are his, and nobody else knows where the thumbs fall.
+    s.p.edit().putBoolean("maos-oferta", true).commit();
+    Kit.Sheet a = k.sheet(T.s("Where do your thumbs rest?")).wide(520);
+    a.say(T.s("Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once."));
+    boolean[] goes = {false};
+    a.go(T.s("Adjust to my hands"), "touch", Kit.MAIN, () -> {
+      goes[0] = true;
+      hands.run();
+    });
+    a.go(T.s("Not now"), null, Kit.SECOND, () -> {});
+    a.onClose = () -> {
+      if (!goes[0]) play.run();
+    };
+    a.show();
   }
 
   private View line(Plan p, String sign, String label, String about, String told) {

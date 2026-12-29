@@ -521,13 +521,10 @@ final class Menu {
       k.put(c, k.button(T.s("What each button does"), "info", Kit.SECOND, () -> maker().came(s.plan, true)));
     }
     k.gap(c, 11);
-    k.put(c, k.button(T.s("Adjust to my hands"), "touch", Kit.SECOND, () -> {
-      close();
-      new Grip(s, () -> {
-        open();
-        controller();
-      }).open();
-    }));
+    k.put(c, k.button(T.s("Adjust to my hands"), "touch", Kit.SECOND, () -> hands(() -> {
+      open();
+      controller();
+    })));
     k.gap(c, 5);
     k.put(c, k.text(T.s("You touch where your thumbs rest, and the buttons go around them."), 13, Ink.MUTED));
     if (s.plan != null) {
@@ -556,7 +553,12 @@ final class Menu {
   private Maker maker() {
     return new Maker(s, () -> {
       if (on()) controller();
-    }, this::play);
+    }, this::play, () -> hands(this::play));
+  }
+
+  private void hands(Runnable end) {
+    close();
+    new Grip(s, end).open();
   }
 
   /** A material, as it is: a corner of the body with two buttons. */
