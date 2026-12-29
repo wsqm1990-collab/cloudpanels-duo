@@ -1,0 +1,5 @@
+The real covers of the games.
+
+The pictures come from libretro-thumbnails (github.com/libretro-thumbnails), a public collection kept by volunteers. None of them is in the app: the tablet brings the one of each game that is on the shelf, once, and keeps it. Each cover belongs to who made and published that game.
+
+The list that tells which cover is the one of each game (the names, and the numbers of the files) was made for CLOUDE OS from the names in libretro-thumbnails and from libretro-database (github.com/libretro/libretro-database), which is under Creative Commons Attribution-ShareAlike 4.0 (creativecommons.org/licenses/by-sa/4.0). Changes: only the names of the pictures and the numbers were kept, grouped by title. This list is under the same license.

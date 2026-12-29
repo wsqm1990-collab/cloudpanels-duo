@@ -38,7 +38,7 @@ final class Game {
     String name = inner != null ? inner : path;
     name = name.substring(name.lastIndexOf('/') + 1);
     id = hash(machine.id + "/" + name.toLowerCase(Locale.US) + "/" + size);
-    title = pretty(name);
+    title = Covers.pretty(name);
   }
 
   private Game(JSONObject o) throws JSONException {
@@ -96,30 +96,6 @@ final class Game {
     }
   }
 
-  /**
-   * The name of a file as one would say it: without the ending, without what is in brackets, with the article back in its
-   * place ("Tower, The" is "The Tower") and with spaces.
-   */
-  static String pretty(String file) {
-    int dot = file.lastIndexOf('.');
-    String s = dot > 0 ? file.substring(0, dot) : file;
-    String bare = s.replaceAll("\\s*[(\\[][^)\\]]*[)\\]]", "").trim();
-    if (!bare.isEmpty()) s = bare;
-    if (s.indexOf(' ') < 0) s = s.replaceAll("[_.]+", " ").replaceAll("(?<=\\p{L})-(?=\\p{L}|\\d)", " ").trim();
-    s = s.replaceFirst("^(.+?), (The|A|An|O|Os|As|El|La|Los|Las|Le|Les|Der|Die|Das|Il)( - .+|)$", "$2 $1$3");
-    s = s.replaceAll("\\s+", " ").trim();
-    if (s.isEmpty()) return file;
-    boolean low = s.equals(s.toLowerCase(Locale.US)), high = s.length() > 4 && s.equals(s.toUpperCase(Locale.US));
-    if (!low && !high) return s;
-    StringBuilder o = new StringBuilder();
-    boolean first = true;
-    for (char c : s.toLowerCase(Locale.US).toCharArray()) {
-      o.append(first ? Character.toUpperCase(c) : c);
-      first = c == ' ' || c == '-';
-    }
-    return o.toString();
-  }
-
   // ---- Its files ------------------------------------------------------------------------------------------
 
   static File root(Context c) {
@@ -131,8 +107,14 @@ final class Game {
     return new File(root(c), "guardado/" + id);
   }
 
+  /** Its opening screen. */
   File cover(Context c) {
     return new File(root(c), "capas/" + id + ".jpg");
+  }
+
+  /** What was on the front of its box: the real cover, or one that he chose. */
+  File box(Context c) {
+    return new File(root(c), "capas/" + id + "-caixa.jpg");
   }
 
   /** Taking a disc out of a ZIP may take minutes: how many bytes are out. False: he gave up. */

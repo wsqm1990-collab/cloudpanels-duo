@@ -23,6 +23,7 @@ public enum Machine {
   public final String id;
   final String engine;
   private final Set<String> endings;
+  private final String files;
   /** The colour of its things on the shelf. */
   public final int color;
 
@@ -30,7 +31,13 @@ public enum Machine {
     this.id = id;
     this.engine = engine;
     this.endings = new HashSet<>(Arrays.asList(endings.split(" ")));
+    files = "." + endings.replace(" ", ", .");
     this.color = color;
+  }
+
+  /** How the names of its files end. */
+  String endings() {
+    return files;
   }
 
   public String title() {
@@ -120,6 +127,22 @@ public enum Machine {
       if (s.contains("SEGA")) return MD;
     }
     return size > 0 && size <= 65536 && size % 1024 == 0 ? ATARI : null;
+  }
+
+  /** As the public collection of covers calls it. */
+  String library() {
+    switch (this) {
+      case NES: return "Nintendo - Nintendo Entertainment System";
+      case SNES: return "Nintendo - Super Nintendo Entertainment System";
+      case MD: return "Sega - Mega Drive - Genesis";
+      case SMS: return "Sega - Master System - Mark III";
+      case GG: return "Sega - Game Gear";
+      case GB: return "Nintendo - Game Boy";
+      case GBC: return "Nintendo - Game Boy Color";
+      case GBA: return "Nintendo - Game Boy Advance";
+      case PS1: return "Sony - PlayStation";
+      default: return "Atari - 2600";
+    }
   }
 
   /** One that had games that shook what one had in the hands. */
@@ -224,7 +247,6 @@ public enum Machine {
       case PS1:
         o.put("pcsx_rearmed_frameskip_type", "auto");
         o.put("pcsx_rearmed_memcard2", "none");
-        o.put("pcsx_rearmed_vibration", "enabled");
         o.put("pcsx_rearmed_analog_combo", "disabled"); // L1 and R1 with SELECT are of the game.
         // The sound is worked out by the other processor, when there is one.
         o.put("pcsx_rearmed_spu_thread", Runtime.getRuntime().availableProcessors() > 1 ? "enabled" : "disabled");

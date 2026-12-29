@@ -49,7 +49,9 @@ final class Carts {
         try {
           android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
           o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-          Cart.paint(new Canvas(o), w, h, g.machine, cover(g.cover(c)), g.title, face);
+          Bitmap box = cover(g.box(c));
+          if (box != null) Cart.box(new Canvas(o), w, h, g.machine, box, face);
+          else Cart.paint(new Canvas(o), w, h, g.machine, cover(g.cover(c)), g.title, face);
           kept.put(k, o);
         } catch (OutOfMemoryError e) {
           kept.evictAll();

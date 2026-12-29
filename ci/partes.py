@@ -5,6 +5,7 @@ from mao import *
 import antes
 import bateria
 import brisa
+import caixas
 import caneta
 import capas
 import conta
@@ -68,6 +69,8 @@ if 'bateria' in quais:
     bateria.passos(mao.passo)
 if 'toque' in quais:
     toque.passos(mao.passo)
+if 'caixas' in quais:
+    caixas.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

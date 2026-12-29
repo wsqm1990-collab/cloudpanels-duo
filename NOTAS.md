@@ -1,8 +1,20 @@
-**CLOUDE OS 0.13.0: botões que você sente**
+**CLOUDE OS 0.14.0: as capas verdadeiras dos jogos**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**O toque dos botões, em todos os videogames**
+**A capa certa em cada jogo**
+- O app **reconhece cada jogo** da estante, pelo nome, pelo conteúdo do arquivo ou pelo código do disco, e busca **a capa da caixa** que estava nas lojas. Ela vem uma vez só, pelo Wi-Fi, e fica guardada no tablet.
+- Na estante, a caixa fica na frente, e o cartucho atrás dela. Os discos de PlayStation ficam na caixinha de CD.
+- Quando ele **não tem certeza**, não põe nenhuma: o jogo fica com a tela de abertura dele.
+- **Para trocar**: segure o jogo e toque em **Trocar a capa**. Dá para escolher outra da coleção, buscar por outro nome, usar uma imagem do tablet ou a tela de abertura.
+- Em **Jogar → ⋯ → Capas dos jogos** você vê quantas já vieram, busca de novo e desliga a busca. Com a economia de bateria ligada, elas esperam a tomada.
+- As capas vêm da **libretro-thumbnails**, uma coleção pública cuidada por voluntários. Só o nome da capa sai do tablet.
+- Dos doze jogos que vêm com o app, seis têm capa de verdade. Os outros seis nunca tiveram uma: ficam com a tela de abertura ou com um rótulo feito com os desenhos do próprio jogo.
+
+**Os dez videogames sempre à vista**
+- Antes, um videogame sem jogos não aparecia, e o PlayStation parecia não existir. Agora os dez ficam na estante, e o que estiver vazio diz que arquivos abre e como trazer.
+
+**O toque dos botões, em todos os videogames, desde a 0.13.0**
 - **Cada botão empurra o dedo do seu jeito**: uma vez quando desce, outra quando volta. O direcional, os botões de ação, os de cima (L e R), o START e os combos têm, cada um, a sua força. Um combo em sequência bate duas vezes.
 - **Cada videogame também**: o botão do Atari estala, o do Mega Drive é firme, o do Game Boy Advance é macio.
 - **Dá para sentir a borda**: um toque leve avisa que o dedo está escapando do botão, sem precisar olhar.
@@ -32,7 +44,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Neste videogame o tempo não volta com ⏪: cada momento é grande demais. Salvar e Carregar funcionam como nos outros.
 
 **Jogar, desde a 0.10.0**
-- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante. Cada um tem a tela de abertura do próprio jogo.
+- **Nintendinho, Super Nintendo, Mega Drive, Master System, Game Gear, Game Boy, Game Boy Color, Game Boy Advance e Atari**, numa estante.
 - **Em pé, o tablet vira um videogame de mão**, com os botões de cada console. **Deitado, o jogo ocupa a tela**, com os botões transparentes por cima.
 - **O controle é do seu jeito**: em **Menu → Controle** dá para arrastar cada botão, aumentar, diminuir ou esconder, para cada videogame e para cada posição do tablet. São seis materiais: Noite, Gibi, Cristal, Rubi, Marfim e Cobalto.
 - **Botões de combo**: em **Menu → Controle → Novo botão de combo**, um botão só aperta vários de uma vez. Já vêm prontos os de cima com os de baixo (L + A, R + B...), os pares, o turbo e os golpes dos jogos de luta (↓ ↘ → + soco). Ou monte o seu: juntos ou em sequência, com nome, cor e formato, só para um jogo ou para todos daquele videogame. Pode criar vários, e pôr um combo também num botão do controle Bluetooth.

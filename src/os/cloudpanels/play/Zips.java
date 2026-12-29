@@ -23,7 +23,7 @@ final class Zips {
     if (!Disc.whole(Machine.ending(best.getName())) && !ours(z, best)) return null;
     Game g = new Game(Machine.PS1, f.getPath(), (list != null ? list : best).getName(), best.getSize());
     String n = name(g.inner);
-    if (Disc.number(n) > 0) g.title = Game.pretty(Disc.same(n) + ".");
+    if (Disc.number(n) > 0) g.title = Covers.pretty(Disc.same(n) + ".");
     return g;
   }
 

@@ -2480,7 +2480,6 @@ Start over?	Neu anfangen?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	Das Spiel beginnt von vorn. Was das Modul selbst speichert, bleibt, und deine gespeicherten Stände auch.
 Change the name	Namen ändern
 Name of the game	Name des Spiels
-Look for its picture again	Bild noch einmal suchen
 Take off the shelf	Aus dem Regal nehmen
 Take off the shelf?	Aus dem Regal nehmen?
 It came with the app: it can come back, in More options.	Es war schon dabei: Unter Weitere Optionen kommt es zurück.
@@ -2596,6 +2595,8 @@ Feel of the buttons	Knopfgefühl
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose where each button goes, and can make one that presses several.	Hochkant hat das Tablet Knöpfe, die einsinken und unter dem Daumen vibrieren. Dreh es quer, und das Spiel füllt den Bildschirm. Du bestimmst, wo jeder Knopf sitzt, und kannst einen machen, der mehrere drückt.
 Controller that shakes	Vibrierender Controller
 Only for this game. If the cross does not respond well in it, turn this off.	Nur für dieses Spiel. Reagiert das Steuerkreuz darin nicht gut, schalte dies aus.
+The cross is also the stick	Das Steuerkreuz ist auch der Stick
+Only for this game. For the ones that ask for a controller with sticks, or where nobody walks with the cross.	Nur für dieses Spiel. Für die, die den Controller mit Sticks verlangen, oder in denen sich mit dem Kreuz niemand bewegt.
 Buttons you can feel	Knöpfe, die man spürt
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Unter Controller, Knopfgefühl: wie stark sie vibrieren, das Klicken und ob auch das Spiel vibriert.
 New: buttons you can feel	Neu: Knöpfe, die man spürt
@@ -2786,3 +2787,30 @@ Open the location settings	Standort-Einstellungen öffnen
 Battery at {0}%: saving from now on	Akku bei {0} %: Ab jetzt wird gespart
 Battery saving is off again	Akku sparen ist wieder aus
 Saver	Sparen
+New: the real covers	Neu: die echten Cover
+Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them.	Jedes Spiel im Regal wird erkannt, und sein echtes Cover kommt einmal über WLAN. Die zehn Konsolen sind jetzt auch immer zu sehen: Die ohne Spiele sagen, wie welche dazukommen.
+If a cover comes wrong, hold the game and tap Change the cover.	Ist ein Cover falsch, halte das Spiel gedrückt und tippe auf Cover ändern.
+No games of {0} yet	Noch keine Spiele für {0}
+The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	Die Konsole ist bereit und wartet auf die erste Disc. Sie spielt .chd, .pbp, .iso und .cue mit der .bin. Eine Disc hat 100 bis 700 MB: Leg sie auf die Speicherkarte oder hol sie aus deinem MEGA.
+The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.	Die Konsole ist bereit und wartet auf das erste Spiel. Sie spielt Dateien, die auf {0} enden, auch in einer .zip. Leg sie auf die Speicherkarte, schick sie vom Handy oder hol sie aus deinem MEGA.
+Change the cover	Cover ändern
+Covers of the games	Cover der Spiele
+The covers come from libretro-thumbnails, kept by volunteers, and the list that tells which is the one of each game was made from libretro-database (CC BY-SA 4.0). Each cover belongs to who made its game.	Die Cover kommen von libretro-thumbnails, gepflegt von Freiwilligen, und die Liste, welches zu welchem Spiel gehört, entstand aus libretro-database (CC BY-SA 4.0). Jedes Cover gehört denen, die das Spiel gemacht haben.
+Look for them now	Jetzt suchen
+Connect to the Wi-Fi first.	Verbinde dich zuerst mit dem WLAN.
+There is no other cover to look for.	Es gibt kein weiteres Cover zu suchen.
+Look for the real covers	Echte Cover suchen
+Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	Jedes neue Spiel wird an seiner Datei erkannt, und das Cover kommt einmal, über WLAN.
+They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Sie kommen von libretro-thumbnails, einer öffentlichen Sammlung, die Freiwillige pflegen. Nur der Name des Covers verlässt das Tablet. Ist eins falsch, halte das Spiel gedrückt und tippe auf Cover ändern.
+Looking for the covers: {0} of {1}…	Cover werden gesucht: {0} von {1}…
+{0} of the {1} games on the shelf have their real cover.	{0} von {1} Spielen im Regal haben ihr echtes Cover.
+The collection did not answer now. Try again later.	Die Sammlung hat gerade nicht geantwortet. Versuch es später noch einmal.
+Looking for the covers…	Cover werden gesucht…
+Connect to the Wi-Fi to see the covers of the collection.	Verbinde dich mit dem WLAN, um die Cover der Sammlung zu sehen.
+Look by another name	Mit anderem Namen suchen
+A picture of the tablet	Ein Bild vom Tablet
+The opening screen of the game	Der Startbildschirm des Spiels
+Let the app choose	Die App wählen lassen
+The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	Die Sammlung hat kein Cover mit diesem Namen. Versuch einen anderen, kürzer, auf Englisch oder so, wie er auf der Schachtel steht.
+This picture did not open.	Dieses Bild ließ sich nicht öffnen.
+{0}, no games yet	{0}, noch keine Spiele
