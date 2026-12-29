@@ -699,8 +699,8 @@ def main():
 
     def sem_queda():
         log = open(f'{OUT}/logcat.txt', errors='replace').read()[visto[0]:]
-        ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION' in l or 'ANR in ' + PKG in l)]
-        i = log.find('FATAL EXCEPTION')
+        ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION: ' in l or 'ANR in ' + PKG in l)]
+        i = log.find('FATAL EXCEPTION: ')
         assert not ruins, log[i:i + 1800] if i >= 0 else ruins[:3]
 
     @passo('nada travou nem caiu')

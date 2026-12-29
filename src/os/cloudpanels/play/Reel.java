@@ -97,11 +97,6 @@ final class Reel {
       screen(c, -230, -205, 460, 322);
     } else if (kind == 4) {
       parts = new Bitmap[12];
-      for (int i = 0; i < 6; i++) {
-        parts[i] = cart(SHOP[i], 156, i);
-        parts[i + 6] = Bitmap.createBitmap(156, 156, Bitmap.Config.ARGB_8888);
-        Cart.box(new Canvas(parts[i + 6]), 156, 156, SHOP[i], poster(i), strong);
-      }
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
       tablet(c);
@@ -238,8 +233,22 @@ final class Reel {
     return b;
   }
 
+  /** The next of them that is not painted yet. One in each picture: a slow tablet does not stop for all of them. */
+  private void stock() {
+    for (int i = 0; i < 12; i++) {
+      if (parts[i] != null) continue;
+      if (i < 6) parts[i] = cart(SHOP[i], 156, i);
+      else {
+        parts[i] = Bitmap.createBitmap(156, 156, Bitmap.Config.ARGB_8888);
+        Cart.box(new Canvas(parts[i]), 156, 156, SHOP[i - 6], poster(i - 6), strong);
+      }
+      return;
+    }
+  }
+
   /** They stand with a screen of the game on the label, and one after the other turn into what was in the shops. */
   private void covers(Canvas c, float t) {
+    stock();
     for (int row = 0; row < 2; row++) {
       float y = -20 + row * 214;
       r.set(-248, y, 248, y + 16);
@@ -255,7 +264,8 @@ final class Reel {
         c.translate(x, y);
         c.scale(wide * pop, pop);
         p.setAlpha(255);
-        c.drawBitmap(parts[q > .5f ? n + 6 : n], -78, -156, p);
+        Bitmap b = parts[q > .5f && parts[n + 6] != null ? n + 6 : n];
+        if (b != null) c.drawBitmap(b, -78, -156, p);
         c.restore();
       }
     }
