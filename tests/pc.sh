@@ -27,10 +27,13 @@ java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/medidor" os.cloudpane
 R=src/os/cloudpanels/reader
 # Os botões de combo dos videogames, quadro por quadro.
 gcc -std=gnu11 -O2 -Wall -o "$T/combo" tests/jogos/combo.c play/combo.c && "$T/combo"
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync}.java src/os/cloudpanels/play/{Machine,Disc}.java tests/jogos/Discos.java
+G=src/os/cloudpanels/play
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Disc,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java tests/jogos/Discos.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos em disco, com um disco feito aqui.
 python3 tests/jogos/ps1.py "$T/ps1" && java -cp "$T" os.cloudpanels.play.Discos "$T/ps1/ensaio.bin"
+# Os jogos guardados em .7z, .rar, .zip e .ecm, no cartão e no MEGA, com a biblioteca de verdade.
+bash tests/pack/pc.sh "$T/pack"
 # A capa de cada jogo, por nomes como os que os arquivos têm, pelo número e pelo código do disco.
 mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" src/os/cloudpanels/play/Covers.java tests/jogos/Capas.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/capas" os.cloudpanels.play.Capas tests/jogos/capas.txt

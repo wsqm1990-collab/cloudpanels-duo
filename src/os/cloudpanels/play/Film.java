@@ -8,7 +8,7 @@ import os.cloudpanels.cloude.Ink;
 
 /** One of the moving pictures of the games, over and over, for as long as it is on the screen. */
 public final class Film extends View {
-  public static final int SHELF = 0, HANDS = 1, REWIND = 2, BRING = 3, COVERS = 4;
+  public static final int SHELF = 0, HANDS = 1, REWIND = 2, BRING = 3, COVERS = 4, BOXES = 5;
   private final Reel reel;
   private final float round;
   private int kind;
