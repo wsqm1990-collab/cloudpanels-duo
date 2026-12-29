@@ -24,8 +24,11 @@ public final class Games {
     {"shock-lobster.gb", "Shock Lobster", "Dave VanEe", "zlib"},
     {"tobu-tobu-girl-deluxe.gbc", "Tobu Tobu Girl Deluxe", "Tangram Games, potato-tan", "MIT, CC BY 4.0"},
     {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "Corwin, Gwilym, Otto Halmén", "MPL 2.0, CC BY 3.0"},
-    {"2048.a26", "2048 2600", "Carlos Duarte do Nascimento", "MIT"},
+    {"2048.a26", "2048 2600", "Carlos Duarte do Nascimento, Jenn Harrison", "MIT"},
   };
+
+  /** Grows when one of the pictures that come with the app is changed. */
+  private static final int LABELS = 1;
 
   private static Games one;
   final Context app;
@@ -77,7 +80,10 @@ public final class Games {
       found.put(g.id, g);
       more = true;
     }
-    for (String[] f : FREE) dress(f[0]);
+    android.content.SharedPreferences p = app.getSharedPreferences("jogos", 0);
+    boolean fresh = p.getInt("rotulos", 0) < LABELS;
+    for (String[] f : FREE) dress(f[0], fresh, found);
+    if (fresh) p.edit().putInt("rotulos", LABELS).apply();
     all = sorted(found.values());
     look();
     ready = true;
@@ -85,17 +91,28 @@ public final class Games {
     told();
   }
 
-  /** The ones that came with the app bring their picture too: the first time, it takes its place on the cartridge. */
-  private void dress(String asset) {
-    File f = new File(Game.root(app), "capas/" + new Game(Machine.named(asset), asset, null, size(asset)).id + ".jpg");
-    if (f.isFile()) return;
-    f.getParentFile().mkdirs();
-    try (InputStream in = app.getAssets().open("jogos/capas/" + asset + ".png")) {
+  /**
+   * The ones that came with the app bring their picture too: the first time, it takes its place on the cartridge. fresh: some of
+   * these pictures are new, and take the place of the old ones; not of what he chose.
+   */
+  private void dress(String asset, boolean fresh, Map<String, Game> found) {
+    Game g = new Game(Machine.named(asset), asset, null, size(asset)), had = found.get(g.id);
+    File f = g.cover(app);
+    if (!f.isFile() || fresh && had != null && !had.chosen)
+      try {
+        copy(app, "jogos/capas/" + asset + ".png", f);
+      } catch (IOException e) {
+        android.util.Log.w("duo", "capa", e);
+      }
+    Faces.of(app).dress(g);
+  }
+
+  /** One of the app's own files. */
+  static void copy(Context c, String asset, File to) throws IOException {
+    try (InputStream in = c.getAssets().open(asset)) {
       byte[] b = new byte[in.available()];
       new DataInputStream(in).readFully(b);
-      Moment.bytes(f, b);
-    } catch (IOException e) {
-      android.util.Log.w("duo", "capa", e);
+      Moment.bytes(to, b);
     }
   }
 
@@ -225,6 +242,7 @@ public final class Games {
       if (!everything) return;
       wipe(g.folder(app));
       g.cover(app).delete();
+      Faces.of(app).forget(g);
     });
   }
 

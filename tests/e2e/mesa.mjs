@@ -21,7 +21,15 @@ function muitas(n) {
   return out;
 }
 const s = servidor({ pasta, conta, delay: 60 }), base = s.http.listeners('request')[0]; s.http.removeAllListeners('request');
-s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
+// As capas dos jogos, das duas coleções, com as imagens que o ensaio deixou em /tmp/capas. A segunda diz só o nome quando uma é igual à outra.
+function capa(req, res) {
+  const [, , lugar, onde, nome] = req.url.split('/').map(decodeURIComponent), f = `/tmp/capas/${onde}/${nome}`;
+  s.log.push(`capa ${lugar} ${onde}/${nome}`);
+  if (s.semcapas === 2 || s.semcapas === 1 && lugar === '0') return req.socket.destroy();
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end('nada'); }
+  const b = fs.readFileSync(f); res.writeHead(200, { 'content-type': 'image/png', 'content-length': b.length }); res.end(b);
+}
+s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url.startsWith('/capas/')) return capa(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
   if (q.set) Object.assign(s, q.set); if (q.clear) { s.log.length = 0; s.sent = 0; } if (q.remote) { const email = 'leitor@example.com', row = s.rows.get(email) || { data: { v: 1, progress: {} }, revision: 0 }; Object.assign(row.data.progress, q.remote); if (q.collections) row.data.collections = q.collections; row.revision++; s.rows.set(email, row); }
   // HQs com as páginas guardadas fora de ordem, como tantos CBR: a capa verdadeira não é a primeira do arquivo.
   if (q.conta?.embaralhadas) { const de = l => l.map(n => pages[n - 1]), ate = n => Array.from({ length: n }, (_, i) => i + 1), solta = n => ate(n).sort((a, b) => a * 37 % 101 - b * 37 % 101), meio = [...ate(20).slice(4), ...ate(4)];

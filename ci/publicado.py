@@ -111,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria', 'Novo: botões que você sente')):
+    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria', 'Novo: botões que você sente', 'Novo: as capas verdadeiras')):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
@@ -175,6 +175,40 @@ def _():
     tecla(4, 4)
     tecla(4, 4)
     return f'luz 200 → {n} → {depois}'
+
+
+@mao.passo('publicado: as capas verdadeiras vêm da coleção, pela internet de verdade')
+def _():
+    for _ in range(4):
+        if acha('Todos os jogos', exato=True):
+            break
+        tecla(4, 5)
+    toca('Todos os jogos', S, exato=True, depois=6)
+    if acha('Pular', exato=True):
+        toca('Pular', S, exato=True, depois=6)
+    espera('Adicionar jogos', S)
+    casa = f'/data/data/{PKG}/files/jogos/capas'
+    caixas = lambda: [x for x in sh(f'ls {casa}').split('\n') if x.endswith('-caixa.jpg')]
+    # A internet do emulador diz que é a do chip: o app só a usa quando ele manda.
+    toca('Mais opções', S, exato=True, depois=5)
+    toca('Capas dos jogos', S, exato=True, depois=6)
+    toca('Buscar agora', S, exato=True, depois=5)
+    if acha('Usar a internet do chip?', exato=True):
+        toca('Usar', S, exato=True, depois=5)
+    if not sh(f'ls {casa}').strip():  # Este Android não deixa olhar dentro do app publicado: fica a foto.
+        time.sleep(120)
+    fim = time.time() + S * 2
+    while sh(f'ls {casa}').strip() and len(caixas()) < 6:
+        assert time.time() < fim, sh(f'ls -l {casa}')
+        time.sleep(3)
+    time.sleep(8)
+    foto('pub-capas')
+    t = [x for x in textos() if x.startswith('Capas verdadeiras na estante: ')]
+    assert t and ': 6 de ' in t[0], textos()[:14]
+    tecla(4, 4)
+    foto('pub-estante')
+    tecla(4, 4)
+    return t[0].split('\n')[0]
 
 
 @mao.passo('publicado: o arquivo baixado agora é o mesmo que o app instalou')
