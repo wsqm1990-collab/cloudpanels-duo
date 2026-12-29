@@ -699,8 +699,8 @@ def main():
 
     def sem_queda():
         log = open(f'{OUT}/logcat.txt', errors='replace').read()[visto[0]:]
-        ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION' in l or 'ANR in ' + PKG in l)]
-        i = log.find('FATAL EXCEPTION')
+        ruins = [l for l in log.splitlines() if ('FATAL EXCEPTION: ' in l or 'ANR in ' + PKG in l)]
+        i = log.find('FATAL EXCEPTION: ')
         assert not ruins, log[i:i + 1800] if i >= 0 else ruins[:3]
 
     @passo('nada travou nem caiu')
@@ -933,19 +933,27 @@ def main():
         toca('Pular', exato=True, depois=1)
         espera('Adicionar jogos')
         casa = f'/data/data/{PKG}/files/jogos/capas'
+        caixas = lambda: sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split())
+        time.sleep(8)
+        # O emulador diz que a internet dele é a do chip: sozinho, o app não a gasta. Se ele pedir, pergunta antes.
+        assert caixas() == 1, sh(f'ls -l {casa}')
+        toca('Mais opções', exato=True, depois=.8)
+        toca('Capas dos jogos', exato=True, depois=1)
+        toca('Buscar agora', exato=True, depois=1)
+        espera('Usar a internet do chip?', exato=True)
+        foto('capas-pelo-chip')
+        toca('Usar', exato=True, depois=1)
         fim = time.time() + 90
-        while sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split()) < 6:
+        while caixas() < 6:
             assert time.time() < fim, sh(f'ls -l {casa}') + ' '.join(l for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l)[-900:]
             time.sleep(2)
-        time.sleep(2)
+        time.sleep(1)
+        espera('Capas verdadeiras na estante: 6 de 12.')
+        foto('capas-pagina-de-verdade')
+        tecla(4, 1)
         foto('capas-da-internet')
         rola(2)
         foto('capas-da-internet-embaixo')
-        toca('Mais opções', exato=True, depois=.8)
-        toca('Capas dos jogos', exato=True, depois=1)
-        espera('Capas verdadeiras na estante: 6 de 12.')
-        foto('capas-pagina-de-verdade')
-        tecla(4)
         for _ in range(3):
             sh('input swipe 300 330 300 900 160')
             time.sleep(.4)

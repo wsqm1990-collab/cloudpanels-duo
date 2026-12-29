@@ -36,14 +36,15 @@ final class Dresser {
   void all() {
     Kit.Sheet s = k.sheet(T.s("Covers of the games"));
     TextView how = s.say(how());
-    s.stay(T.s("Look for them now"), "search", Kit.MAIN, () -> {
-      if (!Posters.ready(a)) {
-        k.toast(T.s("Connect to the Wi-Fi first."));
-        return;
-      }
+    Runnable go = () -> {
       faces.look(games.all(), true);
       how.setText(how());
       if (!faces.busy) k.toast(T.s("There is no other cover to look for."));
+    };
+    s.stay(T.s("Look for them now"), "search", Kit.MAIN, () -> {
+      if (!Posters.online(a)) k.toast(T.s("Connect to the Wi-Fi first."));
+      else if (Posters.ready(a)) go.run();
+      else k.confirm(T.s("Use mobile data?"), T.s("The tablet is not on Wi-Fi. Each cover has up to 1 MB."), T.s("Use it"), go);
     });
     k.gap(s.body, 14);
     LinearLayout c = k.card();
@@ -82,14 +83,14 @@ final class Dresser {
     Kit.Sheet s = k.sheet(T.s("Change the cover")).wide(592);
     s.say(words == null ? g.title : T.s("Searching for “{0}”", words));
     LinearLayout grid = k.put(s.body, k.col());
-    TextView wait = k.text(Posters.ready(a) ? T.s("Looking for the covers…") : T.s("Connect to the Wi-Fi to see the covers of the collection."), 14.5f, Ink.MUTED);
+    TextView wait = k.text(Posters.online(a) ? T.s("Looking for the covers…") : T.s("Connect to the Wi-Fi to see the covers of the collection."), 14.5f, Ink.MUTED);
     k.put(grid, wait);
     k.gap(s.body, 6);
     s.go(T.s("Look by another name"), "search", Kit.SECOND, () -> k.ask(T.s("Look by another name"), T.s("Name of the game"), words == null ? g.title : words, T.s("Search"), n -> one(g, n)));
     s.go(T.s("A picture of the tablet"), "image", Kit.SECOND, () -> pick(g));
     s.go(T.s("The opening screen of the game"), "screen", Kit.SECOND, () -> faces.screen(g));
     s.go(T.s("Let the app choose"), "again", Kit.SECOND, () -> {
-      if (!faces.here(g) && !Posters.ready(a)) {
+      if (!faces.here(g) && !Posters.online(a)) {
         k.toast(T.s("Connect to the Wi-Fi first."));
         return;
       }
@@ -97,7 +98,7 @@ final class Dresser {
       games.save();
     });
     s.show();
-    if (Posters.ready(a)) faces.like(g, words, MOST, l -> {
+    if (Posters.online(a)) faces.like(g, words, MOST, l -> {
       if (!s.on()) return;
       grid.removeAllViews();
       if (l.isEmpty()) k.put(grid, k.text(T.s("The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box."), 14.5f, Ink.MUTED));

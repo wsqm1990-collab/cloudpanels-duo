@@ -7,14 +7,14 @@ import android.os.Process;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.zip.*;
+import java.util.zip.CRC32;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.cloude.Thrift;
 import os.cloudpanels.reader.Posters;
 
 /**
  * The real covers: finds out which game each file is, brings the picture of its box from the public collection, once, and keeps
- * it here. One at a time and away from the screen; only over Wi-Fi.
+ * it here. One at a time and away from the screen; only over Wi-Fi, unless he asks.
  */
 final class Faces {
   /** Told on the main thread. id: the game that has another face. Null: the search went on, or ended. */
@@ -96,7 +96,7 @@ final class Faces {
     return !s.startsWith(NONE) || again || Math.abs(System.currentTimeMillis() / 86400000L - Long.parseLong(s.substring(1))) > DAYS;
   }
 
-  /** Those that have none. asked: he wants it now, whatever the battery. */
+  /** Those that have none. asked: he wants it now, whatever the battery and the connection. */
   void look(Collection<Game> games, boolean asked) {
     if (busy) {
       if (later == null) later = new LinkedHashSet<>();
@@ -104,7 +104,7 @@ final class Faces {
       askedLater |= asked;
       return;
     }
-    if (!asked && (!on() || Thrift.quiet(c)) || !Posters.ready(c)) return;
+    if (!asked && (!on() || Thrift.quiet(c)) || !net(asked)) return;
     List<Game> l = new ArrayList<>();
     for (Game g : games) if (missing(g, asked)) l.add(g);
     if (l.isEmpty()) return;
@@ -120,7 +120,7 @@ final class Faces {
       private int bad;
 
       public void run() {
-        if (stop || bad > 2 || !left.hasNext() || !Posters.ready(c)) {
+        if (stop || bad > 2 || !left.hasNext() || !net(asked)) {
           covers = null;
           list = "";
           main.post(Faces.this::ended);
@@ -141,6 +141,10 @@ final class Faces {
         work.execute(this);
       }
     });
+  }
+
+  private boolean net(boolean asked) {
+    return asked ? Posters.online(c) : Posters.ready(c);
   }
 
   private void ended() {
@@ -177,7 +181,8 @@ final class Faces {
 
   private void find(Game g) throws Exception {
     for (String at : which(g)) {
-      byte[] b = Posters.cover(at.substring(0, at.indexOf('/')), at.substring(at.indexOf('/') + 1));
+      byte[] b = Games.read(seen(at));
+      if (b == null) b = Posters.cover(at.substring(0, at.indexOf('/')), at.substring(at.indexOf('/') + 1));
       if (b == null || !keep(g, b)) continue;
       p.edit().putString(g.id, HAS + at).apply();
       told(g.id);
@@ -241,7 +246,7 @@ final class Faces {
     for (String l : lists(g)) {
       Covers all = covers(l);
       Covers.Found f = all.named(file, 4);
-      // Inside a ZIP the name may say little, and the one of the ZIP itself more.
+      // The name inside of a box may say little, and the one of the box itself more.
       if (!f.sure && g.inner != null) f = all.named(g.path.substring(g.path.lastIndexOf('/') + 1), 4);
       if (!f.sure) {
         if (numbers == null) numbers = numbers(g);
@@ -267,8 +272,7 @@ final class Faces {
     if (g.gone) return new int[0];
     try {
       if (g.machine.disc()) return new int[] {code(g)};
-      try (ZipFile z = g.inner == null ? null : new ZipFile(g.path);
-          InputStream in = z == null ? new FileInputStream(g.path) : z.getInputStream(z.getEntry(g.inner))) {
+      try (InputStream in = new FileInputStream(g.file(c))) {
         // What some programs put before the game is not of the game: 512 bytes in the Super Nintendo, 16 in the NES.
         int skip = g.machine == Machine.SNES && g.size % 1024 == 512 ? 512 : g.machine == Machine.NES ? 16 : 0;
         byte[] b = new byte[1 << 15], head = new byte[skip];
@@ -408,9 +412,14 @@ final class Faces {
     });
   }
 
+  /** Where the ones that he looked at stay for a while. */
+  private File seen(String place) {
+    return new File(c.getCacheDir(), "capas/" + Game.hash(place) + ".png");
+  }
+
   /** From here, when it was already seen. */
   private byte[] bytes(String place) throws Exception {
-    File f = new File(c.getCacheDir(), "capas/" + Game.hash(place) + ".png");
+    File f = seen(place);
     byte[] b = Games.read(f);
     if (b != null) return b;
     b = Posters.cover(place.substring(0, place.indexOf('/')), place.substring(place.indexOf('/') + 1));

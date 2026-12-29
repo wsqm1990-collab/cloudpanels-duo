@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -26,7 +26,7 @@ final class Reel {
       this.w = w;
       this.h = h;
       this.round = round;
-      u = Math.min(w / 540f, h / (kind == 4 ? 430f : 560f));
+      u = Math.min(w / 540f, h / (kind >= 4 ? 430f : 560f));
       back = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
       scenery(new Canvas(back));
     }
@@ -40,6 +40,7 @@ final class Reel {
       case 1: hands(c, t); break;
       case 2: rewind(c, t); break;
       case 4: covers(c, t); break;
+      case 5: boxes(c, t); break;
       default: bring(c, t);
     }
     c.restore();
@@ -51,7 +52,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -97,11 +98,9 @@ final class Reel {
       screen(c, -230, -205, 460, 322);
     } else if (kind == 4) {
       parts = new Bitmap[12];
-      for (int i = 0; i < 6; i++) {
-        parts[i] = cart(SHOP[i], 156, i);
-        parts[i + 6] = Bitmap.createBitmap(156, 156, Bitmap.Config.ARGB_8888);
-        Cart.box(new Canvas(parts[i + 6]), 156, 156, SHOP[i], poster(i), strong);
-      }
+    } else if (kind == 5) {
+      parts = new Bitmap[] {paper("RAR", 0xffb98ae8), paper("7Z", 0xffc6f04d), paper("ZIP", 0xffffb347), disc(), cart(Machine.PS1, 150, 1), cart(Machine.PS1, 150, 3), cart(Machine.PS1, 150, 5)};
+      plank(c, 176);
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
       tablet(c);
@@ -238,8 +237,22 @@ final class Reel {
     return b;
   }
 
+  /** The next of them that is not painted yet. One in each picture: a slow tablet does not stop for all of them. */
+  private void stock() {
+    for (int i = 0; i < 12; i++) {
+      if (parts[i] != null) continue;
+      if (i < 6) parts[i] = cart(SHOP[i], 156, i);
+      else {
+        parts[i] = Bitmap.createBitmap(156, 156, Bitmap.Config.ARGB_8888);
+        Cart.box(new Canvas(parts[i]), 156, 156, SHOP[i - 6], poster(i - 6), strong);
+      }
+      return;
+    }
+  }
+
   /** They stand with a screen of the game on the label, and one after the other turn into what was in the shops. */
   private void covers(Canvas c, float t) {
+    stock();
     for (int row = 0; row < 2; row++) {
       float y = -20 + row * 214;
       r.set(-248, y, 248, y + 16);
@@ -255,7 +268,119 @@ final class Reel {
         c.translate(x, y);
         c.scale(wide * pop, pop);
         p.setAlpha(255);
-        c.drawBitmap(parts[q > .5f ? n + 6 : n], -78, -156, p);
+        Bitmap b = parts[q > .5f && parts[n + 6] != null ? n + 6 : n];
+        if (b != null) c.drawBitmap(b, -78, -156, p);
+        c.restore();
+      }
+    }
+  }
+
+  private void plank(Canvas c, float y) {
+    r.set(-248, y, 248, y + 16);
+    shade(new LinearGradient(0, y, 0, y + 16, 0xff4a7ba6, 0xff1f4363, Shader.TileMode.CLAMP));
+    c.drawRoundRect(r, 5, 5, p);
+    p.setShader(null);
+    p.setColor(0x50ffffff);
+    c.drawRect(-244, y, 244, y + 1.5f, p);
+  }
+
+  /** A file that has others inside, with the ending that it has: a sheet with a belt around it. */
+  private Bitmap paper(String end, int color) {
+    Bitmap b = Bitmap.createBitmap(130, 160, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    Path a = new Path();
+    a.moveTo(18, 6);
+    a.lineTo(88, 6);
+    a.lineTo(120, 38);
+    a.lineTo(120, 142);
+    a.quadTo(120, 154, 108, 154);
+    a.lineTo(18, 154);
+    a.quadTo(8, 154, 8, 144);
+    a.lineTo(8, 16);
+    a.quadTo(8, 6, 18, 6);
+    a.close();
+    shade(new LinearGradient(0, 0, 40, 160, 0xfff4f7fb, 0xffc3cfdd, Shader.TileMode.CLAMP));
+    c.drawPath(a, p);
+    p.setShader(null);
+    Path fold = new Path();
+    fold.moveTo(88, 6);
+    fold.lineTo(120, 38);
+    fold.lineTo(96, 38);
+    fold.quadTo(88, 38, 88, 30);
+    fold.close();
+    p.setColor(0xff93a5b8);
+    c.drawPath(fold, p);
+    // The teeth of a zipper, from the top to the label.
+    p.setColor(0xff8496aa);
+    for (int i = 0; i < 9; i++) c.drawRect(i % 2 == 0 ? 40 : 48, 10 + i * 8, i % 2 == 0 ? 48 : 56, 15 + i * 8, p);
+    p.setColor(color);
+    r.set(0, 88, 130, 130);
+    c.drawRoundRect(r, 8, 8, p);
+    p.setColor(0x26000000);
+    r.set(0, 122, 130, 130);
+    c.drawRect(r, p);
+    p.setColor(0xff101722);
+    p.setTypeface(strong);
+    p.setTextSize(30);
+    p.setTextAlign(Paint.Align.CENTER);
+    c.drawText(end, 65, 119, p);
+    p.setTextAlign(Paint.Align.LEFT);
+    return b;
+  }
+
+  private Bitmap disc() {
+    Bitmap b = Bitmap.createBitmap(116, 116, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    p.setColor(0x40000000);
+    c.drawCircle(58, 60, 56, p);
+    shade(new SweepGradient(58, 58, new int[] {0xffd7dee8, 0xff8fb8e8, 0xffd9c4f0, 0xfff3e6c0, 0xffb9ecd2, 0xffe8edf4, 0xff9fb0c4, 0xffd7dee8}, null));
+    c.drawCircle(58, 58, 55, p);
+    p.setShader(null);
+    p.setColor(0x55ffffff);
+    c.drawCircle(58, 58, 24, p);
+    p.setColor(0xff28364a);
+    c.drawCircle(58, 58, 9, p);
+    return b;
+  }
+
+  /** From each file comes the disc that was in it, and it ends in its box on the shelf. */
+  private void boxes(Canvas c, float t) {
+    float end = 1 - ease((t - .93f) / .06f);
+    for (int i = 0; i < 3; i++) {
+      float s = .05f + i * .27f, up = ease((t - s) / .07f) - ease((t - s - .2f) / .07f), q = ease((t - s - .06f) / .15f), full = ease((t - s - .2f) / .06f) * end, x = -163 + i * 163;
+      // The place that waits for it.
+      p.setColor(0x26ffffff);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(2.5f);
+      r.set(x - 64, 54, x + 64, 172);
+      c.drawRoundRect(r, 8, 8, p);
+      p.setStyle(Paint.Style.FILL);
+      c.save();
+      c.translate(x, -108 - 14 * up);
+      c.scale(1 + .07f * up, 1 + .07f * up);
+      p.setAlpha(q > 0 && end > 0 ? 255 - Math.round(105 * q * end) : 255);
+      c.drawBitmap(parts[i], -65, -80, p);
+      p.setAlpha(255);
+      c.restore();
+      if (q > 0 && full < 1 && end > 0) {
+        c.save();
+        c.translate(x + 26 * (float) Math.sin(Math.PI * q), -150 + 266 * q - 40 * (float) Math.sin(Math.PI * q));
+        c.rotate(t * 1500);
+        float k = .82f + .18f * q;
+        c.scale(k, k);
+        p.setAlpha(Math.round(255 * Math.min(1, q * 6) * end * (1 - full * .6f)));
+        c.drawBitmap(parts[3], -58, -58, p);
+        p.setAlpha(255);
+        c.restore();
+      }
+      if (full > 0) {
+        float pop = 1 + .09f * (float) Math.sin(Math.PI * full);
+        c.save();
+        c.translate(x, 176);
+        c.scale(pop, pop);
+        p.setAlpha(Math.round(255 * full));
+        c.drawBitmap(parts[4 + i], -75, -138, p);
+        p.setAlpha(255);
         c.restore();
       }
     }

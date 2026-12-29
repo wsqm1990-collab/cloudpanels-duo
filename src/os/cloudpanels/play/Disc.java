@@ -11,16 +11,22 @@ import java.util.regex.*;
  */
 final class Disc {
   private static final Charset RAW = Charset.forName("ISO-8859-1");
-  private static final Pattern NUMBER = Pattern.compile("[\\s_.-]*[(\\[]?\\b(?:disc|disk|disco|disque|cd)[\\s_.-]*([1-9])(?:\\s*(?:of|de|di|von|/)\\s*[1-9])?\\b[)\\]]?", Pattern.CASE_INSENSITIVE);
-  private static final Pattern TRACK = Pattern.compile("[\\s_.-]*[(\\[]?\\b(?:track|faixa|pista|piste|spur|traccia)[\\s_.-]*(\\d{1,2})\\b[)\\]]?", Pattern.CASE_INSENSITIVE);
-  private static final int SECTOR = 2352;
-  /** How large one disc may be; and a .pbp or a ZIP, which may have more than one of them inside. The engine sees up to two gigabytes. */
-  private static final long ONE = 900L << 20, SOME = (2L << 30) - 1;
+  private static final Pattern NUMBER = Pattern.compile("[\\s_.-]*[(\\[]?(?<![A-Za-z0-9])(?:disc|disk|disco|disque|cd)[\\s_.-]*([1-9])(?:\\s*(?:of|de|di|von|/)\\s*[1-9])?(?![A-Za-z0-9])[)\\]]?", Pattern.CASE_INSENSITIVE);
+  private static final Pattern TRACK = Pattern.compile("[\\s_.-]*[(\\[]?(?<![A-Za-z0-9])(?:track|faixa|pista|piste|spur|traccia)[\\s_.-]*(\\d{1,2})(?![A-Za-z0-9])[)\\]]?", Pattern.CASE_INSENSITIVE);
+  /** The second is of the ones that keep, after each sector, what goes by its side. */
+  private static final int SECTOR = 2352, MIXED = 2448;
+  /** How large one disc may be; and a .pbp, or a file that has others inside, which may have more than one of them. The engine sees up to two gigabytes. */
+  static final long ONE = 900L << 20, SOME = (2L << 30) - 1;
 
   private Disc() {}
 
   static boolean list(String e) {
     return e.equals("cue") || e.equals("ccd") || e.equals("m3u");
+  }
+
+  /** What goes beside a disc, and the engine looks for by its name: where the tracks are, and what some games check to know that it is no copy. */
+  static boolean beside(String e) {
+    return e.equals("mds") || e.equals("sub") || e.equals("sbi");
   }
 
   static boolean whole(String e) {
@@ -32,19 +38,32 @@ final class Disc {
   }
 
   static long most(String e) {
-    return e.equals("pbp") || e.equals("zip") ? SOME : ONE;
+    return track(e) || e.equals("chd") ? ONE : SOME;
   }
 
-  /** A ZIP that says by its name that it is one of the discs of a game. */
+  /** One of the discs of a game, by its name, in a file that has others inside. */
   static boolean boxed(String name) {
-    return Machine.ending(name).equals("zip") && !name.startsWith(".") && number(name) > 0;
+    return Box.is(name) && !Machine.ending(name).equals("ecm") && !name.startsWith(".") && number(name) > 0;
+  }
+
+  /** As it will be called when it is a disc again. */
+  static String plain(String name) {
+    return Machine.ending(name).equals("ecm") ? name.substring(0, name.length() - 4) : name;
+  }
+
+  /** Whether the size is of whole sectors, as they are on a disc: there is little else that is so. */
+  static boolean raw(long size) {
+    return size > 0 && (size % SECTOR == 0 || size % MIXED == 0);
   }
 
   /** Whether a file that is far away may be one, or a part of one, by its name and its size. */
   static boolean far(String name, long size) {
     if (name.startsWith(".")) return false;
     String e = Machine.ending(name);
-    return e.equals("cue") && size >= 24 && size < 1 << 16 || (whole(e) || track(e)) && size > 2 << 20 && size <= most(e) && (whole(e) || size % SECTOR == 0 || size % 2048 == 0);
+    if (list(e) && !e.equals("m3u") || e.equals("mds") || e.equals("sbi")) return size >= 14 && size < 1 << 17;
+    if (e.equals("sub")) return size % 96 == 0 && size < 48 << 20;
+    if (e.equals("ecm")) return track(Machine.ending(plain(name))) && size > 2 << 20 && size <= ONE;
+    return (whole(e) || track(e)) && size > 2 << 20 && size <= most(e) && (whole(e) || raw(size) || size % 2048 == 0);
   }
 
   /** Which disc of the game it is. 0: there is only one. */
@@ -67,12 +86,11 @@ final class Disc {
   /** Whether it is the track where the game is, and not one of music. */
   static boolean first(String name) {
     Matcher m = TRACK.matcher(name);
-    return track(Machine.ending(name)) && (!m.find() || Integer.parseInt(m.group(1)) == 1);
+    return track(Machine.ending(plain(name))) && (!m.find() || Integer.parseInt(m.group(1)) == 1);
   }
 
   static String bare(String name) {
-    int at = name.lastIndexOf('.');
-    return at > 0 ? name.substring(0, at) : name;
+    return Box.bare(name);
   }
 
   // ---- In a folder ----------------------------------------------------------------------------------------------
@@ -152,7 +170,11 @@ final class Disc {
     for (String p : discs) {
       File f = new File(p), dir = f.getParentFile();
       if (Machine.ending(p).equals("cue")) for (String n : called(f)) out.add(new File(dir, n));
-      if (Machine.ending(p).equals("ccd")) for (String e : new String[] {".img", ".sub"}) out.add(new File(p.substring(0, p.lastIndexOf('.')) + e));
+      if (Machine.ending(p).equals("ccd")) out.add(new File(p.substring(0, p.lastIndexOf('.')) + ".img"));
+      for (String e : new String[] {".mds", ".sub", ".sbi"}) {
+        File x = new File(p.substring(0, p.lastIndexOf('.')) + e);
+        if (x.isFile()) out.add(x);
+      }
       out.add(f);
     }
     return out;
@@ -183,32 +205,48 @@ final class Disc {
 
   /** Whether it is of the first PlayStation. */
   static boolean ours(File f) {
-    try (RandomAccessFile in = new RandomAccessFile(f, "r")) {
-      byte[] h = new byte[16];
-      in.readFully(h);
-      String mark = new String(h, 0, 8, RAW);
-      if (mark.startsWith("MComprHD")) return true; // It is not said outside what it is: the engine will tell.
-      if (mark.startsWith("\0PBP")) {
-        in.seek(0x24);
-        int at = Integer.reverseBytes(in.readInt());
-        if (at < 0x28 || at > in.length() - 16) return false;
-        in.seek(at);
-        in.readFully(h);
-        return new String(h, RAW).matches("(?s)(PSISOIMG|PSTITLEIMG).*");
-      }
-      for (int[] kind : new int[][] {{SECTOR, 24}, {SECTOR, 16}, {2048, 0}, {2448, 24}, {2448, 16}, {2336, 8}}) {
-        byte[] b = new byte[kind[0] * 48];
-        long at = 16L * kind[0];
-        if (in.length() < at + 2048) continue;
-        in.seek(at);
-        int n = 0;
-        for (int r; n < b.length && (r = in.read(b, n, b.length - n)) > 0; ) n += r;
-        if (sony(b, n, kind[1])) return true;
-      }
-      return false;
-    } catch (IOException e) {
+    try {
+      return ours(new Blocks(f));
+    } catch (IOException | RuntimeException e) {
       return false;
     }
+  }
+
+  /** The same, also of one that is far away. */
+  static boolean ours(Blocks f) throws IOException {
+    byte[] h = f.some(0, 16);
+    if (h.length < 16) return false;
+    String mark = new String(h, 0, 8, RAW);
+    if (mark.startsWith("MComprHD")) return true; // It is not said outside what it is: the engine will tell.
+    if (mark.startsWith("\0PBP")) {
+      byte[] w = f.some(0x24, 4);
+      int at = w[0] & 255 | (w[1] & 255) << 8 | (w[2] & 255) << 16 | w[3] << 24;
+      if (at < 0x28 || at > f.size() - 16) return false;
+      return new String(f.some(at, 16), RAW).matches("(?s)(PSISOIMG|PSTITLEIMG).*");
+    }
+    for (int[] kind : KINDS) {
+      byte[] b = f.some(16L * kind[0], kind[0] * 48);
+      if (sony(b, b.length, kind[1])) return true;
+    }
+    return false;
+  }
+
+  /** How large each sector is, and where in it what matters begins. */
+  private static final int[][] KINDS = {{SECTOR, 24}, {SECTOR, 16}, {2048, 0}, {MIXED, 24}, {MIXED, 16}, {2336, 8}};
+  /** How much of its beginning is enough to know. */
+  static final int HEAD = 16 * MIXED + 48 * MIXED;
+
+  /** The same, by its beginning only. */
+  static boolean ours(byte[] head) {
+    if (head.length > 16) {
+      String mark = new String(head, 0, 8, RAW);
+      if (mark.startsWith("MComprHD") || mark.startsWith("\0PBP")) return true;
+    }
+    for (int[] kind : KINDS) {
+      int at = 16 * kind[0];
+      if (head.length > at + 4096 && sony(Arrays.copyOfRange(head, at, Math.min(head.length, at + 48 * kind[0])), Math.min(head.length, at + 48 * kind[0]) - at, kind[1])) return true;
+    }
+    return false;
   }
 
   /** b: from the sixteenth sector on. The second PlayStation says the same name, but it starts by another line. */

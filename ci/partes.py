@@ -13,6 +13,7 @@ import escrita
 import gestos
 import idioma
 import jogos
+import nuvem
 import peso
 import teclado
 import toque
@@ -71,12 +72,14 @@ if 'toque' in quais:
     toque.passos(mao.passo)
 if 'caixas' in quais:
     caixas.passos(mao.passo)
+if 'nuvem' in quais:
+    nuvem.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:
     teclado.passos(mao.passo)
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-i = log.find('FATAL EXCEPTION')
+i = log.find('FATAL EXCEPTION: ')
 print('QUEDA: ' + log[i:i + 2500] if i >= 0 else 'nenhuma queda')
 i = log.find('Fatal signal')
 print('QUEDA NO MOTOR: ' + log[i - 200:i + 2500] if i >= 0 else 'nenhuma queda no motor')
@@ -86,4 +89,4 @@ if sum('sinal' in l for l in caiu) > ('jogos' in quais):
     mao.falhas.append('um motor caiu sozinho')
 print('\n'.join(caiu[:40]))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or 'FATAL EXCEPTION' in log or 'Fatal signal' in log else 0)
+sys.exit(1 if mao.falhas or 'FATAL EXCEPTION: ' in log or 'Fatal signal' in log else 0)

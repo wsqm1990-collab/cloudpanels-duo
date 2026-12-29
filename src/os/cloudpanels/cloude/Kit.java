@@ -694,6 +694,10 @@ public final class Kit {
     View row(int i, View old);
   }
 
+  public interface Many {
+    int many();
+  }
+
   public final class Sheet {
     public final Dialog dialog;
     public final LinearLayout body;
@@ -730,7 +734,12 @@ public final class Kit {
     }
 
     /** A line for each of many things, under what is in the body. Only the ones on the screen exist. */
-    public Sheet rows(final int n, final Rows of) {
+    public Sheet rows(int n, Rows of) {
+      return rows(() -> n, of);
+    }
+
+    /** The same, when more of them may come: again() asks how many there are now. */
+    public Sheet rows(final Many now, final Rows of) {
       single();
       scroll.removeView(body);
       outer.removeView(scroll);
@@ -749,7 +758,7 @@ public final class Kit {
       many.setAdapter(
           new BaseAdapter() {
             public int getCount() {
-              return n;
+              return now.many();
             }
 
             public Object getItem(int i) {
@@ -782,7 +791,7 @@ public final class Kit {
               return f;
             }
           });
-      many.setFastScrollEnabled(n > 60);
+      many.setFastScrollEnabled(now.many() > 60);
       add(outer, many, FILL, WRAP, 1);
       return this;
     }
