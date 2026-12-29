@@ -144,7 +144,7 @@ def passos(passo):
         nomes, r = {'Nintendinho': (2, 36), 'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Master System': (2, 40), 'Game Gear': (2, 32), 'Game Boy': (2, 32), 'Game Boy Color': (2, 31), 'Game Boy Advance': (2, 29), 'Atari 2600': (1, 49), 'PlayStation': (4, 34)}, []
         for _ in range(10):
             t = textos()
-            nome = [x for x in t if x in nomes]
+            nome = [n for n in nomes if any(n in (x, getattr(x, 'visto', x)) for x in t)]  # Noutro idioma, "Atari 2600" parece uma data.
             assert len(nome) == 1, t
             n, ms = nomes.pop(nome[0])
             v = aperta(primeiro(n), 400, True)
