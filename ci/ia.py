@@ -417,7 +417,8 @@ def passos(passo):
         foto('ia-luta-em-pe')
         gira(1)
         jogando()
-        time.sleep(1.2)
+        segura_em(*COMECA, 200)
+        time.sleep(3)
         foto('ia-luta-deitado')
         plano = json.loads([v for k, v in prefs().items() if k.startswith('plano-')][0])
         assert plano['arrangement'] == 'rows' and [x['strength'] for x in plano['buttons']] == [1, 2, 3, 1, 2, 3, 0, 0], plano
