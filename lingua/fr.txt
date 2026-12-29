@@ -2480,7 +2480,6 @@ Start over?	Recommencer ?
 The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved.	Le jeu s'ouvre depuis le début. Ce que la cartouche garde elle-même reste, tout comme les moments que vous avez enregistrés.
 Change the name	Changer le nom
 Name of the game	Nom du jeu
-Look for its picture again	Chercher à nouveau son image
 Take off the shelf	Retirer de l'étagère
 Take off the shelf?	Retirer de l'étagère ?
 It came with the app: it can come back, in More options.	Il est venu avec l'app : il peut revenir, dans Plus d'options.
@@ -2788,3 +2787,33 @@ Open the location settings	Ouvrir les réglages de localisation
 Battery at {0}%: saving from now on	Batterie à {0} % : économie à partir de maintenant
 Battery saving is off again	L'économie de batterie s'est désactivée
 Saver	Économie
+New: the real covers	Nouveau : les vraies jaquettes
+Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them.	Chaque jeu de l'étagère est reconnu, et sa vraie jaquette arrive par le Wi-Fi, une seule fois. Les dix consoles sont aussi toujours visibles : celles qui n'ont pas de jeux disent comment en ajouter.
+If a cover comes wrong, hold the game and tap Change the cover.	Si une jaquette n'est pas la bonne, appuyez longuement sur le jeu, puis sur Changer la jaquette.
+No games of {0} yet	Pas encore de jeux {0}
+The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	La console est prête et attend son premier disque. Elle lit les .chd, .pbp, .iso et .cue avec leur .bin. Un disque fait de 100 à 700 Mo : mettez-le sur la carte mémoire ou faites-le venir de votre MEGA.
+The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.	La console est prête et attend son premier jeu. Elle lit les fichiers qui finissent par {0}, même dans un .zip. Mettez-les sur la carte mémoire, envoyez-les du téléphone ou faites-les venir de votre MEGA.
+Change the cover	Changer la jaquette
+Covers of the games	Jaquettes des jeux
+The covers come from libretro-thumbnails, kept by volunteers, and the list that tells which is the one of each game was made from libretro-database (CC BY-SA 4.0). Each cover belongs to who made its game.	Les jaquettes viennent de libretro-thumbnails, tenue par des bénévoles, et la liste qui dit laquelle va avec chaque jeu a été faite à partir de libretro-database (CC BY-SA 4.0). Chaque jaquette appartient à ceux qui ont fait le jeu.
+Look for them now	Chercher maintenant
+Connect to the Wi-Fi first.	Connectez-vous d'abord au Wi-Fi.
+There is no other cover to look for.	Il n'y a pas d'autre jaquette à chercher.
+Look for the real covers	Chercher les vraies jaquettes
+Each new game is recognized by its file, and its cover comes once, over Wi-Fi.	Chaque nouveau jeu est reconnu à son fichier, et sa jaquette arrive une seule fois, par le Wi-Fi.
+They come from libretro-thumbnails, a public collection kept by volunteers. Only the name of the cover leaves the tablet. If one comes wrong, hold the game and tap Change the cover.	Elles viennent de libretro-thumbnails, une collection publique tenue par des bénévoles. Seul le nom de la jaquette quitte la tablette. Si l'une n'est pas la bonne, appuyez longuement sur le jeu, puis sur Changer la jaquette.
+Looking for the covers: {0} of {1}…	Recherche des jaquettes : {0} sur {1}…
+Real covers on the shelf: {0} of {1}.	Vraies jaquettes sur l'étagère : {0} sur {1}.
+The collection did not answer now. Try again later.	La collection n'a pas répondu. Réessayez plus tard.
+Looking for the covers…	Recherche des jaquettes…
+Connect to the Wi-Fi to see the covers of the collection.	Connectez-vous au Wi-Fi pour voir les jaquettes de la collection.
+Look by another name	Chercher sous un autre nom
+A picture of the tablet	Une image de la tablette
+The opening screen of the game	L'écran d'accueil du jeu
+Let the app choose	Laisser l'app choisir
+The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La collection n'a pas de jaquette à ce nom. Essayez-en un autre, plus court, en anglais ou tel qu'il est écrit sur la boîte.
+This picture did not open.	Cette image ne s'est pas ouverte.
+{0}, no games yet	{0}, pas encore de jeux
+Use mobile data?	Utiliser les données mobiles ?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	La tablette n'est pas en Wi-Fi. Chaque jaquette fait jusqu'à 1 Mo.
+Use it	Les utiliser

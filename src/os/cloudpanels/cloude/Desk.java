@@ -201,14 +201,25 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 130;
+  private static final int NEWS = 140;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : NEWS).apply();
+    if (seen >= 130) {
+      Kit.Sheet s = k.sheet(T.s("New: the real covers"));
+      k.add(s.body, new Film(this, Film.COVERS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them."));
+      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("If a cover comes wrong, hold the game and tap Change the cover."));
+      s.show();
+      return;
+    }
     if (seen >= 120) {
       Touch.news(k);
       return;
