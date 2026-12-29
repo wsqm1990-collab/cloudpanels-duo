@@ -17,8 +17,9 @@ public final class Peek {
   int games, discs;
   /** How much it takes, once out. */
   long size;
-  /** How many pictures it has, and how many files in all. */
+  /** How many pictures it has, and how many files in all; as far as was seen, when there are more. */
   int pictures, files;
+  boolean more;
   /** 0: nothing is wrong. */
   int why;
 
@@ -66,7 +67,11 @@ public final class Peek {
   /** What there is in these bytes, whose file has this name. */
   static Peek in(Blocks b, String name) throws IOException {
     try (Box box = Box.open(b, name)) {
-      if (box != null) return in(box);
+      if (box != null) {
+        Peek l = in(box);
+        if (l.more) l.size = Math.max(l.size, 2 * b.size()); // About that.
+        return l;
+      }
     }
     Peek l = new Peek();
     l.files = 1;
@@ -92,6 +97,7 @@ public final class Peek {
   static Peek in(Box b) throws IOException {
     Peek l = new Peek();
     l.files = b.all.size();
+    l.more = b.more;
     for (Box.One o : b.all) if (ArchiveIndex.image(o.name)) l.pictures++;
     Box.One first = disc(b);
     if (first != null && (Disc.whole(Machine.ending(first.name)) || Disc.ours(b.head(first, Disc.HEAD)))) {
@@ -164,7 +170,7 @@ public final class Peek {
 
   /** Why there is no game for here, in words. */
   String words() {
-    return why == NOTHING && pictures > 1 ? T.s("There are {0} pictures inside, and no game.", pictures) : words(why);
+    return why == NOTHING && pictures > 1 ? T.s("There are {0} pictures inside, and no game.", pictures + (more ? "+" : "")) : words(why);
   }
 
   static String words(int why) {
@@ -187,7 +193,7 @@ public final class Peek {
   String what() {
     if (games == 0) return words();
     String m = machine == null ? T.s("More than one console") : machine.title();
-    return games > 1 ? m + "   ·   " + T.s("{0} games", games) : discs > 1 ? m + "   ·   " + T.s("{0} discs", discs) : m;
+    return games > 1 ? m + "   ·   " + T.s("{0} games", games + (more ? "+" : "")) : discs > 1 ? m + "   ·   " + T.s("{0} discs", discs) : m;
   }
 
   // ---- What was already seen ----------------------------------------------------------------------------------------------------
@@ -199,7 +205,7 @@ public final class Peek {
   /** What was seen in this one another day. Null: nobody looked. */
   static Peek had(Context c, Depot.Item i) {
     String[] v = seen(c).getString(i.key(), "").split("\\|");
-    if (v.length < 7) return null;
+    if (v.length < 8) return null;
     Peek l = new Peek();
     try {
       l.machine = Machine.of(v[0]);
@@ -209,6 +215,7 @@ public final class Peek {
       l.pictures = Integer.parseInt(v[4]);
       l.files = Integer.parseInt(v[5]);
       l.why = Integer.parseInt(v[6]);
+      l.more = v[7].equals("+");
     } catch (NumberFormatException e) {
       return null;
     }
@@ -222,7 +229,7 @@ public final class Peek {
     SharedPreferences.Editor e = p.edit();
     if (p.getAll().size() > 4000) e.clear();
     StringBuilder s = new StringBuilder();
-    s.append(machine == null ? "" : machine.id).append('|').append(games).append('|').append(discs).append('|').append(size).append('|').append(pictures).append('|').append(files).append('|').append(why);
+    s.append(machine == null ? "" : machine.id).append('|').append(games).append('|').append(discs).append('|').append(size).append('|').append(pictures).append('|').append(files).append('|').append(why).append('|').append(more ? "+" : ".");
     if (came != null) for (Game g : came) s.append('|').append(g.id);
     e.putString(i.key(), s.toString()).apply();
   }
@@ -230,10 +237,10 @@ public final class Peek {
   /** Whether everything that came of this one is still on the shelf. */
   static boolean came(Context c, Depot.Item i, Games g) {
     String[] v = seen(c).getString(i.key(), "").split("\\|");
-    for (int n = 7; n < v.length; n++) {
+    for (int n = 8; n < v.length; n++) {
       Game x = g.get(v[n]);
       if (x == null || x.gone) return false;
     }
-    return v.length > 7;
+    return v.length > 8;
   }
 }

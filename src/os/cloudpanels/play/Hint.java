@@ -93,6 +93,13 @@ public final class Hint {
     return !e.equals("zip") && !e.equals("rar");
   }
 
+  private static final Pattern COMICS = Pattern.compile("(?<![a-z])(?:hqs?|gibis?|quadrinhos?|comics?|cbr|cbz|mangas?|marvel|dc|graphic|omnibus|edicao|livros?|books?|ebooks?|musicas?|music|fotos?|photos?|videos?|filmes?|movies?)(?![a-z])|#\\d");
+
+  /** Whether the names around it speak of comics, or of other things that people keep. */
+  public static boolean other(String name, String place) {
+    return COMICS.matcher(ArchiveIndex.norm(place + "/" + name)).find();
+  }
+
   /** The name of the game. When the one of the file says nothing, its folder does: "Crash / EBOOT.PBP". */
   public static String title(String name, String place) {
     String bare = Disc.bare(name), up = Zips.name(place.replace(" / ", "/")).trim();

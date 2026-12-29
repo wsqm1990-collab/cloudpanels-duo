@@ -190,8 +190,8 @@ public final class Depot {
     order(f.games);
     order(f.shut);
     Collections.sort(f.doubts, (a, b) -> {
-      boolean x = Hint.rare(a.name), y = Hint.rare(b.name);
-      return x != y ? x ? -1 : 1 : Long.compare(b.size, a.size);
+      int x = (Hint.other(a.name, a.place) ? 2 : 0) + (Hint.rare(a.name) ? 0 : 1), y = (Hint.other(b.name, b.place) ? 2 : 0) + (Hint.rare(b.name) ? 0 : 1);
+      return x != y ? x - y : Long.compare(b.size, a.size);
     });
     return f;
   }

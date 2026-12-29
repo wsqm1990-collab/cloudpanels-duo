@@ -43,6 +43,8 @@ abstract class Box implements Closeable {
   final List<One> all = new ArrayList<>();
   /** The list may not be whole: something at the end of it was not understood. */
   boolean torn;
+  /** There are more, that were not asked for: in a .rar that is far away, each name costs a question. */
+  boolean more;
 
   /** How one of them begins. */
   abstract byte[] head(One e, int most) throws IOException;
@@ -202,6 +204,9 @@ abstract class Box implements Closeable {
     }
   }
 
+  /** How many times to ask, only to know the names. */
+  private static final int PATIENCE = 24;
+
   private static final class Packed extends Box {
     private final String[] paths;
     private final Blocks far;
@@ -213,7 +218,8 @@ abstract class Box implements Closeable {
         String n = text(b);
         boolean thin = thin(n);
         all.add(new One(thin ? n.substring(0, n.length() - 4) : n, thin ? about(size) : size, all.size(), thin));
-        return all.size() < 20000;
+        more = far != null && far.asked >= PATIENCE;
+        return all.size() < 20000 && !more;
       });
       if (why == 0) return;
       // What came before something strange at the end is still good.
