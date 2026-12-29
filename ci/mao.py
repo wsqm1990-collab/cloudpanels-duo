@@ -34,6 +34,10 @@ def mesa(**q):
 n_foto = 0
 
 
+# O que os botões da tela dizem de si a quem a ouve, com o jogo aberto, também nos idiomas em que o começo da frase fica como está.
+JOGO = re.compile(r'(Controle|Controller|Manette|Mando) ?: ')
+
+
 def foto(nome):
     global n_foto
     n_foto += 1
@@ -331,13 +335,21 @@ def rola(vezes=1):
 
 
 def acha_rolando(alvo, vezes=5, exato=False):
-    antes = None
-    for i in range(vezes + 1):
-        p = acha(alvo, exato=exato)
+    antes, i = None, 0
+    while i <= vezes:
+        raiz = tela()
+        p = acha(alvo, raiz, exato=exato)
         if p and (p[1] < 940 or p[1] == antes and p[1] < 1010):  # Já não rola mais: é ali mesmo.
             return p
         antes = p and p[1]
-        rola()
+        # O menu de um jogo só tem a metade de baixo da tela: rolar tudo de uma vez passaria por cima de alguma coisa.
+        if any(e.get('scrollable') == 'true' and int(re.findall(r'-?\d+', e.get('bounds'))[1]) > 300 for e in raiz.iter('node')):
+            sh('input swipe 300 900 300 660 500')
+            time.sleep(.7)
+            i += .34
+        else:
+            rola()
+            i += 1
     raise AssertionError(f'não achei rolando: {alvo!r}. Na tela: {textos()[:30]}')
 
 

@@ -1,0 +1,26 @@
+package android.graphics;
+
+/** Só no computador: nada é desenhado, mas fica dito quantas figuras foram postas na tela. */
+public class Canvas {
+  public int put;
+
+  public Canvas() {}
+
+  public Canvas(Bitmap b) {}
+
+  public void drawBitmap(Bitmap b, float x, float y, Paint p) {
+    put++;
+  }
+
+  public void drawRoundRect(RectF r, float a, float b, Paint p) {}
+
+  public void save() {}
+
+  public void restore() {}
+
+  public void translate(float x, float y) {}
+
+  public void scale(float x, float y) {}
+
+  public void drawPath(Path p, Paint q) {}
+}

@@ -11,6 +11,7 @@ import capas
 import conta
 import escrita
 import gestos
+import ia
 import idioma
 import jogos
 import nuvem
@@ -74,6 +75,8 @@ if 'caixas' in quais:
     caixas.passos(mao.passo)
 if 'nuvem' in quais:
     nuvem.passos(mao.passo)
+if 'ia' in quais:
+    ia.passos(mao.passo)
 if 'peso' in quais:
     peso.passos(mao.passo)
 if 'teclado' in quais:

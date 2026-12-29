@@ -4,12 +4,14 @@ import java.util.*;
 public class JSONObject {
   final Map<String,Object> m = new HashMap<>();
   public JSONObject(){}
+  public JSONObject(Map<?,?> x){ for(Map.Entry<?,?> e:x.entrySet()) m.put(String.valueOf(e.getKey()),e.getValue()); }
   public JSONObject(String s) throws JSONException { this(new P(s)); }
   private JSONObject(P p) throws JSONException { Object o=p.top(); if(!(o instanceof JSONObject)) throw new JSONException("not an object"); m.putAll(((JSONObject)o).m); }
-  public JSONObject put(String k,Object v){ if(v==null) m.remove(k); else m.put(k,v); return this; }
-  public JSONObject put(String k,int v){ m.put(k,v); return this; }
-  public JSONObject put(String k,long v){ m.put(k,v); return this; }
-  public JSONObject put(String k,boolean v){ m.put(k,v); return this; }
+  public JSONObject put(String k,Object v) throws JSONException { if(v==null) m.remove(k); else m.put(k,v); return this; }
+  public JSONObject put(String k,int v) throws JSONException { m.put(k,v); return this; }
+  public JSONObject put(String k,long v) throws JSONException { m.put(k,v); return this; }
+  public JSONObject put(String k,boolean v) throws JSONException { m.put(k,v); return this; }
+  public Object remove(String k){ return m.remove(k); }
   public int length(){ return m.size(); }
   public boolean has(String k){ return m.containsKey(k); }
   public JSONObject getJSONObject(String k) throws JSONException { Object o=need(k); if(o instanceof JSONObject) return (JSONObject)o; throw new JSONException(k); }

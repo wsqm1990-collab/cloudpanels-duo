@@ -161,6 +161,7 @@ final class Workbench implements Pad.Bench {
   private String title(Layout.Key b) {
     switch (b.id) {
       case "cruz": return T.s("Cross");
+      case "alavanca": return T.s("Stick");
       case "volta": return T.s("Go back in time");
       case "rapido": return T.s("Faster");
       case "menu": return T.s("Menu");

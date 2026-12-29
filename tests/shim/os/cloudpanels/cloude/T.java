@@ -6,6 +6,18 @@ import java.util.Locale;
 public final class T {
   public static final Locale locale = Locale.US;
 
+  public static String code() {
+    return System.getProperty("idioma", "en");
+  }
+
+  public static String called(String code) {
+    return code.equals("pt") ? "Brazilian Portuguese" : "English";
+  }
+
+  public static String of(String en) {
+    return s(en);
+  }
+
   public static String s(String en) {
     return en.replaceAll("~\\d$", "");
   }

@@ -1,8 +1,32 @@
-**CLOUDE OS 0.15.0: todos os seus jogos do MEGA**
+**CLOUDE OS 0.16.0: botões feitos para cada jogo**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
-**A lista do MEGA acha os seus jogos onde estiverem**
+**A IA faz o controle de cada jogo, quando você pede**
+- Abra um jogo, toque no **Menu**, em **Controle** e em **Criar controle com IA**. Ela descobre que jogo é, pelo nome e por uma foto da tela, e faz botões redondos que **mostram o que cada um faz**: pular, bater, falar, abrir a porta. Se quiser, diga como você quer.
+- Os botões **flutuam por cima da imagem**, sem as letras do videogame. O que você mais usa é grande e fica **onde o polegar descansa**; os outros ficam em volta, e os que quase não se usam, mais longe.
+- **Nos jogos de luta**, os golpes ficam em duas fileiras iguais, como no fliperama: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
+- **A alavanca aparece onde o dedo toca.** Nos jogos em que se corre, empurre até o fim para correr.
+- **O nome aparece embaixo do desenho até você aprender**: depois de seis vezes, some. Dá para deixar sempre, ou nunca.
+- Ela sabe as medidas do Tab 3 e até onde o polegar chega. E o app **confere o que ela fez**: nenhum botão fica pequeno demais, longe demais ou encostado em outro.
+- Antes de usar, você vê o controle por cima do jogo e a lista do que cada botão faz. Se não gostar, **Pedir uma mudança**: um botão para fugir, um que fique ligado, menos botões.
+- Precisa de internet e da **sua chave da IA**, a mesma que lê os balões. Só o nome do jogo e uma foto da tela dele saem do tablet, e só quando você toca. Cada controle leva cerca de meio minuto e gasta poucos centavos de dólar. Feito uma vez, ele fica guardado e funciona sem internet.
+
+**Os 12 jogos livres já vêm com os deles**, prontos, sem precisar da IA.
+
+**Nas suas mãos**
+- **Ajustar às minhas mãos**: segure o tablet do seu jeito e toque onde os polegares caem. Os botões se arrumam em volta deles, em todos os jogos.
+- Cada botão continua podendo mudar de lugar, crescer, diminuir ou sumir, só naquele jogo.
+
+**É mais um estilo**
+- Em **Menu → Controle** você escolhe entre **Do videogame**, como sempre foi, e **Flutuantes**. Nada muda enquanto você não tocar. Sem a IA, os flutuantes têm as letras do videogame.
+- Os combos que você criou continuam nos dois.
+
+**Também nesta versão**
+- As réguas (brilho, força dos botões, tamanho) não mudam mais sem querer quando você rola a página com o dedo em cima delas.
+- Nos jogos de PlayStation que usam a alavanca, a dos botões flutuantes é gradual: pouco anda devagar, tudo corre.
+
+**A lista do MEGA acha os seus jogos onde estiverem, desde a 0.15.0**
 - Antes, um jogo de PlayStation só aparecia se o arquivo ou a pasta tivesse certos nomes. Agora ele aparece em **qualquer pasta** e em qualquer destes jeitos: `.7z`, `.rar`, `.zip`, `.cue` com o `.bin`, `.bin` sozinho, `.chd`, `.pbp`, `.iso`, `.img` com o `.ccd`, `.mdf` com o `.mds` e `.ecm`.
 - Quando o nome não basta, o app **olha dentro do arquivo sem baixar**, e diz de que videogame é o jogo, quantos discos ou quantos jogos ele tem.
 - **Meu jogo não está aqui**: um botão na lista mostra os outros arquivos do seu MEGA que podem ser jogos e **o motivo de cada um** não estar nela: tem senha, falta uma parte, é de outro videogame, está estragado. Toque em um, e ele olha por dentro na hora.

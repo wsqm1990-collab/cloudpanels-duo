@@ -16,7 +16,7 @@
 Facts facts;
 uint16_t *picture;
 volatile unsigned picture_no;
-volatile uint32_t pads[4], point;
+volatile uint32_t pads[4], point, leaning;
 
 static struct {
   void *lib;
@@ -269,8 +269,9 @@ static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id)
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
     case RETRO_DEVICE_ANALOG:
-      /* There is no stick here: for the games that only listen to it, the cross moves the left one too. */
+      /* For the games that listen to the stick, the one of the screen moves it, little by little; and the cross, all at once. */
       if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || port || !stick) return 0;
+      if (leaning && id <= RETRO_DEVICE_ID_ANALOG_Y) return (int16_t) ((int8_t) (leaning >> (id == RETRO_DEVICE_ID_ANALOG_X ? 0 : 8)) * 258);
       if (id == RETRO_DEVICE_ID_ANALOG_X) return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_RIGHT & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_LEFT & 1)) * 32767);
       return id == RETRO_DEVICE_ID_ANALOG_Y ? (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767) : 0;
     case RETRO_DEVICE_POINTER: {

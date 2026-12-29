@@ -53,7 +53,7 @@ final class Covers {
     this.codes = all(codes);
   }
 
-  private static byte[] all(InputStream in) throws IOException {
+  static byte[] all(InputStream in) throws IOException {
     try (InputStream it = in) {
       ByteArrayOutputStream o = new ByteArrayOutputStream(1 << 16);
       byte[] b = new byte[1 << 14];

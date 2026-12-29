@@ -2845,3 +2845,118 @@ Files of this kind do not open here. As a .zip it opens.	Questo tipo di file non
 There is no game in this file.	Non c'è nessun gioco in questo file.
 More than one console	Più di una console
 {0} games	{0} giochi
+Your right thumb	Il tuo pollice destro
+Now the left one	Ora il sinistro
+The buttons went to your thumbs	I pulsanti sono andati ai tuoi pollici
+Hold the tablet the way you play. Without stretching, touch where the thumb falls.	Tieni il tablet come quando giochi. Senza allungarti, tocca dove cade il pollice.
+In the same way, touch where the left thumb falls.	Allo stesso modo, tocca dove cade il pollice sinistro.
+It is like this in every game with floating buttons, with the tablet held this way. See if you reach them all.	È così in tutti i giochi con i pulsanti fluttuanti, con il tablet in questa posizione. Guarda se li raggiungi tutti.
+Do it again	Rifare
+A controller for this game	Un controller per questo gioco
+The AI finds out which game this is and makes buttons that show what each one does: to jump, to hit, to talk. The one you use the most is large, right under your thumb, and the others are around it.	L'IA scopre quale gioco è e crea pulsanti che mostrano che cosa fa ognuno: saltare, colpire, parlare. Quello che usi di più è grande, proprio sotto il pollice, e gli altri sono intorno.
+It needs internet and your AI key, with credit.	Serve internet e la tua chiave dell'IA, con credito.
+Do you want something in it? You can leave it empty.	Vuoi qualcosa in particolare? Puoi lasciarlo vuoto.
+Create the controller	Crea il controller
+Only this name and one picture of the game go to the AI. It takes about half a minute and costs a few US cents of your key.	Solo questo nome e un'immagine del gioco vanno all'IA. Ci vuole circa mezzo minuto e costa pochi centesimi della tua chiave.
+For example: a button to run away	Per esempio: un pulsante per fuggire
+What do you want different?	Che cosa vuoi di diverso?
+Say it in your own words. If you leave it empty, the AI looks at everything again.	Dillo a parole tue. Se lo lasci vuoto, l'IA riguarda tutto.
+Ask the AI	Chiedi all'IA
+Making the controller…	Creo il controller…
+Looking at the game…	Guardo il gioco…
+You may close this and go on playing: it will be here when it is ready.	Puoi chiudere e continuare a giocare: sarà qui quando è pronto.
+Thinking of what there is to do in it…	Penso a che cosa si fa nel gioco…
+Choosing the drawing of each button…	Scelgo il disegno di ogni pulsante…
+The controller of this game is ready: it is in the menu, in Controller.	Il controller di questo gioco è pronto: è nel menu, in Controller.
+The controller did not come	Il controller non è arrivato
+Use this controller	Usa questo controller
+Ask for a change	Chiedi una modifica
+stays	resta
+Run	Correre
+Push the stick all the way.	Spingi la levetta fino in fondo.
+Delete this controller	Elimina questo controller
+Delete this controller?	Eliminare questo controller?
+This game goes back to the buttons with the letters of the console.	Questo gioco torna ai pulsanti con le lettere della console.
+How the buttons look over the game	Come appaiono i pulsanti sul gioco
+Floating	Fluttuanti
+Of the console	Della console
+See the new controller	Vedi il nuovo controller
+Controller of this game	Controller di questo gioco
+Create a controller with AI	Crea un controller con l'IA
+The AI is still thinking. It takes about half a minute.	L'IA sta ancora pensando. Ci vuole circa mezzo minuto.
+Style of the buttons	Stile dei pulsanti
+What each button does	Che cosa fa ogni pulsante
+Adjust to my hands	Adatta alle mie mani
+You touch where your thumbs rest, and the buttons go around them.	Tocchi dove riposano i pollici, e i pulsanti si mettono intorno.
+Names on the buttons	Nomi sui pulsanti
+Until I learn	Finché imparo
+Never	Mai
+The stick comes to the finger	La levetta va dal dito
+It appears where the left thumb touches. Turned off, it stays still in its place.	Appare dove tocca il pollice sinistro. Se è spenta, resta ferma al suo posto.
+Floating in all the games	Fluttuanti in tutti i giochi
+Also in the ones that you open from now on.	Anche in quelli che aprirai da ora in poi.
+Buttons made for this game	Pulsanti fatti per questo gioco
+In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.	In Controller, l'IA crea pulsanti rotondi che mostrano che cosa fa ognuno: saltare, colpire, parlare. Fluttuano sull'immagine, intorno ai tuoi pollici.
+The AI knows a little of this game: try it before you keep it.	L'IA conosce un po' questo gioco: provalo prima di tenerlo.
+The AI does not know this game: this is a guess by the picture and by the kind of game.	L'IA non conosce questo gioco: è un'ipotesi in base all'immagine e al tipo di gioco.
+The AI answered without any button that this console has. Try again, or write the name of the game better.	L'IA ha risposto senza nessun pulsante di questa console. Riprova, o scrivi meglio il nome del gioco.
+The tablet ran out of memory for this. Close the game, open it again and try once more.	Al tablet è mancata la memoria. Chiudi il gioco, riaprilo e riprova.
+Stick	Levetta
+New: buttons made for each game	Novità: pulsanti fatti per ogni gioco
+The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs.	L'IA scopre quale gioco è e crea pulsanti che mostrano che cosa fa ognuno, intorno ai tuoi pollici. I giochi liberi arrivati con l'app hanno già i loro.
+Open a game, and in its menu tap Controller.	Apri un gioco e, nel suo menu, tocca Controller.
+Buttons made for each game	Pulsanti fatti per ogni gioco
+Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Invece di A e B, un salto, una spada, una porta. Chiedi un controller all'IA: mette quello che fai in ogni gioco intorno ai tuoi pollici, sull'immagine. Nel menu del gioco, tocca Controller.
+Attack	Attacca
+Hits. With the stick, hits in other ways	Colpisce. Con la levetta, in altri modi
+Jump	Salta
+Jumps, and jumps again in the air	Salta, e salta ancora in aria
+Special	Speciale
+A special move. With the stick, other ones	Un colpo speciale. Con la levetta, altri
+Defend	Difendi
+Holds the blows for as long as it is down	Para i colpi finché è premuto
+Begin	Inizia
+Goes on in the menus	Va avanti nei menu
+In this game he only walks: everything is done with the stick.	In questo gioco cammina e basta: si fa tutto con la levetta.
+Begins the game	Inizia il gioco
+Shoot	Spara
+Shoots for as long as it is down	Spara finché è premuto
+Begins, and begins again after losing	Inizia, e ricomincia dopo aver perso
+Jumps	Salta
+Pause	Pausa
+Stops the game, and goes on	Ferma il gioco, e riprende
+Hits with the broom	Colpisce con la scopa
+Magic	Magia
+Another attack, worth more points	Un altro attacco, che vale più punti
+He runs until he hits a wall: everything is done with the stick.	Corre finché trova un muro: si fa tutto con la levetta.
+Swap	Cambia
+In the towers with two heroes, changes to the other	Nelle torri con due eroi, passa all'altro
+Restart	Ricomincia
+Begins this tower again	Ricomincia questa torre
+The ship shoots by itself: you only aim it, with the stick.	La nave spara da sola: tu miri soltanto, con la levetta.
+Leaves the demonstration and begins	Lascia la dimostrazione e inizia
+Missile	Missile
+Fires, when the A bar is full	Spara, quando la barra A è piena
+The power of the car, when the S bar is full	Il potere dell'auto, quando la barra S è piena
+The stick chooses the pair of powers.	La levetta sceglie la coppia di poteri.
+Power 1	Potere 1
+The first power of the pair. In the menus, chooses	Il primo potere della coppia. Nei menu, sceglie
+Power 2	Potere 2
+The second power of the pair. In the menus, goes back	Il secondo potere della coppia. Nei menu, torna indietro
+Shows what each power does	Mostra che cosa fa ogni potere
+Begins the battle, and stops it in the middle	Inizia la battaglia, e la ferma a metà
+She jumps by herself when she lands on somebody.	Salta da sola quando cade su qualcuno.
+Dash	Scatto
+Flies to where the stick points	Parte verso dove punta la levetta
+Fly	Vola
+Goes up, while there is energy	Sale, finché c'è energia
+Hat	Cappello
+Throws the hat. Once more, and he flies to it	Lancia il cappello. Di nuovo, e vola da lui
+Push the numbers with the stick: two that are the same become one.	Spingi i numeri con la levetta: due uguali diventano uno.
+Begins a new game	Inizia una nuova partita
+Players	Giocatori
+One player or two	Un giocatore o due
+Begins again	Ricomincia
+Controller: stick on the left; on the right,	Controller: levetta a sinistra; a destra,
+Where do your thumbs rest?	Dove riposano i tuoi pollici?
+Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Tieni il tablet come quando giochi, in piedi o sdraiato, e tocca dove cade ogni pollice. I pulsanti si sistemano intorno. Basta una volta sola.
