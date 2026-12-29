@@ -197,8 +197,8 @@ def _():
 
 
 log = open(f'{OUT}/logcat.txt', errors='replace').read()
-for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu'):
+for q in ('FATAL EXCEPTION: ', 'Fatal signal', 'jogo-caiu'):
     i = log.find(q)
     print(f'{q}: ' + (log[max(0, i - 200):i + 2500] if i >= 0 else 'nenhuma'))
 print(f'{mao.feitos} certos, {len(mao.falhas)} falhas: {mao.falhas}')
-sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION', 'Fatal signal', 'jogo-caiu')) else 0)
+sys.exit(1 if mao.falhas or any(q in log for q in ('FATAL EXCEPTION: ', 'Fatal signal', 'jogo-caiu')) else 0)

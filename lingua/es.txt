@@ -2491,7 +2491,6 @@ Look on the tablet and on the card	Buscar en la tableta y en la tarjeta
 From my MEGA	De mi MEGA
 From a MEGA link	De un enlace de MEGA
 From the phone, by Bluetooth	Del teléfono, por Bluetooth
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip.	La estantería abre los archivos de los juegos que son tuyos: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba y .a26, y los discos de PlayStation: .cue con su .bin, .chd, .pbp e .iso. Pueden estar dentro de un .zip.
 Looking for games	Buscando juegos
 Going through the folders…	Recorriendo las carpetas…
 1 game found…	1 juego encontrado…
@@ -2510,8 +2509,6 @@ The link of a file or of a folder of yours, with the key that comes after the #.
 Games in this link	Juegos de este enlace
 Asking MEGA…	Preguntando a MEGA…
 Sign in to your MEGA first, with the email and the password. It is the same sign-in of the comics.	Primero entra en tu MEGA, con el correo y la contraseña. Es la misma entrada de los cómics.
-No games found there. The files need to end in .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba or .a26, or be discs of PlayStation: .cue with its .bin, .chd or .pbp. A .zip is found when its folder has a name like Games.	No se encontraron juegos allí. Los archivos deben terminar en .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba o .a26, o ser discos de PlayStation: .cue con su .bin, .chd o .pbp. Un .zip se encuentra cuando su carpeta tiene un nombre como Juegos.
-All of these are already on the shelf.	Todos estos ya están en la estantería.
 They come to the card, and are played without internet. In MEGA nothing changes.	Vienen a la tarjeta, y se juegan sin internet. En MEGA no cambia nada.
 Bring it	Traerlo
 Bring all: {0} games, {1} MB	Traer todos: {0} juegos, {1} MB
@@ -2533,7 +2530,6 @@ non-commercial	no comercial
 The games that came with the app:	Los juegos que vienen con la app:
 The names of the consoles belong to their owners, and are here only to say which games each engine opens.	Los nombres de las consolas son de sus dueños, y están aquí solo para decir qué juegos abre cada motor.
 Read the licenses	Leer las licencias
-There was no game in this file.	No había ningún juego en este archivo.
 There is no more room on the card.	Ya no hay espacio en la tarjeta.
 The consoles you grew up with	Las consolas con las que creciste
 NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari y PlayStation, todas en una estantería. Toca un juego y empieza.
@@ -2723,8 +2719,6 @@ Now drag it to where you want it.	Ahora arrástralo a donde quieras.
 Combo {0}	Combo {0}
 New: PlayStation	Nuevo: PlayStation
 The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Los discos de la primera PlayStation también funcionan en la estantería: el .cue con su .bin, .chd, .pbp o .iso, de la tarjeta o de tu MEGA. Un juego de más de un disco es una sola caja.
-This disc has to come out of its ZIP, and the tablet and the card do not have room for it.	Este disco tiene que salir de su ZIP, y no hay espacio para él en la tableta ni en la tarjeta.
-The disc is coming out of its ZIP, to the card. It happens only the first time, and takes a few minutes.	El disco está saliendo de su ZIP hacia la tarjeta. Es solo la primera vez, y tarda unos minutos.
 {0} discs	{0} discos
 Disc {0} of {1}: change it	Disco {0} de {1}: cambiar
 Discs	Discos
@@ -2791,8 +2785,6 @@ New: the real covers	Novedad: las carátulas de verdad
 Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them.	La app reconoce cada juego de la estantería y trae su carátula de verdad por Wi-Fi, una sola vez. Y las diez consolas están siempre a la vista: las que no tienen juegos dicen cómo traerlos.
 If a cover comes wrong, hold the game and tap Change the cover.	Si alguna carátula sale mal, mantén pulsado el juego y toca Cambiar la carátula.
 No games of {0} yet	Aún no hay juegos de {0}
-The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	La consola está lista y espera el primer disco. Lee .chd, .pbp, .iso y .cue con su .bin. Un disco ocupa de 100 a 700 MB: ponlo en la tarjeta de memoria o tráelo de tu MEGA.
-The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip. Put them on the memory card, send them from the phone or bring them from your MEGA.	La consola está lista y espera el primer juego. Lee archivos que terminan en {0}, también dentro de un .zip. Ponlos en la tarjeta de memoria, envíalos desde el móvil o tráelos de tu MEGA.
 Change the cover	Cambiar la carátula
 Covers of the games	Carátulas de los juegos
 The covers come from libretro-thumbnails, kept by volunteers, and the list that tells which is the one of each game was made from libretro-database (CC BY-SA 4.0). Each cover belongs to who made its game.	Las carátulas vienen de libretro-thumbnails, mantenida por voluntarios, y la lista que dice cuál es la de cada juego se hizo a partir de libretro-database (CC BY-SA 4.0). Cada carátula es de quien hizo su juego.
@@ -2814,3 +2806,42 @@ Let the app choose	Dejar que elija la app
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	La colección no tiene carátulas con ese nombre. Prueba otro, más corto, en inglés o como está escrito en la caja.
 This picture did not open.	Esta imagen no se abrió.
 {0}, no games yet	{0}, aún sin juegos
+Use mobile data?	¿Usar los datos móviles?
+The tablet is not on Wi-Fi. Each cover has up to 1 MB.	La tableta no está en el Wi-Fi. Cada carátula ocupa hasta 1 MB.
+Use it	Usarlos
+New: all your games in MEGA	Novedad: todos tus juegos de MEGA
+The list finds your games in any folder, and opens .7z and .rar too. When one does not open, it says why.	La lista encuentra tus juegos en cualquier carpeta, y ahora también abre .7z y .rar. Cuando uno no se abre, dice por qué.
+See my games in MEGA	Ver mis juegos de MEGA
+It is in Play, in the + button.	Está en Jugar, en el botón +.
+The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin, also inside a .zip, a .7z or a .rar. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	La consola está lista y espera el primer disco. Lee .chd, .pbp, .iso y .cue con su .bin, también dentro de un .zip, .7z o .rar. Un disco ocupa de 100 a 700 MB: ponlo en la tarjeta de memoria o tráelo de tu MEGA.
+The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.	La consola está lista y espera el primer juego. Lee archivos que terminan en {0}, también dentro de un .zip, .7z o .rar. Ponlos en la tarjeta de memoria, envíalos desde el móvil o tráelos de tu MEGA.
+Opening {0}   ·   {1}%	Abriendo {0}   ·   {1}%
+This file does not open	Este archivo no se abre
+This disc has to come out of the file where it is kept, and the tablet and the card do not have room for it.	Este disco tiene que salir del archivo donde está guardado, y no hay espacio para él en la tableta ni en la tarjeta.
+The disc is coming out of the file where it is kept, to the card. It happens only the first time, and takes a few minutes.	El disco está saliendo del archivo donde estaba guardado, hacia la tarjeta. Es solo la primera vez, y tarda unos minutos.
+The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip, a .7z or a .rar.	La estantería abre los archivos de los juegos que son tuyos: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba y .a26, y los discos de PlayStation: .cue con su .bin, .chd, .pbp e .iso. Pueden estar dentro de un .zip, .7z o .rar.
+All the games that I found there are already on the shelf.	Todos los juegos que encontré allí ya están en la estantería.
+I found no games there.	No encontré ningún juego allí.
+My game is not here	Mi juego no está aquí
+Looking inside the files that may be games: {0} of {1}	Mirando dentro de los archivos que pueden ser juegos: {0} de {1}
+There is no other file there that could be a game.	No hay allí ningún otro archivo que pueda ser un juego.
+These are the other files that could be games, and why they are not on the list. Tap one, and I look inside without bringing it.	Estos son los otros archivos que pueden ser juegos, y por qué no están en la lista. Toca uno, y miro dentro sin traerlo.
+This is the MEGA of {0}. If the game is in another account, sign in to that one, where the comics are.	Este es el MEGA de {0}. Si el juego está en otra cuenta, entra en ella, en la parte de los cómics.
+Part of its name	Parte del nombre
+1 file	1 archivo
+{0} files	{0} archivos
+Tap to look inside.	Toca para mirar dentro.
+Looking inside, without bringing it…	Mirando dentro, sin traerlo…
+It is a game: {0}.	Es un juego: {0}.
+There are {0} pictures inside, and no game.	Dentro hay {0} imágenes, y ningún juego.
+The file is damaged or incomplete.	El archivo está dañado o incompleto.
+It has a password, and files with a password do not open here. Open it on the phone and send what is inside.	Tiene contraseña, y los archivos con contraseña no se abren aquí. Ábrelo en el móvil y envía lo que hay dentro.
+It was split into parts, and one of them is missing.	Está dividido en partes, y falta una de ellas.
+Opening it takes more memory than the tablet has. As a .zip it opens.	Para abrirlo hace falta más memoria de la que tiene la tableta. Como .zip se abre.
+It is a disc, but not of the first PlayStation.	Es un disco, pero no de la primera PlayStation.
+It is too large for the first PlayStation: it must be of another console.	Es demasiado grande para la primera PlayStation: debe de ser de otra consola.
+It is of a console that is not here.	Es de una consola que no está aquí.
+Files of this kind do not open here. As a .zip it opens.	Este tipo de archivo no se abre aquí. Como .zip se abre.
+There is no game in this file.	No hay ningún juego en este archivo.
+More than one console	Más de una consola
+{0} games	{0} juegos

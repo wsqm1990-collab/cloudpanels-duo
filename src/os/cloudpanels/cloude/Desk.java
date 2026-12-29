@@ -201,14 +201,25 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 140;
+  private static final int NEWS = 150;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : NEWS).apply();
+    if (seen >= 140) {
+      Kit.Sheet s = k.sheet(T.s("New: all your games in MEGA"));
+      k.add(s.body, new Film(this, Film.BOXES, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("The list finds your games in any folder, and opens .7z and .rar too. When one does not open, it says why."));
+      s.go(T.s("See my games in MEGA"), "cloud", Kit.MAIN, () -> toPlay("mega"));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.say(T.s("It is in Play, in the + button."));
+      s.show();
+      return;
+    }
     if (seen >= 130) {
       Kit.Sheet s = k.sheet(T.s("New: the real covers"));
       k.add(s.body, new Film(this, Film.COVERS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);

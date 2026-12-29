@@ -4,7 +4,6 @@ import android.content.Context;
 import java.io.*;
 import java.security.MessageDigest;
 import java.util.*;
-import java.util.zip.*;
 import org.json.*;
 
 /** One game of the shelf. */
@@ -14,7 +13,7 @@ final class Game {
   final Machine machine;
   /** The file. For one that came with the app, its name among them. */
   String path;
-  /** Its name inside the ZIP, when it is in one. */
+  /** Its name inside the ZIP, the .7z or the .rar, when it is in one. */
   final String inner;
   final long size;
   /** When it has more than one disc: the file of each. */
@@ -117,11 +116,6 @@ final class Game {
     return new File(root(c), "capas/" + id + "-caixa.jpg");
   }
 
-  /** Taking a disc out of a ZIP may take minutes: how many bytes are out. False: he gave up. */
-  interface Going {
-    boolean out(long done, long all);
-  }
-
   File file(Context c) throws IOException {
     return file(c, null);
   }
@@ -134,6 +128,14 @@ final class Game {
       if (!f.isFile()) throw new FileNotFoundException();
       return f;
     }
+    // The one that looks for the covers may want the same file at the same time.
+    synchronized (Game.class) {
+      return apart(c);
+    }
+  }
+
+  /** The one that came with the app, or that is inside another file, in a file of its own. */
+  private File apart(Context c) throws IOException {
     File box = new File(free ? root(c) : c.getCacheDir(), free ? "livres" : "jogos");
     String name = inner != null ? inner : path;
     File f = new File(box, free ? path : id + "." + Machine.ending(name));
@@ -149,12 +151,11 @@ final class Game {
         copy(in, part);
       }
     else
-      try (ZipFile z = new ZipFile(path)) {
-        ZipEntry e = z.getEntry(inner);
-        if (e == null) throw new FileNotFoundException();
-        try (InputStream in = z.getInputStream(e)) {
-          copy(in, part);
-        }
+      try (Box b = Box.open(new File(path))) {
+        Map<Box.One, File> to = new HashMap<>();
+        for (Box.One o : b.all) if (o.name.equals(inner) && o.size == size) to.put(o, part);
+        if (to.size() != 1) throw new FileNotFoundException();
+        b.out(to, null, size);
       }
     if (part.length() != size || !part.renameTo(f)) {
       part.delete();
@@ -179,7 +180,7 @@ final class Game {
     return f;
   }
 
-  /** The last ones taken out of a ZIP stay for the next time, up to a point. */
+  /** The last ones taken out of their box stay for the next time, up to a point. */
   private static void room(File box, long need) {
     File[] all = box.listFiles();
     if (all == null) return;

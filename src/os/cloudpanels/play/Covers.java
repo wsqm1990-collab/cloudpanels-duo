@@ -86,6 +86,14 @@ final class Covers {
     return o.toString();
   }
 
+  private static final Pattern EMPTY_NAME = Pattern.compile("(?:eboot|games?|jogos?|dis[ck]o?s?|cds?|rom|roms|isos?|images?|imagem|imagens|data|track|faixa|untitled|sem titulo|psx|ps1|psone|playstation|play station|mega|downloads?|novo|nova pasta|new|new folder|arquivos?|files?|emulador(es)?|emulators?|videogames?)[ _.-]*\\d*", Pattern.CASE_INSENSITIVE);
+
+  /** Whether a name, without its ending, says nothing of which game it is: "EBOOT", "game", "CD 1", or only the code of the disc. */
+  static boolean poor(String bare) {
+    String s = java.text.Normalizer.normalize(bare, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").trim();
+    return EMPTY_NAME.matcher(s).matches() || serial(s.toUpperCase(Locale.US)) != 0 && s.length() < 14 || s.length() < 3 && !s.matches("(?s).*\\p{L}.*");
+  }
+
   // ---- By the number ---------------------------------------------------------------------------------------
 
   /** The code of a disc in one number, as in capas/monta.py. letters: four; digits: five. */
@@ -387,10 +395,12 @@ final class Covers {
     float same = 0, all = 0;
     int numbers = 0;
     boolean[] used = new boolean[b.length];
+    boolean named = false, only = true;
     for (String x : a) {
       float w = weight(x);
       all += w;
       boolean digit = Character.isDigit(x.charAt(0));
+      only &= digit;
       int at = -1;
       for (int i = 0; i < used.length && at < 0; i++) if (!used[i] && x.equals(b[i])) at = i;
       for (int i = 0; i < used.length && at < 0 && !digit; i++) if (!used[i] && near(x, b[i])) at = i;
@@ -399,8 +409,11 @@ final class Covers {
         continue;
       }
       used[at] = true;
+      named |= !digit;
       same += 2 * w;
     }
+    // "Ralph 4" and "Pachio Kun 4" have only the number in common.
+    if (!named && !only) return 0;
     for (int i = 0; i < used.length; i++) {
       all += weight(b[i]);
       if (!used[i] && Character.isDigit(b[i].charAt(0))) numbers++;

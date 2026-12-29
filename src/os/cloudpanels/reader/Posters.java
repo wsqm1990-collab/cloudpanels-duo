@@ -10,10 +10,14 @@ public final class Posters {
 
   private Posters() {}
 
+  public static boolean online(Context c) {
+    SecureNet.init(c);
+    return Net.online(c);
+  }
+
   /** Connected, and not by the phone company. */
   public static boolean ready(Context c) {
-    SecureNet.init(c);
-    return Net.online(c) && Net.free(c);
+    return online(c) && Net.free(c);
   }
 
   /** library: which console; name: as the collection calls the picture. Null: it does not have it. */
