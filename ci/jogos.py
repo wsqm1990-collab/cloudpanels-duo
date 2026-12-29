@@ -221,6 +221,7 @@ def anda_no_disco(analogico, raio, direcional, metade):
         return r
 
     (ax, ay), (dx, dy) = analogico, direcional
+    time.sleep(6.5)  # O aviso de que este jogo usa o analógico, uma vez só, fica por cima da luz.
     solto = no_disco()
     pouco = empurrando(analogico, (ax + round(raio * .25), ay))
     foto('disco-analogico-pouco')
@@ -228,7 +229,8 @@ def anda_no_disco(analogico, raio, direcional, metade):
     tudo = empurrando(analogico, (ax + raio, ay))
     baixo = empurrando(analogico, (ax, ay + raio))
     volta = no_disco()
-    andou = empurrando((dx + round(metade * .6), dy), (dx + round(metade * .62), dy))
+    segura_em(dx + round(metade * .6), dy, 300)
+    andou = no_disco()
     r = f'azul: solto {solto[0]}, pouco {pouco[0]}, muito {muito[0]}, tudo {tudo[0]}, para baixo {baixo[0]}; amarelo {solto[1]}, e com o direcional {andou[1]}'
     assert solto[2] and pouco[2], 'a luz do ANALOG não acendeu: ' + r
     assert abs(solto[0][0] - 167) < 4 and abs(solto[0][1] - 122) < 4 and abs(volta[0][0] - 167) < 4, 'solto, é no meio: ' + r

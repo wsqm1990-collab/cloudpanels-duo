@@ -154,6 +154,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     all.addView(meter, new FrameLayout.LayoutParams(-2, -2));
     note = k.strong("", 15, Ink.TEXT);
     note.setGravity(Gravity.CENTER);
+    note.setMaxWidth(k.dp(430));
     k.pad(note, 18, 11);
     note.setBackground(Ink.box(k.density, 0xe6121b28, 14, 0x40ffffff));
     note.setVisibility(View.GONE);
