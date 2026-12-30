@@ -465,7 +465,9 @@ def passos(passo):
         assert logo(lambda: radios()[0] == 0) and radios()[1] == 1, 'o Bluetooth foi junto com o Wi-Fi'
         assert logo(lambda: radios()[1] == 0, 35), 'no escuro, ficou ligado à toa'
         tecla(26, 1.5)
-        tecla(4, 1)
+        for _ in range(2):  # Da prateleira para a sala, e da sala para o início.
+            if not acha('Desenhar', exato=True):
+                tecla(4, 1)
         toca('Todos os jogos', exato=True, depois=1.5)
         assert radios()[1] == 1, 'não voltou com o Jogar'
 

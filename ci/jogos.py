@@ -15,7 +15,7 @@ def estante(qual='tudo'):
     """Numa prateleira, no alto: a de todos os jogos, 'sala', ou a de um videogame pelo nome dele no app."""
     fecha()
     sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
-    prefere('jogos', licao=True, lugar=qual)
+    prefere('jogos', licao=True, aula=2, lugar=qual)
     abre()
     espera('Desenhar', exato=True)
     toca('Todos os jogos', exato=True, depois=1.2)
