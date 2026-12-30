@@ -48,6 +48,24 @@ def foto(nome):
     return f
 
 
+def rajada(comando, n):
+    """Faz, e fotografa sem parar: para ver o que dura um terço de segundo."""
+    import shutil, struct, tempfile
+    from PIL import Image
+    la, aqui, r = '/data/local/tmp/rajada', tempfile.mkdtemp(), []
+    sh(f'rm -r {la}; mkdir {la}')
+    sh(f'({comando}) & i=100; while [ $i -lt {100 + n} ]; do screencap {la}/$i; i=$((i+1)); done', timeout=120)
+    adb('pull', la, aqui, timeout=120)
+    for f in sorted(glob.glob(f'{aqui}/**/1*', recursive=True)):
+        b = open(f, 'rb').read()
+        w, h = struct.unpack('<2I', b[:8])
+        if len(b) >= 12 + w * h * 4:
+            r.append(Image.frombuffer('RGBA', (w, h), b[12:12 + w * h * 4], 'raw', 'RGBA', 0, 1).convert('RGB'))
+    sh(f'rm -r {la}')
+    shutil.rmtree(aqui)
+    return r
+
+
 def confere(f):
     """Em cada foto: nenhuma frase cortada e, noutro idioma, nenhuma que tenha ficado em português."""
     m = re.search(r'data="(.*)"', sh('am broadcast -a duo.cabe'), re.S)

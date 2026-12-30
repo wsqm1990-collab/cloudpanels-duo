@@ -191,6 +191,33 @@ def passos(passo):
             assert max(float(x.split()[1]) for x in r) > .0004, r
             return ', '.join(r)
 
+    @passo('retro: a TV acende e apaga como as antigas', 'retro')
+    def _():
+        x0, y0, x1, y1 = CENAS['snes-pe']['imagem']
+
+        def feixe(im):
+            """A linha de luz no meio da tela, com o escuro em cima e embaixo dela, e o controle no lugar."""
+            from PIL import ImageStat
+            claro = lambda y: ImageStat.Stat(im.crop(((x0 + x1) // 2 - 20, y - 1, (x0 + x1) // 2 + 20, y + 2)).convert('L')).mean[0]
+            um = (y1 - y0) // 7
+            return claro((y0 + y1) // 2) > 120 and max(claro(y0 + um), claro(y1 - um)) < 40
+
+        vai_a('Super Nintendo')
+        p = espera('Horizontal Shooter', exato=True)
+        acende = rajada(f'input tap {p[0]} {p[1] - 90}', 40)
+        jogando(caixa=CENAS['snes-pe']['imagem'])
+        pausa()
+        p = espera('Sair do jogo', exato=True)
+        apaga = rajada(f'input tap {p[0]} {p[1]}', 20)
+        n = []
+        for nome, v in (('acende', acende), ('apaga', apaga)):
+            q = [i for i, im in enumerate(v) if feixe(im)]
+            for i in sorted({j for i in q for j in (i - 1, i, i + 1) if 0 <= j < len(v)}):
+                v[i].save(f'{OUT}/tv-{nome}-{i:02d}.png')
+            n.append(len(q))
+        assert min(n) > 0, f'{n} de {len(acende)} e {len(apaga)}'
+        return f'{n[0]} de {len(acende)} fotos acendendo, {n[1]} de {len(apaga)} apagando'
+
     @passo('retro: o Mega Drive com o controle de seis botões', 'retro')
     def _():
         from jogos import sai
@@ -205,26 +232,34 @@ def passos(passo):
         tecla(4, .6)
         toca('Continuar', exato=True, depois=1)
         jogando(caixa=pe['imagem'])
-        foto('md6-pe')
-        onde = lambda c: [(i, *c[b], 16) for i, b in enumerate(('k0', 'k4', 'k2'))]
+        from PIL import Image, ImageChops, ImageStat
+        r = []
         for lado_, c in (('pe', pe), ('deitado', de)):
             if lado_ == 'deitado':
                 gira(1)
                 time.sleep(1.5)
-                foto('md6-deitado')
-            q = onde(c)
+            solto = Image.open(foto(f'md6-{lado_}')).convert('L')
+            q = [(i, *c[b], 16) for i, b in enumerate(('k0', 'k4', 'k2'))]
             dedos((0, 'D', 0, q[:1]), (60, 'P', 1, q[:2]), (120, 'P', 2, q))
             time.sleep(.4)
-            foto(f'md6-{lado_}-apertado')
+            preso = Image.open(foto(f'md6-{lado_}-apertado')).convert('L')
             dedos((0, 'L', 2, q), (60, 'L', 1, q[:2]), (120, 'U', 0, q[:1]))
-        t = [x for x in textos_ja() if mao.JOGO.match(x)]
-        assert t and all(x in t[0] for x in 'ABCXYZ'), t
+            # Os três que estão apertados afundam, e os outros três ficam como estavam.
+            for b in ('k0', 'k4', 'k2', 'k1', 'k3', 'k5'):
+                x, y = c[b]
+                if lado_ == 'deitado':
+                    x, y = 600 - y, x
+                p = tuple(int(v) for v in (x - 12, y - 12, x + 12, y + 12))
+                n = ImageStat.Stat(ImageChops.difference(solto.crop(p), preso.crop(p))).mean[0]
+                assert (n > 3) == (b in ('k0', 'k4', 'k2')), f'{lado_} {b}: {n:.1f}'
+                r.append(f'{n:.0f}')
         gira(0)
         pausa()
         toca('Controle', exato=True, depois=.8)
         toca_rolando('Seis botões', exato=True, depois=1)
         tecla(4, .6)
         sai()
+        return ' '.join(r)
 
     @passo('retro: o menu, com o controle como era', 'retro')
     def _():
