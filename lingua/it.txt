@@ -3098,3 +3098,6 @@ Arrows	Frecce
 Turn left	Gira sinistra
 Turn right	Gira destra
 Drop	Lascia
+New: a controller that you make	Novità: un controller fatto da te
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	In ogni gioco, tocca un pulsante e scegli il suo disegno: un pugno per la A che colpisce, qualcuno che salta per la B. Poi trascinalo dove vuoi e ingrandiscilo con due dita.
+A drawing that you made in Draw can be a button too.	Anche un disegno che hai fatto in Disegnare può diventare un pulsante.

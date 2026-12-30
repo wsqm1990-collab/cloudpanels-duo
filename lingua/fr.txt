@@ -3098,3 +3098,6 @@ Arrows	Flèches
 Turn left	Tourner gauche
 Turn right	Tourner droite
 Drop	Lâcher
+New: a controller that you make	Nouveau : une manette faite par vous
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Dans chaque jeu, touchez un bouton et choisissez son dessin : un poing pour le A qui frappe, quelqu’un qui saute pour le B. Ensuite, faites-le glisser où vous voulez et agrandissez-le avec deux doigts.
+A drawing that you made in Draw can be a button too.	Un dessin que vous avez fait dans Dessiner peut aussi devenir un bouton.

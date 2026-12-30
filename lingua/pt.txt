@@ -3040,3 +3040,6 @@ Arrows	Setas
 Turn left	Girar esquerda
 Turn right	Girar direita
 Drop	Largar
+New: a controller that you make	Novo: um controle montado por você
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Em cada jogo, toque num botão e escolha o desenho dele: um soco para o A que bate, alguém pulando para o B. Depois, arraste para onde quiser e aumente com dois dedos.
+A drawing that you made in Draw can be a button too.	Um desenho que você fez em Desenhar também pode virar um botão.

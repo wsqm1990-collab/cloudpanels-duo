@@ -3098,3 +3098,6 @@ Arrows	Flechas
 Turn left	Girar izq.
 Turn right	Girar der.
 Drop	Soltar
+New: a controller that you make	Nuevo: un mando hecho por ti
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	En cada juego, toca un botón y elige su dibujo: un puño para el A que pega, alguien saltando para el B. Después, arrástralo a donde quieras y agrándalo con dos dedos.
+A drawing that you made in Draw can be a button too.	Un dibujo que hiciste en Dibujar también puede ser un botón.

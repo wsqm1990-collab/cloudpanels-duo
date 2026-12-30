@@ -3098,3 +3098,6 @@ Arrows	Pfeile
 Turn left	Links drehen
 Turn right	Rechts drehen
 Drop	Fallen lassen
+New: a controller that you make	Neu: ein Controller, den du baust
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Tippe in jedem Spiel auf eine Taste und wähle ihr Bild: eine Faust für das A, das schlägt, jemand, der springt, für das B. Dann zieh sie, wohin du willst, und mach sie mit zwei Fingern größer.
+A drawing that you made in Draw can be a button too.	Auch ein Bild, das du in Zeichnen gemacht hast, kann eine Taste werden.
