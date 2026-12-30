@@ -13,6 +13,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import os.cloudpanels.cloude.Awake;
+import os.cloudpanels.cloude.Calm;
 import os.cloudpanels.cloude.Gate;
 import os.cloudpanels.cloude.Ink;
 import os.cloudpanels.cloude.Kit;
@@ -27,7 +28,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** What comes with the order to open: which game, and how. */
   static final String ID = "id", FILE = "arquivo", MACHINE = "console", TITLE = "titulo", FRESH = "novo", SAFE = "seguro";
   /** What goes back: why it closed, how fast it went, and how many pictures it showed in a second. */
-  static final String WHY = "motivo", SPEED = "velocidade", SEEN = "vistas";
+  static final String WHY = "motivo", SPEED = "velocidade", SEEN = "vistas", STUCK = "engasgos";
+  /** How careful it is with a game that fell: in the usual way; without threads; and with nothing of what makes it fast. */
+  static final int USUAL = 0, CAREFUL = 1, SAFEST = 2;
   static final int DARK = 2, REFUSED = 3;
   private static final int EVERY = 45000;
 
@@ -49,7 +52,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   private View veil;
   private TextView note, meter;
   private final Handler main = new Handler(Looper.getMainLooper());
-  /** The disk: what is kept goes there in order, and the last thing before leaving is to wait for it. */
+  /** The disk: what is kept goes there in order, and the last thing before leaving is to wait for it. While the game runs, it comes after everybody else. */
   final ExecutorService disk = Executors.newSingleThreadExecutor(r -> new Thread(r, "guarda"));
   private boolean opened, gone, broken, again;
   /** The picture of the cartridge was chosen here. */
@@ -65,6 +68,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The buttons float over the picture, with no console around them; and what each one does in this game. Null: nobody said it yet. */
   boolean free;
   Plan plan;
+  /** What he made of the buttons of this game. Null: he never did anything of them. */
+  Dress dress;
   /** What he walks with in it, as in Walk. */
   int walk = Walk.CROSS;
   /** Of the PlayStation: whether the game listens to the sticks now, as Engine.analog says. */
@@ -82,8 +87,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   final Map<String, String> wishes = new LinkedHashMap<>();
   /** Where the picture is, in points of the screen. */
   final RectF shown = new RectF();
-  private double fast, seen;
-  private int counted;
+  double fast, seen;
+  int counted;
+  /** The times that it stood still, by their reason, and the longest: as in play/pace.h. */
+  final int[] stuck = new int[6];
+  /** How many seconds in a row it was slower than the console. */
+  private int slow;
 
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
@@ -97,6 +106,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     super.onCreate(b);
     again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
     Signs.from(getAssets());
+    os.cloudpanels.brisa.Pens.icons();
+    Signs.his(Sticker.folder(this));
     Intent i = getIntent();
     id = i.getStringExtra(ID);
     m = Machine.of(i.getStringExtra(MACHINE));
@@ -117,6 +128,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     free = Plan.floats(p, id);
     plan = Plan.load(p, id, m);
     if (plan == null) plan = Plan.ready(this, game, m);
+    dress = Dress.load(p, id);
     used = Plan.used(p, id);
     engine = m.engine(game, p.getBoolean("leve-" + id, false));
     turned(p.getInt("girar", 0));
@@ -196,7 +208,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Games.watch(this, m, engine);
     m.prepare(wishes);
     Look.tell(this, wishes);
-    if (getIntent().getBooleanExtra(SAFE, false)) {
+    int safe = getIntent().getIntExtra(SAFE, USUAL);
+    if (safe != USUAL && m.disc()) for (String part : new String[] {"gpu_thread_rendering", "drc_thread", "spu_thread"}) wishes.put("pcsx_rearmed_" + part, "disabled");
+    if (safe == SAFEST || safe != USUAL && !m.disc()) {
       wishes.put("gpsp_drc", "disabled");
       wishes.put("picodrive_drc", "disabled");
       wishes.put("pcsx_rearmed_drc", "disabled");
@@ -303,8 +317,118 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     arrange();
   }
 
+  // ---- The controller that he makes ----------------------------------------------------------------------------
+
+  /** From now on the buttons of this game are only of this game, and float, for each one to have its drawing. */
+  void own() {
+    if (dress == null) {
+      if (plan == null) Layout.own(p, m, six, id);
+      dress = new Dress();
+      dress.save(p, id);
+    }
+    if (free) arrange();
+    else floats(true);
+  }
+
+  /** The look of one button: which, as in Dress.id. Null for what stays as it is. */
+  void dressed(String which, String sign, String name, Integer color) {
+    if (dress == null || pad.layout == null) return;
+    // One that was hidden, and now has a drawing, is to be used.
+    if (sign != null) for (Layout.Key b : pad.layout.keys) if (Dress.fits(b) && Dress.id(b).equals(which)) b.on = true;
+    pad.layout.save(p);
+    dress.put(which, sign, name, color);
+    dress.save(p, id);
+    arrange();
+    pad.layout.save(p);
+    if (pad.bench instanceof Workbench) ((Workbench) pad.bench).again(which);
+  }
+
+  /** The buttons as they came. drawings: also without what he chose for them. */
+  void undressed(boolean drawings) {
+    if (drawings && dress != null) {
+      dress.clear();
+      dress.save(p, id);
+    }
+    Layout.forgetAll(p, id);
+    arrange();
+    if (pad.bench instanceof Workbench) ((Workbench) pad.bench).again(null);
+  }
+
+  private static final int PICTURE = 72;
+
+  /** Any picture of the tablet, for this button. */
+  void picture(String which) {
+    // Android may close the game while he looks for it.
+    p.edit().putString("espera-desenho", which).commit();
+    for (String act : new String[] {Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT})
+      try {
+        startActivityForResult(new Intent(act).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICTURE);
+        return;
+      } catch (RuntimeException refused) {
+        android.util.Log.w("duo", "desenho", refused);
+      }
+    k.toast(T.s("This part is not in the app."));
+  }
+
+  protected void onActivityResult(int what, int result, Intent i) {
+    super.onActivityResult(what, result, i);
+    String which = what == PICTURE ? p.getString("espera-desenho", null) : null;
+    if (which == null) return;
+    p.edit().remove("espera-desenho").commit();
+    if (result != RESULT_OK || i == null || i.getData() == null) return;
+    android.net.Uri from = i.getData();
+    disk.execute(() -> {
+      Bitmap b = null;
+      try {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(from)) {
+          BitmapFactory.decodeStream(in, null, o);
+        }
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = 1;
+        while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 340) o.inSampleSize *= 2;
+        try (InputStream in = getContentResolver().openInputStream(from)) {
+          b = BitmapFactory.decodeStream(in, null, o);
+        }
+      } catch (Exception | OutOfMemoryError e) {
+        android.util.Log.w("duo", "desenho", e);
+      }
+      Bitmap it = b;
+      runOnUiThread(() -> {
+        if (it != null) stick(which, it);
+        else k.toast(T.s("This picture does not open."));
+      });
+    });
+  }
+
+  /** A picture becomes the drawing of this button. */
+  void stick(String which, Bitmap b) {
+    disk.execute(() -> {
+      String s = null;
+      try {
+        s = Sticker.keep(this, b);
+      } catch (IOException | OutOfMemoryError e) {
+        android.util.Log.w("duo", "desenho", e);
+      }
+      String sign = s;
+      runOnUiThread(() -> {
+        if (sign == null) k.toast(T.s("There is nothing in this picture to cut out."));
+        else {
+          if (dress == null) own();
+          dressed(which, sign, null, null);
+        }
+      });
+    });
+  }
+
   /** From now on the buttons of this game are these. Null: they go away. */
   void planned(Plan q) {
+    // What the AI makes now is seen as it made it.
+    if (dress != null) {
+      Dress.forget(p, id);
+      dress = null;
+    }
     Plan.save(p, id, m, q);
     plan = q != null ? q : Plan.ready(this, game, m);
     if (q == null) Layout.forgetAll(p, id);
@@ -402,6 +526,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     opened = true;
     arrange();
     veil.animate().alpha(0).setDuration(260).withEndAction(() -> all.removeView(veil));
+    if (getIntent().getIntExtra(SAFE, USUAL) != USUAL) say(T.s("This is the safe way: slower, but it holds. The next time, it opens in the usual way again."));
     if (stay) return;
     play();
   }
@@ -425,6 +550,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   void play() {
     if (!opened || gone || since > 0) return;
     since = SystemClock.elapsedRealtime();
+    disk.execute(() -> {
+      Calm.playing(this, true);
+      Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+    });
     ((AudioManager) getSystemService(AUDIO_SERVICE)).requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
     awake.come();
     pad.again();
@@ -457,8 +586,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.lamp(false);
     awake.leave();
     main.removeCallbacks(tick);
-    if (plan != null && free) Plan.used(p, id, used);
+    if ((plan != null || dress != null) && free) Plan.used(p, id, used);
+    disk.execute(() -> Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT));
     keep();
+    disk.execute(() -> Calm.playing(this, false));
   }
 
   void pause() {
@@ -468,7 +599,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   private long last;
-  private final int[] numbers = new int[9];
+  private final int[] numbers = new int[15];
+  private String told = "";
 
   /** Once a second: how it goes; and now and then, what the cartridge keeps. */
   private final Runnable tick = new Runnable() {
@@ -490,11 +622,37 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
         fast += v;
         seen += numbers[1] / second;
         counted++;
-        String s = T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0));
-        main.post(() -> meter.setText(p.getBoolean("medidor", false) ? s : ""));
+        // As it begins, it is still finding its pace.
+        if (counted > 3) {
+          for (int i = 0; i < 4; i++) stuck[i] += numbers[9 + i];
+          if (numbers[13] > stuck[4]) {
+            stuck[4] = numbers[13];
+            stuck[5] = numbers[14];
+          }
+          slow = v < .94 ? slow + 1 : 0;
+          if (slow == 5) main.post(Stage.this::lighter);
+        }
+        String s = p.getBoolean("medidor", false) ? T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0)) : "";
+        if (!s.equals(told)) main.post(() -> meter.setText(told = s));
       });
     }
   };
+
+  /** Some seconds in a row slower than the console: what is only for the eye and for the ear gets lighter, unless he already said how he wants it. */
+  private void lighter() {
+    if (!m.disc() || p.contains("leve-" + id) || since == 0) return;
+    p.edit().putBoolean("leve-" + id, true).commit();
+    lightened();
+    say(T.s("This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed."));
+  }
+
+  /** He, or the game, changed how much there is of sound and picture. */
+  void lightened() {
+    Look.tell(this, wishes);
+    loop.post(() -> {
+      for (String key : new String[] {"spu_reverb", "spu_interpolation", "dithering"}) Engine.option("pcsx_rearmed_" + key, wishes.get("pcsx_rearmed_" + key));
+    });
+  }
   private long measured;
 
   /** The battery of the cartridge when it changed, and the moment of now, to come back to. */
@@ -515,17 +673,23 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
           Games.time(folder, time);
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
+        } finally {
+          if (state != null) box.set(state);
         }
       });
     });
   }
+
+  /** Where a moment waits to be written. The one of a disc is large, and on this Android each new one makes everything stop for a while. */
+  private final java.util.concurrent.atomic.AtomicReference<byte[]> box = new java.util.concurrent.atomic.AtomicReference<>();
 
   /** Both on the thread of the game. */
   byte[] state() {
     Engine.facts(facts);
     int n = (int) facts[5];
     if (n <= 0 || n > 32 << 20) return null;
-    byte[] b = new byte[n];
+    byte[] b = box.getAndSet(null);
+    if (b == null || b.length != n) b = new byte[n];
     return Engine.keep(b) ? b : null;
   }
 
@@ -579,7 +743,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
     walk = Walk.of(p, id, m, free ? plan : null);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress);
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
     pad.gentle = (listens & 1) != 0;
@@ -810,7 +974,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     settle(4000);
     Intent back = new Intent().putExtra(ID, id).putExtra(WHY, why);
     if (chosen) back.putExtra("capa", true);
-    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted)).putExtra(SEEN, (int) Math.round(seen / counted));
+    if (counted > 5) back.putExtra(SPEED, (int) Math.round(100 * fast / counted)).putExtra(SEEN, (int) Math.round(seen / counted)).putExtra(STUCK, stuck);
     setResult(RESULT_OK, back);
     if (why != DARK) Gate.left(this);
     finish();

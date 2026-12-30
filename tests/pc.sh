@@ -12,6 +12,8 @@ mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-saniti
 # Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
 mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/shim/os/cloudpanels/cloude/T.java tests/toque/Toque.java
 java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400
+# As páginas das HQs: as cores de todo tipo de JPEG, os pedaços que a tela pede, e arquivos estragados.
+bash tests/folha/pc.sh 3000
 # As músicas e os efeitos da leitura em voz alta.
 gcc -std=gnu99 -g -O2 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/sound.c tests/motor/som.c -o "$T/motor/som" -lm
 "$T/motor/som"
@@ -29,11 +31,14 @@ R=src/os/cloudpanels/reader
 gcc -std=gnu11 -O2 -Wall -o "$T/combo" tests/jogos/combo.c play/combo.c && "$T/combo"
 G=src/os/cloudpanels/play
 # O controle de cada jogo: o que a IA responde, ordenado e conferido, em 8 mil arranjos; e os dedos nos botões que flutuam.
-mkdir "$T/plano" "$T/botoes"
-javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Walk,Plan,Signs,Sage,Covers}.java
+mkdir "$T/plano" "$T/botoes" "$T/figurinha"
+javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Walk,Plan,Signs,Dress,Meaning,Sage,Covers}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/plano" os.cloudpanels.play.Planos "$T/plano/pedidos" assets/jogos/controles.json
-javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java tests/plano/os/cloudpanels/play/Disc.java $G/{Machine,Combo,Layout,Walk,Plan,Signs,Covers,Pad}.java
+javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java tests/plano/os/cloudpanels/play/Disc.java $G/{Machine,Combo,Layout,Walk,Plan,Signs,Dress,Meaning,Covers,Pad}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/botoes" os.cloudpanels.play.Botoes
+# A tesoura que recorta os desenhos dele para os botões.
+javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
 javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Disc,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java tests/jogos/Discos.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos em disco, com um disco feito aqui.

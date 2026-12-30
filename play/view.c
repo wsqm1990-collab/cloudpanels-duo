@@ -25,6 +25,10 @@ static int plain;
 /* Whether the chip counts finely enough, inside a picture, to know where each point of the game begins. */
 static int fine;
 static GLuint tex[3], light, prog[5];
+/* Where each program has what it is told. */
+static struct {
+  GLint box, part, pic, all, big;
+} has[5];
 static int turn;
 static float lit[GW * GH * 3];
 
@@ -105,7 +109,14 @@ static int start(void) {
 static void things(void) {
   for (int i = 0; i < 5; i++) prog[i] = program(FRAGMENT[i]);
   if (!prog[CRISP]) prog[CRISP] = prog[SOFT];
-  for (int i = 0; i < 5; i++) if (!prog[i]) prog[i] = prog[SOFT];
+  for (int i = 0; i < 5; i++) {
+    if (!prog[i]) prog[i] = prog[SOFT];
+    has[i].box = glGetUniformLocation(prog[i], "box");
+    has[i].part = glGetUniformLocation(prog[i], "part");
+    has[i].pic = glGetUniformLocation(prog[i], "pic");
+    has[i].all = glGetUniformLocation(prog[i], "all");
+    has[i].big = glGetUniformLocation(prog[i], "big");
+  }
   glGenTextures(3, tex);
   glGenTextures(1, &light);
   for (int i = 0; i < 4; i++) {
@@ -217,12 +228,12 @@ void view_look(int f, int g) {
   glow = g;
 }
 
-static void quad(GLuint p, float x, float y, float w, float h, float u, float v) {
+static void quad(int i, float x, float y, float w, float h, float u, float v) {
   static const GLfloat at[] = {0, 0, 1, 0, 0, 1, 1, 1};
-  glUseProgram(p);
-  glUniform4f(glGetUniformLocation(p, "box"), x, y, w, h);
-  glUniform4f(glGetUniformLocation(p, "part"), u, v, 0, 0);
-  glUniform1i(glGetUniformLocation(p, "pic"), 0);
+  glUseProgram(prog[i]);
+  glUniform4f(has[i].box, x, y, w, h);
+  glUniform4f(has[i].part, u, v, 0, 0);
+  glUniform1i(has[i].pic, 0);
   glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, at);
   glEnableVertexAttribArray(0);
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -264,7 +275,16 @@ int view_draw(void) {
   }
   if (room && glow) {
     shine(w, h);
-    quad(prog[4], -1, 1, 2, -2, 1, 1);
+    /* Only around: under the picture nobody would see it, and the chip has little time. */
+    int right = sw - px - pw, below = sh - py - ph;
+    glEnable(GL_SCISSOR_TEST);
+    for (int i = 0; i < 4; i++) {
+      int x = i == 1 ? px + pw : 0, y = i == 2 ? sh - py : 0, wide = i == 0 ? px : i == 1 ? right : sw, high = i < 2 ? sh : i == 2 ? py : below;
+      if (wide <= 0 || high <= 0) continue;
+      glScissor(x, y, wide, high);
+      quad(4, -1, 1, 2, -2, 1, 1);
+    }
+    glDisable(GL_SCISSOR_TEST);
   } else if (room) {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -279,13 +299,13 @@ int view_draw(void) {
     for (int y = 0; y < h; y++) edge[y] = picture[y * w + w - 1];
     glTexSubImage2D(GL_TEXTURE_2D, 0, w, 0, 1, h, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, edge);
   }
-  GLuint p = prog[fine ? filter : SOFT];
+  int how = fine ? filter : SOFT;
   GLint near = !fine && (filter == CRISP || filter == POCKET) ? GL_NEAREST : GL_LINEAR;
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, near);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, near);
-  glUseProgram(p);
-  glUniform2f(glGetUniformLocation(p, "all"), SIDE, ROWS);
-  glUniform2f(glGetUniformLocation(p, "big"), (float) pw / w, (float) ph / h);
-  quad(p, 2.f * px / sw - 1, 1 - 2.f * py / sh, 2.f * pw / sw, -2.f * ph / sh, (float) w / SIDE, (float) h / ROWS);
+  glUseProgram(prog[how]);
+  glUniform2f(has[how].all, SIDE, ROWS);
+  glUniform2f(has[how].big, (float) pw / w, (float) ph / h);
+  quad(how, 2.f * px / sw - 1, 1 - 2.f * py / sh, 2.f * pw / sw, -2.f * ph / sh, (float) w / SIDE, (float) h / ROWS);
   return eglSwapBuffers(dpy, surf);
 }

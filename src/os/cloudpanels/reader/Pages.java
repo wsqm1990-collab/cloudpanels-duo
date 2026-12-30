@@ -32,15 +32,21 @@ final class Pages implements Runnable {
   }
 
   static final class Leaf {
+    /** About a thousand points wide: what shows at once, and where panels and balloons are looked for. */
     final Bitmap pic;
+    /** The same by its full size, one page or two, from left to right. Null: it went away, or was never here. */
+    volatile Plate[] plates;
+    /** There is nothing better than the picture. */
+    boolean plain;
     final String name;
     /** The first page in it, and how many: with the tablet lying down, two may go side by side. */
     int first, span = 1;
-    /** Where the page on the right begins, from 0 to 1, and whether the first one is there. */
-    private float fold = 1;
-    private boolean manga;
+    /** Where the page on the right begins, from 0 to 1. */
+    float fold = 1;
     /** The cover and the wide pages never have company. */
     private boolean alone;
+    /** Of two, the first one is on the right. */
+    private boolean turned;
     ArrayList<RectF> boxes;
     /** Its balloons in the order they are read. Null: nobody looked yet. */
     volatile List<Speech> words;
@@ -51,17 +57,32 @@ final class Pages implements Runnable {
       this.name = name;
     }
 
+    private long bytes() {
+      Plate[] l = plates;
+      long n = 0;
+      if (l != null) for (Plate p : l) n += p.bytes();
+      return n;
+    }
+
+    /** Only the picture stays. */
+    private void lose() {
+      Plate[] l = plates;
+      plates = null;
+      if (l != null) for (Plate p : l) p.shut();
+    }
   }
 
   /** With two at a time, what is wanted is a page and the side from which one comes to it. */
   private static final int BACK = 1 << 28, LEAP = 1 << 29;
-  private static final int IDLE = -1, OPEN = -2, STEP = -3, SHARP = -4, THUMB = -5;
+  private static final int IDLE = -1, OPEN = -2, STEP = -3, WHOLE = -4, THUMB = -5;
   private final Context app;
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Book book;
   private final Stash stash;
   private final Screen screen;
   private final int limit;
+  /** How much memory the pages by their full size may take, in all. */
+  private final long most;
 
   // Guarded by this.
   private final Map<Integer, Leaf> ready = new HashMap<>();
@@ -70,13 +91,8 @@ final class Pages implements Runnable {
   private final ArrayDeque<Object[]> thumbs = new ArrayDeque<>();
   private int want, way = 1, doing = IDLE;
   private boolean opened, noOpen, noStep, ended, guided, rtl, pairs;
-  private Rect sharp;
-  private int sharpPage = -1, sharpWidth;
-  private Picture sharpTo;
 
   // Only for this thread.
-  private BitmapRegionDecoder regions;
-  private int regionsPage = -1;
   private long told;
 
   /** How many pages, as far as known. Until complete, it only grows. */
@@ -95,6 +111,9 @@ final class Pages implements Runnable {
     this.limit = limit;
     want = first;
     count = total;
+    android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+    ((android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
+    most = Math.max(20, Math.min(limit > 1200 ? 64 : 32, (m.availMem - m.threshold) / 5 / ArchiveIndex.MB)) * ArchiveIndex.MB;
   }
 
   void start() {
@@ -114,13 +133,24 @@ final class Pages implements Runnable {
     pairs = on;
     this.rtl = rtl;
     if (!other) return false;
+    empty();
+    failed.clear();
+    want = page(want);
+    if (doing >= 0) drop();
+    return true;
+  }
+
+  /** What is being brought or opened now is not wanted any more. With this. */
+  private void drop() {
+    book.drop();
+    Plate.drop(true);
+  }
+
+  /** With this. */
+  private void empty() {
+    for (Leaf l : ready.values()) l.lose();
     ready.clear();
     spare.clear();
-    failed.clear();
-    sharp = null;
-    want = page(want);
-    if (doing >= 0) book.drop();
-    return true;
   }
 
   /**
@@ -128,12 +158,13 @@ final class Pages implements Runnable {
    * way: 1 from the page before it, -1 from the one after, 0 from anywhere else.
    */
   synchronized Leaf want(int n, int way) {
+    int before = want;
     want = key(n, way);
     this.way = way < 0 ? -1 : 1;
     failed.clear();
     noOpen = noStep = false;
     Leaf l = find(want);
-    if (l == null && (doing >= 0 && doing != want || doing == SHARP || doing == THUMB)) book.drop();
+    if (doing == WHOLE ? want != before : l == null && (doing >= 0 && doing != want || doing == THUMB)) drop();
     notifyAll();
     return l;
   }
@@ -168,27 +199,18 @@ final class Pages implements Runnable {
       Map.Entry<Integer, Leaf> e = i.next();
       if (pairs) {
         Leaf l = e.getValue();
-        if (l.first + l.span < n || l.first > n + 2) i.remove();
+        if (l.first + l.span >= n && l.first <= n + 2) continue;
+        spare(l.pic);
+        l.lose();
+        i.remove();
         continue;
       }
       int gap = (e.getKey() - n) * way;
       if (gap >= -1 && gap <= 2) continue;
-      if (spare.size() < 2 && e.getValue().pic.isMutable()) spare.add(e.getValue().pic);
+      spare(e.getValue().pic);
+      e.getValue().lose();
       i.remove();
     }
-    if (sharpPage >= 0 && sharpPage != n) sharp = null;
-    notifyAll();
-  }
-
-  /**
-   * Part of page n (in ten-thousandths of it) by its own full size, for when it is seen from near.
-   * width: how many dots of the screen it takes.
-   */
-  synchronized void sharpen(int n, Rect part, int width, Picture to) {
-    sharpPage = n;
-    sharp = part;
-    sharpWidth = width;
-    sharpTo = to;
     notifyAll();
   }
 
@@ -207,7 +229,7 @@ final class Pages implements Runnable {
 
   synchronized void stop() {
     ended = true;
-    book.drop();
+    drop();
     notifyAll();
   }
 
@@ -227,13 +249,14 @@ final class Pages implements Runnable {
         job = pick();
         doing = job;
         book.ready();
+        Plate.drop(false);
       }
       boolean net = book.away() || job == OPEN;
       if (net) Saver.reading.incrementAndGet();
       try {
         if (job == OPEN) open();
         else if (job == STEP) step();
-        else if (job == SHARP) sharp();
+        else if (job == WHOLE) whole();
         else if (job == THUMB) thumb();
         else if (paired()) two(job);
         else load(job);
@@ -251,11 +274,9 @@ final class Pages implements Runnable {
         }
       }
     }
-    if (regions != null) regions.recycle();
     book.release();
     synchronized (this) {
-      ready.clear();
-      spare.clear();
+      empty();
     }
   }
 
@@ -268,7 +289,7 @@ final class Pages implements Runnable {
       return IDLE;
     }
     if (!have) return failed.contains(want) ? IDLE : want;
-    if (sharp != null) return SHARP;
+    if (now.plates == null && !now.plain) return WHOLE;
     if (pairs) {
       int next = key(now.first + now.span, 1), last = now.first > 0 ? key(now.first - 1, -1) : IDLE;
       int one = way > 0 ? next : last, other = way > 0 ? last : next;
@@ -349,6 +370,7 @@ final class Pages implements Runnable {
         for (Leaf l : ready.values()) same &= l.name.isEmpty() || book.find(l.name) == l.first;
         if (same) return;
         int at = to < 0 ? from : to;
+        for (Leaf l : ready.values()) if (l != now) l.lose();
         ready.clear();
         want = key(at, 0);
         main.post(() -> screen.moved(now == null ? from : now.first, at));
@@ -389,8 +411,10 @@ final class Pages implements Runnable {
       data = stash.page(book.id, n, true);
       if (data != null)
         try {
-          publish(n, new Leaf(Book.decode(data, limit, false, spare()), known ? book.name(n) : ""));
+          publish(n, leaf(n, data, known ? book.name(n) : ""));
           return;
+        } catch (InterruptedIOException e) {
+          throw e;
         } catch (IOException damaged) {
           stash.forget(book.id);
         }
@@ -409,24 +433,133 @@ final class Pages implements Runnable {
       return;
     }
     if (book.isPdf()) {
-      publish(n, new Leaf(book.draw(n, limit), ""));
+      Leaf l = new Leaf(book.draw(n, limit), "");
+      l.plain = true;
+      publish(n, l);
       Meter.add(Meter.DECODE, SystemClock.elapsedRealtime() - start);
       return;
     }
     data = book.bytes(n);
     long read = SystemClock.elapsedRealtime();
     if (book.away()) Meter.add(Meter.FETCH, read - start);
-    Bitmap pic = Book.decode(data, limit, false, spare());
+    Leaf l = leaf(n, data, book.name(n));
     Meter.add(Meter.DECODE, SystemClock.elapsedRealtime() - read);
-    publish(n, new Leaf(pic, book.name(n)));
+    publish(n, l);
     if (book.away()) stash.keepPage(book.id, n, data);
+  }
+
+  /** How large the picture of a page is: what serves for the eye while the full page is not here, and to find panels and letters. */
+  private float side() {
+    return limit > 1200 ? 1700 : 1650;
+  }
+
+  private static final float AREA = 1700000;
+
+  /** The page, and its picture. A page that comes long before its turn may be only the picture: the rest is for when it is wanted. */
+  private Leaf leaf(int n, byte[] data, String name) throws IOException {
+    boolean whole;
+    synchronized (this) {
+      whole = n == page(want) || kept() + 12L * ArchiveIndex.MB < most;
+    }
+    Plate p = whole ? plate(data) : null;
+    Bitmap b = p == null ? null : p.picture(side(), AREA, spare(), false);
+    if (b == null && p != null) p.shut();
+    Leaf l = new Leaf(b != null ? b : Book.decode(data, limit, false, spare()), name);
+    if (b != null) l.plates = new Plate[] {p};
+    else l.plain = whole;
+    return l;
+  }
+
+  /** Null: this one is only seen as Android opens it. */
+  private static Plate plate(byte[] data) throws IOException {
+    Plate p = Plate.of(data, true);
+    if (p == null && Plate.dropped()) throw new InterruptedIOException();
+    return p;
+  }
+
+  /** How much the full pages that are here take. With this. */
+  private long kept() {
+    long n = 0;
+    for (Leaf l : ready.values()) n += l.bytes();
+    return n;
+  }
+
+  /** What is more than the memory allows goes away, the farthest from the page being read first. With this. */
+  private void fit() {
+    Leaf now = find(want);
+    while (kept() > most) {
+      Leaf far = null;
+      for (Leaf l : ready.values()) if (l != now && l.plates != null && (far == null || Math.abs(l.first - page(want)) > Math.abs(far.first - page(want)))) far = l;
+      if (far == null) return;
+      far.lose();
+    }
+  }
+
+  /** The file of page n, from wherever it is. Null: it is not here any more. */
+  private byte[] data(int n) throws Exception {
+    byte[] b = book.away() ? stash.page(book.id, n, false) : null;
+    if (b != null) return b;
+    if (!reach(n)) return null;
+    b = book.bytes(n);
+    if (book.away()) stash.keepPage(book.id, n, b);
+    return b;
+  }
+
+  /** The page on the screen by its full size: what there was of it was only the picture. */
+  private void whole() throws Exception {
+    Leaf l;
+    synchronized (this) {
+      l = find(want);
+    }
+    if (l == null) return;
+    Plate[] all = new Plate[l.span];
+    boolean dropped = false;
+    try {
+      for (int i = 0; i < l.span; i++) {
+        byte[] b = data(l.first + i);
+        Plate p = b == null ? null : plate(b);
+        if (p == null) return;
+        all[l.turned ? l.span - 1 - i : i] = p;
+      }
+      synchronized (this) {
+        if (!ready.containsValue(l)) return;
+        l.plates = all;
+        all = null;
+        fit();
+      }
+    } catch (InterruptedIOException e) {
+      dropped = true;
+      throw e;
+    } finally {
+      if (l.plates == null && !dropped) l.plain = true; // Another time it would be the same.
+      if (all != null) for (Plate p : all) if (p != null) p.shut();
+    }
+    main.post(() -> screen.ready(l.first));
+  }
+
+  /** One page of two. */
+  private static final class Half {
+    final Plate plate;
+    final Bitmap pic;
+    final int w, h;
+
+    Half(Plate p, Bitmap b) {
+      plate = p;
+      pic = b;
+      w = p != null ? p.w : b.getWidth();
+      h = p != null ? p.h : b.getHeight();
+    }
+
+    void shut() {
+      if (plate != null) plate.shut();
+    }
   }
 
   /** Page n and the one that goes with it, side by side as in an open comic. */
   private void two(int key) throws Exception {
     int n = page(key);
     boolean back = (key & BACK) != 0, leap = (key & LEAP) != 0;
-    Bitmap one = single(n);
+    Half one = single(n);
     if (one == null) {
       boolean mine;
       synchronized (this) {
@@ -437,82 +570,106 @@ final class Pages implements Runnable {
       return;
     }
     Leaf l = null;
-    boolean alone = n == 0 || one.getWidth() >= one.getHeight();
+    boolean alone = n == 0 || one.w >= one.h;
     // Forward, the next one; backward, the one before. Straight to a page: the even ones are on the left.
     int[] who = back ? new int[] {n - 1} : leap && n % 2 == 0 ? new int[] {n - 1, n + 1} : new int[] {n + 1};
-    for (int i = 0; !alone && l == null && i < who.length; i++) {
-      if (who[i] < 1) continue;
-      Bitmap other;
-      try {
-        other = single(who[i]);
-      } catch (InterruptedIOException e) {
-        throw e;
-      } catch (IOException e) {
-        if (Trouble.passes(e)) throw e;
-        continue; // It is damaged: this one goes without company.
+    try {
+      for (int i = 0; !alone && l == null && i < who.length; i++) {
+        if (who[i] < 1) continue;
+        Half other;
+        try {
+          other = single(who[i]);
+        } catch (InterruptedIOException e) {
+          throw e;
+        } catch (IOException e) {
+          if (Trouble.passes(e)) throw e;
+          continue; // It is damaged: this one goes without company.
+        }
+        if (other == null) continue;
+        if (other.w < other.h) l = who[i] < n ? join(who[i], other, one) : join(n, one, other);
+        else other.shut();
       }
-      if (other == null) continue;
-      if (other.getWidth() < other.getHeight()) l = who[i] < n ? join(who[i], other, one) : join(n, one, other);
-      spare(other);
+      if (l == null) {
+        Bitmap b = one.pic != null ? one.pic : one.plate.picture(side(), AREA, spare(), false);
+        if (b == null) throw new OutOfMemoryError();
+        l = new Leaf(b, book.name(n));
+        l.first = n;
+        l.alone = alone;
+        if (one.plate != null) l.plates = new Plate[] {one.plate};
+        else l.plain = true;
+      }
+    } finally {
+      if (l == null) one.shut();
     }
-    if (l == null) {
-      l = new Leaf(one, book.name(n));
-      l.first = n;
-      l.alone = alone;
-    } else spare(one);
     synchronized (this) {
-      if (!pairs) return;
+      if (!pairs) {
+        l.lose(); // The tablet was turned in the meantime.
+        return;
+      }
       ready.put(key, l);
+      fit();
     }
     main.post(() -> screen.ready(n));
   }
 
-  private Leaf join(int first, Bitmap a, Bitmap b) {
+  private Leaf join(int first, Half a, Half b) {
     boolean manga;
     synchronized (this) {
       manga = rtl;
     }
-    Bitmap left = manga ? b : a, right = manga ? a : b;
-    float h = Math.min(limit > 1200 ? 1300 : 900, Math.max(left.getHeight(), right.getHeight()));
-    float lw = left.getWidth() * h / left.getHeight(), rw = right.getWidth() * h / right.getHeight(), s = Math.min(1, 2040 / (lw + rw));
+    Half left = manga ? b : a, right = manga ? a : b;
+    float h = Math.min(limit > 1200 ? 1300 : 900, Math.max(left.h, right.h));
+    float lw = left.w * h / left.h, rw = right.w * h / right.h, s = Math.min(1, 2040 / (lw + rw));
     int w = Math.round((lw + rw) * s), fold = Math.round(lw * s), high = Math.round(h * s);
-    Bitmap both = Bitmap.createBitmap(w, high, Bitmap.Config.RGB_565);
-    Canvas c = new Canvas(both);
-    Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-    c.drawBitmap(left, null, new Rect(0, 0, fold, high), p);
-    c.drawBitmap(right, null, new Rect(fold, 0, w, high), p);
+    Bitmap both = Plate.paper(w, high, spare());
+    set(left, both, 0, fold, high);
+    set(right, both, fold, w - fold, high);
     Leaf l = new Leaf(both, book.name(first));
     l.first = first;
     l.span = 2;
     l.fold = fold / (float) w;
-    l.manga = manga;
+    l.turned = manga;
+    if (left.plate != null && right.plate != null) l.plates = new Plate[] {left.plate, right.plate};
+    else {
+      l.plain = true;
+      left.shut();
+      right.shut();
+    }
     return l;
   }
 
-  /** Page n as a picture. Null: the comic ends before it. */
-  private Bitmap single(int n) throws Exception {
+  private static void set(Half p, Bitmap on, int x, int w, int h) {
+    if (p.plate != null) p.plate.part(on, x, 0, w, h, 0, 0, p.plate.pw / (double) w, p.plate.ph / (double) h, false);
+    else new Canvas(on).drawBitmap(p.pic, null, new Rect(x, 0, x + w, h), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG));
+  }
+
+  /** Page n, to go beside another. Null: the comic ends before it. */
+  private Half single(int n) throws Exception {
     long start = SystemClock.elapsedRealtime();
     int side = Math.min(limit, 1150);
-    if (book.away() && !book.isPdf()) {
-      byte[] kept = stash.page(book.id, n, true);
-      if (kept != null)
-        try {
-          return Book.decode(kept, side, false, spare());
-        } catch (IOException damaged) {
-          stash.forget(book.id);
-        }
-    }
+    byte[] data = null;
+    if (book.away() && !book.isPdf()) data = stash.page(book.id, n, true);
+    if (data != null)
+      try {
+        Plate p = plate(data);
+        return new Half(p, p != null ? null : Book.decode(data, side, false, null));
+      } catch (InterruptedIOException e) {
+        throw e;
+      } catch (IOException damaged) {
+        stash.forget(book.id);
+      }
     boolean there = reach(n);
     counted(there);
     if (!there) return null;
-    if (book.isPdf()) return book.draw(n, side);
-    byte[] data = book.bytes(n);
+    if (book.isPdf()) return new Half(null, book.draw(n, side));
+    data = book.bytes(n);
     long read = SystemClock.elapsedRealtime();
     if (book.away()) Meter.add(Meter.FETCH, read - start);
-    Bitmap b = Book.decode(data, side, false, spare());
+    Plate p = plate(data);
+    Half q = new Half(p, p != null ? null : Book.decode(data, side, false, null));
     Meter.add(Meter.DECODE, SystemClock.elapsedRealtime() - read);
     if (book.away()) stash.keepPage(book.id, n, data);
-    return b;
+    return q;
   }
 
   private synchronized Bitmap spare() {
@@ -532,78 +689,14 @@ final class Pages implements Runnable {
     if (panels) leaf.boxes = Panels.detect(leaf.pic, manga);
     leaf.first = n;
     synchronized (this) {
-      if (pairs) return; // The tablet was turned in the meantime.
+      if (pairs) {
+        leaf.lose(); // The tablet was turned in the meantime.
+        return;
+      }
       ready.put(n, leaf);
+      fit();
     }
     main.post(() -> screen.ready(n));
-  }
-
-  private void sharp() throws Exception {
-    Rect part;
-    int n, width;
-    Picture to;
-    synchronized (this) {
-      part = sharp;
-      n = sharpPage;
-      width = sharpWidth;
-      to = sharpTo;
-      sharp = null;
-    }
-    if (part == null || book.isPdf()) return;
-    Leaf l = null;
-    synchronized (this) {
-      if (pairs) for (Leaf q : ready.values()) if (q.first == n && q.span == 2) l = q;
-    }
-    Bitmap b = l == null ? region(n, part, width) : both(l, part, width);
-    if (b != null) main.post(() -> to.show(b));
-  }
-
-  /** The same with two pages side by side: the part may take some of each. */
-  private Bitmap both(Leaf l, Rect part, int width) throws Exception {
-    int w = Math.max(16, Math.min(width, 2000)), h = Math.round(w * (part.height() * (float) l.pic.getHeight()) / (part.width() * (float) l.pic.getWidth()));
-    float s = Math.min(1, (float) Math.sqrt(3000000.0 / Math.max(1, (long) w * h)));
-    w = Math.round(w * s);
-    h = Math.round(Math.min(2040, h * s));
-    if (h < 8) return null;
-    Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
-    Canvas c = new Canvas(out);
-    float fold = l.fold * 10000, k = w / (float) part.width();
-    for (int i = 0; i < 2; i++) {
-      float from = i == 0 ? 0 : fold, till = i == 0 ? fold : 10000, a = Math.max(part.left, from), b = Math.min(part.right, till);
-      if (b - a < 10) continue;
-      Rect mine = new Rect(Math.round((a - from) * 10000 / (till - from)), part.top, Math.round((b - from) * 10000 / (till - from)), part.bottom);
-      Bitmap q = region(i == 0 != l.manga ? l.first : l.first + 1, mine, Math.round((b - a) * k));
-      if (q == null) return null;
-      c.drawBitmap(q, null, new RectF((a - part.left) * k, 0, (b - part.left) * k, h), new Paint(Paint.FILTER_BITMAP_FLAG));
-      q.recycle();
-    }
-    return out;
-  }
-
-  private Bitmap region(int n, Rect part, int width) throws Exception {
-    if (regionsPage != n) {
-      if (regions != null) regions.recycle();
-      regions = null;
-      regionsPage = -1;
-      byte[] data = book.away() ? stash.page(book.id, n, false) : book.bytes(n);
-      if (data == null) return null;
-      regions = BitmapRegionDecoder.newInstance(data, 0, data.length, false);
-      regionsPage = n;
-    }
-    Rect r = new Rect();
-    r.set(
-        part.left * regions.getWidth() / 10000,
-        part.top * regions.getHeight() / 10000,
-        part.right * regions.getWidth() / 10000,
-        part.bottom * regions.getHeight() / 10000);
-    if (r.width() < 8 || r.height() < 8) return null;
-    BitmapFactory.Options o = new BitmapFactory.Options();
-    o.inPreferredConfig = Bitmap.Config.RGB_565;
-    o.inSampleSize = 1;
-    while (r.width() / (o.inSampleSize * 2) >= width
-        || Math.max(r.width(), r.height()) / o.inSampleSize > 2048
-        || (long) r.width() * r.height() / o.inSampleSize / o.inSampleSize > 3500000L) o.inSampleSize *= 2;
-    return regions.decodeRegion(r, o);
   }
 
   private void thumb() throws Exception {
@@ -637,13 +730,11 @@ final class Pages implements Runnable {
   /** Memory ran out: only the page being read stays. */
   private synchronized void lighten() {
     Leaf now = find(want);
+    for (Leaf l : ready.values()) if (l != now) l.lose();
     ready.clear();
     spare.clear();
     thumbs.clear();
     if (now != null) ready.put(want, now);
-    if (regions != null) regions.recycle();
-    regions = null;
-    regionsPage = -1;
     System.gc();
   }
 }

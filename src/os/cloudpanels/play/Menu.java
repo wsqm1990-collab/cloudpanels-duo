@@ -428,11 +428,9 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
         s.p.edit().putBoolean("leve-" + s.id, yes).commit();
-        Look.tell(s, s.wishes);
-        s.loop.post(() -> {
-          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
-        });
+        s.lightened();
       }));
+      going();
       return;
     }
     c = part(T.s("While holding ⏪, or the left trigger"));
@@ -441,6 +439,14 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter sound"), T.s("Only for this game, from the next time that it opens. What was saved with one sound does not open with the other."), k.flip(T.s("Lighter sound"), s.engine.equals("snes9xleve"), yes -> s.p.edit().putBoolean("leve-" + s.id, yes).commit()));
     }
+    going();
+  }
+
+  /** How it went since it opened: what was slow, and why. */
+  private void going() {
+    if (s.counted < 5) return;
+    LinearLayout c = part(T.s("How it is going"));
+    k.put(c, k.text(T.s("{0}% of the speed of the console, {1} pictures a second.", (int) Math.min(100, Math.round(100 * s.fast / s.counted)), (int) Math.round(s.seen / s.counted)) + "\n" + Pace.words(s.stuck), 14, Ink.MUTED));
   }
 
   // ---- The controller ------------------------------------------------------------------------------------------------------
@@ -450,7 +456,11 @@ final class Menu {
     controlling = true;
     head(T.s("Controller"));
     boolean own = s.plan != null && !s.plan.ours;
-    k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", Kit.MAIN, () -> {
+    k.put(page, k.button(s.dress != null && !s.dress.empty() ? T.s("Change my controller") : T.s("Make my own controller"), "pad", s.asking || s.made != null ? Kit.SECOND : Kit.MAIN, this::craft));
+    k.gap(page, 5);
+    k.put(page, k.text(T.s("You choose the drawing, the place and the size of each button."), 13, Ink.MUTED));
+    k.gap(page, 11);
+    k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", s.asking || s.made != null ? Kit.MAIN : Kit.SECOND, () -> {
       if (s.asking) k.toast(T.s("The AI is still thinking. It takes about half a minute."));
       else if (own && s.made == null) maker().came(s.plan, true);
       else maker().open();
@@ -570,7 +580,7 @@ final class Menu {
     })));
     k.gap(c, 5);
     k.put(c, k.text(T.s("You touch where your thumbs rest, and the buttons go around them."), 13, Ink.MUTED));
-    if (s.plan != null) {
+    if (s.plan != null || s.dress != null && !s.dress.empty()) {
       k.gap(c, 13);
       k.put(c, k.text(T.s("Names on the buttons"), 14, Ink.TEXT));
       k.gap(c, 7);
@@ -656,6 +666,31 @@ final class Menu {
       super.drawableStateChanged();
       invalidate();
     }
+  }
+
+  /** Each button of the game gets the drawing that he wants, where he wants it and as large as he wants. */
+  private void craft() {
+    if (!s.p.getBoolean("montar-visto", false)) {
+      // How it is done, before the first one.
+      Kit.Sheet a = k.sheet(T.s("Make my own controller"));
+      k.add(a.body, new Film(s, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 170 : 290);
+      k.gap(a.body, 12);
+      a.say(T.s("1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword."));
+      a.say(T.s("2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks."));
+      a.say(T.s("3.  It is only for this game, and you can come back here and change it."));
+      a.go(T.s("Start"), "check", Kit.MAIN, () -> {
+        s.p.edit().putBoolean("montar-visto", true).apply();
+        craft();
+      });
+      a.show();
+      return;
+    }
+    close();
+    s.own();
+    new Workbench(s, true, () -> {
+      open();
+      controller();
+    }).open();
   }
 
   /** fresh: to make a new button, straight away. */

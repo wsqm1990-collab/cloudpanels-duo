@@ -50,6 +50,7 @@ public final class Planos {
     pedido(a[0]);
     lugares();
     prontos(a[1]);
+    roupa();
     System.out.println(certos + " certos, " + falhas + " falhas");
     if (falhas > 0) System.exit(1);
   }
@@ -127,6 +128,11 @@ public final class Planos {
     ve("apagado", Plan.load(pr, "jogo", s), null);
     pr.edit().putString("plano-ruim", "{isto não é nada");
     ve("estragado", Plan.load(pr, "ruim", s), null);
+    // Cada ação tem o seu desenho pintado, e nenhum pesa demais.
+    for (String n : Signs.names()) {
+      long peso = Files.exists(Paths.get("assets/sinais/" + n + ".webp")) ? Files.size(Paths.get("assets/sinais/" + n + ".webp")) : 0;
+      certo("os desenhos pintados", peso > 1100 && peso < 30000, n + " " + peso);
+    }
     // Milhares de respostas sorteadas: nenhuma derruba, e nenhuma passa do que cabe.
     Random z = new Random(7);
     String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "R2", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "FIRE", "SQUARE", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
@@ -352,6 +358,130 @@ public final class Planos {
       Layout.forgetAll(pr, "j");
       ve("esquecer os lugares", pr.getAll().size(), 0);
     }
+  }
+
+  // ---- O controle que ele monta ------------------------------------------------------------------------------------
+
+  private static Layout.Key de(Layout l, int bit) {
+    for (Layout.Key k : l.keys) if (k.combo == null && Dress.fits(k) && k.bits == 1 << bit) return k;
+    return null;
+  }
+
+  private static String lugar(Layout.Key k) {
+    return Math.round(k.x * 1000) + " " + Math.round(k.y * 1000);
+  }
+
+  private static void roupa() throws Exception {
+    ve("todo desenho tem um nome e um grupo", new TreeSet<>(Meaning.all()), new TreeSet<>(Signs.names()));
+    int n = 0;
+    for (List<String> g : Meaning.GROUPS.values()) n += g.size();
+    ve("e está num grupo só", n, Signs.names().size());
+    for (String x : Signs.names()) certo("o nome cabe no botão", Meaning.of(x).length() > 1 && Meaning.of(x).length() <= Dress.LONG, x + " " + Meaning.of(x));
+    float w = 600, h = 1024, top = 510;
+    Machine s = Machine.SNES;
+    SharedPreferences pr = new SharedPreferences();
+    ve("num jogo novo não há", Dress.load(pr, "j"), null);
+    Layout a = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK);
+    Dress d = new Dress();
+    d.put(Dress.id(de(a, Machine.A)), "punch", null, null);
+    d.put(Dress.id(de(a, Machine.B)), null, "Atacar com muita força", 0xffd8433c);
+    d.put(Dress.id(de(a, Machine.R)), "run", null, null);
+    d.put(Dress.id(de(a, Machine.X)), Dress.OWN + "abc", null, null);
+    d.save(pr, "j");
+    d = Dress.load(pr, "j");
+    Layout b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    b.load(pr);
+    ve("o soco no A", de(b, Machine.A).sign() + " " + de(b, Machine.A).label() + " " + lugar(de(b, Machine.A)), "punch Punch " + lugar(de(a, Machine.A)));
+    ve("as letras dele no B", de(b, Machine.B).sign() + "/" + de(b, Machine.B).label() + "/" + Integer.toHexString(de(b, Machine.B).look.color), "/Atacar com mui/ffd8433c");
+    ve("o comprido com desenho fica redondo", de(b, Machine.R).kind + " " + Math.round(de(b, Machine.R).size) + " " + de(a, Machine.R).kind, Layout.ROUND + " 84 " + Layout.PILL);
+    ve("um desenho dele, sem nome, tem a letra", de(b, Machine.X).sign() + " " + de(b, Machine.X).label(), "meu:abc X");
+    ve("os outros como vieram", de(b, Machine.Y).look + " " + de(b, Machine.L).kind, "null " + Layout.PILL);
+    for (Layout.Key k : b.keys) if (!Dress.fits(k)) ve("o menu e o direcional não se vestem", d.of(k), null);
+    // O lugar e o tamanho são só deste jogo, e ficam.
+    Layout.Key r = de(b, Machine.R);
+    r.x = .5f;
+    r.y = .7f;
+    r.size = 130;
+    b.save(pr);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    b.load(pr);
+    ve("o lugar e o tamanho ficam", lugar(de(b, Machine.R)) + " " + Math.round(de(b, Machine.R).size), "500 700 130");
+    Layout o = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "outro", null, Walk.STICK);
+    o.load(pr);
+    ve("noutro jogo do mesmo videogame, nada mudou", lugar(de(o, Machine.R)) + " " + de(o, Machine.R).kind, lugar(de(a, Machine.R)) + " " + Layout.PILL);
+    // Sem o desenho, ele volta a ser comprido, no lugar em que estava.
+    d.put(Dress.id(de(b, Machine.R)), "", null, null);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    b.load(pr);
+    r = de(b, Machine.R);
+    ve("sem o desenho", r.kind + " " + Math.round(r.size) + " " + (Math.hypot(r.x * w - 300, r.y * h - 716.8) < 40), Layout.PILL + " 150 true");
+    // Outro desenho leva o nome do de antes; o nome que ele escreve depois fica.
+    d.put("b1", "sword", null, null);
+    d.put("b1", null, "Corte", null);
+    ve("o nome dele", d.of(chave(1)).name, "Corte");
+    d.put("b1", null, null, 0xff2f86d6);
+    ve("só a cor muda", d.of(chave(1)).name + " " + d.of(chave(1)).sign, "Corte sword");
+    d.put("b1", "axe", null, null);
+    ve("outro desenho, outro nome", d.of(chave(1)).name + "/" + d.of(chave(1)).sign, "/axe");
+    d.put("b1", "", "", 0);
+    ve("como veio", d.of(chave(1)), null);
+    // Os lugares de todos os jogos deste videogame são o começo dos deste.
+    pr = new SharedPreferences();
+    Layout.Key y = de(o, Machine.Y);
+    y.x = .42f;
+    y.y = .9f;
+    o.save(pr);
+    Layout.own(pr, s, false, "j");
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, new Dress());
+    b.load(pr);
+    ve("começa de onde ele tinha posto", lugar(de(b, Machine.Y)), "420 900");
+    // Por cima do que a IA fez: o desenho dele vale, e a letra também.
+    Plan p = le(s, false, "", botao("Pular", "jump", "B", "\"reach\":\"main\""), botao("Soco", "punch", "Y", "\"strength\":2"), botao("Magia", "magic", "L+R", ""));
+    d = new Dress();
+    d.put("b" + Integer.toHexString(1 << Machine.B), "fly", null, null);
+    d.put("b" + Integer.toHexString(1 << Machine.Y), Dress.LETTERS, null, null);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, p, "j", null, Walk.STICK, d);
+    ve("sobre o da IA", de(b, Machine.B).sign() + " " + de(b, Machine.B).label() + "; " + de(b, Machine.Y).sign() + "/" + de(b, Machine.Y).label() + "/" + de(b, Machine.Y).strength() + "; " + b.get(p.deeds.get(2).id()).sign(), "fly Fly; /Soco/0; magic");
+    // O que se guardou estragado não derruba.
+    pr.edit().putString("roupa-x", "{\"b1\":[\"nada\",\"\",0],\"b2\":[\"meu:1\",\"\",0],\"b4\":7,\"b8\":[\"-\"]}").commit();
+    d = Dress.load(pr, "x");
+    ve("estragado", d.of(chave(1)) + " " + d.of(chave(2)).sign + " " + d.of(chave(4)) + " " + d.of(chave(8)).sign, "null meu:1 null -");
+    pr.edit().putString("roupa-y", "não é nada").commit();
+    ve("nem isto", Dress.load(pr, "y").empty(), true);
+    // Em todos os videogames, com um desenho em cada botão, posto um de cada vez como ele faz: nenhum fica por cima de outro, nem fora da tela.
+    int vezes = 0;
+    for (Machine m : Machine.values())
+      for (int land = 0; land < 2; land++)
+        for (int seis = 0; seis < (m == Machine.MD ? 2 : 1); seis++)
+          for (int anda : ANDA) {
+            float ww = land == 1 ? 1024 : 600, hh = land == 1 ? 600 : 1024, tt = land == 1 ? 0 : 510;
+            pr = new SharedPreferences();
+            d = new Dress();
+            Layout l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
+            l.load(pr);
+            List<String> todos = new ArrayList<>();
+            for (Layout.Key k : l.keys) if (Dress.fits(k)) todos.add(Dress.id(k));
+            for (String id : todos) {
+              l.save(pr);
+              d.put(id, "punch", null, null);
+              l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
+              l.load(pr);
+              vezes++;
+              String onde = m + " " + land + " " + seis + " andar " + anda + " " + id;
+              for (Layout.Key k : l.keys) {
+                if (!k.on) continue;
+                if (Dress.fits(k)) certo("inteiro na tela", k.x * ww - k.size / 2 >= -1 && k.x * ww + k.size / 2 <= ww + 1 && k.y * hh + k.high() / 2 <= hh + 1 && k.y * hh - k.high() / 2 >= -1, onde + " " + k.id);
+              }
+              // O que acabou de ganhar um desenho não sobe em cima de nenhum outro.
+              for (Layout.Key k : l.keys) if (k.on && Dress.fits(k) && Dress.id(k).equals(id)) longeDosOutros(l, k, ww, hh, -2, onde);
+            }
+          }
+    System.out.println("  " + vezes + " botões vestidos um a um, em todos os videogames");
+  }
+
+  /** Um botão qualquer, que aperta isto. */
+  private static Layout.Key chave(int bits) {
+    return new Layout.Key("k", Layout.ROUND, "A", null, bits, 0);
   }
 
   /** Com que ele anda não fica por cima de nada, nem do que é comprido. */

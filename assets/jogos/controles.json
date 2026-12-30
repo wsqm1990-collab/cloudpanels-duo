@@ -404,7 +404,7 @@
    {
     "label": "Hat",
     "does": "Throws the hat. Once more, and he flies to it",
-    "sign": "throw",
+    "sign": "toss",
     "press": "A",
     "reach": "near",
     "mode": "hold",

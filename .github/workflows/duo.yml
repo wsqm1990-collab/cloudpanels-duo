@@ -96,6 +96,8 @@ jobs:
             so: 'escrita,peso'
           - parte: novo
             so: 'gestos,caneta,capas'
+          - parte: leitura
+            so: 'leitura,ritmo'
           - parte: tranca
             so: 'tranca'
           - parte: idioma
@@ -112,6 +114,8 @@ jobs:
             so: 'nuvem'
           - parte: ia
             so: 'ia'
+          - parte: meu
+            so: 'meu'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
