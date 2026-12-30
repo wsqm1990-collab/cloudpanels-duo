@@ -82,8 +82,8 @@ def passos(passo):
         while acha('Avançar', exato=True):
             toca('Avançar', exato=True, depois=.8)
         toca('Começar', exato=True)
-        espera('Novo: o seu MEGA aqui dentro', 20)
-        foto('depois-novo-mega')
+        espera('Novo: um controle montado por você', 20)
+        foto('depois-novo-controle')
         toca('Depois', exato=True)
         espera('Página 40 de 60', 20)
         time.sleep(1.5)
@@ -99,8 +99,8 @@ def passos(passo):
         fecha()
         abre()
         # Quem pulou versões fica sabendo da mais nova na segunda vez que abre.
-        espera('Novo: economia de bateria', 30)
-        foto('depois-novo-bateria')
+        espera('Novidade: os videogames como eram', 30)
+        foto('depois-novo-retro')
         toca('Depois', exato=True)
         toca('Desenhar', exato=True, depois=2)
         if acha('As três ferramentas'):

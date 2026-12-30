@@ -321,6 +321,31 @@ public final class Planos {
           for (Layout.Key k : l.keys) if (k.walks()) longeDosOutros(l, k, w, h, 0, m + " " + land + " andar " + ANDA[mao % 4] + " " + Arrays.toString(maos));
           for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) certo("as letras inteiras na tela", k.x * w - k.size / 2 >= -1 && k.x * w + k.size / 2 <= w + 1 && k.y * h + k.size / 2 <= h + 1 && k.y * h - k.size / 2 >= top - 1, m + " " + land + " " + Arrays.toString(maos) + " " + k.name + " " + k.x * w + "," + k.y * h);
         }
+    // Uma máquina de fliperama tem só os botões que o jogo dela usava, e cada quantidade tem os seus lugares guardados à parte.
+    for (int land = 0; land < 2; land++)
+      for (int flutua = 0; flutua < 2; flutua++) {
+        SharedPreferences pr = new SharedPreferences();
+        for (int n = 0; n <= 6; n++) {
+          float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
+          Layout l = new Layout(Machine.MAME, land == 1, n > 4, w, h, top, new ArrayList<>(), flutua == 1, null, "j", null, Walk.STICK, null, n);
+          l.load(pr);
+          TreeSet<String> nomes = new TreeSet<>();
+          for (Layout.Key k : l.keys) if (k.kind == Layout.ROUND && k.act == 0) {
+            certo("cada um uma vez só", nomes.add(k.name), n + " " + k.name);
+            certo("onde nasceu, e não onde está o de outra máquina", Math.abs(k.x * w - 300) > .01 || Math.abs(k.y * h - 300) > .01, n + " " + k.name);
+          }
+          StringBuilder devia = new StringBuilder();
+          for (int i = 1; i <= n; i++) devia.append(i);
+          ve("os botões da máquina de " + n, String.join("", nomes), devia.toString());
+          for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) longeDosOutros(l, k, w, h, -.1, "máquina de " + n + " botões, " + land + " " + flutua);
+          // Ele muda um de lugar: só vale para as máquinas com tantos botões quanto esta.
+          for (Layout.Key k : l.keys) if (k.kind == Layout.ROUND && k.name.equals("1")) {
+            k.x = 300 / w;
+            k.y = 300 / h;
+          }
+          l.save(pr);
+        }
+      }
     // Os que ele criou entram sem subir em cima dos outros; e um botão a mais não desmancha o que ele arrumou.
     for (int land = 0; land < 2; land++) {
       float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
@@ -388,7 +413,7 @@ public final class Planos {
     d.put(Dress.id(de(a, Machine.X)), Dress.OWN + "abc", null, null);
     d.save(pr, "j");
     d = Dress.load(pr, "j");
-    Layout b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    Layout b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
     b.load(pr);
     ve("o soco no A", de(b, Machine.A).sign() + " " + de(b, Machine.A).label() + " " + lugar(de(b, Machine.A)), "punch Punch " + lugar(de(a, Machine.A)));
     ve("as letras dele no B", de(b, Machine.B).sign() + "/" + de(b, Machine.B).label() + "/" + Integer.toHexString(de(b, Machine.B).look.color), "/Atacar com mui/ffd8433c");
@@ -402,7 +427,7 @@ public final class Planos {
     r.y = .7f;
     r.size = 130;
     b.save(pr);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
     b.load(pr);
     ve("o lugar e o tamanho ficam", lugar(de(b, Machine.R)) + " " + Math.round(de(b, Machine.R).size), "500 700 130");
     Layout o = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "outro", null, Walk.STICK);
@@ -410,7 +435,7 @@ public final class Planos {
     ve("noutro jogo do mesmo videogame, nada mudou", lugar(de(o, Machine.R)) + " " + de(o, Machine.R).kind, lugar(de(a, Machine.R)) + " " + Layout.PILL);
     // Sem o desenho, ele volta a ser comprido, no lugar em que estava.
     d.put(Dress.id(de(b, Machine.R)), "", null, null);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
     b.load(pr);
     r = de(b, Machine.R);
     ve("sem o desenho", r.kind + " " + Math.round(r.size) + " " + (Math.hypot(r.x * w - 300, r.y * h - 716.8) < 40), Layout.PILL + " 150 true");
@@ -430,8 +455,8 @@ public final class Planos {
     y.x = .42f;
     y.y = .9f;
     o.save(pr);
-    Layout.own(pr, s, false, "j");
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, new Dress());
+    Layout.own(pr, s, false, 6, "j");
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, new Dress(), 6);
     b.load(pr);
     ve("começa de onde ele tinha posto", lugar(de(b, Machine.Y)), "420 900");
     // Por cima do que a IA fez: o desenho dele vale, e a letra também.
@@ -439,7 +464,7 @@ public final class Planos {
     d = new Dress();
     d.put("b" + Integer.toHexString(1 << Machine.B), "fly", null, null);
     d.put("b" + Integer.toHexString(1 << Machine.Y), Dress.LETTERS, null, null);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, p, "j", null, Walk.STICK, d);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, p, "j", null, Walk.STICK, d, 6);
     ve("sobre o da IA", de(b, Machine.B).sign() + " " + de(b, Machine.B).label() + "; " + de(b, Machine.Y).sign() + "/" + de(b, Machine.Y).label() + "/" + de(b, Machine.Y).strength() + "; " + b.get(p.deeds.get(2).id()).sign(), "fly Fly; /Soco/0; magic");
     // O que se guardou estragado não derruba.
     pr.edit().putString("roupa-x", "{\"b1\":[\"nada\",\"\",0],\"b2\":[\"meu:1\",\"\",0],\"b4\":7,\"b8\":[\"-\"]}").commit();
@@ -456,14 +481,14 @@ public final class Planos {
             float ww = land == 1 ? 1024 : 600, hh = land == 1 ? 600 : 1024, tt = land == 1 ? 0 : 510;
             pr = new SharedPreferences();
             d = new Dress();
-            Layout l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
+            Layout l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d, 6);
             l.load(pr);
             List<String> todos = new ArrayList<>();
             for (Layout.Key k : l.keys) if (Dress.fits(k)) todos.add(Dress.id(k));
             for (String id : todos) {
               l.save(pr);
               d.put(id, "punch", null, null);
-              l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
+              l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d, 6);
               l.load(pr);
               vezes++;
               String onde = m + " " + land + " " + seis + " andar " + anda + " " + id;

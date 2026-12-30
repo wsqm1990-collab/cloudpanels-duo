@@ -329,7 +329,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** From now on the buttons of this game are only of this game, and float, for each one to have its drawing. */
   void own() {
     if (dress == null) {
-      if (plan == null) Layout.own(p, m, six, id);
+      if (plan == null) Layout.own(p, m, six, buttons(), id);
       dress = new Dress();
       dress.save(p, id);
     }
@@ -712,7 +712,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
     walk = Walk.of(p, id, m);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress, buttons());
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
     pad.names = p.getInt("nomes", 0);
@@ -934,6 +934,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     back((n >> Machine.L2 & 1) != 0);
     hurry((n >> Machine.R2 & 1) != 0);
     pad.hide(true);
+    if (look == Plan.ERA && !p.getBoolean("dica-tela", false)) {
+      p.edit().putBoolean("dica-tela", true).commit();
+      say(T.s("With the controller in your hands, the button with the four corners leaves only the game on the screen."));
+    }
     feel.hands(d);
     held();
   }
