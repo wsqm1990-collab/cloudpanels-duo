@@ -163,6 +163,21 @@ final class Signs {
     s("play", "M13 6 41 24 13 42Z", "");
     s("pause", "M11 7H20V41H11ZM28 7H37V41H28Z", "");
     s("select", "M5.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM19.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM33.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z", "");
+    // These were made only in colour: without the picture, one that is like them.
+    like("flying-kick", "kick");
+    like("sweep", "slide");
+    like("knee", "kick");
+    like("headbutt", "punch");
+    like("spin", "turn-right");
+    like("ram", "dash");
+    like("combo", "punch");
+    like("ride", "pet");
+    like("use", "hand");
+    like("summon", "magic");
+  }
+
+  private static void like(String name, String other) {
+    ALL.put(name, ALL.get(other));
   }
 
   /** The painted one, in the middle of x, y and as large as side. False: it was not painted. */

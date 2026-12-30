@@ -3,7 +3,7 @@
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
 
 **Cada botão do jogo com o desenho que você quiser**
-- Abra um jogo e toque em **Menu → Controle → Montar o meu controle**. Toque num botão, o **A** por exemplo, e escolha **o que ele faz naquele jogo**: um soco, um pulo, uma espada. São 94 desenhos, separados por assunto: luta, armas, corpo, magia, carro, bola e outros.
+- Abra um jogo e toque em **Menu → Controle → Montar o meu controle**. Toque num botão, o **A** por exemplo, e escolha **o que ele faz naquele jogo**: um soco, um pulo, uma espada. São 104 desenhos, separados por assunto: luta, armas, corpo, magia, carro, bola e outros.
 - **Arraste** para onde quiser e **aumente ou diminua com dois dedos**. Enquanto você monta, um rótulo mostra qual é o botão de verdade: A, B, L1.
 - **Nome e cor** de cada um, se quiser. E **Novo botão** faz um que aperta vários de uma vez, ou em sequência, também com o desenho que você escolher.
 - **Um desenho seu vira botão**: em **Meus → Um desenho meu**, pegue um que você fez em Desenhar ou uma imagem do tablet. O app recorta o papel em volta e põe uma beirada branca, como uma figurinha.

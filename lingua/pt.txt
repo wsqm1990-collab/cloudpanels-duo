@@ -3046,3 +3046,15 @@ A drawing that you made in Draw can be a button too.	Um desenho que você fez em
 1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Toque num botão do jogo e escolha o que ele faz ali: um soco, um pulo, uma espada.
 2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Arraste para onde o seu polegar alcança melhor. Com dois dedos, ele cresce ou diminui.
 3.  It is only for this game, and you can come back here and change it.	3.  Vale só para este jogo, e você pode voltar aqui e mudar quando quiser.
+With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.	Com o tablet em pé os desenhos são os mesmos, e os lugares são outros. Vire e arrume também.
+With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too.	Com o tablet deitado os desenhos são os mesmos, e os lugares são outros. Vire e arrume também.
+Flying kick	Voadora
+Leg sweep	Rasteira
+Knee strike	Joelhada
+Headbutt	Cabeçada
+Spin attack	Giratória
+Charge at	Investida
+Combo	Combo
+Ride	Montar
+Use	Usar
+Summon	Invocar

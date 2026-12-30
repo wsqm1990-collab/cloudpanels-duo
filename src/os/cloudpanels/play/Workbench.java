@@ -104,6 +104,10 @@ final class Workbench implements Pad.Bench {
     s.all.removeView(bar);
     s.arrange();
     end.run();
+    if (!own || s.dress == null || s.dress.empty() || s.p.getBoolean("montar-lados", false)) return;
+    // Said once: he would think that what he did upright was lost.
+    s.p.edit().putBoolean("montar-lados", true).apply();
+    k.toast(k.land() ? T.s("With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.") : T.s("With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too."));
   }
 
   // ---- The controller of his own ---------------------------------------------------------------------------------------
