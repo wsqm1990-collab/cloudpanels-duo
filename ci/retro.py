@@ -196,11 +196,10 @@ def passos(passo):
         x0, y0, x1, y1 = CENAS['snes-pe']['imagem']
 
         def feixe(im):
-            """A linha de luz no meio da tela, com o escuro em cima e embaixo dela, e o controle no lugar."""
+            """A luz no meio da tela, com o escuro em cima dela. O jogo é o espaço, quase todo preto."""
             from PIL import ImageStat
             claro = lambda y: ImageStat.Stat(im.crop(((x0 + x1) // 2 - 20, y - 1, (x0 + x1) // 2 + 20, y + 2)).convert('L')).mean[0]
-            um = (y1 - y0) // 7
-            return claro((y0 + y1) // 2) > 120 and max(claro(y0 + um), claro(y1 - um)) < 40
+            return claro((y0 + y1) // 2) > 25 and claro(y0 + 6) < 6
 
         vai_a('Super Nintendo')
         p = espera('Horizontal Shooter', exato=True)
