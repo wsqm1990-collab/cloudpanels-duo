@@ -14,6 +14,8 @@ public class Canvas {
 
   public void drawRoundRect(RectF r, float a, float b, Paint p) {}
 
+  public void drawRect(float l, float t, float r, float b, Paint p) {}
+
   public void save() {}
 
   public void restore() {}

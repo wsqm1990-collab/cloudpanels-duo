@@ -51,7 +51,7 @@ public final class Booth extends View {
         o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         if (game == null) game = new Toy().draw(118, 84, 0, false, 12);
         Scene s = Scene.of(c.getAssets(), Scene.which(m, false, false, game.getHeight() > game.getWidth()));
-        paint(new Canvas(o), w, h, u, Scene.round(Scene.half(c.getAssets(), s, game, t, Ink.impact(c)), 512, 22));
+        paint(new Canvas(o), w, h, u, Scenery.round(Scenery.half(c.getAssets(), s, game, t, Ink.impact(c)), 512, 22));
       } catch (OutOfMemoryError full) {
         return;
       }

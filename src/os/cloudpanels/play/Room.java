@@ -285,7 +285,7 @@ final class Room extends ScrollView {
       k.gap(r, 16);
       a.games.disk.execute(() -> {
         Bitmap game = f == null ? null : BitmapFactory.decodeFile(f.getPath()), t = game == null ? null : Bitmap.createScaledBitmap(game, 7, 5, true);
-        Bitmap mini = Scene.seen(a.getAssets(), g.machine, game, g.title, Ink.impact(a));
+        Bitmap mini = Scenery.seen(a.getAssets(), g.machine, game, g.title, Ink.impact(a));
         a.main.post(() -> {
           tv.setImageBitmap(mini);
           glow.set(t);

@@ -58,7 +58,7 @@ public final class Planos {
   // ---- O que ela responde ----------------------------------------------------------------------------------------
 
   private static void respostas() throws Exception {
-    Machine s = Machine.SNES, md = Machine.MD, ps = Machine.PS1;
+    Machine s = Machine.SNES, md = Machine.MD, fl = Machine.MAME;
     ve("um jogo de conversar", diz(le(s, false, "\"full_push\":\"B\",\"stick\":\"8\"", botao("Falar", "talk", "A", "\"reach\":\"main\""), botao("Fugir", "exit", "L+R", "\"reach\":\"far\""), botao("Menu", "menu", "X", "\"reach\":\"near\""), botao("Mapa", "map", "SELECT", ""), botao("Pausar", "pause", "START", "")), s),
         "Falar/talk/A0 | Menu/menu/X1 | Fugir/exit/L + R1 | Mapa/map/SELECT1 | Pausar/pause/START1");
     ve("quem anda até o fim corre", le(s, false, "\"full_push\":\"B\"", botao("Falar", "talk", "A", "")).far, 1 << Machine.B);
@@ -77,8 +77,9 @@ public final class Planos {
     ve("letras de outra linha", le(s, false, "", "{\"label\":\"A\\nB\\u0007\\tC\",\"press\":\"B\"}").deeds.get(0).label, "A B C");
     ve("nulos", diz(le(s, false, "\"game\":null,\"tip\":null,\"color\":null", "{\"label\":null,\"does\":null,\"sign\":null,\"press\":\"B\",\"mode\":null}"), s), "B//B0");
     ve("o que não é botão", diz(le(s, false, "", "3", "\"x\"", "null", botao("Pular", "jump", "B", "")), s), "Pular/jump/B0");
-    ve("ligar e desligar, e a mão esquerda", diz(le(ps, false, "", botao("Atirar", "shoot", "CROSS", "\"reach\":\"main\""), botao("Mirar", "aim", "R1", "\"mode\":\"toggle\",\"hand\":\"left\"")), ps), "Atirar/shoot/✕0 | Mirar/aim/R1/fica/esq1");
-    ve("os nomes do PlayStation", diz(le(ps, false, "", botao("a", "", "square+triangle", ""), botao("b", "", "Circle", ""), botao("c", "", "L2 + R2", "")), ps), "a//□ + △0 | b//○1 | c//L2 + R21");
+    ve("ligar e desligar, e a mão esquerda", diz(le(s, false, "", botao("Atirar", "shoot", "B", "\"reach\":\"main\""), botao("Mirar", "aim", "R", "\"mode\":\"toggle\",\"hand\":\"left\"")), s), "Atirar/shoot/B0 | Mirar/aim/R/fica/esq1");
+    ve("os nomes do fliperama", diz(le(fl, true, "", botao("a", "", "1+2", ""), botao("b", "", "6", ""), botao("c", "", "Coin", ""), botao("d", "", "START", "")), fl), "a//1 + 20 | b//61 | c//COIN1 | d//START1");
+    ve("um fliperama de quatro botões", diz(le(fl, false, "", botao("a", "", "4", ""), botao("b", "", "5", "")), fl), "a//40");
     Plan golpe = le(s, false, "", botao("Soco", "punch", "Y", ""), botao("Bola", "fire", "DOWN, DOWN+FORWARD, FORWARD+Y", "\"mode\":\"sequence\""), botao("Rajada", "shoot", "B", "\"mode\":\"turbo\""));
     ve("um golpe em sequência e um turbo", diz(golpe, s), "Soco/punch/Y0 | Bola/fire/↓  ↘  → + Y1 | Rajada/shoot/B »1");
     ve("o golpe para os dois lados, e o turbo", golpe.chains().size(), 3);
@@ -87,11 +88,9 @@ public final class Planos {
     ve("o turbo é rápido", golpe.chains().get(2).way + " " + golpe.chains().get(2).pace, Combo.AGAIN + " 0");
     ve("seis botões do Mega", diz(le(md, true, "", botao("Chute", "kick", "C", ""), botao("Soco", "punch", "X", "")), md), "Chute/kick/C0 | Soco/punch/X1");
     ve("três botões do Mega", diz(le(md, false, "", botao("Chute", "kick", "C", ""), botao("Soco", "punch", "X", "")), md), "Chute/kick/C0");
-    ve("o Atari", diz(le(Machine.ATARI, false, "", botao("Atirar", "shoot", "FIRE", ""), botao("Começar", "play", "RESET", "")), Machine.ATARI), "Atirar/shoot/●0 | Começar/play/RESET1");
     ve("a cor", Integer.toHexString(le(s, false, "\"color\":\"#203040\"", botao("a", "", "B", "")).color), "ff78b4f0");
     ve("uma cor sem cor", Integer.toHexString(le(s, false, "\"color\":\"#808080\"", botao("a", "", "B", "")).color), "fff2f5f9");
     ve("uma cor que não é", le(s, false, "\"color\":\"azul\"", botao("a", "", "B", "")).color, Plan.PLAIN);
-    ve("a alavanca de verdade, só no PlayStation", le(ps, false, "\"analog\":true", botao("a", "", "CROSS", "")).analog + " " + le(s, false, "\"analog\":true", botao("a", "", "B", "")).analog, "true false");
     ve("só quatro lados", le(s, false, "\"stick\":\"4\"", botao("a", "", "B", "")).four, true);
     // Um jogo de luta: duas fileiras iguais, na ordem em que vieram.
     String[] luta = {botao("Leve", "punch", "Y", "\"strength\":1"), botao("Médio", "punch", "X", "\"strength\":2,\"reach\":\"main\""), botao("Forte", "punch", "L", "\"strength\":3"), botao("Chute leve", "kick", "B", "\"strength\":1,\"reach\":\"far\""), botao("Chute médio", "kick", "A", "\"strength\":2"), botao("Chute forte", "kick", "R", "\"strength\":3"), botao("Agarrar", "grab", "Y+B", ""), botao("Pausar", "pause", "START", "\"strength\":9")};
@@ -113,10 +112,10 @@ public final class Planos {
     p = le(s, false, "", botao("a", "", "Y", "\"hand\":\"left\""), botao("b", "", "B", "\"hand\":\"left\""), botao("c", "", "A", "\"hand\":\"left\""), botao("d", "", "X", "\"hand\":\"left\""), botao("e", "", "L", "\"hand\":\"left\""));
     ve("tudo na mão esquerda", diz(p, s), "a//Y0 | e//L1 | b//B/esq1 | c//A/esq1 | d//X/esq1");
     // O que se guarda volta igual.
-    for (Plan x : new Plan[] {golpe, briga, p, le(ps, false, "\"known\":\"partly\",\"full_push\":\"SQUARE\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"analog\":true,\"stick\":\"4\"", botao("Mirar", "aim", "R1+L2", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "CROSS", ""))}) {
-      Machine m = x == golpe || x == briga || x == p ? s : ps;
+    for (Plan x : new Plan[] {golpe, briga, p, le(fl, true, "\"known\":\"partly\",\"full_push\":\"3\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"stick\":\"4\"", botao("Mirar", "aim", "5+6", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "1", ""))}) {
+      Machine m = x == golpe || x == briga || x == p ? s : fl;
       JSONObject w = new JSONObject(x.write(m).toString());
-      Plan y = Plan.read(w, m, false);
+      Plan y = Plan.read(w, m, m == fl);
       ve("guardar e voltar", y.write(m).toString(), x.write(m).toString());
       ve("guardar e voltar, os botões", diz(y, m), diz(x, m));
     }
@@ -135,7 +134,7 @@ public final class Planos {
     }
     // Milhares de respostas sorteadas: nenhuma derruba, e nenhuma passa do que cabe.
     Random z = new Random(7);
-    String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "R2", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "FIRE", "SQUARE", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
+    String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "3", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "COIN", "4", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
     List<String> sinais = new ArrayList<>(Signs.names());
     for (int i = 0; i < 30000; i++) {
       Machine m = Machine.values()[z.nextInt(Machine.values().length)];
@@ -164,9 +163,9 @@ public final class Planos {
   private static void pedido(String pasta) throws Exception {
     Files.createDirectories(Paths.get(pasta));
     for (Machine m : Machine.values()) {
-      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90, m == Machine.NES ? Walk.STICK : m.disc() ? Walk.BOTH : Walk.CROSS);
-      Oracle.answer = "Aqui está: {\"game\":\"\",\"known\":\"no\",\"buttons\":[{\"label\":\"Pular\",\"press\":\"" + Plan.name(m.face(false)[0]) + "\",\"sign\":\"jump\"}]} pronto";
-      Oracle.refuses = m == Machine.NES ? 1 : 0;
+      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90, m == Machine.MAME ? Walk.STICK : m == Machine.GBA ? Walk.BOTH : Walk.CROSS);
+      Oracle.answer = "Aqui está: {\"game\":\"\",\"known\":\"no\",\"buttons\":[{\"label\":\"Pular\",\"press\":\"" + m.face(false)[0].name + "\",\"sign\":\"jump\"}]} pronto";
+      Oracle.refuses = m == Machine.MAME ? 1 : 0;
       Plan p = Sage.ask(null, g, null, m == Machine.SNES ? "um botão para \"fugir\"" : "");
       ve("a resposta com palavras em volta", p.deeds.get(0).label + " " + p.known + " " + p.game, "Pular 0 O \"Jogo\"");
       JSONObject b = Oracle.asked;
@@ -175,19 +174,19 @@ public final class Planos {
       String t = c.getJSONObject(1).getString("text");
       Files.write(Paths.get(pasta, m.id + ".txt"), t.getBytes("UTF-8"));
       Files.write(Paths.get(pasta, m.id + ".json"), b.toString().getBytes("UTF-8"));
-      ve("a forma da resposta", b.optJSONObject("output_config") != null, m != Machine.NES);
-      for (Machine.Knob k : Plan.knobs(m, m == Machine.MD)) certo("os botões do console", t.contains(Plan.name(k)), m + " " + k.name);
+      ve("a forma da resposta", b.optJSONObject("output_config") != null, m != Machine.MAME);
+      for (Machine.Knob k : Plan.knobs(m, m == Machine.MD)) certo("os botões do console", t.contains(k.name), m + " " + k.name);
       for (String n : Signs.names()) certo("os desenhos", t.contains(n), n);
       certo("as medidas do Tab 3", t.contains("Samsung Galaxy Tab 3 7.0") && t.contains("154 x 90 mm") && t.contains("17 mm") && t.contains("17 mm away") && t.contains("29 mm away"), t);
-      certo("com o que ele anda", t.contains("never leaves the cross (d-pad), which") == (m != Machine.NES && !m.disc()) && t.contains("never leaves the stick, which") == (m == Machine.NES) && t.contains("never leaves the cross (d-pad) or the stick, which") == m.disc(), t);
+      certo("com o que ele anda", t.contains("never leaves the cross (d-pad), which") == (m == Machine.SNES || m == Machine.MD) && t.contains("never leaves the stick, which") == (m == Machine.MAME) && t.contains("never leaves the cross (d-pad) or the stick, which") == (m == Machine.GBA), t);
       certo("o que ele pediu", t.contains("um botão para 'fugir'") == (m == Machine.SNES), t);
-      if (m == Machine.NES) continue;
+      if (m == Machine.MAME) continue;
       JSONObject f = b.getJSONObject("output_config").getJSONObject("format").getJSONObject("schema");
       fechada(f, "raiz");
     }
     Oracle.answer = "não sei";
     try {
-      Sage.ask(null, new Sage.Game(Machine.NES, false, "x", "", null, 200, 120, Walk.CROSS), null, "");
+      Sage.ask(null, new Sage.Game(Machine.MD, false, "x", "", null, 200, 120, Walk.CROSS), null, "");
       ve("uma resposta que não serve", "passou", "ia-vazia");
     } catch (java.io.IOException e) {
       ve("uma resposta que não serve", e.getMessage(), "ia-vazia");

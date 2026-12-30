@@ -38,15 +38,15 @@ final class Board {
   private static byte[] all;
   private static int[] lines;
 
-  /** Where the list is. It is only read when someone asks for the first name. */
+  /** Where the list is: said as the app begins. It is only read when someone asks for the first name. */
   static void from(AssetManager a) {
     assets = a;
   }
 
   private static synchronized boolean ready() {
     if (all != null) return all.length > 0;
-    all = new byte[0];
     if (assets == null) return false;
+    all = new byte[0];
     try (InputStream in = assets.open("capas/placas.txt")) {
       ByteArrayOutputStream o = new ByteArrayOutputStream(300000);
       byte[] b = new byte[1 << 16];
@@ -123,7 +123,7 @@ final class Board {
   /** Its name for people: without what tells one version from another. */
   String called() {
     // Twice: some have one inside of the other, as in "(World[Q] set 1)".
-    String in = "\\s*[(\\[][^()\\[\\]]*[)\\]]", s = title.replaceAll(in, "").replaceAll(in, "").trim();
+    String in = "\\s*[(\\[][^()\\[\\]]*[)\\]]", s = title.replaceAll(in, "").replaceAll(in, "").replaceAll("\\)+$", "").trim();
     // Two names, the one of Japan and the one of the others: the first is enough, unless it is only a piece of one.
     int cut = s.indexOf(" / ");
     if (cut > 3) s = s.substring(0, cut);

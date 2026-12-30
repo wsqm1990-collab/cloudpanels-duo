@@ -88,7 +88,7 @@ int main(int argc, char **argv) {
     struct rusage u;
     folder = argv[3];
     clock_gettime(CLOCK_MONOTONIC, &a);
-    r = !strcmp(argv[1], "ecm") ? pack_ecm(s, argv[3], going, &stop) : pack_out(s, where, going, &stop);
+    r = pack_out(s, where, going, &stop);
     clock_gettime(CLOCK_MONOTONIC, &b);
     getrusage(RUSAGE_SELF, &u);
     printf("%s%s%s\t%.2f s\t%ld KB\n", why[r], r ? ": " : "", r ? pack_said() : "", (b.tv_sec - a.tv_sec) + (b.tv_nsec - a.tv_nsec) / 1e9, u.ru_maxrss);

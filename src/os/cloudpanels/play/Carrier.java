@@ -187,7 +187,7 @@ final class Carrier {
         return goes(c);
       };
       try (Box b = Box.open(new File(wait, Zips.clean(i.files().get(0).name)))) {
-        got.addAll(Zips.cartridges(b, home, going, l.size));
+        got.addAll(Zips.cartridges(b, Box.bare(i.name), home, going, l.size));
       }
       Games.wipe(wait);
       return got;

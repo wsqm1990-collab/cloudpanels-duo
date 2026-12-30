@@ -43,8 +43,9 @@ def sala():
     espera('Desenhar', exato=True)
     toca('Todos os jogos', exato=True, depois=1.2)
     espera('Adicionar jogos')
-    if acha('CONTINUE JOGANDO') is None and acha('16 bits') is None:  # Ele lembra a prateleira em que estava.
+    if acha('Ver tudo', exato=True) is None:  # Ele lembra a prateleira em que estava.
         toca('Voltar', exato=True, depois=1)
+        espera('Ver tudo', exato=True)
 
 
 def topo():

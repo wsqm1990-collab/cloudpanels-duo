@@ -37,6 +37,8 @@ final class Game {
     // A board is the same with a file more or less in its box.
     id = hash(machine.id + "/" + name.toLowerCase(Locale.US) + (machine == Machine.MAME ? "" : "/" + size));
     Board b = machine == Machine.MAME ? Board.of(name) : null;
+    // "game.sfc", inside of "Chrono Trigger (USA).7z": it is the box that says which one it is.
+    if (inner != null && Covers.poor(Box.bare(name))) name = path.substring(path.lastIndexOf('/') + 1);
     title = b != null ? b.called() : Covers.pretty(name);
   }
 

@@ -238,7 +238,7 @@ final class Maker {
     for (int w : new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH}) {
       if (w != Walk.CROSS) k.gap(l, 10);
       boolean both = Walk.both(w), on = both ? Walk.both(now) : now == w;
-      int v = both && (on ? Walk.leads(now) : p.analog) ? w | Walk.STICK_FIRST : w;
+      int v = both && on && Walk.leads(now) ? w | Walk.STICK_FIRST : w;
       k.add(l, new Ways.Tile(s, v, on, p, () -> {
         if (now == v) return;
         Walk.choose(s.p, s.id, v);
@@ -426,7 +426,7 @@ final class Maker {
         p.setShader(new RadialGradient(w * .5f, h * .4f, w * .62f, Skin.fade(s.m.color, .55f), 0x00000000, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
-        Bitmap g = Scene.photo(s.getAssets(), s.m);
+        Bitmap g = Scenery.photo(s.getAssets(), s.m);
         if (g != null) {
           float z = Math.min(w * .9f / g.getWidth(), h * .72f / g.getHeight()), gw = g.getWidth() * z, gh = g.getHeight() * z, at = (h - 26 * u) / 2;
           c.drawBitmap(g, null, new RectF((w - gw) / 2, at - gh / 2, (w + gw) / 2, at + gh / 2), p);

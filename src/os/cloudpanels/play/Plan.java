@@ -88,8 +88,6 @@ final class Plan {
   /** What the stick also holds when it is pushed all the way, and what that does. */
   int far;
   String farther = "";
-  /** The game wants the stick of the PlayStation, and not the cross. */
-  boolean analog;
   /** Two rows of equal ones, as in the arcades, and not one large with the others around it: where all of them are used the same. */
   boolean rows;
   /** So many in the two rows; and around them, no more than so many. */
@@ -144,18 +142,6 @@ final class Plan {
 
   // ---- What it presses, in words ----------------------------------------------------------------------------
 
-  /** The name of a button for who does not have the drawing of it: the ones that the AI may use, and no other. */
-  static String name(Machine.Knob k) {
-    switch (k.name) {
-      case "□": return "SQUARE";
-      case "✕": return "CROSS";
-      case "○": return "CIRCLE";
-      case "△": return "TRIANGLE";
-      case "●": return "FIRE";
-      default: return k.name;
-    }
-  }
-
   static List<Machine.Knob> knobs(Machine m, boolean six) {
     List<Machine.Knob> l = new ArrayList<>();
     for (Machine.Knob[] k : new Machine.Knob[][] {m.face(six), m.shoulders(), m.middle(six)}) Collections.addAll(l, k);
@@ -171,7 +157,7 @@ final class Plan {
       case "FORWARD": return AHEAD;
       case "BACK": return BEHIND;
     }
-    for (Machine.Knob k : knobs(m, six)) if (name(k).equals(s) || k.name.equals(s)) return 1 << k.bit;
+    for (Machine.Knob k : knobs(m, six)) if (k.name.equals(s)) return 1 << k.bit;
     return 0;
   }
 
@@ -181,7 +167,7 @@ final class Plan {
     for (String step : s.toUpperCase(Locale.US).split(",")) {
       int bits = 0;
       for (String one : step.split("\\+")) {
-        String t = one.trim().replaceAll("[^A-Z0-9□✕○△●]", "");
+        String t = one.trim().replaceAll("[^A-Z0-9]", "");
         if (t.isEmpty()) continue;
         int b = bit(m, six, t);
         if (b == 0) return new ArrayList<>();
@@ -204,7 +190,7 @@ final class Plan {
         }
       for (Machine.Knob k : knobs(m, six))
         if ((b & 1 << k.bit) != 0) {
-          s.append(plus).append(name(k));
+          s.append(plus).append(k.name);
           plus = "+";
         }
     }
@@ -234,7 +220,6 @@ final class Plan {
     p.known = "no".equals(k) ? NOTHING : "partly".equals(k) ? SOME : WELL;
     p.color = color(o.optString("color"));
     p.four = "4".equals(o.optString("stick").trim());
-    p.analog = false; // Of when there was a console with a stick.
     p.rows = "rows".equals(o.optString("arrangement"));
     List<Integer> f = steps(m, six, o.optString("full_push"));
     if (f.size() == 1 && (f.get(0) & (AHEAD | BEHIND | 15 << Machine.UP)) == 0) {
@@ -273,7 +258,7 @@ final class Plan {
     int left = 0;
     for (Deed d : deeds) if (d.left && ++left > 3) d.left = false; // The thumb of the stick has enough to do.
     int in = 0;
-    if (rows) for (Deed d : deeds) if (!d.left && d.reach < 2) d.reach = ++in <= ROWS ? 1 : 2;
+    if (rows) for (Deed d : deeds) if (d.reach < 2) d.reach = d.left || ++in <= ROWS ? 1 : 2; // In rows nobody is the main one.
     rows &= in > 3;
     if (rows) {
       // In the order in which they came, the row above first; and what is not of them, or does not fit, around them.
@@ -361,7 +346,7 @@ final class Plan {
         a.put(new JSONObject().put("label", d.label).put("does", d.about).put("sign", d.sign).put("press", written(m, six, d.steps))
             .put("mode", d.way == Combo.AGAIN ? "turbo" : d.stays ? "toggle" : d.steps.size() > 1 ? "sequence" : "hold").put("reach", d.reach == 0 ? "main" : d.reach == 1 ? "near" : "far").put("hand", d.left ? "left" : "right").put("strength", d.strength));
       return new JSONObject().put("game", game).put("known", known == NOTHING ? "no" : known == SOME ? "partly" : "yes").put("color", String.format("#%06x", color & 0xffffff))
-          .put("arrangement", rows ? "rows" : "thumb").put("stick", four ? "4" : "8").put("analog", analog).put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
+          .put("arrangement", rows ? "rows" : "thumb").put("stick", four ? "4" : "8").put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
     } catch (JSONException never) {
       throw new IllegalStateException(never);
     }

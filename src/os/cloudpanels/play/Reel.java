@@ -320,7 +320,7 @@ final class Reel {
     Scene s = assets == null ? null : Scene.of(assets, Scene.which(WAS[n], false, false, false));
     if (s == null) return null;
     toy.draw(30 + n * 57, 60, n % 3, false, n * 11);
-    return Scene.round(Scene.half(assets, s, toy.b, "", strong), s.high / 2, 20);
+    return Scenery.round(Scenery.half(assets, s, toy.b, "", strong), s.high / 2, 20);
   }
 
   /** Each console comes to the middle, and the tablet that it was turned into comes after it. */
@@ -328,7 +328,7 @@ final class Reel {
     for (int i = 0; i < 8; i++)
       if (parts[i] == null) {
         // One in each picture: a slow tablet does not stop for all of them.
-        parts[i] = i < 4 ? (assets == null ? null : Scene.photo(assets, WAS[i])) : was(i - 4);
+        parts[i] = i < 4 ? (assets == null ? null : Scenery.photo(assets, WAS[i])) : was(i - 4);
         if (parts[i] == null) parts[i] = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
         break;
       }
@@ -366,7 +366,7 @@ final class Reel {
     for (int i = 0; i < 2; i++) {
       s[i] = assets == null ? null : Scene.of(assets, Scene.which(Machine.SNES, i == 1, false, false));
       if (s[i] == null) return;
-      if (parts[i] == null) parts[i] = Scene.round(Scene.half(assets, s[i], null, "", strong), s[i].high / 2, 20);
+      if (parts[i] == null) parts[i] = Scenery.round(Scenery.half(assets, s[i], null, "", strong), s[i].high / 2, 20);
       if (parts[i] == null) return;
     }
     // Upright, a turn, lying down, and the turn back.

@@ -21,8 +21,8 @@ final class Zips {
     return s.isEmpty() ? "_" : s;
   }
 
-  /** The cartridges of a box, out of it, each one to the folder of its console. */
-  static List<Game> cartridges(Box b, File home, Going going, long all) throws IOException {
+  /** The cartridges of a box, out of it, each one to the folder of its console. title: what the box is called, for the ones whose own name says nothing, such as "game.sfc". */
+  static List<Game> cartridges(Box b, String title, File home, Going going, long all) throws IOException {
     Map<Box.One, File> to = new LinkedHashMap<>();
     Map<File, Machine> of = new LinkedHashMap<>();
     for (Box.One o : Peek.cartridges(b)) {
@@ -30,7 +30,9 @@ final class Zips {
       if (m == null) continue;
       File dir = new File(home, m.id);
       dir.mkdirs();
-      File f = free(dir, clean(name(o.name)), o.size, of.keySet());
+      String n = name(o.name);
+      if (Covers.poor(Box.bare(n))) n = title + "." + Machine.ending(n);
+      File f = free(dir, clean(n), o.size, of.keySet());
       of.put(f, m);
       if (f.length() != o.size) to.put(o, f);
     }

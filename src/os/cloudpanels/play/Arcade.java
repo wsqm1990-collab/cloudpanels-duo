@@ -185,6 +185,7 @@ public final class Arcade extends Activity {
     all.removeAllViews();
     places.clear();
     list = null;
+    door = "";
     land = k.land();
     all.setBackgroundColor(0xff0a1018);
     LinearLayout l = k.col();

@@ -167,22 +167,6 @@ final class Glass {
 
   private static void write(Canvas c, String s, float x, float y, float wide, float size, Typeface face, int ink, boolean down, Paint p) {
     if (s.isEmpty()) return;
-    String icon = s.equals("□") ? "square" : s.equals("✕") ? "cross" : s.equals("○") ? "circle" : s.equals("△") ? "triangle" : null;
-    if (icon != null) {
-      float k = size * 1.05f / 24;
-      p.setColor(ink);
-      p.setStyle(Paint.Style.STROKE);
-      p.setStrokeWidth(2.7f);
-      p.setStrokeCap(Paint.Cap.ROUND);
-      p.setStrokeJoin(Paint.Join.ROUND);
-      c.save();
-      c.translate(x - 12 * k, y - 12 * k);
-      c.scale(k, k);
-      c.drawPath(Ink.icon(icon), p);
-      c.restore();
-      p.setStyle(Paint.Style.FILL);
-      return;
-    }
     p.setTypeface(face);
     p.setTextSize(size);
     float w = p.measureText(s);

@@ -22,6 +22,11 @@ public final class Hint {
 
   private Hint() {}
 
+  /** As the app begins, in each of its parts: where it is written which boards there were in the arcades. */
+  public static void from(android.content.res.AssetManager a) {
+    Board.from(a);
+  }
+
   private static Set<String> set(String s) {
     return new HashSet<>(Arrays.asList(s.split(" ")));
   }

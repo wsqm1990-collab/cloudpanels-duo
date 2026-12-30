@@ -27,6 +27,8 @@ final class Pad extends View {
   /** What the fingers feel. Null: nothing. */
   Feel feel;
   Layout layout;
+  /** What is seen of the console, when it is as it was. */
+  Scenery art;
   Skin skin;
   /** How the ones that float are painted. */
   private Glass air = new Glass(Plan.PLAIN);
@@ -218,7 +220,7 @@ final class Pad extends View {
     if (two == null) pics.put(b, two = new Bitmap[2]);
     int i = pressed ? 1 : 0;
     if (two[i] != null) return two[i];
-    if (b.part != null) return two[i] = layout.scene.picture(b.part, pressed, layout.times * u());
+    if (b.part != null) return two[i] = art.picture(b.part, pressed, layout.times * u());
     float w = b.size * u(), h = b.high() * u();
     int more = pressed ? Math.round(2 * Skin.GLOW * u()) + 4 : 12; // The light goes out of it.
     int side = Math.max(2, Math.round(w)) + more, tall = Math.max(2, Math.round(h)) + more;
@@ -332,9 +334,9 @@ final class Pad extends View {
 
   /** The console as it was. What does not move is one picture, with the hole for the game; and over it, each thing that is pressed. */
   private void was(Canvas c) {
-    Bitmap b = layout.scene.body();
+    if (art == null) return;
+    Bitmap b = art.body;
     float k = layout.times * u(), x = layout.left * u(), y = layout.above * u();
-    if (b == null) return;
     p.setAlpha(255);
     if (x > .5f || y > .5f) {
       // On a screen of another shape, what is left at the sides is dark.
@@ -352,7 +354,7 @@ final class Pad extends View {
       if (q.kind == Layout.STICK) {
         RectF o = place(q);
         // It leans less than the thumb goes: the shaft of a real one is short.
-        layout.scene.lever(c, q.part, o.centerX(), o.centerY(), kx * .46f, ky * .46f, k, p);
+        art.lever(c, q.part, o.centerX(), o.centerY(), kx * .46f, ky * .46f, k, p);
         continue;
       }
       Bitmap o = q.kind == Layout.CROSS ? crossed(q, cross, true) : picture(q, down.contains(q));
@@ -426,7 +428,7 @@ final class Pad extends View {
       crossSize = w;
       crossLook = look;
     }
-    if (crosses[held] == null && make && b.part != null) crosses[held] = layout.scene.cross(b.part, held, layout.times * u());
+    if (crosses[held] == null && make && b.part != null) crosses[held] = art.cross(b.part, held, layout.times * u());
     if (crosses[held] == null && make) {
       int side = Math.round(w) + (held == 0 ? 8 : Math.round(2 * Skin.GLOW * u()) + 4);
       Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);

@@ -39,7 +39,6 @@ public final class Games {
   private Games(Context c) {
     app = c.getApplicationContext();
     Box.room = app.getCacheDir();
-    Board.from(app.getAssets());
     disk.execute(this::load);
   }
 

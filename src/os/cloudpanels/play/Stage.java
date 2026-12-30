@@ -106,7 +106,6 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     super.onCreate(b);
     again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
     Signs.from(getAssets());
-    Board.from(getAssets());
     os.cloudpanels.brisa.Pens.icons();
     Signs.his(Sticker.folder(this));
     Intent i = getIntent();
@@ -190,7 +189,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     l.setClickable(true);
     ImageView photo = new ImageView(this);
     disk.execute(() -> {
-      Bitmap b = Scene.photo(getAssets(), m);
+      Bitmap b = Scenery.photo(getAssets(), m);
       main.post(() -> photo.setImageBitmap(b));
     });
     boolean land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
@@ -702,14 +701,13 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** Whether the console is as it was, and what is around the picture is here: with another tablet position, or another controller, it is another one. */
   private boolean era(boolean land, boolean tall) {
     String want = look == Plan.ERA ? Scene.which(m, land, six, tall) : "";
-    if (scene != null && !scene.name.equals(want)) {
-      scene.drop();
+    if (scene == null || !scene.name.equals(want)) {
+      // The one before goes first: there is no room for two of them.
+      pad.art = null;
       scene = null;
-    }
-    if (want.isEmpty()) return false;
-    if (scene == null) {
-      Scene s = Scene.of(getAssets(), want);
-      if (s != null && s.load(getAssets(), title, Ink.impact(this))) scene = s;
+      if (want.isEmpty()) return false;
+      pad.art = Scenery.load(getAssets(), Scene.of(getAssets(), want), title, Ink.impact(this));
+      if (pad.art != null) scene = pad.art.scene;
     }
     return scene != null;
   }
