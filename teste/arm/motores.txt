@@ -1,0 +1,28 @@
+== mame pacman.zip
+MAME 2003-Plus cloude: 60.6061 quadros/s, som a 48000, proporção 0.750, momento 153497, bateria 0
+  a última imagem: 0ccc8fd2
+  600 quadros de 224x288 em 1.21 s (2.02 ms cada, pior 21.95), volume 2176, som seco 0 vezes
+  salvar e voltar: igual
+  voltar no tempo: 199 momentos guardados, 199 iguais (4.74 ms por momento, com o jogo)
+codigo 0
+== mame pacman.zip
+MAME 2003-Plus cloude: 60.6061 quadros/s, som a 48000, proporção 0.750, momento 153541, bateria 0
+  a última imagem: 0ccc8fd2
+  600 quadros de 224x288 em 1.09 s (1.81 ms cada, pior 31.42), volume 2176, som seco 0 vezes
+  salvar e voltar: igual
+  voltar no tempo: 199 momentos guardados, 199 iguais (10.55 ms por momento, com o jogo)
+codigo 0
+== mame blockout.zip
+MAME 2003-Plus cloude: 60.0000 quadros/s, som a 48000, proporção 1.333, momento 757430, bateria 0
+  a última imagem: a0343f75
+  600 quadros de 320x240 em 3.02 s (5.03 ms cada, pior 42.85), volume 0, som seco 0 vezes
+  salvar e voltar: igual
+  voltar no tempo: 199 momentos guardados, 199 iguais (26.71 ms por momento, com o jogo)
+codigo 0
+== mame blockout.zip
+MAME 2003-Plus cloude: 60.0000 quadros/s, som a 48000, proporção 1.333, momento 757604, bateria 0
+  a última imagem: a0343f75
+  600 quadros de 320x240 em 1.99 s (3.32 ms cada, pior 18.40), volume 0, som seco 0 vezes
+  salvar e voltar: igual
+  voltar no tempo: 199 momentos guardados, 199 iguais (15.47 ms por momento, com o jogo)
+codigo 0
