@@ -1,0 +1,80 @@
+D/dalvikvm( 1556): GC_CONCURRENT freed 952K, 50% free 5964K/11736K, paused 1ms+1ms, total 20ms
+D/dalvikvm( 1556): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1740): GC_CONCURRENT freed 477K, 17% free 3265K/3892K, paused 0ms+0ms, total 3ms
+D/dalvikvm( 1740): GC_CONCURRENT freed 355K, 15% free 3309K/3892K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 811K, 50% free 5935K/11736K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 746K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 6ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 1K, 68% free 2727K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 25.649MB for 24102412-byte allocation
+D/dalvikvm( 2147): GC_FOR_ALLOC freed <1K, 18% free 26264K/32028K, paused 1ms, total 1ms
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 18% free 26264K/32028K, paused 1ms+0ms, total 1ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+0ms, total 7ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 45K, 18% free 26264K/32028K, paused 0ms, total 0ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 31.395MB for 6025612-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed 0K, 16% free 32149K/37916K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+1ms, total 7ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1556): GC_CONCURRENT freed 685K, 50% free 5886K/11736K, paused 1ms+1ms, total 6ms
+D/skia    ( 2147): --- decoder->decode returned false
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 29532K, 51% free 4198K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 15.592MB for 12051212-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 22% free 15967K/20260K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 13927K, 76% free 2048K/8488K, paused 0ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 13.492MB for 12051212-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 32% free 13816K/20260K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 11781K, 76% free 2048K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 11.853MB for 10332012-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 35% free 12138K/18580K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 10099K, 76% free 2048K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 7.746MB for 6025612-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 7% free 7932K/8488K, paused 0ms+0ms, total 0ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 6286K, 76% free 2048K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 4.873MB for 3012812-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 42% free 4990K/8488K, paused 0ms+1ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 2949K, 76% free 2048K/8488K, paused 0ms, total 0ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 4.461MB for 2582012-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 47% free 4569K/8488K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 2147): GC_EXPLICIT freed 4398K, 76% free 2048K/8488K, paused 0ms+1ms, total 1ms
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->buildTileIndex returned false
+D/dalvikvm( 2147): GC_EXPLICIT freed 171K, 74% free 2224K/8488K, paused 0ms+0ms, total 1ms
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->decode returned false
+D/skia    ( 2147): --- decoder->buildTileIndex returned false
+D/dalvikvm( 2147): GC_EXPLICIT freed 347K, 75% free 2125K/8488K, paused 0ms+0ms, total 0ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 78K, 73% free 2337K/8488K, paused 0ms, total 0ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 8.029MB for 6025612-byte allocation
+D/dalvikvm( 2147): GC_FOR_ALLOC freed <1K, 43% free 8222K/14376K, paused 1ms, total 1ms
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 43% free 8222K/14376K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_CONCURRENT freed 7467K, 69% free 2705K/8488K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 36K, 69% free 2705K/8488K, paused 0ms, total 0ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 5.514MB for 3012812-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 34% free 5647K/8488K, paused 1ms+0ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 3604K, 76% free 2048K/8488K, paused 1ms, total 1ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 4.873MB for 3012812-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 42% free 4990K/8488K, paused 0ms+1ms, total 1ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 2949K, 76% free 2048K/8488K, paused 0ms, total 0ms
+I/dalvikvm-heap( 2147): Grow heap (frag case) to 4.461MB for 2582012-byte allocation
+D/dalvikvm( 2147): GC_CONCURRENT freed <1K, 47% free 4569K/8488K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 2147): GC_FOR_ALLOC freed 4003K, 76% free 2048K/8488K, paused 1ms, total 1ms
+D/dalvikvm( 2147): GC_EXPLICIT freed 1745K, 76% free 2048K/8488K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2147): Shutting down VM
+D/dalvikvm( 2147): GC_CONCURRENT freed 1475K, 48% free 572K/1100K, paused 1ms+0ms, total 1ms

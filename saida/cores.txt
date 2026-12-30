@@ -1,0 +1,247 @@
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+01-base420         565 /1           1400x2152  cor  42.4    27 ms
+01-base420         565 /2            700x1076  cor  44.5    18 ms
+01-base420         565 /4             350x538  cor  50.3    14 ms
+01-base420         565 /2 usado      700x1076  cor  36.9    21 ms
+01-base420         8888 /2           700x1076  cor  36.0    21 ms
+Baseline Mode
+01-base420 índice 9 ms
+01-base420         parte0 /1        1400x1076  cor  37.4    20 ms
+01-base420         parte1 /1        1000x1291  cor  35.0    26 ms
+01-base420         parte2 /1         700x1076  cor  23.0    14 ms   <<<<
+01-base420         parte0 /2          700x538  cor  37.9    11 ms
+01-base420         parte1 /2          500x645  cor  35.2    11 ms
+01-base420         parte2 /2          350x538  cor  23.2     6 ms   <<<<
+02-base444         565 /1           1400x2152  cor  36.8    44 ms
+02-base444         565 /2            700x1076  cor  36.8    23 ms
+02-base444         565 /4             350x538  cor  36.2    17 ms
+02-base444         565 /2 usado      700x1076  cor  36.8    23 ms
+02-base444         8888 /2           700x1076  cor  35.9    27 ms
+Baseline Mode
+02-base444 índice 9 ms
+02-base444         parte0 /1        1400x1076  cor  37.7    23 ms
+02-base444         parte1 /1        1000x1291  cor  35.1    28 ms
+02-base444         parte2 /1         700x1076  cor  23.3    16 ms   <<<<
+02-base444         parte0 /2          700x538  cor  37.7    13 ms
+02-base444         parte1 /2          500x645  cor  35.3    13 ms
+02-base444         parte2 /2          350x538  cor  23.0     7 ms   <<<<
+03-base422         565 /1           1400x2152  cor  36.7    33 ms
+03-base422         565 /2            700x1076  cor  36.6    18 ms
+03-base422         565 /4             350x538  cor  35.8    14 ms
+03-base422         565 /2 usado      700x1076  cor  36.6    19 ms
+03-base422         8888 /2           700x1076  cor  35.7    20 ms
+Baseline Mode
+03-base422 índice 9 ms
+03-base422         parte0 /1        1400x1076  cor  37.6    20 ms
+03-base422         parte1 /1        1000x1291  cor  35.1    26 ms
+03-base422         parte2 /1         700x1076  cor  23.1    15 ms   <<<<
+03-base422         parte0 /2          700x538  cor  37.4    11 ms
+03-base422         parte1 /2          500x645  cor  35.0    12 ms
+03-base422         parte2 /2          350x538  cor  22.9     7 ms   <<<<
+04-base440         565 /1           1400x2152  cor  36.7    45 ms
+04-base440         565 /2            700x1076  cor  36.6    21 ms
+04-base440         565 /4             350x538  cor  35.8    15 ms
+04-base440         565 /2 usado      700x1076  cor  36.6    22 ms
+04-base440         8888 /2           700x1076  cor  35.7    23 ms
+Baseline Mode
+04-base440 índice 9 ms
+04-base440         parte0 /1        1400x1076  cor  37.5    26 ms
+04-base440         parte1 /1        1000x1291  cor  35.1    31 ms
+04-base440         parte2 /1         700x1076  cor  23.1    20 ms   <<<<
+04-base440         parte0 /2          700x538  cor  37.5    11 ms
+04-base440         parte1 /2          500x645  cor  35.0    12 ms
+04-base440         parte2 /2          350x538  cor  23.1     7 ms   <<<<
+05-prog420         565 /1           1400x2152  cor  36.6    43 ms
+05-prog420         565 /2            700x1076  cor  36.9    36 ms
+05-prog420         565 /4             350x538  cor  36.3    30 ms
+05-prog420         565 /2 usado      700x1076  cor  36.9    35 ms
+05-prog420         8888 /2           700x1076  cor  36.0    38 ms
+Progressive Mode
+Corrupt JPEG data: 37228 extraneous bytes before marker 0xc4
+05-prog420 parte: java.io.IOException: Image failed to decode using JPEG decoder
+06-prog444         565 /1           1400x2152  cor  36.8    72 ms
+06-prog444         565 /2            700x1076  cor  36.8    51 ms
+06-prog444         565 /4             350x538  cor  36.2    45 ms
+06-prog444         565 /2 usado      700x1076  cor  36.8    51 ms
+06-prog444         8888 /2           700x1076  cor  35.9    53 ms
+Progressive Mode
+Corrupt JPEG data: 55624 extraneous bytes before marker 0xc4
+06-prog444 índice 41 ms
+Inconsistent progression sequence for component 0 coefficient 0
+06-prog444         parte0 /1        1400x1076  cor  37.7    37 ms
+Inconsistent progression sequence for component 0 coefficient 1
+06-prog444         parte1 /1        1000x1291  cor  35.2    44 ms
+Inconsistent progression sequence for component 0 coefficient 1
+06-prog444         parte2 /1         700x1076  cor  23.3    24 ms   <<<<
+Inconsistent progression sequence for component 0 coefficient 1
+06-prog444         parte0 /2          700x538  cor  37.7    29 ms
+Inconsistent progression sequence for component 0 coefficient 1
+06-prog444         parte1 /2          500x645  cor  35.2    31 ms
+Inconsistent progression sequence for component 0 coefficient 1
+06-prog444         parte2 /2          350x538  cor  23.1    17 ms   <<<<
+07-prog422         565 /1           1400x2152  cor  36.7    53 ms
+07-prog422         565 /2            700x1076  cor  36.6    40 ms
+07-prog422         565 /4             350x538  cor  35.8    35 ms
+07-prog422         565 /2 usado      700x1076  cor  36.6    40 ms
+07-prog422         8888 /2           700x1076  cor  35.7    46 ms
+Progressive Mode
+Corrupt JPEG data: 43433 extraneous bytes before marker 0xc4
+07-prog422 índice 33 ms
+Inconsistent progression sequence for component 0 coefficient 0
+07-prog422         parte0 /1        1400x1076  cor  37.6    30 ms
+Inconsistent progression sequence for component 0 coefficient 1
+07-prog422         parte1 /1        1000x1291  cor  35.1    43 ms
+Inconsistent progression sequence for component 0 coefficient 1
+07-prog422         parte2 /1         700x1076  cor  23.1    25 ms   <<<<
+Inconsistent progression sequence for component 0 coefficient 1
+07-prog422         parte0 /2          700x538  cor  37.4    24 ms
+Inconsistent progression sequence for component 0 coefficient 1
+07-prog422         parte1 /2          500x645  cor  35.1    28 ms
+Inconsistent progression sequence for component 0 coefficient 1
+07-prog422         parte2 /2          350x538  cor  22.7    18 ms   <<<<
+08-solto420        565 /1           1400x2152  cor  36.6    30 ms
+08-solto420        565 /2            700x1076  cor  36.9    31 ms
+08-solto420        565 /4             350x538  cor  36.3    23 ms
+08-solto420        565 /2 usado      700x1076  cor  36.9    22 ms
+08-solto420        8888 /2           700x1076  cor  36.0    22 ms
+Baseline Mode
+08-solto420 índice 6 ms
+08-solto420        parte0 /1        1400x1076  cor 212.2    11 ms
+08-solto420        parte1 /1        1000x1291  cor 208.7    19 ms
+08-solto420        parte2 /1         700x1076  cor 200.6    12 ms
+08-solto420        parte0 /2          700x538  cor 209.1     6 ms
+08-solto420        parte1 /2          500x645  cor 208.4     7 ms
+08-solto420        parte2 /2          350x538  cor 200.7     4 ms
+09-yprimeiro       565 /1           1400x2152  cor  36.6    42 ms
+09-yprimeiro       565 /2            700x1076  cor  36.9    52 ms
+09-yprimeiro       565 /4             350x538  cor  36.3    43 ms
+09-yprimeiro       565 /2 usado      700x1076  cor  36.9    51 ms
+09-yprimeiro       8888 /2           700x1076  cor  36.0    55 ms
+Progressive Mode
+Corrupt JPEG data: 24056 extraneous bytes before marker 0xc4
+09-yprimeiro índice 40 ms
+Inconsistent progression sequence for component 0 coefficient 0
+09-yprimeiro       parte0 /1        1400x1076  cor   0.6    43 ms   <<<<
+09-yprimeiro       parte1 /1        1000x1291  cor  42.8    64 ms
+Corrupt JPEG data: premature end of data segment
+09-yprimeiro       parte2 /1         700x1076  cor  33.4    38 ms
+09-yprimeiro       parte0 /2          700x538  cor  48.2    42 ms
+09-yprimeiro       parte1 /2          500x645  cor  43.2    38 ms
+Corrupt JPEG data: premature end of data segment
+09-yprimeiro       parte2 /2          350x538  cor  34.0    20 ms
+10-reinicio        565 /1           1400x2152  cor  36.6    26 ms
+10-reinicio        565 /2            700x1076  cor  36.9    18 ms
+10-reinicio        565 /4             350x538  cor  36.3    13 ms
+10-reinicio        565 /2 usado      700x1076  cor  36.9    25 ms
+10-reinicio        8888 /2           700x1076  cor  36.0    21 ms
+Baseline Mode
+10-reinicio índice 7 ms
+10-reinicio        parte0 /1        1400x1076  cor  37.4    19 ms
+10-reinicio        parte1 /1        1000x1291  cor  35.0    25 ms
+10-reinicio        parte2 /1         700x1076  cor  23.0    14 ms   <<<<
+10-reinicio        parte0 /2          700x538  cor  37.9    10 ms
+10-reinicio        parte1 /2          500x645  cor  35.3    11 ms
+10-reinicio        parte2 /2          350x538  cor  23.1     6 ms   <<<<
+11-rgb             565 /1           1400x2152  cor  36.8    39 ms
+11-rgb             565 /2            700x1076  cor  36.8    27 ms
+11-rgb             565 /4             350x538  cor  36.2    23 ms
+11-rgb             565 /2 usado      700x1076  cor  36.8    27 ms
+11-rgb             8888 /2           700x1076  cor  35.9    29 ms
+Baseline Mode
+11-rgb índice 14 ms
+11-rgb             parte0 /1        1400x1076  cor  37.7    26 ms
+11-rgb             parte1 /1        1000x1291  cor  35.3    31 ms
+11-rgb             parte2 /1         700x1076  cor  23.2    16 ms   <<<<
+11-rgb             parte0 /2          700x538  cor  37.8    17 ms
+11-rgb             parte1 /2          500x645  cor  35.2    17 ms
+11-rgb             parte2 /2          350x538  cor  23.2     8 ms   <<<<
+12-base411         565 /1           1400x2152  cor  36.4    45 ms
+12-base411         565 /2            700x1076  cor  36.0    19 ms
+12-base411         565 /4             350x538  cor  35.0    13 ms
+12-base411         565 /2 usado      700x1076  cor  36.0    19 ms
+12-base411         8888 /2           700x1076  cor  35.2    22 ms
+Baseline Mode
+12-base411 índice 9 ms
+12-base411         parte0 /1        1400x1076  cor  37.3    21 ms
+12-base411         parte1 /1        1000x1291  cor  34.8    29 ms
+12-base411         parte2 /1         700x1076  cor  23.0    18 ms   <<<<
+12-base411         parte0 /2          700x538  cor  36.8    11 ms
+12-base411         parte1 /2          500x645  cor  34.5    15 ms
+12-base411         parte2 /2          350x538  cor  22.6     8 ms   <<<<
+13-cmyk            565 /1           1400x2152  cor  36.7    60 ms
+13-cmyk            565 /2            700x1076  cor  36.8    31 ms
+13-cmyk            565 /4             350x538  cor  36.2    24 ms
+13-cmyk            565 /2 usado      700x1076  cor  36.8    32 ms
+13-cmyk            8888 /2           700x1076  cor  35.9    34 ms
+Baseline Mode
+13-cmyk índice 12 ms
+13-cmyk            parte0 /1        1400x1076  cor  37.7    32 ms
+13-cmyk            parte1 /1        1000x1291  cor  35.1    38 ms
+13-cmyk            parte2 /1         700x1076  cor  23.2    20 ms   <<<<
+13-cmyk            parte0 /2          700x538  cor  37.8    18 ms
+13-cmyk            parte1 /2          500x645  cor  35.3    18 ms
+13-cmyk            parte2 /2          350x538  cor  23.1     9 ms   <<<<
+16-grande420       565 /1           2800x4304  cor  36.7    79 ms
+16-grande420       565 /2           1400x2152  cor  36.9    52 ms
+16-grande420       565 /4            700x1076  cor  36.8    32 ms
+16-grande420       565 /2 usado          nada  cor  -1.0     0 ms   <<<<
+16-grande420       8888 /2          1400x2152  cor  36.0    56 ms
+Baseline Mode
+16-grande420 índice 12 ms
+16-grande420       parte0 /1        2800x2152  cor  37.7    56 ms
+16-grande420       parte1 /1        2000x2583  cor  35.1    83 ms
+16-grande420       parte2 /1        1400x2152  cor  23.2    48 ms   <<<<
+16-grande420       parte0 /2        1400x1076  cor  37.9    27 ms
+16-grande420       parte1 /2        1000x1291  cor  35.3    32 ms
+16-grande420       parte2 /2         700x1076  cor  23.2    17 ms   <<<<
+17-grandeprog      565 /1           2800x4304  cor  36.7   196 ms
+17-grandeprog      565 /2           1400x2152  cor  36.9   153 ms
+17-grandeprog      565 /4            700x1076  cor  36.8   131 ms
+17-grandeprog      565 /2 usado          nada  cor  -1.0   114 ms   <<<<
+17-grandeprog      8888 /2          1400x2152  cor  36.0   163 ms
+Progressive Mode
+Corrupt JPEG data: 101948 extraneous bytes before marker 0xc4
+17-grandeprog índice 72 ms
+Inconsistent progression sequence for component 0 coefficient 0
+17-grandeprog      parte0 /1        2800x2152  cor  37.7    81 ms
+Inconsistent progression sequence for component 0 coefficient 1
+17-grandeprog      parte1 /1        2000x2583  cor  35.1   114 ms
+Inconsistent progression sequence for component 0 coefficient 1
+17-grandeprog      parte2 /1        1400x2152  cor  23.2    60 ms   <<<<
+Inconsistent progression sequence for component 0 coefficient 1
+17-grandeprog      parte0 /2        1400x1076  cor  37.9    53 ms
+Inconsistent progression sequence for component 0 coefficient 1
+17-grandeprog      parte1 /2        1000x1291  cor  35.3    65 ms
+Inconsistent progression sequence for component 0 coefficient 1
+17-grandeprog      parte2 /2         700x1076  cor  23.1    33 ms   <<<<
+18-progcortado     565 /1                nada  cor  -1.0     8 ms   <<<<
+18-progcortado     565 /2                nada  cor  -1.0     8 ms   <<<<
+18-progcortado     565 /4                nada  cor  -1.0     8 ms   <<<<
+18-progcortado     565 /2 usado          nada  cor  -1.0     9 ms   <<<<
+18-progcortado     8888 /2               nada  cor  -1.0     7 ms   <<<<
+Progressive Mode
+Corrupt JPEG data: 37228 extraneous bytes before marker 0xc4
+18-progcortado parte: java.io.IOException: Image failed to decode using JPEG decoder
+19-ycortado        565 /1                nada  cor  -1.0     6 ms   <<<<
+19-ycortado        565 /2                nada  cor  -1.0     6 ms   <<<<
+19-ycortado        565 /4                nada  cor  -1.0     6 ms   <<<<
+19-ycortado        565 /2 usado          nada  cor  -1.0     5 ms   <<<<
+19-ycortado        8888 /2               nada  cor  -1.0     6 ms   <<<<
+Progressive Mode
+Corrupt JPEG data: 24056 extraneous bytes before marker 0xc4
+19-ycortado parte: java.io.IOException: Image failed to decode using JPEG decoder
+20-cinza           565 /1           1400x2152  cor   0.8    16 ms
+20-cinza           565 /2            700x1076  cor   0.8     9 ms
+20-cinza           565 /4             350x538  cor   0.8     8 ms
+20-cinza           565 /2 usado      700x1076  cor   0.8     9 ms
+20-cinza           8888 /2           700x1076  cor   0.0    11 ms
+Baseline Mode
+20-cinza índice 5 ms
+20-cinza           parte0 /1        1400x1076  cor   0.6     9 ms
+20-cinza           parte1 /1        1000x1291  cor   0.8    17 ms
+20-cinza           parte2 /1         700x1076  cor   1.1     9 ms
+20-cinza           parte0 /2          700x538  cor   0.6     6 ms
+20-cinza           parte1 /2          500x645  cor   0.9     7 ms
+20-cinza           parte2 /2          350x538  cor   1.1     4 ms
+saiu 0
