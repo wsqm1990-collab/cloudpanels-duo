@@ -9,6 +9,7 @@ PARTES = {
     'atualizar': 'atualizar',
     'escrita': 'escrita,peso',
     'novo': 'gestos,caneta,capas',
+    'leitura': 'leitura',
     'tranca': 'tranca',
     'idioma': 'idioma',
     'jogos': 'jogos',
@@ -18,10 +19,10 @@ PARTES = {
     'nuvem': 'nuvem',
     'ia': 'ia',
 }
-DE = {i: ['teste', 'desenho', 'escrita', 'novo', 'tranca', 'jogos', 'bateria', 'toque', 'caixas', 'nuvem', 'ia'] for i in ('en', 'pt', 'es', 'fr', 'it', 'de')}
+DE = {i: ['teste', 'desenho', 'escrita', 'novo', 'tranca', 'jogos', 'bateria', 'toque', 'caixas', 'nuvem', 'ia', 'leitura'] for i in ('en', 'pt', 'es', 'fr', 'it', 'de')}
 DE['pt'] += ['atualizar', 'idioma']
 pedidos = re.findall(r'\[(en|pt|es|fr|it|de)(?::([a-z,]+))?\]', sys.argv[1]) or [(i, '') for i in DE]
 # Os mais demorados primeiro, em todos os idiomas: há um limite de quantos correm ao mesmo tempo.
-ORDEM = ['teste', 'tranca', 'desenho', 'escrita', 'jogos', 'bateria', 'toque', 'caixas', 'nuvem', 'ia', 'novo', 'atualizar', 'idioma']
+ORDEM = ['teste', 'tranca', 'desenho', 'escrita', 'jogos', 'bateria', 'toque', 'caixas', 'nuvem', 'ia', 'novo', 'leitura', 'atualizar', 'idioma']
 todos = sorted(((i, p) for i, q in pedidos for p in (q.split(',') if q else DE[i])), key=lambda x: ORDEM.index(x[1]))
 print(json.dumps({'include': [{'idioma': i, 'parte': p, 'so': PARTES[p]} for i, p in todos]}))

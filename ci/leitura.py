@@ -165,10 +165,15 @@ def passos(passo):
             ponto(512, 300, 1)
         q = folha()
         assert q['h'] * q['z'] > 1200, f'não ficou da largura da tela: {q}'
-        while q['first'] > 1:
+        # Voltando, ele chega pelo fim de cada página; avançando, pelo alto: é do alto da segunda que isto começa.
+        while q['first'] > 0:
             ponto(20, 300, 1.2)
             q = folha()
+        while q['first'] < 1:
+            ponto(1004, 300, 1.2)
+            q = folha()
         n = q['first']
+        assert abs(q['cy'] - q['h'] * q['z'] / 2) < 3, f'a página não começou no alto: {q}'
         nitida()
         foto('largura')
         # Do alto até o fim, com o dedo; e mais um pouco.
@@ -225,3 +230,23 @@ def passos(passo):
         m, n = ImageStat.Stat(a).mean, ImageStat.Stat(b).mean
         assert abs(n[0] - m[0]) < 8 and n[2] < m[2] * .75, f'a luz não esquentou: de {m} para {n}'
         return f'azul de {m[2]:.0f} para {n[2]:.0f}'
+
+    @passo('leitura: quem já estava aqui fica sabendo do que mudou', 'leitura')
+    def _():
+        fecha()
+        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
+        x = sh(f'cat {f}')
+        assert '<int name="novidade" value="180"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="180"', '<int name="novidade" value="170"'))
+        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
+        sh(f'cat /data/local/tmp/prefs.xml > {f}')
+        abre()
+        espera('Novo: tudo vai junto com o seu dedo', 15, exato=True)
+        time.sleep(1.1)
+        foto('novidade-dedo')
+        toca('Depois', exato=True, depois=1)
+        fecha()
+        abre()
+        time.sleep(3)
+        assert not acha('Novo: '), textos()[:12]
+        fecha()

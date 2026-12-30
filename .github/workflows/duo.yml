@@ -96,6 +96,8 @@ jobs:
             so: 'escrita,peso'
           - parte: novo
             so: 'gestos,caneta,capas'
+          - parte: leitura
+            so: 'leitura,ritmo'
           - parte: tranca
             so: 'tranca'
           - parte: idioma
