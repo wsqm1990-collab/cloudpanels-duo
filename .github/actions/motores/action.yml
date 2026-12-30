@@ -3,7 +3,7 @@ description: Os motores de motores/lista.txt, já montados para o tablet e para 
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v4
+    - uses: actions/cache/restore@v4
       id: guardados
       with:
         path: |
@@ -17,5 +17,15 @@ runs:
       run: |
         { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > /tmp/apt-motores.log 2>&1 || { tail -5 /tmp/apt-motores.log; exit 1; }
         time bash motores/monta.sh
+    # Já agora, e não no fim do trabalho: o do fliperama demora, e um ensaio que falha não pode fazer montar tudo outra vez.
+    - if: steps.guardados.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          out-motores/armeabi-v7a
+          out-motores/x86
+          out-motores/licencas
+          out-motores/CLOUDE_OS_motores_fontes.tar.xz
+        key: ${{ steps.guardados.outputs.cache-primary-key }}
     - shell: bash
       run: ls -l out-motores out-motores/*/ | grep -v '^total'

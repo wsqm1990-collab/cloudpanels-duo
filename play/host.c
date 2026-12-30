@@ -11,12 +11,12 @@
 #endif
 
 #define MOSTW 1024
-#define MOSTH 512
+#define MOSTH 1024
 
 Facts facts;
 uint16_t *picture;
 volatile unsigned picture_no;
-volatile uint32_t pads[4], point, leaning;
+volatile uint32_t pads[4], point;
 
 static struct {
   void *lib;
@@ -41,7 +41,6 @@ static struct {
   void (*unload_game)(void);
   void *(*get_memory_data)(unsigned);
   size_t (*get_memory_size)(unsigned);
-  int (*cloude_analog)(int); /* Only the PlayStation: see motores/pcsx.patch. */
 } core;
 
 typedef struct {
@@ -56,14 +55,8 @@ static int kind = RETRO_PIXEL_FORMAT_0RGB1555, drawing = 1, hush;
 static retro_audio_buffer_status_callback_t late;
 static void *rom;
 static uint32_t pressed[4];
-/* The drawer of the discs, when the console has one; and the disc to begin with. */
-static struct retro_disk_control_ext_callback drawer;
-static unsigned first;
-static char first_path[1024];
-/* How much the game shakes the controller now, of each of its two motors; whether the PlayStation has the one that shakes, that also has two
-   sticks; and whether the cross moves the left one. */
+/* How much the game shakes the controller now, of each of its two motors. */
 static uint16_t motor[2];
-static int dual, stick;
 
 /* The choices of an engine: what the app wants comes before what the engine suggests. */
 static void option(const char *key, const char *value, int mine) {
@@ -83,25 +76,7 @@ static void option(const char *key, const char *value, int mine) {
   changed = 1;
 }
 
-/* The controller of the first player. */
-static void hand(void) { core.set_controller_port_device(0, dual ? RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1) : RETRO_DEVICE_JOYPAD); }
-
-void host_option(const char *key, const char *value) {
-  int yes = !strcmp(value, "enabled");
-  /* These two are not of the engine. */
-  if (!strcmp(key, "host_stick")) {
-    stick = yes;
-    return;
-  }
-  if (strcmp(key, "host_dualshock")) {
-    option(key, value, 1);
-    return;
-  }
-  if (yes == dual) return;
-  dual = yes;
-  motor[0] = motor[1] = 0;
-  if (core.open) hand();
-}
+void host_option(const char *key, const char *value) { option(key, value, 1); }
 
 /* The oldest way: "What it is; first|second|third", where the first is the usual one. */
 static void old_option(const char *key, const char *text) {
@@ -205,14 +180,6 @@ static bool world(unsigned cmd, void *d) {
       facts.rate = a->timing.sample_rate;
       return true;
     }
-    case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION: *(unsigned *) d = 1; return true;
-    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE:
-      memset(&drawer, 0, sizeof drawer);
-      if (d) memcpy(&drawer, d, sizeof(struct retro_disk_control_callback));
-      return true;
-    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE:
-      if (d) drawer = *(const struct retro_disk_control_ext_callback *) d;
-      return true;
     case RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK: late = d ? ((const struct retro_audio_buffer_status_callback *) d)->callback : NULL; return true;
     case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE: *(int *) d = (drawing ? 1 : 0) | (hush ? 0 : 2); return true;
     case RETRO_ENVIRONMENT_SET_MINIMUM_AUDIO_LATENCY:
@@ -269,14 +236,6 @@ static int16_t held(unsigned port, unsigned device, unsigned index, unsigned id)
   uint32_t now = pressed[port];
   switch (device & RETRO_DEVICE_MASK) {
     case RETRO_DEVICE_JOYPAD: return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) now : (int16_t) (now >> id & 1);
-    case RETRO_DEVICE_ANALOG:
-      /* The sticks of the first controller, on the screen or in the hands, little by little; and, if he wants it, the cross as the left one,
-         all at once. */
-      if (port || index > RETRO_DEVICE_INDEX_ANALOG_RIGHT || id > RETRO_DEVICE_ID_ANALOG_Y) return 0;
-      int lean = (int8_t) (leaning >> (index * 2 + id) * 8);
-      if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || !stick || leaning & 0xffff) return (int16_t) (lean * 258);
-      if (id == RETRO_DEVICE_ID_ANALOG_X) return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_RIGHT & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_LEFT & 1)) * 32767);
-      return (int16_t) (((int) (now >> RETRO_DEVICE_ID_JOYPAD_DOWN & 1) - (int) (now >> RETRO_DEVICE_ID_JOYPAD_UP & 1)) * 32767);
     case RETRO_DEVICE_POINTER: {
       uint32_t p = point;
       if (index || !(p & 1)) return 0;
@@ -310,14 +269,12 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   F(init); F(deinit); F(get_system_info); F(get_system_av_info); F(set_controller_port_device); F(reset); F(run);
   F(serialize_size); F(serialize); F(unserialize); F(load_game); F(unload_game); F(get_memory_data); F(get_memory_size);
 #undef F
-  find(&core.cloude_analog, "retro_cloude_analog");
   if (!ok) {
     host_close();
     return 1;
   }
   kind = RETRO_PIXEL_FORMAT_0RGB1555;
   late = NULL;
-  memset(&drawer, 0, sizeof drawer);
   facts = (Facts) {60, 48000, 4 / 3.f, 0, 0};
   struct retro_system_info si = {0};
   core.get_system_info(&si);
@@ -330,7 +287,6 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   core.set_input_state(held);
   core.init();
   core.loaded = 1;
-  if (first && drawer.set_initial_image) drawer.set_initial_image(first, first_path);
   struct retro_game_info g = {game, NULL, 0, NULL};
   FILE *f = fopen(game, "rb");
   long n = 0;
@@ -370,8 +326,7 @@ int host_open(const char *engine, const char *game, const char *sys, const char 
   measure(&a.geometry);
   if (a.timing.fps > 1) facts.fps = a.timing.fps;
   if (a.timing.sample_rate > 1000) facts.rate = a.timing.sample_rate;
-  hand();
-  core.set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
+  for (unsigned i = 0; i < 2; i++) core.set_controller_port_device(i, RETRO_DEVICE_JOYPAD);
   return 0;
 }
 
@@ -385,29 +340,10 @@ void host_close(void) {
   rom = NULL;
 }
 
-void host_first(int i, const char *path) {
-  first = i > 0 ? (unsigned) i : 0;
-  snprintf(first_path, sizeof first_path, "%s", path);
-}
-
-int host_discs(int *now) {
-  int n = core.open && drawer.get_num_images ? (int) drawer.get_num_images() : 0;
-  *now = n && drawer.get_image_index ? (int) drawer.get_image_index() : 0;
-  return n;
-}
-
-int host_disc(int i) {
-  if (!core.open || !drawer.set_eject_state || !drawer.set_image_index) return 0;
-  int ok = drawer.set_eject_state(true) && drawer.set_image_index((unsigned) i);
-  return drawer.set_eject_state(false) && ok;
-}
-
 void host_reset(void) {
   motor[0] = motor[1] = 0;
   if (core.open) core.reset();
 }
-
-int host_analog(int want) { return core.open && core.cloude_analog ? core.cloude_analog(want) : 0; }
 
 int host_shake(void) {
   /* The light one is only on or off, and is felt less. */

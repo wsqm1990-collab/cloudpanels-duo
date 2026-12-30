@@ -110,7 +110,7 @@ def _():
     time.sleep(10)
     foto('arm-estante')
     ruins, tempos = [], []
-    for nome, motor in (('2048 2600', 'atari'), ('Data Storm', 'master'), ('Horizontal Shooter', 'super'), ('Miniplanets', 'mega'), ('Ralph 4', 'nes'), ('Shock Lobster', 'gb'), ('The Hat Chooses the Wizard', 'gba')):
+    for nome, motor in (('Horizontal Shooter', 'super'), ('Miniplanets', 'mega'), ('The Hat Chooses the Wizard', 'gba')):
         p = acha_rolando(nome, 6, exato=True)
         t = time.time()
         ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 4)
@@ -138,57 +138,48 @@ def _():
     return ', '.join(tempos)
 
 
-@mao.passo('ARM: um disco de PlayStation')
+@mao.passo('ARM: dois jogos de fliperama, e um cartucho dentro de um .7z')
 def _():
-    """Este motor traduz o programa do disco para o processador do tablet enquanto joga: só um ARM mostra se ele acerta."""
-    from jogos import discos, quadrado, topo
-    discos()
+    """O motor do fliperama tem os processadores das máquinas escritos na língua do tablet: só um ARM mostra se eles acertam."""
+    from PIL import Image
+    aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
     novo = sh('getprop ro.build.version.sdk').strip() != '19'
     d = f'/sdcard/Android/data/{PKG}/files/Jogos/Ensaio'
     sh(f'mkdir -p {d}')
-    # Guardado do jeito mais apertado, para a biblioteca que abre os arquivos trabalhar toda: num .7z, e sem o que se refaz (.ecm).
-    aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-    for c in ([f'{aqui}/tests/pack/ecm.py', 'disco', '/tmp/ps1/misto.bin', '6', '/tmp/ps1/ensaio.bin'], [f'{aqui}/tests/pack/ecm.py', 'aperta', '/tmp/ps1/misto.bin', '/tmp/ps1/misto.ecm'],
-              [f'{aqui}/tests/pack/sete.py', '/tmp/ps1/Ensaio.7z', 'lzma2', '16', '/tmp/ps1/ensaio.cue=ensaio.cue', '/tmp/ps1/misto.ecm=ensaio.bin.ecm'],
-              [f'{aqui}/tests/pack/rar.py', '/tmp/ps1/Bolso.rar', f'{aqui}/assets/jogos/shock-lobster.gb=Lagosta Brava (World).gb']):
-        subprocess.run([sys.executable, *c], check=True)
-    for x in ('Ensaio.7z', 'Bolso.rar'):
-        adb('push', f'/tmp/ps1/{x}', f'{d}/{x}', timeout=600)
+    for c in ([f'{aqui}/tests/jogos/fliperama.py', '/tmp/flip'], [f'{aqui}/tests/pack/sete.py', '/tmp/flip/Torre.7z', 'lzma2', '16', f'{aqui}/assets/jogos/old-towers.md=Torre Alta (World).md']):
+        subprocess.run([sys.executable, *c], check=True, stdout=subprocess.DEVNULL)
+    for x in ('blockout.zip', 'pacman.zip', 'puckman.zip', 'Torre.7z'):
+        adb('push', f'/tmp/flip/{x}', f'{d}/{x}', timeout=600)
     if novo:
         sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE')
     fecha()
     intenta('os.cloudpanels.play.Arcade')
     toca('Adicionar jogos', S, exato=True, depois=6)
     toca('Procurar no tablet e no cartão', S, exato=True, depois=10)
-    try:
-        espera('Adicionar jogos', S)
-        acha_rolando('Lagosta Brava', 6, exato=True)
-        topo()
-        p = acha_rolando('Ensaio', 6, exato=True)
+    r = []
+    for maquina, nome in (('Fliperama', 'Block Out'), ('Fliperama', 'Pac-Man'), ('Mega Drive', 'Torre Alta')):
+        fecha()
+        prefere('jogos', lugar={'Fliperama': 'mame', 'Mega Drive': 'md'}[maquina])
+        intenta('os.cloudpanels.play.Arcade')
+        p = espera(nome, S, exato=True)
         t = time.time()
-        ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 4)
+        ponto(p[0], p[1] - 80, 4)
         while True:
             raiz = tela()
-            if acha('Controle: direcional', raiz) and not acha('Ensaio', raiz, exato=True):
+            if acha('Controle: ', raiz) and not acha(nome, raiz, exato=True):
                 break
             assert not acha('O jogo fechou sozinho', raiz) and not acha('Este jogo não abriu', raiz) and not acha('Este arquivo não abre', raiz) and time.time() < t + 2 * S, textos()[:12]
             time.sleep(2)
-        n = time.time() - t
-        time.sleep(15)
-        foto('arm-jogo-ps1')
-        a = quadrado()
-        sh('input swipe 215 793 215 793 700', timeout=120)  # O lado direito do direcional.
-        time.sleep(2)
-        foto('arm-jogo-ps1-andou')
-        b = quadrado()
-        assert b > a + 10, f'o direcional não fez nada: {a} {b}'
-        assert 'sinal' not in sh(f'cat /data/data/{PKG}/files/jogos/queda.txt'), 'o motor caiu'
-        return f'abriu em {n:.0f} s, e o quadrado foi de {a} a {b}'
-    except AssertionError as e:
-        # Um Android novo traduz o ARM por conta própria, e nem sempre o que é escrito na hora. O tablet não faz isso.
-        if not novo:
-            raise
-        return f'não vale para o tablet: {e}'
+        r.append(f'{nome} abriu em {time.time() - t:.0f} s')
+        time.sleep(20)
+        im = Image.open(foto('arm-jogo-' + nome.split()[0].lower())).convert('RGB').crop((100, 120, 500, 420))
+        n = len(im.resize((100, 75), Image.NEAREST).getcolors(1 << 20) or [])
+        assert n > 3, f'{nome}: {n} cores'
+        assert [l for l in sh('ps').split('\n') if l.strip().endswith(PKG + ':jogo')], f'{nome}: o jogo não está mais aberto'
+        tecla(4, 6)
+        toca('Sair do jogo', S, exato=True, depois=8)
+    assert 'sinal' not in sh(f'cat /data/data/{PKG}/files/jogos/queda.txt'), 'o motor caiu'
+    return ', '.join(r)
 
 
 @mao.passo('ARM: a segurança das conexões')

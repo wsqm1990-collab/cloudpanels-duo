@@ -1,31 +1,25 @@
 #!/usr/bin/env python3
-"""Jogar: a estante, os jogos livres nos seis motores, os botões na tela e o controle de verdade, o menu, salvar, voltar no
-tempo, girar, o que vem do cartão e do MEGA, a tranca, e o que acontece quando um motor cai."""
+"""Jogar: a estante, os jogos livres nos motores, os botões na tela e o controle de verdade, o menu, salvar, voltar no tempo,
+girar, o que vem do cartão e do MEGA, a tranca, e o que acontece quando um motor cai. Como cada videogame era: ci/retro.py."""
 from PIL import Image, ImageChops
 import mao
 from mao import *
+from retro import CENAS, LIVRES, fliperamas, lado, topo
 from tranca import digita, acesa
 
-LIVRES = ['2048 2600', 'Data Storm', "Dragon's Castle", 'Horizontal Shooter', 'Miniplanets', 'Old Towers', 'Ralph 4', 'Renegade Rush', 'Shock Lobster', 'Super Tilt Bro', 'The Hat Chooses the Wizard', 'Tobu Tobu Girl Deluxe']
 CASA = f'/data/data/{PKG}/files/jogos'
 SD = '/sdcard'
 
 
-def estante():
-    """Na estante, no alto, com todos."""
+def estante(qual='tudo'):
+    """Numa prateleira, no alto: a de todos os jogos, 'sala', ou a de um videogame pelo nome dele no app."""
     fecha()
     sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
+    prefere('jogos', licao=True, aula=2, lugar=qual)
     abre()
     espera('Desenhar', exato=True)
     toca('Todos os jogos', exato=True, depois=1.2)
     espera('Adicionar jogos')
-
-
-def topo():
-    for _ in range(4):
-        sh('input swipe 300 330 300 900 160')
-        time.sleep(.25)
-    time.sleep(.5)
 
 
 def processo(fim=':jogo'):
@@ -113,7 +107,7 @@ def sai():
     assert not processo(), 'o processo do jogo continuou'
 
 
-def lugar(nome, jogo='gb'):
+def lugar(nome, jogo='md'):
     """Onde está, na tela, o combo com este nome (ou o que não tem nome): o app guarda o lugar quando o botão nasce."""
     import html
     p = {k: html.unescape(v) for k, v in re.findall(r'<string name="([^"]+)">([^<]*)</string>', sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml'))}
@@ -181,64 +175,23 @@ def aberturas():
     return [x for x in arquivos(f'{CASA}/capas') if not x.endswith('-caixa.jpg')]
 
 
-def quadrado():
-    """Onde está, de lado a lado, o quadrado amarelo do disco de ensaio, que obedece ao controle."""
-    im = agora().crop((16, 320, 584, 440))
-    p = im.load()
-    xs = [x for y in range(0, im.height, 3) for x in range(0, im.width, 3) if p[x, y][0] > 200 and p[x, y][1] > 200 and p[x, y][2] < 90]
-    assert xs, 'o quadrado não está na tela'
-    return sum(xs) // len(xs)
+def estilo(nome):
+    """No jogo: o controle 'Como era', 'Do CLOUDE OS' ou 'Só o jogo'."""
+    pausa()
+    toca('Controle', exato=True, depois=.8)
+    p = acha_rolando(nome, exato=True)
+    ponto(p[0], p[1], 1)
+    tecla(4, .6)
+    toca('Continuar', exato=True, depois=1)
+    return jogando()
 
 
-def discos():
-    """O disco de PlayStation que é feito aqui."""
-    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'jogos', 'ps1.py'), '/tmp/ps1'], check=True, stdout=subprocess.DEVNULL)
+PE = CENAS['md3-pe']
 
 
-def no_disco(im=None):
-    """No disco que ouve o analógico (tests/jogos/ps1.py, anda): onde estão o quadrado azul, que é o analógico, e o amarelo, que é o
-    direcional, nos pontos do videogame; e se a luz do ANALOG está acesa. O tablet está em pé."""
-    im = (agora() if im is None else im).crop((16, 34, 584, 460)).resize((320, 240), Image.NEAREST)
-    p = im.load()
-
-    def meio(cor, onde=(0, 0, 320, 240)):
-        q = [(x, y) for y in range(onde[1], onde[3]) for x in range(onde[0], onde[2]) if cor(*p[x, y])]
-        # O triângulo passa por estas cores num ponto ou noutro: só vale onde há muitos juntos.
-        q = [(x, y) for x, y in q if all(cor(*p[min(319, max(0, x + a)), min(239, max(0, y + b))]) for a, b in ((-3, 0), (3, 0), (0, -3), (0, 3)))]
-        return (sum(x for x, _ in q) // len(q), sum(y for _, y in q) // len(q)) if q else None
-
-    return meio(lambda r, g, b: r < 70 and g > 190 and b > 190), meio(lambda r, g, b: r > 190 and g > 190 and b < 70), bool(meio(lambda r, g, b: r > 170 and g < 90 and b < 90, (292, 0, 320, 24)))
-
-
-def anda_no_disco(analogico, raio, direcional, metade):
-    """O analógico em (x, y), com este raio, e o direcional: pouco é pouco, tudo é tudo, e um não mexe no que é do outro."""
-    def empurrando(de, para):
-        dedos((0, 'D', 0, [(0, *de, 16)]), (60, 'M', 0, [(0, *para, 16)]))
-        time.sleep(.5)
-        im = agora()
-        r = no_disco(im)
-        dedos((0, 'U', 0, [(0, *para, 16)]))
-        return r
-
-    (ax, ay), (dx, dy) = analogico, direcional
-    time.sleep(6.5)  # O aviso de que este jogo usa o analógico, uma vez só, fica por cima da luz.
-    solto = no_disco()
-    pouco = empurrando(analogico, (ax + round(raio * .25), ay))
-    foto('disco-analogico-pouco')
-    muito = empurrando(analogico, (ax + round(raio * .45), ay))
-    tudo = empurrando(analogico, (ax + raio, ay))
-    baixo = empurrando(analogico, (ax, ay + raio))
-    volta = no_disco()
-    segura_em(dx + round(metade * .6), dy, 300)
-    andou = no_disco()
-    r = f'azul: solto {solto[0]}, pouco {pouco[0]}, muito {muito[0]}, tudo {tudo[0]}, para baixo {baixo[0]}; amarelo {solto[1]}, e com o direcional {andou[1]}'
-    assert solto[2] and pouco[2], 'a luz do ANALOG não acendeu: ' + r
-    assert abs(solto[0][0] - 167) < 4 and abs(solto[0][1] - 122) < 4 and abs(volta[0][0] - 167) < 4, 'solto, é no meio: ' + r
-    assert solto[0][0] + 25 < pouco[0][0] < muito[0][0] - 25 and muito[0][0] < tudo[0][0] - 10 and tudo[0][0] > 285, 'pouco é pouco, tudo é tudo: ' + r
-    assert baixo[0][1] > 205 and abs(baixo[0][0] - 167) < 6, 'para baixo: ' + r
-    assert solto[1] == muito[1] == tudo[1] == volta[1], 'o analógico mexeu no que é do direcional: ' + r
-    assert andou[1] != solto[1] and abs(andou[0][0] - 167) < 4, 'o direcional: ' + r
-    return r
+def corpo_md(qual):
+    """Um lado do direcional do Mega Drive, no controle do CLOUDE OS, em pé."""
+    return {'cima': (150, 707), 'baixo': (150, 797), 'esq': (105, 752), 'dir': (195, 752)}[qual]
 
 
 def passos(passo):
@@ -248,7 +201,7 @@ def passos(passo):
         time.sleep(2)
         foto('inicio-com-jogar')
         toca('Jogar', exato=True, depois=1.5)
-        espera('Os videogames da sua infância')
+        espera('Os videogames como eram')
         time.sleep(2)
         for i in range(5):
             foto(f'jogar-licao-{i + 1}')
@@ -263,7 +216,7 @@ def passos(passo):
         t += textos()
         falta = [x for x in LIVRES if x not in t]
         assert not falta, f'faltam na estante: {falta}'
-        assert len(aberturas()) == 12, arquivos(f'{CASA}/capas')
+        assert len(aberturas()) == len(LIVRES), arquivos(f'{CASA}/capas')
         foto('jogar-estante-embaixo')
 
     @passo('jogar: um cartucho de Mega Drive abre, e os botões da tela mandam nele', 'jogos')
@@ -273,23 +226,24 @@ def passos(passo):
         time.sleep(3)
         a = agora()
         foto('jogo-mega-em-pe')
-        segura_em(300, 938, 200)
+        segura_em(*PE['m1'], 200)
         time.sleep(1)
         assert muda(a, agora()) > .1, 'o START não fez nada'
         time.sleep(4)
         a = agora()
-        segura_em(195, 752, 900)  # O lado direito do direcional.
+        segura_em(*lado('md3-pe', 'dir'), 900)
         b = agora()
         foto('jogo-mega-andando')
         assert muda(a, b) > .02, 'o direcional não fez nada'
         # Dois dedos: o direcional e um botão ao mesmo tempo, e o dedo que escorrega de um botão para o outro.
-        dedos((0, 'D', 0, [(0, 195, 752, 16)]), (120, 'P', 1, [(0, 195, 752, 16), (1, 360, 790, 16)]), (400, 'M', 0, [(0, 195, 752, 16), (1, 448, 754, 16)]), (800, 'L', 1, [(0, 195, 752, 16), (1, 448, 754, 16)]), (900, 'U', 0, [(0, 195, 752, 16)]))
+        um, dois, tres = (0, *lado('md3-pe', 'dir'), 16), (1, *PE['k0'], 16), (1, *PE['k1'], 16)
+        dedos((0, 'D', 0, [um]), (120, 'P', 1, [um, dois]), (400, 'M', 0, [um, tres]), (800, 'L', 1, [um, tres]), (900, 'U', 0, [um]))
 
     @passo('jogar: o menu de pausa e as páginas dele', 'jogos')
     def _():
         pausa()
         foto('menu-primeiro')
-        for nome, ver in (('Imagem', 'O jeito da imagem'), ('Controle', 'Estilo dos botões'), ('Velocidade', 'Voltar no tempo'), ('Ajuda', 'Ele se salva sozinho'), ('Salvar', 'Lugar 1')):
+        for nome, ver in (('Imagem', 'O jeito da imagem'), ('Controle', 'Estilo do controle'), ('Velocidade', 'Voltar no tempo'), ('Ajuda', 'Ele se salva sozinho'), ('Salvar', 'Lugar 1')):
             toca(nome, exato=True, depois=.8)
             espera(ver)
             foto('menu-' + nome.lower())
@@ -306,7 +260,7 @@ def passos(passo):
         assert '1.mom' in ' '.join(sh(f'ls {CASA}/guardado/*').split()), sh(f'ls {CASA}/guardado/*')
         tecla(4, .6)
         continua()
-        segura_em(105, 752, 1500)
+        segura_em(*lado('md3-pe', 'esq'), 1500)
         time.sleep(1)
         pausa()
         b = agora()
@@ -325,26 +279,26 @@ def passos(passo):
     def _():
         continua()
         a = agora()
-        segura_em(105, 752, 2000)  # Para a esquerda, onde há chão.
+        segura_em(*lado('md3-pe', 'esq'), 2000)  # Para a esquerda, onde há chão.
         b = agora()
         assert muda(a, b) > .02, f'o jogo não andou: {muda(a, b):.3f}'
-        dedos((0, 'D', 0, [(0, 238, 550, 16)]))
+        dedos((0, 'D', 0, [(0, *PE['volta'], 16)]))
         time.sleep(1.2)
         assert 'Voltando no tempo' in textos_ja(), textos_ja()[:12]
         foto('jogo-voltando-no-tempo')
         time.sleep(1.6)
-        dedos((0, 'U', 0, [(0, 238, 550, 16)]))
+        dedos((0, 'U', 0, [(0, *PE['volta'], 16)]))
         c = agora()
         assert muda(b, c) > .02, f'o tempo não voltou: {muda(a, b):.3f} {muda(a, c):.3f} {muda(b, c):.3f}'
         assert 'Voltando no tempo' not in textos_ja()
-        dedos((0, 'D', 0, [(0, 362, 550, 16)]))
+        dedos((0, 'D', 0, [(0, *PE['rapido'], 16)]))
         time.sleep(.8)
         assert any('vezes mais rápido' in x for x in textos_ja()), textos_ja()[:12]
         foto('jogo-acelerado')
-        dedos((0, 'U', 0, [(0, 362, 550, 16)]))
+        dedos((0, 'U', 0, [(0, *PE['rapido'], 16)]))
         return f'{muda(a, b):.3f} {muda(a, c):.3f}'
 
-    @passo('jogar: deitado, o jogo ocupa a tela, e em pé ele volta a ter corpo', 'jogos')
+    @passo('jogar: deitado, com cada mão numa ponta do controle, e o menu ao lado', 'jogos')
     def _():
         gira(1)
         time.sleep(1)
@@ -361,6 +315,8 @@ def passos(passo):
 
     @passo('jogar: os botões mudam de lugar e de tamanho, somem e voltam', 'jogos')
     def _():
+        estilo('Do CLOUDE OS')  # No controle como era, cada botão está onde estava no de verdade.
+        foto('jogo-do-cloude')
         pausa()
         toca('Controle', exato=True, depois=.8)
         toca('Mudar o lugar e o tamanho dos botões', depois=1)
@@ -380,7 +336,7 @@ def passos(passo):
         espera('Mostrar', exato=True)
         foto('bancada-a-escondido')
         toca('Pronto', exato=True, depois=1)
-        espera('Estilo dos botões')
+        espera('Estilo do controle')
         for m in ('Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
             toca_rolando(m, exato=True, depois=.7)
             tecla(4, .5)
@@ -456,16 +412,21 @@ def passos(passo):
     @passo('jogar: um botão que aperta vários: um pronto, um montado em sequência, com nome e cor', 'jogos')
     def _():
         estante()
-        abre_jogo('Renegade Rush')
-        time.sleep(2)
-        a = agora()
+        abre_jogo("Dragon's Castle")
+        time.sleep(4)
+        # As opções do jogo: uma lista parada, em que se vê cada linha que se desce.
+        segura_em(*lado('md3-pe', 'baixo'), 70)
+        segura_em(*PE['m1'], 90)
+        time.sleep(1.5)
+        a = estilo('Do CLOUDE OS')
+        foto('combo-antes')
         pausa()
         toca('Controle', exato=True, depois=.8)
         toca('Novo botão de combo', exato=True, depois=1)
         espera('Um botão que aperta vários de uma vez')
         foto('combo-prontos')
-        toca('SELECT + START', exato=True, depois=1)
-        espera('Combo SELECT + START')
+        toca_rolando('↓ + A', exato=True, depois=1)
+        espera('Combo ↓ + A')
         foto('combo-na-bancada')
         # Para o meio, embaixo da tela do jogo.
         x, y = lugar('')
@@ -491,23 +452,23 @@ def passos(passo):
         tecla(4, .6)
         continua()
         foto('combo-no-jogo')
-        # O pronto abre o menu do jogo, porque nele há um START.
-        segura_em(330, 690, 120)
-        time.sleep(1.5)
+        # O pronto desce uma linha.
+        segura_em(330, 690, 70)
+        time.sleep(.6)
         b = agora()
-        assert muda(a, b) > .02, 'SELECT + START não fez nada'
+        assert muda(a, b) > .004, f'↓ + A não fez nada: {muda(a, b):.4f}'
         # O montado desce duas linhas de uma vez, como dois toques no direcional.
         segura_em(*lugar('Dois'), 60)
         time.sleep(.6)
         d = agora()
-        assert muda(b, d) > .01, 'o combo em sequência não fez nada'
-        for _ in range(2):
-            segura_em(150, 850, 70)
+        assert muda(b, d) > .004, f'o combo em sequência não fez nada: {muda(b, d):.4f}'
+        foto('combo-depois')
+        # São quatro linhas: uma, mais duas, e a que falta para voltar à primeira.
+        segura_em(*corpo_md('baixo'), 70)
         time.sleep(.5)
         e = agora()
-        foto('combo-depois')
-        assert muda(d, e) > .01
-        return f'{muda(a, b):.3f} {muda(b, d):.3f} {muda(d, e):.3f}'
+        assert muda(a, e) < muda(a, d), f'não deu a volta: {muda(a, e):.4f} {muda(a, d):.4f}'
+        return f'{muda(a, b):.4f} {muda(b, d):.4f} {muda(d, e):.4f} {muda(a, e):.4f}'
 
     @passo('jogar: o combo num botão do controle de verdade, mudar e apagar', 'jogos')
     def _():
@@ -530,17 +491,15 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         tecla(4, .6)
         continua()
-        for _ in range(3):  # O menu do jogo está na última linha: volta para a primeira.
-            segura_em(150, 700, 70)
         time.sleep(.5)
         a = agora()
         c.aperta(c.R1, 70)
         time.sleep(.5)
         b = agora()
-        assert muda(a, b) > .01, 'o combo do controle não fez nada'
+        assert muda(a, b) > .004, f'o combo do controle não fez nada: {muda(a, b):.4f}'
         # Continua lá quando o jogo abre outra vez, e vale para os outros do mesmo videogame só se ele pedir.
         sai()
-        abre_jogo('Renegade Rush')
+        abre_jogo("Dragon's Castle")
         foto('combo-de-volta')
         pausa()
         toca('Controle', exato=True, depois=.8)
@@ -553,11 +512,12 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         c.desliga()
         x = sh(f'cat /data/data/{PKG}/shared_prefs/controles.xml')
-        assert 'combos-gb-' in x and 'Dois' not in x, x[:1500]
+        assert 'combos-md-' in x and 'Dois' not in x, x[:1500]
         antes = lugar('')
         sai()
         # Noutro jogo do mesmo videogame ele não aparece, e mexer nos botões de lá não tira o lugar dele aqui.
-        abre_jogo('Shock Lobster')
+        abre_jogo('Old Towers')
+        estilo('Do CLOUDE OS')
         foto('combo-so-no-outro')
         pausa()
         toca('Controle', exato=True, depois=.8)
@@ -574,13 +534,15 @@ def passos(passo):
         estante()
         abre_jogo("Dragon's Castle")
         time.sleep(2)
-        segura_em(300, 938, 200)
+        estilo('Como era')
+        segura_em(*PE['m1'], 200)
         time.sleep(3)
-        segura_em(195, 752, 1200)
+        segura_em(*lado('md3-pe', 'dir'), 1200)
         a = agora()
         sai()
+        estante('sala')
         espera('CONTINUE JOGANDO')
-        foto('jogar-estante-continue')
+        foto('jogar-sala-continue')
         tecla(4, 1)
         espera('Desenhar', exato=True)
         time.sleep(2)
@@ -600,19 +562,16 @@ def passos(passo):
     @passo('jogar: cada motor abre o seu jogo, na velocidade certa', 'jogos')
     def _():
         r = []
-        for nome in ('Ralph 4', 'Super Tilt Bro', 'Horizontal Shooter', 'Old Towers', 'Data Storm', 'Renegade Rush', 'Shock Lobster', 'Tobu Tobu Girl Deluxe', 'The Hat Chooses the Wizard', '2048 2600'):
+        for nome, m in LIVRES.items():
+            cena = {'snes': 'snes', 'md': 'md3', 'gba': 'gba'}[m]
             estante()
-            a = abre_jogo(nome)
+            abre_jogo(nome)
             time.sleep(2.5)
-            segura_em(368 if nome != '2048 2600' else 300, 938, 160)
+            segura_em(*CENAS[cena + '-pe']['m1'], 160)
             time.sleep(4)
             t = [x for x in textos_ja() if 'por segundo' in x]
             r.append(f'{nome}: {t[0] if t else "?"}')
             foto('jogo-' + re.sub(r'\W+', '-', nome.lower()))
-            if nome in ('Renegade Rush', 'The Hat Chooses the Wizard'):
-                gira(1)
-                foto('deitado-' + re.sub(r'\W+', '-', nome.lower()))
-                gira(0)
             sai()
         open(f'{OUT}/velocidades.txt', 'w').write('\n'.join(r) + '\n')
         topo()
@@ -621,7 +580,7 @@ def passos(passo):
         foto('jogar-opcoes')
         toca('Velocidade neste tablet', exato=True, depois=.8)
         foto('jogar-velocidade')
-        assert len([x for x in textos() if re.fullmatch(r'\d+ por segundo', x)]) > 6, textos()
+        assert len([x for x in textos() if re.fullmatch(r'\d+ por segundo', x)]) >= 3, textos()
         tecla(4, .6)
         toca('Mais opções', exato=True, depois=.8)
         toca('Quem fez os motores e os jogos livres', exato=True, depois=.8)
@@ -638,9 +597,9 @@ def passos(passo):
         J = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'jogos')
         sh(f'mkdir -p {SD}/Jogos/Mega {SD}/Documentos')
         with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            z.write(f'{J}/tobu-tobu-girl-deluxe.gbc', 'Garota Voadora (World) (Rev 1).gbc')
+            z.write(f'{J}/the-hat-chooses-the-wizard.gba', 'Garota Voadora (World) (Rev 1).gba')
         open('/tmp/leia.md', 'w').write('# Um texto\n' * 9000)
-        for de, para in ((f'{J}/old-towers.md', 'Jogos/Mega/Torres Antigas, As (Brazil).bin'), ('/tmp/z.zip', 'Jogos/garota.zip'), ('/tmp/leia.md', 'Documentos/leia-me.md'), (f'{J}/ralph-4.nes', 'Jogos/ralph_quatro.nes')):
+        for de, para in ((f'{J}/old-towers.md', 'Jogos/Mega/Torres Antigas, As (Brazil).bin'), ('/tmp/z.zip', 'Jogos/garota.zip'), ('/tmp/leia.md', 'Documentos/leia-me.md'), (f'{J}/horizontal-shooter.sfc', 'Jogos/nave_quatro.sfc')):
             adb('push', de, f'{SD}/{para}')
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
@@ -652,12 +611,12 @@ def passos(passo):
         t = textos()
         rola()
         t += textos()
-        for x in ('Garota Voadora', 'As Torres Antigas', 'Ralph Quatro'):
+        for x in ('Garota Voadora', 'As Torres Antigas', 'Nave Quatro'):
             assert x in t, (x, t)
         assert not any('leia' in x.lower() for x in t), t
         topo()
         fim = time.time() + 150 * LENTO
-        while len(aberturas()) < 14:  # O Ralph começa numa tela quase vazia: fica com um rótulo com o nome.
+        while len(aberturas()) < len(LIVRES) + 2:  # A nave começa numa tela quase vazia: fica com um rótulo com o nome.
             assert time.time() < fim, arquivos(f'{CASA}/capas')
             rola()
             time.sleep(4)
@@ -679,24 +638,24 @@ def passos(passo):
         espera('Mudar o nome', exato=True)
         foto('jogar-um-jogo')
         toca('Favoritar', exato=True, depois=.8)
-        topo()
-        espera('Favoritos')
-        toca('Favoritos', depois=.8)
+        estante('sala')
+        toca_rolando('Favoritos', depois=1)
+        espera('Favoritos', exato=True)
         foto('jogar-favoritos')
         t = textos()
-        assert "Dragon's Castle" in t and 'Data Storm' not in t, t
-        toca('Todos', depois=.8)
-        p = acha_rolando('Data Storm', exato=True)
+        assert "Dragon's Castle" in t and 'Old Towers' not in t, t
+        estante()
+        p = acha_rolando('Old Towers', exato=True)
         sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
         time.sleep(.8)
         toca_rolando('Tirar da estante', exato=True, depois=.8)
         foto('jogar-tirar')
         toca('Tirar, com o que eu salvei', exato=True, depois=1)
         topo()
-        assert 'Data Storm' not in textos()
+        assert 'Old Towers' not in textos()
         toca('Mais opções', exato=True, depois=.8)
         toca('Trazer de volta os jogos livres', exato=True, depois=1.5)
-        espera('Data Storm', exato=True)
+        acha_rolando('Old Towers', exato=True)
         toca('Procurar', exato=True, depois=.8)
         escreve('torre')
         tecla(66, 1)
@@ -704,144 +663,61 @@ def passos(passo):
         foto('jogar-procura')
         tecla(4, .8)
 
-    @passo('jogar: os discos de PlayStation: soltos, em dois discos, dentro de um ZIP', 'jogos')
+    @passo('jogar: o que era dos videogames que saíram não aparece, não se perde, e pode sair se ele quiser', 'jogos')
     def _():
-        import zipfile
-        discos()
-        P = f'{SD}/Jogos/PS1'
-        sh(f"mkdir -p '{P}'")
-        cue = open('/tmp/ps1/ensaio.cue').read()
-        for n in (1, 2):
-            open(f'/tmp/ps1/d{n}.cue', 'w').write(cue.replace('ensaio.bin', f'Viagem Longa (Brazil) (Disc {n}).bin'))
-            adb('push', '/tmp/ps1/ensaio.bin', f'{P}/Viagem Longa (Brazil) (Disc {n}).bin')
-            adb('push', f'/tmp/ps1/d{n}.cue', f'{P}/Viagem Longa (Brazil) (Disc {n}).cue')
-        with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            z.write('/tmp/ps1/ensaio.bin', 'Volta Rapida (Europe)/Volta Rapida (Europe).bin')
-            z.writestr('Volta Rapida (Europe)/Volta Rapida (Europe).cue', cue.replace('ensaio.bin', 'Volta Rapida (Europe).bin'))
-        adb('push', '/tmp/z.zip', f'{P}/volta.zip')
-        # Um jogo em dois discos, cada um no seu ZIP, e outro com os dois no mesmo.
-        for zips in ((('Saga CD1.zip', 1),), (('Saga CD2.zip', 2),), (('dupla.zip', 1), ('dupla.zip', 2))):
-            with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-                for zip_, n in zips:
-                    nome = 'faixa' if 'Saga' in zip_ else f'Dupla (Disc {n})'
-                    z.write('/tmp/ps1/ensaio.bin', nome + '.bin')
-                    z.writestr(nome + '.cue', cue.replace('ensaio.bin', nome + '.bin'))
-            adb('push', '/tmp/z.zip', f'{P}/{zips[0][0]}')
-        adb('push', '/tmp/ps1/ensaio.pbp', f'{P}/Aventura.pbp')
-        adb('push', '/tmp/ps1/ensaio.iso', f'{P}/Dados.iso')
-        adb('push', '/tmp/ps1/ensaio.bin', f'{P}/sozinho.img')
+        fecha()
+        tmp = '/data/local/tmp/estante.json'
+        x = json.loads(sh(f'cat {CASA}/estante.json'))
+        fora = f'{SD}/Android/data/{PKG}/files/Jogos/ps1'
+        x += [{'id': 'aaaa000011112222', 'm': 'ps1', 'p': f'{fora}/Viagem.bin', 's': 700000, 't': 'Viagem Longa', 'a': 1, 'j': 5}, {'id': 'bbbb000011112222', 'm': 'nes', 'p': f'{SD}/Jogos/Encanador.nes', 's': 40976, 't': 'Encanador', 'a': 1}]
+        open('/tmp/estante.json', 'w').write(json.dumps(x))
+        adb('push', '/tmp/estante.json', tmp)
+        sh(f'cat {tmp} > {CASA}/estante.json; mkdir -p {fora} {CASA}/guardado/aaaa000011112222; cat {tmp} > {fora}/Viagem.bin; echo oi > {CASA}/guardado/aaaa000011112222/auto.mom')
         estante()
-        toca('Adicionar jogos', exato=True, depois=.8)
-        toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        time.sleep(4)
-        espera('Adicionar jogos', 60)
-        t = []
-        for _ in range(4):
-            t += textos()
-            rola()
-        fora = lambda: sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1')
-        assert 'zip-' not in fora(), 'um disco saiu do ZIP sem ninguém pedir'
-        for x in ('Aventura', 'Dados', 'Dupla', 'Saga', 'Viagem Longa', 'Volta Rapida', 'Sozinho'):
-            assert x in t, (x, t)
-        assert not any('Disc' in x for x in t), t
+        t = textos()
+        rola()
+        t += textos()
+        assert 'Viagem Longa' not in t and 'Encanador' not in t, t
         topo()
-        abre_jogo('Viagem Longa')
-        time.sleep(2)
-        foto('ps1-em-pe')
-        a = quadrado()
-        segura_em(215, 793, 300)  # O lado direito do direcional.
-        b = quadrado()
-        assert b > a + 30, f'o direcional não fez nada: {a} {b}'
-        pausa()
-        foto('ps1-menu')
-        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
-        foto('ps1-discos')
-        toca('Disco 2', exato=True, depois=2)
-        jogando()
-        pausa()
-        espera('Disco 2 de 2: trocar', exato=True)
-        toca('Velocidade', exato=True, depois=.8)
-        foto('ps1-velocidade')
-        tecla(4, .6)
-        toca('Controle', exato=True, depois=.8)
-        toca('Novo botão de combo', exato=True, depois=1)
-        foto('ps1-combos')
-        toca('L1 + R1', exato=True, depois=1)
-        toca('Pronto', exato=True, depois=1)
-        tecla(4, .6)
-        continua()
-        gira(1)
-        foto('ps1-deitado')
-        gira(0)
-        sai()
-        # Ele volta com o mesmo disco dentro, e do mesmo ponto.
-        abre_jogo('Viagem Longa')
-        pausa()
-        espera('Disco 2 de 2: trocar', exato=True)
-        sai()
-        topo()
-        abre_jogo('Volta Rapida')
-        foto('ps1-do-zip')
-        sai()
-        # Dois discos num arquivo só. Um momento guardado com o segundo disco dentro volta com ele.
-        topo()
-        abre_jogo('Aventura')
-        pausa()
-        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
-        toca('Disco 2', exato=True, depois=2)
-        jogando()
-        pausa()
-        toca('Salvar', exato=True, depois=.8)
-        toca('Lugar 1', depois=2)
-        tecla(4, .6)
-        toca('Disco 2 de 2: trocar', exato=True, depois=.8)
-        toca('Disco 1', exato=True, depois=2)
-        jogando()
-        pausa()
-        espera('Disco 1 de 2: trocar', exato=True)
-        toca('Carregar', exato=True, depois=.8)
-        toca('Lugar 1', depois=2)
-        jogando()
-        pausa()
-        espera('Disco 2 de 2: trocar', exato=True)
-        sai()
-        topo()
-        abre_jogo('Dados')
-        foto('ps1-iso')
-        sai()
-        for nome in ('Saga', 'Dupla'):
-            topo()
-            abre_jogo(nome)
-            pausa()
-            toca('Disco 1 de 2: trocar', exato=True, depois=.8)
-            toca('Disco 2', exato=True, depois=2)
-            jogando()
-            pausa()
-            espera('Disco 2 de 2: trocar', exato=True)
-            sai()
-        assert 'pronto.txt' in sh(f'ls {SD}/Android/data/{PKG}/files/Jogos/ps1/*') + sh(f'ls /storage/*/Android/data/{PKG}/files/Jogos/ps1/*'), 'o disco não saiu do ZIP'
-        rola(4)
-        time.sleep(20)  # As capas dos discos são achadas sem pressa.
-        foto('ps1-estante')
+        p = acha('Miniplanets', exato=True)
+        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')  # Alguma coisa muda, e a lista é escrita outra vez.
+        time.sleep(.8)
+        toca('Favoritar', exato=True, depois=2)
+        g = {o['id']: o for o in json.loads(sh(f'cat {CASA}/estante.json'))}
+        assert g['aaaa000011112222']['j'] == 5 and 'bbbb000011112222' in g, sorted(g)
+        toca('Mais opções', exato=True, depois=.8)
+        foto('jogar-opcoes-com-os-que-sairam')
+        toca('Jogos dos videogames que saíram', depois=1)
+        foto('jogar-os-que-sairam')
+        toca('Apagar', depois=1.5)
+        if acha('Apagar', exato=True):
+            toca('Apagar', exato=True, depois=1.5)
+        time.sleep(1.5)
+        assert 'Viagem' not in sh(f'ls {fora}'), 'o arquivo não saiu'
+        assert 'auto.mom' in sh(f'ls {CASA}/guardado/aaaa000011112222'), 'o que ele salvou foi junto'
+        g = {o['id'] for o in json.loads(sh(f'cat {CASA}/estante.json'))}
+        assert 'bbbb000011112222' in g and 'aaaa000011112222' not in g, sorted(g)
+        assert 'Encanador' in sh(f'ls {SD}/Jogos; echo Encanador'), ''
 
-    @passo('jogar: o PlayStation usa os dois processadores, o resto espera, e o Android que o fecha não é um defeito', 'jogos')
+    @passo('jogar: o jogo usa um processador só dele, o resto espera, e o Android que o fecha não é um defeito', 'jogos')
     def _():
         sh(f'rm -f {CASA}/queda.txt')
-        topo()
-        abre_jogo('Viagem Longa')
+        estante()
+        abre_jogo('Miniplanets')
         time.sleep(4)
         pid = processo()[0]
         fios = [x.strip() for x in sh(f'cat /proc/{pid}/task/*/comm').split('\n') if x.strip()]
         print('      linhas do jogo:', ', '.join(sorted(set(fios))), flush=True)
         segura = lambda: 'jogando' in sh(f'ls -l /proc/{pid}/fd')
         assert segura(), 'o jogo não avisou os outros de que está rodando'
+        time.sleep(3)
         pausa()
         time.sleep(.8)
         assert not segura(), 'pausado, o jogo ainda faz os outros esperarem'
         toca('Velocidade', exato=True, depois=.8)
-        espera('Como está indo')
+        acha_rolando('Como está indo')
         t = textos()
-        foto('ps1-como-vai')
+        foto('jogo-como-vai')
         tecla(4, .6)
         continua()
         time.sleep(3)
@@ -850,16 +726,32 @@ def passos(passo):
         sh(f'kill -9 {pid}')
         time.sleep(2.5)
         espera('O jogo fechou sozinho')
-        foto('ps1-o-android-fechou')
+        foto('jogo-o-android-fechou')
         assert not acha('Tentar do modo seguro', exato=True), 'o Android o fechou, e o app pôs a culpa no motor'
         toca('Continuar', exato=True, depois=1)
         jogando()
         sai()
-        return ' · '.join(x for x in t if 'ms' in x or 'engasg' in x)[:300]
+        return ' · '.join(x for x in t if 'ms' in x or 'engasg' in x or 'velocidade do' in x)[:300]
+
+    @passo('jogar: um jogo de fliperama sem o arquivo de que precisa diz qual é', 'jogos')
+    def _():
+        fliperamas()
+        sh(f'rm {SD}/Jogos/mame/puckman.zip')
+        estante()
+        toca('Adicionar jogos', exato=True, depois=.8)
+        toca('Procurar no tablet e no cartão', exato=True, depois=2)
+        time.sleep(5)
+        estante('mame')
+        espera('Pac-Man', 30, exato=True)
+        foto('jogar-fliperamas')
+        p = na_estante('Pac-Man')
+        ponto(p[0], p[1] - 80, 3)
+        espera('Este jogo não abriu', 40)
+        foto('fliperama-falta-um')
+        espera('puckman.zip')
 
     @passo('jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet', 'jogos')
     def _():
-        discos()
         mesa(conta={'jogos': 1, 'codigo': None})
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
@@ -877,7 +769,6 @@ def passos(passo):
         foto('jogar-mega-lista')
         t = textos()
         assert any('Corrida Renegada' in x for x in t) and any('Castelo' in x for x in t) and not any('leia' in x for x in t), t
-        assert t.count('Nave do MEGA') in (1, 2) and not any('instalador' in x or 'Track' in x for x in t), t
         toca('Trazer todos', depois=1)
         espera('Corrida Renegada', 60, exato=True)
         time.sleep(3)
@@ -886,9 +777,8 @@ def passos(passo):
         t = textos()
         rola()
         t += textos()
-        for x in ('Corrida Renegada', 'O Castelo', 'Bro Voador'):
+        for x in ('Corrida Renegada', 'O Castelo', 'Bruxo Voador'):
             assert x in t, (x, t)
-        assert acha_rolando('Nave do MEGA', 8, exato=True)
         mesa(set={'down': True})
         try:
             topo()
@@ -945,7 +835,7 @@ def passos(passo):
         fecha()
         sh(f'rm -f {CASA}/queda.txt')
         estante()
-        abre_jogo('Ralph 4')
+        abre_jogo('Horizontal Shooter')
         time.sleep(1)
         sh('kill -6 ' + processo()[0])
         time.sleep(2.5)
@@ -955,8 +845,9 @@ def passos(passo):
         jogando()
         sai()
         x = sh(f'cat {CASA}/queda.txt')
-        assert 'sinal 6' in x and 'Ralph' not in x, x
-        tecla(4, 1)
+        assert 'sinal 6' in x and 'Horizontal' not in x, x
+        while not acha('Ajustes', exato=True):  # Da prateleira para a sala, e dela para o início.
+            tecla(4, 1)
         toca('Ajustes', exato=True)
         toca_rolando('Manutenção', exato=True, depois=1.5)
         espera('Velocidade do')
@@ -970,7 +861,7 @@ def passos(passo):
         fecha()
         estante()
         r = []
-        for jogo, partes in (('Old Towers', ((':jogo', 'um cartucho'), ('', 'o resto do app'))), ('Viagem Longa', ((':jogo', 'um disco'),))):
+        for jogo, partes in (('Old Towers', ((':jogo', 'um cartucho'), ('', 'o resto do app'))), ('Block Out', ((':jogo', 'um fliperama'),))):
             topo()
             abre_jogo(jogo)
             time.sleep(3)

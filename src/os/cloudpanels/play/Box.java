@@ -6,24 +6,22 @@ import java.util.regex.*;
 import java.util.zip.*;
 
 /**
- * A file that has others inside: a .zip, a .7z or a .rar, whole or in parts; and an .ecm, which is a disc without what can be worked
- * out again. It may be here or still far away, and then it is only looked into. Which kind it is, its first bytes say, not its name.
+ * A file that has others inside: a .zip, a .7z or a .rar, whole or in parts. It may be here or still far away, and then it is only
+ * looked into. Which kind it is, its first bytes say, not its name.
  */
 abstract class Box implements Closeable {
   /** One of the files inside. */
   static final class One {
-    /** As it is called there, with its folders. Of an .ecm, as it will be when it is a disc again. */
+    /** As it is called there, with its folders. */
     final String name;
-    /** How large it is once out. Of an .ecm, only about that. */
+    /** How large it is once out. */
     final long size;
     private final int at;
-    private final boolean thin;
 
-    private One(String name, long size, int at, boolean thin) {
+    private One(String name, long size, int at) {
       this.name = name;
       this.size = size;
       this.at = at;
-      this.thin = thin;
     }
   }
 
@@ -81,13 +79,12 @@ abstract class Box implements Closeable {
   static boolean is(String name) {
     if (part(name) > 1) return false;
     String e = Machine.ending(whole(name));
-    return e.equals("zip") || e.equals("7z") || e.equals("rar") || e.equals("ecm");
+    return e.equals("zip") || e.equals("7z") || e.equals("rar");
   }
 
   /** The name without its ending, or without all of them. */
   static String bare(String name) {
     String s = whole(name);
-    if (Machine.ending(s).equals("ecm")) s = s.substring(0, s.length() - 4);
     int at = s.lastIndexOf('.');
     return at > 0 ? s.substring(0, at) : s;
   }
@@ -112,14 +109,13 @@ abstract class Box implements Closeable {
 
   // ---- By what is in it ----------------------------------------------------------------------------------------------
 
-  private static final int ZIP = 1, PACKED = 2, THIN = 3;
+  private static final int ZIP = 1, PACKED = 2;
 
   private static int kind(byte[] h) {
     if (h.length < 8) return 0;
     if (h[0] == 'P' && h[1] == 'K' && (h[2] == 3 && h[3] == 4 || h[2] == 5 && h[3] == 6 || h[2] == 7 && h[3] == 8)) return ZIP;
     if (h[0] == '7' && h[1] == 'z' && h[2] == (byte) 0xbc && h[3] == (byte) 0xaf && h[4] == 0x27 && h[5] == 0x1c) return PACKED;
-    if (h[0] == 'R' && h[1] == 'a' && h[2] == 'r' && h[3] == '!' && h[4] == 0x1a && h[5] == 7) return PACKED;
-    return h[0] == 'E' && h[1] == 'C' && h[2] == 'M' && h[3] == 0 ? THIN : 0;
+    return h[0] == 'R' && h[1] == 'a' && h[2] == 'r' && h[3] == '!' && h[4] == 0x1a && h[5] == 7 ? PACKED : 0;
   }
 
   /** One that is here. */
@@ -132,44 +128,30 @@ abstract class Box implements Closeable {
     for (int i = 0; i < paths.length; i++) paths[i] = parts.get(i).getPath();
     if (kind == ZIP && paths.length == 1)
       try {
-        Zip z = new Zip(f);
-        if (!z.thin) return z;
-        z.close();
+        return new Zip(f);
       } catch (IOException | RuntimeException strange) {
         // The other library knows more kinds, and says why when it does not.
       }
-    return kind == THIN ? new Thin(paths, null, f.getName(), f.length()) : new Packed(paths, null);
+    return new Packed(paths, null);
   }
 
   /** One that is far away. Null: it is none of these. */
-  static Box open(Blocks far, String name) throws IOException {
-    int kind = kind(far.some(0, 8));
-    return kind == 0 ? null : kind == THIN ? new Thin(null, far, name, far.size()) : new Packed(null, far);
+  static Box open(Blocks far) throws IOException {
+    return kind(far.some(0, 8)) == 0 ? null : new Packed(null, far);
   }
 
   // ---- The kinds ---------------------------------------------------------------------------------------------------------
 
-  private static boolean thin(String name) {
-    return Machine.ending(name).equals("ecm");
-  }
-
-  /** What was left out of an .ecm is up to an eighth of it. */
-  private static long about(long size) {
-    return size + size / 7;
-  }
-
   private static final class Zip extends Box {
     private final ZipFile z;
     private final List<ZipEntry> entries = new ArrayList<>();
-    boolean thin;
 
     Zip(File f) throws IOException {
       z = new ZipFile(f);
       for (Enumeration<? extends ZipEntry> i = z.entries(); i.hasMoreElements(); ) {
         ZipEntry e = i.nextElement();
         if (e.isDirectory()) continue;
-        thin |= thin(e.getName());
-        all.add(new One(e.getName(), e.getSize(), entries.size(), false));
+        all.add(new One(e.getName(), e.getSize(), entries.size()));
         entries.add(e);
       }
     }
@@ -215,9 +197,7 @@ abstract class Box implements Closeable {
       this.paths = paths;
       this.far = far;
       int why = Crate.list(paths, far, (b, size) -> {
-        String n = text(b);
-        boolean thin = thin(n);
-        all.add(new One(thin ? n.substring(0, n.length() - 4) : n, thin ? about(size) : size, all.size(), thin));
+        all.add(new One(text(b), size, all.size()));
         more = far != null && far.asked >= PATIENCE;
         return all.size() < 20000 && !more;
       });
@@ -231,7 +211,7 @@ abstract class Box implements Closeable {
       byte[] b = new byte[most];
       int n = Crate.head(paths, far, e.at, b);
       if (n < 0) throw new Shut(-n, Crate.said());
-      return e.thin ? fat(b, n) : n == most ? b : Arrays.copyOf(b, n);
+      return n == most ? b : Arrays.copyOf(b, n);
     }
 
     void out(Map<One, File> to, Going going, long all) throws IOException {
@@ -246,38 +226,6 @@ abstract class Box implements Closeable {
       if (why == Crate.STOPPED) throw new InterruptedIOException();
       if (why != 0) throw new Shut(why, said);
     }
-  }
-
-  private static final class Thin extends Box {
-    private final String[] paths;
-    private final Blocks far;
-
-    Thin(String[] paths, Blocks far, String name, long size) {
-      this.paths = paths;
-      this.far = far != null ? far : new Blocks(new File(paths[0]));
-      name = name.substring(name.lastIndexOf('/') + 1);
-      all.add(new One(thin(name) ? name.substring(0, name.length() - 4) : name + ".bin", about(size), 0, true));
-    }
-
-    byte[] head(One e, int most) throws IOException {
-      byte[] b = far.some(0, most);
-      return fat(b, b.length);
-    }
-
-    void out(Map<One, File> to, Going going, long all) throws IOException {
-      for (File f : to.values()) {
-        int why = Crate.ecm(paths, f.getPath(), going, all);
-        if (why == Crate.STOPPED) throw new InterruptedIOException();
-        if (why != 0) throw new Shut(why, Crate.said());
-      }
-    }
-  }
-
-  private static byte[] fat(byte[] b, int n) throws IOException {
-    byte[] to = new byte[n];
-    int got = Crate.unecm(b, n, to);
-    if (got < 0) throw new Shut(-got, Crate.said());
-    return Arrays.copyOf(to, got);
   }
 
   /** The old ones do not say in which alphabet the names are: the one of the systems of that time, then. */

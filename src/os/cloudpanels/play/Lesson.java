@@ -9,8 +9,8 @@ import os.cloudpanels.cloude.*;
 final class Lesson {
   private static String[][] pages() {
     return new String[][] {
-      {T.s("The consoles you grew up with"), T.s("NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.")},
-      {T.s("A console in your hands"), T.s("Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.")},
+      {T.s("The consoles as they were"), T.s("Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller, and the game on an old television. Tap a game and play.")},
+      {T.s("In your hands"), T.s("Upright, the controller is below the television, and its buttons sink and vibrate under the thumb. Turn the tablet, and there is one end of the controller in each hand. The button with the four corners leaves only the game on the screen.")},
       {T.s("Buttons made for each game"), T.s("Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.")},
       {T.s("Missed the jump? Go back"), T.s("Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.")},
       {T.s("Bring the games you own"), T.s("Copy the files to the memory card, bring them from MEGA or send them from the phone. Some free games are already here for you to try.")}
@@ -18,7 +18,9 @@ final class Lesson {
   }
 
   /** The picture of each page. */
-  private static final int[] SCENES = {Film.SHELF, Film.HANDS, Film.AIR, Film.REWIND, Film.BRING};
+  private static final int[] SCENES = {Film.ERA, Film.HANDS, Film.AIR, Film.REWIND, Film.BRING};
+  /** The pages of this time: all of them, or only the one of what changed. */
+  private final int[] which;
   private final Kit k;
   private final Runnable end;
   private final String[][] pages = pages();
@@ -28,7 +30,8 @@ final class Lesson {
   private View dots;
   private FrameLayout box;
 
-  Lesson(Kit k, Runnable end) {
+  Lesson(Kit k, boolean short_, Runnable end) {
+    which = short_ ? new int[] {1} : new int[] {0, 1, 2, 3, 4};
     this.k = k;
     this.end = end;
     box = new FrameLayout(k.a);
@@ -82,17 +85,19 @@ final class Lesson {
 
   private void go(int n) {
     if (n < 0) return;
-    if (n >= pages.length) {
+    if (n >= which.length) {
       end.run();
       return;
     }
     page = n;
-    title.setText(pages[n][0]);
-    text.setText(pages[n][1]);
+    title.setText(pages[which[n]][0]);
+    text.setText(pages[which[n]][1]);
     set(back, n == 0 ? T.s("Skip") : T.s("Back"), n == 0 ? end : () -> go(page - 1));
-    set(next, n == pages.length - 1 ? T.s("Play") : T.s("Next~2"), () -> go(page + 1));
-    scene.show(SCENES[n]);
-    scene.setContentDescription(pages[n][0]);
+    set(next, n == which.length - 1 ? T.s("Play") : T.s("Next~2"), () -> go(page + 1));
+    scene.show(SCENES[which[n]]);
+    scene.setContentDescription(pages[which[n]][0]);
+    back.setVisibility(which.length > 1 ? View.VISIBLE : View.GONE);
+    dots.setVisibility(which.length > 1 ? View.VISIBLE : View.INVISIBLE);
     dots.invalidate();
   }
 
@@ -117,14 +122,14 @@ final class Lesson {
 
     protected void onDraw(Canvas c) {
       float x = 0, y = getHeight() / 2f, h = k.dp(3.5f);
-      for (int i = 0; i < pages.length; i++) {
+      for (int i = 0; i < which.length; i++) {
         float w = k.dp(i == page ? 26 : 7);
         p.setColor(i == page ? Ink.LIME : 0xff35445a);
         r.set(x, y - h, x + w, y + h);
         c.drawRoundRect(r, h, h, p);
         x += w + k.dp(7);
       }
-      setContentDescription(T.s("Page {0} of {1}", page + 1, pages.length));
+      setContentDescription(T.s("Page {0} of {1}", page + 1, which.length));
     }
   }
 }

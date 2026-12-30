@@ -4,12 +4,15 @@ videogame; a força, o clique e o jogo que treme também; e como os botões fica
 (tests/android/Motor.java): anota o que lhe pediram."""
 import mao
 from mao import *
-from jogos import SD, Fisico, abre_jogo, agora, anda_no_disco, arquivos, continua, discos, estante, jogando, muda, no_disco, pausa, processo, quadrado, sai, topo
+from jogos import SD, Fisico, abre_jogo, agora, arquivos, continua, estante, estilo, jogando, muda, pausa, processo, sai, topo
+from retro import CENAS, lado
 from tranca import comeco
 
 CADERNO = f'/data/data/{PKG}/files/toques.txt'
-# No Super Nintendo, em pé, na tela do Tab 3.
-CRUZ, A, B, X, Y, L, R, START = (150, 766), (514, 766), (448, 830), (448, 702), (382, 766), (92, 550), (508, 550), (364, 938)
+# No Super Nintendo, em pé, na tela do Tab 3: no controle de verdade, e no do CLOUDE OS.
+S = CENAS['snes-pe']
+Y, B, A, X, START, DIR, CIMA = S['k0'], S['k1'], S['k2'], S['k3'], S['m1'], lado('snes-pe', 'dir'), lado('snes-pe', 'cima')
+L, R = (129, 575), (471, 575)  # Os de cima são curvos: o meio deles é onde está a letra.
 
 
 def apaga():
@@ -70,46 +73,6 @@ def pagina():
 
 
 def passos(passo):
-    @passo('toque: quem já estava aqui fica sabendo, e já sente na própria novidade', 'toque')
-    def _():
-        toca('Todos os jogos', exato=True, depois=1.2)
-        toca('Pular', exato=True)
-        espera('Adicionar jogos')
-        fecha()
-        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
-        x = sh(f'cat {f}')
-        assert '<int name="novidade" value="190"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="190"', '<int name="novidade" value="120"'))
-        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
-        sh(f'cat /data/local/tmp/prefs.xml > {f}')
-        abre()
-        espera('Novo: botões que você sente', 15, exato=True)
-        time.sleep(1)
-        foto('novidade-toque')
-        cruz, _, _ = tira()
-        lado, botao = (cruz[0] + 60, cruz[1]), primeiro(4)
-        apaga()
-        dedos(d(0, 'D', lado), d(260, 'P', lado, botao, i=1), topo=True)
-        foto('novidade-toque-apertado')
-        dedos(d(0, 'L', lado, botao, i=1), d(400, 'U', lado), topo=True)
-        v = [x[2] for x in caderno() if x[1] == 'vez']
-        perto(v, 29, 32, 21, 19)  # O direcional e o A do Super Nintendo descem, e depois voltam.
-        toca('Escolher como sentir', exato=True, depois=1)
-        espera('Vibração', exato=True)
-        foto('toque-pagina')
-        tecla(4, 1)
-        fecha()
-        abre()
-        for x in ('Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar', 'Novo: tudo vai junto com o seu dedo', 'Novo: um controle montado por você'):  # As novidades seguintes, uma em cada vez.
-            espera(x, 15, exato=True)
-            assert not acha('Novo: botões que você sente'), textos()[:12]
-            toca('Depois', exato=True)
-            fecha()
-            abre()
-        time.sleep(3)
-        assert not acha('Novo: '), textos()[:12]
-        return f'empurrões de {[x[-1] for x in v]} ms'
-
     @passo('toque: a página: a força, o soltar, a borda, e nada quando está desligada', 'toque')
     def _():
         pagina()
@@ -147,10 +110,10 @@ def passos(passo):
 
     @passo('toque: cada videogame tem o seu, do botão macio ao que estala', 'toque')
     def _():
-        nomes, r = {'Nintendinho': (2, 36), 'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Master System': (2, 40), 'Game Gear': (2, 32), 'Game Boy': (2, 32), 'Game Boy Color': (2, 31), 'Game Boy Advance': (2, 29), 'Atari 2600': (1, 49), 'PlayStation': (4, 34)}, []
-        for _ in range(10):
+        nomes, r = {'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Game Boy Advance': (2, 29), 'Fliperama': (4, 47)}, []
+        for _ in range(4):
             t = textos()
-            nome = [n for n in nomes if any(n in (x, getattr(x, 'visto', x)) for x in t)]  # Noutro idioma, "Atari 2600" parece uma data.
+            nome = [n for n in nomes if any(n in (x, getattr(x, 'visto', x)) for x in t)]
             assert len(nome) == 1, t
             n, ms = nomes.pop(nome[0])
             v = aperta(primeiro(n), 400, True)
@@ -217,13 +180,15 @@ def passos(passo):
         perto(aperta(L, 400), 39, 26)
         perto(aperta(START, 400), 24, 16)
         # O direcional: para a direita, para cima e direita, e solta.
-        perto(empurra(d(0, 'D', (212, 766)), d(300, 'M', (200, 716)), d(600, 'U', (200, 716))), 29, 23, 19)
+        quina = (DIR[0] - 8, CIMA[1] + 8)
+        perto(empurra(d(0, 'D', DIR), d(300, 'M', quina), d(600, 'U', quina)), 29, 23, 19)
         # O dedo parado entre dois lados não fica tremendo.
-        treme = [d(0, 'D', (212, 766))] + [d(200 + 30 * i, 'M', (205, 766 - 22 - 8 * (i % 2))) for i in range(20)] + [d(900, 'U', (205, 744))]
+        treme = [d(0, 'D', DIR)] + [d(200 + 30 * i, 'M', (DIR[0] - 6, DIR[1] - 23 - 8 * (i % 2))) for i in range(20)] + [d(900, 'U', (DIR[0] - 6, DIR[1] - 23))]
         n = len(empurra(*treme))
         assert n <= 4, f'{n} empurrões com o dedo quase parado'
         # Do A para o B sem levantar o dedo: outro botão desce, outro empurrão. No meio do caminho está a borda.
-        v = empurra(d(0, 'D', A), d(300, 'M', (500, 780)), d(340, 'M', (480, 800)), d(380, 'M', (460, 818)), d(420, 'M', B), d(800, 'U', B))
+        caminho = [(round(A[0] + (B[0] - A[0]) * q), round(A[1] + (B[1] - A[1]) * q)) for q in (.2, .5, .8)]
+        v = empurra(d(0, 'D', A), *[d(300 + 40 * i, 'M', p) for i, p in enumerate(caminho)], d(420, 'M', B), d(800, 'U', B))
         assert v[0][-1] == 32 and 32 in [x[-1] for x in v[1:]] and v[-1][-1] == 21, v
         # Dois dedos ao mesmo tempo: um empurrão para cada um.
         v = empurra(d(0, 'D', Y), d(200, 'P', Y, A, i=1), d(600, 'L', Y, A, i=1), d(900, 'U', Y))
@@ -232,10 +197,12 @@ def passos(passo):
         v = empurra(*[d(100 * i + (50 if u else 0), 'U' if u else 'D', B) for i in range(20) for u in (0, 1)])
         perto(v, *[32] * 20)
         # Fora dos botões, nada.
-        assert not aperta((300, 700), 300)
+        assert not aperta((300, 640), 300)
 
     @passo('toque: o botão afunda, com a luz em volta, em cada material, em pé e deitado', 'toque')
     def _():
+        estilo('Do CLOUDE OS')
+        A, R = (514, 766), (508, 550)
         for m in ('Noite', 'Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
             pausa()
             toca('Controle', exato=True, depois=.8)
@@ -257,6 +224,7 @@ def passos(passo):
         dedos(d(0, 'L', (190, 393), (948, 393), i=1), d(80, 'U', (190, 393)))
         gira(0)
         jogando()
+        estilo('Como era')
 
     @passo('toque: apertando sem parar, o jogo anda na mesma velocidade', 'toque')
     def _():
@@ -268,7 +236,7 @@ def passos(passo):
         filme = []
         for i in range(70):
             t = 110 * i
-            p = (212, 766) if i % 2 else (150, 830)
+            p = DIR if i % 2 else lado('snes-pe', 'baixo')
             filme += [d(t, 'D', p), d(t + 20, 'P', p, (A, B, X, Y)[i % 4], i=1), d(t + 70, 'L', p, (A, B, X, Y)[i % 4], i=1), d(t + 90, 'U', p)]
         dedos(*filme)
         v = [x for x in textos_ja() if 'por segundo' in x]
@@ -282,186 +250,67 @@ def passos(passo):
         sai_do_menu()
         return v[0]
 
-    @passo('toque: quando o jogo treme, o tablet treme também: Game Boy, Game Boy Advance e PlayStation', 'toque')
+    @passo('toque: quando o jogo treme, o tablet treme também', 'toque')
     def _():
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'jogos', 'treme.py'), '/tmp/treme'], check=True, stdout=subprocess.DEVNULL)
         P = f'{SD}/Jogos/Treme'
         sh(f'mkdir -p {P}')
-        cue = open('/tmp/treme/treme.cue').read()
-        open('/tmp/treme/x.cue', 'w').write(cue.replace('treme.bin', 'Treme Disco.bin'))
-        for de, para in (('treme.gb', 'Treme Bolso.gb'), ('treme.gba', 'Treme Avanco.gba'), ('treme.bin', 'Treme Disco.bin'), ('x.cue', 'Treme Disco.cue')):
-            adb('push', f'/tmp/treme/{de}', f'{P}/{para}')
+        adb('push', '/tmp/treme/treme.gba', f'{P}/Treme Avanco.gba')
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         time.sleep(3)
         espera('Adicionar jogos', 60)
-        r = []
-        # O A do Game Boy e do Advance; e no PlayStation o ✕, o ○, o △ e o □, com forças diferentes: onde eles estão na tela.
-        for nome, botoes in (('Treme Bolso', [((506, 751), [0, 400])]), ('Treme Avanco', [((506, 700), [0, 400])]), ('Treme Disco', [((448, 857), [0, 400]), ((514, 793), [0, 400]), ((448, 730), [25, 60]), ((382, 793), [40, 35])])):
-            estante()
-            topo()
-            abre_jogo(nome)
-            time.sleep(2.5)
-            for p, padrao in botoes:
-                apaga()
-                dedos(d(0, 'D', p), d(900, 'U', p))
-                v = caderno()
-                s = [x for x in v if x[1] == 'sempre']
-                q = [x for x in v if x[1] == 'para']
-                assert v[0][1] == 'vez' and len(s) == 1 and s[0][2] == padrao and len(q) == 1, (nome, v)
-                assert 700 < q[0][0] - s[0][0] < 1200, (nome, v)
-                r.append(f'{nome} começou {s[0][0] - v[0][0]} ms depois do botão')
-            foto('treme-' + nome.split()[1].lower())
-            # Com o jogo parado, nada treme.
-            apaga()
-            dedos(d(0, 'D', botoes[0][0]))
-            time.sleep(.5)
-            tecla(4, 1)
-            v = [x[1] for x in caderno()]
-            assert v[-1] == 'para' and v.count('sempre') == 1, (nome, v)
-            espera('Sair do jogo', exato=True)
-            dedos(d(0, 'U', botoes[0][0]))
-            if nome == 'Treme Bolso':
-                continua()
-                # Com um controle sem motor na mão, o tablet, que está na mesa, fica quieto; a tela tocada o acorda.
-                c = Fisico()
-                apaga()
-                c.juntos(c.A, c.B, ms=900)
-                assert 'sempre' not in [x[1] for x in caderno()], caderno()
-                c.desliga()
-                ponto(300, 700, .8)
-                apaga()
-                dedos(d(0, 'D', botoes[0][0]), d(500, 'U', botoes[0][0]))
-                assert 'sempre' in [x[1] for x in caderno()], caderno()
-                pausa()
-            toca('Controle', exato=True, depois=.8)
-            if nome == 'Treme Disco':
-                # O direcional também mexe o analógico, para o jogo que só ouve ele: neste disco, o quadrado anda o dobro.
-                def anda():
-                    a = quadrado()
-                    dedos(d(0, 'D', (215, 793)), d(300, 'U', (215, 793)))
-                    b = quadrado()
-                    dedos(d(0, 'D', (85, 793)), d(300, 'U', (85, 793)))
-                    return b - a
-
-                tecla(4, .5)
-                continua()
-                um = anda()
-                pausa()
-                toca('Controle', exato=True, depois=.8)
-                toca_rolando('Direcional', exato=True, depois=1)  # Sem o analógico na tela.
-                toca_rolando('O direcional vale como analógico', exato=True)
-                foto('direcional-como-analogico')
-                tecla(4, .5)
-                continua()
-                time.sleep(1.5)
-                dois = anda()
-                assert um > 40 and 1.5 < dois / um < 2.5, (um, dois)
-                r.append(f'com o analógico o quadrado andou {dois}, e sem ele {um}')
-                pausa()
-                toca('Controle', exato=True, depois=.8)
-                toca_rolando('O direcional vale como analógico', exato=True)
-                toca_rolando('Controle DualShock', exato=True)
-                foto('treme-so-neste-jogo')
-                tecla(4, .5)
-                continua()
-                time.sleep(1.5)
-                apaga()
-                dedos(d(0, 'D', botoes[0][0]), d(600, 'U', botoes[0][0]))
-                assert 'sempre' not in [x[1] for x in caderno()], caderno()
-                pausa()
-                toca('Controle', exato=True, depois=.8)
-                toca_rolando('Controle DualShock', exato=True)
-                tecla(4, .5)
-                toca('Controle', exato=True, depois=.8)
-            toca('Toque dos botões', exato=True, depois=.8)
-            foto('toque-no-jogo-' + nome.split()[1].lower())
-            toca_rolando('O jogo também treme', exato=True)
-            tecla(4, .5)
-            continua()
-            time.sleep(1.5)
-            apaga()
-            dedos(d(0, 'D', botoes[0][0]), d(600, 'U', botoes[0][0]))
-            assert [x[1] for x in caderno()] == ['vez', 'vez'], (nome, caderno())
-            pausa()
-            toca('Controle', exato=True, depois=.8)
-            toca('Toque dos botões', exato=True, depois=.8)
-            toca_rolando('O jogo também treme', exato=True)
-            tecla(4, .5)
-            sai()
-        return '; '.join(r)
-
-
-    @passo('toque: o analógico do PlayStation: um jogo que o liga sozinho, e outro que só o ouve com o botão ANALOG', 'toque')
-    def _():
-        discos()
-        P = f'{SD}/Jogos/Anda'
-        sh(f'mkdir -p {P}')
-        for quem, nome in (('novo', 'Anda Sozinho'), ('velho', 'Anda Antigo')):
-            open('/tmp/ps1/x.cue', 'w').write(open(f'/tmp/ps1/anda-{quem}.cue').read().replace(f'anda-{quem}.bin', nome + '.bin'))
-            adb('push', f'/tmp/ps1/anda-{quem}.bin', f"{P}/{nome}.bin")
-            adb('push', '/tmp/ps1/x.cue', f"{P}/{nome}.cue")
-        estante()
-        toca('Adicionar jogos', exato=True, depois=.8)
-        toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        time.sleep(3)
-        espera('Adicionar jogos', 60)
-        # Em pé, no controle do videogame: o direcional grande, e o analógico mais abaixo, como no controle de verdade.
-        DIRECIONAL, METADE, ANALOGICO, RAIO = (141, 794), 104, (274, 898), 61
-        topo()
-        abre_jogo('Anda Sozinho')
+        abre_jogo('Treme Avanco')
         time.sleep(2.5)
-        foto('analogico-em-pe')
-        r = [anda_no_disco(ANALOGICO, RAIO, DIRECIONAL, METADE)]
+        p = CENAS['gba-pe']['k1']
+        apaga()
+        dedos(d(0, 'D', p), d(900, 'U', p))
+        v = caderno()
+        s = [x for x in v if x[1] == 'sempre']
+        q = [x for x in v if x[1] == 'para']
+        assert v[0][1] == 'vez' and len(s) == 1 and s[0][2] == [0, 400] and len(q) == 1, v
+        assert 700 < q[0][0] - s[0][0] < 1200, v
+        r = f'começou {s[0][0] - v[0][0]} ms depois do botão'
+        foto('treme')
+        # Com o jogo parado, nada treme.
+        apaga()
+        dedos(d(0, 'D', p))
+        time.sleep(.5)
+        tecla(4, 1)
+        v = [x[1] for x in caderno()]
+        assert v[-1] == 'para' and v.count('sempre') == 1, v
+        espera('Sair do jogo', exato=True)
+        dedos(d(0, 'U', p))
+        continua()
+        # Com um controle sem motor na mão, o tablet, que está na mesa, fica quieto; a tela tocada o acorda.
+        c = Fisico()
+        apaga()
+        c.juntos(c.A, c.B, ms=900)
+        assert 'sempre' not in [x[1] for x in caderno()], caderno()
+        c.desliga()
+        ponto(320, 640, .8)
+        apaga()
+        dedos(d(0, 'D', p), d(500, 'U', p))
+        assert 'sempre' in [x[1] for x in caderno()], caderno()
         pausa()
         toca('Controle', exato=True, depois=.8)
-        toca_rolando('Os dois', exato=True, depois=.8)
-        foto('analogico-escolha')
-        acha_rolando('Este jogo usa o analógico')
-        foto('analogico-pagina')
-        assert not acha('Ligar o analógico', exato=True), textos()[:40]
+        toca('Toque dos botões', exato=True, depois=.8)
+        foto('toque-no-jogo')
+        toca_rolando('O jogo também treme', exato=True)
         tecla(4, .5)
         continua()
-        # Um controle de verdade: a alavanca dele também anda pouco e muito, e não aperta o direcional.
-        antes, onde = no_disco()[1], []
-        for x in ('0.4', '1', '0.05'):
-            sh(f"am broadcast -a duo.eixos --es p '{x} 0 0 0'")
-            time.sleep(.6)
-            onde.append(no_disco())
-        assert 185 < onde[0][0][0] < onde[1][0][0] - 25 and abs(onde[2][0][0] - 167) < 4 and all(x[1] == antes for x in onde), (antes, onde)
-        r.append(f'com um controle de verdade, {[x[0][0] for x in onde]}')
-        ponto(300, 620, .8)  # O primeiro toque traz de volta os botões da tela.
-        gira(1)
-        time.sleep(1)
-        ponto(700, 200, .8)
-        foto('analogico-deitado')
-        gira(0)
-        sai()
-        # O antigo não conhece esse controle: o analógico da tela vale como direcional, até ele ligar o ANALOG.
-        topo()
-        abre_jogo('Anda Antigo')
-        time.sleep(2.5)
-        a = no_disco()
-        dedos(d(0, 'D', ANALOGICO), d(60, 'M', (ANALOGICO[0] + 40, ANALOGICO[1])), d(400, 'U', (ANALOGICO[0] + 40, ANALOGICO[1])))
-        b = no_disco()
-        assert not a[2] and not b[2] and a[0] == b[0] and a[1] != b[1], (a, b)
+        time.sleep(1.5)
+        apaga()
+        dedos(d(0, 'D', p), d(600, 'U', p))
+        assert [x[1] for x in caderno()] == ['vez', 'vez'], caderno()
         pausa()
         toca('Controle', exato=True, depois=.8)
-        toca_rolando('Ligar o analógico', exato=True, depois=1.2)
-        foto('analogico-ligar')
+        toca('Toque dos botões', exato=True, depois=.8)
+        toca_rolando('O jogo também treme', exato=True)
         tecla(4, .5)
-        continua()
-        time.sleep(2)
-        r.append('no antigo, ' + anda_no_disco(ANALOGICO, RAIO, DIRECIONAL, METADE))
         sai()
-        # De volta, ele continua ligado.
-        topo()
-        abre_jogo('Anda Antigo')
-        time.sleep(3.5)
-        assert no_disco()[2], 'o ANALOG não ficou ligado'
-        sai()
-        return '; '.join(r)
+        return r
 
 
 def sai_do_menu():

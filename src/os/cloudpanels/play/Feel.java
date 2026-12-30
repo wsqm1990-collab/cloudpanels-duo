@@ -98,16 +98,10 @@ final class Feel {
   /** What the buttons of each console were like: how hard they went in and how much was felt when they came back; and their sound: how high, how long, and how much of it is only a knock. */
   private static float[] nature(Machine m) {
     switch (m) {
-      case NES: return new float[] {1, .7f, 1250, 5, .5f};
       case SNES: return new float[] {.9f, .66f, 900, 6, .35f};
       case MD: return new float[] {1.15f, .62f, 680, 7, .4f};
-      case SMS: return new float[] {1.1f, .7f, 1050, 5, .55f};
-      case GG: return new float[] {.9f, .7f, 1400, 4, .45f};
-      case GB: return new float[] {.9f, .74f, 1750, 3.5f, .5f};
-      case GBC: return new float[] {.86f, .76f, 1950, 3.5f, .45f};
       case GBA: return new float[] {.8f, .8f, 2250, 3, .4f};
-      case PS1: return new float[] {.95f, .62f, 780, 6, .25f};
-      default: return new float[] {1.35f, .8f, 520, 8, .8f}; // The stick of the Atari cracks.
+      default: return new float[] {1.3f, .84f, 560, 7, .75f}; // The buttons of the arcades are large, and knock at the bottom.
     }
   }
 

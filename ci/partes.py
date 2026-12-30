@@ -18,6 +18,8 @@ import leitura
 import meu
 import nuvem
 import peso
+import ponte
+import retro
 import ritmo
 import teclado
 import toque
@@ -32,6 +34,9 @@ if 'atualizar' in quais:
         except OSError:
             time.sleep(2)
     antes.passos(mao.passo)
+    adb('uninstall', PKG)
+if 'ponte' in quais:
+    ponte.passos(mao.passo)
     adb('uninstall', PKG)
 adb('install', '-r', glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0], timeout=240)
 # À meia-noite, o dia mudava no meio do ensaio, e o que era de hoje virava de ontem. E sem a hora automática, que o traria de volta.
@@ -74,6 +79,8 @@ if 'capas' in quais:
     capas.passos(mao.passo)
 if 'tranca' in quais:
     tranca.passos(mao.passo)
+if 'retro' in quais:
+    retro.passos(mao.passo)
 if 'jogos' in quais:
     jogos.passos(mao.passo)
 if 'bateria' in quais:

@@ -1,13 +1,14 @@
 name: Vistas
 # Caminho rápido: monta só a versão de ensaio e fotografa as telas. Não publica nada.
-# Com [lado] na mensagem, corre ao lado do outro, sem cancelar, e o resultado vai para resultados-trabalho.
+# Com [lado] na mensagem, corre ao lado do outro, sem cancelar, e o resultado vai para resultados-trabalho; com [lado 2], [lado 3] ou
+# [lado 4], também, e o resultado vai para resultados-lado2 e assim por diante.
 on:
   push:
     branches: [vistas]
 permissions:
   contents: write
 concurrency:
-  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'lado' || 'telas' }}
+  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'lado' || contains(github.event.head_commit.message, '[lado 2]') && 'lado2' || contains(github.event.head_commit.message, '[lado 3]') && 'lado3' || contains(github.event.head_commit.message, '[lado 4]') && 'lado4' || 'telas' }}
   cancel-in-progress: true
 defaults:
   run:
@@ -15,7 +16,7 @@ defaults:
 jobs:
   vistas:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +41,7 @@ jobs:
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log
           cp out-mesa/Duo*.apk out-mesa/controle apk/
           if ${{ contains(github.event.head_commit.message, '[atualizar]') }}; then bash ci/anterior.sh 2>&1 | tee test-out/anterior.log; fi
+          if ${{ contains(github.event.head_commit.message, '[ponte]') }}; then bash ci/ponte.sh 2>&1 | tee test-out/ponte.log; fi
       - name: O MEGA de verdade, com uma conta que não existe
         if: contains(github.event.head_commit.message, '[mega]')
         run: |
@@ -68,7 +70,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 600x1024
           pre-emulator-launch-script: |
             printf 'hw.lcd.density=160\nhw.lcd.width=600\nhw.lcd.height=1024\nhw.mainKeys=yes\nhw.keyboard=${{ contains(github.event.head_commit.message, '[teclado]') && 'no' || 'yes' }}\n' >> ~/.android/avd/test.avd/config.ini
-          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[fora]') && 'fora' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[conta]') && 'conta' || contains(github.event.head_commit.message, '[peso]') && 'peso' || contains(github.event.head_commit.message, '[leitura]') && 'leitura' || contains(github.event.head_commit.message, '[ritmo]') && 'ritmo' || contains(github.event.head_commit.message, '[meu]') && 'meu' || contains(github.event.head_commit.message, '[velocidade]') && 'leitura,gestos,ritmo' || contains(github.event.head_commit.message, '[gestos]') && 'gestos' || contains(github.event.head_commit.message, '[tranca]') && 'tranca' || contains(github.event.head_commit.message, '[jogos]') && 'jogos' || contains(github.event.head_commit.message, '[bateria]') && 'bateria' || contains(github.event.head_commit.message, '[toque]') && 'toque' || contains(github.event.head_commit.message, '[caixas]') && 'caixas' || contains(github.event.head_commit.message, '[nuvem]') && 'nuvem' || contains(github.event.head_commit.message, '[ia]') && 'ia' || contains(github.event.head_commit.message, '[novo]') && 'gestos,caneta,capas' || contains(github.event.head_commit.message, '[caneta]') && 'caneta' || contains(github.event.head_commit.message, '[capas]') && 'gestos,capas' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
+          script: SO_TELAS="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[atualizar]') && 'atualizar,rapido' || contains(github.event.head_commit.message, '[ponte]') && 'ponte' || contains(github.event.head_commit.message, '[sino]') && 'sino' || contains(github.event.head_commit.message, '[fora]') && 'fora' || contains(github.event.head_commit.message, '[desenho]') && 'desenho' || contains(github.event.head_commit.message, '[escrita]') && 'escrita' || contains(github.event.head_commit.message, '[teclado]') && 'teclado' || contains(github.event.head_commit.message, '[conta]') && 'conta' || contains(github.event.head_commit.message, '[peso]') && 'peso' || contains(github.event.head_commit.message, '[leitura]') && 'leitura' || contains(github.event.head_commit.message, '[ritmo]') && 'ritmo' || contains(github.event.head_commit.message, '[meu]') && 'meu' || contains(github.event.head_commit.message, '[velocidade]') && 'leitura,gestos,ritmo' || contains(github.event.head_commit.message, '[gestos]') && 'gestos' || contains(github.event.head_commit.message, '[tranca]') && 'tranca' || contains(github.event.head_commit.message, '[retro]') && 'retro' || contains(github.event.head_commit.message, '[jogos]') && 'jogos' || contains(github.event.head_commit.message, '[bateria]') && 'bateria' || contains(github.event.head_commit.message, '[toque]') && 'toque' || contains(github.event.head_commit.message, '[caixas]') && 'caixas' || contains(github.event.head_commit.message, '[nuvem]') && 'nuvem' || contains(github.event.head_commit.message, '[ia]') && 'ia' || contains(github.event.head_commit.message, '[novo]') && 'gestos,caneta,capas' || contains(github.event.head_commit.message, '[caneta]') && 'caneta' || contains(github.event.head_commit.message, '[capas]') && 'gestos,capas' || contains(github.event.head_commit.message, '[macaco]') && 'macaco' || '1' }}" bash ci/emulador.sh
       - name: Guardar
         if: always()
         run: |
@@ -76,4 +78,4 @@ jobs:
           git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Vistas ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'trabalho' || 'vistas' }}
+          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'trabalho' || contains(github.event.head_commit.message, '[lado 2]') && 'lado2' || contains(github.event.head_commit.message, '[lado 3]') && 'lado3' || contains(github.event.head_commit.message, '[lado 4]') && 'lado4' || 'vistas' }}

@@ -201,15 +201,15 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 190;
+  private static final int NEWS = 200;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 110 ? 110 : seen < 120 ? 120 : seen < 130 ? 130 : seen < 140 ? 140 : seen < 150 ? 150 : seen < 160 ? 160 : seen < 170 ? 170 : seen < 180 ? 180 : NEWS).apply();
-    if (seen >= 180) {
+    pref.edit().putInt("novidade", seen < 190 ? 190 : NEWS).apply();
+    if (seen < 190) {
       Kit.Sheet s = k.sheet(T.s("New: a controller that you make"));
       k.add(s.body, new Film(this, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
       k.gap(s.body, 10);
@@ -221,120 +221,13 @@ public final class Desk extends Activity {
       s.show();
       return;
     }
-    if (seen >= 170) {
-      Kit.Sheet s = k.sheet(T.s("New: everything goes with your finger"));
-      k.add(s.body, new Clip(k).show(Films.GLIDE, T.s("The page and the drawing go with the fingers")), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("Comics: the page goes with your finger, glides when you let go, and always has its true colors."));
-      s.say(T.s("Drawing: with two fingers, the sheet comes near, moves and turns at once."));
-      s.say(T.s("PlayStation: the game has the whole tablet for itself, and the rest waits while you play."));
-      s.go(T.s("Open the comics"), "book", Kit.MAIN, () -> toRead(""));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.show();
-      return;
-    }
-    if (seen >= 160) {
-      Kit.Sheet s = k.sheet(T.s("New: you choose how to walk"));
-      k.add(s.body, new Film(this, Film.WALK, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run."));
-      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("Open a game, and in its menu tap Controller."));
-      s.show();
-      return;
-    }
-    if (seen >= 150) {
-      Kit.Sheet s = k.sheet(T.s("New: buttons made for each game"));
-      k.add(s.body, new Film(this, Film.AIR, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs."));
-      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("Open a game, and in its menu tap Controller."));
-      s.show();
-      return;
-    }
-    if (seen >= 140) {
-      Kit.Sheet s = k.sheet(T.s("New: all your games in MEGA"));
-      k.add(s.body, new Film(this, Film.BOXES, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("The list finds your games in any folder, and opens .7z and .rar too. When one does not open, it says why."));
-      s.go(T.s("See my games in MEGA"), "cloud", Kit.MAIN, () -> toPlay("mega"));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("It is in Play, in the + button."));
-      s.show();
-      return;
-    }
-    if (seen >= 130) {
-      Kit.Sheet s = k.sheet(T.s("New: the real covers"));
-      k.add(s.body, new Film(this, Film.COVERS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them."));
-      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("If a cover comes wrong, hold the game and tap Change the cover."));
-      s.show();
-      return;
-    }
-    if (seen >= 120) {
-      Touch.news(k);
-      return;
-    }
-    if (seen >= 110) {
-      Kit.Sheet s = k.sheet(T.s("New: battery saving"));
-      k.gap(s.body, 6);
-      LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(k.dp(196), k.dp(102));
-      at.gravity = Gravity.CENTER_HORIZONTAL;
-      s.body.addView(new Power.Cell(k, 78, false, true), at);
-      k.gap(s.body, 12);
-      s.say(T.s("The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use."));
-      s.go(T.s("See how it works"), "leaf", Kit.MAIN, () -> Power.open(k, null));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("It starts off. It is in Settings, Battery."));
-      s.show();
-      return;
-    }
-    if (seen >= 80) {
-      if (seen >= 100) {
-        Kit.Sheet s = k.sheet(T.s("New: PlayStation"));
-        k.add(s.body, new Film(this, Film.HANDS, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-        k.gap(s.body, 10);
-        s.say(T.s("The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box."));
-        s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
-        s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-        s.show();
-        return;
-      }
-      Kit.Sheet s = k.sheet(T.s("New: play the classics"));
-      k.add(s.body, new Film(this, Film.SHELF, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
-      k.gap(s.body, 10);
-      s.say(T.s("The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation."));
-      s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("It is on the home screen, in Play."));
-      s.show();
-      return;
-    }
-    if (seen >= 70) {
-      Kit.Sheet s = k.sheet(T.s("New: lock screen"));
-      Pic p = new Pic(this, k.dp(14));
-      p.fy = .2f;
-      p.load(null, "tranca/guardiao-pe.webp", 400);
-      k.add(s.body, p, Kit.FILL, k.land() ? 170 : 330);
-      k.gap(s.body, 8);
-      s.say(T.s("The tablet can now lock, with a picture of yours, a number code or a drawn pattern."));
-      s.go(T.s("Choose how to open"), "lock", Kit.MAIN, () -> Smith.open(k, null));
-      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("It is in Settings, Lock screen."));
-      s.show();
-      return;
-    }
-    Kit.Sheet s = k.sheet(T.s("New: your MEGA in here"));
-    s.say(T.s("Now you sign in to MEGA with your email and password, as in CloudPanels on the iPad, and choose the folder right on the tablet. The QR code and the link still work."));
-    s.go(T.s("Sign in to MEGA"), "cloud", Kit.MAIN, () -> toRead("mega"));
+    Kit.Sheet s = k.sheet(T.s("New: the consoles as they were"));
+    k.add(s.body, new Film(this, Film.ERA, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
+    k.gap(s.body, 10);
+    s.say(T.s("Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television. And the arcade is new: it opens the games of MAME."));
+    s.say(T.s("The other consoles left. What you saved in their games is kept."));
+    s.go(T.s("See the games"), "pad", Kit.MAIN, () -> toPlay(""));
     s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-    s.say(T.s("It is in Library, Add."));
     s.show();
   }
 
@@ -667,8 +560,8 @@ public final class Desk extends Activity {
     void fill() {
       Games.Last l = Health.calm() ? null : Games.of(Desk.this).last();
       any = l != null;
-      what.setText(l == null ? T.s("The consoles of before, on one shelf") : l.title);
-      booth.show(l == null ? null : l.picture);
+      what.setText(l == null ? T.s("The consoles as they were") : l.title);
+      booth.show(l);
     }
   }
 

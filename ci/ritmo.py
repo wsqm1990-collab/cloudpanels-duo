@@ -117,7 +117,7 @@ def passos(passo):
         if acha('Pular', exato=True):
             toca('Pular', exato=True, depois=2)
         foto('ritmo-jogar')
-        mede('Jogar: rolar a estante', rolar())
+        mede('Jogar: rolar a sala dos videogames', rolar())
         foto('ritmo-jogar-rolado')
         sem_queda()
 

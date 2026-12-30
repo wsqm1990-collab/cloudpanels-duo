@@ -8,10 +8,10 @@ import os.cloudpanels.cloude.Kit;
 
 /**
  * Os botões que flutuam, com dedos de mentira: o direcional e o analógico parados no lugar, o que vem até o dedo, correr empurrando tudo,
- * os que ficam ligados, os golpes para os dois lados.
+ * os que ficam ligados, os golpes para os dois lados. E os videogames como eram: cada botão do controle de verdade, onde ele está na foto.
  */
 final class Botoes {
-  private static int right, wrong;
+  private static int right, wrong, controles;
 
   static void ok(boolean yes, String what) {
     if (yes) right++;
@@ -31,7 +31,6 @@ final class Botoes {
     final Map<Integer, Integer> open = new HashMap<>();
     final TreeMap<Integer, float[]> fingers = new TreeMap<>();
     long now = 1000;
-    int lx, ly;
     /** Com que ele anda. */
     final int walk;
 
@@ -45,11 +44,20 @@ final class Botoes {
       this.walk = walk;
       pad = new Pad(new Kit(), this);
       pad.feel = feel;
-      pad.leans = (x, y) -> {
-        lx = x;
-        ly = y;
-      };
       turn(p, m, land);
+    }
+
+    /** O videogame como era. botoes: quantos tem o jogo, no fliperama. */
+    Mesa(Machine m, Scene s, boolean six, int botoes, List<Combo> dele, float vezes) {
+      walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+      pad = new Pad(new Kit(), this);
+      pad.feel = feel;
+      pad.wide = Math.round(s.wide * vezes);
+      pad.tall = Math.round(s.high * vezes) + (vezes == 1 ? 0 : 60);
+      l = new Layout(m, s, six, pad.wide, pad.tall, dele, botoes);
+      pad.art = new Scenery();
+      pad.set(l, new Skin(), new RectF(s.picture.left, s.picture.top, s.picture.right, s.picture.bottom), 1);
+      draw();
     }
 
     void turn(Plan p, Machine m, boolean land) {
@@ -158,7 +166,6 @@ final class Botoes {
       names(new Mesa(plan("8", ""), m, land));
       letters(new Mesa(null, m, land));
     }
-    gentle(m);
     for (boolean land : new boolean[] {true, false}) {
       cross(new Mesa(plan("8", "R"), m, land, Walk.CROSS));
       four(new Mesa(plan("4", ""), m, land, Walk.CROSS), "cruz");
@@ -169,7 +176,8 @@ final class Botoes {
       both(new Mesa(null, m, land, Walk.BOTH), "cruz", "segundo-alavanca");
     }
     luck(m);
-    System.out.println("Botões que flutuam: " + right + " certos, " + wrong + " errados");
+    antigos();
+    System.out.println("Os que flutuam, e " + controles + " controles como eram: " + right + " certos, " + wrong + " errados");
     if (wrong > 0) System.exit(1);
   }
 
@@ -195,16 +203,15 @@ final class Botoes {
     ok(t.has(Machine.R), "um pouco menos ainda corre");
     t.move(0, x0 + s * .7f, y0);
     ok(!t.has(Machine.R) && t.way().equals("d"), "menos ainda, anda");
-    ok(t.lx > 90 && t.ly == 0, "a alavanca de verdade também sabe: " + t.lx);
     // Longe demais: a alavanca vem junto, e a volta é curta.
     t.move(0, x0 + s * 1.3f + 40, y0);
-    ok(t.has(Machine.R) && t.lx == 127, "mais longe, continua correndo");
+    ok(t.has(Machine.R), "mais longe, continua correndo");
     t.move(0, x0 + 40, y0);
     ok(t.way().equals(""), "a volta é curta: " + t.way());
     t.move(0, x0 + 40 - s * .5f, y0);
     ok(t.way().equals("e"), "e já vai para o outro lado");
     t.up(0);
-    ok(t.bits == 0 && t.lx == 0 && t.ly == 0, "sem o dedo, tudo para");
+    ok(t.bits == 0, "sem o dedo, tudo para");
     // Do lado de lá não há alavanca, nem no alto.
     t.down(0, land ? 560 : 330, y0);
     t.move(0, (land ? 560 : 330) + 60, y0);
@@ -249,7 +256,6 @@ final class Botoes {
     t.down(0, x + s * .6f, y);
     ok(t.way().equals("d"), "encostou num lado, já vai: " + t.way());
     ok(t.feel.downs == downs + 1, "e o dedo sente o clique");
-    ok(t.lx == 0, "sem mexer no analógico");
     t.move(0, x, y);
     ok(t.bits == 0 && t.feel.ups == ups + 1, "no meio, solta");
     for (int i = 0; i < 8; i++) {
@@ -287,16 +293,14 @@ final class Botoes {
       double g = Math.toRadians(i * 45);
       t.move(0, x + (float) Math.cos(g) * s * .5f, y + (float) Math.sin(g) * s * .5f);
       ok(t.way().equals(LADOS[i]) && !t.has(Machine.R), "analógico para " + LADOS[i] + ", e foi " + t.way());
-      double d = Math.hypot(t.lx, t.ly);
-      ok(d > 55 && d < 95, "a meio caminho, meia força: " + d);
     }
     t.move(0, x + s * .96f, y);
-    ok(t.has(Machine.R) && t.lx == 127, "até o fim, corre");
+    ok(t.has(Machine.R), "até o fim, corre");
     t.move(0, x + s * 4, y);
     t.move(0, x - s * .5f, y);
-    ok(t.way().equals("e") && t.lx < -55, "foi longe, voltou, e ele ficou no lugar");
+    ok(t.way().equals("e"), "foi longe, voltou, e ele ficou no lugar");
     t.up(0);
-    ok(t.bits == 0 && t.lx == 0, "soltou");
+    ok(t.bits == 0, "soltou");
     t.down(0, x, y - s * 1.7f);
     t.move(0, x + 60, y - s * 1.7f);
     ok(t.way().isEmpty(), "longe dele, nada nasce");
@@ -311,47 +315,18 @@ final class Botoes {
     float ax = a.x * t.pad.wide, ay = a.y * t.pad.tall, bx = b.x * t.pad.wide, by = b.y * t.pad.tall;
     ok(bx > 0 && Math.hypot(ax - bx, ay - by) > (a.size + b.size) / 2, "um não está em cima do outro");
     t.down(0, ax + a.size * .3f, ay);
-    ok(t.way().equals("d") && t.lx == 0 && Glass.crossed == 8, "o direcional, com o lado aceso");
+    ok(t.way().equals("d") && Glass.crossed == 8, "o direcional, com o lado aceso");
     t.up(0);
     t.down(0, bx, by);
     t.move(0, bx - b.size * .3f, by);
-    ok(t.way().equals("e") && t.lx < -60 && Glass.ringed == 4 && t.pad.gentle == false, "o analógico: " + t.way() + " " + t.lx);
+    ok(t.way().equals("e") && Glass.ringed == 4, "o analógico: " + t.way());
     // Um dedo em cada um: vale o direcional.
     t.down(1, ax + a.size * .3f, ay);
     ok(t.way().equals("d"), "um dedo em cada um: " + t.way());
     t.up(1);
     ok(t.way().equals("e"), "e volta a valer o outro");
     t.up(0);
-    ok(t.bits == 0 && t.lx == 0 && t.ly == 0, "soltou os dois");
-    // Num jogo que ouve o analógico, ele não aperta o direcional nem quando vai até o fim: para isso há o outro.
-    t.pad.gentle = true;
-    t.down(0, bx, by);
-    t.move(0, bx + b.size * .5f, by);
-    ok(t.way().isEmpty() && t.lx == 127, "até o fim, só o analógico: " + t.way() + " " + t.lx);
-    t.up(0);
-    t.down(0, ax, ay - a.size * .3f);
-    ok(t.way().equals("c") && t.lx == 0 && t.ly == 0, "e o direcional continua sendo ele mesmo");
-    t.up(0);
-    t.pad.gentle = false;
-  }
-
-  /** Num jogo que ouve a alavanca de verdade, o direcional só entra quando ela vai até o fim. */
-  private static void gentle(Machine m) throws JSONException {
-    Mesa t = new Mesa(plan("8", ""), m, true);
-    t.pad.gentle = true;
-    float s = Layout.STICK_WIDE / 2;
-    t.down(0, 300, 380);
-    t.move(0, 300 + s * .5f, 380);
-    ok(t.bits == 0 && t.lx > 60 && t.lx < 90 && t.ly == 0, "pouco: só a alavanca: " + t.lx);
-    t.move(0, 300 + s * .95f, 380);
-    ok(t.way().equals("d") && t.lx == 127, "até o fim: os dois");
-    t.move(0, 300 + s * .5f, 380);
-    ok(t.bits == 0, "e de volta, só ela");
-    t.down(1, t.at("Pular")[0], t.at("Pular")[1]);
-    ok(t.bits == 1 << Machine.B, "os botões continuam");
-    t.up(1);
-    t.up(0);
-    ok(t.bits == 0 && t.lx == 0, "e tudo para");
+    ok(t.bits == 0, "soltou os dois");
   }
 
   private static void four(Mesa t) {
@@ -532,7 +507,6 @@ final class Botoes {
       Plan p = r.nextInt(5) == 0 ? null : plan(r.nextBoolean() ? "4" : "8", r.nextBoolean() ? "R" : "");
       Mesa t = new Mesa(p, m, land, new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH, Walk.BOTH | Walk.STICK_FIRST}[r.nextInt(4)]);
       t.pad.still = t.walk != Walk.STICK || r.nextInt(3) == 0;
-      t.pad.gentle = r.nextInt(3) == 0;
       for (int i = 0; i < 160; i++) {
         int id = r.nextInt(4);
         float x = r.nextFloat() * t.pad.wide, y = r.nextFloat() * t.pad.tall;
@@ -558,8 +532,116 @@ final class Botoes {
       }
       while (!t.fingers.isEmpty()) t.up(t.fingers.firstKey());
       ok((t.bits & ~(1 << Machine.X)) == 0, "no fim ficou " + Integer.toHexString(t.bits));
-      ok(t.lx == 0 && t.ly == 0, "a alavanca ficou " + t.lx + ", " + t.ly);
       for (Map.Entry<Integer, Integer> e : t.open.entrySet()) ok(e.getValue() == 0, "o botão do aplicativo " + e.getKey() + " ficou apertado: " + t.acts);
     }
+  }
+
+  // ---- Os videogames como eram ----------------------------------------------------------------------------------------
+
+  /** Cada cenário, no Tab 3 e numa tela maior de outra forma: o meio de cada botão aperta esse botão e mais nenhum, e também um pouco para os lados. */
+  private static void antigos() {
+    android.content.res.AssetManager a = new android.content.res.AssetManager();
+    for (float vezes : new float[] {1, 1.3f})
+      for (Machine m : Machine.values())
+        for (int land = 0; land < 2; land++)
+          for (int mais = 0; mais < (m == Machine.MD || m == Machine.MAME ? 2 : 1); mais++) {
+            // No Mega Drive, o de seis botões; no fliperama, a tela em pé.
+            boolean six = m == Machine.MD ? mais == 1 : m == Machine.MAME;
+            String nome = Scene.which(m, land == 1, six, m == Machine.MAME && mais == 1);
+            Scene s = Scene.of(a, nome);
+            ok(s != null, "há o cenário " + nome);
+            for (int b = m == Machine.MAME ? 1 : 6; b <= (m == Machine.MAME && mais == 1 ? 3 : 6); b++) antigo(m, s, m == Machine.MAME ? b > 4 : six, b, vezes);
+          }
+  }
+
+  /** O que cada botão do fliperama é para o motor, na ordem dele. */
+  private static final int[] ORDEM = {Machine.B, Machine.A, Machine.Y, Machine.X, Machine.L, Machine.R};
+
+  private static void antigo(Machine m, Scene s, boolean six, int botoes, float vezes) {
+    String onde = s.name + " " + botoes + " ";
+    controles++;
+    List<Combo> dele = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      Combo c = new Combo("c" + i);
+      c.steps.add(1 << Machine.B | 1 << Machine.A);
+      dele.add(c);
+    }
+    Mesa t = new Mesa(m, s, six, botoes, dele, vezes);
+    float w = t.pad.wide, h = t.pad.tall, mm = vezes * 170 / 25.4f;
+    int todos = 0, faces = 0, combos = 0;
+    for (Layout.Key k : t.l.keys) {
+      ok(k.on, onde + "tudo está à mostra: " + k.id);
+      float x = k.x * w, y = k.y * h;
+      if (k.combo != null) {
+        combos++;
+        t.down(0, x, y);
+        ok(t.made == 1 << k.made && t.bits == 0, onde + "o combo " + k.made + ", e foi " + t.made + " " + Integer.toHexString(t.bits));
+        t.up(0);
+        ok(t.made == 0, onde + "o combo solta");
+        ok(k.size / mm >= 6.8f, onde + "o combo tem o tamanho de um dedo: " + k.size / mm);
+      } else if (k.act != 0) {
+        t.down(0, x, y);
+        ok(t.acts.get(t.acts.size() - 1).equals("+" + k.act) && t.bits == 0, onde + "o do app " + k.id);
+        t.up(0);
+      } else if (k.walks()) {
+        for (int i = 0; i < 8; i++) {
+          double g = Math.toRadians(i * 45);
+          t.down(0, x + (float) Math.cos(g) * k.size * .32f, y + (float) Math.sin(g) * k.size * .32f);
+          ok(t.way().equals(LADOS[i]), onde + "anda para " + LADOS[i] + ", e foi " + t.way());
+          t.up(0);
+        }
+        ok(k.size / mm >= 19, onde + "o de andar é grande: " + k.size / mm);
+        ok(x - k.size / 2 > -14 * vezes && x < w * .3f, onde + "e fica à esquerda, perto da mão: " + x);
+      } else {
+        if (k.arc != null) {
+          // O de cima, que acompanha a curva: em toda ela.
+          for (float g = k.arc[4] + 4; g < k.arc[5] - 3; g += 6)
+            for (float q = .2f; q < .9f; q += .2f) {
+              double e = Math.toRadians(g), r = k.arc[2] + (k.arc[3] - k.arc[2]) * q;
+              float px = k.arc[0] + k.arc[6] * (float) (Math.cos(e) * r), py = k.arc[1] - (float) (Math.sin(e) * r);
+              if (px < 0 || px >= w || py < 0) continue;
+              t.down(0, px, py);
+              ok(t.bits == k.bits, onde + "na curva do " + k.name + " a " + g + ": " + Integer.toHexString(t.bits));
+              t.up(0);
+            }
+        } else
+          for (int i = 0; i < 9; i++) {
+            // No meio, e a um terço da borda, para os oito lados: só ele.
+            double g = Math.toRadians(i * 45), q = i == 0 ? 0 : .3;
+            t.down(0, x + (float) (Math.cos(g) * q * k.size / 2), y + (float) (Math.sin(g) * q * (k.kind == Layout.ROUND ? k.size : k.tall) / 2));
+            ok(t.bits == k.bits, onde + k.name + " " + i + ": " + Integer.toHexString(t.bits) + " e era " + Integer.toHexString(k.bits));
+            t.up(0);
+          }
+        ok(t.bits == 0, onde + "e solta");
+        ok(Integer.bitCount(k.bits) == 1 && (todos & k.bits) == 0, onde + "um botão de cada: " + k.name);
+        todos |= k.bits;
+        if (k.kind == Layout.ROUND && k.id.startsWith("k")) {
+          faces++;
+          ok(k.size / mm >= 8.4f, onde + "do tamanho do dedo: " + k.name + " " + k.size / mm);
+          ok(x > w * .5f, onde + "à direita: " + k.name);
+        }
+      }
+      // Nenhum em cima do outro: o dedo no meio de um está fora de todos os outros.
+      for (Layout.Key o : t.l.keys) {
+        if (o == k || o.arc != null || k.arc != null) continue;
+        double vao = Math.hypot(x - o.x * w, (y - o.y * h) * (o.tall > 0 && o.kind != Layout.ROUND ? o.size / o.tall : 1)) - o.size / 2;
+        ok(vao > (k.combo != null ? 12 : 3) * vezes, onde + k.id + " em cima de " + o.id + ": " + vao);
+      }
+    }
+    ok(combos == s.rooms.size() && combos >= 3, onde + "um lugar para cada combo que cabe: " + combos);
+    if (m != Machine.MAME) {
+      int devia = 0;
+      for (Machine.Knob[] some : new Machine.Knob[][] {m.face(six), m.shoulders()}) for (Machine.Knob b : some) devia |= 1 << b.bit;
+      ok((todos & devia) == devia && (todos & 1 << Machine.START) != 0, onde + "nenhum ficou de fora: " + Integer.toHexString(todos) + " de " + Integer.toHexString(devia));
+      return;
+    }
+    int devia = 1 << Machine.START | 1 << Machine.SELECT;
+    for (int i = 0; i < botoes; i++) devia |= 1 << ORDEM[i];
+    ok(todos == devia, onde + "os do jogo, e só eles: " + Integer.toHexString(todos) + " e era " + Integer.toHexString(devia));
+    // De baixo para cima ou de cima para baixo, o primeiro é sempre o da esquerda, na fileira em que os jogos os numeram.
+    Layout.Key um = null;
+    for (Layout.Key k : t.l.keys) if (k.bits == 1 << Machine.B) um = k;
+    for (Layout.Key k : t.l.keys) if (k.id.startsWith("k") && k != um && Math.abs(k.order % 3 - um.order % 3) > 0 && k.order / 3 == um.order / 3) ok(k.x > um.x, onde + "o primeiro é o da esquerda");
+    ok(faces == botoes, onde + "tantos quantos o jogo tem");
   }
 }

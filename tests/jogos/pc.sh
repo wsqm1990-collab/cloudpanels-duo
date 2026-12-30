@@ -5,7 +5,7 @@ P="$1"; M="$2"; J="$3"; O="$4"; FIM="$5"; R=0; mkdir -p "$O"
 while read -r motor jogo quadros botoes; do
   case "$motor" in ''|'#'*) continue ;; esac
   echo "== $motor $jogo"
-  "$P" "$M/lib$motor$FIM.so" "$J/$jogo" "$O/$motor-${jogo%.*}" "$quadros" "$botoes" < /dev/null 2>&1 | grep -v -E 'ym2413 state|FM polyphase' || true
+  "$P" "$M/lib$motor$FIM.so" "$J/$jogo" "$O/$motor-${jogo%.*}" "$quadros" "$botoes" < /dev/null 2>&1 || true
   [ -f "$O/$motor-${jogo%.*}/bom" ] || { echo "FALHOU: $motor $jogo"; R=1; }
 done < "${LISTA:-$(dirname "$0")/lista.txt}"
 exit $R

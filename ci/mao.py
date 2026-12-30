@@ -48,6 +48,25 @@ def foto(nome):
     return f
 
 
+def rajada(comando, n, quando=''):
+    """Faz, e fotografa sem parar: para ver o que dura um terço de segundo. quando: só depois que este processo nascer."""
+    import shutil, struct, tempfile
+    from PIL import Image
+    la, aqui, r = '/data/local/tmp/rajada', tempfile.mkdtemp(), []
+    sh(f'rm -r {la}; mkdir {la}')
+    espera_ = f'j=0; until ps | grep -q {quando} || [ $j -gt 200 ]; do j=$((j+1)); done; ' if quando else ''
+    sh(f'({comando}) & {espera_}i=100; while [ $i -lt {100 + n} ]; do screencap {la}/$i; i=$((i+1)); done', timeout=120)
+    adb('pull', la, aqui, timeout=120)
+    for f in sorted(glob.glob(f'{aqui}/**/1*', recursive=True)):
+        b = open(f, 'rb').read()
+        w, h = struct.unpack('<2I', b[:8])
+        if len(b) >= 12 + w * h * 4:
+            r.append(Image.frombuffer('RGBA', (w, h), b[12:12 + w * h * 4], 'raw', 'RGBA', 0, 1).convert('RGB'))
+    sh(f'rm -r {la}')
+    shutil.rmtree(aqui)
+    return r
+
+
 def confere(f):
     """Em cada foto: nenhuma frase cortada e, noutro idioma, nenhuma que tenha ficado em português."""
     m = re.search(r'data="(.*)"', sh('am broadcast -a duo.cabe'), re.S)
@@ -150,6 +169,27 @@ def abre():
 def fecha():
     sh(f'am force-stop {PKG}')
     time.sleep(.6)
+
+
+def prefere(arquivo, **novo):
+    """Muda o que está guardado, com o app fechado: o caminho até um lugar do app sem passar pelas telas. None: tira."""
+    f = f'/data/data/{PKG}/shared_prefs/{arquivo}.xml'
+    x = sh(f'cat {f}')
+    novo_ = '<map' not in x
+    x = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" if novo_ else x.replace('<map />', '<map>\n</map>')
+    for k, v in novo.items():
+        k = k.replace('_', '-')
+        x = re.sub(rf'\s*<string name="{re.escape(k)}">[^<]*</string>|\s*<(?:int|boolean|long|float) name="{re.escape(k)}"[^>]*/>', '', x)
+        if v is not None:
+            n = f'<string name="{k}">{v}</string>' if isinstance(v, str) else f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else f'<int name="{k}" value="{v}" />'
+            x = x.replace('</map>', f'    {n}\n</map>')
+    with open('/tmp/prefere.xml', 'w') as o:
+        o.write(x)
+    adb('push', '/tmp/prefere.xml', '/data/local/tmp/prefere.xml')
+    sh(f'cat /data/local/tmp/prefere.xml > {f}')  # Assim o arquivo continua sendo do app.
+    if novo_:
+        dono = sh(f'ls -l -d /data/data/{PKG}').split()[1:3]
+        sh(f'chown {dono[0]}.{dono[1]} {f}; chmod 660 {f}')
 
 
 def derruba():

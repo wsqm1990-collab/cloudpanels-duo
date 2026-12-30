@@ -936,7 +936,7 @@ def main():
         caixas = lambda: sum(x.endswith('-caixa.jpg') for x in sh(f'ls {casa}').split())
         time.sleep(8)
         # O emulador diz que a internet dele é a do chip: sozinho, o app não a gasta. Se ele pedir, pergunta antes.
-        assert caixas() == 1, sh(f'ls -l {casa}')
+        assert caixas() == 0, sh(f'ls -l {casa}')
         toca('Mais opções', exato=True, depois=.8)
         toca('Capas dos jogos', exato=True, depois=1)
         toca('Buscar agora', exato=True, depois=1)
@@ -944,20 +944,20 @@ def main():
         foto('capas-pelo-chip')
         toca('Usar', exato=True, depois=1)
         fim = time.time() + 90
-        while caixas() < 6:
+        while caixas() < 2:
             assert time.time() < fim, sh(f'ls -l {casa}') + ' '.join(l for l in open(f'{OUT}/logcat.txt', errors='replace') if 'capas, lugar' in l)[-900:]
             time.sleep(2)
         time.sleep(1)
-        espera('Capas verdadeiras na estante: 6 de 12.')
+        espera('Capas verdadeiras na estante: 2 de 5.')
         foto('capas-pagina-de-verdade')
         tecla(4, 1)
         foto('capas-da-internet')
         rola(2)
         foto('capas-da-internet-embaixo')
-        for _ in range(3):
-            sh('input swipe 300 330 300 900 160')
-            time.sleep(.4)
-        p = acha_rolando('Miniplanets', exato=True)
+        toca('Todos os jogos', depois=1.5)
+        espera('5 jogos', exato=True)
+        foto('capas-da-internet-todas')
+        p = espera('Miniplanets', exato=True)
         sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
         time.sleep(1.2)
         foto('capas-folha-de-verdade')

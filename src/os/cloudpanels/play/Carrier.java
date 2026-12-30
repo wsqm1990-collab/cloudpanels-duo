@@ -22,6 +22,8 @@ final class Carrier {
   private static volatile boolean stop;
   /** What is being looked at now, far away. */
   private static final Blocks[] looking = new Blocks[1];
+  /** The boards of the arcades that he has in MEGA, by their short names: one that comes brings along the ones that it needs. */
+  private static final Map<String, Depot.Item> boards = new HashMap<>();
 
   private Carrier() {}
 
@@ -37,6 +39,19 @@ final class Carrier {
     for (int i = l.length - 1; i >= 0; i--)
       if (l[i] != null && (l[i].isDirectory() || l[i].mkdirs()) && l[i].getUsableSpace() - (i > 0 ? 40L : 250L << 20) > need) return l[i];
     return null;
+  }
+
+  /** What there is in MEGA now, for the boards that need another one. */
+  static void near(Collection<Depot.Item> all) {
+    synchronized (boards) {
+      boards.clear();
+      for (Depot.Item i : all) {
+        Board b = i.parts == null && Machine.ending(i.name).equals("zip") ? Board.of(i.name) : null;
+        Depot.Item had = b == null ? null : boards.get(b.name);
+        // With two of the same, the larger one has more in it.
+        if (b != null && (had == null || had.size < i.size)) boards.put(b.name, i);
+      }
+    }
   }
 
   static void add(Context c, List<Depot.Item> some) {
@@ -58,7 +73,7 @@ final class Carrier {
       WifiManager.WifiLock wifi = ((WifiManager) g.app.getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL, "duo:jogos");
       worker = new Thread("jogos do MEGA") {
         public void run() {
-          // A disc takes a while, and the screen goes dark before it is here.
+          // They take a while, and the screen goes dark before they are here.
           awake.acquire();
           wifi.acquire();
           try {
@@ -85,18 +100,11 @@ final class Carrier {
   /** Whether everything that this one has is already on the shelf. */
   static boolean has(Games g, Depot.Item i) {
     if (Peek.came(g.app, i, g)) return true;
-    // The ones that came before the app took notes: by their name and size.
     Machine m = Machine.named(i.name);
-    if (m != null && !m.disc()) return g.get(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size)) != null;
-    if (i.split || Box.is(i.files().get(0).name)) return false;
-    for (File box : g.app.getExternalFilesDirs("Jogos")) {
-      if (box == null) continue;
-      File dir = new File(box, "ps1/" + Zips.clean(Disc.bare(i.name)));
-      int n = 0;
-      for (Depot.Item p : i.files()) if (new File(dir, Zips.clean(p.name)).length() == p.size) n++;
-      if (n == i.files().size()) return true;
-    }
-    return false;
+    // The ones that came before the app took notes: by their name and size.
+    if (m != null) return g.get(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size)) != null;
+    Game x = Board.is(i.name) ? g.get(Game.hash(Machine.MAME.id + "/" + i.name.toLowerCase(Locale.US))) : null;
+    return x != null && !x.gone;
   }
 
   /** The game that is being played comes first: this one waits for it, and goes on by itself. */
@@ -154,19 +162,14 @@ final class Carrier {
 
   /** All its files and, if it is a box, what is inside. The games that came of it. */
   private static List<Game> bring(Context c, Depot.Item i, Peek l, long before) throws Exception {
-    boolean discs = l.machine != null && l.machine.disc();
-    List<List<Depot.Item>> boxes = new ArrayList<>();
-    for (Depot.Item p : i.parts == null || i.split ? Collections.singletonList(i) : i.parts) if (Box.is(p.split ? p.files().get(0).name : p.name)) boxes.add(p.files());
-    File home = place(c, i.size + (boxes.isEmpty() ? 0 : l.size));
+    boolean board = l.machine == Machine.MAME, box = !board && Box.is(i.files().get(0).name);
+    File home = place(c, i.size + (box ? l.size : 0));
     if (home == null) throw new IOException("lugar");
-    String title = Hint.title(i.name, i.place), tag = title.equals(Covers.pretty(i.name)) ? Disc.bare(i.name) : title;
     // Where they wait until they are whole: what has to be opened goes away from here.
-    File wait = own(new File(home, discs && boxes.isEmpty() ? "ps1" : "zip"), Zips.clean(tag), i.key());
+    File wait = own(new File(home, "zip"), Zips.clean(Box.bare(i.name)), i.key());
     long sum = before;
     for (Depot.Item p : i.files()) {
-      String n = Zips.clean(p.name);
-      if (discs && boxes.isEmpty() && Machine.ending(n).length() != 3 && l.discs > 0 && i.parts == null) n += ".bin"; // It came without saying what it is.
-      File to = new File(wait, n);
+      File to = new File(wait, Zips.clean(p.name));
       long from = sum;
       if (to.length() != p.size)
         Depot.bring(p, to, k -> {
@@ -175,71 +178,49 @@ final class Carrier {
         });
       sum += p.size;
     }
-    opening = boxes.isEmpty() ? null : title;
-    out = 0;
-    Going going = (now, whole) -> {
-      out = (int) Math.min(99, 100 * now / Math.max(1, whole));
-      return goes(c);
-    };
-    if (!discs) {
-      List<Game> got = new ArrayList<>();
-      if (boxes.isEmpty()) {
-        // The folder of its console is the place of a cartridge.
-        for (File f : wait.listFiles()) {
-          if (f.getName().startsWith(".")) continue;
-          File dir = new File(home, l.machine.id);
-          dir.mkdirs();
-          File to = Zips.free(dir, f.getName(), f.length(), Collections.<File>emptySet());
-          if (to.length() == f.length() || f.renameTo(to)) got.addAll(Finder.of(to, true));
-        }
-      } else
-        for (List<Depot.Item> one : boxes)
-          try (Box b = Box.open(new File(wait, Zips.clean(one.get(0).name)))) {
-            got.addAll(Zips.cartridges(b, home, going, l.size));
-          }
+    List<Game> got = new ArrayList<>();
+    if (box) {
+      opening = Hint.title(i.name);
+      out = 0;
+      Going going = (now, whole) -> {
+        out = (int) Math.min(99, 100 * now / Math.max(1, whole));
+        return goes(c);
+      };
+      try (Box b = Box.open(new File(wait, Zips.clean(i.files().get(0).name)))) {
+        got.addAll(Zips.cartridges(b, Box.bare(i.name), home, going, l.size));
+      }
       Games.wipe(wait);
       return got;
     }
-    File dir = wait;
-    if (!boxes.isEmpty()) {
-      dir = own(new File(home, "ps1"), Zips.clean(tag), i.key());
-      // What another time left in the middle.
-      for (File f : dir.listFiles()) if (!f.getName().equals(".de")) Games.wipe(f);
-      long[] done = {0};
-      for (List<Depot.Item> one : boxes) {
-        File f = new File(wait, Zips.clean(one.get(0).name));
-        String name = i.parts == null || i.split ? tag : Disc.bare(one.get(0).name);
-        if (Machine.ending(f.getName()).equals("ecm")) {
-          // Only the track was so: its list is beside it.
-          try (Box b = Box.open(f)) {
-            b.out(Collections.singletonMap(b.all.get(0), new File(wait, Disc.plain(f.getName()))), going, l.size);
-          }
-          f.delete();
-          continue;
-        }
-        try (Box b = Box.open(f)) {
-          Zips.discs(b, dir, name, going, done, Math.max(l.size, done[0]));
-        }
-        for (Depot.Item p : one) new File(wait, Zips.clean(p.name)).delete();
-      }
-      // What did not have to be opened.
-      Zips.settle(wait, dir, tag, "", 0);
-      Games.wipe(wait);
-    } else {
-      // "EBOOT.PBP" is how all of them were called in the PSP.
-      for (File f : wait.listFiles())
-        if (!f.getName().startsWith(".") && Covers.poor(Disc.bare(f.getName())) && !Covers.poor(tag)) {
-          File apart = new File(wait, "saindo");
-          apart.mkdirs();
-          for (File x : wait.listFiles()) if (x.isFile() && !x.getName().startsWith(".")) x.renameTo(new File(apart, x.getName()));
-          Zips.settle(apart, wait, tag, "", 0);
-          Games.wipe(apart);
-          break;
-        }
+    // The folder of its console is the place of a cartridge; and all the boards are together, because one looks for what it needs beside it.
+    File dir = new File(home, l.machine.id);
+    dir.mkdirs();
+    for (File f : wait.listFiles()) {
+      if (f.getName().startsWith(".")) continue;
+      File to = board ? new File(dir, f.getName().toLowerCase(Locale.US)) : Zips.free(dir, f.getName(), f.length(), Collections.<File>emptySet());
+      if (to.length() == f.length() || f.renameTo(to)) got.addAll(Finder.of(to, true));
     }
-    List<Game> got = Finder.discs(dir.listFiles(), new HashSet<String>());
-    if (got.isEmpty()) Games.wipe(dir);
+    Games.wipe(wait);
+    if (board && !got.isEmpty()) others(c, Board.of(i.name), dir);
     return got;
+  }
+
+  /** The boards that this one needs, when they are in MEGA too: they come along, and are not games by themselves. */
+  private static void others(Context c, Board b, File dir) throws Exception {
+    for (Board o : b.needs()) {
+      File to = new File(dir, o.name + ".zip");
+      Depot.Item i;
+      synchronized (boards) {
+        i = boards.get(o.name);
+      }
+      if (i == null || to.length() == i.size) continue;
+      long had = bytes;
+      all += i.size;
+      Depot.bring(i, to, k -> {
+        bytes = had + k;
+        return goes(c);
+      });
+    }
   }
 
   /** A folder of this one alone, with this name or, if it is of another, beside it. */
