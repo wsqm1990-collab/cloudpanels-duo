@@ -37,10 +37,16 @@ public final class Hand {
     /** Whether two contacts are a gesture whatever they look like: something is being moved, or the hand is not looked after. */
     boolean open();
 
-    /** Two fingers hold the sheet. */
-    void grip(MotionEvent e, int i, int j);
+    /**
+     * Two fingers hold the sheet, by where each of them landed. It moves with them from the first moment, while it may still be only a touch
+     * of the two: then comes back().
+     */
+    void grip(float ax, float ay, float bx, float by);
 
     void pinch(MotionEvent e, int i, int j);
+
+    /** They had not come to hold it: it is where it was before grip. */
+    void back();
 
     /** One of the two goes up. ms: how long they held it. */
     void loose(MotionEvent e, int i, int j, long ms);
@@ -80,6 +86,8 @@ public final class Hand {
   private int state = NONE, one = -1, two = -1, watch = -1, most, came, tapped, strangers;
   private long first, twoAt, tapAt, moreAt, alone;
   private boolean moved, swiped, dotted, brushed;
+  /** The sheet already goes with the two fingers, and it is not sure yet that they hold it. */
+  private boolean leaning;
   /** The one that was drawing when the second came has its stroke on the sheet still, up to this point of its way. */
   private boolean begun;
   private int kept;
@@ -113,6 +121,7 @@ public final class Hand {
 
   /** Whatever it was doing stops, and nothing more happens until the hand is up. */
   public void stop() {
+    leaning = false;
     if (state != NONE) state = GONE;
   }
 
@@ -235,8 +244,15 @@ public final class Hand {
     state = sheet.start(e, i) ? DRAW : REST;
   }
 
+  private void back() {
+    if (!leaning) return;
+    leaning = false;
+    sheet.back();
+  }
+
   /** It was drawing all along, since it came down. */
   private void drew(MotionEvent e, int k) {
+    back();
     int i = e.findPointerIndex(k);
     boolean on = begun && k == one;
     begun = false;
@@ -265,22 +281,42 @@ public final class Hand {
     one = a;
     two = b;
     watch = -1;
-    moved = false;
+    moved = leaning = false;
     twoAt = e.getEventTime();
     mark(a);
     mark(b);
     state = TWO;
   }
 
+  /** The sheet goes with the two, from where they landed: whatever they did until now is not lost, and nobody waits to be sure. */
+  private void lean(MotionEvent e, int i, int j) {
+    if (!leaning && !moved) {
+      sheet.drop();
+      begun = false;
+      sheet.grip(markX[one], markY[one], markX[two], markY[two]);
+      leaning = true;
+    }
+    sheet.pinch(e, i, j);
+  }
+
   private void grips(MotionEvent e) {
     int i = e.findPointerIndex(one), j = e.findPointerIndex(two);
     if (i < 0 || j < 0) return;
-    sheet.drop();
-    begun = false;
     state = TWO;
+    lean(e, i, j);
     moved = true;
+    leaning = false;
     say(T.s("Two fingers hold the canvas"));
-    sheet.grip(e, i, j);
+  }
+
+  /** Whether the two that came together already look like fingers, and not like a pen with the hand that holds it. */
+  private boolean fingers(long now) {
+    if (sheet.open()) return true;
+    if (pen[one] || pen[two] || broad(one) || broad(two)) return false;
+    boolean old = now - at[one] >= SETTLED && now - at[two] >= SETTLED;
+    // What is wider than the pen is not the pen: that is known at once, for nothing gets thinner.
+    if (knows()) return fine(one) == fine(two) && (old || !fine(one));
+    return old;
   }
 
   /** Everything that the screen says about the hand goes through here. */
@@ -289,6 +325,7 @@ public final class Hand {
     long now = e.getEventTime();
     switch (act) {
       case MotionEvent.ACTION_DOWN:
+        back();
         if (state != NONE) sheet.drop(); // The end of the last one was never told.
         begun = false;
         most = came = 1;
@@ -330,6 +367,7 @@ public final class Hand {
         up(e, i, now, act == MotionEvent.ACTION_UP);
         break;
       case MotionEvent.ACTION_CANCEL:
+        back();
         sheet.drop();
         if (state == TWO && moved) sheet.loose(e, -1, -1, now - twoAt);
         state = NONE;
@@ -356,7 +394,10 @@ public final class Hand {
       long late = now - at[one];
       if (far[one] > 12 * dp) {
         // A stroke under way goes on. But the first finger of a gesture may have left a little before the second one came.
-        if (late < (fine(one) && knows() ? 170 : 300)) watch = k;
+        if (late < (fine(one) && knows() ? 170 : 300)) {
+          watch = k;
+          mark(one);
+        }
         return;
       }
       if (late < (fine(one) && knows() ? 170 : 330)) {
@@ -395,6 +436,7 @@ public final class Hand {
       } else if (state == DRAW) maybe(k);
       return;
     }
+    back();
     boolean resting = state == REST;
     for (int q = 0; q < n; q++) resting &= q == i || now - at[id(e, q)] > 250;
     if (resting || (state == MORE ? !swiped && now - moreAt > 450 : now - first > 700)) {
@@ -457,6 +499,7 @@ public final class Hand {
         return;
       }
       float p = since(one), q = since(two);
+      if (leaning || Math.max(p, q) > 4 * dp && fingers(now)) lean(e, i, j);
       // At first a finger spreads, and its middle goes a little way without it having moved. A hand that settles, more.
       if (Math.max(p, q) < (!open && (broad(one) || broad(two)) ? 28 : now - twoAt < 170 ? 22 : 9) * dp) return;
       int mover = p > q ? one : two, still = p > q ? two : one;
@@ -532,6 +575,7 @@ public final class Hand {
         state = GONE;
       } else if (now - twoAt < 450) tap(k, k == one ? two : one, now);
       else {
+        back();
         sheet.drop();
         begun = false;
         state = REST;
@@ -577,6 +621,7 @@ public final class Hand {
 
   /** One of the two is up. If the other follows it at once, it was a touch of two fingers. */
   private void tap(int gone, int left, long now) {
+    back();
     sheet.drop();
     begun = false;
     state = TAP;

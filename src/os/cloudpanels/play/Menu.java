@@ -428,11 +428,9 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
         s.p.edit().putBoolean("leve-" + s.id, yes).commit();
-        Look.tell(s, s.wishes);
-        s.loop.post(() -> {
-          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
-        });
+        s.lightened();
       }));
+      going();
       return;
     }
     c = part(T.s("While holding ⏪, or the left trigger"));
@@ -441,6 +439,14 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter sound"), T.s("Only for this game, from the next time that it opens. What was saved with one sound does not open with the other."), k.flip(T.s("Lighter sound"), s.engine.equals("snes9xleve"), yes -> s.p.edit().putBoolean("leve-" + s.id, yes).commit()));
     }
+    going();
+  }
+
+  /** How it went since it opened: what was slow, and why. */
+  private void going() {
+    if (s.counted < 5) return;
+    LinearLayout c = part(T.s("How it is going"));
+    k.put(c, k.text(T.s("{0}% of the speed of the console, {1} pictures a second.", (int) Math.min(100, Math.round(100 * s.fast / s.counted)), (int) Math.round(s.seen / s.counted)) + "\n" + Pace.words(s.stuck), 14, Ink.MUTED));
   }
 
   // ---- The controller ------------------------------------------------------------------------------------------------------

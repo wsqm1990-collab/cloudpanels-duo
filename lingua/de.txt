@@ -2976,3 +2976,22 @@ Left and right choose the pair of powers.	Links und rechts wählen das Paar der 
 Flies to where you point	Schießt dorthin, wohin du zeigst
 Push the numbers to one side: two that are the same become one.	Schieb die Zahlen zu einer Seite: Zwei gleiche werden eine.
 In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Unter Controller wählst du das Steuerkreuz, den Stick oder beide, für dieses Spiel oder für alle. In einem PlayStation-Spiel, das für den Stick gemacht ist, geht es bei leichtem Druck langsam.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	Android hat es geschlossen, um mehr Speicher für etwas anderes zu haben. Das Spiel geht dort weiter, wo es zuletzt gespeichert wurde.
+The last time: {0}	Beim letzten Mal: {0}
+How it is going	Wie es läuft
+{0}% of the speed of the console, {1} pictures a second.	{0} % der Geschwindigkeit der Konsole, {1} Bilder pro Sekunde.
+It never stood still.	Es ist nie stehen geblieben.
+the game had too much to do	das Spiel hatte zu viel zu tun
+it was waiting for the disc, or for another program	es wartete auf die Disc oder ein anderes Programm
+it was waiting for the screen	es wartete auf den Bildschirm
+it was being saved	es wurde gerade gespeichert
+It stood still once, for {0} s: {1}.	Es blieb einmal stehen, für {0} s: {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Es blieb {0}-mal stehen. Am längsten für {1} s: {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Das ist der sichere Weg: langsamer, aber er hält. Beim nächsten Mal öffnet es sich wieder wie gewohnt.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Dieses Spiel ist schwer für das Tablet: Ton und Bild wurden leichter, damit es besser läuft. Es steht im Menü unter Tempo.
+New: everything goes with your finger	Neu: Alles folgt deinem Finger
+The page and the drawing go with the fingers	Die Seite und die Zeichnung folgen den Fingern
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Comics: Die Seite folgt deinem Finger, gleitet weiter, wenn du loslässt, und hat immer ihre echten Farben.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Zeichnen: Mit zwei Fingern kommt das Blatt näher, bewegt und dreht sich sofort.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: Das Spiel hat das ganze Tablet für sich, und der Rest wartet, während du spielst.
+Open the comics	Comics öffnen

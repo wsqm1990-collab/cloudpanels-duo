@@ -824,6 +824,39 @@ def passos(passo):
         time.sleep(20)  # As capas dos discos são achadas sem pressa.
         foto('ps1-estante')
 
+    @passo('jogar: o PlayStation usa os dois processadores, o resto espera, e o Android que o fecha não é um defeito', 'jogos')
+    def _():
+        sh(f'rm -f {CASA}/queda.txt')
+        topo()
+        abre_jogo('Viagem Longa')
+        time.sleep(4)
+        pid = processo()[0]
+        fios = [x.strip() for x in sh(f'cat /proc/{pid}/task/*/comm').split('\n') if x.strip()]
+        print('      linhas do jogo:', ', '.join(sorted(set(fios))), flush=True)
+        segura = lambda: 'jogando' in sh(f'ls -l /proc/{pid}/fd')
+        assert segura(), 'o jogo não avisou os outros de que está rodando'
+        pausa()
+        time.sleep(.8)
+        assert not segura(), 'pausado, o jogo ainda faz os outros esperarem'
+        toca('Velocidade', exato=True, depois=.8)
+        espera('Como está indo')
+        t = textos()
+        foto('ps1-como-vai')
+        tecla(4, .6)
+        continua()
+        time.sleep(3)
+        assert segura(), 'de volta, o jogo não avisou os outros'
+        # A tela inicial passa por cima, o Android precisa da memória e fecha o jogo.
+        sh(f'kill -9 {pid}')
+        time.sleep(2.5)
+        espera('O jogo fechou sozinho')
+        foto('ps1-o-android-fechou')
+        assert not acha('Tentar do modo seguro', exato=True), 'o Android o fechou, e o app pôs a culpa no motor'
+        toca('Continuar', exato=True, depois=1)
+        jogando()
+        sai()
+        return ' · '.join(x for x in t if 'ms' in x or 'engasg' in x)[:300]
+
     @passo('jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet', 'jogos')
     def _():
         discos()

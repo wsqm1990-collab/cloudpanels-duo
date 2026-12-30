@@ -5,6 +5,7 @@ import android.os.*;
 import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.Light;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.reader.Meter;
 import os.cloudpanels.cloude.Hand;
@@ -40,7 +41,8 @@ final class Slate extends View {
   float zoom = 1, turn;
   boolean flip;
   private Bitmap[] bands = {};
-  private final Paint plain = new Paint(Paint.FILTER_BITMAP_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+  /** exact: for what is already at the size of the screen. */
+  private final Paint plain = new Paint(Paint.FILTER_BITMAP_FLAG), exact = new Paint(), line = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final int[] box = new int[4];
   private final Rect area = new Rect();
   private final RectF space = new RectF();
@@ -97,18 +99,33 @@ final class Slate extends View {
     to.postTranslate((getWidth() - (flip ? -1 : 1) * d.w * s) / 2, top + (room - d.h * s) / 2);
     placed();
     render();
+    a.moved();
   }
+
+  /** What is around the sheet. */
+  private int table = 0xff121a23;
+
+  /** The warm light, in the colours of the sheet itself. Null: it is off. */
+  void tint(float[] t) {
+    ColorFilter f = t == null ? null : Light.filter(t);
+    plain.setColorFilter(f);
+    exact.setColorFilter(f);
+    line.setColorFilter(f);
+    table = t == null ? 0xff121a23 : Color.rgb(Math.round(0x12 * t[0]), Math.round(0x1a * t[1]), Math.round(0x23 * t[2]));
+    invalidate();
+  }
+
+  private final float[] nine = new float[9];
 
   /** The matrix changed. */
   private void placed() {
     to.invert(from);
     from.getValues(inverse);
-    float[] v = new float[9];
+    float[] v = nine;
     to.getValues(v);
     zoom = (float) Math.hypot(v[0], v[3]);
     turn = (float) Math.toDegrees(Math.atan2(v[3], v[0] * (flip ? -1 : 1)));
     if (flip) turn = -(float) Math.toDegrees(Math.atan2(-v[3], -v[0]));
-    a.moved();
   }
 
   void mirror() {
@@ -116,6 +133,7 @@ final class Slate extends View {
     to.postScale(-1, 1, getWidth() / 2f, 0);
     placed();
     render();
+    a.moved();
   }
 
   /** What part of the drawing is a point of the screen. */
@@ -181,49 +199,85 @@ final class Slate extends View {
 
   // ---- Drawing on the screen ------------------------------------------------------------------------
 
-  /** While it moves: a small copy of the sheet, and the screen as it was, both moved by the tablet's own hand. */
+  /** While it moves: the screen as it was, moved by the graphics chip; and, for what was out of it, a small copy of the sheet. */
   private Bitmap copy;
-  private final Matrix was = new Matrix(), move = new Matrix(), fitted = new Matrix();
-  private boolean moving;
+  private final Matrix was = new Matrix(), unwas = new Matrix(), move = new Matrix(), fitted = new Matrix();
+  private boolean moving, beyond;
 
   private void hold() {
     if (moving) return;
-    float k = Math.min(1, 900f / Math.max(d.w, d.h));
-    int w = Math.max(1, Math.round(d.w * k)), h = Math.max(1, Math.round(d.h * k));
+    moving = true;
+    kept();
+  }
+
+  /** The screen is as the sheet is now: from here on it is moved. */
+  private void kept() {
+    was.set(to);
+    was.invert(unwas);
+    space.set(0, 0, d.w, d.h);
+    to.mapRect(space);
+    beyond = space.left < -1 || space.top < -1 || space.right > getWidth() + 1 || space.bottom > getHeight() + 1;
+    if (!beyond) return;
+    int w = (d.w + 1) / 2, h = (d.h + 1) / 2;
+    if (Math.max(w, h) > 1100) {
+      w = (w + 1) / 2;
+      h = (h + 1) / 2;
+    }
     try {
       if (copy == null || copy.getWidth() != w || copy.getHeight() != h) copy = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-      Engine.shrink(d.doc, 0, copy);
-      if (d.paper) copy.setHasAlpha(false);
+      if (!Engine.glance(d.doc, copy)) Engine.shrink(d.doc, 0, copy);
+      copy.setHasAlpha(!d.paper);
     } catch (OutOfMemoryError e) {
       copy = null;
     }
-    was.set(to);
-    moving = true;
   }
 
   private void settle() {
+    handler.removeCallbacks(rest);
     if (!moving) return;
     moving = false;
     render();
   }
 
+  /** The two fingers stopped, and are looking at it: it gets sharp without waiting for them to leave. */
+  private final Runnable rest =
+      () -> {
+        if (!moving || was.equals(to)) return;
+        render();
+        kept();
+      };
+
+  private final float[] corners = new float[8];
+
+  /** Whether the screen as it was still covers all of the screen, where the fingers took it. */
+  private boolean covers() {
+    int w = getWidth(), h = getHeight();
+    corners[0] = corners[1] = corners[3] = corners[4] = 0;
+    corners[2] = corners[6] = w;
+    corners[5] = corners[7] = h;
+    from.mapPoints(corners);
+    was.mapPoints(corners);
+    for (int i = 0; i < 8; i += 2) if (corners[i] < -.5f || corners[i] > w + .5f || corners[i + 1] < -.5f || corners[i + 1] > h + .5f) return false;
+    return true;
+  }
+
   protected void onDraw(Canvas c) {
     if (moving) {
-      c.drawColor(0xff121a23);
-      if (copy != null) {
-        fitted.setScale(d.w / (float) copy.getWidth(), d.h / (float) copy.getHeight());
-        fitted.postConcat(to);
-        c.drawBitmap(copy, fitted, plain);
+      if (!covers()) {
+        c.drawColor(table);
+        if (beyond && copy != null) {
+          fitted.setScale(d.w / (float) copy.getWidth(), d.h / (float) copy.getHeight());
+          fitted.postConcat(to);
+          c.drawBitmap(copy, fitted, plain);
+        }
       }
-      Matrix back = new Matrix();
-      was.invert(back);
-      move.set(back);
+      move.set(unwas);
       move.postConcat(to);
       c.save();
       c.concat(move);
       for (int i = 0; i < bands.length; i++) c.drawBitmap(bands[i], 0, i * BAND, plain);
       c.restore();
-    } else for (int i = 0; i < bands.length; i++) c.drawBitmap(bands[i], 0, i * BAND, null);
+    } else for (int i = 0; i < bands.length; i++) c.drawBitmap(bands[i], 0, i * BAND, exact);
     if (live && touched > 0) {
       Meter.add(Meter.STROKE, SystemClock.uptimeMillis() - touched);
       touched = 0;
@@ -433,7 +487,8 @@ final class Slate extends View {
   /** One of them is doing something on the sheet. */
   private boolean busy;
   private long touched;
-  private float farX, farY, lastX, lastY, travel, midX, midY, dist, angle, startDist;
+  private float farX, farY, lastX, lastY, travel, midX, midY, dist, angle, startDist, gripZoom, gripTurn;
+  private boolean told;
   private boolean perfect;
   private final Matrix grip = new Matrix();
 
@@ -441,26 +496,49 @@ final class Slate extends View {
     return (float) Math.sqrt(x * x + y * y);
   }
 
-  private void grip(MotionEvent e, int i, int j) {
+  private void grip(float ax, float ay, float bx, float by) {
     hold();
-    midX = (e.getX(i) + e.getX(j)) / 2;
-    midY = (e.getY(i) + e.getY(j)) / 2;
-    dist = startDist = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
-    angle = (float) Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i));
+    midX = (ax + bx) / 2;
+    midY = (ay + by) / 2;
+    dist = startDist = Math.max(1, len(bx - ax, by - ay));
+    angle = (float) Math.atan2(by - ay, bx - ax);
     grip.set(to);
+    gripZoom = zoom;
+    gripTurn = turn;
+    told = false;
+  }
+
+  /** The two fingers only touched it. */
+  private void back() {
+    handler.removeCallbacks(rest);
+    to.set(grip);
+    placed();
+    if (moving && was.equals(to)) {
+      // The screen has it as it was: there is nothing to paint.
+      moving = false;
+      invalidate();
+    } else settle();
+  }
+
+  /** It is easy to leave it straight; and from there on it turns little by little, and not all at once. */
+  private static float eased(float deg) {
+    float a = Math.abs(deg);
+    return a < 3.5f ? 0 : a < 11 ? Math.signum(deg) * (a - 3.5f) * 11 / 7.5f : deg;
   }
 
   private void pinch(MotionEvent e, int i, int j) {
     float x = (e.getX(i) + e.getX(j)) / 2, y = (e.getY(i) + e.getY(j)) / 2, span = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
     float s = span / dist, now = (float) Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i));
-    float[] v = new float[9];
+    float[] v = nine;
     grip.getValues(v);
     float z = (float) Math.hypot(v[0], v[3]), least = Math.min(.12f, fitZoom() * .4f), most = 32;
     s = Math.max(least / z, Math.min(most / z, s));
     float deg = (float) Math.toDegrees(now - angle);
     // Straight again, when it is nearly so.
     float whole = turnOf(v) + deg, near = Math.round(whole / 90) * 90;
-    if (Math.abs(whole - near) < 5) deg += near - whole;
+    deg += near + eased(whole - near) - whole;
+    handler.removeCallbacks(rest);
+    handler.postDelayed(rest, 110);
     to.set(grip);
     to.postTranslate(-midX, -midY);
     to.postScale(s, s);
@@ -473,6 +551,9 @@ final class Slate extends View {
     to.postTranslate(space.right < m ? m - space.right : space.left > getWidth() - m ? getWidth() - m - space.left : 0, space.bottom < m ? m - space.bottom : space.top > getHeight() - m ? getHeight() - m - space.top : 0);
     placed();
     invalidate();
+    // How near it is, and how turned, when that is what the fingers are changing.
+    told |= Math.abs(zoom / gripZoom - 1) > .04f || Math.abs(turn - gripTurn) > 2;
+    if (told) a.moved();
   }
 
   private float turnOf(float[] v) {
@@ -715,8 +796,12 @@ final class Slate extends View {
       return mode != null || !hand.guard;
     }
 
-    public void grip(MotionEvent e, int i, int j) {
-      Slate.this.grip(e, i, j);
+    public void grip(float ax, float ay, float bx, float by) {
+      Slate.this.grip(ax, ay, bx, by);
+    }
+
+    public void back() {
+      Slate.this.back();
     }
 
     public void pinch(MotionEvent e, int i, int j) {
