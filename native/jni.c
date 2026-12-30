@@ -218,6 +218,24 @@ F(void, shrink)(JNIEnv *e, jclass k, jlong doc, jint layer, jobject bitmap) {
   drop(e, bitmap);
 }
 
+/* The whole drawing at half its size, or at a quarter of it, whichever has the size of the bitmap: both are always ready, and are only copied. */
+F(jboolean, glance)(JNIEnv *e, jclass k, jlong doc, jobject bitmap) {
+  Pic p;
+  Doc *d = D;
+  if (!take(e, bitmap, &p)) return 0;
+  int w = (d->w + 1) / 2, h = (d->h + 1) / 2;
+  const uint32_t *px = d->half;
+  if (p.w != w) {
+    w = (w + 1) / 2;
+    h = (h + 1) / 2;
+    px = d->quarter;
+  }
+  int ok = p.w == w && p.h == h && px;
+  if (ok) for (int y = 0; y < h; y++) memcpy(p.px + (size_t) y * p.stride, px + (size_t) y * w, (size_t) w * 4);
+  drop(e, bitmap);
+  return (jboolean) ok;
+}
+
 /* Only some of the layers, from..to in the order they are shown, over the paper or over nothing. */
 F(void, some)(JNIEnv *e, jclass k, jlong doc, jint from, jint to, jint paper, jobject bitmap) {
   Pic p;

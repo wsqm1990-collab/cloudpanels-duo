@@ -2976,3 +2976,22 @@ Left and right choose the pair of powers.	Gauche et droite choisissent la paire 
 Flies to where you point	File là où vous pointez
 Push the numbers to one side: two that are the same become one.	Poussez les nombres d'un côté : deux pareils n'en font plus qu'un.
 In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Dans Manette, choisissez la croix, le stick ou les deux, dans ce jeu ou dans tous. Dans un jeu PlayStation fait pour le stick, le pousser un peu fait avancer lentement.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	Android l'a fermé pour avoir plus de mémoire pour autre chose. Le jeu reprend là où il a été enregistré la dernière fois.
+The last time: {0}	La dernière fois : {0}
+How it is going	Comment ça va
+{0}% of the speed of the console, {1} pictures a second.	{0} % de la vitesse de la console, {1} images par seconde.
+It never stood still.	Il ne s'est jamais figé.
+the game had too much to do	le jeu avait trop à faire
+it was waiting for the disc, or for another program	il attendait le disque, ou un autre programme
+it was waiting for the screen	il attendait l'écran
+it was being saved	il était en train d'être enregistré
+It stood still once, for {0} s: {1}.	Il s'est figé une fois, pendant {0} s : {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Il s'est figé {0} fois. La plus longue, pendant {1} s : {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	C'est le mode sûr : plus lent, mais il tient. La prochaine fois, il s'ouvre comme d'habitude.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Ce jeu est lourd pour la tablette : le son et l'image ont été allégés pour qu'il tourne mieux. C'est dans le menu, dans Vitesse.
+New: everything goes with your finger	Nouveau : tout suit votre doigt
+The page and the drawing go with the fingers	La page et le dessin suivent les doigts
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	BD : la page suit votre doigt, glisse quand vous le levez et a toujours ses vraies couleurs.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Dessin : avec deux doigts, la feuille s’approche, se déplace et tourne aussitôt.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation : le jeu a toute la tablette pour lui, et le reste attend pendant que vous jouez.
+Open the comics	Ouvrir les BD

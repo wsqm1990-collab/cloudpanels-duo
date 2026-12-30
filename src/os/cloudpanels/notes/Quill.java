@@ -435,9 +435,11 @@ public final class Quill extends Activity {
       return !hand.guard;
     }
 
-    public void grip(MotionEvent e, int i, int j) {}
+    public void grip(float ax, float ay, float bx, float by) {}
 
     public void pinch(MotionEvent e, int i, int j) {}
+
+    public void back() {}
 
     public void loose(MotionEvent e, int i, int j, long ms) {}
 

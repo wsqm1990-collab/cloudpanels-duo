@@ -168,8 +168,11 @@ F(jboolean, shot)(JNIEnv *e, jclass k, jobject bitmap) {
 }
 
 F(void, meter)(JNIEnv *e, jclass k, jintArray out) {
-  jint v[9] = {meter.played, meter.shown, meter.missed, (jint) (meter.took * 1e6), meter.gap, meter.moments, mix_dry, mix_full(), meter.end};
-  meter.played = meter.shown = meter.missed = 0;
+  jint v[15] = {meter.played, meter.shown, meter.missed, (jint) (meter.took * 1e6), meter.gap, meter.moments, mix_dry, mix_full(), meter.end,
+      meter.stuck[0], meter.stuck[1], meter.stuck[2], meter.stuck[3], meter.longest, meter.whose};
+  meter.played = meter.shown = meter.missed = meter.longest = 0;
+  memset(meter.stuck, 0, sizeof meter.stuck);
   mix_dry = 0;
-  (*e)->SetIntArrayRegion(e, out, 0, 9, v);
+  jsize n = (*e)->GetArrayLength(e, out);
+  (*e)->SetIntArrayRegion(e, out, 0, n < 15 ? n : 15, v);
 }

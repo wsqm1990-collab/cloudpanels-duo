@@ -2976,3 +2976,22 @@ Left and right choose the pair of powers.	Izquierda y derecha eligen la pareja d
 Flies to where you point	Sale hacia donde apuntas
 Push the numbers to one side: two that are the same become one.	Empuja los números hacia un lado: dos iguales se vuelven uno.
 In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	En Mando, elige la cruceta, el stick o los dos, en este juego o en todos. En un juego de PlayStation hecho para el stick, empujarlo un poco es ir despacio.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	Android lo cerró para tener más memoria para otra cosa. El juego sigue desde la última vez que se guardó.
+The last time: {0}	La última vez: {0}
+How it is going	Cómo va
+{0}% of the speed of the console, {1} pictures a second.	{0}% de la velocidad de la consola, {1} imágenes por segundo.
+It never stood still.	No se atascó ninguna vez.
+the game had too much to do	el juego tenía demasiado que hacer
+it was waiting for the disc, or for another program	esperaba el disco, u otro programa
+it was waiting for the screen	esperaba la pantalla
+it was being saved	el juego se estaba guardando
+It stood still once, for {0} s: {1}.	Se atascó una vez, durante {0} s: {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Se atascó {0} veces. La más larga, durante {1} s: {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Este es el modo seguro: más lento, pero firme. La próxima vez se abre como siempre.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Este juego es pesado para la tableta: el sonido y la imagen se aligeraron para que vaya mejor. Está en el menú, en Velocidad.
+New: everything goes with your finger	Nuevo: todo va con tu dedo
+The page and the drawing go with the fingers	La página y el dibujo van con los dedos
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Cómics: la página va con tu dedo, se desliza cuando lo sueltas y siempre tiene sus colores verdaderos.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Dibujo: con dos dedos, la hoja se acerca, se mueve y gira al instante.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: el juego tiene toda la tableta para él, y el resto espera mientras juegas.
+Open the comics	Abrir los cómics

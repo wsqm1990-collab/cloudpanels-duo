@@ -365,6 +365,8 @@ final class Book {
    * more, whose memory is used again: on this Android each new one makes everything stop for a while.
    */
   static Bitmap decode(byte[] bytes, int limit, boolean rich, Bitmap spare) throws IOException {
+    Bitmap own = rich ? null : Plate.small(bytes, Math.min(limit * 1.65f, 1700), limit < 400 ? 150000 : 1700000, spare);
+    if (own != null) return own;
     BitmapFactory.Options o = new BitmapFactory.Options();
     o.inJustDecodeBounds = true;
     BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);

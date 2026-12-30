@@ -2976,3 +2976,22 @@ Left and right choose the pair of powers.	Sinistra e destra scelgono la coppia d
 Flies to where you point	Parte verso dove punti
 Push the numbers to one side: two that are the same become one.	Spingi i numeri da un lato: due uguali diventano uno.
 In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	In Controller, scegli la croce, la levetta o tutte e due, in questo gioco o in tutti. In un gioco PlayStation fatto per la levetta, spingerla poco vuol dire andare piano.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	Android l'ha chiuso per avere più memoria per altro. Il gioco riprende da dove era stato salvato l'ultima volta.
+The last time: {0}	L'ultima volta: {0}
+How it is going	Come va
+{0}% of the speed of the console, {1} pictures a second.	{0}% della velocità della console, {1} immagini al secondo.
+It never stood still.	Non si è mai bloccato.
+the game had too much to do	il gioco aveva troppo da fare
+it was waiting for the disc, or for another program	aspettava il disco, o un altro programma
+it was waiting for the screen	aspettava lo schermo
+it was being saved	veniva salvato
+It stood still once, for {0} s: {1}.	Si è bloccato una volta, per {0} s: {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Si è bloccato {0} volte. La più lunga, per {1} s: {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Questa è la modalità sicura: più lenta, ma regge. La prossima volta si apre come al solito.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Questo gioco è pesante per il tablet: suono e immagine sono stati alleggeriti perché giri meglio. È nel menu, in Velocità.
+New: everything goes with your finger	Novità: tutto segue il tuo dito
+The page and the drawing go with the fingers	La pagina e il disegno seguono le dita
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Fumetti: la pagina segue il dito, scorre quando lo alzi e ha sempre i suoi veri colori.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Disegno: con due dita il foglio si avvicina, si sposta e gira subito.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: il gioco ha tutto il tablet per sé, e il resto aspetta mentre giochi.
+Open the comics	Apri i fumetti

@@ -130,6 +130,64 @@ def passos(passo):
         assert all(tem(q, 220 + 60 * i) for i in range(5)), 'algum traço sumiu, ou a folha não voltou inteira'
         return f"girou {g['turn'] - antes['turn']:.0f}°"
 
+    @passo('gestos: a folha vai junto com os dedos, quadro a quadro, e um toque não a tira do lugar', 'gestos')
+    def _():
+        fala = []
+
+        def dois(a, b, dura):
+            """Dois dedos por estes caminhos: quando a folha começa a ir com eles, e quanto anda atrás."""
+            antes = folha()
+            mexe((0, dura, POLEGAR, a), (28, dura, DEDO, b))
+            r = rastro()
+
+            def entre(t):
+                (ax, ay), (bx, by) = a(max(0, min(t, dura))), b(max(0, min(t, dura) - 28))
+                return math.hypot(bx - ax, by - ay), math.degrees(math.atan2(by - ay, bx - ax))
+            # A conta começa quando os dois estão na folha.
+            abre0, vira0 = entre(28)
+
+            def onde(t):
+                abre, vira = entre(max(28, t))
+                return abre / abre0 * antes['zoom'], (vira - vira0 + 180) % 360 - 180
+            return antes, r, onde
+        # A pinça, sem pausa nenhuma antes.
+        antes, r, onde = dois(vai(260, 560, -170, 40), vai(340, 540, 200, -50), 640)
+        d, fora, parou = atraso(r, 'zoom', lambda t: onde(t)[0], 130, 620)
+        cedo = [t for t, v in r if abs(v['zoom'] / antes['zoom'] - 1) > .02]
+        n = len([1 for t, v in r if 130 <= t <= 620])
+        assert d < 45 and fora < .12 and cedo and cedo[0] < 150, f'pinça: {d} ms atrás, a {fora:.2f} do caminho, começou em {cedo[:1]}, {n} quadros, parada até {parou} ms'
+        fala.append(f'pinça: começou em {cedo[0]} ms, {d} ms atrás dos dedos, {n} quadros em meio segundo')
+        mexe((0, 190, DEDO, vai(130, 620, 900, -80, 20)), (20, 200, DEDO, vai(470, 580, -900, 80, 10)))
+        time.sleep(.6)
+
+        def roda(de, graus, ms):
+            return lambda t: (300 + 120 * math.cos(math.radians(de + graus * t / ms)), 560 + 120 * math.sin(math.radians(de + graus * t / ms)))
+        antes, r, onde = dois(roda(180, 60, 640), roda(0, 60, 640), 640)
+        d, fora, parou = atraso(r, 'turn', lambda t: onde(t)[1], 250, 620)
+        cedo = [t for t, v in r if abs(v['turn'] - antes['turn']) > .5]
+        assert d < 45 and fora < 3 and cedo and cedo[0] < 200, f'giro: {d} ms atrás, a {fora:.1f}° do caminho, começou em {cedo[:1]}, parada até {parou} ms'
+        fala.append(f'giro: começou em {cedo[0]} ms, {d} ms atrás dos dedos')
+        mexe((0, 190, DEDO, vai(130, 620, 900, -80, 20)), (20, 200, DEDO, vai(470, 580, -900, 80, 10)))
+        time.sleep(.6)
+        # Um toque com dois dedos que tremem um pouco: ela volta exatamente ao lugar.
+        a = folha()
+        mexe((0, 150, DEDO, vai(210, 520, 60, 20)), (15, 160, DEDO, vai(330, 505, 70, -30)))
+        time.sleep(.4)
+        b = folha()
+        assert abs(a['zoom'] - b['zoom']) < 1e-4 and abs(a['turn'] - b['turn']) < 1e-3, f'o toque deixou a folha torta: {a} → {b}'
+        toque(3)
+        time.sleep(.6)
+        q = foto('depois-do-toque')
+        assert all(tem(q, 220 + 60 * i) for i in range(5)), 'algum traço sumiu, ou a folha saiu do lugar'
+        # Parados no meio do caminho, a folha fica nítida sem ninguém soltar.
+        mexe((0, 700, POLEGAR, parado(250, 620)), (20, 700, DEDO, lambda t: (350 + 110 * min(t, 300) / 300, 540 - 90 * min(t, 300) / 300)))
+        r = rastro()
+        assert r[-1][1]['zoom'] > a['zoom'] * 1.4, r[-1]
+        foto('nitida')
+        mexe((0, 190, DEDO, vai(130, 620, 900, -80, 20)), (20, 200, DEDO, vai(470, 580, -900, 80, 10)))
+        time.sleep(.6)
+        return '; '.join(fala)
+
     @passo('gestos: três dedos para baixo abrem copiar e colar', 'gestos')
     def _():
         mexe(*[(25 * i, 460 + 10 * i, DEDO, vai(180 + 95 * i, 380 + 15 * (i % 2), 0, 700, 90)) for i in range(3)])

@@ -60,6 +60,15 @@ caixa() { # alvo, pasta, opções da máquina
   fi
   cp "$to" "$OUT/stage/lib/$2/"
 }
+# O que abre as páginas das HQs (pasta plate): a libjpeg-turbo, só a parte que lê, e os pedaços que a tela pede.
+folha() { # alvo, pasta, opções da máquina
+  local to="$PWD/out-motor/$2/libfolha.so"
+  if [ ! -f "$to" ] || [ -n "$(find plate -newer "$to" -print -quit)" ]; then
+    mkdir -p "$(dirname "$to")"
+    CPU="${*:3}" bash plate/fontes.sh "$NDK/clang --target=$1" "$to" jni.c -shared -Wl,-soname,libfolha.so -Wl,--hash-style=both -Wl,--gc-sections -Wl,--no-undefined -Wl,-s -ljnigraphics
+  fi
+  cp "$to" "$OUT/stage/lib/$2/"
+}
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
@@ -70,9 +79,11 @@ for abi in $ABIS; do
     armeabi-v7a) # O segundo é para os processadores com NEON, que são quase todos; o app olha antes de escolher.
       motor armv7a-linux-androideabi19 "$abi" brisa -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
       motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon
+      folha armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon
       jogo armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon
       caixa armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=vfpv3-d16 ;;
     x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse
+      folha i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
       jogo i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
       caixa i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse ;;
   esac

@@ -281,6 +281,32 @@ def folha():
     return {k: float(v) for k, v in (q.split('=') for q in m.group(1).split(';') if q)}
 
 
+def rastro():
+    """Por onde a folha andou durante o último gesto: (ms, {z, cx, cy, …}) a cada quadro."""
+    m = re.search(r'data="([^"]*)"', sh('am broadcast -a duo.rastro'))
+    assert m and m.group(1), 'a folha não deixou rastro'
+    nomes, r = ('z', 'cx', 'cy', 'slide', 'zoom', 'turn', 'ox', 'oy'), []
+    for q in m.group(1).split():
+        t, v = q.split(':')
+        r.append((int(t), {n: float(x) for n, x in zip(nomes, v.split(',')) if x != '-'}))
+    return r
+
+
+def atraso(r, qual, onde, de, ate):
+    """Quantos milissegundos a folha anda atrás do dedo: a diferença de tempo em que os dois caminhos mais se parecem.
+    onde(t): o que ela devia marcar com o dedo naquele momento. Também o maior tempo sem ela sair do lugar."""
+    p = [(t, v[qual]) for t, v in r if de <= t <= ate]
+    assert len(p) > 5, f'só {len(p)} quadros'
+    melhor = min(range(-20, 260), key=lambda d: sum((v - onde(t - d)) ** 2 for t, v in p))
+    fora = (sum((v - onde(t - melhor)) ** 2 for t, v in p) / len(p)) ** .5
+    parou, ultimo = 0, p[0]
+    for t, v in p[1:]:
+        if abs(v - ultimo[1]) > .4:
+            parou = max(parou, t - ultimo[0])
+            ultimo = (t, v)
+    return melhor, fora, parou
+
+
 def tinta(f, caixa, escuro=110):
     """Quantos pontos escuros há numa parte da foto."""
     from PIL import Image

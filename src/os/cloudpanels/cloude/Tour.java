@@ -66,7 +66,7 @@ final class Tour {
   private final Runnable end;
   private int page;
   private TextView title, text, next, back, extra;
-  private Scene scene;
+  private Clip scene;
   private Film film;
   private Dots dots;
   private LinearLayout all;
@@ -80,7 +80,7 @@ final class Tour {
     boolean land = k.land(), narrow = k.width() < 420;
     all = land ? k.row() : k.col();
     k.pad(all, narrow ? 18 : 30, narrow ? 14 : 24);
-    scene = new Scene();
+    scene = new Clip(k);
     film = new Film(k.a, Film.HANDS, k.dp(24));
     FrameLayout show = new FrameLayout(k.a);
     show.addView(scene, new FrameLayout.LayoutParams(-1, -1));
@@ -168,7 +168,7 @@ final class Tour {
     film.setVisibility(game ? View.VISIBLE : View.GONE);
     scene.setVisibility(game ? View.GONE : View.VISIBLE);
     if (game) film.show(Film.HANDS);
-    else scene.show(n);
+    else scene.show(FILMS[n], PAGES[n][0]);
     film.setContentDescription(PAGES[n][0]);
     dots.invalidate();
   }
@@ -207,31 +207,6 @@ final class Tour {
         x += w + k.dp(7);
       }
       setContentDescription(T.s("Page {0} of {1}", page + 1, PAGES.length));
-    }
-  }
-
-  /** The film of the page, about three seconds long, over and over. */
-  private final class Scene extends View {
-    private static final int LOOP = 3400;
-    private final Films films = new Films(k.title);
-    private int kind;
-    private long since;
-
-    Scene() {
-      super(k.a);
-    }
-
-    void show(int n) {
-      kind = FILMS[n];
-      since = SystemClock.uptimeMillis();
-      setContentDescription(PAGES[n][0]);
-      invalidate();
-    }
-
-    protected void onDraw(Canvas c) {
-      float t = (SystemClock.uptimeMillis() - since) % LOOP / (float) LOOP;
-      films.draw(c, kind, t, getWidth(), getHeight(), k.dp(24));
-      if (getWindowToken() != null && isShown()) postInvalidateDelayed(45);
     }
   }
 }
