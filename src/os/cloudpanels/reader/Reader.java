@@ -1128,17 +1128,8 @@ final class Reader implements Pages.Screen {
     for (int i = 0; i < frame.getChildCount(); i++) warm(frame.getChildAt(i));
   }
 
-  /** What is over the page is small, and hardly ever changes: it may go through a filter of its own. */
   private void warm(View v) {
-    if (v == paper) return;
-    float[] warm = Light.tint(a);
-    if (warm == null) {
-      if (v.getLayerType() != View.LAYER_TYPE_NONE) v.setLayerType(View.LAYER_TYPE_NONE, null);
-      return;
-    }
-    Paint ink = new Paint();
-    ink.setColorFilter(Light.filter(warm));
-    v.setLayerType(View.LAYER_TYPE_HARDWARE, ink);
+    if (v != paper) Light.small(v);
   }
 
   boolean key(int k, int repeats) {

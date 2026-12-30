@@ -5,6 +5,7 @@ import android.os.*;
 import android.view.*;
 import java.util.*;
 import os.cloudpanels.cloude.Ink;
+import os.cloudpanels.cloude.Light;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.reader.Meter;
 import os.cloudpanels.cloude.Hand;
@@ -98,12 +99,19 @@ final class Slate extends View {
     to.postTranslate((getWidth() - (flip ? -1 : 1) * d.w * s) / 2, top + (room - d.h * s) / 2);
     placed();
     render();
+    a.moved();
   }
 
+  /** What is around the sheet. */
+  private int table = 0xff121a23;
+
   /** The warm light, in the colours of the sheet itself. Null: it is off. */
-  void tint(ColorFilter f) {
+  void tint(float[] t) {
+    ColorFilter f = t == null ? null : Light.filter(t);
     plain.setColorFilter(f);
     exact.setColorFilter(f);
+    line.setColorFilter(f);
+    table = t == null ? 0xff121a23 : Color.rgb(Math.round(0x12 * t[0]), Math.round(0x1a * t[1]), Math.round(0x23 * t[2]));
     invalidate();
   }
 
@@ -118,7 +126,6 @@ final class Slate extends View {
     zoom = (float) Math.hypot(v[0], v[3]);
     turn = (float) Math.toDegrees(Math.atan2(v[3], v[0] * (flip ? -1 : 1)));
     if (flip) turn = -(float) Math.toDegrees(Math.atan2(-v[3], -v[0]));
-    a.moved();
   }
 
   void mirror() {
@@ -126,6 +133,7 @@ final class Slate extends View {
     to.postScale(-1, 1, getWidth() / 2f, 0);
     placed();
     render();
+    a.moved();
   }
 
   /** What part of the drawing is a point of the screen. */
@@ -229,7 +237,6 @@ final class Slate extends View {
     if (!moving) return;
     moving = false;
     render();
-    a.moved();
   }
 
   /** The two fingers stopped, and are looking at it: it gets sharp without waiting for them to leave. */
@@ -257,7 +264,7 @@ final class Slate extends View {
   protected void onDraw(Canvas c) {
     if (moving) {
       if (!covers()) {
-        c.drawColor(0xff121a23);
+        c.drawColor(table);
         if (beyond && copy != null) {
           fitted.setScale(d.w / (float) copy.getWidth(), d.h / (float) copy.getHeight());
           fitted.postConcat(to);
@@ -480,7 +487,8 @@ final class Slate extends View {
   /** One of them is doing something on the sheet. */
   private boolean busy;
   private long touched;
-  private float farX, farY, lastX, lastY, travel, midX, midY, dist, angle, startDist;
+  private float farX, farY, lastX, lastY, travel, midX, midY, dist, angle, startDist, gripZoom, gripTurn;
+  private boolean told;
   private boolean perfect;
   private final Matrix grip = new Matrix();
 
@@ -495,6 +503,9 @@ final class Slate extends View {
     dist = startDist = Math.max(1, len(bx - ax, by - ay));
     angle = (float) Math.atan2(by - ay, bx - ax);
     grip.set(to);
+    gripZoom = zoom;
+    gripTurn = turn;
+    told = false;
   }
 
   /** The two fingers only touched it. */
@@ -540,6 +551,9 @@ final class Slate extends View {
     to.postTranslate(space.right < m ? m - space.right : space.left > getWidth() - m ? getWidth() - m - space.left : 0, space.bottom < m ? m - space.bottom : space.top > getHeight() - m ? getHeight() - m - space.top : 0);
     placed();
     invalidate();
+    // How near it is, and how turned, when that is what the fingers are changing.
+    told |= Math.abs(zoom / gripZoom - 1) > .04f || Math.abs(turn - gripTurn) > 2;
+    if (told) a.moved();
   }
 
   private float turnOf(float[] v) {

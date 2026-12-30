@@ -75,9 +75,9 @@ def passos(passo):
         if acha('Ler agora'):
             toca('Ler agora', depois=3)
         for _ in range(4):  # Os guias da primeira leitura.
-            if folha().get('w'):
+            if not acha('Toque para começar'):
                 break
-            ponto(300, 500, 1)
+            ponto(300, 960, 1.2)
         ruins, tempos = [], []
         for n in range(6):
             t, q = nitida(12)
@@ -175,11 +175,13 @@ def passos(passo):
         nitida()
         foto('largura')
         # Do alto até o fim, com o dedo; e mais um pouco.
-        for _ in range(5):
+        for _ in range(6):
             mexe((0, 160, DEDO, vai(500, 520, 0, -2400)))
             time.sleep(.7)
-        q = folha()
-        assert q['first'] == n and q['cy'] < 0, f'era para estar no fim da mesma página: {q}'
+            q = folha()
+            if q['first'] != n or q['cy'] + q['h'] * q['z'] / 2 < 602:
+                break
+        assert q['first'] == n and abs(q['cy'] + q['h'] * q['z'] / 2 - 600) < 3, f'era para estar no fim da mesma página: {q}'
         foto('largura-fim')
         mexe((0, 300, DEDO, vai(500, 480, 0, -700)))
         time.sleep(.8)
@@ -190,7 +192,7 @@ def passos(passo):
         mexe((0, 300, DEDO, vai(500, 120, 0, 700)))
         time.sleep(.8)
         q = folha()
-        assert q['first'] == n and q['cy'] < 0, f'puxar no alto não trouxe o fim da anterior: {q}'
+        assert q['first'] == n and abs(q['cy'] + q['h'] * q['z'] / 2 - 600) < 3, f'puxar no alto não trouxe o fim da anterior: {q}'
         foto('largura-anterior')
         gira(0)
         sem_queda()
@@ -198,7 +200,8 @@ def passos(passo):
     @passo('leitura: a luz quente e o brilho da página, sem pintar tudo duas vezes', 'leitura')
     def _():
         from PIL import Image
-        time.sleep(1)
+        gira(0)
+        time.sleep(1.5)
         nitida()
         a = Image.open(foto('luz-antes')).convert('RGB')
         ponto(300, 520, 1)

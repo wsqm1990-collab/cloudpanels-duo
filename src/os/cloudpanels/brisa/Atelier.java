@@ -15,7 +15,7 @@ import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.Health;
 
 /** Where one draws: the sheet, and around it only what the hand needs. */
-public final class Atelier extends Table {
+public final class Atelier extends Table implements Light.Own {
   static final int BRUSH = 0, SMUDGE = 1, ERASER = 2;
   static final int PHOTO = 61, EXPORT = 62, FONT = 63, MIRROR = 64, TIP = 65;
   Work d;
@@ -300,6 +300,15 @@ public final class Atelier extends Table {
     }
     Light.warm(this);
     update();
+  }
+
+  /** The sheet moves with the fingers: it has the warm light in its own colours, and each thing over it in its own. */
+  public boolean warms() {
+    if (slate == null || over == null || slate.getParent() == null) return false;
+    slate.tint(Light.tint(this));
+    Light.small(over);
+    for (int i = 0; i < root.getChildCount(); i++) if (root.getChildAt(i) != slate && root.getChildAt(i) != over) Light.small(root.getChildAt(i));
+    return true;
   }
 
   final Fast fast = new Fast(this);

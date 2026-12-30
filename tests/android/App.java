@@ -118,6 +118,13 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:ensaio").acquire(180000);
           }
         });
+    hear("duo.trabalho", new Ear() {
+          void hear(Intent i) {
+            if (work != null) setResultData(work.end());
+            work = i.getBooleanExtra("mede", false) ? new Work() : null;
+            if (work != null) work.begin();
+          }
+        });
     hear("duo.trava", new Ear() {
           void hear(Intent i) {
             travada(i.getIntExtra("ms", 4000));
@@ -291,6 +298,73 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       android.util.Log.w("duo", "sem foto desta folha", e);
     }
   }
+
+  /** Quanto a linha principal trabalha de verdade, quadro a quadro, e em que parte do app: o que fazer primeiro para ele ficar mais rápido. */
+  private final class Work extends Thread implements Choreographer.FrameCallback {
+    private final Thread main = Looper.getMainLooper().getThread();
+    private final java.util.Map<String, Integer> where = new java.util.HashMap<>();
+    private final java.util.List<float[]> frames = new java.util.ArrayList<>();
+    private volatile boolean on = true;
+    private long cpu, at;
+    private int seen, idle;
+
+    void begin() {
+      cpu = android.os.Debug.threadCpuTimeNanos();
+      at = System.nanoTime();
+      Choreographer.getInstance().postFrameCallback(this);
+      setPriority(MAX_PRIORITY);
+      start();
+    }
+
+    public void doFrame(long nanos) {
+      long c = android.os.Debug.threadCpuTimeNanos(), t = System.nanoTime();
+      frames.add(new float[] {(c - cpu) / 1e6f, (t - at) / 1e6f});
+      cpu = c;
+      at = t;
+      if (on) Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    public void run() {
+      while (on) {
+        SystemClock.sleep(2);
+        StackTraceElement[] s = main.getStackTrace();
+        if (s.length == 0) continue;
+        seen++;
+        if (s[0].getMethodName().equals("nativePollOnce")) {
+          idle++;
+          continue;
+        }
+        StringBuilder k = new StringBuilder();
+        int n = 0;
+        for (StackTraceElement e : s)
+          if (e.getClassName().startsWith("os.cloudpanels.") && !e.getClassName().contains("App$Work") && n++ < 3) k.append(n > 1 ? " < " : "").append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+        String top = s[0].getClassName().replaceAll(".*\\.", "") + "." + s[0].getMethodName();
+        String key = n == 0 ? "android: " + (s.length > 1 ? s[1].getClassName().replaceAll(".*\\.", "") + "." + s[1].getMethodName() + " > " : "") + top : k + (s[0].getClassName().startsWith("os.cloudpanels.") ? "" : " > " + top);
+        Integer c = where.get(key);
+        where.put(key, c == null ? 1 : c + 1);
+      }
+    }
+
+    String end() {
+      on = false;
+      float all = 0, worst = 0;
+      int slow = 0, busy = 0;
+      for (float[] f : frames) {
+        all += f[0];
+        worst = Math.max(worst, f[0]);
+        if (f[0] > 1) busy++;
+        if (f[1] > 25) slow++;
+      }
+      java.util.List<String> keys = new java.util.ArrayList<>(where.keySet());
+      java.util.Collections.sort(keys, (x, y) -> where.get(y) - where.get(x));
+      StringBuilder s = new StringBuilder();
+      s.append(String.format(java.util.Locale.ROOT, "quadros=%d;trabalho=%.0f;com=%d;pior=%.1f;lentos=%d;vezes=%d", frames.size(), all, busy, worst, slow, Math.max(1, seen - idle)));
+      for (int i = 0; i < Math.min(16, keys.size()); i++) s.append("|").append(where.get(keys.get(i))).append(' ').append(keys.get(i));
+      return s.toString().replace('"', '\'');
+    }
+  }
+
+  private Work work;
 
   /** A tela sem responder de propósito, para ver se o app anota. */
   private static void travada(long ms) {

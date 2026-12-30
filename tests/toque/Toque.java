@@ -130,6 +130,15 @@ public class Toque {
 
   static String pretty(Sheet s) { return "traços " + s.strokes.size() + " toques " + s.taps + " segura " + s.grips + " arrasta " + s.swipes + String.format(" moveu %.0f", s.moved); }
 
+  /** Quanto tempo, em média, a folha demora para ir com os dedos, contado de quando os dois estão nela e um deles começa a andar. */
+  static double waited; static int gone;
+  static List<Contact> two(Contact a, Contact b) {
+    begins = Math.max(Math.max(a.t0, b.t0), Math.min(a.vx == 0 && a.vy == 0 && !a.spins ? 1e9 : a.t0 + a.from, b.vx == 0 && b.vy == 0 && !b.spins ? 1e9 : b.t0 + b.from));
+    return l(a, b);
+  }
+  static double begins;
+  static void counted(Sheet s) { if (s.late >= 0) { waited += Math.max(0, s.late - begins); gone++; } }
+
   static String whole(Sheet s, List<Contact> pens) {
     if (s.strokes.size() != pens.size()) return pretty(s) + ", eram " + pens.size() + " traços";
     if (!s.taps.isEmpty() || s.grips > 0 && s.moved > 14 || s.swipes > 0) return pretty(s);
@@ -156,22 +165,26 @@ public class Toque {
     }
     tests.put("pinça, os dois dedos andam", (h, s) -> {
       double v = u(120, 900) * (R.nextBoolean() ? 1 : -1), a = u(0, 6.28), d = v > 0 ? u(60, 110) : u(170, 260), ms = Math.min(700, (v > 0 ? 180 : d - 60) / Math.abs(v) * 1000 + 60);
-      play(h, s, l(new Contact(THUMB, 0, ms + 60, 300 - d * Math.cos(a), 500 - d * Math.sin(a)).go(-v * Math.cos(a), -v * Math.sin(a)).after(u(0, 90)), new Contact(FINGER, u(0, 140), ms + 60 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 60))));
+      play(h, s, two(new Contact(THUMB, 0, ms + 60, 300 - d * Math.cos(a), 500 - d * Math.sin(a)).go(-v * Math.cos(a), -v * Math.sin(a)).after(u(0, 90)), new Contact(FINGER, u(0, 140), ms + 60 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 60))));
+      counted(s);
       return s.grips == 1 && s.strokes.isEmpty() && s.taps.isEmpty() && (v > 0 ? s.zoom > 1.08 : s.zoom < .92) ? null : pretty(s) + String.format(" zoom %.2f", s.zoom);
     });
     tests.put("pinça com o polegar parado", (h, s) -> {
       double v = u(120, 700), a = u(0, 6.28), d = u(110, 160), ms = Math.min(900, 200 / v * 1000 + 100);
-      play(h, s, l(new Contact(THUMB, 0, ms + 80, 300, 500), new Contact(FINGER, u(0, 200), ms + 80 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).go(v * Math.cos(a), v * Math.sin(a)).after(u(30, 120))));
+      play(h, s, two(new Contact(THUMB, 0, ms + 80, 300, 500), new Contact(FINGER, u(0, 200), ms + 80 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).go(v * Math.cos(a), v * Math.sin(a)).after(u(30, 120))));
+      counted(s);
       return s.grips == 1 && s.strokes.isEmpty() && s.taps.isEmpty() && s.zoom > 1.1 ? null : pretty(s) + String.format(" zoom %.2f", s.zoom);
     });
     tests.put("girar a folha", (h, s) -> {
       double w = u(1.2, 4) * (R.nextBoolean() ? 1 : -1), a = u(0, 6.28), d = u(80, 150), ms = u(250, 700);
-      play(h, s, l(new Contact(THUMB, 0, ms + 60, 300 - d * Math.cos(a), 500 - d * Math.sin(a)).turn(300, 500, w).after(u(0, 80)), new Contact(FINGER, u(0, 140), ms + 60 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).turn(300, 500, w)));
+      play(h, s, two(new Contact(THUMB, 0, ms + 60, 300 - d * Math.cos(a), 500 - d * Math.sin(a)).turn(300, 500, w).after(u(0, 80)), new Contact(FINGER, u(0, 140), ms + 60 + u(0, 60), 300 + d * Math.cos(a), 500 + d * Math.sin(a)).turn(300, 500, w)));
+      counted(s);
       return s.grips == 1 && s.strokes.isEmpty() && s.taps.isEmpty() && Math.abs(s.turned) > .1 ? null : pretty(s) + String.format(" girou %.2f", s.turned);
     });
     tests.put("mover com dois dedos", (h, s) -> {
       double a = u(0, 6.28), v = u(150, 900), ms = u(200, 600);
-      play(h, s, l(new Contact(FINGER, 0, ms, 250, 500).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 80)), new Contact(FINGER, u(0, 120), ms + u(0, 50), 340, 470).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 40))));
+      play(h, s, two(new Contact(FINGER, 0, ms, 250, 500).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 80)), new Contact(FINGER, u(0, 120), ms + u(0, 50), 340, 470).go(v * Math.cos(a), v * Math.sin(a)).after(u(0, 40))));
+      counted(s);
       return s.grips == 1 && s.strokes.isEmpty() && s.taps.isEmpty() ? null : pretty(s);
     });
     tests.put("três dedos para baixo", (h, s) -> {
@@ -206,7 +219,7 @@ public class Toque {
         penWide = p;
         System.out.println("Tela: " + screens[screen] + (screen == 0 ? ", caneta de " + Math.round(p) + " pontos" : ""));
         for (Map.Entry<String, Test> t : tests.entrySet()) {
-          int bad = 0; Map<String, Integer> why = new TreeMap<>();
+          int bad = 0; Map<String, Integer> why = new TreeMap<>(); waited = gone = 0;
           for (int i = 0; i < N; i++) {
             Sheet s = new Sheet(); Hand h = new Hand(s, 1); s.h = h;
             for (int k = 0; k < 6; k++) play(h, s, l(pen(0, u(200, 700)))); // Ele já desenhou um pouco com a caneta.
@@ -219,8 +232,10 @@ public class Toque {
           boolean hand = t.getKey().contains("mão");
           // Uma caneta tão grossa quanto um dedo, ou uma tela que não diz a largura: a mão ainda pode deixar um ponto.
           double most = screen == 0 ? hand ? p > 30 ? 10 : 5 : p > 30 ? 5 : 2.5 : hand ? 100 : 4;
-          if (pc > most) good = false;
-          System.out.printf("  %s %-46s %5.1f%% errados  %s%n", pc > most ? "RUIM" : "ok  ", t.getKey(), pc, bad == 0 ? "" : top);
+          double late = gone == 0 ? 0 : waited / gone;
+          boolean slow = late > (screen < 2 && p < 30 ? 50 : 80);
+          if (pc > most || slow) good = false;
+          System.out.printf("  %s %-46s %5.1f%% errados  %s%s%n", pc > most || slow ? "RUIM" : "ok  ", t.getKey(), pc, gone == 0 ? "" : String.format("[a folha anda %.0f ms depois dos dedos]  ", late), bad == 0 ? "" : top);
         }
       }
     if (!good) System.exit(1);

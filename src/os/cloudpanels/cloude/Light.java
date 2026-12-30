@@ -121,6 +121,31 @@ public final class Light {
     boolean warms();
   }
 
+  /** Something small over a screen like that, which hardly ever changes: it may go through a filter of its own. */
+  public static void small(View v) {
+    float[] t = tint(v.getContext());
+    if (t == null) {
+      if (v.getLayerType() != View.LAYER_TYPE_NONE) v.setLayerType(View.LAYER_TYPE_NONE, null);
+      return;
+    }
+    Paint p = new Paint();
+    p.setColorFilter(filter(t));
+    v.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+  }
+
+  /** The same for all that is in there now, and for whatever comes later. */
+  public static void small(ViewGroup in) {
+    for (int i = 0; i < in.getChildCount(); i++) small(in.getChildAt(i));
+    in.setOnHierarchyChangeListener(
+        new ViewGroup.OnHierarchyChangeListener() {
+          public void onChildViewAdded(View all, View v) {
+            small(v);
+          }
+
+          public void onChildViewRemoved(View all, View v) {}
+        });
+  }
+
   /** How much is left of the red, of the green and of the blue, from 0 to 1. Null: the light is as it is. */
   public static float[] tint(Context c) {
     float t = warmth(c) / 100f;
