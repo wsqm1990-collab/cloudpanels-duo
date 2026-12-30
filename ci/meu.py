@@ -95,6 +95,11 @@ def passos(passo):
         pega(*onde(antes), 470, 880)
         mexe((0, 500, 50, vai(440, 880, -50, 0)), (20, 500, 50, vai(500, 880, 50, 0)))
         time.sleep(.5)
+        # Com ele na mão, os dois dedos podem estar longe de qualquer botão.
+        q = lugares()
+        mexe((0, 400, 50, vai(70, 960, -20, 0)), (20, 400, 50, vai(170, 960, 20, 0)))
+        time.sleep(.5)
+        assert acha('A   ·   Soco'), textos()[:8]
         # Os outros dois: o B pula, e o C é a espada.
         pega(*onde(q['k1']))
         espera('O que o B faz?')

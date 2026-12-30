@@ -41,9 +41,7 @@ void pace_start(double hz, int rate, int burst, int rewind) {
   locked = fps * screen > .975 && fps * screen < 1.025;
   period = locked ? screen : 1 / fps;
   /* Led by the screen, the game runs a hair faster or slower than in the console, and the sound goes along. */
-  /* What comes from a disc is heavier, and may be late for longer: more of the sound is ready ahead. */
-  int disc, late = host_discs(&disc) > 0 ? 20 : 40;
-  mix_start(facts.rate * (locked ? 1 / (fps * screen) : 1), rate, burst * 2 + rate / late + 256);
+  mix_start(facts.rate * (locked ? 1 / (fps * screen) : 1), rate, burst * 2 + rate / 40 + 256);
   skipped = frame = hold = backwards = 0;
   took = cost = 0;
   each = period;

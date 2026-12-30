@@ -234,7 +234,7 @@ final class Plan {
     p.known = "no".equals(k) ? NOTHING : "partly".equals(k) ? SOME : WELL;
     p.color = color(o.optString("color"));
     p.four = "4".equals(o.optString("stick").trim());
-    p.analog = m.disc() && o.optBoolean("analog");
+    p.analog = false; // Of when there was a console with a stick.
     p.rows = "rows".equals(o.optString("arrangement"));
     List<Integer> f = steps(m, six, o.optString("full_push"));
     if (f.size() == 1 && (f.get(0) & (AHEAD | BEHIND | 15 << Machine.UP)) == 0) {
@@ -434,13 +434,26 @@ final class Plan {
     p.edit().putString("uso-" + id, new JSONObject(m).toString()).commit();
   }
 
-  /** Whether the buttons float in this game: as he said for it, or for all of them. */
-  static boolean floats(SharedPreferences p, String id) {
-    return "livre".equals(p.getString("estilo-" + id, p.getString("estilo", "")));
+  /** How the console looks in a game: as it was; of one of the materials of the app; or only the game, with buttons that float over it. */
+  static final int ERA = 0, BODY = 1, AIR = 2;
+
+  /** As he said for this game, or for all of them. */
+  static int look(SharedPreferences p, String id) {
+    String s = p.getString("estilo-" + id, p.getString("estilo", ""));
+    return s.equals("livre") ? AIR : s.equals("corpo") ? BODY : ERA;
   }
 
-  static void floats(SharedPreferences p, String id, boolean yes) {
-    p.edit().putString("estilo-" + id, yes ? "livre" : "console").commit();
+  static void look(SharedPreferences p, String id, int how) {
+    p.edit().putString("estilo-" + id, how == AIR ? "livre" : how == BODY ? "corpo" : "era").commit();
+  }
+
+  /** The first time with the consoles as they were, they are seen in every game; but the games with a controller of his own keep it. */
+  static void fresh(SharedPreferences p) {
+    if (p.getBoolean("era-vista", false)) return;
+    SharedPreferences.Editor e = p.edit().putBoolean("era-vista", true).remove("estilo");
+    for (String key : p.getAll().keySet())
+      if (key.startsWith("estilo-") && !p.contains("plano-" + key.substring(7)) && !p.contains("roupa-" + key.substring(7))) e.remove(key);
+    e.commit();
   }
 
   // ---- Without anybody to ask ---------------------------------------------------------------------------------------

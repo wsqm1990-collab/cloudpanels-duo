@@ -30,17 +30,11 @@ int pack_list(pack_source *s, pack_found found, void *of);
 /* The beginning of one of them. most: how many bytes fit in `to`. Gives how many came, or a reason below zero. */
 int64_t pack_head(pack_source *s, int index, void *to, size_t most);
 
-/* Where each one goes. Null: it stays; and with *enough, so do all the ones after it. A name that ends in .ecm that goes to one that does
-   not is put back as it was on the disc. */
+/* Where each one goes. Null: it stays; and with *enough, so do all the ones after it. */
 typedef const char *(*pack_where)(void *of, int index, int *enough);
 /* How many bytes are out. Zero: he gave up. */
 typedef int (*pack_going)(void *of, int64_t done);
 int pack_out(pack_source *s, pack_where where, pack_going going, void *of);
-
-/* A disc kept as .ecm, without what can be worked out again: put back as it was. */
-int pack_ecm(pack_source *s, const char *to, pack_going going, void *of);
-/* The same for its beginning, already here. Gives how many bytes came. */
-int64_t pack_unecm(const void *from, size_t n, void *to, size_t most);
 
 /* What was said the last time that something did not open, for the record. */
 const char *pack_said(void);

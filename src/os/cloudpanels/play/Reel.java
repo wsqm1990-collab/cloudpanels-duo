@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200, 9600, 9000};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 11200, 7200, 9600, 9000};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -40,7 +40,7 @@ final class Reel {
       case 1: hands(c, t); break;
       case 2: rewind(c, t); break;
       case 4: covers(c, t); break;
-      case 5: boxes(c, t); break;
+      case 5: were(c, t); break;
       case 6: air(c, t); break;
       case 7: walk(c, t); break;
       case 8: craft(c, t); break;
@@ -55,7 +55,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}, {0xff2b3f6e, 0xff0d1426}, {0xff5a2f3a, 0xff1a0e16}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff3a2a1c, 0xff110c09}, {0xff17424a, 0xff0a161d}, {0xff2b3f6e, 0xff0d1426}, {0xff5a2f3a, 0xff1a0e16}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -78,11 +78,11 @@ final class Reel {
     c.scale(u, u);
     float k = Math.max(1, u);
     if (kind == 0) {
-      Machine[] m = {Machine.SNES, Machine.NES, Machine.MD, Machine.GB, Machine.GBA, Machine.ATARI};
+      Machine[] m = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MD, Machine.MAME, Machine.SNES};
       parts = new Bitmap[6];
       for (int i = 0; i < 6; i++) parts[i] = cart(m[i], 150, i);
     } else if (kind == 1) {
-      parts = new Bitmap[] {console(Skin.ALL[1], strong, medium), lying()};
+      parts = new Bitmap[2];
     } else if (kind == 2) {
       Bitmap[] b = new Bitmap[2];
       for (int i = 0; i < 2; i++) {
@@ -102,8 +102,7 @@ final class Reel {
     } else if (kind == 4) {
       parts = new Bitmap[12];
     } else if (kind == 5) {
-      parts = new Bitmap[] {paper("RAR", 0xffb98ae8), paper("7Z", 0xffc6f04d), paper("ZIP", 0xffffb347), disc(), cart(Machine.PS1, 150, 1), cart(Machine.PS1, 150, 3), cart(Machine.PS1, 150, 5)};
-      plank(c, 176);
+      parts = new Bitmap[8];
     } else if (kind == 6) {
       parts = new Bitmap[AIR.length * 2 + 6];
       Glass g = new Glass(0xffffb84d);
@@ -138,7 +137,7 @@ final class Reel {
       }
       screen(c, -250, -160, 500, 320);
     } else {
-      parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
+      parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GBA, 104, 3), cart(Machine.SNES, 104, 1)};
       tablet(c);
     }
     c.restore();
@@ -220,7 +219,7 @@ final class Reel {
 
   // ---- Each one with its cover -------------------------------------------------------------------------------------------
 
-  private static final Machine[] SHOP = {Machine.MD, Machine.SNES, Machine.NES, Machine.GBA, Machine.ATARI, Machine.GB};
+  private static final Machine[] SHOP = {Machine.MD, Machine.SNES, Machine.MD, Machine.GBA, Machine.MAME, Machine.GBA};
   /** Of games that never were: how wide the box is for its height, its three colours and its name. */
   private static final float[] WIDTH = {.7f, 1.36f, .72f, 1, .74f, 1};
   private static final int[][] PRINT = {{0xffff9a3c, 0xffd42a5b, 0xfffff1b8}, {0xff34c6d8, 0xff2247a8, 0xffffffff}, {0xffffd84a, 0xffe2562c, 0xffffffff}, {0xffb06cf0, 0xff3b2391, 0xffffe066}, {0xff5fd38a, 0xff12624f, 0xfffff7d6}, {0xffff7f8f, 0xff8c2050, 0xffffffff}};
@@ -311,185 +310,107 @@ final class Reel {
     }
   }
 
-  private void plank(Canvas c, float y) {
-    r.set(-248, y, 248, y + 16);
-    shade(new LinearGradient(0, y, 0, y + 16, 0xff4a7ba6, 0xff1f4363, Shader.TileMode.CLAMP));
-    c.drawRoundRect(r, 5, 5, p);
-    p.setShader(null);
-    p.setColor(0x50ffffff);
-    c.drawRect(-244, y, 244, y + 1.5f, p);
+  // ---- The consoles as they were -------------------------------------------------------------------------------------------
+
+  private static final Machine[] WAS = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MAME};
+  /** The app's own files, for the photos. Null: there are none to show. */
+  android.content.res.AssetManager assets;
+
+  private Bitmap was(int n) {
+    Scene s = assets == null ? null : Scene.of(assets, Scene.which(WAS[n], false, false, false));
+    if (s == null) return null;
+    toy.draw(30 + n * 57, 60, n % 3, false, n * 11);
+    return Scene.round(Scene.half(assets, s, toy.b, "", strong), s.high / 2, 20);
   }
 
-  /** A file that has others inside, with the ending that it has: a sheet with a belt around it. */
-  private Bitmap paper(String end, int color) {
-    Bitmap b = Bitmap.createBitmap(130, 160, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(b);
-    Path a = new Path();
-    a.moveTo(18, 6);
-    a.lineTo(88, 6);
-    a.lineTo(120, 38);
-    a.lineTo(120, 142);
-    a.quadTo(120, 154, 108, 154);
-    a.lineTo(18, 154);
-    a.quadTo(8, 154, 8, 144);
-    a.lineTo(8, 16);
-    a.quadTo(8, 6, 18, 6);
-    a.close();
-    shade(new LinearGradient(0, 0, 40, 160, 0xfff4f7fb, 0xffc3cfdd, Shader.TileMode.CLAMP));
-    c.drawPath(a, p);
-    p.setShader(null);
-    Path fold = new Path();
-    fold.moveTo(88, 6);
-    fold.lineTo(120, 38);
-    fold.lineTo(96, 38);
-    fold.quadTo(88, 38, 88, 30);
-    fold.close();
-    p.setColor(0xff93a5b8);
-    c.drawPath(fold, p);
-    // The teeth of a zipper, from the top to the label.
-    p.setColor(0xff8496aa);
-    for (int i = 0; i < 9; i++) c.drawRect(i % 2 == 0 ? 40 : 48, 10 + i * 8, i % 2 == 0 ? 48 : 56, 15 + i * 8, p);
-    p.setColor(color);
-    r.set(0, 88, 130, 130);
-    c.drawRoundRect(r, 8, 8, p);
-    p.setColor(0x26000000);
-    r.set(0, 122, 130, 130);
-    c.drawRect(r, p);
-    p.setColor(0xff101722);
-    p.setTypeface(strong);
-    p.setTextSize(30);
-    p.setTextAlign(Paint.Align.CENTER);
-    c.drawText(end, 65, 119, p);
-    p.setTextAlign(Paint.Align.LEFT);
-    return b;
-  }
-
-  private Bitmap disc() {
-    Bitmap b = Bitmap.createBitmap(116, 116, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(b);
-    p.setColor(0x40000000);
-    c.drawCircle(58, 60, 56, p);
-    shade(new SweepGradient(58, 58, new int[] {0xffd7dee8, 0xff8fb8e8, 0xffd9c4f0, 0xfff3e6c0, 0xffb9ecd2, 0xffe8edf4, 0xff9fb0c4, 0xffd7dee8}, null));
-    c.drawCircle(58, 58, 55, p);
-    p.setShader(null);
-    p.setColor(0x55ffffff);
-    c.drawCircle(58, 58, 24, p);
-    p.setColor(0xff28364a);
-    c.drawCircle(58, 58, 9, p);
-    return b;
-  }
-
-  /** From each file comes the disc that was in it, and it ends in its box on the shelf. */
-  private void boxes(Canvas c, float t) {
-    float end = 1 - ease((t - .93f) / .06f);
-    for (int i = 0; i < 3; i++) {
-      float s = .05f + i * .27f, up = ease((t - s) / .07f) - ease((t - s - .2f) / .07f), q = ease((t - s - .06f) / .15f), full = ease((t - s - .2f) / .06f) * end, x = -163 + i * 163;
-      // The place that waits for it.
-      p.setColor(0x26ffffff);
-      p.setStyle(Paint.Style.STROKE);
-      p.setStrokeWidth(2.5f);
-      r.set(x - 64, 54, x + 64, 172);
-      c.drawRoundRect(r, 8, 8, p);
-      p.setStyle(Paint.Style.FILL);
-      c.save();
-      c.translate(x, -108 - 14 * up);
-      c.scale(1 + .07f * up, 1 + .07f * up);
-      p.setAlpha(q > 0 && end > 0 ? 255 - Math.round(105 * q * end) : 255);
-      c.drawBitmap(parts[i], -65, -80, p);
-      p.setAlpha(255);
-      c.restore();
-      if (q > 0 && full < 1 && end > 0) {
-        c.save();
-        c.translate(x + 26 * (float) Math.sin(Math.PI * q), -150 + 266 * q - 40 * (float) Math.sin(Math.PI * q));
-        c.rotate(t * 1500);
-        float k = .82f + .18f * q;
-        c.scale(k, k);
-        p.setAlpha(Math.round(255 * Math.min(1, q * 6) * end * (1 - full * .6f)));
-        c.drawBitmap(parts[3], -58, -58, p);
-        p.setAlpha(255);
-        c.restore();
+  /** Each console comes to the middle, and the tablet that it was turned into comes after it. */
+  private void were(Canvas c, float t) {
+    for (int i = 0; i < 8; i++)
+      if (parts[i] == null) {
+        // One in each picture: a slow tablet does not stop for all of them.
+        parts[i] = i < 4 ? (assets == null ? null : Scene.photo(assets, WAS[i])) : was(i - 4);
+        if (parts[i] == null) parts[i] = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
+        break;
       }
-      if (full > 0) {
-        float pop = 1 + .09f * (float) Math.sin(Math.PI * full);
-        c.save();
-        c.translate(x, 176);
-        c.scale(pop, pop);
-        p.setAlpha(Math.round(255 * full));
-        c.drawBitmap(parts[4 + i], -75, -138, p);
-        p.setAlpha(255);
-        c.restore();
-      }
+    float at = t * 4;
+    int n = Math.min(3, (int) at);
+    float q = at - n, in = ease(q / .16f) - ease((q - .9f) / .1f), over = ease((q - .3f) / .2f);
+    Bitmap a = parts[n], b = parts[n + 4];
+    c.save();
+    c.scale(.80f, .80f);
+    if (a != null && a.getWidth() > 2) {
+      float k = 380f / a.getWidth() * (1 - .42f * over), w = a.getWidth() * k, h = a.getHeight() * k, x = -178 * over, y = -40 * over + (1 - in) * 60;
+      p.setAlpha(Math.round(255 * in));
+      r.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+      c.drawBitmap(a, null, r, p);
     }
+    if (b != null && over > 0) {
+      float x = 104 + (1 - over) * 170, y = -256;
+      p.setAlpha(Math.round(120 * over * in));
+      p.setColor(p.getAlpha() << 24);
+      r.set(x - 142, y - 2, x + 160, y + 522);
+      c.drawRoundRect(r, 24, 24, p);
+      p.setColor(0xff000000);
+      p.setAlpha(Math.round(255 * over * in));
+      c.drawBitmap(b, x - 150, y, p);
+    }
+    p.setAlpha(255);
+    c.restore();
   }
 
   // ---- Upright and lying down ---------------------------------------------------------------------------------------------
 
-  static final int WIDE = 300, HIGH = 500;
-  static final RectF GLASS = new RectF(24, 40, 276, 216);
-
-  /** The tablet as a console: the body, the cross and the buttons, with the hole for the picture. */
-  static Bitmap console(Skin s, Typeface strong, Typeface medium) {
-    Bitmap b = Bitmap.createBitmap(WIDE, HIGH, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(b);
-    Path in = new Path();
-    in.addRoundRect(new RectF(0, 0, WIDE, HIGH), 26, 26, Path.Direction.CW);
-    c.clipPath(in);
-    s.body(c, WIDE, HIGH, GLASS, .55f, "", medium);
-    s.cross(c, 82, 350, 122, 0);
-    s.round(c, 196, 368, 60, s.key(Machine.NES, 0, 2), "B", strong, false);
-    s.round(c, 252, 336, 60, s.key(Machine.NES, 1, 2), "A", strong, false);
-    s.pill(c, 118, 456, 58, 21, "SELECT", null, medium, false);
-    s.pill(c, 184, 456, 58, 21, "START", null, medium, false);
-    return b;
-  }
-
-  private Bitmap lying() {
-    Bitmap b = Bitmap.createBitmap(500, 300, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(b);
-    Skin s = Skin.ALL[1];
-    s.beam(c, 66, 216, 104, 8, 12);
-    s.cross(c, 66, 216, 104, 8);
-    s.round(c, 408, 236, 52, 0xffe5352c, "B", strong, false);
-    s.halo(c, 454, 200, 52, 52, 14);
-    s.round(c, 454, 200, 52, 0xffe5352c, "A", strong, true);
-    return b;
-  }
-
+  /** Of the Super Nintendo: the tablet upright, and lying down. */
   private void hands(Canvas c, float t) {
+    Scene[] s = new Scene[2];
+    for (int i = 0; i < 2; i++) {
+      s[i] = assets == null ? null : Scene.of(assets, Scene.which(Machine.SNES, i == 1, false, false));
+      if (s[i] == null) return;
+      if (parts[i] == null) parts[i] = Scene.round(Scene.half(assets, s[i], null, "", strong), s[i].high / 2, 20);
+      if (parts[i] == null) return;
+    }
     // Upright, a turn, lying down, and the turn back.
-    float turn = ease((t - .3f) / .12f) - ease((t - .86f) / .12f);
+    float turn = ease((t - .3f) / .12f) - ease((t - .86f) / .12f), k = 500f / 1024;
     float at = t * 330;
     int foot = Toy.roof(Math.round(at) + 52);
-    float y = foot > Toy.H ? 74 - 14 * (float) Math.abs(Math.sin(t * 40)) : foot;
+    float y = foot > Toy.H ? 74 - 14 * (float) Math.abs(Math.sin(t * 40)) : foot, half = 1 - Math.abs(turn - .5f) * 2;
     toy.draw(at, Math.min(y, 84), foot > Toy.H ? 2 : (int) (t * 46) % 2, false, (int) (t * 170));
     c.save();
-    c.rotate(-90 * turn);
-    float half = 1 - Math.abs(turn - .5f) * 2;
     c.scale(1 - half * .06f, 1 - half * .06f);
-    p.setColor(0x55000000);
-    r.set(-150, -240, 150, 264);
-    c.drawRoundRect(r, 30, 30, p);
-    if (turn < .999f) {
-      p.setAlpha(Math.round(255 * (1 - turn)));
-      c.drawBitmap(parts[0], -150, -250, p);
-      p.setAlpha(255);
-    }
-    if (turn > .001f) {
-      p.setColor(Skin.fade(0xff05070c, turn));
-      r.set(-150, -250, 150, 250);
-      c.drawRoundRect(r, 26, 26, p);
-    }
-    c.restore();
-    // The picture turns against the tablet, and grows.
-    float gw = GLASS.width() + (472 - GLASS.width()) * turn, gh = GLASS.height() + (276 - GLASS.height()) * turn, cy = (GLASS.centerY() - 250) * (1 - turn);
     c.save();
-    c.scale(1 - half * .06f, 1 - half * .06f);
-    game(c, toy.b, -gw / 2, cy - gh / 2, gw, gh, 6 + 10 * turn);
-    if (turn > .5f) {
-      p.setAlpha(Math.round(225 * (turn - .5f) * 2));
-      c.drawBitmap(parts[1], -250, -150, p);
-      p.setAlpha(255);
+    c.rotate(-90 * turn);
+    p.setColor(0x55000000);
+    r.set(-150, -242, 150, 264);
+    c.drawRoundRect(r, 24, 24, p);
+    p.setColor(0xff05070c);
+    r.set(-147, -250, 147, 250);
+    c.drawRoundRect(r, 20, 20, p);
+    c.restore();
+    // The picture turns against the tablet: it is always upright.
+    float[] a = new float[4];
+    for (int i = 0; i < 4; i++) {
+      RectF v = s[0].picture, h = s[1].picture;
+      float from = i == 0 ? v.left - 300 : i == 1 ? v.top - 512 : i == 2 ? v.right - 300 : v.bottom - 512, to = i == 0 ? h.left - 512 : i == 1 ? h.top - 300 : i == 2 ? h.right - 512 : h.bottom - 300;
+      a[i] = (from + (to - from) * turn) * k;
     }
+    r.set(a[0], a[1], a[2], a[3]);
+    p.setAlpha(255);
+    c.drawBitmap(toy.b, null, r, p);
+    float up = 1 - ease(turn * 2.4f), down = ease((turn - .58f) * 2.4f);
+    if (up > 0) {
+      c.save();
+      c.rotate(-90 * turn);
+      p.setAlpha(Math.round(255 * up));
+      r.set(-300 * k, -250, 300 * k, 250);
+      c.drawBitmap(parts[0], null, r, p);
+      c.restore();
+    }
+    if (down > 0) {
+      p.setAlpha(Math.round(255 * down));
+      r.set(-250, -300 * k, 250, 300 * k);
+      c.drawBitmap(parts[1], null, r, p);
+    }
+    p.setAlpha(255);
     c.restore();
   }
 

@@ -26,9 +26,6 @@ final class Faces {
   private static final int LARGE = 420, DAYS = 30;
   private static final String HAS = "=", NONE = "0", OWN = "-";
 
-  /** The ones whose authors let their cover go free too: it came with the app. */
-  private static final Set<String> HERE = Collections.singleton("2048.a26");
-
   private static Faces one;
   private final Context c;
   private final SharedPreferences p;
@@ -191,33 +188,11 @@ final class Faces {
     p.edit().putString(g.id, NONE + System.currentTimeMillis() / 86400000L).apply();
   }
 
-  /** Puts in its place the cover that came with the app. Not if he chose another for this game. */
-  void dress(Game g) {
-    if (!HERE.contains(g.path) || g.box(c).isFile() || p.contains(g.id)) return;
-    try {
-      Games.copy(c, "jogos/caixas/" + g.path + ".jpg", g.box(c));
-    } catch (IOException e) {
-      android.util.Log.w("duo", "capa", e);
-    }
-  }
-
   // ---- Which game it is -------------------------------------------------------------------------------------------
 
   private static String ours(Game g) {
-    for (String[] o : Covers.OURS) if (o[0].equals(g.path)) return library(o[1]) + "/" + o[2];
+    for (String[] o : Covers.OURS) if (o[0].equals(g.path)) return Machine.MD.library() + "/" + o[1];
     return null;
-  }
-
-  private static String library(String list) {
-    return list.equals("sg") ? "Sega - SG-1000" : Machine.of(list).library();
-  }
-
-  /** The list of this console. A game of the first Game Boy may be with the ones of the second, and the other way round. */
-  private static String[] lists(Game g) {
-    if (g.machine == Machine.SMS && name(g).toLowerCase(Locale.US).endsWith(".sg")) return new String[] {"sg"};
-    if (g.machine == Machine.GB) return new String[] {"gb", "gbc"};
-    if (g.machine == Machine.GBC) return new String[] {"gbc", "gb"};
-    return new String[] {g.machine.id};
   }
 
   private Covers covers(String l) throws IOException {
@@ -241,40 +216,46 @@ final class Faces {
       out.add(ours(g));
       return out;
     }
-    String file = name(g);
-    int[] numbers = null;
-    for (String l : lists(g)) {
-      Covers all = covers(l);
-      Covers.Found f = all.named(file, 4);
-      // The name inside of a box may say little, and the one of the box itself more.
-      if (!f.sure && g.inner != null) f = all.named(g.path.substring(g.path.lastIndexOf('/') + 1), 4);
-      if (!f.sure) {
-        if (numbers == null) numbers = numbers(g);
-        for (int n : numbers) {
-          String s = n == 0 ? null : all.known(n);
-          if (s != null) {
-            out.add(library(l) + "/" + s);
-            return out;
-          }
-        }
+    String file = name(g), l = g.machine.id;
+    Covers all = covers(l);
+    if (g.machine == Machine.MAME) {
+      // The name of a board is the same everywhere. A version without a cover has the one of the game that it is a version of.
+      Board b = Board.of(file);
+      if (b == null) return out;
+      List<Board> up = new ArrayList<>(b.needs());
+      up.add(0, b);
+      for (Board x : up) {
+        CRC32 n = new CRC32();
+        n.update(x.name.getBytes("US-ASCII"));
+        String s = x.common ? null : all.known((int) n.getValue());
+        if (s != null) out.add(g.machine.library() + "/" + s);
       }
-      // The name that he gave it.
-      if (!f.sure && !g.title.equals(Covers.pretty(file))) f = all.named(g.title, 4);
-      if (!f.sure) continue;
-      for (String s : f.names) if (Covers.same(s, f.names.get(0))) out.add(library(l) + "/" + s);
       return out;
     }
+    Covers.Found f = all.named(file, 4);
+    // The name inside of a box may say little, and the one of the box itself more.
+    if (!f.sure && g.inner != null) f = all.named(g.path.substring(g.path.lastIndexOf('/') + 1), 4);
+    if (!f.sure)
+      for (int n : numbers(g)) {
+        String s = n == 0 ? null : all.known(n);
+        if (s != null) {
+          out.add(g.machine.library() + "/" + s);
+          return out;
+        }
+      }
+    // The name that he gave it.
+    if (!f.sure && !g.title.equals(Covers.pretty(file))) f = all.named(g.title, 4);
+    if (f.sure) for (String s : f.names) if (Covers.same(s, f.names.get(0))) out.add(g.machine.library() + "/" + s);
     return out;
   }
 
-  /** What is the same in every copy of it: the sum of the file, or the code of the disc. */
+  /** What is the same in every copy of it: the sum of the file. */
   private int[] numbers(Game g) {
     if (g.gone) return new int[0];
     try {
-      if (g.machine.disc()) return new int[] {code(g)};
       try (InputStream in = new FileInputStream(g.file(c))) {
-        // What some programs put before the game is not of the game: 512 bytes in the Super Nintendo, 16 in the NES.
-        int skip = g.machine == Machine.SNES && g.size % 1024 == 512 ? 512 : g.machine == Machine.NES ? 16 : 0;
+        // What some programs put before a game of the Super Nintendo is not of the game.
+        int skip = g.machine == Machine.SNES && g.size % 1024 == 512 ? 512 : 0;
         byte[] b = new byte[1 << 15], head = new byte[skip];
         new DataInputStream(in).readFully(head);
         CRC32 whole = new CRC32(), bare = new CRC32();
@@ -288,32 +269,6 @@ final class Faces {
     } catch (IOException | RuntimeException e) {
       return new int[0];
     }
-  }
-
-  /** The code that is printed on the disc: it is also in it, at the beginning. */
-  private static int code(Game g) throws IOException {
-    int n = Covers.serial(name(g));
-    if (n != 0 || g.inner != null) return n;
-    for (File f : Disc.files(new String[] {g.discs != null ? g.discs[0] : g.path})) {
-      if (f.length() < 1 << 20) continue;
-      try (InputStream in = new FileInputStream(f)) {
-        byte[] b = new byte[1 << 18];
-        for (int part = 0, had = 0; part < 10; part++) {
-          int got = in.read(b, had, b.length - had);
-          if (got <= 0) break;
-          int end = had + got;
-          for (int i = 0; i + 12 <= end; i++)
-            if (b[i] == 'S' && (b[i + 1] == 'L' || b[i + 1] == 'C') && (b[i + 3] == 'S' || b[i + 3] == 'M') && b[i + 6] >= '0' && b[i + 6] <= '9') {
-              n = Covers.serial(new String(b, i, 12, "ISO-8859-1"));
-              if (n != 0) return n;
-            }
-          had = Math.min(16, end);
-          System.arraycopy(b, end - had, b, 0, had);
-        }
-      }
-      break;
-    }
-    return 0;
   }
 
   // ---- Its picture --------------------------------------------------------------------------------------------------
@@ -382,8 +337,10 @@ final class Faces {
         if (now(g) != null) out.add(now(g));
         if (words == null) out.addAll(which(g));
         out.remove(null);
-        for (String l : lists(g)) for (String s : covers(l).named(words != null ? words : g.free ? g.title : name(g), most).names) out.add(library(l) + "/" + s);
-        if (words == null && out.size() < 3 && !g.free) for (String s : covers(lists(g)[0]).named(g.title, most).names) out.add(library(lists(g)[0]) + "/" + s);
+        String l = g.machine.library() + "/";
+        // The file of a board has a short name, that says nothing: it is looked for by the whole one.
+        for (String s : covers(g.machine.id).named(words != null ? words : g.free || g.machine == Machine.MAME ? g.title : name(g), most).names) out.add(l + s);
+        if (words == null && out.size() < 3 && !g.free) for (String s : covers(g.machine.id).named(g.title, most).names) out.add(l + s);
       } catch (IOException e) {
         android.util.Log.w("duo", "capa", e);
       }
@@ -461,18 +418,12 @@ final class Faces {
     });
   }
 
-  /** Whether it can choose without the internet. */
-  boolean here(Game g) {
-    return HERE.contains(g.path);
-  }
-
   /** As if it had just come to the shelf. */
   void again(Game g) {
     g.chosen = false;
     p.edit().remove(g.id).apply();
     work.execute(() -> {
       g.box(c).delete();
-      dress(g);
       told(g.id);
     });
     main.postDelayed(() -> look(Collections.singleton(g), true), 200);

@@ -11,5 +11,4 @@ pega() { # repositório, versão, arquivo...
   cd / && rm -rf "$T/x"
 }
 pega gbadev-org/games 5959586dbc2faf0e4e60351bc5761242ebccae2d entries/meteorain-gba-jam-2021/MeteoRain.gba entries/the-purple-night/the-purple-night.gba entries/ucity-advance/ucity-advance-v1.0.1.gba entries/attack-on-voxelburg/voxelburg_jam.gba entries/grimlight/grimlight-v14.gba entries/xniq/xniq-0.4.gba entries/solar-guard/Solar_Guard_GBA_JAM_2021.gba
-pega gbdev/database 85f81ef3ab6f5a66ccf4ec2c6457b48026363ef0 entries/ucity/ucity.gbc entries/wyrmhole/Wyrmhole.gb entries/libbet/libbet.gb
 ls -l "$D" | awk '{print $5,$9}'

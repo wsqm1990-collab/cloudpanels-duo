@@ -94,7 +94,7 @@ final class Sage {
   }
 
   private static String console(Machine m) {
-    return m == Machine.NES ? "Nintendo Entertainment System (NES, Famicom)" : m == Machine.MD ? "Sega Mega Drive / Genesis" : m == Machine.PS1 ? "Sony PlayStation (the first one)" : m == Machine.ATARI ? "Atari 2600" : m.title();
+    return m == Machine.MD ? "Sega Mega Drive / Genesis" : m == Machine.MAME ? "arcade machine, run by MAME (buttons 1 to 6 are the ones of the cabinet, in the order in which MAME numbers them)" : m.title();
   }
 
   private static String names(Machine m, boolean six) {
@@ -132,7 +132,7 @@ final class Sage {
     s.append("- hand: \"right\" for almost all. \"left\" only for one or two that are held while the right thumb does something else.\n");
     s.append("- full_push: if the game has a button that is held to run or dash while walking, its name. Otherwise, empty. When the player walks with the stick, the app holds it by itself when the stick is pushed all the way; when the player walks with the cross, the app adds a round button for it. So, if that button does nothing else, do not make a round one for it. full_push_label: what that is called in ").append(tongue()).append(", such as Run; or empty.\n");
     s.append("- stick: \"4\" if the game only knows the four directions, or is played on a grid; \"8\" otherwise.\n");
-    s.append("- analog: ").append(m.disc() ? "true only if this game needs the analog stick, or is clearly better with it; it must support the DualShock." : "false.").append("\n");
+    s.append("- analog: false.\n");
     s.append("- color: one hexadecimal color that reminds of this game, such as #ffb03a.\n");
     s.append("- game: the real name of the game, in the way it is known. known: \"yes\" if you are sure of the controls of this very game on this console; \"partly\" if you know the game but not all of its buttons; \"no\" if you do not know it: then guess by the image and by the kind of game, with the plainest set of buttons.\n");
     s.append("- tip: one short sentence in ").append(tongue()).append(" with something useful about these controls, 120 characters at most; or empty.\n");

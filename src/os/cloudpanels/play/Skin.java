@@ -80,14 +80,8 @@ final class Skin {
     switch (m) {
       case SNES: return new int[] {0xff2e9e5b, 0xffe0b12f, 0xffd8433c, 0xff3f74d8}[i % 4];
       case MD: return i < 3 ? 0xff35435a : 0xff2a3547;
-      case NES: return 0xffd23b35;
-      case SMS: return 0xffd8503c;
-      case GG: return 0xff2fa39b;
-      case GB: return 0xffa83a72;
-      case GBC: return 0xffb44bc0;
       case GBA: return 0xff6f63dd;
-      case PS1: return kind == COMIC ? 0xfffff3d0 : 0xff2b3444;
-      default: return 0xffd98a34;
+      default: return n > 4 ? new int[] {0xffd8433c, 0xffe0b12f, 0xff3f74d8, 0xff2e9e5b, 0xffc9ced8, 0xffe0792b}[i % 6] : new int[] {0xff3f74d8, 0xffd8433c, 0xffe0b12f, 0xff2e9e5b}[i % 4];
     }
   }
 

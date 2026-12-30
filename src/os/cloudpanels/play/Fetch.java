@@ -110,6 +110,7 @@ final class Fetch {
 
   /** Before anything is on the screen: what is already here, and what was seen inside of the others another day. */
   private void sort(Depot.Found f) {
+    Carrier.near(f.all);
     who = f.who;
     had = !f.games.isEmpty();
     for (List<Depot.Item> l : Arrays.asList(f.games, f.doubts))
@@ -136,8 +137,7 @@ final class Fetch {
 
   /** The name says it all: there is nothing to look for inside. */
   private static boolean plain(Depot.Item i) {
-    Machine m = Machine.named(i.name);
-    return i.hint == Hint.GAME && m != null && !m.disc();
+    return i.hint == Hint.GAME;
   }
 
   private void list() {
@@ -160,7 +160,7 @@ final class Fetch {
     looks.setVisibility(riddles.isEmpty() ? View.GONE : View.VISIBLE);
     s.rows(fresh::size, (i, old) -> {
       Depot.Item it = fresh.get(i);
-      View v = k.line(old, "cart", Hint.title(it.name, it.place), kind(it), () -> {
+      View v = k.line(old, "cart", Hint.title(it.name), kind(it), () -> {
         if (!on.remove(it)) on.add(it);
         told();
       });
@@ -189,8 +189,8 @@ final class Fetch {
   private String kind(Depot.Item i) {
     Peek l = seen.get(i);
     Machine m = Machine.named(i.name);
-    String e = Machine.ending(Hint.whole(i.files().get(0).name));
-    String what = l != null && l.games > 0 ? l.what() : m != null && !m.disc() ? m.title() : i.hint == Hint.GAME || Disc.track(e) || Disc.whole(e) ? Machine.PS1.title() : e.toUpperCase(Locale.US);
+    if (m == null && i.hint == Hint.GAME && Board.is(i.name)) m = Machine.MAME;
+    String what = l != null && l.games > 0 ? l.what() : m != null ? m.title() : Machine.ending(Hint.whole(i.name)).toUpperCase(Locale.US);
     return what + "   ·   " + size(i.size);
   }
 

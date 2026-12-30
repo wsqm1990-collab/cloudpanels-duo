@@ -14,7 +14,7 @@ final class Workbench implements Pad.Bench {
   private final Kit k;
   private final Runnable end;
   private final Pad pad;
-  private Layout.Key on;
+  private Layout.Key on, before;
   private LinearLayout bar;
   private TextView name;
   private Kit.Slider size;
@@ -281,6 +281,7 @@ final class Workbench implements Pad.Bench {
       case "rapido": return T.s("Faster");
       case "menu": return T.s("Menu");
       case "salva": return T.s("Quick save");
+      case "tela": return s.free ? T.s("The console around the game") : T.s("Only the game");
       default: return b.combo == null ? b.name : T.s("Combo {0}", b.combo.name.isEmpty() ? b.combo.told(s.m, s.six) : b.combo.name);
     }
   }
@@ -291,6 +292,7 @@ final class Workbench implements Pad.Bench {
     float w = pad.getWidth(), h = pad.getHeight();
     switch (e.getActionMasked()) {
       case MotionEvent.ACTION_DOWN: {
+        before = on;
         Layout.Key best = null;
         float near = 1.35f;
         for (Layout.Key b : pad.layout.keys) {
@@ -312,9 +314,13 @@ final class Workbench implements Pad.Bench {
         return true;
       }
       case MotionEvent.ACTION_POINTER_DOWN:
-        if (e.getPointerCount() == 2 && on != null) {
-          reach = apart(e);
-          was = on.size;
+        if (e.getPointerCount() == 2) {
+          // Two fingers around a small button, and none of them on it: it is for the one that he had in hand.
+          if (on == null) pick(before);
+          if (on != null) {
+            reach = apart(e);
+            was = on.size;
+          }
         }
         return true;
       case MotionEvent.ACTION_MOVE:

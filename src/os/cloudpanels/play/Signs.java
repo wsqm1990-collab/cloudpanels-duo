@@ -174,6 +174,7 @@ final class Signs {
     like("ride", "pet");
     like("use", "hand");
     like("summon", "magic");
+    like("toss", "throw");
   }
 
   private static void like(String name, String other) {

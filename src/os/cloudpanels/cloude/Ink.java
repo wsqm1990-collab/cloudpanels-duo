@@ -67,7 +67,7 @@ public final class Ink {
   }
 
   /** The letters of the covers and of the balloons, which are also the ones for what is written on a drawing. */
-  static Typeface impact(Context c) {
+  public static Typeface impact(Context c) {
     return face(c, "impacto.ttf");
   }
 

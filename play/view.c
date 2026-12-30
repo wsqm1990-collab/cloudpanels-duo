@@ -10,7 +10,7 @@
 #include <string.h>
 
 #define SIDE 1024
-#define ROWS 512
+#define ROWS 1024
 #define GW 16
 #define GH 12
 

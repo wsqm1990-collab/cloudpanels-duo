@@ -13,25 +13,30 @@ import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.Depot;
 import os.cloudpanels.reader.Health;
 
-/** The shelf: every game, on the cartridge of its console, and the last one ready to go on. */
+/** The games: a room with each console in its place, and the shelf of each one, with every game on its cartridge. */
 public final class Arcade extends Activity {
-  static final String ALL = "tudo", LOVED = "favoritos";
+  /** The room; every game; the favourites. Any other shelf has the name of its console. */
+  static final String ROOM = "sala", EVERY = "tudo", LOVED = "favoritos";
   private static final int PLAY = 1;
   Kit k;
   Games games;
   private SharedPreferences p;
-  private Carts carts;
+  Carts carts;
   private Faces faces;
   private Dresser dresser;
+  private Room room;
+  /** Every place of the shelves that are on the screen, for the ones whose picture changes. */
+  final List<Place> places = new ArrayList<>();
+  private FrameLayout under;
   private ListView list;
   private LinearLayout head;
   private Rows rows;
   private FrameLayout all;
-  private String shelf = ALL, search = "";
+  private String shelf = ROOM, search = "";
   private boolean active, land;
   private int columns = 3;
   private Lesson lesson;
-  private final Handler main = new Handler(Looper.getMainLooper());
+  final Handler main = new Handler(Looper.getMainLooper());
   /** The game that is open now, and whether it went dark with it open. */
   private String open;
   private long dark;
@@ -44,7 +49,7 @@ public final class Arcade extends Activity {
     k = new Kit(this);
     games = Games.of(this);
     p = getSharedPreferences("jogos", MODE_PRIVATE);
-    shelf = p.getString("prateleira", ALL);
+    shelf = p.getString("lugar", ROOM);
     carts = new Carts(this, k.semi);
     faces = Faces.of(this);
     dresser = new Dresser(this, k, games);
@@ -107,6 +112,7 @@ public final class Arcade extends Activity {
     faces.ear = this::repaint;
     main.postDelayed(dress, 1200);
     main.postDelayed(paint, 1500);
+    games.disk.execute(() -> left = games.left());
   }
 
   protected void onPause() {
@@ -145,7 +151,7 @@ public final class Arcade extends Activity {
     } else if (!search.isEmpty()) {
       search = "";
       fill();
-    } else if (!shelf.equals(ALL)) shelf(ALL);
+    } else if (!shelf.equals(ROOM)) shelf(ROOM);
     else super.onBackPressed();
   }
 
@@ -177,19 +183,39 @@ public final class Arcade extends Activity {
 
   private void page() {
     all.removeAllViews();
+    places.clear();
+    list = null;
     land = k.land();
     all.setBackgroundColor(0xff0a1018);
     LinearLayout l = k.col();
     boolean narrow = k.width() < 420;
-    int side = narrow ? 14 : 24;
     LinearLayout top = k.pad(k.row(), narrow ? 6 : 14, 10, narrow ? 8 : 16, 4);
-    k.add(top, k.icon("back", T.s("Back"), this::finish), 46, 46);
+    k.add(top, k.icon("back", T.s("Back"), this::onBackPressed), 46, 46);
     k.gap(top, 4);
-    k.add(top, k.title(T.s("Play"), 27), 0, -2, 1);
+    k.add(top, k.title(T.s("Play"), 27), -2, -2);
+    k.gap(top, 14);
+    seeking = k.one(k.text("", 13, Ink.MUTED));
+    seeking.setGravity(Gravity.RIGHT);
+    k.add(top, seeking, 0, -2, 1);
+    k.gap(top, 6);
+    seek();
     k.add(top, k.icon("search", T.s("Search"), this::search), 46, 46);
     k.add(top, k.icon("plus", T.s("Add games"), this::more), 46, 46);
     k.add(top, k.icon("more", T.s("More options"), this::options), 46, 46);
     k.put(l, top);
+    under = new FrameLayout(this);
+    k.add(l, under, -1, 0, 1);
+    room = new Room(this);
+    under.addView(room, new FrameLayout.LayoutParams(-1, -1));
+    all.addView(l, new FrameLayout.LayoutParams(-1, -1));
+    Kit.whole(this);
+    Light.warm(this);
+    fill();
+  }
+
+  /** The shelf of one console, or of what he looked for. */
+  private void grid() {
+    int side = k.width() < 420 ? 14 : 24;
     list = new ListView(this);
     list.setDivider(null);
     list.setCacheColorHint(0);
@@ -197,7 +223,7 @@ public final class Arcade extends Activity {
     list.setItemsCanFocus(true);
     list.setVerticalFadingEdgeEnabled(false);
     list.setVerticalScrollBarEnabled(false);
-    head = k.pad(k.col(), side, 6, side, 6);
+    head = k.col();
     head.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
     list.addHeaderView(head, null, false);
     View end = new View(this);
@@ -206,11 +232,7 @@ public final class Arcade extends Activity {
     columns = Math.max(2, Math.min(6, (k.width() - 2 * side) / 168));
     rows = new Rows(side);
     list.setAdapter(rows);
-    k.add(l, list, -1, 0, 1);
-    all.addView(l, new FrameLayout.LayoutParams(-1, -1));
-    Kit.whole(this);
-    Light.warm(this);
-    fill();
+    under.addView(list, new FrameLayout.LayoutParams(-1, -1));
   }
 
   private void changed() {
@@ -237,7 +259,7 @@ public final class Arcade extends Activity {
         if (plain(g.title).contains(s)) l.add(g);
         continue;
       }
-      if (shelf.equals(ALL) || shelf.equals(LOVED) && g.loved || g.machine.id.equals(shelf)) l.add(g);
+      if (shelf.equals(EVERY) || shelf.equals(LOVED) && g.loved || g.machine.id.equals(shelf)) l.add(g);
     }
     return l;
   }
@@ -247,48 +269,90 @@ public final class Arcade extends Activity {
   }
 
   private void fill() {
-    if (head == null) return;
+    if (room == null || lesson != null) return;
+    if (!shelf.equals(ROOM) && !shelf.equals(EVERY) && !shelf.equals(LOVED) && Machine.of(shelf) == null) shelf = ROOM;
+    boolean here = shelf.equals(ROOM) && search.isEmpty();
+    room.setVisibility(here ? View.VISIBLE : View.GONE);
+    if (here) {
+      if (list != null) {
+        // With its places: the ones of the room are others.
+        for (Iterator<Place> i = places.iterator(); i.hasNext(); ) if (!within(room, i.next())) i.remove();
+        under.removeView(list);
+        list = null;
+      }
+      if (games.ready()) enter();
+      return;
+    }
+    if (list == null) grid();
     head.removeAllViews();
-    boolean own = false;
-    for (Game g : games.all()) own |= !g.free;
-    if (search.isEmpty()) {
-      Game last = games.latest();
-      if (last != null) k.add(head, new Again(last), -1, land ? 176 : 206);
-      else if (games.ready()) k.put(head, welcome());
-      k.gap(head, 14);
-    }
-    if (Carrier.on() || Carrier.failed > 0) {
-      k.put(head, moving());
-      k.gap(head, 12);
-    } else if (last() && !own && search.isEmpty()) {
-      k.put(head, bring());
-      k.gap(head, 12);
-    }
-    if (!search.isEmpty()) {
-      LinearLayout r = k.row();
-      k.add(r, k.one(k.strong(T.s("Searching for “{0}”", search), 16, Ink.TEXT)), 0, -2, 1);
-      k.add(r, k.button(T.s("Clear"), Kit.SECOND, () -> {
-        search = "";
-        fill();
-      }), -2, 44);
-      k.put(head, r);
-    } else if (games.ready()) k.put(head, tabs());
+    int side = k.width() < 420 ? 14 : 24;
     List<Game> l = shown();
-    Machine bare = search.isEmpty() ? Machine.of(shelf) : null;
-    if (l.isEmpty() && games.ready() && bare != null) {
-      k.gap(head, 14);
-      k.put(head, nothing(bare));
-    } else if (l.isEmpty() && games.ready()) {
-      k.gap(head, 26);
+    Machine m = search.isEmpty() ? Machine.of(shelf) : null;
+    if (m != null) k.put(head, place(m, l.size()));
+    else {
+      LinearLayout r = k.pad(k.row(), side, 10, side, 6);
+      String s = !search.isEmpty() ? T.s("Searching for “{0}”", search) : shelf.equals(LOVED) ? T.s("Favorites") : T.s("All the games");
+      k.add(r, k.one(k.title(s, 22)), 0, -2, 1);
+      if (!search.isEmpty())
+        k.add(r, k.button(T.s("Clear"), Kit.SECOND, () -> {
+          search = "";
+          fill();
+        }), -2, 44);
+      else k.add(r, k.text(Room.many(l.size()), 14, Ink.MUTED), -2, -2);
+      k.put(head, r);
+    }
+    LinearLayout in = k.pad(k.col(), side, 4, side, 4);
+    k.put(head, in);
+    if (Carrier.on() || Carrier.failed > 0) k.put(in, moving());
+    if (l.isEmpty() && games.ready() && m != null) k.put(in, nothing(m));
+    else if (l.isEmpty() && games.ready()) {
+      k.gap(in, 26);
       TextView t = k.text(!search.isEmpty() ? T.s("No game with this name.") : shelf.equals(LOVED) ? T.s("Hold a cartridge and choose Favorite to have it here.") : T.s("No games here yet."), 15, Ink.MUTED);
       t.setGravity(Gravity.CENTER);
-      k.put(head, t);
+      k.put(in, t);
     }
     rows.set(l);
   }
 
-  private boolean last() {
-    return games.latest() != null;
+  private static boolean within(View all, View v) {
+    for (ViewParent p = v.getParent(); p != null; p = p.getParent()) if (p == all) return true;
+    return false;
+  }
+
+  /** What is at the door of the room: the last game, what is coming, and how to bring his. */
+  private void enter() {
+    Game last = games.latest();
+    boolean own = false, moving = Carrier.on() || Carrier.failed > 0;
+    for (Game g : games.all()) own |= !g.free;
+    boolean bring = last != null && !own && !moving;
+    String sign = (last == null ? "-" : last.id + last.title + last.seconds + new File(last.folder(this), "auto.jpg").lastModified()) + "/" + moving + Carrier.on() + Carrier.failed + "/" + bring;
+    // Made only when it is going to be shown: the room keeps what it has while the sign is the same.
+    View[] v = new View[3];
+    if (!sign.equals(door)) {
+      door = sign;
+      v[0] = last != null ? room.new Again(last) : welcome();
+      v[1] = moving ? moving() : null;
+      v[2] = bring ? bring() : null;
+    }
+    room.set(games.all(), v, sign);
+  }
+
+  private String door = "";
+
+  /** The console whose shelf this is. */
+  private View place(Machine m, int n) {
+    FrameLayout f = new FrameLayout(this);
+    f.addView(new Room.Light(this, m, false), new FrameLayout.LayoutParams(-1, k.dp(land ? 214 : 256)));
+    LinearLayout t = k.pad(k.col(), k.width() < 420 ? 14 : 24, land ? 40 : 54, 0, 0);
+    room.head(t, m, k.text(Room.many(n), 14, 0xffaebccb), 30);
+    int time = 0;
+    for (Game g : games.all()) if (g.machine == m) time += g.seconds;
+    if (time >= 60) {
+      k.gap(t, 4);
+      k.put(t, k.text(T.s("{0} played", time(time)), 14, 0xffaebccb));
+    }
+    f.addView(t, new FrameLayout.LayoutParams(Math.round(k.dp(k.width()) * .47f), -2));
+    return f;
   }
 
   /** A console that has no game yet: what it plays, and how a game comes to it. */
@@ -297,41 +361,10 @@ public final class Arcade extends Activity {
     k.pad(c, 20, 18);
     k.put(c, k.title(T.s("No games of {0} yet", m.title()), 21));
     k.gap(c, 7);
-    String s = m.disc()
-        ? T.s("The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin, also inside a .zip, a .7z or a .rar. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.")
-        : T.s("The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
-    k.put(c, k.text(s, 15, Ink.MUTED));
+    k.put(c, k.text(Room.how(m), 15, Ink.MUTED));
     k.gap(c, 14);
     k.put(c, k.button(T.s("Add games"), "plus", Kit.MAIN, this::more));
     return c;
-  }
-
-  /** The consoles, and under them all the games, and the favourites. */
-  private View tabs() {
-    Map<Machine, Integer> n = new EnumMap<>(Machine.class);
-    int loved = 0;
-    for (Game g : games.all()) {
-      Integer c = n.get(g.machine);
-      n.put(g.machine, c == null ? 1 : c + 1);
-      if (g.loved) loved++;
-    }
-    if (!shelf.equals(ALL) && !shelf.equals(LOVED) && Machine.of(shelf) == null || shelf.equals(LOVED) && loved == 0) shelf = ALL;
-    LinearLayout l = k.col();
-    k.put(l, new Rack(k, n, Machine.of(shelf), m -> shelf(m == null ? ALL : m.id)));
-    k.gap(l, 12);
-    LinearLayout r = k.row();
-    k.add(r, tab(T.s("All"), games.all().size(), 0, ALL), -2, 42);
-    if (loved > 0) {
-      k.gap(r, 8);
-      k.add(r, tab(T.s("Favorites"), loved, 0xffff919d, LOVED), -2, 42);
-    }
-    k.gap(r, 14);
-    seeking = k.one(k.text("", 13, Ink.MUTED));
-    seeking.setGravity(Gravity.RIGHT);
-    k.add(r, seeking, 0, -2, 1);
-    seek();
-    k.put(l, r);
-    return l;
   }
 
   /** How the search for the real covers goes, while it goes. */
@@ -341,105 +374,11 @@ public final class Arcade extends Activity {
     if (seeking != null) seeking.setText(faces.busy ? faces.how() : "");
   }
 
-  private View tab(String name, int n, int color, String which) {
-    boolean on = shelf.equals(which);
-    TextView v = on ? k.strong(name + "  " + n, 13.5f, Ink.LIME) : k.text(name + "  " + n, 13.5f, Ink.MUTED);
-    v.setSingleLine();
-    k.pad(v, 14, 0);
-    v.setBackground(Ink.touch(k.density, on ? Ink.alpha(Ink.LIME, .12f) : 0x00101010, 11, on ? Ink.alpha(Ink.LIME, .36f) : 0xff2c3a4c));
-    if (color != 0) {
-      android.graphics.drawable.GradientDrawable dot = Ink.box(k.density, color, 5, 0);
-      dot.setBounds(0, 0, k.dp(9), k.dp(9));
-      v.setCompoundDrawables(dot, null, null, null);
-      v.setCompoundDrawablePadding(k.dp(8));
-    }
-    v.setContentDescription(name);
-    k.act(v, () -> shelf(which));
-    return v;
-  }
-
-  private void shelf(String which) {
+  void shelf(String which) {
     shelf = which;
-    p.edit().putString("prateleira", which).apply();
+    p.edit().putString("lugar", which).apply();
     fill();
-  }
-
-  // ---- The card of the last game -----------------------------------------------------------------------------------------
-
-  /** The last game, on the screen where it stopped, with its colours all around. */
-  private final class Again extends FrameLayout {
-    Again(Game g) {
-      super(Arcade.this);
-      File shot = new File(g.folder(Arcade.this), "auto.jpg");
-      File f = shot.isFile() ? shot : g.cover(Arcade.this).isFile() ? g.cover(Arcade.this) : null;
-      Glow glow = new Glow(f, g.machine.color);
-      addView(glow, new LayoutParams(-1, -1));
-      LinearLayout r = k.pad(k.row(), 14, 14, 16, 14);
-      addView(r, new LayoutParams(-1, -1));
-      Pic pic = new Pic(Arcade.this, k.dp(10));
-      pic.fy = .5f;
-      if (f != null) pic.load(f, null, 1000);
-      else pic.plain = Ink.mix(g.machine.color, 0xff000000, .35f);
-      int high = (land ? 176 : 206) - 28;
-      k.add(r, pic, Math.min(k.width() * 44 / 100, Math.round(high * 4 / 3f)), -1);
-      k.gap(r, 18);
-      LinearLayout copy = k.col();
-      TextView label = k.strong(T.s("KEEP PLAYING"), 11.5f, Ink.ONLIME);
-      k.pad(label, 9, 6);
-      label.setBackground(Ink.box(k.density, Ink.LIME, 6, 0));
-      k.add(copy, label, -2, -2);
-      k.gap(copy, 11);
-      k.put(copy, k.most(k.title(g.title, 22), 2));
-      k.gap(copy, 5);
-      k.put(copy, k.one(k.text(g.machine.title() + (g.seconds >= 60 ? "   ·   " + time(g.seconds) : ""), 13.5f, 0xffd3dce6)));
-      k.push(copy);
-      k.add(copy, k.middle(T.s("Continue"), "play", Kit.MAIN, () -> launch(g, false)), -1, 48);
-      k.add(r, copy, 0, -1, 1);
-      View press = new View(Arcade.this);
-      press.setBackground(Ink.touch(k.density, 0, 20, 0));
-      addView(press, 1, new LayoutParams(-1, -1));
-      k.act(press, () -> launch(g, false));
-      k.hold(press, () -> about(g));
-      press.setContentDescription(g.title);
-    }
-  }
-
-  /** A picture so far out of focus that only its colours are left. */
-  private final class Glow extends View {
-    private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-    private Bitmap b;
-
-    Glow(File f, int color) {
-      super(Arcade.this);
-      setBackground(Ink.box(k.density, Ink.mix(color, 0xff0d1520, .7f), 20, 0xff2c3b4e));
-      if (f == null) return;
-      games.disk.execute(() -> {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inSampleSize = 8;
-        Bitmap s = BitmapFactory.decodeFile(f.getPath(), o);
-        if (s == null) return;
-        Bitmap t = Bitmap.createScaledBitmap(s, 7, 5, true);
-        main.post(() -> {
-          b = t;
-          invalidate();
-        });
-      });
-    }
-
-    protected void onDraw(Canvas c) {
-      if (b == null) return;
-      BitmapShader s = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-      Matrix m = new Matrix();
-      m.setScale(getWidth() / 7f, getHeight() / 5f);
-      s.setLocalMatrix(m);
-      p.setShader(s);
-      RectF r = new RectF(1, 1, getWidth() - 1, getHeight() - 1);
-      p.setColor(0xff000000);
-      c.drawRoundRect(r, k.dp(20), k.dp(20), p);
-      p.setShader(null);
-      p.setColor(0x8c0a1018);
-      c.drawRoundRect(r, k.dp(20), k.dp(20), p);
-    }
+    if (list != null) list.setSelection(0);
   }
 
   static String time(int seconds) {
@@ -543,145 +482,11 @@ public final class Arcade extends Activity {
       if (r == null || r.getChildCount() != columns) {
         r = new LinearLayout(Arcade.this);
         k.pad(r, side, 8, side, 6);
-        for (int n = 0; n < columns; n++) k.add(r, new Case(), 0, -2, 1);
+        for (int n = 0; n < columns; n++) k.add(r, new Place(Arcade.this), 0, -2, 1);
       }
-      for (int n = 0; n < columns; n++) ((Case) r.getChildAt(n)).set(i * columns + n < l.size() ? l.get(i * columns + n) : null, n == 0, n == columns - 1);
+      Machine m = Machine.of(shelf);
+      for (int n = 0; n < columns; n++) ((Place) r.getChildAt(n)).set(i * columns + n < l.size() ? l.get(i * columns + n) : null, n == 0, n == columns - 1, m == null ? 0xff6f8299 : Room.light(m));
       return r;
-    }
-  }
-
-  /** One place on the shelf: the cartridge, the plank it stands on, and its name. */
-  private final class Case extends LinearLayout {
-    private final Stand stand = new Stand();
-    private final TextView name = k.most(k.text("", 13, 0xffd7e0ea), 2);
-    private Game g;
-
-    Case() {
-      super(Arcade.this);
-      setOrientation(VERTICAL);
-      name.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-      name.setLineSpacing(0, 1.12f);
-      k.pad(name, 8, 7, 8, 0);
-      k.add(this, stand, -1, 164);
-      k.add(this, name, -1, 44);
-      k.act(this, () -> {
-        if (g != null) stand.go(() -> launch(g, false));
-      });
-      k.hold(this, () -> {
-        if (g != null) about(g);
-      });
-    }
-
-    void set(Game now, boolean first, boolean last) {
-      g = now;
-      name.setText(g == null ? "" : g.title);
-      name.setTextColor(g != null && g.gone ? Ink.DIM : 0xffd7e0ea);
-      setContentDescription(g == null ? null : g.title);
-      setClickable(g != null);
-      setFocusable(g != null);
-      setImportantForAccessibility(g == null ? IMPORTANT_FOR_ACCESSIBILITY_NO : IMPORTANT_FOR_ACCESSIBILITY_YES);
-      stand.set(g, first, last);
-    }
-
-    protected void drawableStateChanged() {
-      super.drawableStateChanged();
-      stand.pressed(isPressed() || isFocused());
-    }
-  }
-
-  private final class Stand extends View {
-    private final Paint p = new Paint(3), line = new Paint(1);
-    private final RectF r = new RectF();
-    private Game g;
-    private Bitmap b;
-    private Shader wood;
-    private boolean first, last, down;
-    private float leaves;
-
-    Stand() {
-      super(Arcade.this);
-    }
-
-    void set(Game now, boolean first, boolean last) {
-      if (now != g) b = null;
-      g = now;
-      this.first = first;
-      this.last = last;
-      leaves = 0;
-      ask();
-      invalidate();
-    }
-
-    void pressed(boolean yes) {
-      if (down == yes) return;
-      down = yes;
-      invalidate();
-    }
-
-    /** It goes up, as when it is taken to the console. */
-    void go(Runnable then) {
-      android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1);
-      a.setDuration(170);
-      a.addUpdateListener(x -> {
-        leaves = (Float) x.getAnimatedValue();
-        invalidate();
-      });
-      a.start();
-      main.postDelayed(then, 120);
-      main.postDelayed(() -> {
-        leaves = 0;
-        invalidate();
-      }, 1500);
-    }
-
-    private void ask() {
-      int w = getWidth(), h = getHeight() - k.dp(12);
-      if (g == null || w == 0) return;
-      Game mine = g;
-      b = carts.get(g, w - k.dp(16), h - k.dp(8), x -> {
-        if (mine != g) return;
-        b = x;
-        invalidate();
-      }, () -> want(mine));
-    }
-
-    protected void onSizeChanged(int w, int h, int ow, int oh) {
-      wood = new LinearGradient(0, h - k.dp(12), 0, h, 0xff34465c, 0xff1a2533, Shader.TileMode.CLAMP);
-      ask();
-    }
-
-    protected void onDraw(Canvas c) {
-      float w = getWidth(), h = getHeight(), plank = k.dp(12), y = h - plank;
-      // The plank goes from one side to the other of the row.
-      line.setShader(wood);
-      line.setColor(0xff000000);
-      r.set(first ? 0 : -20, y, last ? w : w + 20, h);
-      c.save();
-      c.clipRect(0, 0, w, h);
-      c.drawRoundRect(r, k.dp(4), k.dp(4), line);
-      line.setShader(null);
-      line.setColor(0x40ffffff);
-      c.drawRect(first ? k.dp(3) : 0, y, last ? w - k.dp(3) : w, y + Math.max(1, k.density), line);
-      c.restore();
-      if (g == null || b == null) return;
-      float bw = b.getWidth(), x = (w - bw) / 2;
-      // Its shadow on the plank.
-      line.setColor(0x66000000);
-      r.set(x + bw * .08f, y - k.dp(2), x + bw * .92f, y + k.dp(5));
-      c.drawOval(r, line);
-      float s = down ? .955f : 1;
-      c.save();
-      c.scale(s, s, w / 2, y);
-      p.setAlpha(Math.round((g.gone ? 90 : 255) * (1 - leaves)));
-      c.drawBitmap(b, x, y - b.getHeight() - leaves * k.dp(26), p);
-      if (g.loved) {
-        float cx = x + bw - k.dp(13), cy = y - k.dp(16);
-        line.setColor(0xf0121b28);
-        c.drawCircle(cx, cy, k.dp(13), line);
-        c.translate(cx - k.dp(8), cy - k.dp(8));
-        k.glyph("heart", 16, 0xffff919d).draw(c);
-      }
-      c.restore();
     }
   }
 
@@ -690,11 +495,8 @@ public final class Arcade extends Activity {
   private final LinkedHashSet<Game> faceless = new LinkedHashSet<>();
   private String painting;
 
-  private void want(Game g) {
-    if (g.gone || p.getInt("semcapa-" + g.id, 0) >= 2) return;
-    // A disc comes out of its box when he plays it, and not only for its picture.
-    if (g.machine.disc() && g.inner != null && g.played == 0) return;
-    faceless.add(g);
+  void want(Game g) {
+    if (!g.gone && p.getInt("semcapa-" + g.id, 0) < 2) faceless.add(g);
   }
 
   /** One at a time, while the shelf is on the screen and nothing else is going on. */
@@ -716,9 +518,9 @@ public final class Arcade extends Activity {
       p.edit().putInt("semcapa-" + g.id, p.getInt("semcapa-" + g.id, 0) + 1).apply();
       games.disk.execute(() -> {
         try {
-          File f = g.machine.disc() && g.inner != null ? Zips.had(Arcade.this, g) : g.file(Arcade.this);
+          File f = g.file(Arcade.this);
           startService(new Intent(Arcade.this, Painter.class).putExtra(Stage.ID, g.id).putExtra(Stage.MACHINE, g.machine.id).putExtra(Stage.FILE, f.getPath()));
-          main.postDelayed(late, g.machine.disc() ? 200000 : 40000);
+          main.postDelayed(late, 60000);
         } catch (Exception e) {
           main.post(late);
         }
@@ -749,13 +551,7 @@ public final class Arcade extends Activity {
     seek();
     if (id == null) return;
     carts.forget(id);
-    if (list == null || lesson != null) return;
-    for (int i = 0; i < list.getChildCount(); i++)
-      if (list.getChildAt(i) instanceof LinearLayout && list.getChildAt(i) != head)
-        for (int n = 0; n < ((LinearLayout) list.getChildAt(i)).getChildCount(); n++) {
-          View v = ((LinearLayout) list.getChildAt(i)).getChildAt(n);
-          if (v instanceof Case && ((Case) v).g != null && ((Case) v).g.id.equals(id)) ((Case) v).stand.ask();
-        }
+    for (Place x : places) if (x.g != null && x.g.id.equals(id)) x.again();
   }
 
   // ---- Playing ---------------------------------------------------------------------------------------------------------------------------------
@@ -792,23 +588,16 @@ public final class Arcade extends Activity {
     }
     launching = true;
     main.postDelayed(() -> launching = false, 1500);
-    Wait wait = g.machine.disc() && g.inner != null ? new Wait(g) : null;
     games.disk.execute(() -> {
       File f;
       try {
-        f = g.file(this, wait);
-        if (wait != null && !wait.end()) return;
+        f = g.file(this);
       } catch (IOException e) {
-        boolean gave = wait != null && !wait.end(), full = "lugar".equals(e.getMessage());
         main.post(() -> {
           launching = false;
-          if (gave || isFinishing()) return;
+          if (isFinishing()) return;
           if (e instanceof Box.Shut) {
             k.confirm(T.s("This file does not open"), Peek.words(((Box.Shut) e).why), T.s("OK"), () -> {});
-            return;
-          }
-          if (full) {
-            k.confirm(T.s("There is no room"), T.s("This disc has to come out of the file where it is kept, and the tablet and the card do not have room for it."), T.s("OK"), () -> {});
             return;
           }
           games.again();
@@ -840,58 +629,6 @@ public final class Arcade extends Activity {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
       });
     });
-  }
-
-  /** While a disc comes out of its box: it takes minutes, and happens only once. */
-  private final class Wait implements Going, Runnable {
-    private final Game g;
-    private Kit.Sheet s;
-    private TextView say;
-    private volatile long done, all;
-    private volatile boolean gave, over;
-
-    Wait(Game g) {
-      this.g = g;
-      main.postDelayed(this, 700);
-    }
-
-    public boolean out(long done, long all) {
-      this.done = done;
-      this.all = all;
-      return !gave;
-    }
-
-    /** False: he did not want to wait. */
-    boolean end() {
-      over = true;
-      main.post(() -> {
-        if (s == null) return;
-        s.onClose = null;
-        s.close();
-      });
-      return !gave;
-    }
-
-    public void run() {
-      if (over || isFinishing()) return;
-      if (s == null) {
-        s = k.sheet(g.title);
-        s.say(T.s("The disc is coming out of the file where it is kept, to the card. It happens only the first time, and takes a few minutes."));
-        LinearLayout r = k.row();
-        k.add(r, new ProgressBar(Arcade.this), 42, 42);
-        k.gap(r, 16);
-        say = k.strong("", 15, Ink.TEXT);
-        k.add(r, say, 0, -2, 1);
-        k.put(s.body, r);
-        k.gap(s.body, 10);
-        s.go(T.s("Stop"), null, Kit.SECOND, () -> {});
-        s.onClose = () -> gave = true;
-        s.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        s.show();
-      }
-      say.setText(all <= 0 ? "" : T.s("{0} of {1} MB", done >> 20, all >> 20));
-      main.postDelayed(this, 500);
-    }
   }
 
   protected void onActivityResult(int what, int result, Intent i) {
@@ -952,12 +689,13 @@ public final class Arcade extends Activity {
 
   // ---- One game ----------------------------------------------------------------------------------------------------------------------------------
 
-  private void about(Game g) {
+  void about(Game g) {
     Kit.Sheet s = k.sheet(g.title);
     String size = g.size >= 1 << 20 ? String.format(T.locale, "%.1f MB", g.size / 1048576f) : (g.size >> 10) + " KB";
     StringBuilder t = new StringBuilder(g.machine.title()).append("   ·   ").append(size);
     if (g.seconds >= 60) t.append('\n').append(T.s("{0} played", time(g.seconds)));
-    if (g.discs != null) t.append('\n').append(T.s("{0} discs", g.discs.length));
+    Board board = g.machine == Machine.MAME ? Board.of(g.path) : null;
+    if (board != null) t.append('\n').append(board.year.isEmpty() ? board.name + ".zip" : board.year + "   ·   " + board.name + ".zip").append(board.version().isEmpty() ? "" : "\n" + board.version());
     if (g.gone) t.append('\n').append(T.s("The file is not in its place."));
     // As it is on the shelf, and beside it what is known of it.
     LinearLayout r = k.row();
@@ -977,6 +715,11 @@ public final class Arcade extends Activity {
     k.gap(s.body, 6);
     k.put(s.body, r);
     k.gap(s.body, 6);
+    String bad = board == null || g.gone ? "" : warn(g, board);
+    if (!bad.isEmpty()) {
+      k.put(s.body, k.text(bad, 14.5f, 0xffffc98a));
+      k.gap(s.body, 8);
+    }
     s.go(g.played > 0 ? T.s("Continue") : T.s("Play"), "play", Kit.MAIN, () -> launch(g, false));
     if (g.played > 0) s.go(T.s("Start over"), "again", Kit.SECOND, () -> k.confirm(T.s("Start over?"), T.s("The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved."), T.s("Start over"), () -> launch(g, true)));
     s.go(g.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
@@ -992,6 +735,17 @@ public final class Arcade extends Activity {
     s.show();
   }
 
+  /** What may keep a board from running here. Empty: nothing that is known. */
+  private static String warn(Game g, Board b) {
+    if (b.disc) return T.s("Besides this file, this machine had a hard disk, which is too large to play here.");
+    StringBuilder l = new StringBuilder();
+    File in = new File(g.path).getParentFile();
+    for (Board n : b.needs()) if (!new File(in, n.name + ".zip").isFile()) l.append(l.length() > 0 ? ", " : "").append(n.name).append(".zip");
+    if (l.length() > 0) return T.s("This game needs another file beside it, in the same folder: {0}.", l);
+    if (b.bad) return T.s("The engine itself says that this machine does not run well in it.");
+    return b.heavy ? T.s("This machine was a powerful one: on this tablet the game may go slowly.") : "";
+  }
+
   private void out(Game g) {
     boolean ours = !g.free && g.path.contains("/" + getPackageName() + "/");
     Kit.Sheet s = k.sheet(T.s("Take off the shelf?"));
@@ -1005,14 +759,14 @@ public final class Arcade extends Activity {
   private void away(Game g, boolean file, boolean everything) {
     games.remove(g, everything);
     games.disk.execute(() -> {
-      if (g.machine.disc()) Zips.forget(this, g);
       if (!file) return;
-      if (!g.machine.disc() || g.inner != null) {
-        new File(g.path).delete();
-        return;
-      }
-      for (File f : Disc.files(g.discs != null ? g.discs : new String[] {g.path})) f.delete();
-      new File(g.path).getParentFile().delete(); // Its folder, when nothing else is in it.
+      // Other boards may take from this one what they do not have.
+      if (g.machine == Machine.MAME)
+        for (Game o : games.all()) {
+          Board b = o.machine == Machine.MAME ? Board.of(o.path) : null;
+          if (b != null) for (Board n : b.needs()) if (g.path.endsWith("/" + n.name + ".zip")) return;
+        }
+      new File(g.path).delete();
     });
     if (!g.free && !file) {
       Set<String> no = new HashSet<>(p.getStringSet("nao", new HashSet<String>()));
@@ -1027,17 +781,17 @@ public final class Arcade extends Activity {
     k.ask(T.s("Search"), T.s("Name of the game"), search, T.s("Search"), s -> {
       search = s;
       fill();
-      list.setSelection(0);
+      if (list != null) list.setSelection(0);
     });
   }
 
-  private void more() {
+  void more() {
     Kit.Sheet s = k.sheet(T.s("Add games"));
     s.go(T.s("Look on the tablet and on the card"), "card", Kit.MAIN, this::look);
     s.go(T.s("From my MEGA"), "cloud", Kit.SECOND, this::mega);
     s.go(T.s("From a MEGA link"), "link", Kit.SECOND, this::link);
     s.go(T.s("From the phone, by Bluetooth"), "tablet", Kit.SECOND, this::phone);
-    s.say(T.s("The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip, a .7z or a .rar."));
+    s.say(T.s("The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar; and the games of the arcades, each one a .zip with its short name, such as sf2.zip."));
     s.show();
   }
 
@@ -1192,6 +946,26 @@ public final class Arcade extends Activity {
     });
     s.go(T.s("Speed on this tablet"), "clock", Kit.SECOND, this::speeds);
     s.go(T.s("Who made the engines and the free games"), "info", Kit.SECOND, this::credits);
+    if (left > 0) s.go(T.s("Games of the consoles that left: {0}", much(left)), "trash", Kit.SECOND, this::clear);
+    s.show();
+  }
+
+  /** What the files of the consoles that are not here any more take on the card, in bytes. */
+  private volatile long left;
+
+  private static String much(long n) {
+    return n >= 1 << 30 ? String.format(T.locale, "%.1f GB", n / 1073741824f) : Math.max(1, n >> 20) + " MB";
+  }
+
+  private void clear() {
+    Kit.Sheet s = k.sheet(T.s("Games of the consoles that left"));
+    s.say(T.s("They came from your MEGA to the tablet, and take {0}. In MEGA they stay as they are. What you saved in each game is kept here, in any case.", much(left)));
+    s.go(T.s("Leave them where they are"), null, Kit.MAIN, () -> {});
+    s.go(T.s("Delete them from the tablet"), "trash", Kit.DANGER, () -> games.disk.execute(() -> {
+      games.clear();
+      left = games.left();
+      main.post(() -> k.toast(T.s("Done.")));
+    }));
     s.show();
   }
 
@@ -1217,7 +991,8 @@ public final class Arcade extends Activity {
   private void credits() {
     Kit.Sheet s = k.sheet(T.s("Who made this possible"));
     s.say(T.s("The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app."));
-    s.say("FCEUmm  ·  GPL 2\nSnes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\nGambatte  ·  GPL 2\ngpSP  ·  GPL 2\nPCSX ReARMed  ·  GPL 2\nStella 2014  ·  GPL 2\nlibretro  ·  MIT\nlibarchive  ·  BSD\nXZ Utils  ·  0BSD");
+    s.say("Snes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\ngpSP  ·  GPL 2\nMAME 2003-Plus  ·  MAME, " + T.s("non-commercial") + "\nlibretro  ·  MIT\nlibarchive  ·  BSD\nXZ Utils  ·  0BSD");
+    s.say(T.s("The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television, the arcade and what is around them were made for CLOUDE OS."));
     s.say(T.s("The games that came with the app:"));
     StringBuilder o = new StringBuilder();
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);
