@@ -160,7 +160,7 @@ final class Menu {
     TextView go = k.middle(T.s("Continue"), "play", Kit.MAIN, this::play);
     k.add(r, go, 0, 56, 1.5f);
     k.gap(r, 12);
-    k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, () -> s.leave(0)), 0, 56, 1);
+    k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, s::off), 0, 56, 1);
     k.put(page, r);
     k.gap(page, 14);
     String[] icons = {"save", "load", "screen", "pad", "fast", "camera", "again", "info"};

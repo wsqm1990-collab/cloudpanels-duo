@@ -65,6 +65,34 @@ final class Moment {
     }
   }
 
+  /** Whether two pictures may be of the same moment: seen from far away, the light is in the same places. One that was almost black says nothing. */
+  static boolean alike(Bitmap a, Bitmap b) {
+    int[] x = far(a), y = far(b);
+    int apart = 0, sum = 0, lit = 0;
+    for (int i = 0; i < x.length; i++) {
+      apart += Math.abs(x[i] - y[i]);
+      sum += x[i] + y[i];
+      lit += x[i];
+    }
+    return lit < 12 * x.length || apart * 5L < sum * 3L;
+  }
+
+  /** The light of each of its parts, from 0 to 255. */
+  private static int[] far(Bitmap b) {
+    int w = b.getWidth(), h = b.getHeight();
+    int[] line = new int[w], out = new int[16 * 12], many = new int[16 * 12];
+    for (int j = 0; j < h; j++) {
+      b.getPixels(line, 0, w, 0, j, w, 1);
+      for (int i = 0; i < w; i++) {
+        int c = line[i], at = j * 12 / h * 16 + i * 16 / w;
+        out[at] += (c >> 16 & 255) * 5 + (c >> 8 & 255) * 9 + (c & 255) * 2 >> 4;
+        many[at]++;
+      }
+    }
+    for (int i = 0; i < out.length; i++) out[i] /= Math.max(1, many[i]);
+    return out;
+  }
+
   static void bytes(File f, byte[] b) throws IOException {
     f.getParentFile().mkdirs();
     File part = new File(f.getPath() + ".part");

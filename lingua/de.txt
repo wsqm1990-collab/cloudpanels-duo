@@ -3050,3 +3050,4 @@ The engine does not know a board with this name. The file has to keep the name t
 The file is not the one that the engine expects. Each version of MAME has its own files: this one is MAME 2003-Plus, and the game has to be of a set made for it.	Die Datei ist nicht die, die der Emulator erwartet. Jede Version von MAME hat ihre eigenen Dateien: Diese ist MAME 2003-Plus, und das Spiel muss aus einem dafür gemachten Satz sein.
 This board is heavy for the tablet, and the game goes slower than in the arcade.	Dieser Automat ist schwer für das Tablet, und das Spiel läuft langsamer als in der Spielhalle.
 Some games of the Game Boy Advance shook what one had in the hands.	Einige Spiele des Game Boy Advance ließen vibrieren, was man in den Händen hielt.
+This machine does not know how to go on from where it was, and it began again.	Dieser Automat kann nicht dort weitermachen, wo er war, und hat neu begonnen.

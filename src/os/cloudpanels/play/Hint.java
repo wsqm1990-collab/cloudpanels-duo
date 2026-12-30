@@ -48,7 +48,7 @@ public final class Hint {
     boolean likely = place(folders) || mark(name);
     // The name of a board is short, and may be the one of anything: only where there are games is it one for sure.
     if (Board.part(name)) return size > Peek.SOME ? SHUT : !Board.is(name) ? NO : likely ? GAME : size >= 1 << 13 ? MAYBE : NO;
-    if (Box.part(name) > 0 || Box.is(name)) return size > Peek.SOME ? NO : likely ? LIKELY : size >= 1 << 16 ? MAYBE : NO;
+    if (Box.part(name) > 0 || Box.is(name)) return size > Peek.SOME ? NO : likely ? LIKELY : size >= 1 << 15 ? MAYBE : NO;
     // The .bin of the Mega Drive: what is inside says that it is one.
     if (e.equals("bin")) return place(folders) && size >= 65536 && size <= 8 << 20 && size % 1024 == 0 ? LIKELY : NO;
     if (Machine.file(name, size)) return GAME;

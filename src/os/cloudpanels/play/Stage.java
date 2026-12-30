@@ -234,8 +234,16 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     sum = Engine.sum(0);
     Engine.run(1, true);
     if (again || !getIntent().getBooleanExtra(FRESH, false)) {
-      byte[] state = Moment.read(new File(folder, "auto.mom"), engine);
-      if (state != null && Engine.back(state)) Engine.run(1, true);
+      File auto = new File(folder, "auto.mom");
+      byte[] state = Moment.read(auto, engine);
+      if (state != null && Engine.back(state)) {
+        Engine.run(1, true);
+        if (m == Machine.MAME && !came(Moment.picture(auto))) {
+          Engine.reset();
+          Engine.run(1, true);
+          anew = true;
+        }
+      }
     }
     Engine.combos(Combo.all(chains()));
     Engine.facts(facts);
@@ -244,6 +252,21 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) ? 8 : 0);
     Engine.rest(true);
     main.post(this::opened);
+  }
+
+  /** There was a moment to go on from, and the machine did not come back whole from it. */
+  private volatile boolean anew;
+
+  /** Some boards of the arcades have more inside than what the engine knows how to keep: what they show then is not what was there. */
+  private boolean came(File picture) {
+    Bitmap was = BitmapFactory.decodeFile(picture.getPath());
+    if (was == null) return true;
+    for (int i = 0; i < 4; i++) {
+      Bitmap now = shot();
+      if (now == null || Moment.alike(was, now)) return true;
+      Engine.run(3, true);
+    }
+    return false;
   }
 
   /** What another program had saved of this game, when it is beside the file, with the same name. */
@@ -451,8 +474,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (gone) return;
     opened = true;
     arrange();
+    if (tube()) Beam.turn(all, shown, true, true, 190, null);
     veil.animate().alpha(0).setDuration(260).withEndAction(() -> all.removeView(veil));
     if (getIntent().getIntExtra(SAFE, USUAL) != USUAL) say(T.s("This is the safe way: slower, but it holds. The next time, it opens in the usual way again."));
+    else if (anew) say(T.s("This machine does not know how to go on from where it was, and it began again."));
     if (stay) return;
     play();
   }
@@ -945,6 +970,17 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     } catch (Exception late) {
       android.util.Log.w("duo", "guarda lenta");
     }
+  }
+
+  /** Whether the game is on an old television, or on the screen of an arcade. */
+  private boolean tube() {
+    return look == Plan.ERA && scene != null && !m.pocket() && Look.filter(p, m, true) == Look.TUBE;
+  }
+
+  /** He leaves: a television is turned off first. */
+  void off() {
+    if (tube() && !gone && opened) Beam.turn(all, shown, menu.on(), false, 0, () -> leave(0));
+    else leave(0);
   }
 
   void leave(int why) {

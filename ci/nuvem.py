@@ -31,7 +31,7 @@ def conta():
     os.makedirs(f'{AQUI}/Downloads')
     os.makedirs(FORA)
     # Numa pasta que nada diz, e com nomes que nada dizem dentro.
-    roda(S7, f'{AQUI}/Downloads/Nave Perdida.7z', 'lzma2', '16', f'{j}/horizontal-shooter.sfc=game.sfc')
+    roda(S7, f'{AQUI}/Downloads/Nave Perdida.7z', 'lzma2', '16', f'{j}/the-hat-chooses-the-wizard.gba=game.gba')
     roda(S7, f'{FORA}/torre.7z', 'lzma1', '16', f'{j}/old-towers.md=Torre Alta.md')
     b = open(f'{FORA}/torre.7z', 'rb').read()
     n = len(b) // 3 + 1
