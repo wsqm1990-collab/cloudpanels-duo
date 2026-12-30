@@ -204,7 +204,7 @@ def passos(passo):
 
         vai_a('Super Nintendo')
         p = espera('Horizontal Shooter', exato=True)
-        acende = rajada(f'input tap {p[0]} {p[1] - 90}', 40)
+        acende = rajada(f'input tap {p[0]} {p[1] - 90}', 80, ':jogo')
         jogando(caixa=CENAS['snes-pe']['imagem'])
         pausa()
         p = espera('Sair do jogo', exato=True)
@@ -215,6 +215,10 @@ def passos(passo):
             for i in sorted({j for i in q for j in (i - 1, i, i + 1) if 0 <= j < len(v)}):
                 v[i].save(f'{OUT}/tv-{nome}-{i:02d}.png')
             n.append(len(q))
+        if min(n) == 0:
+            for nome, v in (('acende', acende), ('apaga', apaga)):
+                for i, im in enumerate(v):
+                    im.resize((150, 256)).save(f'{OUT}/tudo-{nome}-{i:02d}.png')
         assert min(n) > 0, f'{n} de {len(acende)} e {len(apaga)}'
         return f'{n[0]} de {len(acende)} fotos acendendo, {n[1]} de {len(apaga)} apagando'
 
