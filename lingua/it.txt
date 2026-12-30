@@ -3016,7 +3016,7 @@ The color of the game	Il colore del gioco
 New button	Nuovo pulsante
 Only the places and the sizes	Solo i posti e le dimensioni
 Also the drawings that I chose	Anche i disegni che ho scelto
-Tap a button to choose its drawing	Tocca un pulsante per scegliere il disegno
+Tap a button of the game	Tocca un pulsante del gioco
 Change my controller	Cambia il mio controller
 Make my own controller	Crea il mio controller
 You choose the drawing, the place and the size of each button.	Scegli tu il disegno, il posto e la dimensione di ogni pulsante.

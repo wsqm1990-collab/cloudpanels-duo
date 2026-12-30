@@ -128,6 +128,11 @@ public final class Planos {
     ve("apagado", Plan.load(pr, "jogo", s), null);
     pr.edit().putString("plano-ruim", "{isto não é nada");
     ve("estragado", Plan.load(pr, "ruim", s), null);
+    // Cada ação tem o seu desenho pintado, e nenhum pesa demais.
+    for (String n : Signs.names()) {
+      long peso = Files.exists(Paths.get("assets/sinais/" + n + ".webp")) ? Files.size(Paths.get("assets/sinais/" + n + ".webp")) : 0;
+      certo("os desenhos pintados", peso > 1100 && peso < 30000, n + " " + peso);
+    }
     // Milhares de respostas sorteadas: nenhuma derruba, e nenhuma passa do que cabe.
     Random z = new Random(7);
     String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "R2", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "FIRE", "SQUARE", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};

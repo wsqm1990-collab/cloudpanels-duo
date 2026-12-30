@@ -106,6 +106,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     super.onCreate(b);
     again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
     Signs.from(getAssets());
+    os.cloudpanels.brisa.Pens.icons();
     Signs.his(Sticker.folder(this));
     Intent i = getIntent();
     id = i.getStringExtra(ID);

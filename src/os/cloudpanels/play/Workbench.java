@@ -252,7 +252,7 @@ final class Workbench implements Pad.Bench {
 
   private void pick(Layout.Key b) {
     on = b;
-    name.setText(b == null ? own ? T.s("Tap a button to choose its drawing") : T.s("Touch a button and drag it") : title(b));
+    name.setText(b == null ? own ? T.s("Tap a button of the game") : T.s("Touch a button and drag it") : title(b));
     size.setEnabled(b != null);
     seen.setEnabled(b != null);
     boolean mine = own && b != null && b.combo != null;

@@ -3016,7 +3016,7 @@ The color of the game	Die Farbe des Spiels
 New button	Neue Taste
 Only the places and the sizes	Nur die Plätze und Größen
 Also the drawings that I chose	Auch die Bilder, die ich gewählt habe
-Tap a button to choose its drawing	Tippe auf eine Taste, um ihr Bild zu wählen
+Tap a button of the game	Tippe auf eine Taste des Spiels
 Change my controller	Meinen Controller ändern
 Make my own controller	Meinen eigenen Controller bauen
 You choose the drawing, the place and the size of each button.	Du wählst Bild, Platz und Größe jeder Taste.

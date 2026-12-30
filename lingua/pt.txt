@@ -2958,7 +2958,7 @@ The color of the game	A cor do jogo
 New button	Novo botão
 Only the places and the sizes	Só os lugares e os tamanhos
 Also the drawings that I chose	Também os desenhos que eu escolhi
-Tap a button to choose its drawing	Toque num botão para escolher o desenho
+Tap a button of the game	Toque num botão do jogo
 Change my controller	Mudar o meu controle
 Make my own controller	Montar o meu controle
 You choose the drawing, the place and the size of each button.	Você escolhe o desenho, o lugar e o tamanho de cada botão.

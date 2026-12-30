@@ -456,7 +456,7 @@ final class Menu {
     controlling = true;
     head(T.s("Controller"));
     boolean own = s.plan != null && !s.plan.ours;
-    k.put(page, k.button(s.dress != null && !s.dress.empty() ? T.s("Change my controller") : T.s("Make my own controller"), "brush", s.asking || s.made != null ? Kit.SECOND : Kit.MAIN, this::craft));
+    k.put(page, k.button(s.dress != null && !s.dress.empty() ? T.s("Change my controller") : T.s("Make my own controller"), "pad", s.asking || s.made != null ? Kit.SECOND : Kit.MAIN, this::craft));
     k.gap(page, 5);
     k.put(page, k.text(T.s("You choose the drawing, the place and the size of each button."), 13, Ink.MUTED));
     k.gap(page, 11);

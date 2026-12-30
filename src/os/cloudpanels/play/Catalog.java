@@ -152,7 +152,7 @@ final class Catalog {
       if (o != null) {
         float g = on ? 1.08f : 1, side = o.getWidth() * g / 2;
         c.drawBitmap(o, null, new RectF(x - side, y - side, x + side, y + side), p);
-      } else make(sign);
+      } else if (!ready.containsKey(sign)) make(sign);
       p.setTypeface(k.medium);
       p.setTextSize(12.5f * u);
       p.setColor(on ? Ink.LIME : 0xffd3dce6);

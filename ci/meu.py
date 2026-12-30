@@ -66,7 +66,7 @@ def passos(passo):
         controle()
         foto('meu-pagina')
         toca('Montar o meu controle', exato=True, depois=1.5)
-        espera('Toque num botão para escolher o desenho')
+        espera('Toque num botão do jogo')
         foto('meu-bancada')
         assert roupa() == {}, roupa()
         # O A do Mega Drive: um toque, e o catálogo.
@@ -84,31 +84,31 @@ def passos(passo):
     def _():
         r = roupa()
         q = lugares()
-        soco = [k for k, v in q.items() if k.startswith('k') and abs(v[0] * 600 - 360) < 6 and abs(v[1] * 1024 - 796) < 6]
+        soco = [k for k, v in q.items() if k.startswith('k') and abs(v[0] * 600 - 360) < 12 and abs(v[1] * 1024 - 780) < 30]
         assert len(soco) == 1, q
         antes = q[soco[0]]
         # Arrastado para longe, e depois aumentado com dois dedos.
-        pega(*onde(antes), 300, 900)
-        mexe((0, 500, 50, vai(270, 900, -60, 0)), (20, 500, 50, vai(330, 900, 60, 0)))
+        pega(*onde(antes), 470, 880)
+        mexe((0, 500, 50, vai(440, 880, -50, 0)), (20, 500, 50, vai(500, 880, 50, 0)))
         time.sleep(.5)
         # Os outros dois: o B pula, e o C é a espada.
-        pega(448, 758)
+        pega(*onde(q['k1']))
         espera('O que o B faz?')
         escolhe('Corpo', 'Pular')
-        pega(536, 724)
+        pega(*onde(q['k2']))
         espera('O que o C faz?')
         escolhe('Armas', 'Espada', 'meu-catalogo-armas')
         foto('meu-tres')
         q = lugares()
         agora_ = q[soco[0]]
-        assert abs(agora_[0] * 600 - 300) < 8 and abs(agora_[1] * 1024 - 900) < 8, f'não ficou onde ele pôs: {antes} → {agora_}'
+        assert abs(agora_[0] * 600 - 470) < 8 and abs(agora_[1] * 1024 - 880) < 8, f'não ficou onde ele pôs: {antes} → {agora_}'
         assert agora_[2] > antes[2] * 1.5, f'não cresceu: {antes[2]} → {agora_[2]}'
         assert sorted(v[0] for v in roupa().values()) == ['jump', 'punch', 'sword'], roupa()
         return f"o soco foi de {onde(antes)} com {antes[2]:.0f} para {onde(agora_)} com {agora_[2]:.0f}"
 
     @passo('meu: nome e cor, e um botão novo que aperta vários', 'meu')
     def _():
-        p = onde(lugares()[[k for k, v in lugares().items() if abs(v[0] * 600 - 300) < 8 and abs(v[1] * 1024 - 900) < 8][0]])
+        p = onde(lugares()[[k for k, v in lugares().items() if abs(v[0] * 600 - 470) < 8 and abs(v[1] * 1024 - 880) < 8][0]])
         pega(*p)
         espera('O que o A faz?')
         tecla(4, .8)
