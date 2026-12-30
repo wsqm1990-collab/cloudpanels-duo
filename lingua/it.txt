@@ -3101,3 +3101,6 @@ Drop	Lascia
 New: a controller that you make	Novità: un controller fatto da te
 In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	In ogni gioco, tocca un pulsante e scegli il suo disegno: un pugno per la A che colpisce, qualcuno che salta per la B. Poi trascinalo dove vuoi e ingrandiscilo con due dita.
 A drawing that you made in Draw can be a button too.	Anche un disegno che hai fatto in Disegnare può diventare un pulsante.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Tocca un pulsante del gioco e scegli cosa fa lì: un pugno, un salto, una spada.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Trascinalo dove il tuo pollice sta comodo. Con due dita cresce o si rimpicciolisce.
+3.  It is only for this game, and you can come back here and change it.	3.  Vale solo per questo gioco, e puoi tornare qui a cambiarlo quando vuoi.

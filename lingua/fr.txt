@@ -3101,3 +3101,6 @@ Drop	Lâcher
 New: a controller that you make	Nouveau : une manette faite par vous
 In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Dans chaque jeu, touchez un bouton et choisissez son dessin : un poing pour le A qui frappe, quelqu’un qui saute pour le B. Ensuite, faites-le glisser où vous voulez et agrandissez-le avec deux doigts.
 A drawing that you made in Draw can be a button too.	Un dessin que vous avez fait dans Dessiner peut aussi devenir un bouton.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Touchez un bouton du jeu et choisissez ce qu’il y fait : un coup de poing, un saut, une épée.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Faites-le glisser là où votre pouce est à l’aise. Avec deux doigts, il grandit ou rétrécit.
+3.  It is only for this game, and you can come back here and change it.	3.  C’est seulement pour ce jeu, et vous pouvez revenir ici le changer quand vous voulez.

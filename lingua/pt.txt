@@ -3043,3 +3043,6 @@ Drop	Largar
 New: a controller that you make	Novo: um controle montado por você
 In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Em cada jogo, toque num botão e escolha o desenho dele: um soco para o A que bate, alguém pulando para o B. Depois, arraste para onde quiser e aumente com dois dedos.
 A drawing that you made in Draw can be a button too.	Um desenho que você fez em Desenhar também pode virar um botão.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Toque num botão do jogo e escolha o que ele faz ali: um soco, um pulo, uma espada.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Arraste para onde o seu polegar alcança melhor. Com dois dedos, ele cresce ou diminui.
+3.  It is only for this game, and you can come back here and change it.	3.  Vale só para este jogo, e você pode voltar aqui e mudar quando quiser.

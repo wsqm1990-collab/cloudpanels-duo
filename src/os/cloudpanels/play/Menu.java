@@ -670,6 +670,21 @@ final class Menu {
 
   /** Each button of the game gets the drawing that he wants, where he wants it and as large as he wants. */
   private void craft() {
+    if (!s.p.getBoolean("montar-visto", false)) {
+      // How it is done, before the first one.
+      Kit.Sheet a = k.sheet(T.s("Make my own controller"));
+      k.add(a.body, new Film(s, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 170 : 290);
+      k.gap(a.body, 12);
+      a.say(T.s("1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword."));
+      a.say(T.s("2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks."));
+      a.say(T.s("3.  It is only for this game, and you can come back here and change it."));
+      a.go(T.s("Start"), "check", Kit.MAIN, () -> {
+        s.p.edit().putBoolean("montar-visto", true).apply();
+        craft();
+      });
+      a.show();
+      return;
+    }
     close();
     s.own();
     new Workbench(s, true, () -> {

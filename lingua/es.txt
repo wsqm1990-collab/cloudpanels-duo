@@ -3101,3 +3101,6 @@ Drop	Soltar
 New: a controller that you make	Nuevo: un mando hecho por ti
 In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	En cada juego, toca un botón y elige su dibujo: un puño para el A que pega, alguien saltando para el B. Después, arrástralo a donde quieras y agrándalo con dos dedos.
 A drawing that you made in Draw can be a button too.	Un dibujo que hiciste en Dibujar también puede ser un botón.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Toca un botón del juego y elige lo que hace ahí: un puñetazo, un salto, una espada.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Arrástralo a donde le guste a tu pulgar. Con dos dedos, crece o se achica.
+3.  It is only for this game, and you can come back here and change it.	3.  Es solo para este juego, y puedes volver aquí y cambiarlo cuando quieras.

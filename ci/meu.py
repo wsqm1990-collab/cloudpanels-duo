@@ -4,7 +4,7 @@ import json
 from mao import *
 from PIL import Image
 from jogos import SD, agora, abre_jogo, estante, jogando, muda, pausa, sai, topo
-from ia import controle, inteiros, joga, no_jogo, no_menu, prefs
+from ia import controle, d, inteiros, joga, no_jogo, no_menu, prefs
 
 JOGO = 'Castelo Longe'
 aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -66,6 +66,10 @@ def passos(passo):
         controle()
         foto('meu-pagina')
         toca('Montar o meu controle', exato=True, depois=1.5)
+        espera('Começar', exato=True)  # Na primeira vez, como se faz.
+        time.sleep(4.4)
+        foto('meu-primeira-vez')
+        toca('Começar', exato=True, depois=1.5)
         espera('Toque num botão do jogo')
         foto('meu-bancada')
         assert roupa() == {}, roupa()
@@ -148,11 +152,13 @@ def passos(passo):
             time.sleep(1.8)
         time.sleep(2)
         a = agora()
-        pula = [onde(q[k]) for k in q if k == 'k1'][0]
-        mexe((0, 260, 40, parado(*pula)))
+        pula = onde(q['k2'])  # O C é o que pula neste jogo, seja qual for o desenho dele.
+        dedos(d(0, 'D', pula))
+        time.sleep(.2)
         b = agora()
         foto('meu-apertou')
-        assert muda(a, b) > .002, 'o botão dele não fez nada no jogo'
+        dedos(d(0, 'U', pula))
+        assert muda(a, b) > .006, f'o botão dele não fez nada no jogo: {muda(a, b):.4f}'
         gira(1)
         jogando()
         time.sleep(1)
@@ -175,7 +181,13 @@ def passos(passo):
         toca('Desenhar', depois=2.5)
         if acha('Galeria', exato=True):
             toca('Galeria', exato=True, depois=1.5)
-        espera('Brisa, a raposa')
+        # O exemplo só vira um desenho dele depois de aberto.
+        toca('Brisa, a raposa', depois=2.5)
+        if acha('As três ferramentas'):
+            toca('Pular', exato=True, depois=1)
+        dispensa()
+        espera('Camadas', exato=True)
+        toca('Galeria', exato=True, depois=2)
         estante()
         topo()
         abre_jogo(JOGO)

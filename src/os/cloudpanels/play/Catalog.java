@@ -224,6 +224,7 @@ final class Catalog {
         if (!a.on()) return;
         wait.setText(l.isEmpty() ? T.s("There is no drawing yet. Make one in Draw, with nothing around it, and come back.") : T.s("Tap the one that goes on the button."));
         if (l.isEmpty()) {
+          a.go(T.s("Draw"), "brush", Kit.MAIN, () -> s.startActivity(new android.content.Intent().setClassName(s, "os.cloudpanels.brisa.Gallery")));
           a.fit();
           return;
         }
