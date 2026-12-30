@@ -3058,3 +3058,4 @@ Combo	Combo
 Ride	Montar
 Use	Usar
 Summon	Invocar
+Toss	Lançar

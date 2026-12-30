@@ -3026,7 +3026,7 @@ Kick	Tritt
 Uppercut	Aufwärtshaken
 Hit behind	Schlag hinten
 Grab	Greifen
-Throw	Werfen
+Throw	Umwerfen
 Block	Blocken
 Counter	Konter
 Weapons	Waffen
@@ -3116,3 +3116,4 @@ Combo	Kombo
 Ride	Reiten
 Use	Benutzen
 Summon	Beschwören
+Toss	Werfen

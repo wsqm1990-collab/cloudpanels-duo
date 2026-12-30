@@ -3026,7 +3026,7 @@ Kick	Coup de pied
 Uppercut	Uppercut
 Hit behind	Coup arrière
 Grab	Attraper
-Throw	Lancer
+Throw	Projeter
 Block	Parer
 Counter	Contre
 Weapons	Armes
@@ -3111,8 +3111,9 @@ Leg sweep	Balayage
 Knee strike	Coup de genou
 Headbutt	Coup de tête
 Spin attack	Tourbillon
-Charge at	Charger
+Charge at	Foncer
 Combo	Combo
 Ride	Chevaucher
 Use	Utiliser
 Summon	Invoquer
+Toss	Lancer

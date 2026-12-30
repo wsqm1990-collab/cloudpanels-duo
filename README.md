@@ -80,7 +80,7 @@ Java 8, sem Gradle nem bibliotecas de interface. `build.sh` usa aapt2, javac (JD
 | `pack` | O que abre `.7z`, `.rar`, `.zip` e `.ecm`, de qualquer tamanho e também de longe (`pack.c`), com a parte que lê da libarchive (BSD) e da liblzma, da XZ Utils (0BSD). O que mudou nelas está marcado com `CLOUDE OS` |
 | `plate` | O que abre as páginas das HQs: a parte que lê da libjpeg-turbo (BSD e IJG, com a leitura rápida dos processadores ARM), e `plate.c`, que guarda a página inteira em pouca memória, de qualquer tipo de JPEG e com a cor certa, e dá os pedaços que a tela pede, do tamanho que ela pede |
 | `assets/jogos`, `assets/licencas` | Os doze jogos livres, com as capas e o controle de cada um (`controles.json`), e a licença de cada um e de cada motor |
-| `assets/sinais` | As 104 ilustrações dos botões, feitas para o CLOUDE OS: umas com o gerador de imagens da ElevenLabs, outras desenhadas por código, no mesmo estilo. Nenhuma vem de um jogo |
+| `assets/sinais` | As 105 ilustrações dos botões, feitas para o CLOUDE OS: umas com o gerador de imagens da ElevenLabs, outras desenhadas por código, no mesmo estilo. Nenhuma vem de um jogo |
 | `assets/capas`, `capas` | A lista de que capa é a de cada jogo, só com nomes e números, e o programa que a faz a partir da libretro-thumbnails e da libretro-database (CC BY-SA 4.0; a lista tem a mesma licença); e o que desenha os rótulos dos jogos livres sem tela de abertura |
 | `native` | O motor em C que os dois usam: traço, mistura das camadas, filtros, o filme (H.264 e GIF próprios), os sons da leitura em voz alta e a conta longa que transforma a senha do MEGA em chave. Vai em duas versões, com e sem NEON |
 

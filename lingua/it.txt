@@ -3026,7 +3026,7 @@ Kick	Calcio
 Uppercut	Montante
 Hit behind	Colpo dietro
 Grab	Afferra
-Throw	Lancia
+Throw	Atterrare
 Block	Para
 Counter	Contrattacco
 Weapons	Armi
@@ -3116,3 +3116,4 @@ Combo	Combo
 Ride	Cavalcare
 Use	Usa
 Summon	Evocare
+Toss	Lanciare
