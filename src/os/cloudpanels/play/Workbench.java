@@ -53,6 +53,7 @@ final class Workbench implements Pad.Bench {
     k.gap(r, 6);
     k.add(r, k.button(T.s("Done"), "check", Kit.MAIN, this::leave), -2, 44);
     k.put(bar, r);
+    k.gap(bar, 6);
     r = k.row();
     k.add(r, k.text(T.s("Size~2"), 14, Ink.MUTED), -2, -2);
     size = k.slider(T.s("Size~2"), 34, 330, 100, (v, done) -> {

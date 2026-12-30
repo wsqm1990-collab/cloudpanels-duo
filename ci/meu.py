@@ -116,8 +116,10 @@ def passos(passo):
         for _ in range(8):
             tecla(67, .05)
         escreve('Bater')
-        tecla(4, .8)
+        time.sleep(.6)
         foto('meu-nome-e-cor')
+        if not acha('Cor 5', exato=True):  # Atrás do teclado, quando ele aparece.
+            tecla(4, .8)
         toca('Cor 5', exato=True, depois=.4)
         toca('Salvar', exato=True, depois=1.2)
         espera('A   ·   Bater')
