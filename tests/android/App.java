@@ -357,6 +357,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
 
     String end() {
       on = false;
+      try {
+        join(2000); // Ela ainda pode estar anotando a última.
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
       float all = 0, worst = 0;
       int slow = 0, busy = 0;
       for (float[] f : frames) {

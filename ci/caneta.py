@@ -71,8 +71,8 @@ def passos(passo):
         foto('confira')
         v = valor('')
         assert 'Dentista' in v and any('Levar os exames' in x for x in v), v
-        t = ' '.join(textos())
-        assert '15:00' in t and 'quinta' in t.lower(), t[:500]
+        t = ' '.join(textos()).lower()
+        assert '15:00' in t and any(x in t for x in ('quinta', 'amanhã', 'hoje')), t[:500]  # Na véspera, a quinta se chama amanhã.
         toca('Salvar', exato=True, depois=1)
         toca('Mês', exato=True, depois=1)
         assert any('Dentista' in x for x in textos()), textos()[:40]
