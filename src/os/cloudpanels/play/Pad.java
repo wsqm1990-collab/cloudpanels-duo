@@ -152,17 +152,23 @@ final class Pad extends View {
 
   /** Whether it still needs its name. */
   private boolean named(Layout.Key b) {
-    if (b.deed == null || names == 2) return false;
-    Integer n = names == 1 ? null : used.get(b.deed.id());
+    if (b.deed == null && b.sign().isEmpty() || names == 2) return false;
+    Integer n = names == 1 ? null : used.get(what(b));
     return n == null || n < LEARNED;
+  }
+
+  /** What is learned of a button: what it presses, and the drawing that he put on it. */
+  private static String what(Layout.Key b) {
+    return b.look != null && !b.look.sign.isEmpty() ? Dress.id(b) + "=" + b.look.sign : b.deed != null ? b.deed.id() : Dress.id(b);
   }
 
   /** Once more. The one that he learned now loses its name. */
   private void learns(Layout.Key b) {
-    if (b.deed == null) return;
-    Integer n = used.get(b.deed.id());
+    if (b.deed == null && b.sign().isEmpty()) return;
+    String id = what(b);
+    Integer n = used.get(id);
     if (n != null && n >= LEARNED) return;
-    used.put(b.deed.id(), n = n == null ? 1 : n + 1);
+    used.put(id, n = n == null ? 1 : n + 1);
     if (n >= LEARNED && names == 0) pics.remove(b);
   }
 

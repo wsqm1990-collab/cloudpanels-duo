@@ -236,8 +236,8 @@ def passos(passo):
         fecha()
         f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
         x = sh(f'cat {f}')
-        assert '<int name="novidade" value="180"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="180"', '<int name="novidade" value="170"'))
+        assert '<int name="novidade" value="190"' in x, x[-900:]
+        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="190"', '<int name="novidade" value="170"'))
         adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
         sh(f'cat /data/local/tmp/prefs.xml > {f}')
         abre()
@@ -245,6 +245,11 @@ def passos(passo):
         time.sleep(1.1)
         foto('novidade-dedo')
         toca('Depois', exato=True, depois=1)
+        for x in ('Novo: um controle montado por você',):  # As novidades seguintes, uma em cada vez.
+            fecha()
+            abre()
+            espera(x, 15, exato=True)
+            toca('Depois', exato=True, depois=1)
         fecha()
         abre()
         time.sleep(3)
