@@ -3052,3 +3052,4 @@ This board is heavy for the tablet, and the game goes slower than in the arcade.
 Some games of the Game Boy Advance shook what one had in the hands.	Algunos juegos de Game Boy Advance hacían temblar lo que se tenía en las manos.
 This machine does not know how to go on from where it was, and it began again.	Esta máquina no sabe seguir desde donde estaba, y empezó de nuevo.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Las líneas de la tele antigua pesaban en esta tableta, y ahora la imagen es la nítida. Para cambiarla: menú, Imagen.
+With the controller in your hands, the button with the four corners leaves only the game on the screen.	Con el mando en las manos, el botón de las cuatro esquinas deja solo el juego en la pantalla.

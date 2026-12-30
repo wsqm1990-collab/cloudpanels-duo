@@ -191,8 +191,47 @@ def passos(passo):
             assert max(float(x.split()[1]) for x in r) > .0004, r
             return ', '.join(r)
 
+    @passo('retro: o Mega Drive com o controle de seis botões', 'retro')
+    def _():
+        from jogos import sai
+        pe, de = CENAS['md6-pe'], CENAS['md6-deitado']
+        vai_a('Mega Drive')
+        p = espera('Old Towers', exato=True)
+        sh(f'input tap {p[0]} {p[1] - 90}')
+        jogando(caixa=pe['imagem'])
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca_rolando('Seis botões', exato=True, depois=1)
+        tecla(4, .6)
+        toca('Continuar', exato=True, depois=1)
+        jogando(caixa=pe['imagem'])
+        foto('md6-pe')
+        onde = lambda c: [(i, *c[b], 16) for i, b in enumerate(('k0', 'k4', 'k2'))]
+        for lado_, c in (('pe', pe), ('deitado', de)):
+            if lado_ == 'deitado':
+                gira(1)
+                time.sleep(1.5)
+                foto('md6-deitado')
+            q = onde(c)
+            dedos((0, 'D', 0, q[:1]), (60, 'P', 1, q[:2]), (120, 'P', 2, q))
+            time.sleep(.4)
+            foto(f'md6-{lado_}-apertado')
+            dedos((0, 'L', 2, q), (60, 'L', 1, q[:2]), (120, 'U', 0, q[:1]))
+        t = [x for x in textos_ja() if mao.JOGO.match(x)]
+        assert t and all(x in t[0] for x in 'ABCXYZ'), t
+        gira(0)
+        pausa()
+        toca('Controle', exato=True, depois=.8)
+        toca_rolando('Seis botões', exato=True, depois=1)
+        tecla(4, .6)
+        sai()
+
     @passo('retro: o menu, com o controle como era', 'retro')
     def _():
+        vai_a('Game Boy Advance')
+        p = espera('The Hat Chooses the Wizard', exato=True)
+        sh(f'input tap {p[0]} {p[1] - 90}')
+        jogando(caixa=CENAS['gba-pe']['imagem'])
         pausa()
         toca('Controle', exato=True, depois=1)
         foto('controle-como-era')

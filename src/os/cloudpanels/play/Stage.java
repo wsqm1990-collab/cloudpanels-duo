@@ -934,6 +934,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     back((n >> Machine.L2 & 1) != 0);
     hurry((n >> Machine.R2 & 1) != 0);
     pad.hide(true);
+    if (look == Plan.ERA && !p.getBoolean("dica-tela", false)) {
+      p.edit().putBoolean("dica-tela", true).commit();
+      say(T.s("With the controller in your hands, the button with the four corners leaves only the game on the screen."));
+    }
     feel.hands(d);
     held();
   }
