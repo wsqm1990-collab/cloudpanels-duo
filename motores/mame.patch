@@ -1,5 +1,5 @@
 diff --git a/jni/Android.mk b/jni/Android.mk
-index 4e6277e..4fcf1ff 100644
+index 4e6277e..2fd00d5 100644
 --- a/jni/Android.mk
 +++ b/jni/Android.mk
 @@ -6,6 +6,12 @@ CORE_DIR := $(ROOT_DIR)/src
@@ -15,12 +15,13 @@ index 4e6277e..4fcf1ff 100644
  include $(ROOT_DIR)/Makefile.common
  
  COREFLAGS := $(DEFS) $(COREDEFINES) $(CPUDEFS) $(SOUNDDEFS) $(ASMDEFS) $(DBGDEFS) -ffast-math -funroll-loops -DANDROID -DHAVE_ZLIB -DHAVE_COMPRESSION $(INCFLAGS)
-@@ -17,7 +23,7 @@ endif
+@@ -17,7 +23,8 @@ endif
  
  include $(CLEAR_VARS)
  LOCAL_MODULE    := retro
 -LOCAL_SRC_FILES := $(SOURCES_C)
 +LOCAL_SRC_FILES := $(SOURCES_C) $(SOURCES_ASM) $(SOURCES_ASM_PP)
++LOCAL_ARM_MODE  := arm
  LOCAL_CFLAGS    := -std=gnu90 $(COREFLAGS) -fsigned-char
  LOCAL_LDFLAGS   := -Wl,-version-script=$(ROOT_DIR)/link.T,-z,max-page-size=16384
  LOCAL_SHORT_COMMANDS := true
@@ -459,3 +460,20 @@ index 86f87ec..520f57b 100644
  
  ;@RLC (IX+N) 
  opcode_DD_CB_06:
+diff --git a/src/libretro-common/vfs/vfs_implementation.c b/src/libretro-common/vfs/vfs_implementation.c
+index 7565f8b..bb5bbf2 100644
+--- a/src/libretro-common/vfs/vfs_implementation.c
++++ b/src/libretro-common/vfs/vfs_implementation.c
+@@ -3170,6 +3170,12 @@ int retro_vfs_file_punch_hole_impl(libretro_vfs_implementation_file *stream,
+          retro_vfs_fp_seek64(stream->fp, fp_pos, SEEK_SET);
+       return ok ? 0 : -1;
+    }
++/* CLOUDE OS: o Android 4.4 ainda não tem estas duas; são só para ir mais rápido. */
++#if defined(__ANDROID__) && __ANDROID_API__ < 21
++#define posix_fadvise(fd, from, n, how) 0
++#define posix_fallocate(fd, from, n) 0
++#endif
++
+ /* fallocate() sits behind _GNU_SOURCE in glibc (it is gated on __USE_GNU),
+  * so whether it is *declared* depends on the consumer's feature-test
+  * macros rather than on anything this file controls.  <linux/falloc.h>
