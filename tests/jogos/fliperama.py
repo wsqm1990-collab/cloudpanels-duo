@@ -18,9 +18,9 @@ class Codigo:
     def aqui(self, nome):
         self.nome[nome] = self.p
 
-    def x(self, texto):
+    def x(self, *textos):
         """Hexadecimal; =nome é o endereço de um lugar, e >nome, a distância até ele."""
-        for t in texto.split():
+        for t in ' '.join(textos).split():
             if t[0] in '=>~':
                 self.falta.append((self.p, t[0], t[1:]))
                 self.p += {'=': 4 if self.maior else 2, '>': 2 if self.maior else 1, '~': 1}[t[0]]
@@ -109,20 +109,37 @@ def m68000():
     c.aqui('x1')
     c.x('3602 B343 3803 E14C 8644 30C3 5242 0C420100 66 ~x1 5241 0C410100 66 ~y1')
     c.x('33FC0014001D4000 33FC0060001D4002 4279001D4004')
-    # As contas: vezes, dividir, decimal, girar, um bit, com sinal, índices, pilha e blocos de registradores.
-    c.x('7E00 2C3C12345678 7A1F 43F9001D5000')
+    # As contas, em seis grupos, cada um com a sua soma: assim dá para ver qual deles está errado, se um estiver.
+    soma = lambda i, d: 'D%XB9%08X' % (2 * d + 1, 0x1D5400 + 4 * i)
+    gira = lambda i: 'E7F9%08X' % (0x1D5400 + 4 * i)
+    c.x('43F9001D5000 45F9001D5400 7005')
+    c.aqui('z1')
+    c.x('429A 51C8 >z1 7E00 2C3C12345678 7A1F')
     c.aqui('t1')
-    c.x('2006 C0C5 DE80 2206 82FC0137 DE41 4841 DF41 2406 85FC FF7B DE42 E59E E27E E976 4846 9C87 BD87 44FC0010 C305 1401 4882 48C2 DE82')
-    c.x('0846000D 08C6 0003 0106 56C3 DE03 4446 4606 2386 5000 2831 5000 DE84 48E7 FC00 4CDF 003F 4E55 FFF8 2B47 FFFC DEAD FFFC 4E5D 0C86 40000000 6502 5287 51CD >t1')
-    c.x('41F9001D5000 43F9001D5100 703F')
+    # Vezes e dividir, sem e com sinal.
+    c.x('2006 C0C5', soma(0, 0), '2206 E089 82FC0137', soma(0, 1), '2406 E082 85FCF37B', soma(0, 2), 'C1C6', soma(0, 0), gira(0))
+    # Girar e empurrar bits, com o que sobra passando de uma conta para a outra.
+    c.x('2606 EF9B E743 E493 EA6B E313', soma(1, 3), '4843 4883 48C3', soma(1, 3), gira(1))
+    # Contas em decimal.
+    c.x('2006 0200 0077 2206 E089 0201 0077 7400 44FC0010 C300 55C2', soma(2, 1), soma(2, 2), '44FC0010 8300 4800', soma(2, 1), soma(2, 0), gira(2))
+    # Um bit de cada vez, trocar o sinal, e somar com o que sobrou.
+    c.x('2606 0843000D 0BC3 7400 0103 56C2 4443 44FC0010 4083 4603', soma(3, 3), soma(3, 2), '44FC0010 D786 9746', soma(3, 3), gira(3))
+    # A memória, de todos os jeitos, e a pilha.
+    c.x('3005 E548 23860000 28310000 48E7FC00 4CDF003F 4E55FFF8 2B46FFFC D8ADFFFC 4E5D', soma(4, 4), '0DC90200 09490200 13460301 18290301', soma(4, 4), gira(4))
+    # Comparar e pular.
+    c.x('7400 0C86 40000000 6502 5242 0C86 F0000000 6E02 5442 BC84 6D02 5842', soma(5, 2), gira(5))
+    c.x('EB9E 06869E3779B9 51CD >t1')
+    c.x('41F9001D5000 43F9001D5100 701F')
     c.aqui('t2')
     c.x('22D8 51C8 >t2 41F9001D5000 43F9001D5100 703F')
     c.aqui('t3')
-    c.x('B388 56C8 >t3 DE40 4AF9001D5200 4E71')
-    # O resultado vai para a tela, um quadradinho por bit.
-    c.x('41F900186000 701F')
+    c.x('B388 56C8 >t3', soma(5, 0), '4AF9001D5200 4E71')
+    # O resultado vai para a tela: um quadradinho por bit, uma linha por grupo.
+    c.x('41F900186000 47F9001D5400 7405')
+    c.aqui('m0')
+    c.x('2E1B 701F')
     c.aqui('m1')
-    c.x('E39F 55C1 4881 3081 31410002 31410004 41E8 0008 51C8 >m1 46FC2000')
+    c.x('E39F 55C1 4881 3081 31410002 31410004 41E80008 51C8 >m1 41E81300 51CA >m0 46FC2000')
     # Depois, o processador fica ocupado o tempo todo, como nos jogos, sem mudar o que se vê.
     c.aqui('volta')
     c.x('43F9001D6000 303C03FF 7200')
