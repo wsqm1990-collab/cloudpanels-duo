@@ -1,6 +1,6 @@
 package os.cloudpanels.play;
 
-import android.content.Context;
+import android.content.*;
 import android.graphics.*;
 import android.view.*;
 import java.util.*;
@@ -71,6 +71,16 @@ final class Pad extends View {
   /** The last side to where he went: that is where whoever he moves looks. */
   private boolean right = true;
   private long painted;
+  /** The control by sliding, when it is on in this game: the button that is held, what is seen around it, and what each finger is doing. Null: the buttons of always, and nothing of it is used. */
+  private Slide slide;
+  private Layout.Key base;
+  private Guide guide;
+  private final Swipe swipe = new Swipe();
+  /** What is seen of it now: whether the button is held, and to where the thumb went. */
+  private boolean grips;
+  private int ways;
+  /** The fingers that are down, and that the buttons heard come down. */
+  private boolean busy;
   String name = "CLOUDE  OS";
   /** Changing the places of the buttons: this one hears the fingers instead. */
   Bench bench;
@@ -79,6 +89,33 @@ final class Pad extends View {
     super(k.a);
     this.k = k;
     this.ear = ear;
+  }
+
+  /**
+   * The control by sliding goes onto these buttons, before set. s: null for the ones of always. q: of which controller. w, h: the screen, and
+   * glass: where the picture is in it. What he has to know of it comes back: empty, nothing.
+   */
+  String slide(Slide s, Slide.Kind q, Layout l, RectF glass, int w, int h, SharedPreferences p) {
+    slide = null;
+    base = null;
+    guide = null;
+    Layout.Key held = s == null ? null : l.alone(s.base);
+    if (held == null) return s == null ? "" : T.s("The button {0} is not on the screen in this style, and the classic control stays.", q.name(s.base));
+    float u = u();
+    held.on = true;
+    boolean fits = s.one == 0 || l.pair(p, q.name(s.one) + "+" + q.name(s.two), s.one | s.two, held, new RectF(glass.left / u, glass.top / u, glass.right / u, glass.bottom / u));
+    String[] does = {does(l, q, s.base, s.does), does(l, q, s.up, s.above), does(l, q, s.left, s.aside)};
+    slide = s;
+    base = held;
+    guide = new Guide(s, q, does, held.x * w, held.y * h, held.size * u, held.high() * u, w, h, u, k.semi, k.medium);
+    return fits ? "" : T.s("There is no room for the shortcut with the tablet like this.");
+  }
+
+  /** What one of them is for: as he said it, or as it is written on the button of this game. */
+  private static String does(Layout l, Slide.Kind q, int bit, String his) {
+    Layout.Key b = !his.isEmpty() || bit == 0 ? null : l.alone(bit);
+    String s = b == null ? his : b.label();
+    return s.equals(q.name(bit)) ? "" : Slide.cut(s);
   }
 
   void set(Layout l, Skin s, RectF glass, float strength) {
@@ -107,6 +144,10 @@ final class Pad extends View {
   private final Runnable ahead = new Runnable() {
     public void run() {
       if (layout == null || getWidth() == 0) return;
+      if (guide != null && guide.ahead()) {
+        postDelayed(this, 40);
+        return;
+      }
       for (Layout.Key b : layout.keys) {
         if (!b.on) continue;
         if (b.kind == Layout.STICK) {
@@ -233,7 +274,8 @@ final class Pad extends View {
       return two[i] = o;
     }
     if (pressed) skin.halo(c, x, y, w, h, Skin.GLOW * u());
-    if (b.combo != null) {
+    if (b == layout.pair) skin.round(c, x, y, w, skin.combo(0), b.name, k.semi, pressed);
+    else if (b.combo != null) {
       int own = skin.combo(b.combo.color);
       if (b.kind == Layout.ROUND) skin.round(c, x, y, w, own, b.name, k.semi, pressed);
       else skin.pill(c, x, y, w, h, b.name, null, k.semi, pressed, own);
@@ -330,6 +372,13 @@ final class Pad extends View {
       c.drawBitmap(o, q.centerX() - o.getWidth() / 2f, q.centerY() - o.getHeight() / 2f, p);
     }
     if (bench != null) bench.draw(c, line);
+    else if (guide != null) guided(c);
+  }
+
+  /** Over the buttons: the ones that are down because of the thumb that slid, and to where it may go. */
+  private void guided(Canvas c) {
+    for (Layout.Key b : down) if (b.slid) Guide.ring(c, place(b), b, u(), line);
+    guide.draw(c, grips, ways, p);
   }
 
   /** The console as it was. What does not move is one picture, with the hole for the game; and over it, each thing that is pressed. */
@@ -367,6 +416,7 @@ final class Pad extends View {
       c.drawBitmap(o, cx - o.getWidth() / 2f, cy - o.getHeight() / 2f, p);
     }
     if (bench != null) bench.draw(c, line);
+    else if (guide != null) guided(c);
   }
 
   /** With nothing of a console around them, they may all go away. */
@@ -454,7 +504,12 @@ final class Pad extends View {
       still();
     }
     Arrays.fill(owner, null);
+    // A finger that stays on the glass counts again only when it comes down again.
+    swipe.drop();
+    grips = busy = false;
+    ways = 0;
     for (Layout.Key b : new ArrayList<>(down)) if (b.act != 0) ear.act(b.act, false);
+    for (Layout.Key b : down) b.slid = false;
     down.clear();
     cross = tilt = out = 0;
     if (bits != 0 || made != 0) ear.held(bits = 0, made = 0);
@@ -465,7 +520,8 @@ final class Pad extends View {
     if (layout == null) return false;
     if (bench != null) return bench.touch(e);
     int what = e.getActionMasked(), at = e.getActionIndex();
-    if (hidden && over()) {
+    // With a finger still on one of them, it is heard until it leaves: otherwise that button would stay down.
+    if (hidden && over() && !busy) {
       // The first touch only brings them back.
       if (what == MotionEvent.ACTION_DOWN) hide(false);
       return true;
@@ -475,15 +531,20 @@ final class Pad extends View {
       again();
       return true;
     }
+    busy = what != MotionEvent.ACTION_UP;
     if (feel != null) feel.hands(null);
     int fresh = -1;
     if (what == MotionEvent.ACTION_DOWN || what == MotionEvent.ACTION_POINTER_DOWN) {
       fresh = e.getPointerId(at);
+      if (slide != null) swipe.came(fresh);
       if (fresh < owner.length) {
         Layout.Key b = owner[fresh] = grabs(e.getX(at), e.getY(at));
         if (b == null) owner[fresh] = comes(e.getX(at), e.getY(at));
         else if (b.stays() && !stuck.remove(b)) stuck.add(b);
         if (b != null && b.kind == Layout.CROSS) lead = fresh;
+        if (slide != null && b != null)
+          if (b == base) swipe.hold(fresh, e.getX(at), e.getY(at), wide(b) * u(), slide.sense, u());
+          else if (b == layout.pair) swipe.pair(fresh);
       }
       if (trial) getParent().requestDisallowInterceptTouchEvent(true);
     }
@@ -491,6 +552,9 @@ final class Pad extends View {
     boolean slips = false, far = rim;
     Set<Layout.Key> held = holds;
     held.clear();
+    // Of the control by sliding: whether some thumb has the button, to where it went, and what comes with it.
+    boolean grip = false, slid = false;
+    int led = 0, with = 0;
     for (int i = 0; i < e.getPointerCount(); i++) {
       int id = e.getPointerId(i);
       if (what == MotionEvent.ACTION_UP || what == MotionEvent.ACTION_POINTER_UP && i == at) {
@@ -500,8 +564,26 @@ final class Pad extends View {
           owner[id] = null;
           if (stick) still();
         }
+        swipe.left(id);
         out &= ~(1 << id);
         continue;
+      }
+      if (slide != null) {
+        if (!swipe.here(id)) continue; // It is from before the game stopped, or the tablet turned.
+        if (swipe.holds(id)) {
+          // From here on it is of this and of nothing else, wherever it passes.
+          if (swipe.paired(id)) {
+            held.add(layout.pair);
+            with |= layout.pair.bits;
+            continue;
+          }
+          slid |= swipe.moved(id, e.getX(i), e.getY(i), slide.up != 0, slide.left != 0) && swipe.way(id) != Swipe.NONE;
+          held.add(base);
+          grip = true;
+          led |= swipe.way(id);
+          with |= swipe.way(id) == Swipe.UP ? slide.up : swipe.way(id) == Swipe.LEFT ? slide.left : 0;
+          continue;
+        }
       }
       Layout.Key mine = id < owner.length ? owner[id] : null;
       float x = e.getX(i), y = e.getY(i), d = 0;
@@ -522,7 +604,8 @@ final class Pad extends View {
       }
     }
     if (((lean | turn) & 12) != 0) right = ((lean | turn) & 8) != 0;
-    int now = 0, many = 0;
+    if (slide != null) along(held, with);
+    int now = with, many = 0;
     for (Layout.Key b : held) {
       if (b.stays()) continue;
       now |= b.bits;
@@ -538,17 +621,39 @@ final class Pad extends View {
     // The console first, and only then the screen.
     tell(now, many);
     felt(held, lean, turn, slips, e.getEventTime());
+    if (slid && slide.shakes && feel != null) feel.slid();
+    if (guide != null && (grip != grips || led != ways)) invalidate(guide.box.left, guide.box.top, guide.box.right, guide.box.bottom);
+    grips = grip;
+    ways = led;
     for (Layout.Key b : held) if (!down.contains(b)) {
       if (b.act != 0) ear.act(b.act, true);
-      learns(b);
+      if (!b.slid) learns(b);
     }
     for (Layout.Key b : down) if (b.act != 0 && !held.contains(b)) ear.act(b.act, false);
     for (Layout.Key b : layout.keys) if (b.kind == Layout.STICK ? turn != tilt || rim != far : b.kind == Layout.CROSS ? lean != cross : held.contains(b) != down.contains(b)) stain(b);
     cross = lean;
     tilt = turn;
+    for (Layout.Key b : down) if (!held.contains(b)) b.slid = false;
     down.clear();
     down.addAll(held);
     return true;
+  }
+
+  /** The buttons that go down because of a thumb that is on another one: they are seen going down too. */
+  private void along(Set<Layout.Key> held, int with) {
+    for (Layout.Key b : layout.keys) {
+      if (!b.on || Integer.bitCount(b.bits) != 1 || b.act != 0 || b.stays()) continue;
+      if (held.contains(b)) b.slid = false; // There is a finger on it.
+      else if ((with & b.bits) != 0) {
+        held.add(b);
+        b.slid = true;
+      }
+    }
+  }
+
+  /** How wide a button is for the thumb that slides from it, in points: a long one, across. */
+  static float wide(Layout.Key b) {
+    return b.arc != null ? b.arc[3] - b.arc[2] : Math.min(b.size, b.high());
   }
 
   /** What is down now, with what stays down by itself. */
@@ -658,7 +763,7 @@ final class Pad extends View {
     long most = 0;
     for (Layout.Key b : held) if (!down.contains(b)) {
       b.since = now;
-      hit = Feel.stronger(hit, b.feel());
+      if (!b.slid) hit = Feel.stronger(hit, b.feel()); // The ones that come with another one have their own answer, for who wants it.
     }
     // The cross is a button. A stick has no knock of its own: it is only felt going from one side to another.
     if (lean != 0 && cross == 0) {
@@ -670,7 +775,7 @@ final class Pad extends View {
       feel.down(hit);
       return;
     }
-    for (Layout.Key b : down) if (!held.contains(b)) {
+    for (Layout.Key b : down) if (!held.contains(b) && !b.slid) {
       back = Feel.stronger(back, b.feel());
       most = Math.max(most, now - b.since);
     }
@@ -685,6 +790,15 @@ final class Pad extends View {
       if (now - leaned > 110) feel.lean();
       leaned = now;
     } else if (slips) feel.rim();
+  }
+
+  /** For the tests: what is seen of the control by sliding, and what a finger would take hold of. */
+  Guide guia() {
+    return guide;
+  }
+
+  Layout.Key pega(float x, float y) {
+    return grabs(x, y);
   }
 
   /** What a finger takes hold of as it comes down. */
@@ -724,7 +838,7 @@ final class Pad extends View {
     Layout.Key a = null, b = null;
     float da = HEARS, db = HEARS;
     for (Layout.Key t : layout.keys) {
-      if (!t.on || t.walks() || t.act != 0 || t.stays()) continue;
+      if (!t.on || t.walks() || t.act != 0 || t.stays() || t == layout.pair) continue;
       float d = far(t, x, y);
       if (d < da) {
         b = a;
@@ -754,15 +868,19 @@ final class Pad extends View {
 
   void say() {
     if (trial) return; // Who put them there says what they are.
+    String s = told();
+    setContentDescription(guide == null ? s : s + ". " + guide.told);
+  }
+
+  private String told() {
     int w = layout == null ? Walk.CROSS : layout.walk;
     if (layout == null || !layout.free) {
-      setContentDescription(Walk.both(w) ? T.s("Controller: cross and stick on the left, buttons on the right, menu in the middle") : w == Walk.STICK ? T.s("Controller: stick on the left, buttons on the right, menu in the middle") : T.s("Controller: cross on the left, buttons on the right, menu in the middle"));
-      return;
+      return Walk.both(w) ? T.s("Controller: cross and stick on the left, buttons on the right, menu in the middle") : w == Walk.STICK ? T.s("Controller: stick on the left, buttons on the right, menu in the middle") : T.s("Controller: cross on the left, buttons on the right, menu in the middle");
     }
     StringBuilder s = new StringBuilder(Walk.both(w) ? T.s("Controller: cross and stick on the left; on the right,") : w == Walk.STICK ? T.s("Controller: stick on the left; on the right,") : T.s("Controller: cross on the left; on the right,"));
     for (Layout.Key b : layout.keys) if (b.on && b.kind == Layout.ROUND) s.append(' ').append(b.name).append(',');
     s.setLength(s.length() - 1);
-    setContentDescription(s);
+    return s.toString();
   }
 
   /** The table where the buttons are taken to other places. */

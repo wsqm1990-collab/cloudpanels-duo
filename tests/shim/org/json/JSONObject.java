@@ -29,6 +29,9 @@ public class JSONObject {
   public long optLong(String k){ return optLong(k,0L); }
   public long optLong(String k,long d){ Object o=m.get(k); return o instanceof Number?((Number)o).longValue():d; }
   public boolean optBoolean(String k){ return Boolean.TRUE.equals(m.get(k)); }
+  public boolean isNull(String k){ Object o=m.get(k); return o==null||o==NULL; }
+  public int getInt(String k) throws JSONException { Object o=need(k); if(o instanceof Number) return ((Number)o).intValue(); throw new JSONException(k); }
+  public boolean getBoolean(String k) throws JSONException { Object o=need(k); if(o instanceof Boolean) return (Boolean)o; throw new JSONException(k); }
   public String toString(){ StringBuilder b=new StringBuilder(); w(b,this); return b.toString(); }
   static final Object NULL=new Object(){ public String toString(){ return "null"; } };
   static void w(StringBuilder b,Object o){

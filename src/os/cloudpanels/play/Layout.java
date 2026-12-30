@@ -1,6 +1,7 @@
 package os.cloudpanels.play;
 
 import android.content.SharedPreferences;
+import android.graphics.RectF;
 import java.util.*;
 import org.json.*;
 
@@ -29,6 +30,8 @@ final class Layout {
     int live;
     /** Since when it is down. */
     long since;
+    /** It is down because of a finger that is on another one, and slid. */
+    boolean slid;
     /** One that says what it does in this game, and whether it is the one of every moment. */
     Plan.Deed deed;
     boolean first;
@@ -97,6 +100,8 @@ final class Layout {
   }
 
   final List<Key> keys = new ArrayList<>();
+  /** The short cut of the control by sliding: two buttons under one finger. Null: there is none here. */
+  Key pair;
   final Machine machine;
   final boolean land, six;
   /** The buttons float over the picture, with no console around them. */
@@ -237,6 +242,77 @@ final class Layout {
     return null;
   }
 
+  // ---- For the control by sliding -------------------------------------------------------------------------------
+
+  private static final String PAIR = "atalho";
+
+  /** The button that presses this one and nothing else, for as long as the finger is on it. Null: there is none here. */
+  Key alone(int bit) {
+    Key hidden = null;
+    for (Key k : keys)
+      if (k.bits == bit && k.act == 0 && k.made < 0 && !k.walks() && !k.stays()) {
+        if (k.on) return k;
+        hidden = k;
+      }
+    return hidden;
+  }
+
+  /**
+   * The short cut, as near as there is room to the button that is held: not over another one, nor over the picture, where it can be helped.
+   * near: that button. picture: where the game is seen, in points. False: there is no room for it.
+   */
+  boolean pair(SharedPreferences p, String name, int bits, Key near, RectF picture) {
+    Key k = new Key(PAIR, ROUND, name, null, bits, 0);
+    if (scene == null) k = dressed(k);
+    k.size = size(k.kind == PILL, land) * scale();
+    if (scene != null) {
+      // The photo of each controller has a few places for buttons that it did not have: the ones that he made come first.
+      float[] best = null;
+      double least = 1e9;
+      for (int i = combos.size(); i < scene.rooms.size(); i++) {
+        float[] r = scene.rooms.get(i);
+        double d = Math.hypot(left + r[0] * times - near.x * w, above + r[1] * times - near.y * h);
+        if (d >= least || left + r[0] * times < w / 2) continue;
+        least = d;
+        best = r;
+      }
+      if (best != null) {
+        k.x = (left + best[0] * times) / w;
+        k.y = (above + best[1] * times) / h;
+        k.size = best[2] * times;
+        keys.add(pair = k);
+        return true;
+      }
+    } else if (back(k, kept(p))) {
+      keys.add(pair = k);
+      return true;
+    }
+    float s = scale();
+    for (int go = 0; go < 4; go++, k.size *= .9f)
+      if (close(k, near, picture, (go == 0 ? 8 : 4) * s, go < 2)) {
+        keys.add(pair = k);
+        return true;
+      }
+    return false;
+  }
+
+  /** The nearest place to that one, for the thumb that is on it. off: only where the picture is not. */
+  private boolean close(Key k, Key near, RectF picture, float air, boolean off) {
+    float s = scale(), a = k.size / 2, b = k.high() / 2, x0 = near.x * w, y0 = near.y * h, best = Float.MAX_VALUE, edge = 7 * s;
+    for (float y = b + edge; y <= h - b - edge; y += 4 * s)
+      for (float x = Math.max(a + edge, w * .4f); x <= w - a - edge; x += 4 * s) {
+        // Above and beside the one that is held is where the thumb slides to, and where it sees what is there.
+        boolean way = x < x0 && Math.abs(y - y0) < b + 24 * s || y < y0 && Math.abs(x - x0) < a + 24 * s;
+        float cost = (float) Math.hypot(x - x0, y - y0) + (way ? 90 * s : 0);
+        if (cost >= best || apart(k, x, y) < air) continue;
+        if (off && x + a > picture.left && x - a < picture.right && y + b > picture.top && y - b < picture.bottom) continue;
+        best = cost;
+        k.x = x / w;
+        k.y = y / h;
+      }
+    return best < Float.MAX_VALUE;
+  }
+
   private Key put(Key k, float x, float y, float size) {
     Key d = dressed(k);
     d.x = x / w;
@@ -269,6 +345,7 @@ final class Layout {
   /** kept: as he left it. Null: as it comes. */
   private void first(JSONObject kept) {
     keys.clear();
+    pair = null;
     if (plan != null) fan();
     else if (land) lying();
     else standing();

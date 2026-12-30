@@ -140,7 +140,7 @@ def passos(passo):
         n = difere(foi['Miniplanets'], VIDRO, agora(), CENAS['md3-pe']['imagem'])
         foto('ponte-miniplanets')
         m = difere(foi['Castelo Longe'], VIDRO, agora(), CENAS['md3-pe']['imagem'])
-        assert n < 14 < m, (n, m)
+        assert n < 30 and m > 2 * n, (n, m)  # Entre uma foto e a outra ele anda um pouco.
         pausa()
         toca('Carregar', exato=True, depois=.8)
         espera('Lugar 1')

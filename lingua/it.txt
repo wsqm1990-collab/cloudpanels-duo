@@ -3053,3 +3053,53 @@ Some games of the Game Boy Advance shook what one had in the hands.	Alcuni gioch
 This machine does not know how to go on from where it was, and it began again.	Questa macchina non sa riprendere da dove era, ed è ripartita da capo.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Le righe della vecchia TV pesavano su questo tablet, e ora l'immagine è quella nitida. Per cambiarla: menu, Immagine.
 With the controller in your hands, the button with the four corners leaves only the game on the screen.	Con il controller in mano, il pulsante con i quattro angoli lascia solo il gioco sullo schermo.
+NEW	NUOVO
+Touch mode	Modalità di tocco
+Classic. This game only uses the stick: there is no button to hold.	Classico. Questo gioco usa solo la leva: non c'è un pulsante da tenere premuto.
+Classic. This game has only one button: there is no other to go with it.	Classico. Questo gioco ha un solo pulsante: non ce n'è un altro da premere insieme.
+Slide control	Controllo a scorrimento
+Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.	Ogni pulsante è un tocco, come sempre. Con il controllo a scorrimento, lo stesso pollice tiene premuto un pulsante e ne preme un altro.
+Adjust the slide control	Regola lo scorrimento
+Restore the default of this game?	Ripristinare le impostazioni iniziali di questo gioco?
+What you chose for the slide control of this game is erased, and it goes back to the classic one. The other games stay as they are.	Quello che hai scelto per lo scorrimento in questo gioco viene cancellato, e torna il controllo classico. Gli altri giochi restano come sono.
+Save in this game	Salva per questo gioco
+Slide control on.	Controllo a scorrimento attivo.
+Hold {0}.	Tieni premuto {0}.
+Slide up: {0}.	Verso l'alto: {0}.
+Slide left: {0}.	Verso sinistra: {0}.
+Item	Oggetto
+Power	Potere
+What was kept for the slide control of this game could not be read, and the classic one stays. It was not erased.	Non è stato possibile leggere quello che era salvato del controllo a scorrimento di questo gioco: resta il classico. Non è stato cancellato nulla.
+The slide control of this game was kept by another version of the app, and the classic one stays. It was not erased.	Il controllo a scorrimento di questo gioco è stato salvato da un'altra versione dell'app: resta il classico. Non è stato cancellato nulla.
+The slide control that was kept is for another controller, and the classic one stays. It was not erased.	Il controllo a scorrimento salvato è di un altro controller: resta il classico. Non è stato cancellato nulla.
+The slide control was to hold the button {0}, which this controller does not have, and the classic one stays.	Il controllo a scorrimento doveva tenere premuto il pulsante {0}, che questo controller non ha: resta il classico.
+Sliding up does nothing: the button {0} does not work there.	Scorrere verso l'alto non fa nulla: il pulsante {0} non va bene lì.
+Sliding left does nothing: the button {0} does not work there.	Scorrere verso sinistra non fa nulla: il pulsante {0} non va bene lì.
+There is no shortcut: it had a button that is repeated, or that this controller does not have.	La scorciatoia resta fuori: aveva un pulsante ripetuto, o che questo controller non ha.
+There is no room for the shortcut with the tablet like this.	Non c'è posto per la scorciatoia con il tablet in questa posizione.
+The button {0} is not on the screen in this style, and the classic control stays.	Il pulsante {0} non è sullo schermo con questo aspetto: resta il controllo classico.
+Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Tieni premuto un pulsante e scorri senza lasciarlo: ne scende un altro insieme. Tornando al centro, risale solo il secondo.
+Stays down	Resta premuto
+Slide up	Scorrere verso l'alto
+Slide left	Scorrere verso sinistra
+Swap: what is above goes to the left	Inverti: quello sopra va a sinistra
+Shortcut	Scorciatoia
+One button that presses two	Un pulsante che ne preme due
+The two go down together, from the first instant.	I due scendono insieme, dal primo istante.
+{0} is on the screen, near the right thumb.	{0} è sullo schermo, vicino al pollice destro.
+Sensitivity	Sensibilità
+Low~3	Bassa
+High~3	Alta
+The thumb slides about {0} mm for the other button to go down.	Il pollice scorre di circa {0} mm perché scenda l'altro pulsante.
+Vibrate when it changes	Vibra quando cambia
+A short tap each time the thumb gets to another button.	Un tocco breve ogni volta che il pollice arriva a un altro pulsante.
+Restore the default of this game	Ripristina le impostazioni iniziali di questo gioco
+What does it do?	Cosa fa?
+For instance: Accelerate	Per esempio: Accelera
+Take the name away	Togli il nome
+Nothing~3	Nessuna
+Place to try it	Area di prova
+In the game	Nel gioco
+Try it here: nothing goes to the game.	Provalo qui: nulla arriva al gioco.
+Two buttons with one thumb	Due pulsanti con un pollice
+In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	In Controller, Modalità di tocco: con il controllo a scorrimento, tieni premuto un pulsante e scorri verso l'alto o verso sinistra, e ne scende un altro insieme. È attivo solo nei giochi in cui lo vuoi.

@@ -76,6 +76,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   Dress dress;
   /** What he walks with in it, as in Walk. */
   int walk = Walk.CROSS;
+  /** The control by sliding, when it is on in this game. Null: the buttons of always. */
+  Slide slide;
+  /** What is not right with it, on the controller that is on the screen now. Empty: nothing. */
+  String amiss = "";
+  private boolean warned;
   /** One that the AI made and he did not see yet; and whether it is making one now. */
   Plan made;
   boolean asking;
@@ -322,6 +327,34 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** How many buttons the game has, when it is one of an arcade. */
   int buttons() {
     return board == null ? 6 : Math.min(6, board.buttons);
+  }
+
+  // ---- The control by sliding ----------------------------------------------------------------------------------
+
+  /** The controller that this game has now. */
+  Slide.Kind kind() {
+    String name = game.getName();
+    return new Slide.Kind(m, free && plan != null ? plan.six : six, buttons(), board != null ? board.name : name.substring(0, Math.max(0, name.lastIndexOf('.'))));
+  }
+
+  /** From now on in this game it is like this. */
+  void slides(Slide s) {
+    s.save(p, id, kind());
+    warned = false;
+    arrange();
+  }
+
+  /** It goes onto the buttons that are on the screen now. at: where the picture is. */
+  private void glide(Layout l, RectF at) {
+    Slide.Kind q = kind();
+    Slide.Kept kept = Slide.load(p, id, q);
+    slide = kept.slide != null && kept.slide.on ? kept.slide : null;
+    amiss = kept.slide == null || slide != null ? kept.why : "";
+    String more = pad.slide(slide, q, l, at, all.getWidth(), all.getHeight(), p);
+    if (!more.isEmpty()) amiss = more;
+    if (amiss.isEmpty() || warned || !opened) return;
+    warned = true;
+    tell(amiss);
   }
 
   // ---- The controller that he makes ----------------------------------------------------------------------------
@@ -716,6 +749,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
     pad.names = p.getInt("nomes", 0);
+    glide(l, shown);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
     int filter = Look.filter(p, m, false);
@@ -768,6 +802,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     glass.setLayoutParams(at);
     pad.still = true;
     pad.names = 2;
+    glide(l, shown);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, 1);
     // A tube was never exact: only what had another shape altogether gets black at the sides.
     float box = shown.width() / shown.height();
