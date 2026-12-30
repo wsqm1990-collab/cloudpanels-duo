@@ -99,6 +99,6 @@ final class Engine {
   /** The last picture, into a bitmap of its size, of the 565 kind. */
   static native boolean shot(Bitmap b);
 
-  /** Played, shown, missed, microseconds of each, how often a moment is kept, how many are, times without sound, how full it is, the end of the way back. */
+  /** Played, shown, missed, microseconds of each, how often a moment is kept, how many are, times without sound, how full it is, the end of the way back; and the times that it stood still, of four kinds, the longest and its kind (see Meter in /play/pace.h). */
   static native void meter(int[] out);
 }

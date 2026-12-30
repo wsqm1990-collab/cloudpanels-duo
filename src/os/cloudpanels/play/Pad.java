@@ -54,7 +54,7 @@ final class Pad extends View {
   private int lead = -1;
   /** Since when the cross is down, and when the thumb last went from one side of it to another. */
   private long leaning, leaned;
-  private final Set<Layout.Key> down = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
+  private final Set<Layout.Key> down = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>()), holds = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
   /** To where the cross is pressed, and to where the stick leans. */
   private int cross, tilt;
   private int bits, made;
@@ -118,8 +118,14 @@ final class Pad extends View {
     public void run() {
       if (layout == null || getWidth() == 0) return;
       for (Layout.Key b : layout.keys) {
-        if (!b.on || b.kind == Layout.STICK) continue;
-        if (b.kind != Layout.CROSS) {
+        if (!b.on) continue;
+        if (b.kind == Layout.STICK) {
+          int i = 1;
+          while (i < 11 && ((WAYS >> i & 1) == 0 || rings[i] != null)) i++;
+          if (i == 11 && knobs[1] != null) continue;
+          if (i == 11) knob(b, 1);
+          else ring(b, i);
+        } else if (b.kind != Layout.CROSS) {
           Bitmap[] two = pics.get(b);
           if (two != null && two[1] != null) continue;
           picture(b, true);
@@ -317,26 +323,35 @@ final class Pad extends View {
 
   private final Bitmap[] rings = new Bitmap[32], knobs = new Bitmap[3];
 
+  /** Around the stick: i says to where it leans, and with 16 that he runs. Made the first time it is needed. */
+  private void ring(Layout.Key b, int i) {
+    if (rings[i] != null) return;
+    float w = b.size * u();
+    int side = Math.round(w) + 8;
+    rings[i] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    Canvas o = new Canvas(rings[i]);
+    if (layout.free) air.ring(o, side / 2f, side / 2f, w, i & 15, layout.plan != null && layout.plan.four, i > 15);
+    else skin.well(o, side / 2f, side / 2f, w, i & 15);
+  }
+
+  /** Where the thumb rests: 0, alone; 1, held; 2, running. */
+  private void knob(Layout.Key b, int n) {
+    if (knobs[n] != null) return;
+    float wide = b.size * u() * Glass.KNOB;
+    int side = Math.round(wide * 1.3f) + 6; // With room for its shadow.
+    knobs[n] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+    Canvas o = new Canvas(knobs[n]);
+    if (layout.free) air.knob(o, side / 2f, side / 2f, wide, n > 0, n == 2 ? "run" : "");
+    else skin.cap(o, side / 2f, side / 2f, wide, n > 0);
+  }
+
   private void stick(Canvas c, Layout.Key b, float s) {
-    boolean held = bench == null && cornered(), four = layout.plan != null && layout.plan.four, run = held && rim && layout.plan != null && layout.plan.far != 0;
+    boolean held = bench == null && cornered(), run = held && rim && layout.plan != null && layout.plan.far != 0;
     RectF q = post(b);
-    float x = q.centerX(), y = q.centerY(), w = b.size * u();
-    int lean = held ? tilt : 0, i = lean | (run ? 16 : 0), n = !held ? 0 : run ? 2 : 1;
-    if (rings[i] == null) {
-      int side = Math.round(w) + 8;
-      rings[i] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-      Canvas o = new Canvas(rings[i]);
-      if (layout.free) air.ring(o, side / 2f, side / 2f, w, lean, four, run);
-      else skin.well(o, side / 2f, side / 2f, w, lean);
-    }
-    if (knobs[n] == null) {
-      float wide = w * Glass.KNOB;
-      int side = Math.round(wide * 1.3f) + 6; // With room for its shadow.
-      knobs[n] = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-      Canvas o = new Canvas(knobs[n]);
-      if (layout.free) air.knob(o, side / 2f, side / 2f, wide, n > 0, run ? "run" : "");
-      else skin.cap(o, side / 2f, side / 2f, wide, n > 0);
-    }
+    float x = q.centerX(), y = q.centerY();
+    int i = (held ? tilt : 0) | (run ? 16 : 0), n = !held ? 0 : run ? 2 : 1;
+    ring(b, i);
+    knob(b, n);
     p.setAlpha(Math.round(255 * (!b.on ? .25f : held ? Math.min(1, s + .1f) : s)));
     c.drawBitmap(rings[i], x - rings[i].getWidth() / 2f, y - rings[i].getHeight() / 2f, p);
     if (held) {
@@ -420,7 +435,8 @@ final class Pad extends View {
     }
     int lean = 0, turn = 0;
     boolean slips = false, far = rim;
-    Set<Layout.Key> held = Collections.newSetFromMap(new IdentityHashMap<Layout.Key, Boolean>());
+    Set<Layout.Key> held = holds;
+    held.clear();
     for (int i = 0; i < e.getPointerCount(); i++) {
       int id = e.getPointerId(i);
       if (what == MotionEvent.ACTION_UP || what == MotionEvent.ACTION_POINTER_UP && i == at) {

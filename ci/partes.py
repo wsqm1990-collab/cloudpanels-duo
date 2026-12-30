@@ -14,8 +14,10 @@ import gestos
 import ia
 import idioma
 import jogos
+import leitura
 import nuvem
 import peso
+import ritmo
 import teclado
 import toque
 import tranca
@@ -49,6 +51,10 @@ if 'desenho' in quais:
     brisa.passos(mao.passo)
 if 'gestos' in quais:
     gestos.passos(mao.passo)
+if 'leitura' in quais:
+    leitura.passos(mao.passo)
+if 'ritmo' in quais:
+    ritmo.passos(mao.passo)
 if 'rapido' in quais:
     brisa.passos(lambda nome, bloco='': mao.passo(nome, bloco) if re.search('galeria e a folha|menu rápido', nome) else (lambda f: f))
 if 'fora' in quais:

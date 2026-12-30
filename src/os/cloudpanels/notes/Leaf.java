@@ -71,8 +71,13 @@ final class Leaf extends View {
   // ---- The page and where it lies -----------------------------------------------------------------
 
   void open(Page g) {
+    // What was still to be painted of the other one is of no use now.
+    moving = false;
+    late = null;
     stop();
     page = g;
+    seenAll = false;
+    laid.clear();
     back.clear();
     forward.clear();
     chosen.clear();
@@ -110,6 +115,8 @@ final class Leaf extends View {
 
   protected void onSizeChanged(int w, int h, int ow, int oh) {
     close();
+    late = null;
+    moving = stale = seenAll = false;
     if (w <= 0 || h <= 0) return;
     int n = (h + BAND - 1) / BAND;
     bands = new Bitmap[n];
@@ -133,14 +140,62 @@ final class Leaf extends View {
   void close() {
     if (doc != 0) Engine.close(doc);
     doc = 0;
+    blank = whole = null;
+    seenAll = false;
   }
 
   /** Everything again: the paper, and every stroke on it. */
   void render() {
     if (doc == 0) return;
+    late = clean();
+    next = 0;
+    now();
+  }
+
+  // The strokes still to be painted, after the page was moved: a few at each frame, for nobody to wait for them. Until the last one,
+  // what shows is the page as it was, moved.
+  private List<Page.Mark> late;
+  private int next;
+  /** The engine does not have the page as it is on the screen any more. */
+  private boolean stale;
+
+  /** The same, little by little. */
+  private void soon() {
+    late = clean();
+    next = 0;
+    some();
+  }
+
+  private final Runnable some = this::some;
+
+  private void some() {
+    if (late == null || doc == 0) return;
+    long until = SystemClock.uptimeMillis() + 9;
+    while (next < late.size() && SystemClock.uptimeMillis() < until) paint(late.get(next++));
+    if (next < late.size()) postOnAnimation(some);
+    else now();
+  }
+
+  /** What is still to be painted is painted at once: the pen comes down, or something of the page changes. */
+  private void now() {
+    if (late == null || doc == 0) return;
+    removeCallbacks(some);
+    while (next < late.size()) paint(late.get(next++));
+    late = null;
+    moving = stale = false;
+    Engine.compose(doc, 0, 0, getWidth(), getHeight());
+    view(0, 0, getWidth(), getHeight());
+  }
+
+  private Bitmap blank;
+
+  /** The paper, with nothing written on it. The strokes that go on it now. */
+  private List<Page.Mark> clean() {
     int w = getWidth(), h = getHeight();
+    stale = true;
     try {
-      Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+      // Kept while the notebook is open: a new one each time, and the tablet would stop to look for memory.
+      Bitmap b = blank == null || blank.getWidth() != w || blank.getHeight() != h ? blank = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) : blank;
       Canvas c = new Canvas(b);
       c.drawColor(0xff0b1118);
       c.save();
@@ -150,7 +205,6 @@ final class Leaf extends View {
       Paper.draw(c, page.paper, page.tint, Ink.medium(a));
       c.restore();
       Engine.put(doc, under, b, 0, 0);
-      b.recycle();
     } catch (OutOfMemoryError e) {
       Engine.layerClear(doc, under, Paper.back(page.tint));
     }
@@ -158,9 +212,9 @@ final class Leaf extends View {
     Engine.layerClear(doc, ink, 0);
     show();
     RectF seen = new RectF(-ox / scale, -oy / scale, (w - ox) / scale, (h - oy) / scale);
-    for (Page.Mark m : page.marks) if (RectF.intersects(seen, m.box)) paint(m);
-    Engine.compose(doc, 0, 0, w, h);
-    view(0, 0, w, h);
+    List<Page.Mark> all = new ArrayList<>();
+    for (Page.Mark m : page.marks) if (RectF.intersects(seen, m.box)) all.add(m);
+    return all;
   }
 
   private void show() {
@@ -220,6 +274,7 @@ final class Leaf extends View {
   /** This part of the page is painted again, and nothing around it. */
   private void mend(RectF r) {
     if (doc == 0) return;
+    now();
     int l = (int) Math.floor(r.left * scale + ox) - 2, t = (int) Math.floor(r.top * scale + oy) - 2, e = (int) Math.ceil(r.right * scale + ox) + 2, b = (int) Math.ceil(r.bottom * scale + oy) + 2;
     l = Math.max(0, l);
     t = Math.max(0, t);
@@ -291,6 +346,7 @@ final class Leaf extends View {
     s.tintWas = page.tint;
     page.paper = kind;
     page.tint = tint;
+    seenAll = false;
     done(s);
     render();
   }
@@ -303,6 +359,7 @@ final class Leaf extends View {
     s.wordsOut.addAll(page.words);
     page.marks.clear();
     page.words.clear();
+    seenAll = false;
     done(s);
     render();
   }
@@ -318,6 +375,7 @@ final class Leaf extends View {
   private int kind;
 
   private void begin(float x, float y, float force) {
+    now();
     int tool = a.tool;
     kind = tool == MARK ? Page.MARKER : a.kind;
     color = tool == MARK ? a.markColor : a.color;
@@ -625,11 +683,21 @@ final class Leaf extends View {
 
   // ---- Typed words ---------------------------------------------------------------------------------------------------------
 
+  /** How each text falls in its lines: worked out once, and not each time the page is drawn. */
+  private final Map<Page.Words, StaticLayout> laid = new IdentityHashMap<>();
+
   private StaticLayout layout(Page.Words w) {
-    type.setTypeface(Ink.text(a));
-    type.setTextSize(w.size);
-    type.setColor(Paper.seen(w.color, page.tint));
-    return new StaticLayout(w.text, type, Math.max(20, Math.round(w.w)), Layout.Alignment.ALIGN_NORMAL, 1.12f, 0, false);
+    StaticLayout l = laid.get(w);
+    int color = Paper.seen(w.color, page.tint), wide = Math.max(20, Math.round(w.w));
+    if (l != null && l.getPaint().getColor() == color && l.getPaint().getTextSize() == w.size && l.getWidth() == wide && w.text.contentEquals(l.getText())) return l;
+    TextPaint t = new TextPaint(type);
+    t.setTypeface(Ink.text(a));
+    t.setTextSize(w.size);
+    t.setColor(color);
+    l = new StaticLayout(w.text, t, wide, Layout.Alignment.ALIGN_NORMAL, 1.12f, 0, false);
+    if (laid.size() > 200) laid.clear();
+    laid.put(w, l);
+    return l;
   }
 
   Page.Words at(float x, float y) {
@@ -747,10 +815,46 @@ final class Leaf extends View {
 
   private boolean moving;
   private float wasScale, wasX, wasY;
+  /** The whole page, small: it shows in the place of what was out of the screen, while two fingers bring it in. */
+  private Bitmap whole;
+  private boolean seenAll;
+
+  /** What is on the screen now goes into the small picture of the page. */
+  private void remember() {
+    boolean all = ox >= -1 && oy >= -1 && ox + Page.W * scale <= getWidth() + 1 && oy + Page.H * scale <= getHeight() + 1;
+    if (!all && !seenAll) return;
+    try {
+      int w = Math.max(1, Math.round(Page.W * least() / 2)), h = Math.max(1, Math.round(Page.H * least() / 2));
+      if (whole == null || whole.getWidth() != w || whole.getHeight() != h) {
+        whole = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+        if (!all) {
+          seenAll = false;
+          return;
+        }
+      }
+      Canvas c = new Canvas(whole);
+      float f = w / (float) Page.W / scale;
+      c.scale(f, f);
+      c.translate(-ox, -oy);
+      c.clipRect(0, 0, getWidth(), getHeight());
+      for (int i = 0; i < bands.length; i++) c.drawBitmap(bands[i], 0, i * BAND, plain);
+      seenAll = true;
+    } catch (OutOfMemoryError e) {
+      whole = null;
+      seenAll = false;
+    }
+  }
 
   protected void onDraw(Canvas c) {
     if (moving) {
       c.drawColor(0xff0b1118);
+      if (seenAll && whole != null) {
+        c.save();
+        c.translate(ox, oy);
+        c.scale(Page.W * scale / whole.getWidth(), Page.H * scale / whole.getHeight());
+        c.drawBitmap(whole, 0, 0, plain);
+        c.restore();
+      }
       float f = scale / wasScale;
       c.save();
       c.translate(ox - wasX * f, oy - wasY * f);
@@ -960,14 +1064,33 @@ final class Leaf extends View {
     invalidate();
   }
 
-  private void grip(MotionEvent e, int i, int j) {
+  private void grip(float ax, float ay, float bx, float by) {
+    // Taken again before it was all painted: what shows is still the page of before, moved.
+    removeCallbacks(some);
+    late = null;
+    if (!moving) {
+      remember();
+      wasScale = scale;
+      wasX = ox;
+      wasY = oy;
+    }
     moving = true;
-    wasScale = startScale = scale;
-    wasX = startOx = ox;
-    wasY = startOy = oy;
-    firstX = lastX = midX = (e.getX(i) + e.getX(j)) / 2;
-    midY = (e.getY(i) + e.getY(j)) / 2;
-    dist = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
+    startScale = scale;
+    startOx = ox;
+    startOy = oy;
+    firstX = lastX = midX = (ax + bx) / 2;
+    midY = (ay + by) / 2;
+    dist = Math.max(1, len(bx - ax, by - ay));
+  }
+
+  /** The two fingers only touched it: it is as it was, and there is nothing to paint again. */
+  private void back() {
+    scale = startScale;
+    ox = startOx;
+    oy = startOy;
+    if (stale) soon();
+    else moving = false;
+    invalidate();
   }
 
   private void pinch(MotionEvent e, int i, int j) {
@@ -982,11 +1105,12 @@ final class Leaf extends View {
   }
 
   private void settle() {
-    if (!moving) return;
-    moving = false;
+    if (!moving || late != null) return;
     if (Math.abs(scale / usualScale() - 1) < .06f) scale = usualScale();
     hold();
-    render();
+    if (!stale && scale == wasScale && ox == wasX && oy == wasY) moving = false;
+    else soon();
+    invalidate();
   }
 
   private void motion(MotionEvent e, int i) {
@@ -1083,8 +1207,12 @@ final class Leaf extends View {
       return !touch.guard || pulling != 0;
     }
 
-    public void grip(MotionEvent e, int i, int j) {
-      Leaf.this.grip(e, i, j);
+    public void grip(float ax, float ay, float bx, float by) {
+      Leaf.this.grip(ax, ay, bx, by);
+    }
+
+    public void back() {
+      Leaf.this.back();
     }
 
     public void pinch(MotionEvent e, int i, int j) {
@@ -1099,11 +1227,8 @@ final class Leaf extends View {
       }
       // Two fingers to the side: another page.
       int by = lastX < firstX ? 1 : -1;
-      moving = false;
-      scale = startScale;
-      ox = startOx;
-      oy = startOy;
-      if (!a.turn(by)) render();
+      back();
+      a.turn(by);
     }
 
     public void tap(int fingers) {

@@ -35,6 +35,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     String ask = line("/data/local/tmp/idioma");
     SharedPreferences p = c.getSharedPreferences("lingua", 0);
     if (!"como veio".equals(ask) && !p.contains("qual")) p.edit().putString("qual", ask == null ? "pt" : ask).commit();
+    // Para medir o app desde o primeiro instante.
+    if (new java.io.File("/data/local/tmp/partida").exists()) {
+      work = new Work();
+      work.begin();
+    }
     super.attachBaseContext(c);
   }
 
@@ -90,6 +95,12 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             setResultData(sheet());
           }
         });
+    // Por onde a folha andou enquanto o último filme de toques corria: um ponto para cada quadro da tela.
+    hear("duo.rastro", new Ear() {
+          void hear(Intent i) {
+            setResultData(trail.toString());
+          }
+        });
     hear("duo.textos", new Ear() {
           void hear(Intent i) {
             StringBuilder s = new StringBuilder();
@@ -110,6 +121,13 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     if (!apart) hear("duo.vigia", new Ear() {
           void hear(Intent i) {
             ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "duo:ensaio").acquire(180000);
+          }
+        });
+    hear("duo.trabalho", new Ear() {
+          void hear(Intent i) {
+            if (work != null) setResultData(work.end());
+            work = i.getBooleanExtra("mede", false) ? new Work() : null;
+            if (work != null) work.begin();
           }
         });
     hear("duo.trava", new Ear() {
@@ -188,26 +206,81 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     }
   }
 
-  /** Como está a folha de desenho, ou a página de escrever, que está na tela. */
-  private String sheet() {
-    StringBuilder s = new StringBuilder();
-    for (String name : new String[] {"slate", "leaf"})
+  private static Object get(Object o, String name) throws Exception {
+    java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+    f.setAccessible(true);
+    return f.get(o);
+  }
+
+  /** A folha de desenho, a página de escrever ou a da HQ: a que está na tela. */
+  private Object paper() {
+    for (String name : new String[] {"slate", "leaf", "reader"})
       try {
-        java.lang.reflect.Field f = now.getClass().getDeclaredField(name);
-        f.setAccessible(true);
-        Object it = f.get(now);
-        for (String n : new String[] {"zoom", "turn", "scale", "ox", "oy"})
-          try {
-            java.lang.reflect.Field g = it.getClass().getDeclaredField(n);
-            g.setAccessible(true);
-            s.append(n).append('=').append(g.getFloat(it)).append(';');
-          } catch (NoSuchFieldException e) {
-            continue;
-          }
+        Object it = get(now, name);
+        if (it != null) return name.equals("reader") ? get(it, "paper") : it;
       } catch (Exception e) {
         continue;
       }
+    return null;
+  }
+
+  private static void put(StringBuilder s, Object it, String... names) {
+    for (String n : names)
+      try {
+        float v = ((Number) get(it, n)).floatValue();
+        s.append(n).append('=').append(v).append(';');
+      } catch (Exception e) {
+        continue;
+      }
+  }
+
+  /** Como ela está. */
+  private String sheet() {
+    StringBuilder s = new StringBuilder();
+    Object it = paper();
+    if (it == null) return "";
+    put(s, it, "zoom", "turn", "scale", "ox", "oy", "z", "base", "cx", "cy", "slide");
+    try {
+      // A página da HQ: o tamanho da figura, e se tudo o que se vê dela já está nítido.
+      Object leaf = get(it, "leaf"), pic = get(leaf, "pic");
+      int w = ((android.graphics.Bitmap) pic).getWidth(), h = ((android.graphics.Bitmap) pic).getHeight();
+      s.append("w=").append(w).append(";h=").append(h).append(';');
+      put(s, leaf, "first", "span");
+      s.append("inteira=").append(get(leaf, "plates") != null ? 1 : 0).append(';');
+      Object m = get(it, "mosaic");
+      java.lang.reflect.Method f = m.getClass().getDeclaredMethod("whole", leaf.getClass(), float.class);
+      f.setAccessible(true);
+      s.append("nitida=").append((Boolean) f.invoke(m, leaf, w * ((Number) get(it, "z")).floatValue()) ? 1 : 0).append(';');
+    } catch (Exception e) {
+      return s.toString();
+    }
     return s.toString();
+  }
+
+  private final StringBuilder trail = new StringBuilder();
+
+  /** A cada quadro, até este momento: quantos milissegundos depois do começo, e onde está a folha. */
+  private void follow(final long start, final long until) {
+    trail.setLength(0);
+    Choreographer.getInstance()
+        .postFrameCallback(
+            new Choreographer.FrameCallback() {
+              public void doFrame(long nanos) {
+                long t = SystemClock.uptimeMillis();
+                Object it = paper();
+                if (it != null) {
+                  trail.append(t - start).append(':');
+                  for (String n : new String[] {"z", "cx", "cy", "slide", "zoom", "turn", "ox", "oy"})
+                    try {
+                      trail.append(((Number) get(it, n)).floatValue()).append(',');
+                    } catch (Exception e) {
+                      trail.append("-,");
+                    }
+                  trail.append(' ');
+                }
+                if (t < until) Choreographer.getInstance().postFrameCallback(this);
+              }
+            });
   }
 
   /** As folhas em que se escreve uma senha não deixam tirar foto; no ensaio, as fotos são o que se confere. */
@@ -230,6 +303,78 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       android.util.Log.w("duo", "sem foto desta folha", e);
     }
   }
+
+  /** Quanto a linha principal trabalha de verdade, quadro a quadro, e em que parte do app: o que fazer primeiro para ele ficar mais rápido. */
+  private final class Work extends Thread implements Choreographer.FrameCallback {
+    private final Thread main = Looper.getMainLooper().getThread();
+    private final java.util.Map<String, Integer> where = new java.util.HashMap<>();
+    private final java.util.List<float[]> frames = new java.util.ArrayList<>();
+    private volatile boolean on = true;
+    private long cpu, at;
+    private int seen, idle, chip;
+
+    void begin() {
+      cpu = android.os.Debug.threadCpuTimeNanos();
+      at = System.nanoTime();
+      Choreographer.getInstance().postFrameCallback(this);
+      setPriority(MAX_PRIORITY);
+      start();
+    }
+
+    public void doFrame(long nanos) {
+      long c = android.os.Debug.threadCpuTimeNanos(), t = System.nanoTime();
+      frames.add(new float[] {(c - cpu) / 1e6f, (t - at) / 1e6f});
+      cpu = c;
+      at = t;
+      if (on) Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    public void run() {
+      while (on) {
+        SystemClock.sleep(2);
+        StackTraceElement[] s = main.getStackTrace();
+        if (s.length == 0) continue;
+        seen++;
+        if (s[0].getMethodName().equals("nativePollOnce")) {
+          idle++;
+          continue;
+        }
+        StringBuilder k = new StringBuilder();
+        int n = 0;
+        for (StackTraceElement e : s)
+          if (e.getClassName().startsWith("os.cloudpanels.") && !e.getClassName().contains("App$Work") && n++ < 3) k.append(n > 1 ? " < " : "").append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+        String top = s[0].getClassName().replaceAll(".*\\.", "") + "." + s[0].getMethodName();
+        // O chip gráfico deste computador é de mentira, e o tempo dele não diz nada do tablet.
+        if (s[0].getClassName().startsWith("com.google.android.gles_jni") || s[0].getClassName().endsWith(".GLES20Canvas") && s[0].getMethodName().matches("nFinish|nDrawDisplayList|nPrepare.*|nFlush.*|nCallDrawGL.*|nInvokeFunctors|nBuildTextureLayers|nInit.*")) {
+          chip++;
+          continue;
+        }
+        String key = n == 0 ? "android: " + (s.length > 1 ? s[1].getClassName().replaceAll(".*\\.", "") + "." + s[1].getMethodName() + " > " : "") + top : k + (s[0].getClassName().startsWith("os.cloudpanels.") ? "" : " > " + top);
+        Integer c = where.get(key);
+        where.put(key, c == null ? 1 : c + 1);
+      }
+    }
+
+    String end() {
+      on = false;
+      float all = 0, worst = 0;
+      int slow = 0, busy = 0;
+      for (float[] f : frames) {
+        all += f[0];
+        worst = Math.max(worst, f[0]);
+        if (f[0] > 1) busy++;
+        if (f[1] > 25) slow++;
+      }
+      java.util.List<String> keys = new java.util.ArrayList<>(where.keySet());
+      java.util.Collections.sort(keys, (x, y) -> where.get(y) - where.get(x));
+      StringBuilder s = new StringBuilder();
+      s.append(String.format(java.util.Locale.ROOT, "quadros=%d;trabalho=%.0f;com=%d;pior=%.1f;lentos=%d;vezes=%d;chip=%d", frames.size(), all, busy, worst, slow, Math.max(1, seen - idle - chip), chip));
+      for (int i = 0; i < Math.min(16, keys.size()); i++) s.append("|").append(where.get(keys.get(i))).append(' ').append(keys.get(i));
+      return s.toString().replace('"', '\'');
+    }
+  }
+
+  private Work work;
 
   /** A tela sem responder de propósito, para ver se o app anota. */
   private static void travada(long ms) {
@@ -354,6 +499,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     if (top != null) top.getLocationOnScreen(at);
     final Handler h = new Handler();
     final long start = SystemClock.uptimeMillis() + 30;
+    follow(start, start + Integer.parseInt(film.substring(film.lastIndexOf(';') + 1).split(",")[0]) + 700);
     for (final String step : film.split(";")) {
       String[] f = step.split(",");
       final int ms = Integer.parseInt(f[0]), index = Integer.parseInt(f[2]);

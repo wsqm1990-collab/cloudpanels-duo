@@ -16,7 +16,7 @@ import org.json.*;
 import os.cloudpanels.cloude.*;
 
 /** Where one reads: the library, and the comic that is open. */
-public final class Home extends Activity {
+public final class Home extends Activity implements Light.Own {
   SharedPreferences p;
   Kit k;
   Places places;
@@ -110,6 +110,13 @@ public final class Home extends Activity {
     hall.show();
     if ("ia".equals(to)) hall.go(Hall.ASSISTANT);
     lib.load("pastas".equals(to) ? links::folders : "mega".equals(to) ? links.mine::go : null);
+  }
+
+  /** With a comic open, the page has the warm light in its own colours. */
+  public boolean warms() {
+    if (reader == null) return false;
+    reader.appearance();
+    return true;
   }
 
   public void onTrimMemory(int level) {

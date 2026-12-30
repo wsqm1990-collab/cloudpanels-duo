@@ -22,6 +22,13 @@ double pace_now(void) {
   return (double) t.tv_sec + (double) t.tv_nsec / 1e9;
 }
 
+/* How much of the processor this thread has had until now, in seconds. */
+static double worked(void) {
+  struct timespec t;
+  if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return 0;
+  return (double) t.tv_sec + (double) t.tv_nsec / 1e9;
+}
+
 static void rest(double s) {
   if (s <= 0) return;
   struct timespec t = {(time_t) s, (long) ((s - (double) (time_t) s) * 1e9)};
@@ -34,7 +41,9 @@ void pace_start(double hz, int rate, int burst, int rewind) {
   locked = fps * screen > .975 && fps * screen < 1.025;
   period = locked ? screen : 1 / fps;
   /* Led by the screen, the game runs a hair faster or slower than in the console, and the sound goes along. */
-  mix_start(facts.rate * (locked ? 1 / (fps * screen) : 1), rate, burst * 2 + rate / 40 + 256);
+  /* What comes from a disc is heavier, and may be late for longer: more of the sound is ready ahead. */
+  int disc, late = host_discs(&disc) > 0 ? 20 : 40;
+  mix_start(facts.rate * (locked ? 1 / (fps * screen) : 1), rate, burst * 2 + rate / late + 256);
   skipped = frame = hold = backwards = 0;
   took = cost = 0;
   each = period;
@@ -85,8 +94,18 @@ static void rewind_(void) {
   host_run(1);
 }
 
+static void stood(double out, double ran, double busy, double shown) {
+  double all = out + ran + shown;
+  if (all < .1 || all > 5) return;
+  int k = out > ran && out > shown ? 3 : shown > ran ? 2 : busy > ran * .6 ? 0 : 1, ms = (int) (all * 1000);
+  meter.stuck[k]++;
+  if (ms <= meter.longest) return;
+  meter.longest = ms;
+  meter.whose = k;
+}
+
 int pace_step(int speed, int back, int (*show)(void)) {
-  double t0 = pace_now(), late = t0 - due;
+  double t0 = pace_now(), late = t0 - due, had = worked();
   unsigned seen = picture_no;
   int draw = 1, n = speed < 1 ? 1 : speed;
   if (back && moment) rewind_();
@@ -107,13 +126,16 @@ int pace_step(int speed, int back, int (*show)(void)) {
       remember();
     }
   }
-  took += ((pace_now() - t0) / n - took) * .05;
+  double t1 = pace_now();
+  had = worked() - had;
+  took += ((t1 - t0) / n - took) * .05;
   if (!draw) meter.missed++;
   else if (show()) meter.shown++;
   else rest(period * .5); /* nobody is looking */
   meter.played += n;
 
   double t = pace_now(), off = t - (due += period);
+  if (before > 0 && n == 1 && !back) stood(t0 - before, t1 - t0, had, t - t1);
   if (n > 1 || back) {
     due = t;
     if (before > 0 && t - before < period * .8) rest(period * .9 - (t - before));

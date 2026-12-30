@@ -20,6 +20,14 @@ for v in "brisa vfpv3-d16" "brisaneon neon"; do
   time "$Q" -cpu cortex-a9 "$T/som"
   time "$Q" -cpu cortex-a9 "$T/chave"
 done
+# As páginas das HQs: o que sai no processador do tablet é o mesmo que sai no computador, ponto por ponto.
+echo "== folha (neon)"
+CPU="-marm -mfloat-abi=softfp -mfpu=neon" bash plate/fontes.sh "$NDK/clang --target=armv7a-linux-androideabi29" "$T/folha" ../tests/folha/folha.c -static
+bash plate/fontes.sh gcc "$T/folha-pc" ../tests/folha/folha.c
+"$T/folha-pc" tests/folha 300 > "$T/pc.txt"
+time "$Q" -cpu cortex-a9 "$T/folha" tests/folha 300 > "$T/arm.txt" || { cat "$T/arm.txt"; exit 1; }
+tail -2 "$T/arm.txt"
+diff "$T/pc.txt" "$T/arm.txt" && echo "iguais no computador e no tablet"
 # A versão para processadores sem NEON não pode ter nenhuma instrução dele: lá ela pararia o app. O programa
 # solto não serve para conferir, porque o resto dele, que vem do NDK, usa NEON.
 SO=out-motor/armeabi-v7a/libbrisa.so
