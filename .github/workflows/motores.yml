@@ -14,12 +14,15 @@ defaults:
 jobs:
   motores:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Montar
+        env:
+          PEDIDO: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p test-out
+          export SO_MOTOR="$(sed -n -E 's/.*\[so ([a-z0-9]+)\].*/\1/p' <<< "$PEDIDO" | head -1)"; echo "só este motor: ${SO_MOTOR:-(todos)}"
           { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1
           { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > test-out/apt.log 2>&1
           time bash motores/monta.sh 2>&1 | tee test-out/montar.log

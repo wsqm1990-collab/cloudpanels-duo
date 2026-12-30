@@ -2890,8 +2890,8 @@ Begins again	Começa de novo
 Controller: stick on the left; on the right,	Controle: analógico à esquerda; à direita,
 Where do your thumbs rest?	Onde os seus polegares descansam?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Segure o tablet do jeito que você joga, em pé ou deitado, e toque onde cada polegar cai. Os botões se arrumam em volta deles. É uma vez só.
-New: drawn buttons, and you choose how to walk	Novo: botões desenhados, e você escolhe como andar
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Os botões feitos para cada jogo agora são desenhos coloridos. E para andar você escolhe em cada jogo: o direcional, o analógico parado no lugar, ou os dois. No PlayStation ele é de verdade: empurre pouco para ir devagar.
+New: you choose how to walk	Novo: você escolhe como andar
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	Em cada jogo você escolhe como andar: com o direcional, com o analógico, que fica parado no lugar, ou com os dois. No PlayStation o analógico é de verdade: empurre pouco para ir devagar, e até o fim para correr.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe como andar, com o direcional, o analógico ou os dois, e o lugar de cada botão.
 To walk	Para andar
 Both	Os dois
@@ -2917,3 +2917,145 @@ The ship shoots by itself: you only aim it, with the left thumb.	A nave atira so
 Left and right choose the pair of powers.	Esquerda e direita escolhem a dupla de poderes.
 Flies to where you point	Dispara para onde você aponta
 Push the numbers to one side: two that are the same become one.	Empurre os números para um lado: dois iguais viram um só.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Em Controle, escolha o direcional, o analógico ou os dois, neste jogo ou em todos. Num jogo de PlayStation feito para o analógico, empurrar pouco é ir devagar.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	O Android fechou o jogo para ter mais memória para outra coisa. Ele continua de onde foi guardado pela última vez.
+The last time: {0}	Na última vez: {0}
+How it is going	Como está indo
+{0}% of the speed of the console, {1} pictures a second.	{0}% da velocidade do videogame, {1} imagens por segundo.
+It never stood still.	Não engasgou nenhuma vez.
+the game had too much to do	o jogo tinha coisa demais para fazer
+it was waiting for the disc, or for another program	esperava o disco, ou outro programa
+it was waiting for the screen	esperava a tela
+it was being saved	o jogo estava sendo guardado
+It stood still once, for {0} s: {1}.	Engasgou uma vez, por {0} s: {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Engasgou {0} vezes. A mais longa, por {1} s: {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Este é o modo seguro: mais lento, mas firme. Na próxima vez ele abre do jeito normal.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Este jogo é pesado para o tablet: o som e a imagem ficaram mais leves, para ele correr melhor. Está no menu, em Velocidade.
+New: everything goes with your finger	Novo: tudo vai junto com o seu dedo
+The page and the drawing go with the fingers	A página e o desenho vão junto com os dedos
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Quadrinhos: a página vai junto com o dedo, desliza quando você solta e está sempre com as cores certas.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Desenho: com dois dedos, a folha aproxima, anda e gira na mesma hora.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: o jogo tem o tablet inteiro só para ele, e o resto espera enquanto você joga.
+Open the comics	Abrir os quadrinhos
+What does {0} do?	O que o {0} faz?
+Choose its drawing. Then drag it to where you want it.	Escolha o desenho dele. Depois, arraste para onde quiser.
+Mine	Meus
+Only the letter	Só a letra
+A drawing of mine	Um desenho meu
+Mine~2	Meu
+The paper around it is cut out, and it gets a white edge, as a sticker.	O papel em volta é recortado, e ele ganha uma borda branca, como uma figurinha.
+One that I made in Draw	Um que eu fiz em Desenhar
+Delete this drawing?	Apagar este desenho?
+The buttons that have it go back to their letters.	Os botões que têm esse desenho voltam a ter a letra.
+One moment…	Um momento…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Ainda não há nenhum desenho. Faça um em Desenhar, sem nada em volta, e volte aqui.
+Tap the one that goes on the button.	Toque no que vai para o botão.
+This picture does not open.	Esta imagem não abre.
+There is nothing in this picture to cut out.	Não há nada nesta imagem para recortar.
+Name and color	Nome e cor
+Up to {0} letters	Até {0} letras
+The color of the game	A cor do jogo
+New button	Novo botão
+Only the places and the sizes	Só os lugares e os tamanhos
+Also the drawings that I chose	Também os desenhos que eu escolhi
+Tap a button of the game	Toque num botão do jogo
+Change my controller	Mudar o meu controle
+Make my own controller	Montar o meu controle
+You choose the drawing, the place and the size of each button.	Você escolhe o desenho, o lugar e o tamanho de cada botão.
+Fighting	Luta
+Punch	Soco
+Kick	Chute
+Uppercut	Gancho
+Hit behind	Golpe atrás
+Grab	Agarrar
+Throw	Arremessar
+Block	Defender
+Counter	Contra-ataque
+Weapons	Armas
+Sword	Espada
+Knife	Faca
+Axe	Machado
+Hammer	Martelo
+Spear	Lança
+Whip	Chicote
+Bow	Arco
+Shuriken	Shuriken
+Gun	Arma
+Aim	Mirar
+Reload	Recarregar
+Bomb	Bomba
+Beam	Rajada
+Charge	Concentrar
+Body	Corpo
+High jump	Pulo alto
+Roll	Rolar
+Crouch	Abaixar
+Climb	Escalar
+Swim	Nadar
+Teleport	Teleporte
+Talk and use	Falar e usar
+Talk	Falar
+Pick up	Pegar
+Enter	Entrar
+Exit	Sair
+Unlock	Destrancar
+Confirm	Confirmar
+Map	Mapa
+Bag	Mochila
+Party	Grupo
+Look~2	Olhar
+Look up	Olhar acima
+Camera	Câmera
+Music~2	Música
+Dig	Cavar
+Build	Construir
+Sleep	Dormir
+Pet	Bicho
+Magic and items	Magia e itens
+Fire	Fogo
+Ice	Gelo
+Lightning	Raio
+Water	Água
+Heal	Curar
+Life	Vida
+Potion	Poção
+Coin	Moeda
+Star	Estrela
+Machines	Máquinas
+Accelerate	Acelerar
+Brake	Frear
+Nitro	Nitro
+Gear up	Marcha acima
+Gear down	Marcha abaixo
+Horn	Buzina
+Car	Carro
+Steering	Volante
+Plane	Avião
+Ball	Bola
+Pass	Passe
+Kick the ball	Chutar
+Tackle	Carrinho
+Racket	Raquete
+Arrows	Setas
+Turn left	Girar esquerda
+Turn right	Girar direita
+Drop	Largar
+New: a controller that you make	Novo: um controle montado por você
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Em cada jogo, toque num botão e escolha o desenho dele: um soco para o A que bate, alguém pulando para o B. Depois, arraste para onde quiser e aumente com dois dedos.
+A drawing that you made in Draw can be a button too.	Um desenho que você fez em Desenhar também pode virar um botão.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Toque num botão do jogo e escolha o que ele faz ali: um soco, um pulo, uma espada.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Arraste para onde o seu polegar alcança melhor. Com dois dedos, ele cresce ou diminui.
+3.  It is only for this game, and you can come back here and change it.	3.  Vale só para este jogo, e você pode voltar aqui e mudar quando quiser.
+With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.	Com o tablet em pé os desenhos são os mesmos, e os lugares são outros. Vire e arrume também.
+With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too.	Com o tablet deitado os desenhos são os mesmos, e os lugares são outros. Vire e arrume também.
+Flying kick	Voadora
+Leg sweep	Rasteira
+Knee strike	Joelhada
+Headbutt	Cabeçada
+Spin attack	Giratória
+Charge at	Investida
+Combo	Combo
+Ride	Montar
+Use	Usar
+Summon	Invocar
+Toss	Lançar

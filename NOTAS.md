@@ -1,6 +1,44 @@
-**CLOUDE OS 0.17.0: direcional, analógico ou os dois, e botões desenhados**
+**CLOUDE OS 0.19.1: um controle montado por você**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a tela de bloqueio continuam.
+
+**Cada botão do jogo com o desenho que você quiser**
+- Abra um jogo e toque em **Menu → Controle → Montar o meu controle**. Toque num botão, o **A** por exemplo, e escolha **o que ele faz naquele jogo**: um soco, um pulo, uma espada. São 105 desenhos, separados por assunto: luta, armas, corpo, magia, carro, bola e outros.
+- **Arraste** para onde quiser e **aumente ou diminua com dois dedos**, em qualquer lugar da tela: vale para o último botão em que você tocou. Enquanto você monta, um rótulo mostra qual é o botão de verdade: A, B, L1.
+- **Nome e cor** de cada um, se quiser. E **Novo botão** faz um que aperta vários de uma vez, ou em sequência, também com o desenho que você escolher.
+- **Um desenho seu vira botão**: em **Meus → Um desenho meu**, pegue um que você fez em Desenhar ou uma imagem do tablet. O app recorta o papel em volta e põe uma beirada branca, como uma figurinha.
+- Vale só para aquele jogo, com um lugar para cada botão em pé e outro deitado. **Como veio** desfaz só os lugares, ou também os desenhos.
+- Serve por cima de qualquer controle: o do videogame, o que veio pronto nos jogos livres e o que a IA fez.
+
+**Os desenhos dos botões foram refeitos**
+- Em vez de um símbolo branco, cada um é uma ilustração colorida, em estilo de quadrinho. Vale também para os controles que a IA já fez. Nenhum botão muda de lugar.
+
+**Tudo vai junto com o seu dedo, desde a 0.18.0**
+
+**Quadrinhos**
+- **A cor está sempre certa.** O Android 4.4 abria algumas páginas em preto e branco ou com as cores trocadas quando elas eram aproximadas. Agora quem abre as páginas é o próprio app.
+- **A página vai junto com o dedo**, sem ficar para trás, e **desliza** quando você solta em movimento. Um toque a segura.
+- Aproximada ou da largura da tela, ao chegar ao fim basta continuar puxando: a próxima página vem de baixo. No começo, puxar para baixo traz o fim da anterior.
+- A pinça segue os dois dedos desde o primeiro instante, e quando um sai, o outro continua levando a página.
+- As letras ficam nítidas de longe e de perto.
+
+**PlayStation**
+- Um jogo podia abrir usando um processador só, quando o tablet estava com o segundo desligado para poupar bateria. Agora são sempre os dois.
+- Enquanto você joga, **o resto espera**: o que vem do MEGA, os arquivos sendo abertos e a busca de capas. Antes, a busca de capas podia continuar por trás do jogo.
+- Se um jogo ficar lento por mais de cinco segundos, o app o deixa mais leve sozinho e avisa. O caminho para mudar é **Menu → Velocidade**.
+- Em **Menu → Velocidade** há uma parte nova, **Como está indo**: se o jogo está na velocidade certa, quantas vezes engasgou e **por quê** (o jogo é pesado, o cartão demorou, a tela, o jogo sendo guardado).
+- Quando o Android fecha um jogo para ter memória, o app diz isso e continua do mesmo ponto, em vez de propor o modo seguro.
+
+**Desenhar e escrever**
+- **Aproximar, mover e girar com dois dedos começa na hora**, a partir de onde os dedos encostaram. Antes a folha esperava ter certeza de que não era um toque. Se era só um toque, ela volta ao lugar.
+- Parou os dedos, a folha fica nítida sem você soltar.
+- Nos cadernos, a página aparece inteira enquanto é movida, e volta a ficar nítida sem travar a caneta.
+
+**No resto do sistema**
+- A luz quente não pinta mais a tela duas vezes enquanto você lê ou desenha.
+- A estante de jogos rola sem procurar arquivos no cartão a cada cartucho.
+
+**Direcional, analógico ou os dois, desde a 0.17.0**
 
 **Para andar, você escolhe em cada jogo**
 - Em **Menu → Controle → Para andar**: **Direcional**, a cruz de sempre; **Analógico**; ou **Os dois**, como no controle do PlayStation. Vale para os botões do videogame e para os flutuantes, em pé e deitado.
@@ -12,9 +50,6 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos, jogos e a t
 - Nos jogos feitos para ele, liga sozinho: **pouco anda devagar, tudo corre**. O direcional continua ao lado, para os menus e para quem prefere.
 - Alguns jogos só ouvem o analógico depois do botão ANALOG do controle. Ele está em **Menu → Controle → Ligar o analógico**, e fica guardado naquele jogo.
 - As duas alavancas de um **controle Bluetooth** também funcionam nesses jogos, e os botões L3 e R3.
-
-**Botões desenhados**
-- Os 94 desenhos dos botões flutuantes foram refeitos: em vez de um símbolo branco, uma **ilustração colorida, em estilo de quadrinho**, que mostra a ação. O soco é um punho que acerta, a espada é de aço, a porta se abre.
 
 **Botões feitos para cada jogo, desde a 0.16.0**
 

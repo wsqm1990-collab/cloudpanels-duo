@@ -9,6 +9,7 @@ import java.net.SocketTimeoutException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import org.json.*;
+import os.cloudpanels.cloude.Calm;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.duo.lite.R;
 
@@ -638,6 +639,7 @@ public final class Saver extends Service {
             j.done += n;
             tell(false);
             for (int i = 0; reading.get() > 0 && i < 40; i++) SystemClock.sleep(50);
+            Calm.rest(this, () -> wanted(j));
           });
       ArchiveIndex.check(out.length() == size);
       out.getFD().sync();

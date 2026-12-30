@@ -17,6 +17,10 @@ public class SharedPreferences {
     return m.containsKey(k) ? (Boolean) m.get(k) : d;
   }
 
+  public boolean contains(String k) {
+    return m.containsKey(k);
+  }
+
   public Map<String, ?> getAll() {
     return m;
   }

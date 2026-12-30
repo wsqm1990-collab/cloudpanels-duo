@@ -594,6 +594,7 @@ public final class Arcade extends Activity {
     private final RectF r = new RectF();
     private Game g;
     private Bitmap b;
+    private Shader wood;
     private boolean first, last, down;
     private float leaves;
 
@@ -641,18 +642,18 @@ public final class Arcade extends Activity {
         if (mine != g) return;
         b = x;
         invalidate();
-      });
-      if (!g.cover(Arcade.this).isFile() && !g.box(Arcade.this).isFile()) want(g);
+      }, () -> want(mine));
     }
 
     protected void onSizeChanged(int w, int h, int ow, int oh) {
+      wood = new LinearGradient(0, h - k.dp(12), 0, h, 0xff34465c, 0xff1a2533, Shader.TileMode.CLAMP);
       ask();
     }
 
     protected void onDraw(Canvas c) {
       float w = getWidth(), h = getHeight(), plank = k.dp(12), y = h - plank;
       // The plank goes from one side to the other of the row.
-      line.setShader(new LinearGradient(0, y, 0, h, 0xff34465c, 0xff1a2533, Shader.TileMode.CLAMP));
+      line.setShader(wood);
       line.setColor(0xff000000);
       r.set(first ? 0 : -20, y, last ? w : w + 20, h);
       c.save();
@@ -780,10 +781,10 @@ public final class Arcade extends Activity {
   private long before;
 
   void launch(Game g, boolean fresh) {
-    launch(g, fresh, g.falls >= 2);
+    launch(g, fresh, g.falls >= 2 ? Stage.CAREFUL : Stage.USUAL);
   }
 
-  private void launch(Game g, boolean fresh, boolean safe) {
+  private void launch(Game g, boolean fresh, int safe) {
     if (launching || isFinishing()) return;
     if (!playable()) {
       k.confirm(T.s("This device cannot run the games"), T.s("Its processor lacks what the engines need."), T.s("OK"), () -> {});
@@ -819,6 +820,14 @@ public final class Arcade extends Activity {
       main.post(() -> {
         if (isFinishing()) return;
         faces.hush();
+        if (painting != null) {
+          // It was not its fault: another day it is tried again.
+          p.edit().putInt("semcapa-" + painting, Math.max(0, p.getInt("semcapa-" + painting, 1) - 1)).apply();
+          painting = null;
+        }
+        main.removeCallbacks(late);
+        Painter.stop(this);
+        carts.light();
         open = g.id;
         // Already now: with the home button, this screen goes away together with the game, and hears nothing more of it.
         before = g.played;
@@ -896,7 +905,7 @@ public final class Arcade extends Activity {
       Game g = games.get(id);
       if (g == null) return;
       if (result != RESULT_OK || i == null) {
-        fell(g);
+        fell(g, Games.fell(this, g.played));
         return;
       }
       int why = i.getIntExtra(Stage.WHY, 0);
@@ -909,7 +918,7 @@ public final class Arcade extends Activity {
         g.chosen = true;
         faces.screen(g);
       }
-      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0));
+      if (i.hasExtra(Stage.SPEED)) Pace.heard(this, g.machine, i.getIntExtra(Stage.SPEED, 100), i.getIntExtra(Stage.SEEN, 0), i.getIntArrayExtra(Stage.STUCK));
       games.save();
       games.again();
       if (why == Stage.DARK) {
@@ -922,14 +931,21 @@ public final class Arcade extends Activity {
     });
   }
 
-  /** The engine closed without saying anything. */
-  private void fell(Game g) {
-    g.falls++;
+  /** It closed without saying anything. sure: the engine fell; otherwise it was Android that closed it, to have more memory, and the game has no fault. */
+  private void fell(Game g, boolean sure) {
+    if (sure) g.falls++;
     games.save();
     Kit.Sheet s = k.sheet(T.s("The game closed by itself"));
+    if (!sure) {
+      s.say(T.s("Android closed it, to have more memory for something else. The game goes on from the last time that it was saved."));
+      s.go(T.s("Continue"), "play", Kit.MAIN, () -> launch(g, false));
+      s.go(T.s("Leave it"), null, Kit.GHOST, () -> {});
+      s.show();
+      return;
+    }
     s.say(T.s("Only the game closed: everything else is in its place, and so is what was saved. It may work another way."));
-    s.go(T.s("Try the safe way"), "play", Kit.MAIN, () -> launch(g, false, true));
-    s.go(T.s("Start over, without the last moment"), "again", Kit.SECOND, () -> launch(g, true, false));
+    s.go(T.s("Try the safe way"), "play", Kit.MAIN, () -> launch(g, false, g.falls >= 2 ? Stage.SAFEST : Stage.CAREFUL));
+    s.go(T.s("Start over, without the last moment"), "again", Kit.SECOND, () -> launch(g, true, Stage.USUAL));
     s.go(T.s("Leave it"), null, Kit.GHOST, () -> {});
     s.show();
   }
@@ -947,7 +963,7 @@ public final class Arcade extends Activity {
     LinearLayout r = k.row();
     ImageView face = new ImageView(this);
     int fw = land ? 118 : 158, fh = land ? 92 : 124;
-    Bitmap now = carts.get(g, k.dp(fw), k.dp(fh), face::setImageBitmap);
+    Bitmap now = carts.get(g, k.dp(fw), k.dp(fh), face::setImageBitmap, null);
     if (now != null) face.setImageBitmap(now);
     k.add(r, face, fw, fh);
     k.gap(r, 18);
@@ -1192,6 +1208,7 @@ public final class Arcade extends Activity {
       much.setGravity(Gravity.RIGHT);
       k.add(r, much, 48, -2);
       k.put(s.body, r);
+      if (!x[3].isEmpty()) k.put(s.body, k.pad(k.text(T.s("The last time: {0}", x[3]), 13.5f, Ink.DIM), 0, 0, 0, 8));
     }
     s.go(T.s("OK"), null, Kit.MAIN, () -> {});
     s.show();

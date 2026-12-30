@@ -1,0 +1,26 @@
+diff --git a/jni/Android.mk b/jni/Android.mk
+index 4e6277e..4fcf1ff 100644
+--- a/jni/Android.mk
++++ b/jni/Android.mk
+@@ -6,6 +6,12 @@ CORE_DIR := $(ROOT_DIR)/src
+ # threads: in bionic's C library
+ HAVE_THREADS := 1
+ 
++# CLOUDE OS: no processador do tablet, o 68000 e o Z80 são os escritos direto na língua do ARM.
++ifeq ($(TARGET_ARCH_ABI),armeabi-v7a)
++  USE_CYCLONE := 1
++  USE_DRZ80 := 1
++endif
++
+ include $(ROOT_DIR)/Makefile.common
+ 
+ COREFLAGS := $(DEFS) $(COREDEFINES) $(CPUDEFS) $(SOUNDDEFS) $(ASMDEFS) $(DBGDEFS) -ffast-math -funroll-loops -DANDROID -DHAVE_ZLIB -DHAVE_COMPRESSION $(INCFLAGS)
+@@ -17,7 +23,7 @@ endif
+ 
+ include $(CLEAR_VARS)
+ LOCAL_MODULE    := retro
+-LOCAL_SRC_FILES := $(SOURCES_C)
++LOCAL_SRC_FILES := $(SOURCES_C) $(SOURCES_ASM) $(SOURCES_ASM_PP)
+ LOCAL_CFLAGS    := -std=gnu90 $(COREFLAGS) -fsigned-char
+ LOCAL_LDFLAGS   := -Wl,-version-script=$(ROOT_DIR)/link.T,-z,max-page-size=16384
+ LOCAL_SHORT_COMMANDS := true

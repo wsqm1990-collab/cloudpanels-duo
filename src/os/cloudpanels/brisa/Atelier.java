@@ -15,7 +15,7 @@ import os.cloudpanels.cloude.*;
 import os.cloudpanels.reader.Health;
 
 /** Where one draws: the sheet, and around it only what the hand needs. */
-public final class Atelier extends Table {
+public final class Atelier extends Table implements Light.Own {
   static final int BRUSH = 0, SMUDGE = 1, ERASER = 2;
   static final int PHOTO = 61, EXPORT = 62, FONT = 63, MIRROR = 64, TIP = 65;
   Work d;
@@ -285,12 +285,30 @@ public final class Atelier extends Table {
     FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     at.topMargin = k.dp(62);
     over.addView(chip, at);
+    gauge = k.strong("", 13.5f, Ink.TEXT);
+    gauge.setGravity(Gravity.CENTER);
+    gauge.setSingleLine();
+    gauge.setBackground(Ink.box(k.density, 0xf0172230, 18, 0xff2c3a4d));
+    gauge.setVisibility(View.GONE);
+    gauged = -1;
+    at = new FrameLayout.LayoutParams(k.dp(136), k.dp(36), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+    at.topMargin = k.dp(62);
+    over.addView(gauge, at);
     if (mirror != null) {
       if (mirror.getParent() != null) ((ViewGroup) mirror.getParent()).removeView(mirror);
       mirror.enter();
     }
     Light.warm(this);
     update();
+  }
+
+  /** The sheet moves with the fingers: it has the warm light in its own colours, and each thing over it in its own. */
+  public boolean warms() {
+    if (slate == null || over == null || slate.getParent() == null) return false;
+    slate.tint(Light.tint(this));
+    Light.small(over);
+    for (int i = 0; i < root.getChildCount(); i++) if (root.getChildAt(i) != slate && root.getChildAt(i) != over) Light.small(root.getChildAt(i));
+    return true;
   }
 
   final Fast fast = new Fast(this);
@@ -486,11 +504,25 @@ public final class Atelier extends Table {
     if (strip != null) strip.later();
   }
 
+  /** How near the sheet is, and how turned. Of a size that does not change: while two fingers move it, nothing else is put in its place again. */
+  private TextView gauge;
+  private int gauged = -1;
+  private final Runnable gone = () -> {
+    if (gauge != null) gauge.setVisibility(View.GONE);
+  };
+
   /** The sheet was moved or brought nearer. */
   void moved() {
-    if (over == null || slate == null || k == null) return;
-    String s = Math.round(slate.zoom * 100) + "%" + (Math.abs(slate.turn) >= .5f ? "   ·   " + Math.round(slate.turn) + "°" : "");
-    if (chip != null && quietUntil < SystemClock.uptimeMillis()) flash(s);
+    if (over == null || slate == null || gauge == null || hidden || quietUntil >= SystemClock.uptimeMillis()) return;
+    int z = Math.round(slate.zoom * 100), t = Math.abs(slate.turn) >= .5f ? Math.round(slate.turn) : 0;
+    if (z * 1000 + t != gauged) {
+      gauged = z * 1000 + t;
+      gauge.setText(z + "%" + (t != 0 ? "   ·   " + t + "°" : ""));
+    }
+    if (chip.getVisibility() != View.GONE) chip.setVisibility(View.GONE);
+    if (gauge.getVisibility() != View.VISIBLE) gauge.setVisibility(View.VISIBLE);
+    handler.removeCallbacks(gone);
+    handler.postDelayed(gone, 1100);
   }
 
   private long quietUntil;
@@ -501,6 +533,7 @@ public final class Atelier extends Table {
   /** A word at the top, for a moment. */
   void flash(String s) {
     if (chip == null || hidden) return;
+    gone.run();
     chip.setText(s);
     chip.setCompoundDrawables(null, null, null, null);
     chip.setClickable(false);
@@ -516,6 +549,7 @@ public final class Atelier extends Table {
 
   void hint(String s, String icon, Runnable r) {
     if (chip == null) return;
+    gone.run();
     handler.removeCallbacks(fade);
     if (s == null) {
       quietUntil = 0;

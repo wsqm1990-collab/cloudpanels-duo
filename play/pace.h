@@ -6,6 +6,9 @@ typedef struct {
   int played, shown, missed;        /* since the last look */
   int gap, moments;                 /* how often it is remembered, and how many are; -1: none are */
   int end;                          /* it went back as far as it goes */
+  /* The times that it stood still for a tenth of a second or more, by where the time went: the game itself had that much to do; it waited,
+     for the disc or for another program; the screen; and what the app does between two pictures, as keeping the game. */
+  int stuck[4], longest, whose;     /* the longest of them, in milliseconds, and of which kind it was */
 } Meter;
 
 extern Meter meter;

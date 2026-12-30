@@ -7,3 +7,4 @@ gambatte   libretro/gambatte-libretro    5ab5012179b54dd2f8c142f324d3e714c98ceca
 gpsp       libretro/gpsp                 a9e1acec23448689a594c3ef20c7100bea42ea55  GPL-2.0-or-later
 stella     libretro/stella2014-libretro  7d1361e407e63f29e52892655069e5fb4096e691  GPL-2.0-only
 pcsx       libretro/pcsx_rearmed         e18c57469424764a191275868fa292da5899cb42  GPL-2.0-or-later
+mame       libretro/mame2003-plus-libretro 335a96924c82bddc4767a7ba7742c5e79312a793 MAME 0.78 (não comercial)

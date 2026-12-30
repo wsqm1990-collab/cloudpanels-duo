@@ -152,6 +152,9 @@ public final class Engine {
 
   public static native void shrink(long doc, int layer, Bitmap out);
 
+  /** The whole of it, at half or at a quarter of its size: it is ready, and is only copied. */
+  public static native boolean glance(long doc, Bitmap out);
+
   public static native void some(long doc, int from, int to, int paper, Bitmap out);
 
   public static native void put(long doc, int layer, Bitmap b, int x, int y);

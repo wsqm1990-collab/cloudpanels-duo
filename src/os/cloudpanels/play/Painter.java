@@ -18,6 +18,13 @@ public final class Painter extends Service {
   /** Up to where it looks, and how often, in pictures of the game: about twenty seconds of it. */
   private static final int LAST = 1260, STEP = 42;
 
+  /** A game begins: the tablet is all for it. Whatever was being painted is painted another day. */
+  static void stop(Context c) {
+    c.stopService(new Intent(c, Painter.class));
+    List<android.app.ActivityManager.RunningAppProcessInfo> l = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses();
+    if (l != null) for (android.app.ActivityManager.RunningAppProcessInfo i : l) if (i.processName.endsWith(":capas")) Process.killProcess(i.pid);
+  }
+
   public IBinder onBind(Intent i) {
     return null;
   }
@@ -53,6 +60,9 @@ public final class Painter extends Service {
     Games.watch(this, m, engine);
     Map<String, String> o = new HashMap<>();
     m.prepare(o);
+    // All of it in this thread, that comes after everybody else.
+    for (String part : new String[] {"gpu_thread_rendering", "drc_thread", "spu_thread"}) if (m.disc()) o.put("pcsx_rearmed_" + part, "disabled");
+    if (m.disc()) o.put("pcsx_rearmed_cd_readahead", "0");
     for (Map.Entry<String, String> e : o.entrySet()) Engine.option(e.getKey(), e.getValue());
     File box = new File(getCacheDir(), "capa"), sys = new File(Game.root(this), "sistema");
     box.mkdirs();

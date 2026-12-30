@@ -301,6 +301,11 @@ public final class Games {
     return new File(Game.root(c), "queda.txt");
   }
 
+  /** Whether an engine fell since then, and not only that Android closed the game. */
+  static boolean fell(Context c, long since) {
+    return fell(c).lastModified() >= since - 2000;
+  }
+
   /** Whether games are coming from MEGA now. */
   public static boolean bringing() {
     return Carrier.on();

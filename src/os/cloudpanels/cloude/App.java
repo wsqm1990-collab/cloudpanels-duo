@@ -7,6 +7,8 @@ import android.content.Context;
 public class App extends Application {
   protected void attachBaseContext(Context c) {
     super.attachBaseContext(c);
+    // This thread is the one that draws and that hears the finger: it comes before whatever works where nobody sees.
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
     T.start(c);
   }
 }
