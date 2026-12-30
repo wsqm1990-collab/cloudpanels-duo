@@ -11,7 +11,8 @@ from tranca import comeco
 CADERNO = f'/data/data/{PKG}/files/toques.txt'
 # No Super Nintendo, em pé, na tela do Tab 3: no controle de verdade, e no do CLOUDE OS.
 S = CENAS['snes-pe']
-Y, B, A, X, L, R, START, DIR, CIMA = S['k0'], S['k1'], S['k2'], S['k3'], S['o0'], S['o1'], S['m1'], lado('snes-pe', 'dir'), lado('snes-pe', 'cima')
+Y, B, A, X, START, DIR, CIMA = S['k0'], S['k1'], S['k2'], S['k3'], S['m1'], lado('snes-pe', 'dir'), lado('snes-pe', 'cima')
+L, R = (129, 575), (471, 575)  # Os de cima são curvos: o meio deles é onde está a letra.
 
 
 def apaga():

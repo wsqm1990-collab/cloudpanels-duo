@@ -234,7 +234,7 @@ def passos(passo):
         time.sleep(2)
         c = cor_da_caixa('Meu Jogo Secreto')
         foto('capas-a-minha')
-        assert c[0] > 120 and c[2] < 110, c
+        assert c[0] > 80 and c[2] < 55, c
         return str(c)
 
     @passo('capas: um momento do jogo, posto no cartucho por ele, fica no lugar da capa', 'caixas')

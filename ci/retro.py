@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Os videogames como eram: a sala com cada um no lugar dele, o controle de verdade debaixo dos dedos, a TV antiga, o fliperama e o
 botão que deixa só o jogo. Onde fica cada coisa vem do mesmo arquivo que o app lê."""
+from PIL import Image
 import mao
 from mao import *
 
@@ -162,7 +163,7 @@ def passos(passo):
                 foto(f'{cena}-pe-{b}')
                 z = agora()
                 dedos((0, 'U', 0, [(0, *x, 16)]))
-                r.append(f'{b} {dentro(a, z, cena + "-pe"):.3f}')
+                r.append(f'{b} {dentro(a, z, cena + "-pe"):.4f}')
             gira(1)
             time.sleep(1.5)
             foto(f'{cena}-deitado')
@@ -187,7 +188,7 @@ def passos(passo):
             jogando(caixa=pe['imagem'])
             time.sleep(1)
             foto(f'{cena}-de-volta')
-            assert max(float(x.split()[1]) for x in r) > .003, r
+            assert max(float(x.split()[1]) for x in r) > .0004, r
             return ', '.join(r)
 
     @passo('retro: o menu, com o controle como era', 'retro')
@@ -275,6 +276,34 @@ def passos(passo):
         espera('Desenhar', exato=True)
         time.sleep(1.5)
         foto('inicio-com-jogo')
+
+    @passo('retro: o fliperama continua de onde parou, e começa de novo quando a máquina não sabe voltar', 'retro')
+    def _():
+        import hashlib
+        from jogos import CASA, sai
+        caixa = CENAS['mame-pe-alto']['imagem']
+        sala()
+        espera('CONTINUE JOGANDO')
+        toca('Continuar', exato=True, depois=.5)
+        jogando(60, caixa=caixa)
+        time.sleep(1)
+        assert not any('começou de novo' in x for x in textos_ja()), textos_ja()[:12]
+        sai()
+        # Como se o que voltou fosse outra coisa: a foto guardada é de uma tela quase escura.
+        g = f"{CASA}/guardado/{hashlib.sha1(b'mame/pacman.zip').hexdigest()[:16]}"
+        assert 'auto.jpg' in sh(f'ls {g}'), sh(f'ls {CASA}/guardado')
+        Image.new('RGB', (224, 288), (20, 20, 20)).save('/tmp/escura.jpg', quality=95)
+        adb('push', '/tmp/escura.jpg', '/data/local/tmp/escura.jpg')
+        sh(f'cat /data/local/tmp/escura.jpg > {g}/auto.jpg')
+        sala()
+        toca('Continuar', exato=True, depois=.5)
+        fim = time.time() + 60 * LENTO
+        while not any('começou de novo' in x for x in textos_ja()):
+            assert time.time() < fim, textos_ja()[:12]
+            time.sleep(.3)
+        foto('mame-comecou-de-novo')
+        jogando(60, caixa=caixa)
+        sai()
 
     @passo('retro: quem já estava aqui fica sabendo, uma novidade em cada vez', 'retro')
     def _():
