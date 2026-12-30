@@ -329,7 +329,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** From now on the buttons of this game are only of this game, and float, for each one to have its drawing. */
   void own() {
     if (dress == null) {
-      if (plan == null) Layout.own(p, m, six, id);
+      if (plan == null) Layout.own(p, m, six, buttons(), id);
       dress = new Dress();
       dress.save(p, id);
     }
@@ -590,12 +590,26 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
           }
           slow = v < .8 ? slow + 1 : 0;
           if (slow == 8 && board != null) main.post(Stage.this::heavy);
+          // The game has time to spare, and the pictures do not come: it is the look of the television that takes too long to paint.
+          late = lines && numbers[1] / second < each * .62 && numbers[3] / 1e6 < .55 / each ? late + 1 : 0;
+          if (late == 8) main.post(Stage.this::sharp);
         }
         String s = p.getBoolean("medidor", false) ? T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0)) : "";
         if (!s.equals(told)) main.post(() -> meter.setText(told = s));
       });
     }
   };
+
+  /** The picture has the lines of an old television now; and for how many seconds in a row they were too much. */
+  private volatile boolean lines;
+  private int late;
+
+  private void sharp() {
+    if (since == 0 || !lines) return;
+    Look.filter(p, m, Look.CRISP);
+    arrange();
+    say(T.s("The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture."));
+  }
 
   /** A board that is too much for this tablet: it is said once for each game, so that nobody thinks that something is broken. */
   private void heavy() {
@@ -698,13 +712,14 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
     walk = Walk.of(p, id, m);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress, buttons());
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
     pad.names = p.getInt("nomes", 0);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
     int filter = Look.filter(p, m, false);
+    lines = filter == Look.TUBE;
     boolean glow = p.getBoolean("luz", true);
     loop.post(() -> {
       Engine.place(x, y, pww, phh);
@@ -759,6 +774,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     boolean fills = Math.abs(aspect / box - 1) < .09f;
     int pw = fills || aspect > box ? (int) shown.width() : Math.round(shown.height() * aspect), ph = fills || aspect < box ? (int) shown.height() : Math.round(shown.width() / aspect);
     int x = ((int) shown.width() - pw) / 2, y = ((int) shown.height() - ph) / 2, filter = Look.filter(p, m, true);
+    lines = filter == Look.TUBE;
     loop.post(() -> {
       Engine.place(x, y, pw, ph);
       Engine.look(filter, false);

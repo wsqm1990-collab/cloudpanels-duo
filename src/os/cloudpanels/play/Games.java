@@ -294,18 +294,27 @@ public final class Games {
   /** Only these files, and never what was saved of a game. */
   void clear() {
     List<File> l = leftovers();
-    for (File f : l) wipe(f);
     synchronized (old) {
       for (Iterator<JSONObject> i = old.iterator(); i.hasNext(); ) {
-        String path = i.next().optString("p");
+        String path = real(new File(i.next().optString("p")));
         for (File f : l)
-          if (path.startsWith(f.getPath() + "/")) {
+          if (path.startsWith(real(f) + "/")) {
             i.remove();
             break;
           }
       }
     }
+    for (File f : l) wipe(f);
     write();
+  }
+
+  /** The memory of the tablet has more than one name. */
+  private static String real(File f) {
+    try {
+      return f.getCanonicalPath();
+    } catch (IOException e) {
+      return f.getPath();
+    }
   }
 
   /** Something of one of them changed. */

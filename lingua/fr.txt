@@ -3051,3 +3051,4 @@ The file is not the one that the engine expects. Each version of MAME has its ow
 This board is heavy for the tablet, and the game goes slower than in the arcade.	Cette machine est lourde pour la tablette, et le jeu va moins vite qu'en salle.
 Some games of the Game Boy Advance shook what one had in the hands.	Certains jeux de Game Boy Advance faisaient trembler ce qu'on avait en main.
 This machine does not know how to go on from where it was, and it began again.	Cette machine ne sait pas reprendre là où elle en était : elle a recommencé.
+The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Les lignes de l’ancienne télé étaient lourdes pour cette tablette : l’image est maintenant nette. Pour changer : menu, Image.

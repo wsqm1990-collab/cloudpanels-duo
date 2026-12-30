@@ -2993,3 +2993,4 @@ The file is not the one that the engine expects. Each version of MAME has its ow
 This board is heavy for the tablet, and the game goes slower than in the arcade.	Esta máquina é pesada para o tablet, e o jogo anda mais devagar que no fliperama.
 Some games of the Game Boy Advance shook what one had in the hands.	Alguns jogos de Game Boy Advance tremiam o que se tinha nas mãos.
 This machine does not know how to go on from where it was, and it began again.	Esta máquina não sabe continuar de onde estava, e começou de novo.
+The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	As linhas da TV antiga pesavam neste tablet, e agora a imagem é a nítida. Para mudar: menu, Imagem.

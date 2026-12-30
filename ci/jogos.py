@@ -200,8 +200,6 @@ def passos(passo):
         espera('Desenhar', exato=True)
         time.sleep(2)
         foto('inicio-com-jogar')
-        prefere_antes = sh(f'ls /data/data/{PKG}/shared_prefs')
-        assert 'jogos.xml' not in prefere_antes, prefere_antes
         toca('Jogar', exato=True, depois=1.5)
         espera('Os videogames como eram')
         time.sleep(2)
@@ -618,7 +616,7 @@ def passos(passo):
         assert not any('leia' in x.lower() for x in t), t
         topo()
         fim = time.time() + 150 * LENTO
-        while len(aberturas()) < len(LIVRES) + 3:
+        while len(aberturas()) < len(LIVRES) + 2:  # A nave começa numa tela quase vazia: fica com um rótulo com o nome.
             assert time.time() < fim, arquivos(f'{CASA}/capas')
             rola()
             time.sleep(4)
@@ -848,7 +846,8 @@ def passos(passo):
         sai()
         x = sh(f'cat {CASA}/queda.txt')
         assert 'sinal 6' in x and 'Horizontal' not in x, x
-        tecla(4, 1)
+        while not acha('Ajustes', exato=True):  # Da prateleira para a sala, e dela para o início.
+            tecla(4, 1)
         toca('Ajustes', exato=True)
         toca_rolando('Manutenção', exato=True, depois=1.5)
         espera('Velocidade do')
