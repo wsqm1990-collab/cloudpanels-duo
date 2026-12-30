@@ -88,8 +88,6 @@ final class Plan {
   /** What the stick also holds when it is pushed all the way, and what that does. */
   int far;
   String farther = "";
-  /** The game wants the stick of the PlayStation, and not the cross. */
-  boolean analog;
   /** Two rows of equal ones, as in the arcades, and not one large with the others around it: where all of them are used the same. */
   boolean rows;
   /** So many in the two rows; and around them, no more than so many. */
@@ -144,18 +142,6 @@ final class Plan {
 
   // ---- What it presses, in words ----------------------------------------------------------------------------
 
-  /** The name of a button for who does not have the drawing of it: the ones that the AI may use, and no other. */
-  static String name(Machine.Knob k) {
-    switch (k.name) {
-      case "□": return "SQUARE";
-      case "✕": return "CROSS";
-      case "○": return "CIRCLE";
-      case "△": return "TRIANGLE";
-      case "●": return "FIRE";
-      default: return k.name;
-    }
-  }
-
   static List<Machine.Knob> knobs(Machine m, boolean six) {
     List<Machine.Knob> l = new ArrayList<>();
     for (Machine.Knob[] k : new Machine.Knob[][] {m.face(six), m.shoulders(), m.middle(six)}) Collections.addAll(l, k);
@@ -171,7 +157,7 @@ final class Plan {
       case "FORWARD": return AHEAD;
       case "BACK": return BEHIND;
     }
-    for (Machine.Knob k : knobs(m, six)) if (name(k).equals(s) || k.name.equals(s)) return 1 << k.bit;
+    for (Machine.Knob k : knobs(m, six)) if (k.name.equals(s)) return 1 << k.bit;
     return 0;
   }
 
@@ -181,7 +167,7 @@ final class Plan {
     for (String step : s.toUpperCase(Locale.US).split(",")) {
       int bits = 0;
       for (String one : step.split("\\+")) {
-        String t = one.trim().replaceAll("[^A-Z0-9□✕○△●]", "");
+        String t = one.trim().replaceAll("[^A-Z0-9]", "");
         if (t.isEmpty()) continue;
         int b = bit(m, six, t);
         if (b == 0) return new ArrayList<>();
@@ -204,7 +190,7 @@ final class Plan {
         }
       for (Machine.Knob k : knobs(m, six))
         if ((b & 1 << k.bit) != 0) {
-          s.append(plus).append(name(k));
+          s.append(plus).append(k.name);
           plus = "+";
         }
     }
@@ -234,7 +220,6 @@ final class Plan {
     p.known = "no".equals(k) ? NOTHING : "partly".equals(k) ? SOME : WELL;
     p.color = color(o.optString("color"));
     p.four = "4".equals(o.optString("stick").trim());
-    p.analog = m.disc() && o.optBoolean("analog");
     p.rows = "rows".equals(o.optString("arrangement"));
     List<Integer> f = steps(m, six, o.optString("full_push"));
     if (f.size() == 1 && (f.get(0) & (AHEAD | BEHIND | 15 << Machine.UP)) == 0) {
@@ -273,7 +258,7 @@ final class Plan {
     int left = 0;
     for (Deed d : deeds) if (d.left && ++left > 3) d.left = false; // The thumb of the stick has enough to do.
     int in = 0;
-    if (rows) for (Deed d : deeds) if (!d.left && d.reach < 2) d.reach = ++in <= ROWS ? 1 : 2;
+    if (rows) for (Deed d : deeds) if (d.reach < 2) d.reach = d.left || ++in <= ROWS ? 1 : 2; // In rows nobody is the main one.
     rows &= in > 3;
     if (rows) {
       // In the order in which they came, the row above first; and what is not of them, or does not fit, around them.
@@ -361,7 +346,7 @@ final class Plan {
         a.put(new JSONObject().put("label", d.label).put("does", d.about).put("sign", d.sign).put("press", written(m, six, d.steps))
             .put("mode", d.way == Combo.AGAIN ? "turbo" : d.stays ? "toggle" : d.steps.size() > 1 ? "sequence" : "hold").put("reach", d.reach == 0 ? "main" : d.reach == 1 ? "near" : "far").put("hand", d.left ? "left" : "right").put("strength", d.strength));
       return new JSONObject().put("game", game).put("known", known == NOTHING ? "no" : known == SOME ? "partly" : "yes").put("color", String.format("#%06x", color & 0xffffff))
-          .put("arrangement", rows ? "rows" : "thumb").put("stick", four ? "4" : "8").put("analog", analog).put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
+          .put("arrangement", rows ? "rows" : "thumb").put("stick", four ? "4" : "8").put("full_push", far == 0 ? "" : written(m, six, Collections.singletonList(far))).put("full_push_label", farther).put("tip", tip).put("six_buttons", six).put("buttons", a);
     } catch (JSONException never) {
       throw new IllegalStateException(never);
     }
@@ -434,13 +419,26 @@ final class Plan {
     p.edit().putString("uso-" + id, new JSONObject(m).toString()).commit();
   }
 
-  /** Whether the buttons float in this game: as he said for it, or for all of them. */
-  static boolean floats(SharedPreferences p, String id) {
-    return "livre".equals(p.getString("estilo-" + id, p.getString("estilo", "")));
+  /** How the console looks in a game: as it was; of one of the materials of the app; or only the game, with buttons that float over it. */
+  static final int ERA = 0, BODY = 1, AIR = 2;
+
+  /** As he said for this game, or for all of them. */
+  static int look(SharedPreferences p, String id) {
+    String s = p.getString("estilo-" + id, p.getString("estilo", ""));
+    return s.equals("livre") ? AIR : s.equals("corpo") ? BODY : ERA;
   }
 
-  static void floats(SharedPreferences p, String id, boolean yes) {
-    p.edit().putString("estilo-" + id, yes ? "livre" : "console").commit();
+  static void look(SharedPreferences p, String id, int how) {
+    p.edit().putString("estilo-" + id, how == AIR ? "livre" : how == BODY ? "corpo" : "era").commit();
+  }
+
+  /** The first time with the consoles as they were, they are seen in every game; but the games with a controller of his own keep it. */
+  static void fresh(SharedPreferences p) {
+    if (p.getBoolean("era-vista", false)) return;
+    SharedPreferences.Editor e = p.edit().putBoolean("era-vista", true).remove("estilo");
+    for (String key : p.getAll().keySet())
+      if (key.startsWith("estilo-") && !p.contains("plano-" + key.substring(7)) && !p.contains("roupa-" + key.substring(7))) e.remove(key);
+    e.commit();
   }
 
   // ---- Without anybody to ask ---------------------------------------------------------------------------------------

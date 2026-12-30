@@ -6,18 +6,14 @@ Uso: monta.py <pasta com as cópias> <saída>. As cópias, só com os nomes, sem
   git clone --filter=blob:limit=400 --no-checkout --depth 1 https://github.com/libretro-thumbnails/<videogame>
   git clone --filter=blob:none --no-checkout --depth 1 https://github.com/libretro/libretro-database
 Para cada videogame saem dois arquivos: <id>.txt, com um título por linha e, depois dele, separadas por tabulações, as capas que
-ele tem (região, versão), a mais comum primeiro; e <id>.bin, em ordem: o número do arquivo (CRC-32, ou o código do disco), a
-linha e qual das capas dela.
+ele tem (região, versão), a mais comum primeiro; e <id>.bin, em ordem: o número do arquivo (CRC-32), a linha e qual das capas dela.
+Nos fliperamas o jogo é conhecido pelo nome curto do arquivo, que nunca muda: o número é o CRC-32 desse nome, e as capas são os
+folhetos de propaganda. Quem é quem vem de assets/capas/placas.txt, que ci/placas.py faz.
 
 A libretro-database é CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0), e a lista que sai daqui também."""
-import collections, os, re, struct, subprocess, sys, unicodedata
+import collections, os, re, struct, subprocess, sys, unicodedata, zlib
 
-SISTEMAS = {
-    'nes': 'Nintendo - Nintendo Entertainment System', 'snes': 'Nintendo - Super Nintendo Entertainment System',
-    'md': 'Sega - Mega Drive - Genesis', 'sms': 'Sega - Master System - Mark III', 'sg': 'Sega - SG-1000', 'gg': 'Sega - Game Gear',
-    'gb': 'Nintendo - Game Boy', 'gbc': 'Nintendo - Game Boy Color', 'gba': 'Nintendo - Game Boy Advance', 'atari': 'Atari - 2600',
-    'ps1': 'Sony - PlayStation',
-}
+SISTEMAS = {'snes': 'Nintendo - Super Nintendo Entertainment System', 'md': 'Sega - Mega Drive - Genesis', 'gba': 'Nintendo - Game Boy Advance'}
 REGIOES = ['USA', 'World', 'Brazil', 'Europe', 'United Kingdom', 'Australia', 'Canada']  # O que se conhece por aqui primeiro.
 ROMANOS = {'ii': '2', 'iii': '3', 'iv': '4', 'vi': '6', 'vii': '7', 'viii': '8', 'ix': '9', 'xi': '11', 'xii': '12', 'xiii': '13', 'xiv': '14', 'xv': '15'}
 SEM = {'the', 'a', 'an', 'and', 'n', 'version'}
@@ -90,9 +86,9 @@ def capas(d):
     return imagem, liga
 
 
-def catalogo(base, sistema, disco):
+def catalogo(base, sistema):
     """Nome no catálogo → o número de cada arquivo que é ele."""
-    for tipo in ('redump',) if disco else ('no-intro', 'homebrew', 'lost-level-archive', 'hacks', 'libretro-dats'):
+    for tipo in ('no-intro', 'homebrew', 'lost-level-archive', 'hacks', 'libretro-dats'):
         try:
             t = git(base, 'show', f'HEAD:metadat/{tipo}/{sistema}.dat').decode('utf-8', 'replace')
         except subprocess.CalledProcessError:
@@ -101,21 +97,8 @@ def catalogo(base, sistema, disco):
             m = re.search(r'\n\t(?:name|comment) "(.*)"', g)
             if not m:
                 continue
-            if disco:
-                for s in re.findall(r'serial "([^"]+)"', g):
-                    for x in re.findall(r'([A-Z]{4})-?(\d{5})', s):
-                        yield m.group(1), codigo(*x)
-            else:
-                for x in re.findall(r' crc ([0-9A-Fa-f]{8})', g):
-                    yield m.group(1), int(x, 16)
-
-
-def codigo(letras, numero):
-    """O código de um disco num número só: as quatro letras, em base 26, e os cinco algarismos não cabem em 32 bits; as contas são feitas com sobra, como em Covers.serial."""
-    n = 0
-    for c in letras:
-        n = n * 26 + ord(c) - 65
-    return (n * 100003 + int(numero)) & 0xffffffff
+            for x in re.findall(r' crc ([0-9A-Fa-f]{8})', g):
+                yield m.group(1), int(x, 16)
 
 
 def monta(copias, base, saida, quem):
@@ -142,7 +125,7 @@ def monta(copias, base, saida, quem):
         por_chave.setdefault(chave(t), t)
     limpo = lambda n: re.sub(r'[&*/:`<>?\\|"]', '_', n)
     codigos, sem = {}, 0
-    for nome, numero in catalogo(base, sistema, quem == 'ps1'):
+    for nome, numero in catalogo(base, sistema):
         nome = limpo(nome)
         t, marca = parte(nome)
         if lixo(marca):
@@ -160,6 +143,11 @@ def monta(copias, base, saida, quem):
             regiao = regiao.group(1).split(', ') if regiao else []
             certa = next((m for r in regiao for m in ms if re.match(r'\(([^)]*, )?' + re.escape(r) + r'(, [^)]*)?\)', m)), ms[0])
         codigos.setdefault(numero, (onde[t], ms.index(certa)))
+    guarda(saida, quem, ordem, linhas, codigos)
+    print(f'  {len(imagem)} nomes, {sem} arquivos sem capa')
+
+
+def guarda(saida, quem, ordem, linhas, codigos):
     os.makedirs(saida, exist_ok=True)
     with open(f'{saida}/{quem}.txt', 'w', encoding='utf-8') as f:
         for t in ordem:
@@ -167,9 +155,52 @@ def monta(copias, base, saida, quem):
     with open(f'{saida}/{quem}.bin', 'wb') as f:
         for n, (l, m) in sorted(codigos.items()):
             f.write(struct.pack('>IHB', n, l, m))
-    print(f'{quem}: {len(imagem)} nomes, {len(ordem)} títulos com {sum(map(len, linhas.values()))} capas; {len(codigos)} arquivos conhecidos, {sem} sem capa; {os.path.getsize(f"{saida}/{quem}.txt") >> 10} + {os.path.getsize(f"{saida}/{quem}.bin") >> 10} KB')
+    print(f'{quem}: {len(ordem)} títulos com {sum(map(len, linhas.values()))} capas; {len(codigos)} arquivos conhecidos; {os.path.getsize(f"{saida}/{quem}.txt") >> 10} + {os.path.getsize(f"{saida}/{quem}.bin") >> 10} KB')
+
+
+def fliperama(copia, placas, saida):
+    """Os folhetos dos fliperamas: só os dos títulos que o motor conhece."""
+    imagem, atalho = capas(copia)
+    titulos, nomes = collections.defaultdict(dict), collections.defaultdict(dict)
+    for nome, soma in imagem.items():
+        t, marca = parte(nome)
+        nomes[t][marca] = soma
+        melhor = titulos[t].get(soma)
+        if melhor is None or (nome in atalho, len(marca), marca) < (f'{t} {melhor}'.strip() in atalho, len(melhor), melhor):
+            titulos[t][soma] = marca
+    por_chave = {}
+    for t in sorted(titulos, key=lambda t: (len(t), t)):
+        por_chave.setdefault(chave(t), t)
+    limpo = lambda n: re.sub(r'[&*/:`<>?\\|"]', '_', n)
+    placa, usa = {}, {}
+    for l in open(placas, encoding='utf-8'):
+        nome, de, ano, como, titulo = l.rstrip('\n').split('\t')
+        if 'b' in como:
+            continue
+        placa[nome] = titulo
+        base, marca = parte(limpo(titulo))
+        # O nome todo; o que vem antes do segundo nome, que é o de outro país; e o que vem antes do subtítulo.
+        for x in [base, *re.split(r' _ ', titulo.replace(' / ', ' _ '))[:2], base.split(' - ')[0] if len(base.split(' - ')[0]) > 6 else base]:
+            x = parte(limpo(x))[0].strip()
+            t = x if x in titulos else por_chave.get(chave(x)) if len(chave(x)) > 2 else None
+            if t:
+                usa[nome] = (t, marca)
+                break
+    ordem = sorted({t for t, _ in usa.values()})
+    onde = {t: i for i, t in enumerate(ordem)}
+    linhas = {t: sorted(titulos[t].values(), key=lambda m: (bool(re.search(r'bootleg|hack|prototype', m)), 'Japan' in m, len(m), m))[:12] for t in ordem}
+    codigos = {}
+    for nome, (t, marca) in usa.items():
+        soma = nomes[t].get(marca)
+        certa = titulos[t].get(soma) if soma else None
+        codigos[zlib.crc32(nome.encode())] = (onde[t], linhas[t].index(certa) if certa in linhas[t] else 0)
+    guarda(saida, 'mame', ordem, linhas, codigos)
+    print(f'  {len(placa)} placas, {len(placa) - len(usa)} sem folheto')
+    return placa, usa
 
 
 if __name__ == '__main__':
     for q in SISTEMAS:
-        monta(sys.argv[1], os.path.join(sys.argv[1], 'libretro-database'), sys.argv[2], q)
+        if os.path.isdir(os.path.join(sys.argv[1], SISTEMAS[q].replace(' ', '_'))):
+            monta(sys.argv[1], os.path.join(sys.argv[1], 'libretro-database'), sys.argv[2], q)
+    fliperama(os.path.join(sys.argv[1], 'MAME'), os.path.join(os.path.dirname(__file__), '../assets/capas/placas.txt'), sys.argv[2])

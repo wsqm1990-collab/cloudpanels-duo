@@ -25,15 +25,6 @@ final class Engine {
 
   static native void close();
 
-  /** The disc to begin with, of a list of them. Before open. */
-  static native void first(int i, String path);
-
-  /** How many discs the game has, times a thousand, and the one that is in. */
-  static native int discs();
-
-  /** Opens the drawer, changes the disc and closes it. */
-  static native boolean disc(int i);
-
   static native void reset();
 
   static native String name();
@@ -69,15 +60,6 @@ final class Engine {
 
   /** held: the buttons down now, one bit each. made: the ones that he made, by the order they have in combos. */
   static native void pad(int port, int held, int made);
-
-  /** How far the left stick leans, from -127 to 127, to the right and down; and the right one. Any thread may call it. */
-  static native void lean(int x, int y, int rightX, int rightY);
-
-  /**
-   * Whether the game listens to the sticks, in bits: 1, now; 2, it turns them on and off by itself; 4, the controller has them.
-   * want: 0 or 1 turns them off or on, as the ANALOG button of the controller; -1 only asks.
-   */
-  static native int analog(int want);
 
   /** Of each one, in order: how many steps, how many pictures each lasts, what happens while it is held, and its steps. */
   static native void combos(int[] all);

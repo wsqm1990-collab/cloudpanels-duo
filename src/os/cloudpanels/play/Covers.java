@@ -11,14 +11,8 @@ import java.util.regex.*;
  * pictures are in the app (capas/monta.py): each one is brought when a game that has it comes to the shelf.
  */
 final class Covers {
-  /** The ones that came with the app and had a cover of their own: which list, and what the collection calls it. The others have none. */
-  static final String[][] OURS = {
-    {"super-tilt-bro.nes", "nes", "Super Tilt Bro. (World) (v2.2) (UxROM)"},
-    {"miniplanets.md", "md", "Miniplanets Remix (World) (Aftermarket) (Unl)"},
-    {"old-towers.md", "md", "Old Towers (World)"},
-    {"shock-lobster.gb", "gb", "Shock Lobster (World)"},
-    {"tobu-tobu-girl-deluxe.gbc", "gb", "Tobu Tobu Girl (World)"},
-  };
+  /** The ones of the Mega Drive that came with the app and had a cover of their own, and what the collection calls it. The others have none. */
+  static final String[][] OURS = {{"miniplanets.md", "Miniplanets Remix (World) (Aftermarket) (Unl)"}, {"old-towers.md", "Old Towers (World)"}};
 
   /** What was found for one file. */
   static final class Found {
@@ -86,30 +80,15 @@ final class Covers {
     return o.toString();
   }
 
-  private static final Pattern EMPTY_NAME = Pattern.compile("(?:eboot|games?|jogos?|dis[ck]o?s?|cds?|rom|roms|isos?|images?|imagem|imagens|data|track|faixa|untitled|sem titulo|psx|ps1|psone|playstation|play station|mega|downloads?|novo|nova pasta|new|new folder|arquivos?|files?|emulador(es)?|emulators?|videogames?)[ _.-]*\\d*", Pattern.CASE_INSENSITIVE);
+  private static final Pattern EMPTY_NAME = Pattern.compile("(?:games?|jogos?|rom|roms|images?|imagem|imagens|data|untitled|sem titulo|mega|downloads?|novo|nova pasta|new|new folder|arquivos?|files?|emulador(es)?|emulators?|videogames?)[ _.-]*\\d*", Pattern.CASE_INSENSITIVE);
 
-  /** Whether a name, without its ending, says nothing of which game it is: "EBOOT", "game", "CD 1", or only the code of the disc. */
+  /** Whether a name, without its ending, says nothing of which game it is: "game", "rom 1". */
   static boolean poor(String bare) {
     String s = java.text.Normalizer.normalize(bare, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").trim();
-    return EMPTY_NAME.matcher(s).matches() || serial(s.toUpperCase(Locale.US)) != 0 && s.length() < 14 || s.length() < 3 && !s.matches("(?s).*\\p{L}.*");
+    return EMPTY_NAME.matcher(s).matches() || s.length() < 3 && !s.matches("(?s).*\\p{L}.*");
   }
 
   // ---- By the number ---------------------------------------------------------------------------------------
-
-  /** The code of a disc in one number, as in capas/monta.py. letters: four; digits: five. */
-  static int serial(String letters, String digits) {
-    long n = 0;
-    for (int i = 0; i < 4; i++) n = n * 26 + letters.charAt(i) - 'A';
-    return (int) (n * 100003 + Integer.parseInt(digits));
-  }
-
-  private static final Pattern SERIAL = Pattern.compile("(?<![A-Z])(S[CLI][ACEKPTU][ADFHJKLMNOPSTUXZ]|PAPX|PBPX|PCPX|PEPX|ESPM|LSP[MS]|CPCS|PTPX|HPS[SX])[ _-]?(\\d{3})[._]?(\\d{2})(?!\\d)");
-
-  /** The code of a disc that is written somewhere in a text. 0: there is none. */
-  static int serial(String s) {
-    Matcher m = SERIAL.matcher(s.toUpperCase(Locale.US));
-    return m.find() ? serial(m.group(1), m.group(2) + m.group(3)) : 0;
-  }
 
   /** The picture of the file that has this number. Null: it is not known. */
   String known(int code) {
@@ -235,7 +214,7 @@ final class Covers {
   }
 
   /** What people write after the name, and is not of the game. */
-  private static final Set<String> NOISE = new HashSet<>(Arrays.asList("pt", "br", "ptbr", "portugues", "portuguese", "traduzido", "traducao", "dublado", "legendado", "rom", "iso", "psx", "ps1", "usa", "eua", "eur", "jap", "ntsc", "pal", "completo", "patched"));
+  private static final Set<String> NOISE = new HashSet<>(Arrays.asList("pt", "br", "ptbr", "portugues", "portuguese", "traduzido", "traducao", "dublado", "legendado", "rom", "usa", "eua", "eur", "jap", "ntsc", "pal", "completo", "patched"));
 
   /** file: its name, with everything that is in brackets. most: how many to give back. */
   Found named(String file, int most) {
@@ -454,12 +433,7 @@ final class Covers {
           case "JAPAN": case "J": case "JP": case "JPN": case "JAP": case "NTSC-J": return "Japan";
           case "BRAZIL": case "BRASIL": return "Brazil";
         }
-    int code = serial(s) == 0 ? 0 : 1;
-    if (code == 0) return null;
-    m = SERIAL.matcher(s.toUpperCase(Locale.US));
-    m.find();
-    char c = m.group(1).charAt(2);
-    return c == 'U' ? "USA" : c == 'E' ? "Europe" : c == 'P' ? "Japan" : null;
+    return null;
   }
 
   /** The picture of the place where it was sold. The first one: the one that is best known here. */

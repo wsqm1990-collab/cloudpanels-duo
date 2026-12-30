@@ -45,6 +45,12 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   Pad pad;
   Keys keys;
   boolean six;
+  /** How the console looks, as in Plan: as it was, of one of the materials of the app, or only the game with buttons that float. */
+  int look;
+  /** What is around the picture when the console is as it was. Null: another look. */
+  Scene scene;
+  /** Of an arcade: which board it is. Null: it is not one, or nobody knows it. */
+  Board board;
   private File game;
   private SurfaceView glass;
   FrameLayout all;
@@ -61,8 +67,6 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** For how long it was played before today, in seconds. */
   private int before;
   private int touch, touchMade, sum;
-  /** How many discs the game has, and which one is in. */
-  volatile int discs, disc;
   /** The buttons that he made, for this console and for this game. */
   List<Combo> combos = new ArrayList<>();
   /** The buttons float over the picture, with no console around them; and what each one does in this game. Null: nobody said it yet. */
@@ -72,10 +76,6 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   Dress dress;
   /** What he walks with in it, as in Walk. */
   int walk = Walk.CROSS;
-  /** Of the PlayStation: whether the game listens to the sticks now, as Engine.analog says. */
-  int listens;
-  /** The ANALOG button of the controller was already pressed for him so many times: a game that turns it off again has its reasons. */
-  private volatile int presses;
   /** One that the AI made and he did not see yet; and whether it is making one now. */
   Plan made;
   boolean asking;
@@ -124,8 +124,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     p = getSharedPreferences("controles", MODE_PRIVATE);
     keys = new Keys(p);
     keys.combos = combos = Combo.load(p, m, id);
-    six = m == Machine.MD && p.getBoolean("seis-" + id, false);
-    free = Plan.floats(p, id);
+    board = m == Machine.MAME ? Board.of(game.getName()) : null;
+    six = m == Machine.MAME ? buttons() > 4 : m == Machine.MD && p.getBoolean("seis-" + id, Machine.sixes(game));
+    Plan.fresh(p);
+    look = Plan.look(p, id);
+    free = look == Plan.AIR;
     plan = Plan.load(p, id, m);
     if (plan == null) plan = Plan.ready(this, game, m);
     dress = Dress.load(p, id);
@@ -152,12 +155,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad = new Pad(k, this);
     pad.feel = feel;
     pad.used = used;
-    if (m.disc()) pad.leans = (x, y) -> {
-      leanX = x;
-      leanY = y;
-      leans();
-    };
-    walk = Walk.of(p, id, m, free ? plan : null);
+    walk = Walk.of(p, id, m);
     pad.say();
     all.addView(pad, new FrameLayout.LayoutParams(-1, -1));
     meter = k.text("", 12, 0xffd5e4f5);
@@ -183,21 +181,28 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     loop.post(this::open);
   }
 
-  /** While the console turns on. */
+  /** While the console turns on: it is there, on the table, with a light on it. */
   private View veil() {
     LinearLayout l = k.col();
     l.setGravity(Gravity.CENTER);
-    l.setBackgroundColor(0xff06090e);
+    l.setBackground(new android.graphics.drawable.ColorDrawable(0xff06090e));
     l.setClickable(true);
-    ProgressBar turn = new ProgressBar(this);
-    k.add(l, turn, 46, 46);
-    k.gap(l, 20);
+    ImageView photo = new ImageView(this);
+    disk.execute(() -> {
+      Bitmap b = Scenery.photo(getAssets(), m);
+      main.post(() -> photo.setImageBitmap(b));
+    });
+    boolean land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
+    k.add(l, photo, land ? 420 : 470, land ? 250 : 300);
+    k.gap(l, land ? 14 : 26);
     TextView t = k.title(title, 24);
     t.setGravity(Gravity.CENTER);
     k.pad(t, 30, 0);
     k.add(l, t, -2, -2);
     k.gap(l, 6);
-    k.add(l, k.text(m.title(), 14, Ink.MUTED), -2, -2);
+    k.add(l, k.text(board != null && !board.year.isEmpty() ? m.title() + "   ·   " + board.year : m.title(), 14, Ink.MUTED), -2, -2);
+    k.gap(l, land ? 12 : 22);
+    k.add(l, new ProgressBar(this), 40, 40);
     return l;
   }
 
@@ -208,27 +213,19 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     Games.watch(this, m, engine);
     m.prepare(wishes);
     Look.tell(this, wishes);
-    int safe = getIntent().getIntExtra(SAFE, USUAL);
-    if (safe != USUAL && m.disc()) for (String part : new String[] {"gpu_thread_rendering", "drc_thread", "spu_thread"}) wishes.put("pcsx_rearmed_" + part, "disabled");
-    if (safe == SAFEST || safe != USUAL && !m.disc()) {
+    if (getIntent().getIntExtra(SAFE, USUAL) != USUAL) {
       wishes.put("gpsp_drc", "disabled");
       wishes.put("picodrive_drc", "disabled");
-      wishes.put("pcsx_rearmed_drc", "disabled");
+      wishes.put("mame2003-plus_cyclone_mode", "disabled");
       Engine.plain(true);
     }
     for (Map.Entry<String, String> e : wishes.entrySet()) Engine.option(e.getKey(), e.getValue());
     File sys = new File(Game.root(this), "sistema");
     sys.mkdirs();
-    if (m.disc()) which();
     int bad = Engine.open(getApplicationInfo().nativeLibraryDir + "/lib" + engine + ".so", game.getPath(), sys.getPath(), folder.getPath());
     if (bad != 0) {
       main.post(() -> refused(bad));
       return;
-    }
-    if (m.disc()) {
-      int n = Engine.discs();
-      discs = n / 1000;
-      disc = n % 1000;
     }
     byte[] battery = Games.read(new File(folder, "bateria.sav")), clock = Games.read(new File(folder, "relogio.rtc"));
     if (battery == null) battery = other();
@@ -237,52 +234,45 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     sum = Engine.sum(0);
     Engine.run(1, true);
     if (again || !getIntent().getBooleanExtra(FRESH, false)) {
-      byte[] state = Moment.read(new File(folder, "auto.mom"), engine);
-      if (state != null && Engine.back(state)) Engine.run(1, true);
+      File auto = new File(folder, "auto.mom");
+      byte[] state = Moment.read(auto, engine);
+      if (state != null && Engine.back(state)) {
+        Engine.run(1, true);
+        if (m == Machine.MAME && !came(Moment.picture(auto))) {
+          Engine.reset();
+          Engine.run(1, true);
+          anew = true;
+        }
+      }
     }
     Engine.combos(Combo.all(chains()));
     Engine.facts(facts);
     AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
     int rate = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE), 44100), burst = number(a.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER), 1024);
-    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) && !m.disc() ? 8 : 0);
+    Engine.start(getWindowManager().getDefaultDisplay().getRefreshRate(), rate, burst, p.getBoolean("voltar", true) ? 8 : 0);
     Engine.rest(true);
     main.post(this::opened);
   }
 
-  /** It begins with the disc that was in when he left: the moment of then says which. */
-  private void which() {
-    int i = again || !getIntent().getBooleanExtra(FRESH, false) ? Moment.disc(new File(folder, "auto.mom")) : 0;
-    if (i <= 0) return;
-    // The list has the file of each one. Without a list, they are all in the same file.
-    byte[] list = game.getName().endsWith(".m3u") ? Games.read(game) : null;
-    String[] l = list == null ? null : new String(list, java.nio.charset.Charset.forName("UTF-8")).split("\n");
-    Engine.first(i, l == null ? game.getPath() : i < l.length ? l[i] : "");
-  }
+  /** There was a moment to go on from, and the machine did not come back whole from it. */
+  private volatile boolean anew;
 
-  /** Another disc goes in. */
-  void insert(int i) {
-    loop.post(() -> {
-      boolean ok = change(i);
-      main.post(() -> say(ok ? T.s("Disc {0} is in", i + 1) : T.s("This disc could not be read.")));
-    });
-  }
-
-  /** The same, on the thread of the game. */
-  boolean change(int i) {
-    if (!Engine.disc(i)) return false;
-    disc = i;
-    return true;
-  }
-
-  /** Of which engine a moment is, and with which disc in. */
-  String kind() {
-    return m.disc() ? engine + "#" + disc : engine;
+  /** Some boards of the arcades have more inside than what the engine knows how to keep: what they show then is not what was there. */
+  private boolean came(File picture) {
+    Bitmap was = BitmapFactory.decodeFile(picture.getPath());
+    if (was == null) return true;
+    for (int i = 0; i < 4; i++) {
+      Bitmap now = shot();
+      if (now == null || Moment.alike(was, now)) return true;
+      Engine.run(3, true);
+    }
+    return false;
   }
 
   /** What another program had saved of this game, when it is beside the file, with the same name. */
   private byte[] other() {
     String name = game.getPath(), bare = name.substring(0, Math.max(name.lastIndexOf('/') + 1, name.lastIndexOf('.')));
-    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV", ".mcr", ".mcd", ".MCR", ".MCD"}) {
+    for (String e : new String[] {".srm", ".sav", ".SRM", ".SAV"}) {
       File f = new File(bare + e);
       if (f.length() >= 128 && f.length() <= 1 << 18) return Games.read(f);
     }
@@ -309,12 +299,29 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
 
   // ---- The buttons of this game ------------------------------------------------------------------------------
 
-  /** The ones of the console, or the ones that float. Only in this game. */
-  void floats(boolean yes) {
-    free = yes;
-    Plan.floats(p, id, yes);
+  /** As it was, of a material, or floating. Only in this game. */
+  void looks(int how) {
+    look = how;
+    free = how == Plan.AIR;
+    Plan.look(p, id, how);
     chained();
     arrange();
+  }
+
+  void floats(boolean yes) {
+    looks(yes ? Plan.AIR : Plan.ERA);
+  }
+
+  /** One touch: what is around the picture goes away, and the game takes the whole screen; and another, it comes back. */
+  void whole() {
+    int before = p.getInt("antes-" + id, Plan.ERA);
+    if (look != Plan.AIR) p.edit().putInt("antes-" + id, look).commit();
+    looks(look != Plan.AIR ? Plan.AIR : before);
+  }
+
+  /** How many buttons the game has, when it is one of an arcade. */
+  int buttons() {
+    return board == null ? 6 : Math.min(6, board.buttons);
   }
 
   // ---- The controller that he makes ----------------------------------------------------------------------------
@@ -322,7 +329,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** From now on the buttons of this game are only of this game, and float, for each one to have its drawing. */
   void own() {
     if (dress == null) {
-      if (plan == null) Layout.own(p, m, six, id);
+      if (plan == null) Layout.own(p, m, six, buttons(), id);
       dress = new Dress();
       dress.save(p, id);
     }
@@ -440,65 +447,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
         loop.post(() -> Engine.option("picodrive_input1", wishes.get("picodrive_input1")));
       }
     }
-    presses = 0;
     floats(q != null);
-  }
-
-  /** Which controller the game finds: the one with motors and sticks, or the plain one. */
-  void shaken() {
-    if (!m.disc()) return;
-    Look.tell(this, wishes);
-    loop.post(() -> {
-      for (String key : new String[] {"host_stick", "pcsx_rearmed_vibration", "host_dualshock"}) Engine.option(key, wishes.get(key));
-    });
-  }
-
-  /** Whether the ANALOG button of the controller is to be pressed in this game: as he said; or as the AI said, where the game does not do it by itself. */
-  boolean analog() {
-    return p.getBoolean("analogico-" + id, free && plan != null && plan.analog);
-  }
-
-  void analog(boolean yes) {
-    p.edit().putBoolean("analogico-" + id, yes).commit();
-    presses = 0;
-    loop.post(() -> {
-      Engine.analog(yes ? 1 : 0);
-      listen();
-    });
-  }
-
-  /** On the thread of the game, now and then: whether it listens to the sticks. */
-  private void listen() {
-    if (!m.disc() || broken) return;
-    int v = Engine.analog(-1);
-    boolean knows = (v & 2) != 0, said = p.contains("analogico-" + id);
-    if ((v & 5) == 4 && analog() && (said || !knows) && presses < 3) {
-      presses++;
-      v = Engine.analog(1);
-    }
-    int now = v;
-    if (now != listens) main.post(() -> heard(now));
-  }
-
-  private void heard(int v) {
-    if (gone) return;
-    boolean begins = (v & 1) != 0 && (listens & 1) == 0;
-    listens = v;
-    pad.gentle = keys.analog = (v & 1) != 0;
-    if (!begins || p.getBoolean("disse-analogico-" + id, false)) return;
-    // Once for each game: it is worth knowing.
-    p.edit().putBoolean("disse-analogico-" + id, true).commit();
-    say(Walk.stick(walk) || pad.hidden() ? T.s("This game uses the analog stick: push it a little to go slowly, and all the way to run.") : T.s("This game uses the analog stick. It is in the menu, in Controller."));
-  }
-
-  private int leanX, leanY;
-
-  /** The stick of the screen comes before the one of the controller. */
-  private void leans() {
-    if (!m.disc()) return;
-    boolean mine = leanX != 0 || leanY != 0;
-    int[] o = keys.sticks;
-    Engine.lean(mine ? leanX : o[0], mine ? leanY : o[1], o[2], o[3]);
   }
 
   /** What the public collection of covers calls this game, when it knows it. */
@@ -525,8 +474,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (gone) return;
     opened = true;
     arrange();
+    if (tube()) Beam.turn(all, shown, true, true, 190, null);
     veil.animate().alpha(0).setDuration(260).withEndAction(() -> all.removeView(veil));
     if (getIntent().getIntExtra(SAFE, USUAL) != USUAL) say(T.s("This is the safe way: slower, but it holds. The next time, it opens in the usual way again."));
+    else if (anew) say(T.s("This machine does not know how to go on from where it was, and it began again."));
     if (stay) return;
     play();
   }
@@ -535,10 +486,20 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (gone) return;
     broken = true;
     Kit.Sheet s = k.sheet(T.s("This game did not open"));
-    s.say(why == 2 ? T.s("The file is not in its place, or it could not be read. Check that the memory card is in.") : why == 1 ? T.s("The engine of this console did not start on this device.") : T.s("The file may be incomplete, or be of another console. Try another copy of the same game."));
+    s.say(why == 2 ? T.s("The file is not in its place, or it could not be read. Check that the memory card is in.") : why == 1 ? T.s("The engine of this console did not start on this device.") : m == Machine.MAME ? missing() : T.s("The file may be incomplete, or be of another console. Try another copy of the same game."));
     s.go(T.s("Back to the shelf"), "back", Kit.MAIN, () -> {});
     s.onClose = () -> leave(REFUSED);
     s.show();
+  }
+
+  /** Why a board does not turn on: it is almost always a file that it needs, or one of another time. */
+  private String missing() {
+    if (board == null) return T.s("The engine does not know a board with this name. The file has to keep the name that it had: sf2.zip, for instance.");
+    if (board.disc) return T.s("Besides this file, this machine had a hard disk, which is too large to play here.");
+    StringBuilder s = new StringBuilder();
+    for (Board b : board.needs()) if (!new File(game.getParentFile(), b.name + ".zip").isFile()) s.append(s.length() > 0 ? ", " : "").append(b.name).append(".zip");
+    if (s.length() > 0) return T.s("This game needs another file beside it, in the same folder: {0}.", s);
+    return T.s("The file is not the one that the engine expects. Each version of MAME has its own files: this one is MAME 2003-Plus, and the game has to be of a set made for it.");
   }
 
   // ---- Playing and stopping -------------------------------------------------------------------------------
@@ -579,7 +540,6 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.release();
     keys.release();
     held();
-    leans();
     loop.speed = 1;
     loop.back = backing = hurry = false;
     loop.rest(true);
@@ -608,12 +568,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       if (since == 0) return;
       main.postDelayed(this, 1000);
       long now = SystemClock.elapsedRealtime();
-      if (now - last > (m.disc() ? 3 * EVERY : EVERY)) { // A moment of a disc is large.
+      if (now - last > EVERY) {
         last = now;
         keep();
       }
       loop.post(() -> {
-        listen();
         Engine.meter(numbers);
         long at = SystemClock.elapsedRealtime();
         double each = facts[0] > 0 ? facts[0] : 60, second = (at - measured) / 1000.0, v = measured > 0 ? numbers[0] / second / each : 0;
@@ -629,8 +588,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
             stuck[4] = numbers[13];
             stuck[5] = numbers[14];
           }
-          slow = v < .94 ? slow + 1 : 0;
-          if (slow == 5) main.post(Stage.this::lighter);
+          slow = v < .8 ? slow + 1 : 0;
+          if (slow == 8 && board != null) main.post(Stage.this::heavy);
+          // The game has time to spare, and the pictures do not come: it is the look of the television that takes too long to paint.
+          late = lines && numbers[1] / second < each * .62 && numbers[3] / 1e6 < .55 / each ? late + 1 : 0;
+          if (late == 8) main.post(Stage.this::sharp);
         }
         String s = p.getBoolean("medidor", false) ? T.s("{0}%   {1} a second   {2} ms", Math.round(Math.min(1.02, v) * 100), numbers[1], String.format(T.locale, "%.1f", numbers[3] / 1000.0)) : "";
         if (!s.equals(told)) main.post(() -> meter.setText(told = s));
@@ -638,21 +600,24 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     }
   };
 
-  /** Some seconds in a row slower than the console: what is only for the eye and for the ear gets lighter, unless he already said how he wants it. */
-  private void lighter() {
-    if (!m.disc() || p.contains("leve-" + id) || since == 0) return;
-    p.edit().putBoolean("leve-" + id, true).commit();
-    lightened();
-    say(T.s("This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed."));
+  /** The picture has the lines of an old television now; and for how many seconds in a row they were too much. */
+  private volatile boolean lines;
+  private int late;
+
+  private void sharp() {
+    if (since == 0 || !lines) return;
+    Look.filter(p, m, Look.CRISP);
+    arrange();
+    say(T.s("The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture."));
   }
 
-  /** He, or the game, changed how much there is of sound and picture. */
-  void lightened() {
-    Look.tell(this, wishes);
-    loop.post(() -> {
-      for (String key : new String[] {"spu_reverb", "spu_interpolation", "dithering"}) Engine.option("pcsx_rearmed_" + key, wishes.get("pcsx_rearmed_" + key));
-    });
+  /** A board that is too much for this tablet: it is said once for each game, so that nobody thinks that something is broken. */
+  private void heavy() {
+    if (since == 0 || p.getBoolean("pesado-" + id, false)) return;
+    p.edit().putBoolean("pesado-" + id, true).commit();
+    say(T.s("This board is heavy for the tablet, and the game goes slower than in the arcade."));
   }
+
   private long measured;
 
   /** The battery of the cartridge when it changed, and the moment of now, to come back to. */
@@ -664,12 +629,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       byte[] battery = n != sum ? Engine.memory(0) : null, clock = Engine.memory(1), state = state();
       sum = n;
       Bitmap b = shot();
-      String kind = kind();
       disk.execute(() -> {
         try {
           if (battery != null) Moment.bytes(new File(folder, "bateria.sav"), battery);
           if (clock != null) Moment.bytes(new File(folder, "relogio.rtc"), clock);
-          if (state != null) Moment.write(new File(folder, "auto.mom"), kind, state, b);
+          if (state != null) Moment.write(new File(folder, "auto.mom"), engine, state, b);
           Games.time(folder, time);
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
@@ -680,7 +644,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     });
   }
 
-  /** Where a moment waits to be written. The one of a disc is large, and on this Android each new one makes everything stop for a while. */
+  /** Where a moment waits to be written. The one of some boards is large, and on this Android each new one makes everything stop for a while. */
   private final java.util.concurrent.atomic.AtomicReference<byte[]> box = new java.util.concurrent.atomic.AtomicReference<>();
 
   /** Both on the thread of the game. */
@@ -719,6 +683,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     if (turns && pad.bench instanceof Workbench) pad.layout.save(p); // What he was moving stays, on the side where it was.
     float d = k.density, aspect = facts[2] > .3 ? (float) facts[2] : 4 / 3f;
     boolean land = w > h;
+    if (era(land, aspect < 1)) {
+      was(w, h, d, aspect);
+      if (turns) pad.bench.turned();
+      return;
+    }
     int how = p.getInt("proporcao", 0);
     float mostW = land ? w : w - 32 * d, mostH = land ? h : Math.min(h * .46f, h - 520 * d), pw = Math.min(mostW, mostH * aspect), ph = pw / aspect;
     if (how == 1 && facts[3] > 0) {
@@ -742,15 +711,15 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.height = gh;
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
-    walk = Walk.of(p, id, m, free ? plan : null);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress);
+    walk = Walk.of(p, id, m);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress, buttons());
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
-    pad.gentle = (listens & 1) != 0;
     pad.names = p.getInt("nomes", 0);
     pad.set(l, Skin.of(p.getString("material", "noite")), shown, strength() / 100f);
     int x = land ? (int) left : 0, y = land ? (int) top : 0, pww = (int) pw, phh = (int) ph;
-    int filter = Look.filter(p, m);
+    int filter = Look.filter(p, m, false);
+    lines = filter == Look.TUBE;
     boolean glow = p.getBoolean("luz", true);
     loop.post(() -> {
       Engine.place(x, y, pww, phh);
@@ -767,6 +736,59 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     note.setLayoutParams(q);
     menu.turned();
     if (turns) pad.bench.turned();
+  }
+
+  /** Whether the console is as it was, and what is around the picture is here: with another tablet position, or another controller, it is another one. */
+  private boolean era(boolean land, boolean tall) {
+    String want = look == Plan.ERA ? Scene.which(m, land, six, tall) : "";
+    if (scene == null || !scene.name.equals(want)) {
+      // The one before goes first: there is no room for two of them.
+      pad.art = null;
+      scene = null;
+      if (want.isEmpty()) return false;
+      pad.art = Scenery.load(getAssets(), Scene.of(getAssets(), want), title, Ink.impact(this));
+      if (pad.art != null) scene = pad.art.scene;
+    }
+    return scene != null;
+  }
+
+  /** Everything in the place that it has in the picture of the console. */
+  private void was(int w, int h, float d, float aspect) {
+    walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+    Layout l = new Layout(m, scene, six, w / d, h / d, combos, buttons());
+    float n = l.times * d, x0 = l.left * d, y0 = l.above * d;
+    RectF q = scene.picture;
+    shown.set(Math.round(x0 + q.left * n), Math.round(y0 + q.top * n), Math.round(x0 + q.right * n), Math.round(y0 + q.bottom * n));
+    FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) glass.getLayoutParams();
+    at.leftMargin = (int) shown.left;
+    at.topMargin = (int) shown.top;
+    at.width = (int) shown.width();
+    at.height = (int) shown.height();
+    at.gravity = Gravity.LEFT | Gravity.TOP;
+    glass.setLayoutParams(at);
+    pad.still = true;
+    pad.names = 2;
+    pad.set(l, Skin.of(p.getString("material", "noite")), shown, 1);
+    // A tube was never exact: only what had another shape altogether gets black at the sides.
+    float box = shown.width() / shown.height();
+    boolean fills = Math.abs(aspect / box - 1) < .09f;
+    int pw = fills || aspect > box ? (int) shown.width() : Math.round(shown.height() * aspect), ph = fills || aspect < box ? (int) shown.height() : Math.round(shown.width() / aspect);
+    int x = ((int) shown.width() - pw) / 2, y = ((int) shown.height() - ph) / 2, filter = Look.filter(p, m, true);
+    lines = filter == Look.TUBE;
+    loop.post(() -> {
+      Engine.place(x, y, pw, ph);
+      Engine.look(filter, false);
+    });
+    loop.redraw();
+    FrameLayout.LayoutParams m = (FrameLayout.LayoutParams) meter.getLayoutParams();
+    m.gravity = Gravity.TOP | Gravity.RIGHT;
+    m.topMargin = (int) (shown.top + 6 * d);
+    m.rightMargin = (int) (w - shown.right + 12 * d);
+    meter.setLayoutParams(m);
+    m = (FrameLayout.LayoutParams) note.getLayoutParams();
+    m.topMargin = (int) (shown.top + 18 * d);
+    note.setLayoutParams(m);
+    menu.turned();
   }
 
   public void surfaceCreated(SurfaceHolder h) {}
@@ -789,7 +811,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   }
 
   private void held() {
-    int all = m.disc() ? -1 : (1 << Machine.L3) - 1; // The sticks that are also buttons are only of the PlayStation.
+    int all = (1 << Machine.L2) - 1; // What the controllers of Bluetooth have more than these consoles had is for the app.
     Engine.pad(0, touch | keys.held(0) & all, touchMade | keys.made(0));
     Engine.pad(1, keys.held(1) & all, keys.made(1));
   }
@@ -807,6 +829,9 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
         break;
       case Layout.KEEP:
         if (down) quick();
+        break;
+      case Layout.WHOLE:
+        if (down) main.post(this::whole);
         break;
     }
   }
@@ -835,11 +860,10 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     loop.post(() -> {
       byte[] state = state();
       Bitmap b = shot();
-      String kind = kind();
       if (state == null) return;
       disk.execute(() -> {
         try {
-          Moment.write(new File(folder, "1.mom"), kind, state, b);
+          Moment.write(new File(folder, "1.mom"), engine, state, b);
           main.post(() -> say(T.s("Saved in place 1")));
         } catch (IOException full) {
           main.post(() -> say(T.s("There is no room on the tablet to save the game.")));
@@ -907,14 +931,11 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
       pause();
       return;
     }
-    if (m != Machine.ATARI && !m.disc()) {
-      back((n >> Machine.L2 & 1) != 0);
-      hurry((n >> Machine.R2 & 1) != 0);
-    }
+    back((n >> Machine.L2 & 1) != 0);
+    hurry((n >> Machine.R2 & 1) != 0);
     pad.hide(true);
     feel.hands(d);
     held();
-    leans();
   }
 
   public void onBackPressed() {
@@ -965,6 +986,17 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     } catch (Exception late) {
       android.util.Log.w("duo", "guarda lenta");
     }
+  }
+
+  /** Whether the game is on an old television, or on the screen of an arcade. */
+  private boolean tube() {
+    return look == Plan.ERA && scene != null && !m.pocket() && Look.filter(p, m, true) == Look.TUBE;
+  }
+
+  /** He leaves: a television is turned off first. */
+  void off() {
+    if (tube() && !gone && opened) Beam.turn(all, shown, menu.on(), false, 0, () -> leave(0));
+    else leave(0);
   }
 
   void leave(int why) {
