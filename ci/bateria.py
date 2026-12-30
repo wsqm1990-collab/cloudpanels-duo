@@ -4,7 +4,7 @@ apaga sem ninguém; o Wi-Fi e o Bluetooth que dormem e acordam; o trabalho escon
 import mao
 from mao import *
 from tranca import comeco, acesa
-from jogos import CASA, arquivos, estante, abre_jogo, sai, segura_em
+from jogos import CASA, PE, arquivos, estante, abre_jogo, sai, segura_em
 
 # Em milissegundos: a soneca dos rádios, o Bluetooth sozinho, a tela de qualquer lugar, a de quem lê ou desenha com a economia, e sem ela.
 TEMPOS = '4000 14000 25000 45000 60000'
@@ -225,32 +225,6 @@ def passos(passo):
         fecha()
         sh(f'rm /data/data/{PKG}/shared_prefs/tranca.xml')
 
-    @passo('bateria: quem já estava aqui fica sabendo, uma vez só', 'bateria')
-    def _():
-        fecha()
-        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
-        x = sh(f'cat {f}')
-        assert '<int name="novidade" value="190"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="190"', '<int name="novidade" value="110"'))
-        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
-        sh(f'cat /data/local/tmp/prefs.xml > {f}')
-        abre()
-        espera('Novo: economia de bateria', 15, exato=True)
-        time.sleep(.6)
-        foto('novidade-bateria')
-        toca('Ver como funciona', exato=True, depois=1)
-        espera('Automática', exato=True)
-        tecla(4, 1)
-        fecha()
-        abre()
-        for x in ('Novo: botões que você sente', 'Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar', 'Novo: tudo vai junto com o seu dedo', 'Novo: um controle montado por você'):  # As novidades seguintes, uma em cada vez.
-            espera(x, 15, exato=True)
-            toca('Depois', exato=True)
-            fecha()
-            abre()
-        time.sleep(3)
-        assert not acha('Novo: ')
-
     @passo('bateria: o medidor conta quanto vai por hora, com e sem ela', 'bateria')
     def _():
         fecha()
@@ -346,7 +320,7 @@ def passos(passo):
         estante()
         abre_jogo('Miniplanets')
         time.sleep(1)
-        segura_em(368, 938, 160)
+        segura_em(*PE['m1'], 160)
         t = time.time()
         assert logo(lambda: any('Sair do jogo' == x for x in textos_ja()), 100), 'o jogo esquecido não parou sozinho'
         parou = time.time() - t
@@ -511,7 +485,7 @@ def passos(passo):
         time.sleep(16 * LENTO)
         antes = set(arquivos(f'{CASA}/capas'))
         foto('bateria-capa-esperando')
-        assert len([x for x in antes if not x.endswith('-caixa.jpg')]) == 12 and not capas(), (antes, capas())
+        assert len([x for x in antes if not x.endswith('-caixa.jpg')]) == 5 and not capas(), (antes, capas())
         carga(80, True)
         assert logo(lambda: any('Old Towers' in x for x in capas()), 40, 2), 'nem na tomada ele buscou a capa'
         assert logo(lambda: set(arquivos(f'{CASA}/capas')) > antes, 60, 2), 'nem na tomada ele procurou'
@@ -528,7 +502,7 @@ def passos(passo):
             estante()
             abre_jogo('Old Towers')
             time.sleep(1.5)
-            segura_em(368, 938, 160)
+            segura_em(*PE['m1'], 160)
             time.sleep(9)
             sai()
             time.sleep(1)

@@ -152,6 +152,27 @@ def fecha():
     time.sleep(.6)
 
 
+def prefere(arquivo, **novo):
+    """Muda o que está guardado, com o app fechado: o caminho até um lugar do app sem passar pelas telas. None: tira."""
+    f = f'/data/data/{PKG}/shared_prefs/{arquivo}.xml'
+    x = sh(f'cat {f}')
+    novo_ = '<map' not in x
+    x = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" if novo_ else x.replace('<map />', '<map>\n</map>')
+    for k, v in novo.items():
+        k = k.replace('_', '-')
+        x = re.sub(rf'\s*<string name="{re.escape(k)}">[^<]*</string>|\s*<(?:int|boolean|long|float) name="{re.escape(k)}"[^>]*/>', '', x)
+        if v is not None:
+            n = f'<string name="{k}">{v}</string>' if isinstance(v, str) else f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else f'<int name="{k}" value="{v}" />'
+            x = x.replace('</map>', f'    {n}\n</map>')
+    with open('/tmp/prefere.xml', 'w') as o:
+        o.write(x)
+    adb('push', '/tmp/prefere.xml', '/data/local/tmp/prefere.xml')
+    sh(f'cat /data/local/tmp/prefere.xml > {f}')  # Assim o arquivo continua sendo do app.
+    if novo_:
+        dono = sh(f'ls -l -d /data/data/{PKG}').split()[1:3]
+        sh(f'chown {dono[0]}.{dono[1]} {f}; chmod 660 {f}')
+
+
 def derruba():
     """O app some de repente, como quando o motor de desenho falha ou a memória acaba."""
     for l in sh('ps').split('\n'):

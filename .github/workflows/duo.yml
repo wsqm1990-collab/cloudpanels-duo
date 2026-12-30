@@ -102,6 +102,8 @@ jobs:
             so: 'tranca'
           - parte: idioma
             so: 'idioma'
+          - parte: retro
+            so: 'retro'
           - parte: jogos
             so: 'jogos'
           - parte: bateria
@@ -191,7 +193,7 @@ jobs:
           cd site
           git checkout -q --orphan r && git rm -rfq .
           [ -d ../tudo/registros ] && cp -r ../tudo/registros montar
-          for p in teste estudio escrita novo tranca idioma jogos bateria toque caixas nuvem ia; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
+          for p in teste estudio escrita novo leitura tranca idioma retro jogos bateria toque caixas nuvem ia meu; do [ ! -d "../tudo/$p" ] || cp -r "../tudo/$p" "$p"; done
           echo "run ${{ github.run_number }} (${{ github.sha }}): montar=${{ needs.montar.result }} assinado=${{ needs.montar.outputs.assinado }} testar=${{ needs.testar.result }} publicar=${{ needs.publicar.result }}" > RESUMO.txt
           git add -A
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Resultado ${{ github.run_number }}"

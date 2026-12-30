@@ -1,13 +1,14 @@
 name: Vistas
 # Caminho rápido: monta só a versão de ensaio e fotografa as telas. Não publica nada.
-# Com [lado] na mensagem, corre ao lado do outro, sem cancelar, e o resultado vai para resultados-trabalho.
+# Com [lado] na mensagem, corre ao lado do outro, sem cancelar, e o resultado vai para resultados-trabalho; com [lado 2], [lado 3] ou
+# [lado 4], também, e o resultado vai para resultados-lado2 e assim por diante.
 on:
   push:
     branches: [vistas]
 permissions:
   contents: write
 concurrency:
-  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'lado' || 'telas' }}
+  group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'lado' || contains(github.event.head_commit.message, '[lado 2]') && 'lado2' || contains(github.event.head_commit.message, '[lado 3]') && 'lado3' || contains(github.event.head_commit.message, '[lado 4]') && 'lado4' || 'telas' }}
   cancel-in-progress: true
 defaults:
   run:
@@ -76,4 +77,4 @@ jobs:
           git worktree add -q --detach /tmp/w && cd /tmp/w && git checkout -q --orphan r && git rm -rfq . && cp -r /tmp/r/. .
           git add RESUMO.txt teste
           git -c user.name="CLOUDE OS" -c user.email="build@users.noreply.github.com" commit -qm "Vistas ${{ github.run_number }}"
-          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'trabalho' || 'vistas' }}
+          git push -qf origin HEAD:resultados-${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'trabalho' || contains(github.event.head_commit.message, '[lado 2]') && 'lado2' || contains(github.event.head_commit.message, '[lado 3]') && 'lado3' || contains(github.event.head_commit.message, '[lado 4]') && 'lado4' || 'vistas' }}

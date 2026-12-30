@@ -35,17 +35,24 @@ def lado(cena, qual, quanto=.32):
     return round(x + w * ((qual == 'dir') - (qual == 'esq'))), round(y + w * ((qual == 'baixo') - (qual == 'cima')))
 
 
-def sala():
-    """Na sala dos videogames, no alto."""
+ONDE = {'sala': 'sala', 'Super Nintendo': 'snes', 'Mega Drive': 'md', 'Game Boy Advance': 'gba', 'Fliperama': 'mame'}
+
+
+def vai_a(maquina):
+    """A prateleira de um videogame, com todos os jogos dele. O app lembra em qual ele estava, e abre nela."""
     fecha()
     sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
+    prefere('jogos', licao=True, lugar=ONDE[maquina])
     abre()
     espera('Desenhar', exato=True)
     toca('Todos os jogos', exato=True, depois=1.2)
     espera('Adicionar jogos')
-    if acha('Ver tudo', exato=True) is None:  # Ele lembra a prateleira em que estava.
-        toca('Voltar', exato=True, depois=1)
-        espera('Ver tudo', exato=True)
+
+
+def sala():
+    """Na sala dos videogames, no alto."""
+    vai_a('sala')
+    espera('Ver tudo', exato=True)
 
 
 def topo():
@@ -53,14 +60,6 @@ def topo():
         sh('input swipe 300 330 300 900 160')
         time.sleep(.25)
     time.sleep(.5)
-
-
-def vai_a(maquina):
-    """A prateleira de um videogame, com todos os jogos dele."""
-    sala()
-    p = acha_rolando(maquina, exato=True)
-    ponto(p[0], max(p[1], 150), 1.2)
-    espera('Voltar', exato=True)
 
 
 def fliperamas():
@@ -188,6 +187,7 @@ def passos(passo):
             jogando(caixa=pe['imagem'])
             time.sleep(1)
             foto(f'{cena}-de-volta')
+            assert max(float(x.split()[1]) for x in r) > .003, r
             return ', '.join(r)
 
     @passo('retro: o menu, com o controle como era', 'retro')
@@ -275,3 +275,25 @@ def passos(passo):
         espera('Desenhar', exato=True)
         time.sleep(1.5)
         foto('inicio-com-jogo')
+
+    @passo('retro: quem já estava aqui fica sabendo, uma novidade em cada vez', 'retro')
+    def _():
+        fecha()
+        assert '<int name="novidade" value="200"' in sh(f'cat /data/data/{PKG}/shared_prefs/prefs.xml'), 'a novidade não ficou marcada'
+        prefere('prefs', novidade=160)
+        abre()
+        espera('Novo: um controle montado por você', 15, exato=True)
+        time.sleep(4.4)
+        foto('novidade-meu')
+        toca('Depois', exato=True, depois=1)
+        fecha()
+        abre()
+        espera('Novidade: os videogames como eram', 15, exato=True)
+        time.sleep(3)
+        foto('novidade-retro')
+        toca('Ver os jogos', exato=True, depois=1.5)
+        espera('Adicionar jogos')
+        fecha()
+        abre()
+        time.sleep(3)
+        assert not acha('Novidade: ') and not acha('Novo: '), textos()[:12]
