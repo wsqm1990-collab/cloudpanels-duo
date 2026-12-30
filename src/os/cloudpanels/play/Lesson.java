@@ -19,6 +19,8 @@ final class Lesson {
 
   /** The picture of each page. */
   private static final int[] SCENES = {Film.ERA, Film.HANDS, Film.AIR, Film.REWIND, Film.BRING};
+  /** The pages of this time: all of them, or only the one of what changed. */
+  private final int[] which;
   private final Kit k;
   private final Runnable end;
   private final String[][] pages = pages();
@@ -28,7 +30,8 @@ final class Lesson {
   private View dots;
   private FrameLayout box;
 
-  Lesson(Kit k, Runnable end) {
+  Lesson(Kit k, boolean short_, Runnable end) {
+    which = short_ ? new int[] {1} : new int[] {0, 1, 2, 3, 4};
     this.k = k;
     this.end = end;
     box = new FrameLayout(k.a);
@@ -82,17 +85,19 @@ final class Lesson {
 
   private void go(int n) {
     if (n < 0) return;
-    if (n >= pages.length) {
+    if (n >= which.length) {
       end.run();
       return;
     }
     page = n;
-    title.setText(pages[n][0]);
-    text.setText(pages[n][1]);
+    title.setText(pages[which[n]][0]);
+    text.setText(pages[which[n]][1]);
     set(back, n == 0 ? T.s("Skip") : T.s("Back"), n == 0 ? end : () -> go(page - 1));
-    set(next, n == pages.length - 1 ? T.s("Play") : T.s("Next~2"), () -> go(page + 1));
-    scene.show(SCENES[n]);
-    scene.setContentDescription(pages[n][0]);
+    set(next, n == which.length - 1 ? T.s("Play") : T.s("Next~2"), () -> go(page + 1));
+    scene.show(SCENES[which[n]]);
+    scene.setContentDescription(pages[which[n]][0]);
+    back.setVisibility(which.length > 1 ? View.VISIBLE : View.GONE);
+    dots.setVisibility(which.length > 1 ? View.VISIBLE : View.INVISIBLE);
     dots.invalidate();
   }
 
@@ -117,14 +122,14 @@ final class Lesson {
 
     protected void onDraw(Canvas c) {
       float x = 0, y = getHeight() / 2f, h = k.dp(3.5f);
-      for (int i = 0; i < pages.length; i++) {
+      for (int i = 0; i < which.length; i++) {
         float w = k.dp(i == page ? 26 : 7);
         p.setColor(i == page ? Ink.LIME : 0xff35445a);
         r.set(x, y - h, x + w, y + h);
         c.drawRoundRect(r, h, h, p);
         x += w + k.dp(7);
       }
-      setContentDescription(T.s("Page {0} of {1}", page + 1, pages.length));
+      setContentDescription(T.s("Page {0} of {1}", page + 1, which.length));
     }
   }
 }
