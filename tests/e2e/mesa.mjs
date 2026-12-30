@@ -36,10 +36,7 @@ s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req,
     conta.walk({ 'Fora de ordem': { 'Embaralhada 1.cbr': rar4(de(solta(20))), 'Embaralhada 2.cbr': rar5(de(meio)), 'Direita 3.cbr': rar4(de(ate(20))), 'Trocada 4.cbz': rar4(de(solta(24))), 'Zipada 5.cbz': zip(de(solta(12))), 'Grande 6.cbr': rar4(de(solta(60)), 700_000) } }, conta.root, ''); r.ordem = solta(20); }
   // Jogos na conta: os livres que vêm com o app, com outros nomes; um dentro de um ZIP; e um texto que termina como os do Mega Drive.
   if (q.conta?.jogos) { const jogo = n => fs.readFileSync(new URL(`../../assets/jogos/${n}`, import.meta.url)), solto = b => [{ n: b.length, get: (x, y) => b.subarray(x, y) }];
-    const disco = n => fs.existsSync('/tmp/ps1/ensaio.bin') ? n(fs.readFileSync('/tmp/ps1/ensaio.bin')) : {};
-    // Um disco de PlayStation em duas partes, e um arquivo do mesmo jeito que não é jogo, numa pasta que nada diz.
-    conta.walk({ Backup: disco(b => ({ 'Nave do MEGA (Brazil) (Track 1).bin': solto(b), 'Nave do MEGA (Brazil).cue': solto(Buffer.from('FILE "Nave do MEGA (Brazil) (Track 1).bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')) })), Programas: disco(b => ({ 'instalador.iso': solto(Buffer.alloc(b.length)) })) }, conta.root, '');
-    conta.walk({ Jogos: { 'Game Boy': { 'Corrida Renegada (World).gb': solto(jogo('renegade-rush.gb')) }, Mega: { 'Castelo, O (Europe) [!].md': solto(jogo('dragons-castle.md')) }, 'Nintendinho.zip': zip([{ name: 'Bro Voador (E).nes', data: jogo('super-tilt-bro.nes') }]) }, Textos: { 'leia-me.md': solto(Buffer.from('# Um texto\n'.repeat(900))) } }, conta.root, ''); }
+    conta.walk({ Jogos: { Avanco: { 'Corrida Renegada (World).gba': solto(jogo('the-hat-chooses-the-wizard.gba')) }, Mega: { 'Castelo, O (Europe) [!].md': solto(jogo('dragons-castle.md')) }, 'Super.zip': zip([{ name: 'Bruxo Voador (E).sfc', data: jogo('horizontal-shooter.sfc') }]) }, Textos: { 'leia-me.md': solto(Buffer.from('# Um texto\n'.repeat(900))) } }, conta.root, ''); }
   // Uma pasta deste computador, com tudo o que tem dentro, como se estivesse na conta: arquivos de verdade, também os que não cabem na memória.
   if (q.conta?.pasta) { const arvore = d => Object.fromEntries(fs.readdirSync(d, { withFileTypes: true }).map(e => { const f = `${d}/${e.name}`; if (e.isDirectory()) return [e.name, arvore(f)]; const fd = fs.openSync(f, 'r'); return [e.name, [{ n: fs.fstatSync(fd).size, get: (a, b) => { const o = Buffer.alloc(b - a); fs.readSync(fd, o, 0, b - a, a); return o; } }]]; })); conta.walk(arvore(q.conta.pasta), conta.root, ''); }
   if (q.conta?.peso) { conta.walk({ COMICS: muitas(q.conta.peso) }, conta.root, ''); r.quantas = conta.files.size; }
@@ -82,12 +79,10 @@ async function ia(req, res) {
 
 // ---- O controle de um jogo, como ela o faria: o pedido e a foto ficam guardados, para conferir o que sairia do tablet ----
 const b = (label, sign, press, does, mais = {}) => ({ label, sign, press, does, reach: 'near', mode: 'hold', hand: 'right', ...mais });
-const castelo = { game: "Dragon's Castle", known: 'yes', color: '#ff9f5a', stick: '8', analog: false, six_buttons: false, full_push: '', full_push_label: '', tip: 'Segure a magia longe dos inimigos: ela demora mais que a vassoura.',
+const castelo = { game: "Dragon's Castle", known: 'yes', color: '#ff9f5a', stick: '8', six_buttons: false, full_push: '', full_push_label: '', tip: 'Segure a magia longe dos inimigos: ela demora mais que a vassoura.',
   buttons: [b('Mágica', 'magic', 'A', 'Outro ataque, que vale mais pontos'), b('Bater', 'sword', 'B', 'Bate com a vassoura', { reach: 'main' }), b('Pular', 'jump', 'C', 'Pula'), b('Voar', 'fly', 'Z', 'Este botão não existe'), b('Pausar', 'pause', 'START', 'Para o jogo')] };
-const disco = { game: 'Quadrado', known: 'partly', color: '#7fd0ff', stick: '8', analog: true, full_push: '', full_push_label: '', tip: 'Empurre pouco para andar devagar.',
-  buttons: [b('Forte', 'bomb', 'CROSS', 'Treme com força', { reach: 'main' }), b('Leve', 'bolt', 'CIRCLE', 'Treme de leve'), b('Médio', 'star', 'TRIANGLE', 'Treme mais ou menos'), b('Pouco', 'drop', 'SQUARE', 'Treme pouco'), b('Olhar', 'eye', 'L1', 'Olha em volta', { hand: 'left' }), b('Mapa', 'map', 'SELECT', 'Mostra o mapa'), b('Pausar', 'pause', 'START', 'Para o jogo')] };
 const forca = n => ({ strength: n });
-const luta = { game: 'Rua de Briga', known: 'yes', color: '#e8533a', arrangement: 'rows', stick: '8', analog: false, full_push: '', full_push_label: '', tip: '',
+const luta = { game: 'Rua de Briga', known: 'yes', color: '#e8533a', arrangement: 'rows', stick: '8', full_push: '', full_push_label: '', tip: '',
   buttons: [b('Soco leve', 'punch', 'Y', 'Um soco rápido', forca(1)), b('Soco médio', 'punch', 'X', 'Um soco', forca(2)), b('Soco forte', 'punch', 'L', 'Um soco que derruba', forca(3)), b('Chute leve', 'kick', 'B', 'Um chute rápido', forca(1)), b('Chute médio', 'kick', 'A', 'Um chute', forca(2)), b('Chute forte', 'kick', 'R', 'Um chute que derruba', forca(3)), b('Agarrar', 'grab', 'X+A', 'Agarra e joga longe', { reach: 'far' }), b('Pausar', 'pause', 'START', 'Para o jogo')] };
 async function controle(q, last, pedido, reply, res) {
   s.controles = (s.controles || 0) + 1;
@@ -101,7 +96,7 @@ async function controle(q, last, pedido, reply, res) {
   if (modo === 'demora') await new Promise(r => setTimeout(r, 32000));
   if (modo === 'nada') return reply('end_turn', { type: 'text', text: 'Não conheço esse jogo.' });
   // O que ele pediu volta como mais um botão.
-  const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(/Console: Sony PlayStation/.test(pedido) ? disco : /Console: Super Nintendo/.test(pedido) ? luta : castelo));
+  const quer = pedido.match(/The player asks for this, about the controller: "([^"]*)"/)?.[1], o = JSON.parse(JSON.stringify(/Console: Super Nintendo/.test(pedido) ? luta : castelo));
   if (quer) o.buttons.splice(4, 0, b('Fugir', 'run', 'DOWN+C', 'Pula para baixo e sai de perto'), b('Girar', 'special', 'DOWN, DOWN+FORWARD, FORWARD+B', 'Um golpe em sequência', { mode: 'sequence' }), b('Guardar', 'block', 'A+B', 'Fica apertado até tocar de novo', { mode: 'toggle', reach: 'far' }));
   if (modo === 'palpite') { o.known = 'no'; o.game = ''; }
   return reply('end_turn', { type: 'text', text: modo === 'sem-forma' ? 'Aqui está:\n```json\n' + JSON.stringify(o) + '\n```' : JSON.stringify(o) });

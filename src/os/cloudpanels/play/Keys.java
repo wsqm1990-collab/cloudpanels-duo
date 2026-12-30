@@ -14,9 +14,6 @@ final class Keys {
   private final Map<String, Map<Integer, Integer>> maps = new HashMap<>();
   /** What each one holds: with its keys, and with its sticks. */
   private final int[] keyed = new int[PLAYERS], leaned = new int[PLAYERS], made = new int[PLAYERS];
-  /** The game listens to the sticks themselves, and the left one is not one more cross. And how far they lean, of player one: from -127 to 127. */
-  boolean analog;
-  final int[] sticks = new int[4];
   /** The buttons that he made: some of them are also on a button of the controller. */
   List<Combo> combos = new ArrayList<>();
   /** The last one heard, and its name for whoever reads. */
@@ -39,7 +36,6 @@ final class Keys {
     Arrays.fill(made, 0);
     Arrays.fill(keyed, 0);
     Arrays.fill(leaned, 0);
-    Arrays.fill(sticks, 0);
   }
 
   /** Whether it comes from a controller or a keyboard, and not from the tablet itself. */
@@ -160,30 +156,11 @@ final class Keys {
     int n = port(e.getDevice()), m = 0;
     m |= two(e.getAxisValue(MotionEvent.AXIS_HAT_X), .5f, Machine.LEFT, Machine.RIGHT) | two(e.getAxisValue(MotionEvent.AXIS_HAT_Y), .5f, Machine.UP, Machine.DOWN);
     float x = e.getAxisValue(MotionEvent.AXIS_X), y = e.getAxisValue(MotionEvent.AXIS_Y);
-    if (n == 0) {
-      far(0, x, y);
-      boolean other = other(e.getDevice());
-      far(2, e.getAxisValue(other ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z), e.getAxisValue(other ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ));
-    }
-    if ((n > 0 || !analog) && Math.hypot(x, y) > .38) m |= two(x, .34f, Machine.LEFT, Machine.RIGHT) | two(y, .34f, Machine.UP, Machine.DOWN);
+    if (Math.hypot(x, y) > .38) m |= two(x, .34f, Machine.LEFT, Machine.RIGHT) | two(y, .34f, Machine.UP, Machine.DOWN);
     // The triggers, where they are not buttons.
     m |= trigger(n, left(e), KeyEvent.KEYCODE_BUTTON_L2, Machine.L2) | trigger(n, right(e), KeyEvent.KEYCODE_BUTTON_R2, Machine.R2);
     leaned[n] = m;
     return true;
-  }
-
-  /** At rest no stick is quite in the middle: what is little is nothing, and from there on it counts from the beginning. */
-  private void far(int at, float x, float y) {
-    float d = (float) Math.hypot(x, y), k = d < .14f ? 0 : Math.min(1, (d - .14f) / .8f) / d * 127;
-    sticks[at] = Math.round(x * k);
-    sticks[at + 1] = Math.round(y * k);
-  }
-
-  /** Whether the right stick is on the other two axes: then, on the usual ones, it has the triggers. */
-  private static boolean other(InputDevice d) {
-    int s = InputDevice.SOURCE_JOYSTICK;
-    return d.getMotionRange(MotionEvent.AXIS_RX, s) != null && d.getMotionRange(MotionEvent.AXIS_RY, s) != null
-        && d.getMotionRange(MotionEvent.AXIS_LTRIGGER, s) == null && d.getMotionRange(MotionEvent.AXIS_BRAKE, s) == null;
   }
 
   private static boolean left(MotionEvent e) {

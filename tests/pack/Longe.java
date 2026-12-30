@@ -10,7 +10,7 @@ public class Longe {
 
   private static String linha(Depot.Item i) {
     tudo.put(i.name, i);
-    return i.name + "|" + Hint.title(i.name, i.place) + "|" + i.hint + "|" + i.why + "|" + i.files().size();
+    return i.name + "|" + Hint.title(i.name) + "|" + i.hint + "|" + i.why + "|" + i.files().size();
   }
 
   private static String lista(List<Depot.Item> l) {
@@ -24,6 +24,7 @@ public class Longe {
     android.content.Context c = new android.content.Context(new File(dir, "app"));
     Games.one = new Games(c);
     Box.room = c.getCacheDir();
+    Hint.from(new android.content.res.AssetManager());
     new File(dir, "cofre").mkdirs();
     Porta.abre(new File(dir, "cofre"), a[1], a[2]);
     BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
@@ -36,11 +37,13 @@ public class Longe {
         switch (q[0]) {
           case "mine": {
             Depot.Found f = Depot.mine(c);
+            Carrier.near(f.all);
             r = f.who + "\t" + lista(f.games) + "\t" + lista(f.doubts) + "\t" + lista(f.shut);
             break;
           }
           case "link": {
             Depot.Found f = Depot.link(q[1]);
+            Carrier.near(f.all);
             r = lista(f.games) + "\t" + lista(f.doubts) + "\t" + lista(f.shut);
             break;
           }
@@ -62,8 +65,8 @@ public class Longe {
             StringBuilder s = new StringBuilder();
             for (Game g : new ArrayList<>(Games.one.all.values()))
               if (!antes.contains(g.id)) {
-                boolean abre = g.machine == Machine.PS1 ? g.discs != null ? tem(g.discs) : tem(g.path) : new File(g.path).length() == g.size;
-                s.append(s.length() > 0 ? ";" : "").append(g.machine.id).append('|').append(g.title).append('|').append(g.discs == null ? 1 : g.discs.length).append('|').append(new File(g.path).getName()).append('|').append(abre ? "abre" : "NAO ABRE");
+                boolean abre = new File(g.path).length() == g.size;
+                s.append(s.length() > 0 ? ";" : "").append(g.machine.id).append('|').append(g.title).append('|').append(new File(g.path).getName()).append('|').append(abre ? "abre" : "NAO ABRE");
               }
             StringBuilder ja = new StringBuilder();
             for (Depot.Item i : some) ja.append(Carrier.has(Games.one, i) ? "s" : "n");
@@ -85,16 +88,6 @@ public class Longe {
       }
       out.println(r.replace('\n', ' '));
     }
-  }
-
-  /** Se os arquivos estão lá, e o que a lista chama também. */
-  private static boolean tem(String... discos) {
-    for (File f : Disc.files(discos)) if (!f.isFile() && !f.getName().matches(".*\\.(mds|sub|sbi)")) return false;
-    for (String d : discos) {
-      List<String> l = d.endsWith(".cue") ? Disc.called(new File(d)) : null;
-      if (l != null && (l.isEmpty() || !Disc.ours(new File(new File(d).getParentFile(), l.get(0)))) || l == null && !Disc.ours(new File(d))) return false;
-    }
-    return true;
   }
 
   private static void anda(File d, String way, StringBuilder s) {

@@ -10,7 +10,7 @@
 #include <string.h>
 
 #define SIDE 1024
-#define ROWS 512
+#define ROWS 1024
 #define GW 16
 #define GH 12
 
@@ -49,10 +49,12 @@ static const char *FRAGMENT[5] = {
          " vec2 f = (c - clamp(c, -r, r)) * big + 0.5; gl_FragColor = texture2D(pic, (floor(p) + f) / all); }",
     /* Soft. */
     HEAD "void main() { gl_FragColor = texture2D(pic, uv); }",
-    /* An old television: lines, the phosphor in threes, and brighter where it is bright. */
+    /* An old television: lines, the phosphor in threes, and brighter where it is bright. With less than three rows for each line of the
+     * game, the dark one would fall now here and now there, and that makes wide bands: then it is every other row of the screen. */
     HEAD "void main() { vec2 p = uv * all; float y = fract(p.y) - 0.5; vec2 q = vec2(p.x, floor(p.y) + 0.5 + y * abs(y) * 1.6);"
          " vec3 c = texture2D(pic, q / all).rgb; float b = dot(c, vec3(0.3, 0.6, 0.1));"
-         " float s = 1.0 - (1.0 - b * 0.55) * 0.62 * smoothstep(0.12, 0.5, abs(y)) * step(1.9, big.y);"
+         " float d = big.y < 2.6 ? 0.5 * step(1.0, mod(gl_FragCoord.y, 2.0)) * step(1.5, big.y) : smoothstep(0.12, 0.5, abs(y));"
+         " float s = 1.0 - (1.0 - b * 0.55) * 0.62 * d;"
          " float m = mod(gl_FragCoord.x, 3.0); vec3 t = vec3(m < 1.0 ? 1.06 : 0.9, m >= 1.0 && m < 2.0 ? 1.06 : 0.9, m >= 2.0 ? 1.06 : 0.9);"
          " gl_FragColor = vec4(c * s * t * 1.16, 1.0); }",
     /* The screen of a pocket console: a fine net between the points. */

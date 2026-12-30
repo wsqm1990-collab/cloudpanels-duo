@@ -14,30 +14,19 @@ final class Cart {
   /** How wide it is for its height. */
   static float shape(Machine m) {
     switch (m) {
-      case NES: return .98f;
       case SNES: return 1.32f;
       case MD: return 1.18f;
-      case SMS: return 1.12f;
-      case GG: return .98f;
       case GBA: return 1.5f;
-      case PS1: return 1.12f;
-      case ATARI: return .92f;
-      default: return .9f;
+      default: return .6f; // Not a cartridge: the whole cabinet.
     }
   }
 
   private static int plastic(Machine m) {
     switch (m) {
-      case NES: return 0xffa9adb6;
       case SNES: return 0xffc9c7d4;
       case MD: return 0xff2a2e38;
-      case SMS: return 0xff30343f;
-      case GG: return 0xff3a404c;
-      case GB: return 0xffb4b7bd;
-      case GBC: return 0xff7b55b8;
       case GBA: return 0xff565c6e;
-      case PS1: return 0xff23262e;
-      default: return 0xff38302b;
+      default: return 0xff211d29;
     }
   }
 
@@ -71,17 +60,22 @@ final class Cart {
     c.drawPath(o, p);
     p.setShader(null);
     p.setStyle(Paint.Style.FILL);
+    if (m == Machine.MAME) {
+      if (cover != null && cover.getHeight() > cover.getWidth() * 1.1f) {
+        // A screen that stood up is narrower, with black at its sides.
+        p.setColor(0xff060508);
+        c.drawRect(r, p);
+        float half = Math.min(r.width(), r.height() * cover.getWidth() / cover.getHeight()) / 2;
+        r = new RectF(r.centerX() - half, r.top, r.centerX() + half, r.bottom);
+      }
+      lit(c, x, y, w, h, title, face, p);
+    }
     label(c, r, 5 * u, u, m, cover, title, face, p);
     return r;
   }
 
   /** The box, whole and in the shape it had, and the cartridge that came out of it. art: what was on the front. */
   static void box(Canvas c, float width, float height, Machine m, Bitmap art, Typeface face) {
-    if (m == Machine.PS1) {
-      // Its box is the one of the disc, and it has the shape of the cover.
-      paint(c, width, height, m, art, "", face);
-      return;
-    }
     float a = Math.max(.5f, Math.min(1.8f, (float) art.getWidth() / art.getHeight())), side = Math.max(2, width * .028f), h = height, w = h * a, cw, ch;
     boolean tall = a < .92f;
     // One that is wide or square leaves room above it; one that is tall, beside it.
@@ -179,23 +173,6 @@ final class Cart {
         p.close();
         return p;
       }
-      case GB: {
-        // A corner is missing.
-        float q = w * .075f;
-        p.moveTo(x + k, y);
-        p.lineTo(x + w - q, y);
-        p.lineTo(x + w - q, y + q * .8f);
-        p.lineTo(x + w - k * .4f, y + q * .8f);
-        p.lineTo(x + w, y + q * .8f + k * .4f);
-        p.lineTo(x + w, y + h - k);
-        p.quadTo(x + w, y + h, x + w - k, y + h);
-        p.lineTo(x + k, y + h);
-        p.quadTo(x, y + h, x, y + h - k);
-        p.lineTo(x, y + k);
-        p.quadTo(x, y, x + k, y);
-        p.close();
-        return p;
-      }
       case GBA: {
         float s = w * .055f, d = h * .7f;
         p.moveTo(x + k * 1.6f, y);
@@ -212,45 +189,46 @@ final class Cart {
         p.close();
         return p;
       }
-      case NES: {
-        float s = w * .07f, d = h * .86f;
-        p.moveTo(x + k, y);
-        p.lineTo(x + w - k, y);
-        p.quadTo(x + w, y, x + w, y + k);
-        p.lineTo(x + w, y + d);
-        p.lineTo(x + w - s, y + d);
-        p.lineTo(x + w - s, y + h);
-        p.lineTo(x + s, y + h);
-        p.lineTo(x + s, y + d);
-        p.lineTo(x, y + d);
-        p.lineTo(x, y + k);
-        p.quadTo(x, y, x + k, y);
+      default: {
+        // The cabinet: the head, the panel that comes to the hands, and the body down to the floor.
+        float s = w * .05f, a = h * .53f, b = h * .605f;
+        p.moveTo(x + s, y);
+        p.lineTo(x + w - s, y);
+        p.lineTo(x + w - s * 1.4f, a + y);
+        p.lineTo(x + w, y + b);
+        p.lineTo(x + w, y + h);
+        p.lineTo(x, y + h);
+        p.lineTo(x, y + b);
+        p.lineTo(x + s * 1.4f, a + y);
         p.close();
         return p;
       }
-      case SMS:
-        p.addRoundRect(r, new float[] {k, k, k, k, k * .4f, k * .4f, k * .4f, k * .4f}, Path.Direction.CW);
-        return p;
-      case PS1:
-        p.addRoundRect(r, k * .7f, k * .7f, Path.Direction.CW);
-        return p;
-      case ATARI:
-        p.addRoundRect(r, new float[] {k * .5f, k * .5f, k * .5f, k * .5f, 0, 0, 0, 0}, Path.Direction.CW);
-        return p;
-      default:
-        p.addRoundRect(r, k * (m == Machine.GG ? 2 : 1.4f), k * (m == Machine.GG ? 2 : 1.4f), Path.Direction.CW);
-        return p;
     }
+  }
+
+  /** The panel above the screen, with a light inside and the name of the game. */
+  private static void lit(Canvas c, float x, float y, float w, float h, String title, Typeface face, Paint p) {
+    RectF r = new RectF(x + w * .09f, y + h * .025f, x + w * .91f, y + h * .125f);
+    shade(p, new LinearGradient(0, r.top, 0, r.bottom, 0xff5a1a9c, 0xffff5a3c, Shader.TileMode.CLAMP));
+    c.drawRect(r, p);
+    p.setShader(null);
+    if (title.isEmpty()) return;
+    String s = title.toUpperCase(os.cloudpanels.cloude.T.locale);
+    p.setTypeface(face);
+    p.setTextAlign(Paint.Align.CENTER);
+    p.setTextSize(r.height() * .62f);
+    float most = r.width() * .94f, wide = p.measureText(s);
+    if (wide > most) p.setTextSize(Math.max(r.height() * .36f, p.getTextSize() * most / wide));
+    while (s.length() > 3 && p.measureText(s) > most) s = s.substring(0, s.length() - 1).trim();
+    p.setColor(0xfffff4d8);
+    c.drawText(s, r.centerX(), r.centerY() + p.getTextSize() * .35f, p);
+    p.setTextAlign(Paint.Align.LEFT);
   }
 
   /** The grooves of the plastic. Gives back the place of the label. */
   private static RectF details(Canvas c, Machine m, float x, float y, float w, float h, float u, int body, Paint p) {
     int deep = Skin.fade(Skin.dark(body, .45f), .75f), high = 0x38ffffff;
     switch (m) {
-      case NES:
-        for (int i = 0; i < 6; i++) groove(c, x + w * .06f, y + h * (.07f + i * .045f), w * .16f, 2.6f * u, deep, high, p);
-        groove(c, x + w * .06f, y + h * .82f, w * .88f, 2.2f * u, deep, high, p);
-        return new RectF(x + w * .26f, y + h * .065f, x + w * .945f, y + h * .775f);
       case SNES:
         for (int s = 0; s < 2; s++)
           for (int i = 0; i < 3; i++) groove(c, s == 0 ? x + w * .025f : x + w * .915f, y + h * (.24f + i * .07f), w * .06f, 3 * u, deep, high, p);
@@ -259,44 +237,45 @@ final class Cart {
       case MD:
         for (int i = 0; i < 4; i++) groove(c, x + w * .07f, y + h * (.865f + i * .034f), w * .86f, 1.8f * u, deep, high, p);
         return new RectF(x + w * .085f, y + h * .115f, x + w * .915f, y + h * .82f);
-      case SMS:
-        p.setColor(0xffc8372d);
-        c.drawRect(x, y + h * .855f, x + w, y + h * .895f, p);
-        return new RectF(x + w * .075f, y + h * .075f, x + w * .925f, y + h * .815f);
-      case GG:
-        groove(c, x + w * .36f, y + h * .055f, w * .28f, 3.2f * u, deep, high, p);
-        return new RectF(x + w * .085f, y + h * .13f, x + w * .915f, y + h * .83f);
-      case GB:
-      case GBC: {
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(2 * u);
-        p.setColor(deep);
-        c.drawRoundRect(new RectF(x + w * .09f, y + h * .045f, x + w * (m == Machine.GB ? .87f : .91f), y + h * .13f), 9 * u, 9 * u, p);
-        p.setStyle(Paint.Style.FILL);
-        for (int s = 0; s < 2; s++) for (int i = 0; i < 4; i++) groove(c, s == 0 ? x : x + w * .955f, y + h * (.2f + i * .05f), w * .045f, 2.4f * u, deep, high, p);
-        Path a = new Path();
-        a.moveTo(x + w * .44f, y + h * .915f);
-        a.lineTo(x + w * .56f, y + h * .915f);
-        a.lineTo(x + w * .5f, y + h * .965f);
-        a.close();
-        p.setColor(deep);
-        c.drawPath(a, p);
-        return new RectF(x + w * .11f, y + h * .185f, x + w * .89f, y + h * .865f);
-      }
       case GBA:
         groove(c, x + w * .3f, y + h * .87f, w * .4f, 3 * u, deep, high, p);
         return new RectF(x + w * .075f, y + h * .095f, x + w * .925f, y + h * .75f);
-      case PS1: {
-        // The hinge of the box of the disc, and the light on its lid.
-        p.setColor(0xff14161c);
-        c.drawRect(x, y, x + w * .115f, y + h, p);
-        for (int i = 0; i < 22; i++) groove(c, x + w * .03f, y + h * (.05f + i * .0415f), w * .055f, 2 * u, 0xff0a0b0f, 0x30ffffff, p);
-        for (int s = 0; s < 2; s++) groove(c, x + w * .3f + s * w * .4f, y + h * .985f, w * .14f, 2 * u, deep, high, p);
-        return new RectF(x + w * .135f, y + h * .03f, x + w * .98f, y + h * .97f);
+      default: {
+        // The strips of colour on the edges, the frame of the screen, the panel with its stick and its buttons, and the door of the coins.
+        p.setColor(0xffff7a2c);
+        c.drawRect(x, y + h * .605f, x + w * .022f, y + h, p);
+        c.drawRect(x + w * .978f, y + h * .605f, x + w, y + h, p);
+        c.drawRect(x + w * .05f, y, x + w * .075f, y + h * .53f, p);
+        c.drawRect(x + w * .925f, y, x + w * .95f, y + h * .53f, p);
+        p.setColor(0xff0b0a0e);
+        c.drawRect(x + w * .085f, y + h * .14f, x + w * .915f, y + h * .515f, p);
+        Path t = new Path();
+        t.moveTo(x + w * .07f, y + h * .53f);
+        t.lineTo(x + w * .93f, y + h * .53f);
+        t.lineTo(x + w, y + h * .605f);
+        t.lineTo(x, y + h * .605f);
+        t.close();
+        p.setColor(0xff39324a);
+        c.drawPath(t, p);
+        p.setColor(0xffc64ad8);
+        c.drawRect(x, y + h * .6f, x + w, y + h * .611f, p);
+        p.setColor(0xffd8dbe2);
+        c.drawRect(x + w * .255f, y + h * .52f, x + w * .28f, y + h * .57f, p);
+        p.setColor(0xffe0261f);
+        c.drawCircle(x + w * .268f, y + h * .515f, w * .052f, p);
+        int[] colors = {0xffe5352c, 0xffffc62e, 0xff2f8bff};
+        for (int i = 0; i < 3; i++) {
+          p.setColor(colors[i]);
+          c.drawOval(new RectF(x + w * (.5f + i * .125f), y + h * .556f, x + w * (.585f + i * .125f), y + h * .582f), p);
+        }
+        p.setColor(0xff2c2835);
+        c.drawRect(x + w * .28f, y + h * .69f, x + w * .72f, y + h * .92f, p);
+        for (int i = 0; i < 2; i++) {
+          p.setColor(0xffe0261f);
+          c.drawRect(x + w * (.35f + i * .19f), y + h * .73f, x + w * (.45f + i * .19f), y + h * .795f, p);
+        }
+        return new RectF(x + w * .125f, y + h * .16f, x + w * .875f, y + h * .16f + w * .75f * .75f);
       }
-      default:
-        for (int i = 0; i < 9; i++) groove(c, x + w * (.09f + i * .092f), y + h * .02f, w * .05f, h * .045f, deep, 0x18ffffff, p);
-        return new RectF(x + w * .075f, y + h * .115f, x + w * .925f, y + h * .925f);
     }
   }
 

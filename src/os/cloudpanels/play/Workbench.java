@@ -281,6 +281,7 @@ final class Workbench implements Pad.Bench {
       case "rapido": return T.s("Faster");
       case "menu": return T.s("Menu");
       case "salva": return T.s("Quick save");
+      case "tela": return s.free ? T.s("The console around the game") : T.s("Only the game");
       default: return b.combo == null ? b.name : T.s("Combo {0}", b.combo.name.isEmpty() ? b.combo.told(s.m, s.six) : b.combo.name);
     }
   }

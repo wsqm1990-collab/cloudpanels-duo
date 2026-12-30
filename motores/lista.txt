@@ -1,9 +1,6 @@
 # Os motores dos videogames antigos. Nenhum foi escrito aqui: são projetos livres, de muita gente, e cada um
 # vai junto com a sua licença. nome · onde está · a versão exata · licença
-fceumm     libretro/libretro-fceumm      61d40c753596cea0895701c3a8d27c50714b21b3  GPL-2.0-or-later
-snes9x     libretro/snes9x2005           a79dfe9047e7fec58808aefe48ad2bf499c7af11  Snes9x (não comercial)
-picodrive  libretro/picodrive            dbdec263599e9aed2a845899ee7e2c32ee74ef0c  PicoDrive (não comercial)
-gambatte   libretro/gambatte-libretro    5ab5012179b54dd2f8c142f324d3e714c98cecac  GPL-2.0-only
-gpsp       libretro/gpsp                 a9e1acec23448689a594c3ef20c7100bea42ea55  GPL-2.0-or-later
-stella     libretro/stella2014-libretro  7d1361e407e63f29e52892655069e5fb4096e691  GPL-2.0-only
-pcsx       libretro/pcsx_rearmed         e18c57469424764a191275868fa292da5899cb42  GPL-2.0-or-later
+snes9x     libretro/snes9x2005              a79dfe9047e7fec58808aefe48ad2bf499c7af11  Snes9x (não comercial)
+picodrive  libretro/picodrive               dbdec263599e9aed2a845899ee7e2c32ee74ef0c  PicoDrive (não comercial)
+gpsp       libretro/gpsp                    a9e1acec23448689a594c3ef20c7100bea42ea55  GPL-2.0-or-later
+mame       libretro/mame2003-plus-libretro  335a96924c82bddc4767a7ba7742c5e79312a793  MAME 0.78 (não comercial)

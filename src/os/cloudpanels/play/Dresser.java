@@ -90,7 +90,7 @@ final class Dresser {
     s.go(T.s("A picture of the tablet"), "image", Kit.SECOND, () -> pick(g));
     s.go(T.s("The opening screen of the game"), "screen", Kit.SECOND, () -> faces.screen(g));
     s.go(T.s("Let the app choose"), "again", Kit.SECOND, () -> {
-      if (!faces.here(g) && !Posters.online(a)) {
+      if (!Posters.online(a)) {
         k.toast(T.s("Connect to the Wi-Fi first."));
         return;
       }

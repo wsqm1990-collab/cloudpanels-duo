@@ -125,7 +125,7 @@ final class Combo {
     if (m == Machine.MD) for (int i = 0; i + 2 < face.length; i += 3) l.add(one(1 << face[i].bit | 1 << face[i + 1].bit | 1 << face[i + 2].bit));
     for (Machine.Knob f : face) l.add(one(1 << Machine.DOWN | 1 << f.bit));
     for (Machine.Knob f : face) l.add(one(1 << Machine.UP | 1 << f.bit));
-    if (middle.length == 2 && m != Machine.ATARI) l.add(one(1 << middle[0].bit | 1 << middle[1].bit));
+    if (middle.length == 2) l.add(one(1 << middle[0].bit | 1 << middle[1].bit));
     return l;
   }
 

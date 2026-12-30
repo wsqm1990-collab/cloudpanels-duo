@@ -32,21 +32,19 @@ gcc -std=gnu11 -O2 -Wall -o "$T/combo" tests/jogos/combo.c play/combo.c && "$T/c
 G=src/os/cloudpanels/play
 # O controle de cada jogo: o que a IA responde, ordenado e conferido, em 8 mil arranjos; e os dedos nos botões que flutuam.
 mkdir "$T/plano" "$T/botoes" "$T/figurinha"
-javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Walk,Plan,Signs,Dress,Meaning,Sage,Covers}.java
+javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Scene,Walk,Plan,Signs,Dress,Meaning,Sage,Covers}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/plano" os.cloudpanels.play.Planos "$T/plano/pedidos" assets/jogos/controles.json
-javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java tests/plano/os/cloudpanels/play/Disc.java $G/{Machine,Combo,Layout,Walk,Plan,Signs,Dress,Meaning,Covers,Pad}.java
+javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java $G/{Machine,Combo,Layout,Scene,Walk,Plan,Signs,Dress,Meaning,Covers,Pad}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/botoes" os.cloudpanels.play.Botoes
 # A tesoura que recorta os desenhos dele para os botões.
 javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Disc,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java tests/jogos/Discos.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Board,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
-# Os jogos em disco, com um disco feito aqui.
-python3 tests/jogos/ps1.py "$T/ps1" && java -cp "$T" os.cloudpanels.play.Discos "$T/ps1/ensaio.bin"
-# Os jogos guardados em .7z, .rar, .zip e .ecm, no cartão e no MEGA, com a biblioteca de verdade.
+# Os jogos guardados em .7z, .rar e .zip, no cartão e no MEGA, com a biblioteca de verdade.
 bash tests/pack/pc.sh "$T/pack"
-# A capa de cada jogo, por nomes como os que os arquivos têm, pelo número e pelo código do disco.
-mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" src/os/cloudpanels/play/Covers.java tests/jogos/Capas.java
+# A capa de cada jogo, por nomes como os que os arquivos têm, pelo número e pelo nome curto dos fliperamas.
+mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" $(find tests/shim/os/cloudpanels/cloude tests/pack/shim/android -name '*.java') $G/{Covers,Board,Machine}.java tests/jogos/Capas.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/capas" os.cloudpanels.play.Capas tests/jogos/capas.txt
 mkdir "$T/qr"; javac -encoding UTF-8 -nowarn -d "$T/qr" -cp lib/zxing-3.3.3.jar $R/QREye.java tests/QRCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/qr:lib/zxing-3.3.3.jar" os.cloudpanels.reader.QRCheck

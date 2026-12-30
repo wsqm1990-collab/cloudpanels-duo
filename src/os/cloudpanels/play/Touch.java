@@ -47,33 +47,6 @@ public final class Touch {
     s.show();
   }
 
-  /** What came with this version, with buttons to press right there. */
-  public static void news(Kit k) {
-    Kit.Sheet s = k.sheet(T.s("New: buttons you can feel")).wide(592);
-    Feel f = new Feel(k.a, Machine.SNES);
-    Touch t = new Touch(k, Machine.SNES, f);
-    k.put(s.body, t.strip);
-    k.gap(s.body, 12);
-    s.say(T.s("Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge."));
-    s.go(T.s("Choose how it feels"), "touch", Kit.MAIN, () -> open(k, Machine.SNES));
-    s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-    s.say(T.s("It is in Play, in the three dots, and in the menu of each game, in Controller."));
-    s.onClose = f::close;
-    s.show();
-  }
-
-  /** Only the buttons. */
-  private Touch(Kit k, Machine m, Feel feel) {
-    this.k = k;
-    this.m = m;
-    this.feel = feel;
-    own = false;
-    told = null;
-    below = null;
-    skin = Skin.of(k.a.getSharedPreferences("controles", android.content.Context.MODE_MULTI_PROCESS).getString("material", "noite"));
-    strip = new Strip();
-  }
-
   private static String[] forces() {
     return new String[] {T.s("Off"), T.s("Light~3"), T.s("Medium~2"), T.s("Strong~2")};
   }
@@ -128,7 +101,7 @@ public final class Touch {
     k.put(c, k.text(T.s("On some devices the sound comes a little after the finger."), 13, Ink.MUTED));
     if (!feel.there() || !own && !m.shakes()) return;
     c = Menu.part(k, below, T.s("The game"));
-    k.setting(c, null, T.s("The game shakes too"), T.s("In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance."), k.flip(T.s("The game shakes too"), p.getBoolean("jogo", true), yes -> {
+    k.setting(c, null, T.s("The game shakes too"), T.s("Some games of the Game Boy Advance shook what one had in the hands."), k.flip(T.s("The game shakes too"), p.getBoolean("jogo", true), yes -> {
       p.edit().putBoolean("jogo", yes).commit();
       changed(false);
       if (!yes) return;

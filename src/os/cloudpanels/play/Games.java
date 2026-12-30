@@ -13,18 +13,11 @@ import os.cloudpanels.cloude.T;
 public final class Games {
   /** The ones that came with the app, whose authors let them go free. The licence of each is in assets/licencas. */
   static final String[][] FREE = {
-    {"super-tilt-bro.nes", "Super Tilt Bro", "Sylvain Gadrat", "WTFPL"},
-    {"ralph-4.nes", "Ralph 4", "Pubby, MovieMovies1", "MIT, CC BY 4.0"},
     {"horizontal-shooter.sfc", "Horizontal Shooter", "Marcus Rowe", "MIT, CC0"},
     {"miniplanets.md", "Miniplanets", "Javier Degirolmo", "zlib"},
     {"dragons-castle.md", "Dragon's Castle", "Javier Degirolmo", "zlib"},
     {"old-towers.md", "Old Towers", "Denis Grachev, Oleg Nikitin", "CC BY-NC-SA 4.0"},
-    {"data-storm.sms", "Data Storm", "Haroldo de Oliveira Pinheiro", "Apache 2.0"},
-    {"renegade-rush.gb", "Renegade Rush", "Quinn Painter", "MIT"},
-    {"shock-lobster.gb", "Shock Lobster", "Dave VanEe", "zlib"},
-    {"tobu-tobu-girl-deluxe.gbc", "Tobu Tobu Girl Deluxe", "Tangram Games, potato-tan", "MIT, CC BY 4.0"},
     {"the-hat-chooses-the-wizard.gba", "The Hat Chooses the Wizard", "Corwin, Gwilym, Otto Halmén", "MPL 2.0, CC BY 3.0"},
-    {"2048.a26", "2048 2600", "Carlos Duarte do Nascimento, Jenn Harrison", "MIT"},
   };
 
   /** Grows when one of the pictures that come with the app is changed. */
@@ -37,6 +30,8 @@ public final class Games {
   final Handler main = new Handler(Looper.getMainLooper());
   /** Never changed after: a new one takes its place. */
   private volatile List<Game> all = Collections.emptyList();
+  /** What the shelf had of the consoles that are not here any more: it stays written, and so does everything that was saved of them. */
+  private final List<JSONObject> old = new ArrayList<>();
   private volatile boolean ready;
   /** Told on the main thread when there is something new. */
   volatile Runnable onChange;
@@ -60,12 +55,18 @@ public final class Games {
     Map<String, Game> found = new LinkedHashMap<>();
     byte[] b = read(file());
     if (b == null) b = read(new File(file().getPath() + ".antes"));
+    synchronized (old) {
+      old.clear();
+    }
     if (b != null)
       try {
         JSONArray a = new JSONArray(new String(b, "UTF-8"));
         for (int i = 0; i < a.length(); i++) {
           Game g = Game.from(a.getJSONObject(i));
           if (g != null) found.put(g.id, g);
+          else synchronized (old) {
+            old.add(a.getJSONObject(i));
+          }
         }
       } catch (Exception broken) {
         // What can be found again will be.
@@ -105,7 +106,6 @@ public final class Games {
       } catch (IOException e) {
         android.util.Log.w("duo", "capa", e);
       }
-    Faces.of(app).dress(g);
   }
 
   /** One of the app's own files. */
@@ -174,13 +174,15 @@ public final class Games {
   /** The last one played. Null: none yet. */
   public static final class Last {
     public final String id, title, machine;
+    final Machine of;
     /** The screen where it stopped, or its cover. Null: there is none. */
     public final File picture;
 
     Last(Game g, File picture) {
       id = g.id;
       title = g.title;
-      machine = g.machine.title();
+      of = g.machine;
+      machine = of.title();
       this.picture = picture;
     }
   }
@@ -224,9 +226,8 @@ public final class Games {
         n++;
       } else if (had.gone || !had.free && !new File(had.path).isFile()) {
         had.path = g.path; // It only went to another folder.
-        had.discs = g.discs;
         had.gone = false;
-      } else if (g.discs != null) had.discs = g.discs; // One more disc has come.
+      }
     }
     all = sorted(m.values());
     save();
@@ -265,6 +266,48 @@ public final class Games {
     return false;
   }
 
+  // ---- The consoles that left ---------------------------------------------------------------------------------
+
+  /** The folders where the app had put, itself, the games of the consoles that it does not have any more. */
+  private List<File> leftovers() {
+    List<File> l = new ArrayList<>();
+    for (File box : app.getExternalFilesDirs("Jogos"))
+      if (box != null) for (String id : new String[] {"ps1", "nes", "sms", "gg", "gb", "gbc", "atari"}) if (new File(box, id).isDirectory()) l.add(new File(box, id));
+    return l;
+  }
+
+  /** What they take, in bytes. Not on the main thread. */
+  long left() {
+    long n = 0;
+    for (File f : leftovers()) n += size(f);
+    return n;
+  }
+
+  private static long size(File f) {
+    File[] in = f.listFiles();
+    if (in == null) return f.length();
+    long n = 0;
+    for (File x : in) n += size(x);
+    return n;
+  }
+
+  /** Only these files, and never what was saved of a game. */
+  void clear() {
+    List<File> l = leftovers();
+    for (File f : l) wipe(f);
+    synchronized (old) {
+      for (Iterator<JSONObject> i = old.iterator(); i.hasNext(); ) {
+        String path = i.next().optString("p");
+        for (File f : l)
+          if (path.startsWith(f.getPath() + "/")) {
+            i.remove();
+            break;
+          }
+      }
+    }
+    write();
+  }
+
   /** Something of one of them changed. */
   void save() {
     told();
@@ -282,13 +325,16 @@ public final class Games {
     try {
       JSONArray a = new JSONArray();
       for (Game g : all) a.put(g.json());
-      File f = file(), old = new File(f.getPath() + ".antes"), part = new File(f.getPath() + ".part");
+      synchronized (old) {
+        for (JSONObject o : old) a.put(o);
+      }
+      File f = file(), before = new File(f.getPath() + ".antes"), part = new File(f.getPath() + ".part");
       f.getParentFile().mkdirs();
       try (FileOutputStream out = new FileOutputStream(part)) {
         out.write(a.toString().getBytes("UTF-8"));
         out.getFD().sync();
       }
-      if (f.isFile()) f.renameTo(old);
+      if (f.isFile()) f.renameTo(before);
       part.renameTo(f);
     } catch (Exception full) {
       android.util.Log.w("duo", "estante", full);

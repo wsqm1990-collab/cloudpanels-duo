@@ -60,9 +60,7 @@ public final class Painter extends Service {
     Games.watch(this, m, engine);
     Map<String, String> o = new HashMap<>();
     m.prepare(o);
-    // All of it in this thread, that comes after everybody else.
-    for (String part : new String[] {"gpu_thread_rendering", "drc_thread", "spu_thread"}) if (m.disc()) o.put("pcsx_rearmed_" + part, "disabled");
-    if (m.disc()) o.put("pcsx_rearmed_cd_readahead", "0");
+    o.put("mame2003-plus_skip_disclaimer", "enabled"); // Here nobody reads: it would only be over the picture.
     for (Map.Entry<String, String> e : o.entrySet()) Engine.option(e.getKey(), e.getValue());
     File box = new File(getCacheDir(), "capa"), sys = new File(Game.root(this), "sistema");
     box.mkdirs();
@@ -72,8 +70,8 @@ public final class Painter extends Service {
     List<Bitmap> all = new ArrayList<>();
     List<Float> worth = new ArrayList<>();
     float most = 0;
-    // A disc takes longer to say its name.
-    int last = m.disc() ? LAST * 3 : LAST, step = m.disc() ? STEP * 2 : STEP;
+    // The boards of the arcades test themselves before they say their name.
+    int last = m == Machine.MAME ? LAST * 2 : LAST, step = m == Machine.MAME ? STEP * 2 : STEP;
     Engine.run(78, false);
     for (int n = 78; n < last; n += step) {
       Engine.run(step, false);

@@ -10,5 +10,6 @@ public class App extends Application {
     // This thread is the one that draws and that hears the finger: it comes before whatever works where nobody sees.
     android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
     T.start(c);
+    os.cloudpanels.play.Hint.from(c.getAssets());
   }
 }
