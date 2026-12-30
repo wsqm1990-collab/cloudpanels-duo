@@ -2995,3 +2995,124 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Dessin : avec deux doigts, la feuille s’approche, se déplace et tourne aussitôt.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation : le jeu a toute la tablette pour lui, et le reste attend pendant que vous jouez.
 Open the comics	Ouvrir les BD
+What does {0} do?	Que fait {0} ?
+Choose its drawing. Then drag it to where you want it.	Choisissez son dessin. Ensuite, faites-le glisser où vous voulez.
+Mine	Les miens
+Only the letter	Juste la lettre
+A drawing of mine	Un dessin à moi
+Mine~2	Le mien
+The paper around it is cut out, and it gets a white edge, as a sticker.	Le papier autour est découpé, et il reçoit un bord blanc, comme un autocollant.
+One that I made in Draw	Un que j’ai fait dans Dessiner
+Delete this drawing?	Supprimer ce dessin ?
+The buttons that have it go back to their letters.	Les boutons qui l’ont reprennent leur lettre.
+One moment…	Un instant…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Il n’y a pas encore de dessin. Faites-en un dans Dessiner, sans rien autour, puis revenez.
+Tap the one that goes on the button.	Touchez celui qui va sur le bouton.
+This picture does not open.	Cette image ne s’ouvre pas.
+There is nothing in this picture to cut out.	Il n’y a rien à découper dans cette image.
+Name and color	Nom et couleur
+Up to {0} letters	Jusqu’à {0} lettres
+The color of the game	La couleur du jeu
+New button	Nouveau bouton
+Only the places and the sizes	Seulement les places et les tailles
+Also the drawings that I chose	Aussi les dessins que j’ai choisis
+Tap a button of the game	Touchez un bouton du jeu
+Change my controller	Changer ma manette
+Make my own controller	Créer ma propre manette
+You choose the drawing, the place and the size of each button.	Vous choisissez le dessin, la place et la taille de chaque bouton.
+Fighting	Combat
+Punch	Poing
+Kick	Coup de pied
+Uppercut	Uppercut
+Hit behind	Coup arrière
+Grab	Attraper
+Throw	Lancer
+Block	Parer
+Counter	Contre
+Weapons	Armes
+Sword	Épée
+Knife	Couteau
+Axe	Hache
+Hammer	Marteau
+Spear	Javelot
+Whip	Fouet
+Bow	Arc
+Shuriken	Shuriken
+Gun	Pistolet
+Aim	Viser
+Reload	Recharger
+Bomb	Bombe
+Beam	Laser
+Charge	Charger
+Body	Corps
+High jump	Grand saut
+Roll	Roulade
+Crouch	S’accroupir
+Climb	Grimper
+Swim	Nager
+Teleport	Téléporter
+Talk and use	Parler et utiliser
+Talk	Parler
+Pick up	Prendre
+Enter	Entrer
+Exit	Sortir
+Unlock	Déverrouiller
+Confirm	Confirmer
+Map	Carte
+Bag	Sac
+Party	Équipe
+Look~2	Regarder
+Look up	Regarder haut
+Camera	Caméra
+Music~2	Musique
+Dig	Creuser
+Build	Construire
+Sleep	Dormir
+Pet	Animal
+Magic and items	Magie et objets
+Fire	Feu
+Ice	Glace
+Lightning	Éclair
+Water	Eau
+Heal	Soigner
+Life	Vie
+Potion	Potion
+Coin	Pièce
+Star	Étoile
+Machines	Machines
+Accelerate	Accélérer
+Brake	Freiner
+Nitro	Nitro
+Gear up	Vitesse +
+Gear down	Vitesse –
+Horn	Klaxon
+Car	Voiture
+Steering	Volant
+Plane	Avion
+Ball	Ballon
+Pass	Passe
+Kick the ball	Tirer
+Tackle	Tacle
+Racket	Raquette
+Arrows	Flèches
+Turn left	Tourner gauche
+Turn right	Tourner droite
+Drop	Lâcher
+New: a controller that you make	Nouveau : une manette faite par vous
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Dans chaque jeu, touchez un bouton et choisissez son dessin : un poing pour le A qui frappe, quelqu’un qui saute pour le B. Ensuite, faites-le glisser où vous voulez et agrandissez-le avec deux doigts.
+A drawing that you made in Draw can be a button too.	Un dessin que vous avez fait dans Dessiner peut aussi devenir un bouton.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Touchez un bouton du jeu et choisissez ce qu’il y fait : un coup de poing, un saut, une épée.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Faites-le glisser là où votre pouce est à l’aise. Avec deux doigts, il grandit ou rétrécit.
+3.  It is only for this game, and you can come back here and change it.	3.  C’est seulement pour ce jeu, et vous pouvez revenir ici le changer quand vous voulez.
+With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.	Avec la tablette debout, les dessins sont les mêmes, mais les places sont différentes. Tournez-la et arrangez-les aussi.
+With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too.	Avec la tablette couchée, les dessins sont les mêmes, mais les places sont différentes. Tournez-la et arrangez-les aussi.
+Flying kick	Coup sauté
+Leg sweep	Balayage
+Knee strike	Coup de genou
+Headbutt	Coup de tête
+Spin attack	Tourbillon
+Charge at	Charger
+Combo	Combo
+Ride	Chevaucher
+Use	Utiliser
+Summon	Invoquer
