@@ -81,6 +81,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** What is not right with it, on the controller that is on the screen now. Empty: nothing. */
   String amiss = "";
   private boolean warned;
+  private String of = "";
   /** One that the AI made and he did not see yet; and whether it is making one now. */
   Plan made;
   boolean asking;
@@ -352,6 +353,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     amiss = kept.slide == null || slide != null ? kept.why : "";
     String more = pad.slide(slide, q, l, at, all.getWidth(), all.getHeight(), p);
     if (!more.isEmpty()) amiss = more;
+    if (!q.id().equals(of)) warned = false; // Another controller: what is not right with it is another thing.
+    of = q.id();
     if (amiss.isEmpty() || warned || !opened) return;
     warned = true;
     tell(amiss);

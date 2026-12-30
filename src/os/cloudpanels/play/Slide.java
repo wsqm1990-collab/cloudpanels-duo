@@ -83,7 +83,7 @@ final class Slide {
     StringBuilder s = new StringBuilder(T.s("Hold {0}.", q.name(base)));
     if (up != 0) s.append(' ').append(T.s("Slide up: {0}.", q.told(base, up)));
     if (left != 0) s.append(' ').append(T.s("Slide left: {0}.", q.told(base, left)));
-    return s.toString();
+    return s.toString().replace(" + ", "\u00a0+\u00a0"); // The two of them stay on the same line.
   }
 
   Slide copy() {

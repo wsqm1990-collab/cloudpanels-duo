@@ -583,7 +583,7 @@ final class Menu {
       s.arrange();
       before.run();
     }));
-    whole(k.fit(k.button(T.s("Cancel"), Kit.SECOND, before)), k.fit(k.button(T.s("Save in this game"), "check", Kit.MAIN, () -> {
+    whole(k.fit(k.button(T.s("Cancel"), Kit.SECOND, before)), k.fit(k.button(T.s("Save in this game"), Kit.MAIN, () -> {
       Slide d = draft;
       s.slides(d);
       play();

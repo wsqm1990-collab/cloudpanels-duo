@@ -698,7 +698,7 @@ final class Deslize {
       List<int[]> quadros = new ArrayList<>();
       StringBuilder conta = new StringBuilder();
       Fita f = (nome, n) -> {
-        conta.append(quadros.size()).append(' ').append(n).append(' ').append(Integer.toHexString(t.com.bits)).append(' ').append(nome).append('\n');
+        conta.append(quadros.size()).append('|').append(n).append('|').append(t.tem()).append('|').append(nome).append('\n');
         for (int i = 0; i < n; i++) quadros.add(new int[] {t.com.bits, 0});
       };
       f.vai("nada", 40);

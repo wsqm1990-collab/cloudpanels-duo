@@ -303,7 +303,7 @@ final class Layout {
       for (float x = Math.max(a + edge, w * .4f); x <= w - a - edge; x += 4 * s) {
         // Above and beside the one that is held is where the thumb slides to, and where it sees what is there.
         boolean way = x < x0 && Math.abs(y - y0) < b + 24 * s || y < y0 && Math.abs(x - x0) < a + 24 * s;
-        float cost = (float) Math.hypot(x - x0, y - y0) + (way ? 90 * s : 0);
+        float cost = (float) Math.hypot(x - x0, y - y0) + (way ? 90 * s : x < x0 && y < y0 ? 45 * s : 0);
         if (cost >= best || apart(k, x, y) < air) continue;
         if (off && x + a > picture.left && x - a < picture.right && y + b > picture.top && y - b < picture.bottom) continue;
         best = cost;
