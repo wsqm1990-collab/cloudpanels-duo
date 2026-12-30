@@ -43,7 +43,7 @@ def vai_a(maquina):
     """A prateleira de um videogame, com todos os jogos dele. O app lembra em qual ele estava, e abre nela."""
     fecha()
     sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0')
-    prefere('jogos', licao=True, lugar=ONDE[maquina])
+    prefere('jogos', licao=True, aula=2, lugar=ONDE[maquina])
     abre()
     espera('Desenhar', exato=True)
     toca('Todos os jogos', exato=True, depois=1.2)

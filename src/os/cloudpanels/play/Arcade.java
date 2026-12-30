@@ -59,7 +59,8 @@ public final class Arcade extends Activity {
     }
     all = new FrameLayout(this);
     setContentView(all);
-    if (!p.getBoolean("licao", false)) lesson();
+    int seen = p.getInt("aula", p.getBoolean("licao", false) ? 1 : 0);
+    if (seen < LESSON) lesson(seen > 0);
     else page();
     if (b == null) order(getIntent());
     registerReceiver(painted, new IntentFilter(Painter.DONE));
@@ -164,15 +165,18 @@ public final class Arcade extends Activity {
     return super.onKeyDown(key, e);
   }
 
-  private void lesson() {
-    lesson = new Lesson(k, this::learned);
+  /** Which lesson is the one of now. Who saw the one of before only sees what is of another way: the controller in the hands. */
+  private static final int LESSON = 2;
+
+  private void lesson(boolean short_) {
+    lesson = new Lesson(k, short_, this::learned);
     all.removeAllViews();
     all.addView(lesson.view(), new FrameLayout.LayoutParams(-1, -1));
     all.setBackgroundColor(0xff0a1018);
   }
 
   private void learned() {
-    p.edit().putBoolean("licao", true).apply();
+    p.edit().putBoolean("licao", true).putInt("aula", LESSON).apply();
     lesson = null;
     page();
     fill();
@@ -939,7 +943,7 @@ public final class Arcade extends Activity {
     Kit.Sheet s = k.sheet(T.s("Play"));
     s.go(T.s("Add games"), "plus", Kit.MAIN, this::more);
     if (games.missing()) s.go(T.s("Bring back the free games"), "again", Kit.SECOND, games::restore);
-    s.go(T.s("How it works"), "play", Kit.SECOND, this::lesson);
+    s.go(T.s("How it works"), "play", Kit.SECOND, () -> lesson(false));
     s.go(T.s("Covers of the games"), "image", Kit.SECOND, dresser::all);
     s.go(T.s("Feel of the buttons"), "touch", Kit.SECOND, () -> {
       Game last = games.latest();

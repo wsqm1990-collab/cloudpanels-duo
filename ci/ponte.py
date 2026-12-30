@@ -113,12 +113,11 @@ def passos(passo):
         time.sleep(1.5)
         foto('ponte-novidade')
         toca('Ver os jogos', exato=True, depois=2)
-        foto('ponte-ver-os-jogos')
-        for _ in range(6):  # A lição, que também é outra.
-            if acha('Avançar', exato=True):
-                toca('Avançar', exato=True, depois=1)
-        if not acha('Adicionar jogos'):
-            toca('Jogar', exato=True, depois=2)
+        # Quem já tinha visto a lição vê só a página do que é outro: o controle nas mãos.
+        espera('Nas suas mãos', exato=True)
+        assert not acha('Avançar', exato=True) and not acha('Pular', exato=True), textos()
+        foto('ponte-licao')
+        toca('Jogar', exato=True, depois=2)
         espera('Adicionar jogos')
         time.sleep(3)
         foto('ponte-sala')
