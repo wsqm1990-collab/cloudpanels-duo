@@ -1,0 +1,7 @@
+# Os que são feitos na hora: tests/jogos/treme.py treme duas vezes, e para duas; e os dois de tests/jogos/fliperama.py têm de acabar
+# sempre com a mesma imagem, com o processador escrito em C e com o escrito na língua do tablet.
+gpsp treme.gba 400 100:a:40,250:a:20
+mame pacman.zip 600 200:esq:60,300:cima:60,400:start:60 imagem=0ccc8fd2 mame2003-plus_skip_disclaimer=enabled
+mame pacman.zip 600 200:esq:60,300:cima:60,400:start:60 imagem=0ccc8fd2 mame2003-plus_skip_disclaimer=enabled mame2003-plus_cyclone_mode=disabled
+mame blockout.zip 600 200:esq:60,300:cima:60,400:start:60 imagem=6646ce29 mame2003-plus_skip_disclaimer=enabled
+mame blockout.zip 600 200:esq:60,300:cima:60,400:start:60 imagem=6646ce29 mame2003-plus_skip_disclaimer=enabled mame2003-plus_cyclone_mode=disabled

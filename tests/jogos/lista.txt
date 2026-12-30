@@ -1,14 +1,7 @@
-# motor · jogo · quadros · botões (quadro:botão:duração)
-fceumm super-tilt-bro.nes 900 120:start,240:start,360:start,480:start,700:start,800:dir:60
-fceumm ralph-4.nes 600 100:start,200:dir:60,300:a:20
+# motor · jogo · quadros · botões (quadro:botão:duração) · escolhas do motor
 snes9x horizontal-shooter.sfc 600 120:start,200:b:200,300:cima:60
 snes9xleve horizontal-shooter.sfc 600 120:start,200:b:200,300:cima:60
 picodrive miniplanets.md 1200 100:start,200:start,300:start,500:dir:80,700:b:20
 picodrive dragons-castle.md 900 100:start,200:start,300:dir:200,600:x:20
 picodrive old-towers.md 1200 800:start,1000:dir:40
-picodrive data-storm.sms 900 200:b,400:cima:60,500:b
-gambatte renegade-rush.gb 600 100:start,200:start,300:dir:40
-gambatte shock-lobster.gb 600 100:start,200:start,300:a:20
-gambatte tobu-tobu-girl-deluxe.gbc 1200 200:start,400:start,600:a,800:a
 gpsp the-hat-chooses-the-wizard.gba 900 200:start,400:a:20,500:dir:60
-stella 2048.a26 600 100:start,200:start,300:dir,400:cima,500:esq

@@ -88,9 +88,11 @@ int main(int c, char **v) {
   if (c < 5) return 2;
   const char *pasta = v[3];
   int quadros = atoi(v[4]);
+  uint32_t certa = 0; /* imagem=a1b2c3d4: a última tem de ser esta, com qualquer processador */
   mkdir(pasta, 0777);
   for (int i = 5; i < c; i++) {
     char *igual = strchr(v[i], '=');
+    if (!strncmp(v[i], "imagem=", 7)) { certa = (uint32_t) strtoul(v[i] + 7, NULL, 16); continue; }
     if (igual) { *igual = 0; host_option(v[i], igual + 1); *igual = '='; continue; }
     for (char *p = v[i]; *p; ) {
       char *f = p + strcspn(p, ","), *a = strchr(p, ':');
@@ -142,6 +144,7 @@ int main(int c, char **v) {
   }
   uint32_t soma = host_sum(picture, (size_t) facts.w * facts.h * 2);
   printf("  a última imagem: %08x\n", soma);
+  if (certa && certa != soma) { printf("  ERRADA: tinha de ser %08x\n", certa); falhas++; }
   printf("  %d quadros de %dx%d em %.2f s (%.2f ms cada, pior %.2f), volume %.0f, som seco %d vezes\n", quadros, facts.w, facts.h, total, total / quadros * 1000, pior * 1000, tirados ? __builtin_sqrt(energia / tirados) : 0, mix_dry);
   if (mais < 3) { printf("  VAZIO: a tela nunca teve mais de %d cores\n", mais); falhas++; }
   /* Salvar, andar, voltar e andar de novo tem de dar no mesmo lugar. */
@@ -154,6 +157,7 @@ int main(int c, char **v) {
     for (int i = 0; i < 60; i++) host_run(1);
     uint32_t s2 = host_sum(picture, (size_t) facts.w * facts.h * 2);
     printf("  salvar e voltar: %s\n", s1 == s2 ? "igual" : "DIFERENTE");
+    if (s1 != s2) { snprintf(nome, sizeof nome, "%s/depois.png", pasta); foto(nome, 1); }
     falhas += s1 != s2;
     /* Voltar no tempo. */
     back_start(n, 8 << 20);

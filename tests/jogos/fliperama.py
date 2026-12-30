@@ -3,7 +3,7 @@
 ensaio. Um é da placa do pacman (um Z80, tela em pé); o outro, da do blockout (um 68000 e um Z80, tela deitada). Cada um faz contas com
 muitas instruções do processador e põe o resultado na tela, para a última imagem só ser igual quando todas elas deram certo; e anda com
 a alavanca. Uso: fliperama.py <pasta>"""
-import os, random, struct, sys, zipfile
+import math, os, random, struct, sys, zipfile
 
 
 class Codigo:
@@ -98,7 +98,12 @@ def m68000():
     c.x('46FC2700 41F900280200 303C01FF 7200')
     c.aqui('p1')
     c.x('3401 C4FC0123 02420FFF 30C2 5241 51C8 >p1 33FC0FFF00280002')
-    c.x('41F900180000 7200')
+    # Primeiro tudo de uma cor: a placa só desenha o que muda.
+    c.x('41F900180000 70FF 323CFFFF')
+    c.aqui('q1')
+    c.x('20C0 51C9 >q1 41F9001A0000 7000 323C7FFF')
+    c.aqui('q2')
+    c.x('20C0 51C9 >q2 41F900180000 7200')
     c.aqui('y1')
     c.x('7400')
     c.aqui('x1')
@@ -107,8 +112,8 @@ def m68000():
     # As contas: vezes, dividir, decimal, girar, um bit, com sinal, índices, pilha e blocos de registradores.
     c.x('7E00 2C3C12345678 7A1F 43F9001D5000')
     c.aqui('t1')
-    c.x('2006 CDFC?'.replace(' CDFC?', '') + ' C0C5 DE80 2206 82FC0137 DE41 4841 DF41 2406 85FC FF7B DE42 E59E E27E E976 4846 9C87 BD87 44FC0010 C305 1401 4882 48C2 DE82')
-    c.x('0846000D 08C6 0003 0106 56C3 DE03 4446 4606 23865000 2839001D5000'.replace('23865000', '2386 5000').replace('2839001D5000', '2831 5000') + ' DE84 48E7 FC00 4CDF 003F 4E55 FFF8 2B47 FFFC DEAD FFFC 4E5D 0C86 40000000 6502 5287 51CD >t1')
+    c.x('2006 C0C5 DE80 2206 82FC0137 DE41 4841 DF41 2406 85FC FF7B DE42 E59E E27E E976 4846 9C87 BD87 44FC0010 C305 1401 4882 48C2 DE82')
+    c.x('0846000D 08C6 0003 0106 56C3 DE03 4446 4606 2386 5000 2831 5000 DE84 48E7 FC00 4CDF 003F 4E55 FFF8 2B47 FFFC DEAD FFFC 4E5D 0C86 40000000 6502 5287 51CD >t1')
     c.x('41F9001D5000 43F9001D5100 703F')
     c.aqui('t2')
     c.x('22D8 51C8 >t2 41F9001D5000 43F9001D5100 703F')
@@ -122,7 +127,7 @@ def m68000():
     c.aqui('volta')
     c.x('43F9001D6000 303C03FF 7200')
     c.aqui('v1')
-    c.x('3401 C5C0 D292 3282'.replace('D292', 'D481') + ' 0A42 00FF 32C2 5241 51C8 >v1 60 ~volta')
+    c.x('3401 C5C0 D481 3282 0A42 00FF 32C2 5241 51C8 >v1 60 ~volta')
     b = c.pronto()
     return b[0::2], b[1::2]
 
@@ -137,7 +142,7 @@ def main(pasta):
     p = z80()
     cores = bytes([0] + [sorte.getrandbits(8) | 0x24 for _ in range(31)])
     tabela = bytes(0 if i % 4 == 0 else sorte.randrange(1, 16) for i in range(256))
-    onda = bytes(round(7.5 + 7.5 * __import__('math').sin(i % 32 / 32 * 6.2832)) for i in range(256))
+    onda = bytes(round(7.5 + 7.5 * math.sin(i % 32 / 32 * 6.2832)) for i in range(256))
     with zipfile.ZipFile(os.path.join(pasta, 'pacman.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
         for i, n in enumerate('efhj'):
             z.writestr('pacman.6' + n, p[i * 0x1000:(i + 1) * 0x1000])

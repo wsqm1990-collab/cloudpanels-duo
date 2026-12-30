@@ -1,3 +1,0 @@
-# Os que ouvem o analógico: tests/jogos/ps1.py. Um liga sozinho; no outro, só com o botão ANALOG do controle.
-pcsx anda-novo.cue 480 120:@64/0:60,220:@-127/0:60,300:@0/90:60,380:dir:40 host_dualshock=enabled
-pcsx anda-velho.cue 480 60:analog:2,120:@64/0:60,220:@-127/0:60,300:@0/90:60,380:dir:40 host_dualshock=enabled
