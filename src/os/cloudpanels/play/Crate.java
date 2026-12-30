@@ -25,10 +25,6 @@ final class Crate {
   /** to: where each one goes; null, it stays. */
   static native int out(String[] paths, String[] to, Going going, long all);
 
-  static native int ecm(String[] paths, String to, Going going, long all);
-
-  static native int unecm(byte[] from, int n, byte[] to);
-
   /** Where the memory of the very large ones may live. */
   static native void room(String folder);
 

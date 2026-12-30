@@ -94,7 +94,7 @@ def _():
         cresce()
     # A nova pergunta o idioma antes de tudo.
     fim = time.time() + S
-    while not re.search('Choose your language|Página 6 de 11|Escrever|Novo: ', ' '.join(textos())):
+    while not re.search('Choose your language|Página 6 de 11|Escrever|Novo: |Novidade: ', ' '.join(textos())):
         assert time.time() < fim, textos()[:14]
         time.sleep(2)
     if acha('Choose your language', exato=True):
@@ -102,7 +102,7 @@ def _():
         toca('Português', S, exato=True, depois=15)
     # De uma versão antiga, o tutorial abre no que é novo. De uma recente, vem direto o início.
     fim = time.time() + S
-    while not re.search('Página 6 de 11|Escrever|Novo: ', ' '.join(textos())):
+    while not re.search('Página 6 de 11|Escrever|Novo: |Novidade: ', ' '.join(textos())):
         assert time.time() < fim, textos()[:14]
         time.sleep(2)
     if acha('Página 6 de 11'):
@@ -111,7 +111,7 @@ def _():
             toca('Avançar', S, exato=True, depois=3)
         toca('Começar', S, exato=True, depois=6)
     time.sleep(3)
-    if any(acha(x) for x in ('Novo: o seu MEGA', 'Novo: tela de bloqueio', 'Novo: jogue os clássicos', 'Novo: PlayStation', 'Novo: economia de bateria', 'Novo: botões que você sente', 'Novo: as capas verdadeiras', 'Novo: todos os seus jogos do MEGA', 'Novo: você escolhe como andar', 'Novo: tudo vai junto com o seu dedo', 'Novo: um controle montado por você', 'Novo: botões feitos para cada jogo')):
+    if acha('Novo: ') or acha('Novidade: '):
         foto('pub-novidade')
         toca('Depois', S, exato=True, depois=4)
     espera('Escrever', S)
@@ -198,13 +198,13 @@ def _():
     if not sh(f'ls {casa}').strip():  # Este Android não deixa olhar dentro do app publicado: fica a foto.
         time.sleep(120)
     fim = time.time() + S * 2
-    while sh(f'ls {casa}').strip() and len(caixas()) < 6:
+    while sh(f'ls {casa}').strip() and len(caixas()) < 2:
         assert time.time() < fim, sh(f'ls -l {casa}')
         time.sleep(3)
     time.sleep(8)
     foto('pub-capas')
     t = [x for x in textos() if x.startswith('Capas verdadeiras na estante: ')]
-    assert t and ': 6 de ' in t[0], textos()[:14]
+    assert t and ': 2 de ' in t[0], textos()[:14]
     tecla(4, 4)
     foto('pub-estante')
     tecla(4, 4)

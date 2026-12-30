@@ -21,6 +21,8 @@ public class Paint {
 
   public void setStyle(Style s) {}
 
+  public void setColor(int c) {}
+
   public void setStrokeWidth(float w) {}
 
   public void setStrokeCap(Cap c) {}

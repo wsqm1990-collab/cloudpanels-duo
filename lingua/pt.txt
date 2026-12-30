@@ -924,14 +924,7 @@ Deleted	Apagado
 
 # cloude/Desk
 This part is not in the app.	Esta parte não está no app.
-New: lock screen	Novo: tela de bloqueio
-The tablet can now lock, with a picture of yours, a number code or a drawn pattern.	O tablet agora pode trancar, com uma imagem sua, um código de números ou um padrão de desenho.
-Choose how to open	Escolher como abrir
-It is in Settings, Lock screen.	Fica em Ajustes, Tela de bloqueio.
-New: your MEGA in here	Novo: o seu MEGA aqui dentro
-Now you sign in to MEGA with your email and password, as in CloudPanels on the iPad, and choose the folder right on the tablet. The QR code and the link still work.	Agora você entra no MEGA com o e-mail e a senha, como no CloudPanels do iPad, e escolhe a pasta direto no tablet. O QR Code e o link continuam funcionando.
 Sign in to MEGA	Entrar no MEGA
-It is in Library, Add.	Fica em Biblioteca, Adicionar.
 Cloude	Cloude
 Sound	Som
 The app closed by itself twice. Tap to see.	O app fechou sozinho 2 vezes. Toque para ver.
@@ -2377,16 +2370,11 @@ Tap to start	Toque para começar
 # play
 See why a game closed by itself	Ver por que um jogo fechou sozinho
 Why the game closed	Por que o jogo fechou
-New: play the classics	Novo: jogue os clássicos
-The consoles you grew up with are in CLOUDE OS now: NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation.	Os videogames da sua infância agora estão no CLOUDE OS: Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari e PlayStation.
 See the shelf	Ver a estante
-It is on the home screen, in Play.	Fica na tela inicial, em Jogar.
 Play	Jogar
 All the games	Todos os jogos
-The consoles of before, on one shelf	Os videogames de antes, numa estante só
 The tablet now only does what you like: read your comics, draw, write and play. No stores, no notifications, no distractions.	O tablet agora só faz o que você gosta: ler seus quadrinhos, desenhar, escrever e jogar. Sem lojas, sem notificações, sem distrações.
 Play the consoles of before	Jogue os videogames de antes
-NES, Super Nintendo, Mega Drive, Game Boy and others. Upright, the tablet has buttons; lying down, the game takes the whole screen. And it always waits where you stopped.	Nintendinho, Super Nintendo, Mega Drive, Game Boy e outros. Em pé, o tablet tem botões; deitado, o jogo ocupa a tela inteira. E ele sempre espera onde você parou.
 Add games	Adicionar jogos
 More options	Mais opções
 Searching for “{0}”	Procurando por “{0}”
@@ -2473,9 +2461,6 @@ The games that came with the app:	Os jogos que vieram com o app:
 The names of the consoles belong to their owners, and are here only to say which games each engine opens.	Os nomes dos videogames são dos seus donos, e estão aqui só para dizer que jogos cada motor abre.
 Read the licenses	Ler as licenças
 There is no more room on the card.	Não há mais espaço no cartão.
-The consoles you grew up with	Os videogames da sua infância
-NES, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari and PlayStation, all on one shelf. Tap one and play.	Nintendinho, Super Nintendo, Mega Drive, Master System, Game Boy, Game Boy Advance, Atari e PlayStation, todos numa estante só. Toque num deles e jogue.
-A console in your hands	Um videogame nas mãos
 Missed the jump? Go back	Errou o pulo? Volte
 Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.	Segure ⏪ e o tempo volta. Solte e tente de novo. E quando você sai, o jogo espera no mesmo ponto.
 Bring the games you own	Traga os jogos que são seus
@@ -2488,11 +2473,6 @@ Pocket	De bolso
 As on the console	Como no original
 Exact dots	Pontos exatos
 Whole screen	Tela inteira
-Gray	Cinza
-Night light	Luz noturna
-Brown	Marrom
-Pastel	Pastel
-NES	Nintendinho
 Leave the game	Sair do jogo
 Picture	Imagem
 Controller	Controle
@@ -2508,7 +2488,6 @@ Saved	Salvo
 There is no room on the tablet to save the game.	Não há espaço no tablet para salvar o jogo.
 This moment could not be opened.	Este momento não pôde ser aberto.
 How it looks	O jeito da imagem
-Colors of the Game Boy	Cores do Game Boy
 Around the picture	Em volta da imagem
 Light around the picture	Luz em volta da imagem
 With the tablet lying down, the sides take the colors of the game.	Com o tablet deitado, os lados pegam as cores do jogo.
@@ -2530,13 +2509,8 @@ What it is made of	De que ele é feito
 On the screen	Na tela
 Strength over the picture	Força sobre a imagem
 Feel of the buttons	Toque dos botões
-The cross is also the stick	O direcional vale como analógico
 Buttons you can feel	Botões que você sente
 In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.	Em Controle, Toque dos botões: a força da vibração, o clique, e se o jogo também treme.
-New: buttons you can feel	Novo: botões que você sente
-Try them here. Each one has its own touch: a push when it goes in, another when it comes back, and a small one when the finger is slipping off the edge.	Experimente aqui. Cada um tem o seu toque: um ao afundar, outro ao voltar, e um bem leve quando o dedo está escapando da borda.
-Choose how it feels	Escolher como sentir
-It is in Play, in the three dots, and in the menu of each game, in Controller.	Fica em Jogar, nos três pontinhos, e no menu de cada jogo, em Controle.
 Light~3	Leve
 Medium~2	Média
 Strong~2	Forte
@@ -2555,10 +2529,8 @@ Click sound	Som de clique
 On some devices the sound comes a little after the finger.	Em alguns aparelhos o som chega um pouco depois do dedo.
 The game	O jogo
 The game shakes too	O jogo também treme
-In the games that shook the controller: of PlayStation, and some of Game Boy, Game Boy Color and Game Boy Advance.	Nos jogos que faziam o controle tremer: os de PlayStation e alguns de Game Boy, Game Boy Color e Game Boy Advance.
 Buttons to try	Botões para experimentar
 Six buttons	Seis botões
-For the games that use X, Y and Z, such as the fighting ones.	Para os jogos que usam X, Y e Z, como os de luta.
 Bluetooth controller	Controle Bluetooth
 None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.	Nenhum conectado. Pareie nos ajustes de Bluetooth do Android, e aperte qualquer botão dele aqui.
 Teach the buttons	Ensinar os botões
@@ -2577,7 +2549,6 @@ Hold ⏪ and time goes back. Let go and go on from there.	Segure ⏪ e o tempo v
 In a hurry?	Com pressa?
 Hold ⏩ to get through what is slow.	Segure ⏩ para passar pelo que é demorado.
 Turn the tablet	Vire o tablet
-Upright, it is a console in the hands. Lying down, the game takes the whole screen.	Em pé, é um videogame nas mãos. Deitado, o jogo ocupa a tela inteira.
 Your own controller	O controle do seu jeito
 Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.	Mude o lugar e o tamanho dos botões, esconda os que não usa, ou jogue com um controle Bluetooth: L2 volta no tempo, R2 acelera, e Select com Start abre este menu.
 Controller: cross on the left, buttons on the right, menu in the middle	Controle: direcional à esquerda, botões à direita, menu no meio
@@ -2655,25 +2626,7 @@ Leave it only on the screen	Deixar só na tela
 There is no room for another one. Delete one that you do not use.	Não cabe mais nenhum. Apague um que você não usa.
 Now drag it to where you want it.	Agora arraste para onde quiser.
 Combo {0}	Combo {0}
-New: PlayStation	Novo: PlayStation
-The discs of the first PlayStation play on the shelf too: the .cue with its .bin, .chd, .pbp or .iso, from the card or from your MEGA. A game of more than one disc is only one box.	Os discos do primeiro PlayStation também rodam na estante: o .cue com o .bin, .chd, .pbp ou .iso, do cartão ou do seu MEGA. Um jogo de mais de um disco é uma caixa só.
-{0} discs	{0} discos
-Disc {0} of {1}: change it	Disco {0} de {1}: trocar
-Discs	Discos
-When the game asks for another disc, choose it here.	Quando o jogo pedir outro disco, escolha aqui.
-Disc {0}	Disco {0}
-it is in	é o que está dentro
-While holding ⏩	Enquanto segura ⏩
-In this console time does not go back: a moment of it is too large. Use Save and Load.	Neste videogame o tempo não volta: cada momento dele é grande demais. Use Salvar e Carregar.
-This disc could not be read.	Não consegui ler este disco.
-Disc {0} is in	O disco {0} está dentro
-Lighter picture and sound	Imagem e som mais leves
-Only for this game. The sound loses its echo, and the colors a little of their softness.	Só para este jogo. O som perde o eco, e as cores, um pouco da suavidade.
 # Bateria
-New: battery saving	Novo: economia de bateria
-The battery lasts longer, and nothing gets slower: less light, a screen that goes dark by itself, and Wi-Fi and Bluetooth only when they are of use.	A bateria dura mais e nada fica lento: menos luz, uma tela que apaga sozinha, e Wi-Fi e Bluetooth só quando servem para alguma coisa.
-See how it works	Ver como funciona
-It starts off. It is in Settings, Battery.	Ela começa desligada. Fica em Ajustes, Bateria.
 Battery	Bateria
 Battery saving	Economia de bateria
 Off~3	Desligada
@@ -2719,9 +2672,6 @@ Open the location settings	Abrir os ajustes de localização
 Battery at {0}%: saving from now on	Bateria em {0}%: economizando a partir de agora
 Battery saving is off again	A economia de bateria desligou
 Saver	Economia
-New: the real covers	Novo: as capas verdadeiras
-Each game of the shelf is recognized, and its real cover comes over Wi-Fi, once. The ten consoles are always in sight too, and the ones without games say how to bring them.	O app reconhece cada jogo da estante e busca a capa verdadeira pelo Wi-Fi, uma vez só. E os dez videogames agora estão sempre à vista: os que não têm jogos dizem como trazer.
-If a cover comes wrong, hold the game and tap Change the cover.	Se alguma capa vier errada, segure o jogo e toque em Trocar a capa.
 No games of {0} yet	Nenhum jogo de {0} ainda
 Change the cover	Trocar a capa
 Covers of the games	Capas dos jogos
@@ -2743,21 +2693,11 @@ The opening screen of the game	A tela de abertura do jogo
 Let the app choose	Deixar o app escolher
 The collection has no cover with this name. Try another one, shorter, in English or as it is written on the box.	A coleção não tem capa com esse nome. Tente outro, mais curto, em inglês ou como está escrito na caixa.
 This picture did not open.	Esta imagem não abriu.
-{0}, no games yet	{0}, ainda sem jogos
 Use mobile data?	Usar a internet do chip?
 The tablet is not on Wi-Fi. Each cover has up to 1 MB.	O tablet não está no Wi-Fi. Cada capa tem até 1 MB.
 Use it	Usar
-New: all your games in MEGA	Novo: todos os seus jogos do MEGA
-The list finds your games in any folder, and opens .7z and .rar too. When one does not open, it says why.	A lista acha os seus jogos em qualquer pasta, e agora abre também .7z e .rar. Quando um não abre, ela diz por quê.
-See my games in MEGA	Ver os meus jogos do MEGA
-It is in Play, in the + button.	Fica em Jogar, no botão +.
-The console is ready, and waits for the first disc. It plays .chd, .pbp, .iso and .cue with its .bin, also inside a .zip, a .7z or a .rar. A disc has from 100 to 700 MB: put it on the memory card, or bring it from your MEGA.	O videogame está pronto, esperando o primeiro disco. Ele roda .chd, .pbp, .iso e .cue com o .bin, também dentro de um .zip, .7z ou .rar. Um disco tem de 100 a 700 MB: ponha no cartão de memória ou traga do seu MEGA.
-The console is ready, and waits for the first game. It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.	O videogame está pronto, esperando o primeiro jogo. Ele roda arquivos que terminam em {0}, também dentro de um .zip, .7z ou .rar. Ponha no cartão de memória, mande do celular ou traga do seu MEGA.
 Opening {0}   ·   {1}%	Abrindo {0}   ·   {1}%
 This file does not open	Este arquivo não abre
-This disc has to come out of the file where it is kept, and the tablet and the card do not have room for it.	Este disco precisa sair do arquivo onde está guardado, e não há espaço para ele no tablet nem no cartão.
-The disc is coming out of the file where it is kept, to the card. It happens only the first time, and takes a few minutes.	O disco está saindo do arquivo onde estava guardado, para o cartão. É só na primeira vez, e leva alguns minutos.
-The shelf opens the files of games you own: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba and .a26, and the discs of PlayStation: .cue with its .bin, .chd, .pbp and .iso. They may be inside a .zip, a .7z or a .rar.	A estante abre os arquivos dos jogos que são seus: .nes, .sfc, .md, .sms, .gg, .gb, .gbc, .gba e .a26, e os discos de PlayStation: .cue com o .bin, .chd, .pbp e .iso. Podem estar dentro de um .zip, .7z ou .rar.
 All the games that I found there are already on the shelf.	Todos os jogos que achei lá já estão na estante.
 I found no games there.	Não achei nenhum jogo lá.
 My game is not here	Meu jogo não está aqui
@@ -2776,8 +2716,6 @@ The file is damaged or incomplete.	O arquivo está estragado ou incompleto.
 It has a password, and files with a password do not open here. Open it on the phone and send what is inside.	Tem senha, e arquivos com senha não abrem aqui. Abra no celular e mande o que está dentro.
 It was split into parts, and one of them is missing.	Está dividido em partes, e falta uma delas.
 Opening it takes more memory than the tablet has. As a .zip it opens.	Para abrir, precisa de mais memória do que o tablet tem. Em .zip, abre.
-It is a disc, but not of the first PlayStation.	É um disco, mas não do primeiro PlayStation.
-It is too large for the first PlayStation: it must be of another console.	É grande demais para o primeiro PlayStation: deve ser de outro videogame.
 It is of a console that is not here.	É de um videogame que não tem aqui.
 Files of this kind do not open here. As a .zip it opens.	Este tipo de arquivo não abre aqui. Em .zip, abre.
 There is no game in this file.	Não há nenhum jogo neste arquivo.
@@ -2816,13 +2754,10 @@ Delete this controller	Apagar este controle
 Delete this controller?	Apagar este controle?
 This game goes back to the buttons with the letters of the console.	Este jogo volta aos botões com as letras do videogame.
 How the buttons look over the game	Como os botões ficam por cima do jogo
-Floating	Flutuantes
-Of the console	Do videogame
 See the new controller	Ver o controle novo
 Controller of this game	Controle deste jogo
 Create a controller with AI	Criar controle com IA
 The AI is still thinking. It takes about half a minute.	A IA ainda está pensando. Leva cerca de meio minuto.
-Style of the buttons	Estilo dos botões
 What each button does	O que cada botão faz
 Adjust to my hands	Ajustar às minhas mãos
 You touch where your thumbs rest, and the buttons go around them.	Você toca onde os polegares descansam, e os botões se arrumam em volta.
@@ -2840,20 +2775,13 @@ The AI does not know this game: this is a guess by the picture and by the kind o
 The AI answered without any button that this console has. Try again, or write the name of the game better.	A IA respondeu sem nenhum botão que este videogame tenha. Tente de novo, ou escreva melhor o nome do jogo.
 The tablet ran out of memory for this. Close the game, open it again and try once more.	Faltou memória no tablet para isto. Feche o jogo, abra de novo e tente outra vez.
 Stick	Analógico
-New: buttons made for each game	Novo: botões feitos para cada jogo
-The AI finds out which game it is and makes buttons that show what each one does, around your thumbs. The free games that came with the app already have theirs.	A IA descobre qual é o jogo e faz botões que mostram o que cada um faz, em volta dos seus polegares. Os jogos livres que vieram no app já têm os deles.
 Open a game, and in its menu tap Controller.	Abra um jogo e, no menu dele, toque em Controle.
 Buttons made for each game	Botões feitos para cada jogo
 Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.	Em vez de A e B, um pulo, uma espada, uma porta. Peça um controle à IA, e ela põe o que você faz em cada jogo em volta dos polegares, por cima da imagem. No menu do jogo, toque em Controle.
 Attack	Atacar
 Jump	Pular
-Jumps, and jumps again in the air	Pula, e pula de novo no ar
 Special	Especial
-Defend	Defender
-Holds the blows for as long as it is down	Segura os golpes enquanto estiver apertado
 Begin	Começar
-Goes on in the menus	Segue em frente nos menus
-Begins the game	Começa o jogo
 Shoot	Atirar
 Shoots for as long as it is down	Atira enquanto estiver apertado
 Begins, and begins again after losing	Começa, e recomeça depois de perder
@@ -2867,57 +2795,24 @@ Swap	Trocar
 In the towers with two heroes, changes to the other	Nas torres com dois heróis, troca para o outro
 Restart	Recomeçar
 Begins this tower again	Recomeça esta torre
-Leaves the demonstration and begins	Sai da demonstração e começa
 Missile	Míssil
-Fires, when the A bar is full	Dispara, quando a barra A está cheia
-The power of the car, when the S bar is full	O poder do carro, quando a barra S está cheia
-Power 1	Poder 1
-The first power of the pair. In the menus, chooses	O primeiro poder da dupla. Nos menus, escolhe
-Power 2	Poder 2
-The second power of the pair. In the menus, goes back	O segundo poder da dupla. Nos menus, volta
-Shows what each power does	Mostra o que cada poder faz
-Begins the battle, and stops it in the middle	Começa a batalha, e pausa no meio dela
-She jumps by herself when she lands on somebody.	Ela pula sozinha quando cai em cima de alguém.
 Dash	Impulso
 Fly	Voar
-Goes up, while there is energy	Sobe, enquanto houver energia
 Hat	Chapéu
 Throws the hat. Once more, and he flies to it	Joga o chapéu. Mais uma vez, e ele voa até lá
-Begins a new game	Começa uma partida nova
-Players	Jogadores
-One player or two	Um jogador ou dois
-Begins again	Começa de novo
 Controller: stick on the left; on the right,	Controle: analógico à esquerda; à direita,
 Where do your thumbs rest?	Onde os seus polegares descansam?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Segure o tablet do jeito que você joga, em pé ou deitado, e toque onde cada polegar cai. Os botões se arrumam em volta deles. É uma vez só.
-New: you choose how to walk	Novo: você escolhe como andar
-In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	Em cada jogo você escolhe como andar: com o direcional, com o analógico, que fica parado no lugar, ou com os dois. No PlayStation o analógico é de verdade: empurre pouco para ir devagar, e até o fim para correr.
-Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe como andar, com o direcional, o analógico ou os dois, e o lugar de cada botão.
 To walk	Para andar
 Both	Os dois
 With the cross, it has a button of its own.	Com o direcional, tem um botão só para isso.
 Swap the large one and the small one	Trocar o grande pelo pequeno
 Walk like this in all the games	Andar assim em todos os jogos
-This game uses the analog stick: push it a little to go slowly, and all the way to run.	Este jogo usa o analógico: empurre pouco para ir devagar, e até o fim para correr.
-Turn the analog on	Ligar o analógico
-As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off.	Como faz o botão ANALOG do controle, só neste jogo. Alguns só ouvem o analógico depois disso. Se o jogo parar de responder, desligue.
-Only for this game. For the ones where nobody walks with the cross.	Só para este jogo. Para os que não andam com o direcional.
-DualShock controller	Controle DualShock
-With analog and vibration, only in this game. If the cross does not respond well in it, turn this off.	Com analógico e vibração, só neste jogo. Se o direcional não responder bem nele, desligue.
-This game uses the analog stick. It is in the menu, in Controller.	Este jogo usa o analógico. Ele está no menu, em Controle.
 Controller: cross and stick on the left, buttons on the right, menu in the middle	Controle: direcional e analógico à esquerda, botões à direita, menu no meio
 Controller: stick on the left, buttons on the right, menu in the middle	Controle: analógico à esquerda, botões à direita, menu no meio
 Controller: cross and stick on the left; on the right,	Controle: direcional e analógico à esquerda; à direita,
 Controller: cross on the left; on the right,	Controle: direcional à esquerda; à direita,
-Hits. With a direction, hits in other ways	Bate. Com uma direção, bate de outros jeitos
-A special move. With a direction, other ones	Um golpe especial. Com uma direção, outros
-In this game he only walks: everything is done with the left thumb.	Neste jogo ele só anda: tudo se faz com o polegar esquerdo.
 He runs until he hits a wall: everything is done with the left thumb.	Ele corre até bater na parede: tudo se faz com o polegar esquerdo.
-The ship shoots by itself: you only aim it, with the left thumb.	A nave atira sozinha: você só mira, com o polegar esquerdo.
-Left and right choose the pair of powers.	Esquerda e direita escolhem a dupla de poderes.
-Flies to where you point	Dispara para onde você aponta
-Push the numbers to one side: two that are the same become one.	Empurre os números para um lado: dois iguais viram um só.
-In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Em Controle, escolha o direcional, o analógico ou os dois, neste jogo ou em todos. Num jogo de PlayStation feito para o analógico, empurrar pouco é ir devagar.
 Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	O Android fechou o jogo para ter mais memória para outra coisa. Ele continua de onde foi guardado pela última vez.
 The last time: {0}	Na última vez: {0}
 How it is going	Como está indo
@@ -2930,13 +2825,6 @@ it was being saved	o jogo estava sendo guardado
 It stood still once, for {0} s: {1}.	Engasgou uma vez, por {0} s: {1}.
 It stood still {0} times. The longest, for {1} s: {2}.	Engasgou {0} vezes. A mais longa, por {1} s: {2}.
 This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Este é o modo seguro: mais lento, mas firme. Na próxima vez ele abre do jeito normal.
-This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Este jogo é pesado para o tablet: o som e a imagem ficaram mais leves, para ele correr melhor. Está no menu, em Velocidade.
-New: everything goes with your finger	Novo: tudo vai junto com o seu dedo
-The page and the drawing go with the fingers	A página e o desenho vão junto com os dedos
-Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Quadrinhos: a página vai junto com o dedo, desliza quando você solta e está sempre com as cores certas.
-Drawing: with two fingers, the sheet comes near, moves and turns at once.	Desenho: com dois dedos, a folha aproxima, anda e gira na mesma hora.
-PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: o jogo tem o tablet inteiro só para ele, e o resto espera enquanto você joga.
-Open the comics	Abrir os quadrinhos
 What does {0} do?	O que o {0} faz?
 Choose its drawing. Then drag it to where you want it.	Escolha o desenho dele. Depois, arraste para onde quiser.
 Mine	Meus
@@ -3059,3 +2947,50 @@ Ride	Montar
 Use	Usar
 Summon	Invocar
 Toss	Lançar
+New: the consoles as they were	Novidade: os videogames como eram
+Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television. And the arcade is new: it opens the games of MAME.	Super Nintendo, Mega Drive e Game Boy Advance, cada um com o controle de verdade debaixo dos seus polegares e o jogo numa TV antiga. E o fliperama é novo: ele abre os jogos de MAME.
+The other consoles left. What you saved in their games is kept.	Os outros videogames saíram. O que você salvou nos jogos deles continua guardado.
+See the games	Ver os jogos
+The consoles as they were	Os videogames como eram
+Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller and an old television. And the game always waits where you stopped.	Super Nintendo, Mega Drive, Game Boy Advance e fliperama, cada um com o controle de verdade e uma TV antiga. E o jogo sempre espera onde você parou.
+Besides this file, this machine had a hard disk, which is too large to play here.	Além deste arquivo, esta máquina tinha um disco rígido, que é grande demais para jogar aqui.
+This game needs another file beside it, in the same folder: {0}.	Este jogo precisa de outro arquivo ao lado dele, na mesma pasta: {0}.
+The engine itself says that this machine does not run well in it.	O próprio motor diz que esta máquina não funciona bem nele.
+This machine was a powerful one: on this tablet the game may go slowly.	Esta máquina era das potentes: neste tablet o jogo pode andar devagar.
+The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar; and the games of the arcades, each one a .zip with its short name, such as sf2.zip.	A estante abre os arquivos dos jogos que são seus: .sfc e .smc do Super Nintendo, .md e .gen do Mega Drive e .gba do Game Boy Advance, também dentro de um .zip, um .7z ou um .rar; e os jogos de fliperama, cada um num .zip com o nome curto dele, como sf2.zip.
+Games of the consoles that left: {0}	Jogos dos videogames que saíram: {0}
+Games of the consoles that left	Jogos dos videogames que saíram
+They came from your MEGA to the tablet, and take {0}. In MEGA they stay as they are. What you saved in each game is kept here, in any case.	Eles vieram do seu MEGA para o tablet, e ocupam {0}. No MEGA eles continuam como estão. O que você salvou em cada jogo fica guardado aqui, de qualquer jeito.
+Leave them where they are	Deixar onde estão
+Delete them from the tablet	Apagar do tablet
+Done.	Pronto.
+The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television, the arcade and what is around them were made for CLOUDE OS.	Os videogames e os controles são das fotos de Evan-Amos, que as deu a todo mundo. A televisão, o fliperama e o que está em volta foram feitos para o CLOUDE OS.
+Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller, and the game on an old television. Tap a game and play.	Super Nintendo, Mega Drive, Game Boy Advance e fliperama, cada um com o controle de verdade, e o jogo numa TV antiga. Toque num jogo e jogue.
+In your hands	Nas suas mãos
+Upright, the controller is below the television, and its buttons sink and vibrate under the thumb. Turn the tablet, and there is one end of the controller in each hand. The button with the four corners leaves only the game on the screen.	Em pé, o controle fica embaixo da TV, e os botões afundam e vibram debaixo do polegar. Deite o tablet, e cada mão segura uma ponta do controle. O botão com os quatro cantos deixa só o jogo na tela.
+Arcade	Fliperama
+Only the game	Só o jogo
+Of CLOUDE OS	Do CLOUDE OS
+As it was	Como era
+The console around the game	O videogame em volta do jogo
+The television or the console, as they were. Turned off, the game takes the whole screen. The button with the four corners does the same.	A TV ou o videogame, como eram. Desligado, o jogo ocupa a tela inteira. O botão com os quatro cantos faz o mesmo.
+Style of the controller	Estilo do controle
+The buttons are where they were on the real one. To choose the place of each one, make your own controller.	Os botões estão onde ficavam no de verdade. Para escolher o lugar de cada um, faça o seu próprio controle.
+Your combo buttons	Os seus botões de combo
+Change or delete	Mudar ou apagar
+For the games that use X, Y and Z, such as the fighting ones. A game that knows them says so, and the controller comes with them.	Para os jogos que usam X, Y e Z, como os de luta. O jogo que os conhece avisa, e o controle já vem com eles.
+It is on the controller now.	Ele já está no controle.
+Upright, the controller is below the television. Lying down, there is one end of it in each hand.	Em pé, o controle fica embaixo da TV. Deitado, cada mão segura uma ponta dele.
+The button with the four corners takes away what is around the picture, and the game fills the screen. Another touch, and it all comes back.	O botão com os quatro cantos tira o que está em volta da imagem, e o jogo enche a tela. Outro toque, e tudo volta.
+It is too large for the consoles that are here.	Ele é grande demais para os videogames que estão aqui.
+It is not a game: it is what several games of the arcades have in common. It comes along with them.	Não é um jogo: é o que vários jogos de fliperama têm em comum. Ele vem junto com eles.
+No games yet	Nenhum jogo ainda
+1 game	1 jogo
+A game of the arcades is a .zip with a short name, such as sf2.zip. The name has to stay as it is: it tells which machine it was. Put them on the memory card, or bring them from your MEGA.	Um jogo de fliperama é um .zip com um nome curto, como sf2.zip. O nome tem de ficar como está: é ele que diz qual máquina era. Ponha no cartão de memória, ou traga do seu MEGA.
+It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.	Ele abre arquivos que terminam em {0}, também dentro de um .zip, um .7z ou um .rar. Ponha no cartão de memória, mande do celular ou traga do seu MEGA.
+The engine does not know a board with this name. The file has to keep the name that it had: sf2.zip, for instance.	O motor não conhece uma máquina com este nome. O arquivo tem de ficar com o nome que tinha: sf2.zip, por exemplo.
+The file is not the one that the engine expects. Each version of MAME has its own files: this one is MAME 2003-Plus, and the game has to be of a set made for it.	O arquivo não é o que o motor espera. Cada versão do MAME tem os seus arquivos: esta é o MAME 2003-Plus, e o jogo tem de ser de um conjunto feito para ela.
+This board is heavy for the tablet, and the game goes slower than in the arcade.	Esta máquina é pesada para o tablet, e o jogo anda mais devagar que no fliperama.
+Some games of the Game Boy Advance shook what one had in the hands.	Alguns jogos de Game Boy Advance tremiam o que se tinha nas mãos.
+This machine does not know how to go on from where it was, and it began again.	Esta máquina não sabe continuar de onde estava, e começou de novo.
+The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	As linhas da TV antiga pesavam neste tablet, e agora a imagem é a nítida. Para mudar: menu, Imagem.

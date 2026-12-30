@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Os jogos que estão no MEGA, em todos os jeitos em que alguém os guarda: em qualquer pasta, dentro de .7z, .rar e .zip, em
-partes, em .ecm, com nomes que nada dizem. O que é jogo aparece e vem; o que não é, ou não abre, aparece com o motivo."""
+partes, com nomes que nada dizem, e os de fliperama. O que é jogo aparece e vem; o que não é, ou não abre, aparece com o motivo."""
 import os, random, shutil, subprocess, sys
 import mao
 from mao import *
-from jogos import CASA, SD, abre_jogo, discos, estante, pausa, sai, topo
+from jogos import CASA, SD, abre_jogo, estante, na_estante, sai, topo
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 AQUI, FORA = '/tmp/nuvem', '/tmp/nuvem-pecas'
 S7 = f'{RAIZ}/tests/pack/sete.py'
+FLIPERAMAS = ('blockout.zip', 'pacman.zip', 'puckman.zip')
 
 
 def roda(*c):
@@ -21,50 +22,37 @@ def grava(caminho, b):
     return caminho
 
 
-def cue(nome):
-    return f'FILE "{nome}" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\n'.encode()
-
-
 def conta():
     """A pasta que faz de conta que é o MEGA dele."""
     for d in (AQUI, FORA):
         shutil.rmtree(d, ignore_errors=True)
-    discos()
-    d = open('/tmp/ps1/ensaio.bin', 'rb').read()
     r = random.Random(9)
-    # Um disco de verdade não cabe em dois megabytes: o fim dele é o que não se aperta.
-    cheio = lambda n: d[:2352 * 1000] + bytes([n]) + r.randbytes(len(d) - 2352 * 1000 - 1)
-    p = lambda nome, b: grava(f'{FORA}/{nome}', b)
-    um, dois_, tres, quatro = p('1.bin', cheio(1)), p('2.bin', cheio(2)), p('3.bin', cheio(3)), p('4.bin', cheio(4))
+    j = f'{RAIZ}/assets/jogos'
     os.makedirs(f'{AQUI}/Downloads')
+    os.makedirs(FORA)
     # Numa pasta que nada diz, e com nomes que nada dizem dentro.
-    roda(S7, f'{AQUI}/Downloads/Nave Perdida.7z', 'lzma2', '16', p('a.cue', cue('game.bin')) + '=game.cue', um + '=game.bin')
-    roda(S7, f'{FORA}/torre.7z', 'lzma1', '16', dois_ + '=Torre Alta.bin')
+    roda(S7, f'{AQUI}/Downloads/Nave Perdida.7z', 'lzma2', '16', f'{j}/the-hat-chooses-the-wizard.gba=game.gba')
+    roda(S7, f'{FORA}/torre.7z', 'lzma1', '16', f'{j}/old-towers.md=Torre Alta.md')
     b = open(f'{FORA}/torre.7z', 'rb').read()
     n = len(b) // 3 + 1
     for i in range(3):
         grava(f'{AQUI}/Downloads/Torre Alta.7z.00{i + 1}', b[i * n:(i + 1) * n])
     # Os que não são, ou não abrem.
-    roda(S7, f'{AQUI}/Downloads/Guardado.7z', 'senha', '0', um + '=a.bin')
+    roda(S7, f'{AQUI}/Downloads/Guardado.7z', 'senha', '0', f'{j}/miniplanets.md=a.md')
     grava(f'{AQUI}/Downloads/Falta Um.part2.rar', r.randbytes(300000))
-    x = bytearray(d)
-    x[2352 * 23 + 24:2352 * 23 + 44] = b'BOOT2 = cdrom0:\\SLUS'
-    grava(f'{AQUI}/Downloads/Do Outro.iso', b''.join(bytes(x[i + 24:i + 2072]) for i in range(0, len(x), 2352)))
     grava(f'{AQUI}/Downloads/Mundo Verde.z64', r.randbytes(200000))
-    with open(f'{AQUI}/Downloads/Deus da Briga.iso', 'wb') as f:
-        f.truncate(4_300_000 * 1024)
+    grava(f'{AQUI}/Downloads/Disco Velho.pbp', r.randbytes(900000))
     folhas = [f'{RAIZ}/tests/e2e/paginas/00{i}.jpg=folha {i}.jpg' for i in (1, 2, 3)]
     roda(f'{RAIZ}/tests/pack/rar.py', f'{AQUI}/HQs - Hellboy.rar', *folhas)
-    # Onde a pasta diz que são jogos.
-    for i, b in ((1, tres), (2, quatro)):
-        roda(f'{RAIZ}/tests/pack/rar.py', os.path.join(FORA, f'd{i}.rar'), b + '=disc.bin')
-        shutil.copy(f'{FORA}/d{i}.rar', os.path.join(AQUI, f'Dupla Face (USA) (Disc {i}).rar'))
-    grava(f'{AQUI}/PSX/Medalha/EBOOT.PBP', open('/tmp/ps1/ensaio.pbp', 'rb').read())
-    roda(f'{RAIZ}/tests/pack/ecm.py', 'disco', f'{FORA}/Leve.bin', '6', '/tmp/ps1/ensaio.bin')
-    roda(f'{RAIZ}/tests/pack/ecm.py', 'aperta', f'{FORA}/Leve.bin', f'{AQUI}/PSX/Leve.bin.ecm')
-    grava(f'{AQUI}/PSX/Leve.cue', cue('Leve.bin'))
-    j = f'{RAIZ}/assets/jogos'
-    roda(S7, f'{AQUI}/PSX/Pacote.7z', 'lzma2', '16', f'{j}/renegade-rush.gb=Corrida Renegada (World).gb', f'{j}/shock-lobster.gb=Lagosta Brava (World).gb')
+    # Onde a pasta, ou o nome, diz que são jogos.
+    b = bytearray(open(f'{j}/horizontal-shooter.sfc', 'rb').read())
+    b[-1] ^= 1
+    roda(f'{RAIZ}/tests/pack/rar.py', f'{AQUI}/Dupla Face (USA).rar', grava(f'{FORA}/dupla.sfc', bytes(b)) + '=Dupla Face (USA).sfc')
+    roda(S7, f'{FORA}/pacote.7z', 'lzma2', '16', f'{j}/dragons-castle.md=Castelo Antigo (World).md', f'{j}/miniplanets.md=Planetas (World).md')
+    grava(f'{AQUI}/Mega Drive/Pacote.7z', open(f'{FORA}/pacote.7z', 'rb').read())
+    roda(f'{RAIZ}/tests/jogos/fliperama.py', '/tmp/flip')
+    for x in FLIPERAMAS:
+        grava(f'{AQUI}/Fliperama/{x}', open(f'/tmp/flip/{x}', 'rb').read())
 
 
 def lista(entrar=False):
@@ -131,17 +119,12 @@ def chega(*nomes, s=150):
 
 
 def fora():
-    return [x for x in (sh(f'ls -R {SD}/Android/data/{PKG}/files/Jogos') + sh(f'ls -R /storage/*/Android/data/{PKG}/files/Jogos')).split('\n') if re.search(r'\.(7z|rar|zip|ecm|part|\d\d\d)$|saindo', x)]
+    return [x for x in (sh(f'ls -R {SD}/Android/data/{PKG}/files/Jogos') + sh(f'ls -R /storage/*/Android/data/{PKG}/files/Jogos')).split('\n') if re.search(r'\.(7z|rar|zip|part|\d\d\d)$|saindo', x) and x not in FLIPERAMAS]
 
 
 def passos(passo):
     @passo('nuvem: a lista acha os jogos em qualquer pasta, e olha por dentro dos que estão em dúvida', 'nuvem')
     def _():
-        fecha()
-        abre()
-        toca('Todos os jogos', exato=True, depois=1.2)
-        if acha('Pular', exato=True):
-            toca('Pular', exato=True)
         conta()
         mesa(conta={'pasta': AQUI, 'codigo': None})
         lista(entrar=True)
@@ -149,12 +132,12 @@ def passos(passo):
         olhado()
         foto('nuvem-lista')
         t = linhas_()
-        for x in ('Nave Perdida', 'Torre Alta', 'Dupla Face', 'Medalha', 'Leve', 'Pacote'):
+        for x in ('Nave Perdida', 'Torre Alta', 'Dupla Face', 'Pacote', 'Block Out', 'Pac-Man', 'PuckMan'):
             assert x in t, (x, t)
-        for x in ('Guardado', 'Do Outro', 'Deus da Briga', 'Hellboy', 'Falta Um', 'Mundo Verde'):
+        for x in ('Guardado', 'Disco Velho', 'Hellboy', 'Falta Um', 'Mundo Verde'):
             assert not any(x in y for y in t), (x, t)
-        assert any(y.startswith('PlayStation   ·   2 discos') for y in t) and any(y.startswith('Game Boy   ·   2 jogos') for y in t), t
-        assert any(x.startswith('Trazer todos: 6 jogos') for x in t), t
+        assert any(y.startswith('Mega Drive   ·   2 jogos') for y in t) and any(y.startswith('Fliperama') for y in t), t
+        assert any(x.startswith('Trazer todos: 7 jogos') for x in t), t
         return next(x for x in t if x.startswith('Trazer todos'))
 
     @passo('nuvem: "meu jogo não está aqui": os outros arquivos, e o motivo de cada um', 'nuvem')
@@ -163,7 +146,7 @@ def passos(passo):
         espera('Estes são os outros arquivos')
         foto('nuvem-motivos')
         t = ' '.join(linhas_())
-        for nome, motivo in (('Guardado.7z', 'Tem senha'), ('Falta Um.rar', 'falta uma delas'), ('Do Outro.iso', 'não do primeiro PlayStation'), ('Deus da Briga.iso', 'grande demais'), ('Mundo Verde.z64', 'de um videogame que não tem aqui'), ('HQs - Hellboy.rar', 'Dentro há 3 imagens')):
+        for nome, motivo in (('Guardado.7z', 'Tem senha'), ('Falta Um.rar', 'falta uma delas'), ('Disco Velho.pbp', 'de um videogame que não tem aqui'), ('Mundo Verde.z64', 'de um videogame que não tem aqui'), ('HQs - Hellboy.rar', 'Dentro há 3 imagens')):
             assert nome in t and motivo in t, (nome, motivo, t)
         assert 'leitor@example.com' in t, t
         toca_rolando('Guardado.7z', exato=True, depois=.8)
@@ -190,24 +173,20 @@ def passos(passo):
             foto('nuvem-jogo')
             sai()
 
-    @passo('nuvem: os outros: dois discos em .rar, EBOOT.PBP, .ecm e um pacote de cartuchos', 'nuvem')
+    @passo('nuvem: os outros: um .rar, um pacote de cartuchos, e os fliperamas com o que cada um precisa', 'nuvem')
     def _():
         lista()
         olhado()
         t = linhas_()
-        assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 4 jogos') for x in t), t
+        assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 5 jogos') for x in t), t
         toca('Trazer todos', depois=1)
-        chega('Dupla Face', 'Medalha', 'Leve', 'Corrida Renegada', 'Lagosta Brava')
+        chega('Dupla Face', 'Castelo Antigo', 'Planetas', 'Block Out', 'Pac-Man', 'PuckMan')
         foto('nuvem-todos')
         assert not fora(), fora()
-        abre_jogo('Dupla Face')
-        pausa()
-        toca('Disco 1 de 2: trocar', exato=True, depois=.8)
-        toca('Disco 2', exato=True, depois=2)
-        sai()
-        for x in ('Medalha', 'Leve', 'Lagosta Brava'):
+        for x in ('Dupla Face', 'Planetas', 'Pac-Man'):
             topo()
             abre_jogo(x)
+            foto('nuvem-jogo-' + re.sub(r'\W+', '-', x.lower()))
             sai()
         lista()
         espera('Todos os jogos que achei lá já estão na estante')
@@ -217,14 +196,15 @@ def passos(passo):
     @passo('nuvem: no cartão, os .7z e os .rar também abrem', 'nuvem')
     def _():
         fecha()
+        j = f'{RAIZ}/assets/jogos'
         sh(f'mkdir -p {SD}/Jogos')
-        roda(S7, f'{FORA}/cartao.7z', 'lzma2', '16', f'{FORA}/1.bin=Ponte de Pedra.bin')
+        roda(S7, f'{FORA}/cartao.7z', 'lzma2', '16', f'{j}/old-towers.md=Ponte de Pedra.md')
         adb('push', f'{FORA}/cartao.7z', f'{SD}/Jogos/Ponte de Pedra.7z')
-        roda(f'{RAIZ}/tests/pack/rar.py', f'{FORA}/cartao.rar', f'{RAIZ}/assets/jogos/tobu-tobu-girl-deluxe.gbc=Menina Pula (World).gbc')
+        roda(f'{RAIZ}/tests/pack/rar.py', f'{FORA}/cartao.rar', f'{j}/the-hat-chooses-the-wizard.gba=Menina Pula (World).gba')
         adb('push', f'{FORA}/cartao.rar', f'{SD}/Jogos/Menina.rar')
-        roda(S7, f'{FORA}/ruim.7z', 'lzma2', '16', f'{FORA}/2.bin=Estrada Torta.bin')
+        roda(S7, f'{FORA}/ruim.7z', 'lzma2', '16', grava(f'{FORA}/ruim.sfc', random.Random(5).randbytes(1 << 20)) + '=Estrada Torta.sfc')
         b = bytearray(open(f'{FORA}/ruim.7z', 'rb').read())
-        b[len(b) - 400000] ^= 255  # Um pedaço trocado no meio: a lista está inteira, e o disco não.
+        b[len(b) - 400000] ^= 255  # Um pedaço trocado no meio: a lista está inteira, e o jogo não.
         grava(f'{FORA}/ruim.7z', bytes(b))
         adb('push', f'{FORA}/ruim.7z', f'{SD}/Jogos/Estrada Torta.7z')
         estante()
@@ -238,36 +218,9 @@ def passos(passo):
         abre_jogo('Menina Pula')
         sai()
         topo()
-        from jogos import na_estante
         p = na_estante('Estrada Torta')
         ponto(p[0], p[1] - 80 if p[1] > 300 else p[1], 1)
         espera('Este arquivo não abre', 60, exato=True)
         espera('estragado ou incompleto')
         foto('nuvem-estragado')
         toca('OK', exato=True)
-
-    @passo('nuvem: quem já estava aqui fica sabendo, e o botão leva à lista', 'nuvem')
-    def _():
-        fecha()
-        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
-        x = sh(f'cat {f}')
-        assert '<int name="novidade" value="190"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="190"', '<int name="novidade" value="140"'))
-        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
-        sh(f'cat /data/local/tmp/prefs.xml > {f}')
-        abre()
-        espera('Novo: todos os seus jogos do MEGA', 15, exato=True)
-        time.sleep(2.4)
-        foto('novidade-nuvem')
-        toca('Ver os meus jogos do MEGA', exato=True, depois=1.5)
-        espera('Os seus jogos no MEGA', 30)
-        espera('Meu jogo não está aqui', 90, exato=True)
-        fecha()
-        abre()
-        for x in ('Novo: botões feitos para cada jogo', 'Novo: você escolhe como andar', 'Novo: tudo vai junto com o seu dedo', 'Novo: um controle montado por você'):  # As novidades seguintes, uma em cada vez.
-            espera(x, 15, exato=True)
-            toca('Depois', exato=True)
-            fecha()
-            abre()
-        time.sleep(3)
-        assert not acha('Novo: '), textos()[:12]

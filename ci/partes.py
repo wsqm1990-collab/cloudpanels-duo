@@ -18,6 +18,7 @@ import leitura
 import meu
 import nuvem
 import peso
+import retro
 import ritmo
 import teclado
 import toque
@@ -74,6 +75,8 @@ if 'capas' in quais:
     capas.passos(mao.passo)
 if 'tranca' in quais:
     tranca.passos(mao.passo)
+if 'retro' in quais:
+    retro.passos(mao.passo)
 if 'jogos' in quais:
     jogos.passos(mao.passo)
 if 'bateria' in quais:

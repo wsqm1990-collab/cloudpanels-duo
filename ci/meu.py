@@ -50,14 +50,7 @@ def passos(passo):
     def _():
         sh(f'mkdir -p {SD}/Jogos')
         adb('push', f'{aqui}/assets/jogos/dragons-castle.md', f'{SD}/Jogos/{JOGO}.md')
-        fecha()
-        abre()
-        toca('Todos os jogos', exato=True, depois=2)
-        while acha('Avançar', exato=True):  # A lição da primeira vez.
-            toca('Avançar', exato=True, depois=.8)
-        if acha('Jogar', exato=True) and not acha('Adicionar jogos'):
-            toca('Jogar', exato=True, depois=1.5)
-        espera('Adicionar jogos')
+        estante()
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         espera(JOGO, 40)
@@ -247,20 +240,3 @@ def passos(passo):
         toca('Pronto', exato=True, depois=1)
         joga()
         sai()
-
-    @passo('meu: quem já estava aqui fica sabendo', 'meu')
-    def _():
-        fecha()
-        f = f'/data/data/{PKG}/shared_prefs/prefs.xml'
-        x = sh(f'cat {f}')
-        assert '<int name="novidade" value="190"' in x, x[-900:]
-        open('/tmp/prefs.xml', 'w').write(x.replace('<int name="novidade" value="190"', '<int name="novidade" value="180"'))
-        adb('push', '/tmp/prefs.xml', '/data/local/tmp/prefs.xml')
-        sh(f'cat /data/local/tmp/prefs.xml > {f}')
-        abre()
-        espera('Novo: um controle montado por você', 15, exato=True)
-        time.sleep(4.4)
-        foto('novidade-meu')
-        toca('Ver a estante', exato=True, depois=1.5)
-        espera('Adicionar jogos')
-        fecha()

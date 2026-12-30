@@ -4,7 +4,6 @@ import android.content.Context;
 import java.io.*;
 import java.util.*;
 import os.cloudpanels.play.Hint;
-import os.cloudpanels.play.Machine;
 
 /** What the shelf of games asks of MEGA: which ones there are, to look inside them, and to bring some. Like all the rest here, it only reads. */
 public final class Depot {
@@ -15,9 +14,8 @@ public final class Depot {
     public final String name, place;
     public final long size;
     private final Cloud file;
-    /** The files that make it: the ones of a game in discs or, if it is split, the parts of one file, in order. */
+    /** The parts of a file that was split, in order. Null: it is whole. */
     public final List<Item> parts;
-    public final boolean split;
     /** What it seems to be, by its name: see Hint. */
     public int hint;
     /** Why it does not open here, when the name alone says it: see Peek. 0: nothing is known against it. */
@@ -29,16 +27,14 @@ public final class Depot {
       place = c.dir;
       size = c.size();
       parts = null;
-      split = false;
       hint = Hint.of(name, size, place);
       if (hint == Hint.SHUT) why = Hint.why(name, size);
     }
 
-    private Item(String name, List<Item> parts, boolean split) {
+    private Item(String name, List<Item> parts) {
       file = null;
       this.name = name;
       this.parts = parts;
-      this.split = split;
       place = parts.get(0).place;
       long sum = 0;
       for (Item i : parts) sum += i.size;
@@ -103,6 +99,8 @@ public final class Depot {
     public final List<Item> games = new ArrayList<>();
     /** What only a look inside will tell, beginning by the likeliest; and what does not open here. */
     public final List<Item> doubts = new ArrayList<>(), shut = new ArrayList<>();
+    /** All of them, also the ones that are not a game by themselves. */
+    public final List<Item> all = new ArrayList<>();
     /** Whose account it is. Null: it came from a link. */
     public String who;
   }
@@ -153,7 +151,7 @@ public final class Depot {
         i.remove();
       }
     for (TreeMap<Integer, Item> m : split.values()) {
-      Item i = new Item(Hint.whole(m.firstEntry().getValue().name), new ArrayList<>(m.values()), true);
+      Item i = new Item(Hint.whole(m.firstEntry().getValue().name), new ArrayList<>(m.values()));
       i.hint = Hint.of(i.name, i.size, i.place);
       if (i.hint == Hint.SHUT) i.why = Hint.why(i.name, i.size);
       else if (i.hint > Hint.NO && (m.firstKey() != 1 || m.lastKey() != m.size() || m.size() < 2)) {
@@ -162,31 +160,7 @@ public final class Depot {
       }
       l.add(i);
     }
-    Map<String, List<Item>> sets = new LinkedHashMap<>();
-    for (Item i : l) {
-      String s = i.hint == Hint.SHUT ? null : Machine.set(i.name, i.size);
-      if (s == null) put(f, i);
-      else {
-        String k = i.place + "\n" + s.toLowerCase(Locale.US);
-        List<Item> same = sets.get(k);
-        if (same == null) sets.put(k, same = new ArrayList<>());
-        same.add(i);
-      }
-    }
-    join(sets);
-    for (List<Item> same : sets.values()) {
-      int hint = Hint.NO;
-      boolean disc = false;
-      for (Item i : same) {
-        hint = Math.max(hint, i.hint);
-        disc |= Hint.holds(i.name, i.size);
-      }
-      if (!disc) continue; // Only what goes beside a disc, and not the disc.
-      Collections.sort(same, (a, b) -> ArchiveIndex.order(a.name, b.name));
-      Item one = same.get(0), i = same.size() == 1 ? one : new Item(Machine.set(one.name, one.size) + ".cue", same, false);
-      i.hint = hint;
-      put(f, i);
-    }
+    for (Item i : l) put(f, i);
     order(f.games);
     order(f.shut);
     Collections.sort(f.doubts, (a, b) -> {
@@ -196,40 +170,15 @@ public final class Depot {
     return f;
   }
 
-  /** A list whose tracks have another name: when it is the only one in its folder, the tracks that nobody calls are the ones that it calls. */
-  private static void join(Map<String, List<Item>> sets) {
-    Map<String, List<Item>> alone = new HashMap<>(), loose = new HashMap<>();
-    Set<String> many = new HashSet<>();
-    for (List<Item> same : sets.values()) {
-      boolean list = false, disc = false;
-      for (Item i : same) {
-        list |= Hint.lists(i.name);
-        disc |= Hint.holds(i.name, i.size);
-      }
-      String at = same.get(0).place;
-      if (list && (disc || alone.put(at, same) != null)) many.add(at);
-      if (!list && disc && !loose.containsKey(at)) loose.put(at, new ArrayList<>());
-      if (!list && disc) loose.get(at).addAll(same);
-    }
-    for (Map.Entry<String, List<Item>> x : alone.entrySet()) {
-      List<Item> tracks = loose.get(x.getKey());
-      if (many.contains(x.getKey()) || tracks == null) continue;
-      for (Iterator<List<Item>> i = sets.values().iterator(); i.hasNext(); ) {
-        List<Item> same = i.next();
-        if (same != x.getValue() && tracks.containsAll(same)) i.remove();
-      }
-      x.getValue().addAll(tracks);
-    }
-  }
-
   private static void put(Found f, Item i) {
+    f.all.add(i);
     if (i.hint >= Hint.LIKELY) f.games.add(i);
     else if (i.hint == Hint.MAYBE) f.doubts.add(i);
     else if (i.hint == Hint.SHUT) f.shut.add(i);
   }
 
   private static void order(List<Item> l) {
-    Collections.sort(l, (a, b) -> ArchiveIndex.order(Hint.title(a.name, a.place), Hint.title(b.name, b.place)));
+    Collections.sort(l, (a, b) -> ArchiveIndex.order(Hint.title(a.name), Hint.title(b.name)));
   }
 
   public interface Heard {

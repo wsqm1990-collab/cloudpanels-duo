@@ -20,12 +20,6 @@ final class Pad extends View {
     void act(int what, boolean down);
   }
 
-  /** Who wants to know how far the stick leans, and not only to which side. */
-  interface Lean {
-    /** From -127 to 127: to the right, and down. */
-    void to(int x, int y);
-  }
-
   private final Kit k;
   private final Ear ear;
   private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -33,15 +27,11 @@ final class Pad extends View {
   /** What the fingers feel. Null: nothing. */
   Feel feel;
   Layout layout;
+  /** What is seen of the console, when it is as it was. */
+  Scenery art;
   Skin skin;
   /** How the ones that float are painted. */
   private Glass air = new Glass(Plan.PLAIN);
-  Lean leans;
-  /**
-   * The game listens to how far it leans, and not only to the cross. Then the cross, that is all or nothing, is only pressed along with
-   * it when it is all the way there; and never when there is a cross on the screen too.
-   */
-  boolean gentle;
   private Bitmap body;
   private final Map<Layout.Key, Bitmap[]> pics = new IdentityHashMap<>();
   /** Up to where a button hears the finger, and where its edge begins and ends for who has only the touch to know it. 1 is where it ends for the eye. */
@@ -92,7 +82,7 @@ final class Pad extends View {
   }
 
   void set(Layout l, Skin s, RectF glass, float strength) {
-    boolean other = s != skin || !this.glass.equals(glass) || layout == null || layout.land != l.land || layout.free != l.free || layout.plan != l.plan;
+    boolean other = s != skin || !this.glass.equals(glass) || layout == null || layout.land != l.land || layout.free != l.free || layout.plan != l.plan || layout.scene != l.scene;
     // What stays down by itself is still down after a turn of the tablet.
     Set<String> kept = new HashSet<>();
     for (Layout.Key b : stuck) kept.add(b.id);
@@ -120,6 +110,7 @@ final class Pad extends View {
       for (Layout.Key b : layout.keys) {
         if (!b.on) continue;
         if (b.kind == Layout.STICK) {
+          if (b.part != null) continue;
           int i = 1;
           while (i < 11 && ((WAYS >> i & 1) == 0 || rings[i] != null)) i++;
           if (i == 11 && knobs[1] != null) continue;
@@ -196,7 +187,7 @@ final class Pad extends View {
   void lamp(boolean on) {
     if (lit == on) return;
     lit = on;
-    if (body != null) invalidate();
+    if (body != null && layout != null && layout.scene == null) invalidate();
   }
 
   // ---- What is seen ----------------------------------------------------------------------------------------
@@ -229,6 +220,7 @@ final class Pad extends View {
     if (two == null) pics.put(b, two = new Bitmap[2]);
     int i = pressed ? 1 : 0;
     if (two[i] != null) return two[i];
+    if (b.part != null) return two[i] = art.picture(b.part, pressed, layout.times * u());
     float w = b.size * u(), h = b.high() * u();
     int more = pressed ? Math.round(2 * Skin.GLOW * u()) + 4 : 12; // The light goes out of it.
     int side = Math.max(2, Math.round(w)) + more, tall = Math.max(2, Math.round(h)) + more;
@@ -258,6 +250,20 @@ final class Pad extends View {
           t.moveTo(4, 6 + 6 * i);
           t.lineTo(20, 6 + 6 * i);
         }
+        break;
+      case "cheia": // Four corners that go apart.
+        for (int i = 0; i < 4; i++) {
+          float x = i % 2 == 0 ? 4 : 20, y = i < 2 ? 5.5f : 18.5f, dx = i % 2 == 0 ? 5.5f : -5.5f, dy = i < 2 ? 4.5f : -4.5f;
+          t.moveTo(x + dx, y);
+          t.lineTo(x, y);
+          t.lineTo(x, y + dy);
+        }
+        break;
+      case "tv":
+        t.addRoundRect(new RectF(3, 8, 21, 20), 2.5f, 2.5f, Path.Direction.CW);
+        t.moveTo(8, 3);
+        t.lineTo(12, 7.5f);
+        t.lineTo(16, 3);
         break;
       case "salva":
         t.moveTo(12, 3);
@@ -291,6 +297,10 @@ final class Pad extends View {
 
   protected void onDraw(Canvas c) {
     if (layout == null || getWidth() == 0) return;
+    if (layout.scene != null) {
+      was(c);
+      return;
+    }
     if (!layout.land) {
       if (body == null) {
         body = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
@@ -322,9 +332,46 @@ final class Pad extends View {
     if (bench != null) bench.draw(c, line);
   }
 
+  /** The console as it was. What does not move is one picture, with the hole for the game; and over it, each thing that is pressed. */
+  private void was(Canvas c) {
+    if (art == null) return;
+    Bitmap b = art.body;
+    float k = layout.times * u(), x = layout.left * u(), y = layout.above * u();
+    p.setAlpha(255);
+    if (x > .5f || y > .5f) {
+      // On a screen of another shape, what is left at the sides is dark.
+      line.setColor(0xff0b0807);
+      c.drawRect(0, 0, x > .5f ? x + 1 : getWidth(), x > .5f ? getHeight() : y + 1, line);
+      c.drawRect(x > .5f ? getWidth() - x - 1 : 0, x > .5f ? 0 : getHeight() - y - 1, getWidth(), getHeight(), line);
+    }
+    if (Math.abs(k - 1) < .001f) c.drawBitmap(b, x, y, p);
+    else {
+      r.set(x, y, x + layout.scene.wide * k, y + layout.scene.high * k);
+      c.drawBitmap(b, null, r, p);
+    }
+    for (Layout.Key q : layout.keys) {
+      if (!q.on) continue;
+      if (q.kind == Layout.STICK) {
+        RectF o = place(q);
+        // It leans less than the thumb goes: the shaft of a real one is short.
+        art.lever(c, q.part, o.centerX(), o.centerY(), kx * .46f, ky * .46f, k, p);
+        continue;
+      }
+      Bitmap o = q.kind == Layout.CROSS ? crossed(q, cross, true) : picture(q, down.contains(q));
+      if (o == null) continue;
+      float cx = q.x * getWidth(), cy = q.y * getHeight();
+      if (q.part != null) {
+        cx += (q.part.px - q.part.x) * k;
+        cy += (q.part.py - q.part.y) * k;
+      }
+      c.drawBitmap(o, cx - o.getWidth() / 2f, cy - o.getHeight() / 2f, p);
+    }
+    if (bench != null) bench.draw(c, line);
+  }
+
   /** With nothing of a console around them, they may all go away. */
   private boolean over() {
-    return layout.land || layout.free;
+    return layout.scene == null && (layout.land || layout.free);
   }
 
   private final Bitmap[] rings = new Bitmap[32], knobs = new Bitmap[3];
@@ -375,12 +422,13 @@ final class Pad extends View {
   /** The cross, leaning to where it is pressed: nine pictures, each made the first time it is needed. make: false only asks for it. */
   private Bitmap crossed(Layout.Key b, int held, boolean make) {
     float w = b.size * u();
-    Object look = layout.free ? (Object) air.color : skin;
+    Object look = b.part != null ? b.part : layout.free ? (Object) air.color : skin;
     if (w != crossSize || !look.equals(crossLook)) {
       Arrays.fill(crosses, null);
       crossSize = w;
       crossLook = look;
     }
+    if (crosses[held] == null && make && b.part != null) crosses[held] = art.cross(b.part, held, layout.times * u());
     if (crosses[held] == null && make) {
       int side = Math.round(w) + (held == 0 ? 8 : Math.round(2 * Skin.GLOW * u()) + 4);
       Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
@@ -484,7 +532,7 @@ final class Pad extends View {
       many |= 1 << b.live;
     }
     // Never two sides that are opposite: with a finger on each, the cross is the one that counts.
-    int goes = lean == 0 && (!gentle || rim && !Walk.both(layout.walk)) ? turn : lean;
+    int goes = lean == 0 ? turn : lean;
     now |= (goes & 1) << Machine.UP | (goes >> 1 & 1) << Machine.DOWN | (goes >> 2 & 1) << Machine.LEFT | (goes >> 3 & 1) << Machine.RIGHT;
     if (rim && layout.plan != null) now |= layout.plan.far;
     // The console first, and only then the screen.
@@ -536,7 +584,6 @@ final class Pad extends View {
   private void still() {
     kx = ky = 0;
     rim = false;
-    if (leans != null) leans.to(0, 0);
     smudge();
   }
 
@@ -557,9 +604,8 @@ final class Pad extends View {
       dy = y - sy;
       d = most;
     }
-    float far = Math.min(1, d / (reach * .84f)), run = d == 0 ? 0 : Math.min(d, reach * .62f) / d;
+    float run = d == 0 ? 0 : Math.min(d, reach * .62f) / d;
     rim = d > reach * (rim ? .74f : .9f);
-    if (leans != null) leans.to(d == 0 ? 0 : Math.round(127 * far * dx / d), d == 0 ? 0 : Math.round(127 * far * dy / d));
     float nx = dx * run, ny = dy * run;
     // The chip paints the game too: the knob follows the thumb some twenty times a second, and every time it changes sides.
     if (Math.hypot(nx - kx, ny - ky) > 2 && now - painted > 45) {
@@ -597,6 +643,12 @@ final class Pad extends View {
   private void stain(Layout.Key b) {
     RectF q = b.kind == Layout.STICK ? post(b) : place(b);
     float out = Skin.GLOW * u() + 3;
+    if (b.part != null) {
+      // The picture may be larger than the button, and with its middle in another place.
+      float k = layout.times * u(), dx = (b.part.px - b.part.x) * k, dy = (b.part.py - b.part.y) * k;
+      q.set(q.left + Math.min(0, dx), q.top + Math.min(0, dy), q.right + Math.max(0, dx), q.bottom + Math.max(0, dy));
+      out = 12 * k + 3;
+    }
     invalidate((int) (q.left - out), (int) (q.top - out), (int) (q.right + out) + 1, (int) (q.bottom + out) + 1);
   }
 
@@ -653,10 +705,17 @@ final class Pad extends View {
 
   /** How far from the middle: 1 is the edge. */
   private float far(Layout.Key b, float x, float y) {
+    if (b.arc != null) {
+      // Around a corner: how far across it, and along it.
+      float[] a = b.arc;
+      float dx = (x - a[0] * u()) * a[6], dy = a[1] * u() - y, d = (float) Math.hypot(dx, dy), half = (a[3] - a[2]) * u() / 2;
+      float turn = (float) Math.toDegrees(Math.atan2(dy, dx)), wide = (a[5] - a[4]) / 2;
+      return Math.max(Math.abs(d - (a[2] + a[3]) * u() / 2) / half, Math.abs(turn - (a[4] + a[5]) / 2) / wide);
+    }
     RectF q = place(b);
     float dx = Math.abs(x - q.centerX()), dy = Math.abs(y - q.centerY());
     if (b.kind != Layout.PILL) return (float) Math.hypot(dx, dy) / (q.width() / 2);
-    float edge = 14 * u(); // The thin ones are taller for the finger than for the eye.
+    float edge = (b.tall > 60 ? 4 : 14) * u(); // The thin ones are taller for the finger than for the eye.
     return Math.max(dx / (q.width() / 2), dy / (q.height() / 2 + edge));
   }
 

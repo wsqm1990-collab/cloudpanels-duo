@@ -67,7 +67,8 @@ final class Menu {
       shade.addView(rest, new FrameLayout.LayoutParams(s.all.getWidth() - w, -1, Gravity.LEFT));
     } else {
       at = new FrameLayout.LayoutParams(-1, -1);
-      at.topMargin = (int) (s.shown.bottom + 50 * d);
+      // The game stays in sight, and there is room for the menu.
+      at.topMargin = (int) Math.min(s.shown.bottom + 50 * d, s.all.getHeight() * .55f);
     }
     shade.addView(scroll, at);
   }
@@ -159,7 +160,7 @@ final class Menu {
     TextView go = k.middle(T.s("Continue"), "play", Kit.MAIN, this::play);
     k.add(r, go, 0, 56, 1.5f);
     k.gap(r, 12);
-    k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, () -> s.leave(0)), 0, 56, 1);
+    k.add(r, k.button(T.s("Leave the game"), Kit.SECOND, s::off), 0, 56, 1);
     k.put(page, r);
     k.gap(page, 14);
     String[] icons = {"save", "load", "screen", "pad", "fast", "camera", "again", "info"};
@@ -175,7 +176,6 @@ final class Menu {
       k.put(page, l);
       k.gap(page, 10);
     }
-    if (s.discs > 1) k.put(page, k.button(T.s("Disc {0} of {1}: change it", s.disc + 1, s.discs), "disc", Kit.SECOND, this::discs));
     go.requestFocus();
   }
 
@@ -194,22 +194,6 @@ final class Menu {
     l.setContentDescription(name);
     k.act(l, r);
     return l;
-  }
-
-  private void discs() {
-    show(this::discs, false);
-    head(T.s("Discs"));
-    k.put(page, k.text(T.s("When the game asks for another disc, choose it here."), 14, Ink.MUTED));
-    k.gap(page, 12);
-    for (int i = 0; i < s.discs; i++) {
-      int n = i;
-      boolean in = i == s.disc;
-      k.put(page, k.button(T.s("Disc {0}", i + 1) + (in ? "   ·   " + T.s("it is in") : ""), "disc", in ? Kit.MAIN : Kit.SECOND, () -> {
-        if (n != s.disc) s.insert(n);
-        play();
-      }));
-      k.gap(page, 9);
-    }
   }
 
   // ---- The moments --------------------------------------------------------------------------------------------------
@@ -278,11 +262,10 @@ final class Menu {
     s.loop.post(() -> {
       byte[] state = s.state();
       Bitmap b = s.shot();
-      String kind = s.kind();
       s.disk.execute(() -> {
         boolean ok = state != null;
         try {
-          if (ok) Moment.write(f, kind, state, b);
+          if (ok) Moment.write(f, s.engine, state, b);
         } catch (IOException full) {
           ok = false;
         }
@@ -298,14 +281,12 @@ final class Menu {
   private void load(File f) {
     s.disk.execute(() -> {
       byte[] state = Moment.read(f, s.engine);
-      int disc = Moment.disc(f);
       if (state == null) {
         s.runOnUiThread(() -> s.say(T.s("This moment could not be opened.")));
         return;
       }
       s.loop.post(() -> {
-        // It was with another disc in: that one goes in first.
-        boolean ok = (disc < 0 || disc == s.disc || s.change(disc)) && Engine.back(state);
+        boolean ok = Engine.back(state);
         if (ok) {
           Engine.run(1, true);
           Engine.draw();
@@ -361,36 +342,23 @@ final class Menu {
     show(this::picture, false);
     head(T.s("Picture"));
     LinearLayout c = part(T.s("How it looks"));
-    k.put(c, choices(Look.filters(), Look.filter(s.p, s.m), n -> {
+    k.put(c, choices(Look.filters(), Look.filter(s.p, s.m, s.scene != null), n -> {
       Look.filter(s.p, s.m, n);
       again();
     }));
-    k.gap(c, 12);
-    k.put(c, choices(Look.shapes(), s.p.getInt("proporcao", 0), n -> {
-      s.p.edit().putInt("proporcao", n).commit();
-      again();
-    }));
-    if (s.m == Machine.GB) {
-      c = part(T.s("Colors of the Game Boy"));
-      String[] t = Look.tints();
-      int on = s.p.getInt("cores-gb", 0);
-      for (int r = 0; r < 2; r++) {
-        int from = r * 4;
-        if (r > 0) k.gap(c, 8);
-        k.put(c, choices(Arrays.copyOfRange(t, from, from + 4), on - from, n -> {
-          s.p.edit().putInt("cores-gb", from + n).commit();
-          Look.tell(s, s.wishes);
-          s.loop.post(() -> {
-            for (String key : new String[] {"gambatte_gb_colorization", "gambatte_gb_internal_palette"}) Engine.option(key, s.wishes.get(key));
-            Engine.run(1, true);
-            Engine.draw();
-          });
-          picture();
-        }));
-      }
+    if (s.scene == null) {
+      k.gap(c, 12);
+      k.put(c, choices(Look.shapes(), s.p.getInt("proporcao", 0), n -> {
+        s.p.edit().putInt("proporcao", n).commit();
+        again();
+      }));
     }
     c = part(T.s("Around the picture"));
-    k.setting(c, null, T.s("Light around the picture"), T.s("With the tablet lying down, the sides take the colors of the game."), k.flip(T.s("Light around the picture"), s.p.getBoolean("luz", true), yes -> {
+    k.setting(c, null, T.s("The console around the game"), T.s("The television or the console, as they were. Turned off, the game takes the whole screen. The button with the four corners does the same."), k.flip(T.s("The console around the game"), s.look != Plan.AIR, yes -> {
+      s.whole();
+      again();
+    }));
+    if (s.scene == null) k.setting(c, null, T.s("Light around the picture"), T.s("With the tablet lying down, the sides take the colors of the game."), k.flip(T.s("Light around the picture"), s.p.getBoolean("luz", true), yes -> {
       s.p.edit().putBoolean("luz", yes).commit();
       s.arrange();
     }));
@@ -416,23 +384,12 @@ final class Menu {
   private void speed() {
     show(this::speed, false);
     head(T.s("Speed"));
-    LinearLayout c = part(s.m.disc() ? T.s("While holding ⏩") : T.s("While holding ⏩, or the right trigger"));
+    LinearLayout c = part(T.s("While holding ⏩, or the right trigger"));
     int v = s.p.getInt("pressa", 3);
     k.put(c, choices(new String[] {"2×", "3×", "4×", "6×"}, v == 6 ? 3 : v - 2, n -> {
       s.p.edit().putInt("pressa", n == 3 ? 6 : n + 2).commit();
       speed();
     }));
-    if (s.m.disc()) {
-      k.gap(page, 12);
-      k.put(page, k.text(T.s("In this console time does not go back: a moment of it is too large. Use Save and Load."), 14, Ink.MUTED));
-      c = part(T.s("If it is slow"));
-      k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
-        s.p.edit().putBoolean("leve-" + s.id, yes).commit();
-        s.lightened();
-      }));
-      going();
-      return;
-    }
     c = part(T.s("While holding ⏪, or the left trigger"));
     k.setting(c, null, T.s("Go back in time"), T.s("The last moments of the game are remembered, to undo a mistake. If the game is slow, turn it off. It counts from the next time that the game opens."), k.flip(T.s("Go back in time"), s.p.getBoolean("voltar", true), yes -> s.p.edit().putBoolean("voltar", yes).commit()));
     if (s.m == Machine.SNES) {
@@ -466,19 +423,33 @@ final class Menu {
       else maker().open();
     }));
     k.gap(page, 9);
-    k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.SECOND, () -> bench(false)));
-    k.gap(page, 9);
-    k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> bench(true)));
+    if (s.scene == null) {
+      k.put(page, k.button(T.s("Move and resize the buttons"), "edit", Kit.SECOND, () -> bench(false)));
+      k.gap(page, 9);
+    }
+    k.put(page, k.button(T.s("New combo button"), "plus", Kit.SECOND, () -> {
+      if (s.scene == null) bench(true);
+      else combo(null);
+    }));
     k.gap(page, 9);
     k.put(page, k.button(T.s("Feel of the buttons"), "touch", Kit.SECOND, this::touch));
-    LinearLayout c = part(T.s("Style of the buttons")), l = k.row();
-    k.add(l, new Maker.Style(s, false, !s.free, () -> style(false)), 0, 116, 1);
-    k.gap(l, 10);
-    k.add(l, new Maker.Style(s, true, s.free, () -> style(true)), 0, 116, 1);
+    LinearLayout c = part(T.s("Style of the controller")), l = k.row();
+    for (int how : new int[] {Plan.ERA, Plan.BODY, Plan.AIR}) {
+      if (how != Plan.ERA) k.gap(l, 10);
+      k.add(l, new Maker.Style(s, how, s.look == how, () -> style(how)), 0, 116, 1);
+    }
     k.put(c, l);
+    if (s.look == Plan.ERA) {
+      k.gap(c, 9);
+      k.put(c, k.text(T.s("The buttons are where they were on the real one. To choose the place of each one, make your own controller."), 13.5f, Ink.MUTED));
+    }
     if (s.free) floating(c);
-    walking();
-    if (!s.free) {
+    if (s.scene == null) walking();
+    else if (!s.combos.isEmpty()) {
+      c = part(T.s("Your combo buttons"));
+      for (Combo x : s.combos) k.line(c, "edit", x.label(s.m, s.six), T.s("Change or delete"), () -> combo(x));
+    }
+    if (s.look == Plan.BODY) {
       c = part(T.s("What it is made of"));
       l = null;
       String on = s.p.getString("material", "noite");
@@ -491,16 +462,18 @@ final class Menu {
         k.add(l, new Swatch(skin, skin.id.equals(on)), 0, 84, 1);
       }
     }
-    c = part(T.s("On the screen"));
-    LinearLayout r = k.row();
-    k.add(r, k.text(T.s("Strength over the picture"), 14, Ink.TEXT), 0, -2, 1);
-    k.add(r, k.slider(T.s("Strength over the picture"), 15, 100, s.strength(), (v, done) -> {
-      s.pad.strength(v / 100f);
-      if (done) s.p.edit().putInt(s.free ? "forca-livre" : "forca", v).commit();
-    }), 0, 46, 1.2f);
-    k.put(c, r);
+    if (s.scene == null || s.m == Machine.MD) c = part(T.s("On the screen"));
+    if (s.scene == null) {
+      LinearLayout r = k.row();
+      k.add(r, k.text(T.s("Strength over the picture"), 14, Ink.TEXT), 0, -2, 1);
+      k.add(r, k.slider(T.s("Strength over the picture"), 15, 100, s.strength(), (v, done) -> {
+        s.pad.strength(v / 100f);
+        if (done) s.p.edit().putInt(s.free ? "forca-livre" : "forca", v).commit();
+      }), 0, 46, 1.2f);
+      k.put(c, r);
+    }
     if (s.m == Machine.MD && !(s.free && s.plan != null)) // The one of this game already says how many it has.
-      k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones."), k.flip(T.s("Six buttons"), s.six, yes -> {
+      k.setting(c, null, T.s("Six buttons"), T.s("For the games that use X, Y and Z, such as the fighting ones. A game that knows them says so, and the controller comes with them."), k.flip(T.s("Six buttons"), s.six, yes -> {
         s.six = yes;
         s.p.edit().putBoolean("seis-" + s.id, yes).commit();
         Look.tell(s, s.wishes);
@@ -513,13 +486,42 @@ final class Menu {
     k.line(c, null, T.s("Teach the buttons"), who, this::teach);
   }
 
+  /** Where the console is as it was, a button of his has a place of its own on it: there is nothing to drag. was: the one to change. Null: a new one. */
+  private void combo(Combo was) {
+    if (was == null && s.combos.size() >= s.scene.rooms.size()) {
+      k.toast(T.s("There is no room for another one. Delete one that you do not use."));
+      return;
+    }
+    if (was == null)
+      new Mixer(s).choose(c -> {
+        if (c == null) return;
+        s.combos.add(c);
+        kept();
+        k.toast(T.s("It is on the controller now."));
+      });
+    else
+      new Mixer(s).edit(was, c -> {
+        int at = s.combos.indexOf(was);
+        if (at < 0) return;
+        if (c == null) s.combos.remove(at);
+        else s.combos.set(at, c);
+        if (c == null) Layout.forget(s.p, was.id);
+        kept();
+      });
+  }
+
+  private void kept() {
+    s.combined();
+    again();
+  }
+
   /** The cross, the stick or both: in this game, or in all of them. */
   private void walking() {
     LinearLayout c = part(T.s("To walk")), l = k.row();
     for (int w : new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH}) {
       if (w != Walk.CROSS) k.gap(l, 10);
       boolean both = Walk.both(w), on = both ? Walk.both(s.walk) : s.walk == w;
-      int v = both && (on ? Walk.leads(s.walk) : s.free && s.plan != null && s.plan.analog) ? w | Walk.STICK_FIRST : w;
+      int v = both && on && Walk.leads(s.walk) ? w | Walk.STICK_FIRST : w;
       k.add(l, new Ways.Tile(s, v, on, null, () -> walk(v)), 0, 128, 1);
     }
     k.put(c, l);
@@ -534,24 +536,6 @@ final class Menu {
         s.arrange();
       }));
     k.setting(c, null, T.s("Walk like this in all the games"), T.s("Also in the ones that you open from now on."), k.flip(T.s("Walk like this in all the games"), Walk.everywhere(s.p, s.walk), yes -> Walk.everywhere(s.p, yes, s.walk)));
-    if (!s.m.disc()) return;
-    boolean dual = s.p.getBoolean("dual-" + s.id, true);
-    if (dual && (s.listens & 3) == 3) {
-      k.gap(c, 6);
-      k.put(c, k.text(T.s("This game uses the analog stick: push it a little to go slowly, and all the way to run."), 14, Ink.LIME));
-      k.gap(c, 6);
-    } else if (dual)
-      k.setting(c, null, T.s("Turn the analog on"), T.s("As the ANALOG button of the controller does, only in this game. Some only listen to the stick after it. If the game stops answering, turn this off."), k.flip(T.s("Turn the analog on"), (s.listens & 1) != 0 || s.analog(), s::analog));
-    if (!Walk.stick(s.walk))
-      k.setting(c, null, T.s("The cross is also the stick"), T.s("Only for this game. For the ones where nobody walks with the cross."), k.flip(T.s("The cross is also the stick"), s.p.getBoolean("alavanca-" + s.id, false), yes -> {
-        s.p.edit().putBoolean("alavanca-" + s.id, yes).commit();
-        s.shaken();
-      }));
-    k.setting(c, null, T.s("DualShock controller"), T.s("With analog and vibration, only in this game. If the cross does not respond well in it, turn this off."), k.flip(T.s("DualShock controller"), dual, yes -> {
-      s.p.edit().putBoolean("dual-" + s.id, yes).commit();
-      s.shaken();
-      again();
-    }));
   }
 
   private void walk(int w) {
@@ -564,7 +548,7 @@ final class Menu {
   private void touch() {
     show(this::touch, false);
     head(T.s("Feel of the buttons"));
-    new Touch(k, page, s.m, s.feel, s::shaken);
+    new Touch(k, page, s.m, s.feel, null);
   }
 
   /** Of the ones that float: where the thumbs are, and their names. */
@@ -593,9 +577,9 @@ final class Menu {
     k.setting(c, null, T.s("Floating in all the games"), T.s("Also in the ones that you open from now on."), k.flip(T.s("Floating in all the games"), "livre".equals(s.p.getString("estilo", "")), yes -> s.p.edit().putString("estilo", yes ? "livre" : "").commit()));
   }
 
-  private void style(boolean free) {
-    if (s.free == free) return;
-    s.floats(free);
+  private void style(int how) {
+    if (s.look == how) return;
+    s.looks(how);
     again();
   }
 
@@ -642,8 +626,8 @@ final class Menu {
         o.translate(-20 * u, -70 * u);
         skin.body(o, w / .62f + 40 * u, h / .62f + 70 * u, new RectF(0, -400 * u, w / .62f + 40 * u, -100 * u), u, "", k.medium);
         o.restore();
-        skin.round(o, w * .3f, h * .4f, 38 * u, skin.key(Machine.NES, 0, 2), "B", k.semi, false);
-        skin.round(o, w * .62f, h * .32f, 38 * u, skin.key(Machine.NES, 1, 2), "A", k.semi, false);
+        skin.round(o, w * .3f, h * .4f, 38 * u, skin.key(Machine.MAME, 1, 4), "B", k.semi, false);
+        skin.round(o, w * .62f, h * .32f, 38 * u, skin.key(Machine.MAME, 1, 4), "A", k.semi, false);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0x8c000000);
         o.drawRect(0, h - 24 * u, w, h, p);
@@ -776,8 +760,8 @@ final class Menu {
       {"save", T.s("It saves itself"), T.s("When you leave, or when the screen goes dark, the game stays at the same point. Save is for keeping other moments.")},
       {"rewind", T.s("Made a mistake?"), T.s("Hold ⏪ and time goes back. Let go and go on from there.")},
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
-      {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
-      {"ways", T.s("To walk"), T.s("In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.")},
+      {"rotate", T.s("Turn the tablet"), T.s("Upright, the controller is below the television. Lying down, there is one end of it in each hand.")},
+      {"screen", T.s("Only the game"), T.s("The button with the four corners takes away what is around the picture, and the game fills the screen. Another touch, and it all comes back.")},
       {"assistant", T.s("Buttons made for this game"), T.s("In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},

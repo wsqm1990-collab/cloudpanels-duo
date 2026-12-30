@@ -223,7 +223,7 @@ final class Maker {
   private static final int ABOUT = 71;
 
   private int walk(Plan p) {
-    return Walk.of(s.p, s.id, s.m, p);
+    return Walk.of(s.p, s.id, s.m);
   }
 
   /** How one runs in it: with the stick, or with one more button. */
@@ -238,7 +238,7 @@ final class Maker {
     for (int w : new int[] {Walk.CROSS, Walk.STICK, Walk.BOTH}) {
       if (w != Walk.CROSS) k.gap(l, 10);
       boolean both = Walk.both(w), on = both ? Walk.both(now) : now == w;
-      int v = both && (on ? Walk.leads(now) : p.analog) ? w | Walk.STICK_FIRST : w;
+      int v = both && on && Walk.leads(now) ? w | Walk.STICK_FIRST : w;
       k.add(l, new Ways.Tile(s, v, on, p, () -> {
         if (now == v) return;
         Walk.choose(s.p, s.id, v);
@@ -380,20 +380,22 @@ final class Maker {
   /** One of the two, as it is: with its buttons. */
   static final class Style extends View {
     private final Stage s;
-    private final boolean free, on;
+    private final int how;
+    private final boolean on;
     private Bitmap b;
 
-    Style(Stage s, boolean free, boolean on, Runnable r) {
+    /** how: as in Plan. */
+    Style(Stage s, int how, boolean on, Runnable r) {
       super(s);
       this.s = s;
-      this.free = free;
+      this.how = how;
       this.on = on;
       setContentDescription(name());
       s.k.act(this, r);
     }
 
     private String name() {
-      return free ? T.s("Floating") : T.s("Of the console");
+      return how == Plan.AIR ? T.s("Only the game") : how == Plan.BODY ? T.s("Of CLOUDE OS") : T.s("As it was");
     }
 
     protected void onDraw(Canvas c) {
@@ -418,7 +420,18 @@ final class Maker {
       in.addRoundRect(new RectF(0, 0, w, h), 13 * u, 13 * u, Path.Direction.CW);
       c.clipPath(in);
       float y = h * .42f;
-      if (free) {
+      if (how == Plan.ERA) {
+        c.drawColor(0xff14100e);
+        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new RadialGradient(w * .5f, h * .4f, w * .62f, Skin.fade(s.m.color, .55f), 0x00000000, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, p);
+        p.setShader(null);
+        Bitmap g = Scenery.photo(s.getAssets(), s.m);
+        if (g != null) {
+          float z = Math.min(w * .9f / g.getWidth(), h * .72f / g.getHeight()), gw = g.getWidth() * z, gh = g.getHeight() * z, at = (h - 26 * u) / 2;
+          c.drawBitmap(g, null, new RectF((w - gw) / 2, at - gh / 2, (w + gw) / 2, at + gh / 2), p);
+        }
+      } else if (how == Plan.AIR) {
         File f = Moment.picture(new File(s.folder, "auto.mom"));
         Bitmap g = f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null;
         c.drawColor(0xff16324a);
@@ -439,8 +452,8 @@ final class Maker {
         k.body(c, w + 40 * u, h + 70 * u, new RectF(0, -400 * u, w + 40 * u, -100 * u), u, "", s.k.medium);
         c.restore();
         Ways.paint(c, null, k, s.walk, w * .24f, y, h * .58f, 0);
-        k.round(c, w * .7f, y + h * .1f, h * .34f, k.key(Machine.NES, 0, 2), "B", s.k.semi, false);
-        k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.NES, 1, 2), "A", s.k.semi, false);
+        k.round(c, w * .7f, y + h * .1f, h * .34f, k.key(Machine.MAME, 1, 4), "B", s.k.semi, false);
+        k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.MAME, 1, 4), "A", s.k.semi, false);
       }
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
       p.setColor(0xd8080b10);

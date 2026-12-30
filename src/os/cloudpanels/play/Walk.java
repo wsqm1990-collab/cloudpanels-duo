@@ -3,7 +3,7 @@ package os.cloudpanels.play;
 import android.content.SharedPreferences;
 import os.cloudpanels.cloude.T;
 
-/** What there is to walk with on the screen: the cross, the stick, or both of them, as in the controller of the PlayStation. */
+/** What there is to walk with on the screen: the cross, the stick, or both of them. */
 final class Walk {
   /** One bit each; and, of the two, whether it is the stick that is large and right where the thumb rests. */
   static final int CROSS = 1, STICK = 2, BOTH = 3, STICK_FIRST = 4;
@@ -25,11 +25,11 @@ final class Walk {
 
   // ---- What he chose ---------------------------------------------------------------------------------------------
 
-  /** In this game: as he said for it, or for all of them; and otherwise as the console had it. plan: the one in use, or null. */
-  static int of(SharedPreferences p, String id, Machine m, Plan plan) {
+  /** In this game: as he said for it, or for all of them; and otherwise as the console had it: the ones of the arcades had a stick. */
+  static int of(SharedPreferences p, String id, Machine m) {
     int v = p.getInt("andar-" + id, 0);
     if (v == 0) v = p.getInt("andar", 0);
-    if (v == 0) return !m.disc() ? CROSS : plan != null && plan.analog ? BOTH | STICK_FIRST : BOTH;
+    if (v == 0) return m == Machine.MAME ? STICK : CROSS;
     return v == CROSS || v == STICK || both(v) ? v : CROSS;
   }
 

@@ -8,7 +8,7 @@ import org.json.*;
 final class Layout {
   static final int CROSS = 0, ROUND = 1, PILL = 2, SMALL = 3, STICK = 4;
   /** What the buttons of the app itself do. */
-  static final int MENU = 1, BACK = 2, FAST = 3, KEEP = 4;
+  static final int MENU = 1, BACK = 2, FAST = 3, KEEP = 4, WHOLE = 5;
 
   static final class Key {
     final String id, name, icon;
@@ -36,6 +36,10 @@ final class Layout {
     Dress.Look look;
     /** It was long and is round now, or the other way round: it may be over another one. */
     private boolean turned;
+    /** What it is in the picture of the console as it was; and then how high it is, and the shape of one that goes around a corner. */
+    Scene.Part part;
+    float tall;
+    float[] arc;
 
     Key(String id, int kind, String name, String icon, int bits, int act) {
       this.id = id;
@@ -79,7 +83,7 @@ final class Layout {
     }
 
     float high() {
-      return kind == PILL ? size * (size > 125 ? .32f : .345f) : size;
+      return tall > 0 ? tall : kind == PILL ? size * (size > 125 ? .32f : .345f) : size;
     }
 
     /** What it is for the finger. */
@@ -88,7 +92,7 @@ final class Layout {
       if (deed != null) return deed.steps.size() > 1 || deed.way == Combo.AGAIN ? Feel.CHAIN : kind == SMALL ? Feel.MIDDLE : Integer.bitCount(deed.steps.get(0)) > 1 ? Feel.COMBO : Feel.FACE;
       if (act != 0) return Feel.OWN;
       if (kind == ROUND) return Feel.FACE;
-      return (bits & (1 << Machine.L | 1 << Machine.R | 1 << Machine.L2 | 1 << Machine.R2)) != 0 ? Feel.ABOVE : Feel.MIDDLE;
+      return (bits & (1 << Machine.L | 1 << Machine.R)) != 0 ? Feel.ABOVE : Feel.MIDDLE;
     }
   }
 
@@ -99,31 +103,38 @@ final class Layout {
   final boolean free;
   /** What each one does in this game. Null: they are the ones of the console, with their letters. */
   final Plan plan;
+  /** The console as it was, around the picture. Null: another look. */
+  final Scene scene;
+  /** Of the scene on this screen: how many times as large it is, and where it begins. */
+  float times = 1, left, above;
   /** What there is to walk with, as in Walk. */
   final int walk;
   private final String game;
   /** Where his thumbs rest, when he said it. */
   private final float[] hands;
   private final float w, h, top;
+  /** How many buttons the game has, when it is one of an arcade. */
+  private final int buttons;
   private final List<Combo> combos;
   /** What he made of the buttons of this game. Null: nothing, and they are the ones of every game of this console. */
   private final Dress dress;
 
   /** w, h: the screen, in points. top: where the picture ends, when the tablet is upright. */
   Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos) {
-    this(m, land, six, w, h, top, combos, false, null, "", null, Walk.CROSS, null);
+    this(m, land, six, w, h, top, combos, false, null, "", null, Walk.CROSS, null, 6);
   }
 
   Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk) {
-    this(m, land, six, w, h, top, combos, free, plan, game, hands, walk, null);
+    this(m, land, six, w, h, top, combos, free, plan, game, hands, walk, null, 6);
   }
 
   /**
    * free: they float. plan: of this game, or null. game: which one it is, for the place of each button to be only of it. hands: as in
-   * rest(), or null. walk: as in Walk. dress: what he made of them, or null.
+   * rest(), or null. walk: as in Walk. dress: what he made of them, or null. buttons: how many the game has, when it is one of an arcade.
    */
-  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk, Dress dress) {
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk, Dress dress, int buttons) {
     machine = m;
+    this.buttons = buttons;
     this.dress = free ? dress : null;
     this.walk = walk;
     this.free = free;
@@ -136,7 +147,89 @@ final class Layout {
     this.h = h;
     this.top = top;
     this.combos = combos;
+    scene = null;
     first(null);
+  }
+
+  /** The console as it was, whose buttons are where they were. buttons: how many the game has, when it is one of an arcade. */
+  Layout(Machine m, Scene scene, boolean six, float w, float h, List<Combo> combos, int buttons) {
+    machine = m;
+    this.scene = scene;
+    this.six = six;
+    this.w = w;
+    this.h = h;
+    this.combos = combos;
+    this.buttons = buttons;
+    land = w > h;
+    free = false;
+    plan = null;
+    dress = null;
+    hands = null;
+    game = "";
+    walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+    times = Math.min(w / scene.wide, h / scene.high);
+    left = (w - scene.wide * times) / 2;
+    above = (h - scene.high * times) / 2;
+    top = above + scene.picture.bottom * times;
+    was(buttons);
+  }
+
+  /** Each thing of the picture becomes something to press. */
+  private void was(int buttons) {
+    Machine.Knob[] f = machine.face(six), up = machine.shoulders();
+    for (Scene.Part q : scene.parts) {
+      Key k;
+      int n = q.id.charAt(q.id.length() - 1) - '0';
+      switch (q.kind) {
+        case "cruz": k = new Key("cruz", CROSS, "", null, 0, 0); break;
+        case "alavanca": k = new Key("alavanca", STICK, "", null, 0, 0); break;
+        case "app": k = new Key(q.id, SMALL, "", null, 0, q.id.equals("menu") ? MENU : q.id.equals("volta") ? BACK : q.id.equals("rapido") ? FAST : WHOLE); break;
+        default: {
+          int bit;
+          if (q.id.startsWith("m")) bit = n == 0 ? Machine.SELECT : Machine.START;
+          else if (q.id.startsWith("o")) bit = up[n].bit;
+          else if (machine == Machine.MAME) {
+            // Up to three are one row. With four, two and two; and with more, the first three are above.
+            int which = buttons <= 3 || scene.part("k3") == null ? n : buttons == 4 ? new int[] {0, 1, 9, 2, 3, 9}[n] : new int[] {3, 4, 5, 0, 1, 2}[n];
+            if (which >= buttons) continue;
+            bit = new int[] {Machine.B, Machine.A, Machine.Y, Machine.X, Machine.L, Machine.R}[which];
+          } else bit = f[n].bit;
+          k = new Key(q.id, q.id.startsWith("k") ? ROUND : PILL, name(bit), null, 1 << bit, 0);
+          k.order = n;
+        }
+      }
+      k.part = q;
+      k.x = (left + q.x * times) / w;
+      k.y = (above + q.y * times) / h;
+      k.size = q.w * times;
+      k.tall = q.h * times;
+      if (q.arc != null) {
+        k.arc = q.arc.clone();
+        k.arc[0] = left + q.arc[0] * times;
+        k.arc[1] = above + q.arc[1] * times;
+        k.arc[2] *= times;
+        k.arc[3] *= times;
+      }
+      keys.add(k);
+    }
+    int at = 0;
+    for (int i = 0; i < combos.size() && at < scene.rooms.size(); i++) {
+      Combo c = combos.get(i);
+      float[] r = scene.rooms.get(at++);
+      Key k = new Key(c.id, ROUND, c.label(machine, six), null, 0, 0);
+      k.combo = c;
+      k.made = i;
+      k.x = (left + r[0] * times) / w;
+      k.y = (above + r[1] * times) / h;
+      k.size = r[2] * times;
+      keys.add(k);
+    }
+  }
+
+  /** What is written on the button that presses this. */
+  private String name(int bit) {
+    for (Machine.Knob[] some : new Machine.Knob[][] {machine.face(six), machine.shoulders(), machine.middle(six)}) for (Machine.Knob b : some) if (b.bit == bit) return b.name;
+    return "";
   }
 
   Key get(String id) {
@@ -239,8 +332,7 @@ final class Layout {
   /** Beside the right hand first, then beside the left one, and then below. air: how far from the others at least. */
   private boolean room(Key k, float air, float s) {
     float half = k.size / 2, tall = k.high() / 2, edge = 12 * s, step = 8 * s, best = Float.MAX_VALUE;
-    int up = machine.shoulders().length;
-    float above = land ? (up > 2 ? 226 : 214) * s : top + (up > 2 ? 150 : up > 0 ? 106 : 46) * s, below = h - (land ? 40 : 46) * s;
+    float above = land ? 214 * s : top + (machine.shoulders().length > 0 ? 106 : 46) * s, below = h - (land ? 40 : 46) * s;
     for (float y = (land ? 0 : top) + tall + 4 * s; y <= h - tall - 6 * s; y += 2 * s)
       for (int side = 0; side < 2; side++)
         for (float in = 0; in <= w / 2; in += step) {
@@ -272,8 +364,17 @@ final class Layout {
   }
 
   /** The whole hand of buttons around one point. s: how large everything is; one: the size of a button. */
-  private void face(float cx, float cy, float s) {
+  /** The buttons of the right hand. A machine of the arcades has only the ones that its game used. */
+  private Machine.Knob[] right() {
     Machine.Knob[] f = machine.face(six);
+    if (machine != Machine.MAME || buttons >= f.length || six) return f;
+    f = f.clone();
+    Arrays.sort(f, (a, b) -> a.name.compareTo(b.name));
+    return Arrays.copyOf(f, buttons);
+  }
+
+  private void face(float cx, float cy, float s) {
+    Machine.Knob[] f = right();
     float[][] at;
     float size;
     switch (f.length) {
@@ -284,6 +385,7 @@ final class Layout {
       default: at = new float[][] {{-88, 74}, {0, 46}, {88, 18}, {-88, -26}, {0, -54}, {88, -82}}; size = 84;
     }
     for (int i = 0; i < f.length; i++) {
+      if (machine == Machine.MAME && f[i].name.compareTo(String.valueOf(buttons)) > 0) continue; // The sixth, of a game of five.
       Key k = new Key("k" + i, ROUND, f[i].name, null, 1 << f[i].bit, 0);
       k.order = i;
       put(k, cx + at[i][0] * s, cy + at[i][1] * s, size * s);
@@ -299,12 +401,12 @@ final class Layout {
     float room = h - top, y = top + room * .47f, s = Math.min(1, w / 600);
     boolean shoulders = machine.shoulders().length > 0;
     Machine.Knob[] l = machine.shoulders();
-    if (shoulders) y += (l.length > 2 ? 42 : 14) * s;
+    if (shoulders) y += 14 * s;
     if (hands == null) {
       walk(150 * s, y, 232 * s, s);
       face(w - 152 * s, y, s);
     } else hold(s);
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 92 * s : w - 92 * s, top + (l.length > 2 && i < 2 ? 96 : 40) * s, 150 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 92 * s : w - 92 * s, top + 40 * s, 150 * s);
     // With two things to walk with, the second one is down there: these go up, under the ones of the app.
     middle(w / 2, Walk.both(walk) ? top + 98 * s : h - 86 * s, 128 * s, 112 * s);
     small(w / 2, top + 40 * s, 62 * s, 48 * s, false);
@@ -317,7 +419,7 @@ final class Layout {
       face(w - 138 * s, y, s * .94f);
     } else hold(s * .94f);
     Machine.Knob[] l = machine.shoulders();
-    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 84 * s : w - 84 * s, (l.length > 2 && i < 2 ? 160 : l.length > 2 ? 104 : 112) * s, 142 * s);
+    for (int i = 0; i < l.length; i++) put(new Key("o" + i, PILL, l[i].name, null, 1 << l[i].bit, 0), i % 2 == 0 ? 84 * s : w - 84 * s, 112 * s, 142 * s);
     Machine.Knob[] m = machine.middle(six);
     for (int i = 0; i < m.length; i++) put(new Key("m" + i, PILL, m[i].name, null, 1 << m[i].bit, 0), m.length == 1 || i == 1 ? w - 72 * s : 72 * s, h - 32 * s, 106 * s);
     small(w - 44 * s, 38 * s, 58 * s, 46 * s, true);
@@ -325,8 +427,8 @@ final class Layout {
 
   /** What he walks with and the letters where he said that his thumbs are. */
   private void hold(float s) {
-    int n = machine.face(six).length;
-    float half = (n < 3 ? 116 : n == 3 ? 137 : 134) * s, one = 232 * s, above = land ? 0 : top + (machine.shoulders().length > 2 ? 124 : 72) * s;
+    int n = right().length;
+    float half = (n < 3 ? 116 : n == 3 ? 137 : 134) * s, one = 232 * s, above = land ? 0 : top + 72 * s;
     float[] room = steps(one, s);
     float cx = within(w - hands[0], w / 2, w - half - 4 * s), lx = within(hands[2], room[0] + 4 * s, w / 2), over = lx + room[1] + 5 * s - (cx - half);
     if (over > 0) {
@@ -577,7 +679,7 @@ final class Layout {
     int used = plan.far;
     for (Plan.Deed d : plan.deeds) if (d.steps.size() == 1) for (int b : d.steps) if (Integer.bitCount(b) == 1) used |= b;
     float s = scale();
-    for (Machine.Knob[] some : new Machine.Knob[][] {machine.face(six), machine.shoulders()})
+    for (Machine.Knob[] some : new Machine.Knob[][] {right(), machine.shoulders()})
       for (Machine.Knob b : some) {
         if ((used & 1 << b.bit) != 0) continue;
         Key k = dressed(new Key("o" + b.bit, ROUND, b.name, null, 1 << b.bit, 0));
@@ -588,29 +690,28 @@ final class Layout {
       }
   }
 
-  /** The ones of the app: back in time, the menu, faster; and a quick save, for who wants it. */
+  /** The ones of the app: only the game or what was around it, back in time, the menu, faster; and a quick save, for who wants it. */
   private void small(float x, float y, float apart, float size, boolean corner) {
     Key back = new Key("volta", SMALL, "", "tras", 0, BACK), menu = new Key("menu", SMALL, "", "menu", 0, MENU), fast = new Key("rapido", SMALL, "", "frente", 0, FAST), keep = new Key("salva", SMALL, "", "salva", 0, KEEP);
+    Key whole = new Key("tela", SMALL, "", free ? "tv" : "cheia", 0, WHOLE);
     if (plan != null && corner) {
       // One below the other, beside the picture and not over it.
       put(menu, x, y, size);
       put(fast, x, y + apart, size);
-      if (!machine.disc()) put(back, w - x, y, size);
-      put(keep, w - x, machine.disc() ? y : y + apart, size);
-    } else if (machine.disc()) {
-      // Here time does not go back.
-      put(menu, corner ? x : x - apart / 2, y, size);
-      put(fast, corner ? x - apart : x + apart / 2, y, size);
-      put(keep, corner ? 44 * size / 46 : x, corner ? y : y + apart, size);
+      put(back, w - x, y, size);
+      put(whole, w - x, y + apart, size);
+      put(keep, w - x, y + 2 * apart, size);
     } else if (corner) {
       put(menu, x, y, size);
       put(fast, x - apart, y, size);
       put(back, 44 * size / 46, y, size);
-      put(keep, 44 * size / 46 + apart, y, size);
+      put(whole, 44 * size / 46 + apart, y, size);
+      put(keep, 44 * size / 46 + 2 * apart, y, size);
     } else {
-      put(back, x - apart, y, size);
-      put(menu, x, y, size);
-      put(fast, x + apart, y, size);
+      put(whole, x - 1.5f * apart, y, size);
+      put(back, x - .5f * apart, y, size);
+      put(menu, x + .5f * apart, y, size);
+      put(fast, x + 1.5f * apart, y, size);
       put(keep, x, y + apart, size);
     }
     keep.on = false;
@@ -644,14 +745,19 @@ final class Layout {
   // ---- As he left it -------------------------------------------------------------------------------------------
 
   private String name() {
-    return "botoes-" + (plan != null || dress != null ? "livre-" + game : (free ? "livre-" : "") + machine.id + (six ? "-seis" : "")) + (land ? "-deitado" : "-pe");
+    return "botoes-" + (plan != null || dress != null ? "livre-" + game : (free ? "livre-" : "") + many(machine, six, buttons)) + (land ? "-deitado" : "-pe");
+  }
+
+  /** The consoles whose games have the same buttons, and so the same places for them. */
+  private static String many(Machine m, boolean six, int buttons) {
+    return m.id + (six ? "-seis" : m == Machine.MAME && buttons < 4 ? "-" + buttons : "");
   }
 
   /** From now on this game has its own places: they begin as the ones of the other games of this console, where he may have moved them. */
-  static void own(SharedPreferences p, Machine m, boolean six, String game) {
+  static void own(SharedPreferences p, Machine m, boolean six, int buttons, String game) {
     SharedPreferences.Editor e = p.edit();
     for (String side : new String[] {"-deitado", "-pe"}) {
-      String s = p.getString("botoes-livre-" + m.id + (six ? "-seis" : "") + side, null);
+      String s = p.getString("botoes-livre-" + many(m, six, buttons) + side, null);
       if (s != null && !p.contains("botoes-livre-" + game + side)) e.putString("botoes-livre-" + game + side, s);
     }
     e.commit();
@@ -663,7 +769,7 @@ final class Layout {
   }
 
   void load(SharedPreferences p) {
-    first(kept(p));
+    if (scene == null) first(kept(p));
   }
 
   private JSONObject kept(SharedPreferences p) {
@@ -713,6 +819,7 @@ final class Layout {
 
   /** The ones that are not here, because they are of another game of this console, stay where they were. */
   void save(SharedPreferences p) {
+    if (scene != null) return;
     try {
       JSONObject o = kept(p);
       if (o == null) o = new JSONObject();

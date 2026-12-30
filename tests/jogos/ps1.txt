@@ -1,2 +1,0 @@
-pcsx ensaio.exe 500 200:dir:30,300:cima:20
-pcsx ensaio.cue 500 200:dir:30,300:cima:20

@@ -194,31 +194,3 @@ F(jint, out)(JNIEnv *e, jclass k, jobjectArray paths, jobjectArray to, jobject g
   pack_close(p.files);
   return why;
 }
-
-F(jint, ecm)(JNIEnv *e, jclass k, jobjectArray paths, jstring to, jobject going, jlong all) {
-  place p;
-  carried c;
-  jint why = PACK_FAR;
-  pack_source *s = from(e, &p, paths, NULL);
-  const char *path = (*e)->GetStringUTFChars(e, to, NULL);
-  memset(&c, 0, sizeof c);
-  listens(e, &c, going, all);
-  if (s && path && (!going || c.out)) why = pack_ecm(s, path, goes, &c);
-  if (path) (*e)->ReleaseStringUTFChars(e, to, path);
-  pack_close(p.files);
-  return why;
-}
-
-F(jint, unecm)(JNIEnv *e, jclass k, jbyteArray given, jint n, jbyteArray to) {
-  jsize most = (*e)->GetArrayLength(e, to);
-  char *a = malloc((size_t)n + 1), *b = malloc((size_t)most + 1);
-  int64_t got = -PACK_MEMORY;
-  if (a && b) {
-    (*e)->GetByteArrayRegion(e, given, 0, n, (jbyte *)a);
-    got = pack_unecm(a, (size_t)n, b, (size_t)most);
-    if (got > 0) (*e)->SetByteArrayRegion(e, to, 0, (jsize)got, (const jbyte *)b);
-  }
-  free(a);
-  free(b);
-  return (jint)got;
-}
