@@ -9,8 +9,8 @@ public class Cores {
     return s / (float) n; }
   static byte[] le(File f) throws IOException { try (RandomAccessFile r = new RandomAccessFile(f, "r")) { byte[] b = new byte[(int) r.length()]; r.readFully(b); return b; } }
   static void diz(File out, String nome, String como, Bitmap b, long t) throws IOException {
-    float c = b == null ? -1 : cor(b); System.out.println(String.format(Locale.US, "%-18s %-16s %9s  cor %5.1f  %4d ms%s", nome, como, b == null ? "nada" : b.getWidth() + "x" + b.getHeight(), c, t, c < 42 && !nome.startsWith("20") ? "   <<<<" : ""));
-    if (b != null && c < 42 && !nome.startsWith("20")) { Bitmap s = Bitmap.createScaledBitmap(b, 360, Math.max(1, 360 * b.getHeight() / b.getWidth()), true); try (FileOutputStream o = new FileOutputStream(new File(out, nome + "-" + como.replace(' ', '_') + ".png"))) { s.compress(Bitmap.CompressFormat.PNG, 100, o); } } }
+    float c = b == null ? -1 : cor(b); System.out.println(String.format(Locale.US, "%-18s %-16s %9s  cor %5.1f  %4d ms%s", nome, como, b == null ? "nada" : b.getWidth() + "x" + b.getHeight(), c, t, c < 32 && !nome.startsWith("20") ? "   <<<<" : ""));
+    if (b != null && c < 32 && !nome.startsWith("20")) { Bitmap s = Bitmap.createScaledBitmap(b, 360, Math.max(1, 360 * b.getHeight() / b.getWidth()), true); try (FileOutputStream o = new FileOutputStream(new File(out, nome + "-" + como.replace(' ', '_').replace('/', '-') + ".png"))) { s.compress(Bitmap.CompressFormat.PNG, 100, o); } } }
   static Bitmap abre(byte[] d, int by, Config k, boolean mut, Bitmap velho) { BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = k; o.inSampleSize = by; o.inMutable = mut; o.inTempStorage = new byte[32768]; if (velho != null) { o.inBitmap = velho; try { return BitmapFactory.decodeByteArray(d, 0, d.length, o); } catch (IllegalArgumentException e) { return null; } } return BitmapFactory.decodeByteArray(d, 0, d.length, o); }
   public static void main(String[] a) throws Exception {
     File[] all = new File(a[0]).listFiles(); Arrays.sort(all); File out = new File(a[1]); out.mkdirs(); Bitmap velho = null;
