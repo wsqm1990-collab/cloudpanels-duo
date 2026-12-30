@@ -461,19 +461,19 @@ index 86f87ec..520f57b 100644
  ;@RLC (IX+N) 
  opcode_DD_CB_06:
 diff --git a/src/libretro-common/vfs/vfs_implementation.c b/src/libretro-common/vfs/vfs_implementation.c
-index 7565f8b..bb5bbf2 100644
+index 7565f8b..ab832eb 100644
 --- a/src/libretro-common/vfs/vfs_implementation.c
 +++ b/src/libretro-common/vfs/vfs_implementation.c
-@@ -3170,6 +3170,12 @@ int retro_vfs_file_punch_hole_impl(libretro_vfs_implementation_file *stream,
-          retro_vfs_fp_seek64(stream->fp, fp_pos, SEEK_SET);
-       return ok ? 0 : -1;
-    }
+@@ -356,6 +356,12 @@ static void vfs_unix_to_filetime(int64_t unix_s, FILETIME *ft)
+ #include "vfs_implementation_nfs.h"
+ #endif
+ 
 +/* CLOUDE OS: o Android 4.4 ainda não tem estas duas; são só para ir mais rápido. */
 +#if defined(__ANDROID__) && __ANDROID_API__ < 21
 +#define posix_fadvise(fd, from, n, how) 0
 +#define posix_fallocate(fd, from, n) 0
 +#endif
 +
- /* fallocate() sits behind _GNU_SOURCE in glibc (it is gated on __USE_GNU),
-  * so whether it is *declared* depends on the consumer's feature-test
-  * macros rather than on anything this file controls.  <linux/falloc.h>
+ #if (defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE - 0) >= 200112) || (defined(__POSIX_VISIBLE) && __POSIX_VISIBLE >= 200112) || (defined(_POSIX_VERSION) && _POSIX_VERSION >= 200112) || (defined(__USE_LARGEFILE) && __USE_LARGEFILE) || (defined(_FILE_OFFSET_BITS) && _FILE_OFFSET_BITS == 64)
+ #ifndef HAVE_64BIT_OFFSETS
+ #define HAVE_64BIT_OFFSETS

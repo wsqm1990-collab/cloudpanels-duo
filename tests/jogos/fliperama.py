@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Dois programas pequenos, escritos aqui, para placas de fliperama de verdade: os jogos de fliperama têm dono, e nenhum pode vir com o
+ensaio. Um é da placa do pacman (um Z80, tela em pé); o outro, da do blockout (um 68000 e um Z80, tela deitada). Cada um faz contas com
+muitas instruções do processador e põe o resultado na tela, para a última imagem só ser igual quando todas elas deram certo; e anda com
+a alavanca. Uso: fliperama.py <pasta>"""
+import os, random, struct, sys, zipfile
+
+
+class Codigo:
+    """Bytes em ordem, com nomes para os lugares."""
+
+    def __init__(self, tamanho, maior):
+        self.b, self.nome, self.falta, self.maior, self.p = bytearray(tamanho), {}, [], maior, 0
+
+    def em(self, p):
+        self.p = p
+
+    def aqui(self, nome):
+        self.nome[nome] = self.p
+
+    def x(self, texto):
+        """Hexadecimal; =nome é o endereço de um lugar, e >nome, a distância até ele."""
+        for t in texto.split():
+            if t[0] in '=>~':
+                self.falta.append((self.p, t[0], t[1:]))
+                self.p += {'=': 4 if self.maior else 2, '>': 2 if self.maior else 1, '~': 1}[t[0]]
+            else:
+                for i in range(0, len(t), 2):
+                    self.b[self.p] = int(t[i:i + 2], 16)
+                    self.p += 1
+
+    def pronto(self):
+        for p, como, nome in self.falta:
+            v = self.nome[nome]
+            if como == '=':
+                self.b[p:p + (4 if self.maior else 2)] = struct.pack('>I' if self.maior else '<H', v)
+            elif como == '~':  # a distância curta do 68000 fica no último byte da instrução
+                d = v - (p + 1)
+                assert -128 <= d < 128 and d, nome
+                self.b[p] = d & 255
+            elif self.maior:
+                self.b[p:p + 2] = struct.pack('>h', v - p)
+            else:
+                d = v - (p + 1)
+                assert -128 <= d < 128, nome
+                self.b[p] = d & 255
+        return bytes(self.b)
+
+
+def z80():
+    c = Codigo(0x4000, False)
+    c.x('F3 ED56 31F04F AF 320050 320350 C3 =inicio')
+    # A cada imagem: o cão de guarda, a alavanca, o boneco e o som.
+    c.em(0x38)
+    c.x('F5 C5 E5 AF 320050 32C050 21104E 34 3A0050 2F 47 21114E CB48 28 01 34 CB50 28 01 35 23 CB40 28 01 34 CB58 28 01 35')
+    c.x('3E04 32F24F 3E05 32F34F 3A114E 326250 3A124E 326350 3A4050 2F E620 28 02 3E0F 325550 3E01 320050 E1 C1 F1 FB ED4D')
+    c.em(0x100)
+    c.aqui('inicio')
+    c.x('210040 010004')  # os desenhos
+    c.aqui('a1')
+    c.x('7D AC 77 23 0B 78 B1 20 >a1')
+    c.x('210044 010004')  # e as cores deles
+    c.aqui('a2')
+    c.x('7D CB3F CB3F CB3F E61F 77 23 0B 78 B1 20 >a2')
+    c.x('3E40 32114E 3E60 32124E AF 32104E')
+    # As contas: de 8 bits, por índice, em decimal, com um bit de cada vez, de 16 bits e de blocos.
+    c.x('DD21004C FD21804C 0640 3E5A')
+    c.aqui('t1')
+    c.x('80 DD7705 DDCB0506 DDCB05C6 DD8605 27 FD7703 FDCB030E FDAE03 CB2F CE37 ED44 DDCB054E 28 01 3C FDCB0396 FD9603 DD23 FD23 10 >t1')
+    c.x('32004D 213412 112143 ED5A ED52 19 EB 29 22014D 21404C ED6F ED67 32034D 21004C 11004E 011000 EDB0 210F4C 111F4E 011000 EDB8')
+    c.x('210040 0E40 0620 3E11 EDB1 32044D 3E77 07 17 0F 1F 32054D 08 3E99 08 D9 01CDAB D9 3A054D 32064D ED5F E600 32074D')
+    c.x('21004C 114040 01C000 EDB0 21004D 114042 010800 EDB0')
+    # O som: uma onda, a nota e, com o botão de começar, o volume.
+    c.x('3E01 324550 3E00 325050 3E08 325150 3E02 325250 AF 325350 325450 3E01 320150 320050 FB')
+    c.aqui('volta')
+    c.x('76 18 >volta')
+    return c.pronto()
+
+
+def m68000():
+    c = Codigo(0x40000, True)
+    c.x('001DFFF0 =inicio')
+    c.em(0x74)
+    c.x('=moeda =imagem')
+    c.em(0x400)
+    c.aqui('moeda')
+    c.x('4E73')
+    c.aqui('imagem')
+    c.x('48E7FFFE 3039001D4000 3239001D4002 7400 6100 >bloco 363900100000')
+    for bit, conta in ((0, '5240'), (1, '5340'), (2, '5341'), (3, '5241')):
+        c.x('0803%04X 6602 %s' % (bit, conta))
+    c.x('33C0001D4000 33C1001D4002 343C00FF 6100 >bloco 5279001D4004 4CDF7FFF 4E73')
+    c.aqui('bloco')
+    c.x('41F900200000 3801 EF4C D840 D840 D0C4 7A0F')
+    c.aqui('b1')
+    c.x('3082 31420002 41E80080 51CD >b1 4E75')
+    c.aqui('inicio')
+    c.x('46FC2700 41F900280200 303C01FF 7200')
+    c.aqui('p1')
+    c.x('3401 C4FC0123 02420FFF 30C2 5241 51C8 >p1 33FC0FFF00280002')
+    c.x('41F900180000 7200')
+    c.aqui('y1')
+    c.x('7400')
+    c.aqui('x1')
+    c.x('3602 B343 3803 E14C 8644 30C3 5242 0C420100 66 ~x1 5241 0C410100 66 ~y1')
+    c.x('33FC0014001D4000 33FC0060001D4002 4279001D4004')
+    # As contas: vezes, dividir, decimal, girar, um bit, com sinal, índices, pilha e blocos de registradores.
+    c.x('7E00 2C3C12345678 7A1F 43F9001D5000')
+    c.aqui('t1')
+    c.x('2006 CDFC?'.replace(' CDFC?', '') + ' C0C5 DE80 2206 82FC0137 DE41 4841 DF41 2406 85FC FF7B DE42 E59E E27E E976 4846 9C87 BD87 44FC0010 C305 1401 4882 48C2 DE82')
+    c.x('0846000D 08C6 0003 0106 56C3 DE03 4446 4606 23865000 2839001D5000'.replace('23865000', '2386 5000').replace('2839001D5000', '2831 5000') + ' DE84 48E7 FC00 4CDF 003F 4E55 FFF8 2B47 FFFC DEAD FFFC 4E5D 0C86 40000000 6502 5287 51CD >t1')
+    c.x('41F9001D5000 43F9001D5100 703F')
+    c.aqui('t2')
+    c.x('22D8 51C8 >t2 41F9001D5000 43F9001D5100 703F')
+    c.aqui('t3')
+    c.x('B388 56C8 >t3 DE40 4AF9001D5200 4E71')
+    # O resultado vai para a tela, um quadradinho por bit.
+    c.x('41F900186000 701F')
+    c.aqui('m1')
+    c.x('E39F 55C1 4881 3081 31410002 31410004 41E8 0008 51C8 >m1 46FC2000')
+    # Depois, o processador fica ocupado o tempo todo, como nos jogos, sem mudar o que se vê.
+    c.aqui('volta')
+    c.x('43F9001D6000 303C03FF 7200')
+    c.aqui('v1')
+    c.x('3401 C5C0 D292 3282'.replace('D292', 'D481') + ' 0A42 00FF 32C2 5241 51C8 >v1 60 ~volta')
+    b = c.pronto()
+    return b[0::2], b[1::2]
+
+
+def desenhos(sorte, n):
+    return bytes(sorte.getrandbits(8) for _ in range(n))
+
+
+def main(pasta):
+    os.makedirs(pasta, exist_ok=True)
+    sorte = random.Random(1978)
+    p = z80()
+    cores = bytes([0] + [sorte.getrandbits(8) | 0x24 for _ in range(31)])
+    tabela = bytes(0 if i % 4 == 0 else sorte.randrange(1, 16) for i in range(256))
+    onda = bytes(round(7.5 + 7.5 * __import__('math').sin(i % 32 / 32 * 6.2832)) for i in range(256))
+    with zipfile.ZipFile(os.path.join(pasta, 'pacman.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+        for i, n in enumerate('efhj'):
+            z.writestr('pacman.6' + n, p[i * 0x1000:(i + 1) * 0x1000])
+    # O que é igual nas outras versões do jogo fica só no arquivo da primeira.
+    with zipfile.ZipFile(os.path.join(pasta, 'puckman.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in 'ef':
+            z.writestr('pacman.5' + n, desenhos(sorte, 0x1000))
+        z.writestr('82s123.7f', cores)
+        z.writestr('82s126.4a', tabela)
+        z.writestr('82s126.1m', onda)
+        z.writestr('82s126.3m', onda)
+    a, b = m68000()
+    with zipfile.ZipFile(os.path.join(pasta, 'blockout.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('bo29a0-2.bin', a)
+        z.writestr('bo29a1-2.bin', b)
+        som = bytearray(0x8000)
+        som[0:5] = bytes.fromhex('F3 31 00 88 76'.replace(' ', ''))
+        som[5:7] = b'\x18\xfd'
+        som[0x66:0x6b] = bytes.fromhex('3A00A0ED45')
+        z.writestr('bo29e3-0.bin', bytes(som))
+        z.writestr('bo29e2-0.bin', bytes(0x20000))
+        z.writestr('mb7114h.25', bytes(0x100))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
