@@ -1,0 +1,12 @@
+código de snes9x: a79dfe9
+código de picodrive: dbdec26
+código de gpsp: a9e1ace
+código de mame: 335a969
+remendo em mame:  3 files changed, 182 insertions(+), 151 deletions(-)
+mame para armeabi-v7a: 32841920 bytes, em 79 s
+mame para x86: 34991008 bytes, em 78 s
+total 40
+-rw-r--r-- 1 runner runner 18092 Dec 30 13:34 gpsp.txt
+-rw-r--r-- 1 runner runner  7913 Dec 30 13:34 mame.txt
+-rw-r--r-- 1 runner runner  1702 Dec 30 13:34 picodrive.txt
+-rw-r--r-- 1 runner runner  8117 Dec 30 13:34 snes9x.txt

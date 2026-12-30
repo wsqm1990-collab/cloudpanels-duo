@@ -1,0 +1,99 @@
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute InRelease
+Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1094 kB]
+Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [239 kB]
+Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [822 kB]
+Get:23 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [234 kB]
+Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [187 kB]
+Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [793 kB]
+Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [874 kB]
+Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [632 kB]
+Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [129 kB]
+Get:24 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+Fetched 6961 kB in 1s (11.9 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following additional packages will be installed:
+  binutils binutils-common binutils-x86-64-linux-gnu libbinutils libctf-nobfd0
+  libctf0 libgprofng0 libsframe3
+Suggested packages:
+  binutils-doc
+The following NEW packages will be installed:
+  binutils-arm-linux-gnueabi
+The following packages will be upgraded:
+  binutils binutils-common binutils-x86-64-linux-gnu libbinutils libctf-nobfd0
+  libctf0 libgprofng0 libsframe3
+8 upgraded, 1 newly installed, 0 to remove and 97 not upgraded.
+Need to get 4991 kB of archives.
+After this operation, 7040 kB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgprofng0 amd64 2.46-3ubuntu2.2 [917 kB]
+Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libctf0 amd64 2.46-3ubuntu2.2 [104 kB]
+Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libctf-nobfd0 amd64 2.46-3ubuntu2.2 [107 kB]
+Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 binutils-x86-64-linux-gnu amd64 2.46-3ubuntu2.2 [1156 kB]
+Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libbinutils amd64 2.46-3ubuntu2.2 [607 kB]
+Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 binutils amd64 2.46-3ubuntu2.2 [225 kB]
+Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 binutils-common amd64 2.46-3ubuntu2.2 [222 kB]
+Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsframe3 amd64 2.46-3ubuntu2.2 [21.8 kB]
+Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 binutils-arm-linux-gnueabi amd64 2.46-3ubuntu2.2 [1631 kB]
+Fetched 4991 kB in 0s (53.2 MB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214573 files and directories currently installed.)
+Preparing to unpack .../0-libgprofng0_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking libgprofng0:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../1-libctf0_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking libctf0:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../2-libctf-nobfd0_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking libctf-nobfd0:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../3-binutils-x86-64-linux-gnu_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking binutils-x86-64-linux-gnu (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../4-libbinutils_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking libbinutils:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../5-binutils_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking binutils (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../6-binutils-common_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking binutils-common:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Preparing to unpack .../7-libsframe3_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking libsframe3:amd64 (2.46-3ubuntu2.2) over (2.46-3ubuntu2.1) ...
+Selecting previously unselected package binutils-arm-linux-gnueabi.
+Preparing to unpack .../8-binutils-arm-linux-gnueabi_2.46-3ubuntu2.2_amd64v3.deb ...
+Unpacking binutils-arm-linux-gnueabi (2.46-3ubuntu2.2) ...
+Setting up binutils-common:amd64 (2.46-3ubuntu2.2) ...
+Setting up libsframe3:amd64 (2.46-3ubuntu2.2) ...
+Setting up libctf-nobfd0:amd64 (2.46-3ubuntu2.2) ...
+Setting up libbinutils:amd64 (2.46-3ubuntu2.2) ...
+Setting up libctf0:amd64 (2.46-3ubuntu2.2) ...
+Setting up binutils-arm-linux-gnueabi (2.46-3ubuntu2.2) ...
+Setting up libgprofng0:amd64 (2.46-3ubuntu2.2) ...
+Setting up binutils-x86-64-linux-gnu (2.46-3ubuntu2.2) ...
+Setting up binutils (2.46-3ubuntu2.2) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
