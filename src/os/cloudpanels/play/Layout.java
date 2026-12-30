@@ -32,6 +32,10 @@ final class Layout {
     /** One that says what it does in this game, and whether it is the one of every moment. */
     Plan.Deed deed;
     boolean first;
+    /** What he made of it. Null: nothing. */
+    Dress.Look look;
+    /** It was long and is round now, or the other way round: it may be over another one. */
+    private boolean turned;
 
     Key(String id, int kind, String name, String icon, int bits, int act) {
       this.id = id;
@@ -45,6 +49,23 @@ final class Layout {
     /** One touch leaves it down. */
     boolean stays() {
       return deed != null && deed.stays;
+    }
+
+    /** The drawing on it. Empty: its letters. */
+    String sign() {
+      if (look != null && !look.sign.isEmpty()) return look.sign.equals(Dress.LETTERS) ? "" : look.sign;
+      return deed != null ? deed.sign : "";
+    }
+
+    /** What is written on it: what he wrote, what his drawing is called, or how it came. */
+    String label() {
+      if (look != null && !look.name.isEmpty()) return look.name;
+      return look != null && Signs.has(look.sign) ? Meaning.of(look.sign) : name;
+    }
+
+    /** Of the same attack, the weak, the medium or the strong one. */
+    int strength() {
+      return deed != null && (look == null || look.sign.isEmpty()) ? deed.strength : 0;
     }
 
     /** One button of the console, and only one: the thumb may be on it and on the one beside. */
@@ -85,18 +106,25 @@ final class Layout {
   private final float[] hands;
   private final float w, h, top;
   private final List<Combo> combos;
+  /** What he made of the buttons of this game. Null: nothing, and they are the ones of every game of this console. */
+  private final Dress dress;
 
   /** w, h: the screen, in points. top: where the picture ends, when the tablet is upright. */
   Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos) {
-    this(m, land, six, w, h, top, combos, false, null, "", null, Walk.CROSS);
+    this(m, land, six, w, h, top, combos, false, null, "", null, Walk.CROSS, null);
+  }
+
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk) {
+    this(m, land, six, w, h, top, combos, free, plan, game, hands, walk, null);
   }
 
   /**
    * free: they float. plan: of this game, or null. game: which one it is, for the place of each button to be only of it. hands: as in
-   * rest(), or null. walk: as in Walk.
+   * rest(), or null. walk: as in Walk. dress: what he made of them, or null.
    */
-  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk) {
+  Layout(Machine m, boolean land, boolean six, float w, float h, float top, List<Combo> combos, boolean free, Plan plan, String game, float[] hands, int walk, Dress dress) {
     machine = m;
+    this.dress = free ? dress : null;
     this.walk = walk;
     this.free = free;
     this.plan = free ? plan : null;
@@ -117,11 +145,30 @@ final class Layout {
   }
 
   private Key put(Key k, float x, float y, float size) {
-    k.x = x / w;
-    k.y = y / h;
-    k.size = size;
-    keys.add(k);
-    return k;
+    Key d = dressed(k);
+    d.x = x / w;
+    d.y = y / h;
+    d.size = d != k ? ROUNDED * scale() : size;
+    keys.add(d);
+    return d;
+  }
+
+  /** How wide a long one is, when it gets a drawing and becomes round. */
+  static final float ROUNDED = 84;
+
+  /** With what he made of it. A long one has no room for a drawing: with one, it is as round as the others. */
+  private Key dressed(Key k) {
+    if (dress != null) k.look = dress.of(k);
+    if (k.look == null || k.sign().isEmpty() || k.kind != PILL) return k;
+    Key r = new Key(k.id, ROUND, k.name, null, k.bits, k.act);
+    r.order = k.order;
+    r.on = k.on;
+    r.combo = k.combo;
+    r.made = k.made;
+    r.deed = k.deed;
+    r.look = k.look;
+    r.turned = true;
+    return r;
   }
 
   // ---- As it comes ------------------------------------------------------------------------------------------
@@ -150,6 +197,7 @@ final class Layout {
       for (Key k : fresh) if (k.on && k.kind == ROUND && apart(k, k.x * w, k.y * h) < 0) room(k, 5 * s, s);
     }
     if (plan != null) others(kept);
+    for (Key k : keys) if (k.turned && k.on && apart(k, k.x * w, k.y * h) < 0) beside(k);
     settle(lost);
   }
 
@@ -166,7 +214,8 @@ final class Layout {
       Key k = new Key(c.id, c.wide ? PILL : ROUND, c.label(machine, six), null, 0, 0);
       k.combo = c;
       k.made = i;
-      k.size = size(c.wide, land) * s;
+      k = dressed(k);
+      k.size = size(k.kind == PILL, land) * s;
       // Where each button says what it does, the ones that are for every game of this console wait to be called.
       k.on = plan == null || c.only;
       if (back(k, kept)) keys.add(k);
@@ -531,7 +580,7 @@ final class Layout {
     for (Machine.Knob[] some : new Machine.Knob[][] {machine.face(six), machine.shoulders()})
       for (Machine.Knob b : some) {
         if ((used & 1 << b.bit) != 0) continue;
-        Key k = new Key("o" + b.bit, ROUND, b.name, null, 1 << b.bit, 0);
+        Key k = dressed(new Key("o" + b.bit, ROUND, b.name, null, 1 << b.bit, 0));
         k.size = 66 * s;
         k.on = false;
         if (!back(k, kept) && !room(k, 5 * s, s)) room(k, -1000, s);
@@ -595,7 +644,17 @@ final class Layout {
   // ---- As he left it -------------------------------------------------------------------------------------------
 
   private String name() {
-    return "botoes-" + (plan != null ? "livre-" + game : (free ? "livre-" : "") + machine.id + (six ? "-seis" : "")) + (land ? "-deitado" : "-pe");
+    return "botoes-" + (plan != null || dress != null ? "livre-" + game : (free ? "livre-" : "") + machine.id + (six ? "-seis" : "")) + (land ? "-deitado" : "-pe");
+  }
+
+  /** From now on this game has its own places: they begin as the ones of the other games of this console, where he may have moved them. */
+  static void own(SharedPreferences p, Machine m, boolean six, String game) {
+    SharedPreferences.Editor e = p.edit();
+    for (String side : new String[] {"-deitado", "-pe"}) {
+      String s = p.getString("botoes-livre-" + m.id + (six ? "-seis" : "") + side, null);
+      if (s != null && !p.contains("botoes-livre-" + game + side)) e.putString("botoes-livre-" + game + side, s);
+    }
+    e.commit();
   }
 
   /** Every button of this game goes back to where it came. */
@@ -634,7 +693,10 @@ final class Layout {
     k.x = bound((float) a.optDouble(0, .5), 0, 1);
     k.y = bound((float) a.optDouble(1, .5), 0, 1);
     k.on = a.optInt(3, 1) != 0;
-    if (k.combo == null || k.combo.wide == (a.optInt(4, 0) == 1)) k.size = bound((float) a.optDouble(2, 90), 30, 420);
+    // Before each one could have a drawing, only the combos could be long or round: the others were always as they came.
+    boolean was = a.length() > 5 ? a.optInt(5) == PILL : k.combo != null ? a.optInt(4, 0) == 1 : k.look != null && k.kind == ROUND && long_(k.bits);
+    k.turned = !k.walks() && was != (k.kind == PILL);
+    if (!k.turned) k.size = bound((float) a.optDouble(2, 90), 30, 420);
     else {
       // It was round and is long now, or the other way round: it has the size of its kind, whole on the screen.
       k.x = bound(k.x, (k.size / 2 + 6) / w, 1 - (k.size / 2 + 6) / w);
@@ -643,12 +705,18 @@ final class Layout {
     return true;
   }
 
+  /** Whether the console has it as a long button: the ones above, and the ones of the middle. */
+  private boolean long_(int bits) {
+    for (Machine.Knob[] some : new Machine.Knob[][] {machine.shoulders(), machine.middle(six)}) for (Machine.Knob b : some) if (1 << b.bit == bits) return true;
+    return false;
+  }
+
   /** The ones that are not here, because they are of another game of this console, stay where they were. */
   void save(SharedPreferences p) {
     try {
       JSONObject o = kept(p);
       if (o == null) o = new JSONObject();
-      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0));
+      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0).put(k.kind));
       p.edit().putString(name(), o.toString()).commit();
     } catch (JSONException never) {
       throw new IllegalStateException(never);

@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200, 9600};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 6200, 7200, 9600, 9000};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -43,6 +43,7 @@ final class Reel {
       case 5: boxes(c, t); break;
       case 6: air(c, t); break;
       case 7: walk(c, t); break;
+      case 8: craft(c, t); break;
       default: bring(c, t);
     }
     c.restore();
@@ -54,7 +55,7 @@ final class Reel {
   }
 
   private void scenery(Canvas c) {
-    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}, {0xff2b3f6e, 0xff0d1426}};
+    int[][] sky = {{0xff20304a, 0xff0e1622}, {0xff3a2a5c, 0xff140f22}, {0xff243a6b, 0xff0e1428}, {0xff1f4a4a, 0xff0c1a1e}, {0xff2c2f5e, 0xff0f1226}, {0xff1d4466, 0xff0b1422}, {0xff17424a, 0xff0a161d}, {0xff2b3f6e, 0xff0d1426}, {0xff5a2f3a, 0xff1a0e16}};
     r.set(0, 0, w, h);
     shade(new LinearGradient(0, 0, w * .3f, h, sky[kind][0], sky[kind][1], Shader.TileMode.CLAMP));
     c.drawRoundRect(r, round, round, p);
@@ -120,6 +121,21 @@ final class Reel {
       Glass g = new Glass(0xffffb84d);
       // The cross, at rest and pressed; the stick, at rest, pushed and all the way; what the thumb pushes, at rest and in use; and the two small ones.
       parts = new Bitmap[] {cross(g, 150, 0), cross(g, 150, 8), ring(g, 146, 0, false), ring(g, 146, 8, false), ring(g, 146, 8, true), knob(g, 146, false), knob(g, 146, true), ring(g, 104, 0, false), knob(g, 104, false), glass(g, 0, false), glass(g, 1, false)};
+      screen(c, -250, -160, 500, 320);
+    } else if (kind == 8) {
+      Glass g = new Glass(0xffffb84d);
+      parts = new Bitmap[CRAFT.length * 2 + 1];
+      for (int i = 0; i < parts.length; i++) {
+        // The letter, and what he makes of it, that of the first one as large as it will be; and the same one when it is pressed.
+        int one = Math.min(i / 2, CRAFT.length - 1), size = i == 1 || i == parts.length - 1 ? 112 : 74;
+        boolean on = i == parts.length - 1;
+        parts[i] = Bitmap.createBitmap(size + 40, size + 40, Bitmap.Config.ARGB_8888);
+        Canvas o = new Canvas(parts[i]);
+        float m = size / 2f + 20;
+        if (on) one = 0;
+        if (on) g.halo(o, m, m, size, size, 18);
+        g.round(o, m, m, size, i % 2 == 1 || on ? (String) CRAFT[one][1] : "", (String) CRAFT[one][0], "", one == 0 && i > 0, on, strong);
+      }
       screen(c, -250, -160, 500, 320);
     } else {
       parts = new Bitmap[] {cart(Machine.MD, 104, 2), cart(Machine.GB, 104, 3), cart(Machine.NES, 104, 1)};
@@ -543,6 +559,70 @@ final class Reel {
     put(c, parts[9], 184, 92, 1);
     put(c, parts[10], 98, 112, 1);
     p.setAlpha(255);
+  }
+
+  // ---- The controller that he makes ------------------------------------------------------------------------------------------------
+
+  /** The letter, the drawing that he gives it, and where it was. */
+  private static final Object[][] CRAFT = {{"A", "punch", 34f, 98f}, {"B", "jump", 108f, 66f}, {"C", "sword", 182f, 34f}};
+
+  /** A finger touches a letter, and it is a drawing; takes it to another place; two fingers make it larger; and so with the others. */
+  private void craft(Canvas c, float t) {
+    float play = ease((t - .84f) / .03f) * (1 - ease((t - .975f) / .02f)), at = 150 + 330 * Math.max(0, Math.min(.98f, t) - .85f);
+    boolean hit = t > .87f && t < .90f || t > .93f && t < .96f;
+    int foot = Toy.roof(Math.round(at) + 52);
+    toy.draw(at, foot > Toy.H ? 84 : foot, play > .5f ? (int) (t * 90) % 2 : 0, false, (int) (150 + (play > 0 ? t * 200 : 0)));
+    game(c, toy.b, -250, -160, 500, 320, 12);
+    if (play < 1) {
+      p.setColor(Skin.fade(0xff0b0f18, .45f * (1 - play)));
+      r.set(-250, -160, 250, 160);
+      c.drawRoundRect(r, 12, 12, p);
+      p.setColor(0xff000000);
+    }
+    float drag = ease((t - .22f) / .14f), grow = ease((t - .42f) / .12f);
+    float[] turn = {ease((t - .09f) / .07f), ease((t - .63f) / .07f), ease((t - .76f) / .07f)};
+    float back = ease((t - .975f) / .02f);
+    for (int i = 0; i < CRAFT.length; i++) {
+      float x = (Float) CRAFT[i][2], y = (Float) CRAFT[i][3], k = turn[i] * (1 - back), size = 1;
+      if (i == 0) {
+        x += (150 - x) * drag * (1 - back);
+        y += (92 - y) * drag * (1 - back);
+      } else {
+        // They make room for the one that comes.
+        x += (i == 1 ? -76 : -30) * drag * (1 - back);
+        y += (i == 1 ? 34 : -36) * drag * (1 - back);
+      }
+      boolean drawn = k > .5f;
+      Bitmap b = parts[drawn ? i == 0 && hit ? parts.length - 1 : 2 * i + 1 : 2 * i];
+      if (i == 0 && drawn) size = (74 + 38 * grow) / 112;
+      float wide = Math.max(.03f, Math.abs((float) Math.cos(k * Math.PI))) * size * (1 + .12f * (float) Math.sin(k * Math.PI)), high = size * (1 + .12f * (float) Math.sin(k * Math.PI));
+      r.set(x - b.getWidth() / 2f * wide, y - b.getHeight() / 2f * high, x + b.getWidth() / 2f * wide, y + b.getHeight() / 2f * high);
+      c.drawBitmap(b, null, r, p);
+      // The fingers.
+      float on = i == 0 ? tap(t, .04f, .11f) + tap(t, .19f, .38f) : tap(t, i == 1 ? .59f : .72f, i == 1 ? .66f : .79f);
+      if (on > 0) finger(c, x + 4, y + 6, on);
+      if (i == 0 && t > .39f && t < .58f) {
+        float d = 26 + 30 * grow, a = tap(t, .39f, .58f);
+        finger(c, x - d, y + d * .5f, a);
+        finger(c, x + d, y - d * .5f, a);
+      }
+    }
+  }
+
+  /** From 0 to 1 and back, between a and b of the film. */
+  private static float tap(float t, float a, float b) {
+    return Math.max(0, Math.min(1, Math.min((t - a) / .025f, (b - t) / .025f)));
+  }
+
+  private void finger(Canvas c, float x, float y, float on) {
+    p.setColor(Skin.fade(0xffffffff, .38f * on));
+    c.drawCircle(x, y, 21, p);
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeWidth(3.4f);
+    p.setColor(Skin.fade(0xffc5ef62, on));
+    c.drawCircle(x, y, 21, p);
+    p.setStyle(Paint.Style.FILL);
+    p.setColor(0xff000000);
   }
 
   /** The letters of the console become what they do in this game, and go around the thumb; and then he plays with them. */

@@ -2995,3 +2995,125 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Dibujo: con dos dedos, la hoja se acerca, se mueve y gira al instante.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: el juego tiene toda la tableta para él, y el resto espera mientras juegas.
 Open the comics	Abrir los cómics
+What does {0} do?	¿Qué hace {0}?
+Choose its drawing. Then drag it to where you want it.	Elige su dibujo. Después, arrástralo a donde quieras.
+Mine	Míos
+Only the letter	Solo la letra
+A drawing of mine	Un dibujo mío
+Mine~2	Mío
+The paper around it is cut out, and it gets a white edge, as a sticker.	Se recorta el papel de alrededor y le queda un borde blanco, como una pegatina.
+One that I made in Draw	Uno que hice en Dibujar
+Delete this drawing?	¿Borrar este dibujo?
+The buttons that have it go back to their letters.	Los botones que lo tienen vuelven a tener su letra.
+One moment…	Un momento…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Todavía no hay ningún dibujo. Haz uno en Dibujar, sin nada alrededor, y vuelve.
+Tap the one that goes on the button.	Toca el que va en el botón.
+This picture does not open.	Esta imagen no se abre.
+There is nothing in this picture to cut out.	No hay nada en esta imagen para recortar.
+Name and color	Nombre y color
+Up to {0} letters	Hasta {0} letras
+The color of the game	El color del juego
+New button	Nuevo botón
+Only the places and the sizes	Solo los lugares y los tamaños
+Also the drawings that I chose	También los dibujos que elegí
+Tap a button of the game	Toca un botón del juego
+Change my controller	Cambiar mi mando
+Make my own controller	Montar mi propio mando
+You choose the drawing, the place and the size of each button.	Tú eliges el dibujo, el lugar y el tamaño de cada botón.
+Fighting	Lucha
+Punch	Puñetazo
+Kick	Patada
+Uppercut	Gancho
+Hit behind	Golpe atrás
+Grab	Agarrar
+Throw	Derribar
+Block	Defender
+Counter	Contraataque
+Weapons	Armas
+Sword	Espada
+Knife	Cuchillo
+Axe	Hacha
+Hammer	Martillo
+Spear	Lanza
+Whip	Látigo
+Bow	Arco
+Shuriken	Shuriken
+Gun	Pistola
+Aim	Apuntar
+Reload	Recargar
+Bomb	Bomba
+Beam	Rayo láser
+Charge	Cargar
+Body	Cuerpo
+High jump	Salto alto
+Roll	Rodar
+Crouch	Agacharse
+Climb	Escalar
+Swim	Nadar
+Teleport	Teletransporte
+Talk and use	Hablar y usar
+Talk	Hablar
+Pick up	Recoger
+Enter	Entrar
+Exit	Salir
+Unlock	Abrir
+Confirm	Confirmar
+Map	Mapa
+Bag	Mochila
+Party	Grupo
+Look~2	Mirar
+Look up	Mirar arriba
+Camera	Cámara
+Music~2	Música
+Dig	Cavar
+Build	Construir
+Sleep	Dormir
+Pet	Mascota
+Magic and items	Magia y objetos
+Fire	Fuego
+Ice	Hielo
+Lightning	Rayo
+Water	Agua
+Heal	Curar
+Life	Vida
+Potion	Poción
+Coin	Moneda
+Star	Estrella
+Machines	Máquinas
+Accelerate	Acelerar
+Brake	Frenar
+Nitro	Nitro
+Gear up	Subir marcha
+Gear down	Bajar marcha
+Horn	Bocina
+Car	Coche
+Steering	Volante
+Plane	Avión
+Ball	Balón
+Pass	Pase
+Kick the ball	Chutar
+Tackle	Entrada
+Racket	Raqueta
+Arrows	Flechas
+Turn left	Girar izq.
+Turn right	Girar der.
+Drop	Soltar
+New: a controller that you make	Nuevo: un mando hecho por ti
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	En cada juego, toca un botón y elige su dibujo: un puño para el A que pega, alguien saltando para el B. Después, arrástralo a donde quieras y agrándalo con dos dedos.
+A drawing that you made in Draw can be a button too.	Un dibujo que hiciste en Dibujar también puede ser un botón.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Toca un botón del juego y elige lo que hace ahí: un puñetazo, un salto, una espada.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Arrástralo a donde le guste a tu pulgar. Con dos dedos, crece o se achica.
+3.  It is only for this game, and you can come back here and change it.	3.  Es solo para este juego, y puedes volver aquí y cambiarlo cuando quieras.
+With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.	Con la tableta de pie los dibujos son los mismos, y los lugares son otros. Gírala y ordénalos también.
+With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too.	Con la tableta acostada los dibujos son los mismos, y los lugares son otros. Gírala y ordénalos también.
+Flying kick	Voladora
+Leg sweep	Barrida
+Knee strike	Rodillazo
+Headbutt	Cabezazo
+Spin attack	Giratoria
+Charge at	Embestida
+Combo	Combo
+Ride	Montar
+Use	Usar
+Summon	Invocar
+Toss	Lanzar

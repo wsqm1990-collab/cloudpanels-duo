@@ -2995,3 +2995,125 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Zeichnen: Mit zwei Fingern kommt das Blatt näher, bewegt und dreht sich sofort.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: Das Spiel hat das ganze Tablet für sich, und der Rest wartet, während du spielst.
 Open the comics	Comics öffnen
+What does {0} do?	Was macht {0}?
+Choose its drawing. Then drag it to where you want it.	Wähle sein Bild. Dann zieh ihn dorthin, wo du ihn haben willst.
+Mine	Eigene
+Only the letter	Nur der Buchstabe
+A drawing of mine	Ein Bild von mir
+Mine~2	Eigenes
+The paper around it is cut out, and it gets a white edge, as a sticker.	Das Papier drumherum wird ausgeschnitten, und es bekommt einen weißen Rand wie ein Sticker.
+One that I made in Draw	Eines, das ich in Zeichnen gemacht habe
+Delete this drawing?	Dieses Bild löschen?
+The buttons that have it go back to their letters.	Die Tasten, die es haben, zeigen wieder ihren Buchstaben.
+One moment…	Einen Moment…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Es gibt noch kein Bild. Mach eines in Zeichnen, mit nichts drumherum, und komm zurück.
+Tap the one that goes on the button.	Tippe auf das, was auf die Taste soll.
+This picture does not open.	Dieses Bild lässt sich nicht öffnen.
+There is nothing in this picture to cut out.	In diesem Bild gibt es nichts auszuschneiden.
+Name and color	Name und Farbe
+Up to {0} letters	Bis zu {0} Buchstaben
+The color of the game	Die Farbe des Spiels
+New button	Neue Taste
+Only the places and the sizes	Nur die Plätze und Größen
+Also the drawings that I chose	Auch die Bilder, die ich gewählt habe
+Tap a button of the game	Tippe auf eine Taste des Spiels
+Change my controller	Meinen Controller ändern
+Make my own controller	Meinen eigenen Controller bauen
+You choose the drawing, the place and the size of each button.	Du wählst Bild, Platz und Größe jeder Taste.
+Fighting	Kampf
+Punch	Schlag
+Kick	Tritt
+Uppercut	Aufwärtshaken
+Hit behind	Schlag hinten
+Grab	Greifen
+Throw	Umwerfen
+Block	Blocken
+Counter	Konter
+Weapons	Waffen
+Sword	Schwert
+Knife	Messer
+Axe	Axt
+Hammer	Hammer
+Spear	Speer
+Whip	Peitsche
+Bow	Bogen
+Shuriken	Shuriken
+Gun	Pistole
+Aim	Zielen
+Reload	Nachladen
+Bomb	Bombe
+Beam	Strahl
+Charge	Aufladen
+Body	Körper
+High jump	Hochsprung
+Roll	Rollen
+Crouch	Ducken
+Climb	Klettern
+Swim	Schwimmen
+Teleport	Teleport
+Talk and use	Reden und nutzen
+Talk	Reden
+Pick up	Nehmen
+Enter	Hinein
+Exit	Hinaus
+Unlock	Aufschließen
+Confirm	Bestätigen
+Map	Karte
+Bag	Rucksack
+Party	Gruppe
+Look~2	Ansehen
+Look up	Hochsehen
+Camera	Kamera
+Music~2	Musik
+Dig	Graben
+Build	Bauen
+Sleep	Schlafen
+Pet	Tier
+Magic and items	Magie und Dinge
+Fire	Feuer
+Ice	Eis
+Lightning	Blitz
+Water	Wasser
+Heal	Heilen
+Life	Leben
+Potion	Trank
+Coin	Münze
+Star	Stern
+Machines	Maschinen
+Accelerate	Gas geben
+Brake	Bremsen
+Nitro	Nitro
+Gear up	Hochschalten
+Gear down	Runterschalten
+Horn	Hupe
+Car	Auto
+Steering	Lenkrad
+Plane	Flugzeug
+Ball	Ball
+Pass	Pass
+Kick the ball	Schießen
+Tackle	Grätsche
+Racket	Schläger
+Arrows	Pfeile
+Turn left	Links drehen
+Turn right	Rechts drehen
+Drop	Fallen lassen
+New: a controller that you make	Neu: ein Controller, den du baust
+In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger.	Tippe in jedem Spiel auf eine Taste und wähle ihr Bild: eine Faust für das A, das schlägt, jemand, der springt, für das B. Dann zieh sie, wohin du willst, und mach sie mit zwei Fingern größer.
+A drawing that you made in Draw can be a button too.	Auch ein Bild, das du in Zeichnen gemacht hast, kann eine Taste werden.
+1.  Tap a button of the game and choose what it does there: a punch, a jump, a sword.	1.  Tippe auf eine Taste des Spiels und wähle, was sie dort macht: ein Schlag, ein Sprung, ein Schwert.
+2.  Drag it to where your thumb wants it. With two fingers, it grows or shrinks.	2.  Zieh sie dorthin, wo dein Daumen sie mag. Mit zwei Fingern wird sie größer oder kleiner.
+3.  It is only for this game, and you can come back here and change it.	3.  Es gilt nur für dieses Spiel, und du kannst hierher zurückkommen und es ändern.
+With the tablet upright the drawings are the same, and the places are others. Turn it and arrange them too.	Mit dem Tablet im Hochformat sind die Bilder gleich, aber die Plätze sind andere. Dreh es und ordne sie auch dort.
+With the tablet on its side the drawings are the same, and the places are others. Turn it and arrange them too.	Mit dem Tablet im Querformat sind die Bilder gleich, aber die Plätze sind andere. Dreh es und ordne sie auch dort.
+Flying kick	Flugtritt
+Leg sweep	Beinfeger
+Knee strike	Kniestoß
+Headbutt	Kopfstoß
+Spin attack	Drehangriff
+Charge at	Rammen
+Combo	Kombo
+Ride	Reiten
+Use	Benutzen
+Summon	Beschwören
+Toss	Werfen
