@@ -38,8 +38,8 @@ final class Carts {
     return g.id + "/" + w + "/" + h + "/" + g.title;
   }
 
-  /** The one there is. Null: it comes in a moment. */
-  Bitmap get(Game g, int w, int h, Ready then) {
+  /** The one there is. Null: it comes in a moment. bare: told when the game has no picture of its own yet. The files are only looked for here, and not by who draws. */
+  Bitmap get(Game g, int w, int h, Ready then, Runnable bare) {
     String k = key(g, w, h);
     Bitmap b = kept.get(k);
     if (b != null) return b;
@@ -49,10 +49,11 @@ final class Carts {
         try {
           android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
           o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-          Bitmap box = cover(g.box(c));
+          Bitmap box = cover(g.box(c)), label = box != null ? null : cover(g.cover(c));
           if (box != null) Cart.box(new Canvas(o), w, h, g.machine, box, face);
-          else Cart.paint(new Canvas(o), w, h, g.machine, cover(g.cover(c)), g.title, face);
+          else Cart.paint(new Canvas(o), w, h, g.machine, label, g.title, face);
           kept.put(k, o);
+          if (box == null && label == null && bare != null) main.post(bare);
         } catch (OutOfMemoryError e) {
           kept.evictAll();
           return;

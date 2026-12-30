@@ -594,6 +594,7 @@ public final class Arcade extends Activity {
     private final RectF r = new RectF();
     private Game g;
     private Bitmap b;
+    private Shader wood;
     private boolean first, last, down;
     private float leaves;
 
@@ -641,18 +642,18 @@ public final class Arcade extends Activity {
         if (mine != g) return;
         b = x;
         invalidate();
-      });
-      if (!g.cover(Arcade.this).isFile() && !g.box(Arcade.this).isFile()) want(g);
+      }, () -> want(mine));
     }
 
     protected void onSizeChanged(int w, int h, int ow, int oh) {
+      wood = new LinearGradient(0, h - k.dp(12), 0, h, 0xff34465c, 0xff1a2533, Shader.TileMode.CLAMP);
       ask();
     }
 
     protected void onDraw(Canvas c) {
       float w = getWidth(), h = getHeight(), plank = k.dp(12), y = h - plank;
       // The plank goes from one side to the other of the row.
-      line.setShader(new LinearGradient(0, y, 0, h, 0xff34465c, 0xff1a2533, Shader.TileMode.CLAMP));
+      line.setShader(wood);
       line.setColor(0xff000000);
       r.set(first ? 0 : -20, y, last ? w : w + 20, h);
       c.save();
@@ -962,7 +963,7 @@ public final class Arcade extends Activity {
     LinearLayout r = k.row();
     ImageView face = new ImageView(this);
     int fw = land ? 118 : 158, fh = land ? 92 : 124;
-    Bitmap now = carts.get(g, k.dp(fw), k.dp(fh), face::setImageBitmap);
+    Bitmap now = carts.get(g, k.dp(fw), k.dp(fh), face::setImageBitmap, null);
     if (now != null) face.setImageBitmap(now);
     k.add(r, face, fw, fh);
     k.gap(r, 18);

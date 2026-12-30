@@ -35,6 +35,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     String ask = line("/data/local/tmp/idioma");
     SharedPreferences p = c.getSharedPreferences("lingua", 0);
     if (!"como veio".equals(ask) && !p.contains("qual")) p.edit().putString("qual", ask == null ? "pt" : ask).commit();
+    // Para medir o app desde o primeiro instante.
+    if (new java.io.File("/data/local/tmp/partida").exists()) {
+      work = new Work();
+      work.begin();
+    }
     super.attachBaseContext(c);
   }
 

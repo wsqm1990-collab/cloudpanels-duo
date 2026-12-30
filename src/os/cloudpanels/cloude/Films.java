@@ -4,6 +4,8 @@ import android.graphics.*;
 
 /** The small films of the tutorial, drawn frame by frame. t goes from 0 to 1 and starts over. */
 final class Films {
+  /** What moves under the hand goes with it. */
+  static final int GLIDE = 10;
   private static final int LIME = 0xffc5ef62, INK = 0xff0a1119, NIGHT = 0xff0e151f, CARD = 0xff1b2736;
   private final Typeface bold;
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -39,6 +41,7 @@ final class Films {
     if (kind == 7) start(c, t);
     if (kind == 8) write(c, t);
     if (kind == 9) unlock(c, t);
+    if (kind == GLIDE) glide(c, t);
     c.restore();
   }
 
@@ -532,6 +535,36 @@ final class Films {
       float[] at = way(x + w / 2 - 12, y + 25, part(t, .12f, .54f));
       hand(c, at[0], at[1], part(t, .06f, .12f) - part(t, .54f, .6f), false);
     }
+  }
+
+  /** A page that goes with the finger, and a drawing that two of them bring near and turn. */
+  private void glide(Canvas c, float t) {
+    float x = 7, y = 14, w = 38, h = 58, go = part(t, .08f, .40f), back = part(t, .55f, .88f), s = 34 * (go - back);
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    comic(c, x + .5f, y + .5f - s, w - 1, 91, 0);
+    c.restore();
+    float down = part(t, .02f, .08f) - part(t, .40f, .46f) + part(t, .49f, .55f) - part(t, .88f, .94f), at = t < .475f ? y + 48 - 34 * go : y + 14 + 34 * back;
+    touch(c, x + w * .62f, at, down);
+    x = 55;
+    float near = part(t, .12f, .46f) - part(t, .60f, .92f), gap = 8 + 9 * near, turn = (float) Math.toRadians(-52 + 34 * near);
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    box(c, x, y, w, h, 0, 0xff121a23);
+    c.save();
+    c.translate(x + w / 2, y + h / 2);
+    c.rotate(34 * near);
+    c.scale(1 + .9f * near, 1 + .9f * near);
+    box(c, -14, -20, 28, 40, .5f, 0xfffbf9f2);
+    c.scale(2, 2);
+    fox(c, 0, 0);
+    c.restore();
+    c.restore();
+    float dx = (float) Math.cos(turn) * gap, dy = (float) Math.sin(turn) * gap, hold = part(t, .06f, .12f) - part(t, .92f, .97f);
+    touch(c, x + w / 2 - dx, y + h / 2 - dy, hold);
+    touch(c, x + w / 2 + dx, y + h / 2 + dy, hold);
   }
 
   private static final int[] WAY = {0, 1, 4, 6, 7, 5};

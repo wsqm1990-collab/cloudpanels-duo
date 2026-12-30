@@ -2931,3 +2931,9 @@ It stood still once, for {0} s: {1}.	Engasgou uma vez, por {0} s: {1}.
 It stood still {0} times. The longest, for {1} s: {2}.	Engasgou {0} vezes. A mais longa, por {1} s: {2}.
 This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Este é o modo seguro: mais lento, mas firme. Na próxima vez ele abre do jeito normal.
 This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Este jogo é pesado para o tablet: o som e a imagem ficaram mais leves, para ele correr melhor. Está no menu, em Velocidade.
+New: everything goes with your finger	Novo: tudo vai junto com o seu dedo
+The page and the drawing go with the fingers	A página e o desenho vão junto com os dedos
+Comics: the page goes with your finger, glides when you let go, and always has its true colors.	Quadrinhos: a página vai junto com o dedo, desliza quando você solta e está sempre com as cores certas.
+Drawing: with two fingers, the sheet comes near, moves and turns at once.	Desenho: com dois dedos, a folha aproxima, anda e gira na mesma hora.
+PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: o jogo tem o tablet inteiro só para ele, e o resto espera enquanto você joga.
+Open the comics	Abrir os quadrinhos

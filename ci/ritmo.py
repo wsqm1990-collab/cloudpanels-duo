@@ -6,11 +6,8 @@ from conta import biblioteca, sem_queda
 tabela = []
 
 
-def mede(nome, faz, espera_s=0.0):
-    """Faz isto com o medidor ligado, e mostra onde o tempo foi."""
-    sh('am broadcast -a duo.trabalho --ez mede true')
-    faz()
-    time.sleep(espera_s)
+def conta_tudo(nome, vezes=12):
+    """Desliga o medidor, e mostra onde o tempo foi."""
     m = re.search(r'data="([^"]*)"', sh('am broadcast -a duo.trabalho'))
     assert m, 'o medidor não respondeu'
     cabeca, *onde = m.group(1).split('|')
@@ -20,11 +17,19 @@ def mede(nome, faz, espera_s=0.0):
     n['app'] = n['trabalho'] * n['vezes'] / max(1, n['vezes'] + n['chip'])
     n['por'] = n['app'] / max(1, n['com'])
     print(f"      {nome}: {n['app']:.0f} ms de trabalho do app em {n['com']:.0f} quadros ({n['por']:.1f} cada), o pior com {n['pior']:.1f}; {n['lentos']:.0f} lentos", flush=True)
-    for o in onde[:12]:
+    for o in onde[:vezes]:
         v, k = o.split(' ', 1)
-        if int(v) * 100 >= 3 * n['vezes']:
+        if int(v) * 100 >= 2 * n['vezes']:
             print(f"         {100 * int(v) / n['vezes']:3.0f}%  {k}", flush=True)
     return n
+
+
+def mede(nome, faz, espera_s=0.0):
+    """Faz isto com o medidor ligado."""
+    sh('am broadcast -a duo.trabalho --ez mede true')
+    faz()
+    time.sleep(espera_s)
+    return conta_tudo(nome)
 
 
 def muitos(n=14):
@@ -64,6 +69,17 @@ def passos(passo):
             t.append((int(m.group(1)) if m else -1, (int(q[13]) + int(q[14])) * 10 if len(q) > 14 else -1))
         return 'até aparecer, e o que o processador trabalhou: ' + ', '.join(f'{a} ms / {b} ms' for a, b in t)
 
+    @passo('ritmo: onde vai o tempo de abrir', 'ritmo')
+    def _():
+        sh('touch /data/local/tmp/partida')
+        for i in range(4):
+            sh(f'am force-stop {PKG}')
+            time.sleep(1.5)
+            sh(f'am start -W -n {PKG}/os.cloudpanels.cloude.Desk')
+            time.sleep(2.5)
+            conta_tudo('abrir o app, do zero', 16)
+        sh('rm /data/local/tmp/partida')
+
     @passo('ritmo: o Início, e as portas de cada parte', 'ritmo')
     def _():
         def porta(nome, espera_por=None):
@@ -72,6 +88,12 @@ def passos(passo):
             abre()
             espera('Escrever')
             mede(f'abrir: {nome}', lambda: toca(nome, depois=2.5))
+        def tela_de(nome, qual):
+            """A tela de uma parte, sem passar pelo que estava aberto nela."""
+            fecha()
+            abre()
+            espera('Escrever')
+            mede(f'abrir: {nome}', lambda: (sh(f'am start -n {PKG}/{qual}'), time.sleep(2.5)))
         muitos()
         fecha()
         abre()
@@ -80,13 +102,15 @@ def passos(passo):
         time.sleep(1)
         foto('ritmo-rapidos')
         tecla(4, .8)
-        porta('Ler')
+        tela_de('a biblioteca das HQs', 'os.cloudpanels.reader.Home')
         mede('Ler: rolar a biblioteca', rolar())
         foto('ritmo-biblioteca')
-        porta('Desenhar')
+        tela_de('a galeria', 'os.cloudpanels.brisa.Gallery')
         mede('Desenhar: rolar a galeria', rolar())
         foto('ritmo-galeria')
         porta('Escrever')
+        if acha('Começar', exato=True):
+            toca('Começar', exato=True, depois=1)
         mede('Escrever: rolar', rolar())
         foto('ritmo-escrever')
         porta('Jogar')
@@ -104,8 +128,8 @@ def passos(passo):
         toca('Desenhar', depois=2)
         if acha('Galeria', exato=True):
             toca('Galeria', exato=True)
-        espera('Brisa, a raposa')
-        mede('abrir um desenho', lambda: toca('Brisa, a raposa', depois=2.5))
+        espera('Desenhos')
+        mede('abrir um desenho', lambda: toca('Desenho 1', exato=True, depois=2.5))
         if acha('As três ferramentas'):
             toca('Pular', exato=True, depois=1)
         dispensa()

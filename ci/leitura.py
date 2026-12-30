@@ -172,12 +172,17 @@ def passos(passo):
         nitida()
         foto('largura')
         # Do alto até o fim, com o dedo; e mais um pouco.
-        for _ in range(6):
-            mexe((0, 160, DEDO, vai(500, 520, 0, -2400)))
-            time.sleep(.7)
-            q = folha()
-            if q['first'] != n or q['cy'] + q['h'] * q['z'] / 2 < 602:
+        mexe((0, 160, DEDO, vai(500, 520, 0, -2400)))
+        q = folha()
+        for _ in range(8):  # Parada, falta tanto; e o dedo a leva justo até o fim, sem embalo.
+            time.sleep(.4)
+            antes, q = q, folha()
+            falta = q['cy'] + q['h'] * q['z'] / 2 - 600
+            if q['first'] != n or falta < 2:
                 break
+            if abs(q['cy'] - antes['cy']) < 1:
+                d = min(380, falta)
+                mexe((0, 620, DEDO, lambda t: (500, 520 - d * min(t, 300) / 300)))
         assert q['first'] == n and abs(q['cy'] + q['h'] * q['z'] / 2 - 600) < 3, f'era para estar no fim da mesma página: {q}'
         foto('largura-fim')
         mexe((0, 300, DEDO, vai(500, 480, 0, -700)))
