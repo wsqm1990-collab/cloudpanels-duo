@@ -26,13 +26,12 @@ final class Glass {
 
   /** Whatever it is, in its place: over the game, and in the small picture that shows what the AI made. named: with the name under the drawing. */
   void key(Canvas c, Layout.Key b, float x, float y, float w, float h, boolean down, boolean named, Typeface strong, Typeface plain) {
+    String name = b.label();
+    int own = b.look != null && b.look.color != 0 ? b.look.color : b.combo != null && b.combo.color > 0 ? Combo.COLORS[b.combo.color] : 0;
+    Glass g = own != 0 ? new Glass(own) : this;
     if (b.icon != null) pill(c, x, y, w, h, "", Pad.icon(b.icon), plain, down);
-    else if (b.kind == Layout.PILL) pill(c, x, y, w, h, b.name, null, b.name.length() < 3 ? strong : plain, down);
-    else {
-      String sign = b.deed != null ? b.deed.sign : "";
-      Glass g = b.combo != null && b.combo.color > 0 ? new Glass(Combo.COLORS[b.combo.color]) : this;
-      g.round(c, x, y, w, sign, b.name, named ? b.name : "", b.first || g != this, down, strong, b.deed != null ? b.deed.strength : 0);
-    }
+    else if (b.kind == Layout.PILL) g.pill(c, x, y, w, h, name, null, name.length() < 3 ? strong : plain, down);
+    else g.round(c, x, y, w, b.sign(), name, named ? name : "", b.first || g != this, down, strong, b.strength());
   }
 
   /** All of them, and what he walks with: a picture of the whole screen. u: how large a point is in it. */

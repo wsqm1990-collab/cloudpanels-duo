@@ -456,7 +456,11 @@ final class Menu {
     controlling = true;
     head(T.s("Controller"));
     boolean own = s.plan != null && !s.plan.ours;
-    k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", Kit.MAIN, () -> {
+    k.put(page, k.button(s.dress != null && !s.dress.empty() ? T.s("Change my controller") : T.s("Make my own controller"), "brush", s.asking || s.made != null ? Kit.SECOND : Kit.MAIN, this::craft));
+    k.gap(page, 5);
+    k.put(page, k.text(T.s("You choose the drawing, the place and the size of each button."), 13, Ink.MUTED));
+    k.gap(page, 11);
+    k.put(page, k.button(s.asking ? T.s("Making the controller…") : s.made != null ? T.s("See the new controller") : own ? T.s("Controller of this game") : T.s("Create a controller with AI"), "assistant", s.asking || s.made != null ? Kit.MAIN : Kit.SECOND, () -> {
       if (s.asking) k.toast(T.s("The AI is still thinking. It takes about half a minute."));
       else if (own && s.made == null) maker().came(s.plan, true);
       else maker().open();
@@ -576,7 +580,7 @@ final class Menu {
     })));
     k.gap(c, 5);
     k.put(c, k.text(T.s("You touch where your thumbs rest, and the buttons go around them."), 13, Ink.MUTED));
-    if (s.plan != null) {
+    if (s.plan != null || s.dress != null && !s.dress.empty()) {
       k.gap(c, 13);
       k.put(c, k.text(T.s("Names on the buttons"), 14, Ink.TEXT));
       k.gap(c, 7);
@@ -662,6 +666,16 @@ final class Menu {
       super.drawableStateChanged();
       invalidate();
     }
+  }
+
+  /** Each button of the game gets the drawing that he wants, where he wants it and as large as he wants. */
+  private void craft() {
+    close();
+    s.own();
+    new Workbench(s, true, () -> {
+      open();
+      controller();
+    }).open();
   }
 
   /** fresh: to make a new button, straight away. */

@@ -23,9 +23,17 @@ final class Workbench implements Pad.Bench {
   private boolean moved;
   /** The lines that the button fell in with. */
   private float guideX = -1, guideY = -1;
+  /** He is making a controller of his own: a touch on a button gives it a drawing. */
+  private final boolean own;
+  private TextView drawing;
 
   Workbench(Stage s, Runnable end) {
+    this(s, false, end);
+  }
+
+  Workbench(Stage s, boolean own, Runnable end) {
     this.s = s;
+    this.own = own;
     this.end = end;
     k = s.k;
     pad = s.pad;
@@ -60,10 +68,20 @@ final class Workbench implements Pad.Bench {
     k.put(bar, r);
     k.gap(bar, 8);
     r = k.row();
-    k.add(r, k.button(T.s("New combo button"), "plus", Kit.SECOND, this::make), 0, 46, 1);
-    k.gap(r, 8);
-    change = k.button(T.s("Change the combo"), "edit", Kit.SECOND, this::change);
-    k.add(r, change, 0, 46, 1);
+    if (own) {
+      drawing = k.fit(k.button(T.s("Drawing"), "brush", Kit.SECOND, this::draws));
+      k.add(r, drawing, 0, 46, 1);
+      k.gap(r, 8);
+      change = k.fit(k.button(T.s("Name and color"), "edit", Kit.SECOND, this::dub));
+      k.add(r, change, 0, 46, 1.15f);
+      k.gap(r, 8);
+      k.add(r, k.fit(k.button(T.s("New button"), "plus", Kit.SECOND, this::make)), 0, 46, 1);
+    } else {
+      k.add(r, k.button(T.s("New combo button"), "plus", Kit.SECOND, this::make), 0, 46, 1);
+      k.gap(r, 8);
+      change = k.button(T.s("Change the combo"), "edit", Kit.SECOND, this::change);
+      k.add(r, change, 0, 46, 1);
+    }
     k.put(bar, r);
     s.all.addView(bar);
     turned();
@@ -87,7 +105,86 @@ final class Workbench implements Pad.Bench {
     end.run();
   }
 
+  // ---- The controller of his own ---------------------------------------------------------------------------------------
+
+  /** Which drawing goes on the button in hand. */
+  private void draws() {
+    if (on == null || !Dress.fits(on)) return;
+    String which = Dress.id(on);
+    new Catalog(s, on, sign -> s.dressed(which, sign, null, null)).open();
+  }
+
+  /** The buttons were made again: the one in hand is the one with this look. */
+  void again(String which) {
+    Layout.Key now = null;
+    for (Layout.Key b : pad.layout.keys) if (which != null && Dress.fits(b) && Dress.id(b).equals(which) && (now == null || b.on)) now = b;
+    pick(now);
+    pad.invalidate();
+  }
+
+  /** What is written on it, and its colour. */
+  private void dub() {
+    if (on == null || !Dress.fits(on)) return;
+    String which = Dress.id(on), was = on.label();
+    int color = on.look == null ? 0 : on.look.color;
+    Kit.Sheet a = k.sheet(T.s("Name and color"));
+    EditText v = k.field(T.s("Up to {0} letters", Dress.LONG), was);
+    v.setSingleLine();
+    v.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(Dress.LONG)});
+    k.gap(a.body, 6);
+    k.put(a.body, v);
+    k.gap(a.body, 14);
+    int[] chosen = {color};
+    LinearLayout r = k.row();
+    List<View> dots = new ArrayList<>();
+    for (int i = 0; i < Combo.COLORS.length; i++) {
+      int c = i == 0 ? 0 : Combo.COLORS[i];
+      if (i > 0) k.push(r);
+      View d = new View(s) {
+        private final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        protected void onDraw(Canvas o) {
+          float x = getWidth() / 2f, y = getHeight() / 2f, u = k.density;
+          if (chosen[0] == c) {
+            q.setStyle(Paint.Style.STROKE);
+            q.setStrokeWidth(2.6f * u);
+            q.setColor(0xffffffff);
+            o.drawCircle(x, y, x - 3 * u, q);
+            q.setStyle(Paint.Style.FILL);
+          }
+          q.setColor(c == 0 ? s.plan != null ? s.plan.color : Plan.PLAIN : c);
+          o.drawCircle(x, y, x - 8 * u, q);
+        }
+      };
+      d.setContentDescription(i == 0 ? T.s("The color of the game") : T.s("Color {0}", i));
+      k.act(d, () -> {
+        chosen[0] = c;
+        for (View o : dots) o.invalidate();
+      });
+      dots.add(d);
+      k.add(r, d, 42, 42);
+    }
+    k.put(a.body, r);
+    k.gap(a.body, 6);
+    Runnable done = () -> {
+      String name = v.getText().toString().trim();
+      a.close();
+      s.dressed(which, null, name.equals(was) ? null : name, chosen[0]);
+    };
+    k.enter(v, done);
+    a.stay(T.s("Save"), "check", Kit.MAIN, done);
+    a.show();
+  }
+
   private void reset() {
+    if (own) {
+      Kit.Sheet a = k.sheet(T.s("Put everything back?"));
+      a.go(T.s("Only the places and the sizes"), null, Kit.SECOND, () -> s.undressed(false));
+      a.go(T.s("Also the drawings that I chose"), null, Kit.DANGER, () -> s.undressed(true));
+      a.go(T.s("Cancel"), null, Kit.GHOST, () -> {});
+      a.show();
+      return;
+    }
     k.confirm(T.s("Put everything back?"), T.s("The buttons of this console go back to where they came, with the tablet as it is now."), T.s("Put back"), () -> {
       pad.layout.reset(s.p);
       pad.drop();
@@ -107,7 +204,8 @@ final class Workbench implements Pad.Bench {
       if (c == null) return;
       s.combos.add(c);
       renew(c.id);
-      k.toast(T.s("Now drag it to where you want it."));
+      if (own) draws();
+      else k.toast(T.s("Now drag it to where you want it."));
     });
   }
 
@@ -138,6 +236,10 @@ final class Workbench implements Pad.Bench {
 
   private void flip() {
     if (on == null) return;
+    if (own && on.combo != null) {
+      change();
+      return;
+    }
     // Without the menu there would be no way out but the back button.
     if (on.act == Layout.MENU && on.on) {
       k.toast(T.s("The menu button always stays."));
@@ -150,15 +252,21 @@ final class Workbench implements Pad.Bench {
 
   private void pick(Layout.Key b) {
     on = b;
-    name.setText(b == null ? T.s("Touch a button and drag it") : title(b));
+    name.setText(b == null ? own ? T.s("Tap a button to choose its drawing") : T.s("Touch a button and drag it") : title(b));
     size.setEnabled(b != null);
     seen.setEnabled(b != null);
-    seen.setText(b == null || b.on ? T.s("Hide") : T.s("Show"));
-    change.setEnabled(b != null && b.combo != null);
+    boolean mine = own && b != null && b.combo != null;
+    seen.setText(mine ? T.s("Change") : b == null || b.on ? T.s("Hide") : T.s("Show"));
+    change.setEnabled(b != null && (own ? Dress.fits(b) : b.combo != null));
+    if (own) drawing.setEnabled(b != null && Dress.fits(b));
     if (b != null) size.set(Math.round(b.size));
   }
 
   private String title(Layout.Key b) {
+    if (own && Dress.fits(b)) {
+      String real = Catalog.real(s, b), label = b.label();
+      return real.equals(label) || label.isEmpty() ? real : real + "   ·   " + label;
+    }
     switch (b.id) {
       case "cruz":
       case "segundo-cruz": return T.s("Cross");
@@ -243,9 +351,11 @@ final class Workbench implements Pad.Bench {
         return true;
       case MotionEvent.ACTION_UP:
       case MotionEvent.ACTION_CANCEL:
+        boolean tap = own && on != null && !moved && reach == 0 && e.getActionMasked() == MotionEvent.ACTION_UP;
         reach = 0;
         guideX = guideY = -1;
         pad.invalidate();
+        if (tap && Dress.fits(on)) draws();
         return true;
       default:
         return true;
@@ -271,5 +381,22 @@ final class Workbench implements Pad.Bench {
       c.drawRoundRect(q, round, round, p);
     }
     p.setStyle(Paint.Style.FILL);
+    if (own) for (Layout.Key b : pad.layout.keys) if (Dress.fits(b) && !b.sign().isEmpty()) tag(c, b, p);
+  }
+
+  /** Under a drawing, which button of the console it is. */
+  private void tag(Canvas c, Layout.Key b, Paint p) {
+    RectF q = pad.place(b);
+    float u = k.density, x = q.centerX(), y = q.bottom + 3 * u;
+    String t = Catalog.real(s, b);
+    p.setTypeface(k.semi);
+    p.setTextSize(12 * u);
+    p.setTextAlign(Paint.Align.CENTER);
+    float half = p.measureText(t) / 2 + 7 * u;
+    p.setColor(0xf0101926);
+    c.drawRoundRect(new RectF(x - half, y - 9 * u, x + half, y + 9 * u), 9 * u, 9 * u, p);
+    p.setColor(b == on ? Ink.LIME : 0xffd3dce6);
+    c.drawText(t, x, y - (p.ascent() + p.descent()) / 2, p);
+    p.setTextAlign(Paint.Align.LEFT);
   }
 }

@@ -2937,3 +2937,106 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Desenho: com dois dedos, a folha aproxima, anda e gira na mesma hora.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: o jogo tem o tablet inteiro só para ele, e o resto espera enquanto você joga.
 Open the comics	Abrir os quadrinhos
+What does {0} do?	O que o {0} faz?
+Choose its drawing. Then drag it to where you want it.	Escolha o desenho dele. Depois, arraste para onde quiser.
+Mine	Meus
+Only the letter	Só a letra
+A drawing of mine	Um desenho meu
+Mine~2	Meu
+The paper around it is cut out, and it gets a white edge, as a sticker.	O papel em volta é recortado, e ele ganha uma borda branca, como uma figurinha.
+One that I made in Draw	Um que eu fiz em Desenhar
+Delete this drawing?	Apagar este desenho?
+The buttons that have it go back to their letters.	Os botões que têm esse desenho voltam a ter a letra.
+One moment…	Um momento…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Ainda não há nenhum desenho. Faça um em Desenhar, sem nada em volta, e volte aqui.
+Tap the one that goes on the button.	Toque no que vai para o botão.
+This picture does not open.	Esta imagem não abre.
+There is nothing in this picture to cut out.	Não há nada nesta imagem para recortar.
+Name and color	Nome e cor
+Up to {0} letters	Até {0} letras
+The color of the game	A cor do jogo
+New button	Novo botão
+Only the places and the sizes	Só os lugares e os tamanhos
+Also the drawings that I chose	Também os desenhos que eu escolhi
+Tap a button to choose its drawing	Toque num botão para escolher o desenho
+Change my controller	Mudar o meu controle
+Make my own controller	Montar o meu controle
+You choose the drawing, the place and the size of each button.	Você escolhe o desenho, o lugar e o tamanho de cada botão.
+Fighting	Luta
+Punch	Soco
+Kick	Chute
+Uppercut	Gancho
+Hit behind	Golpe atrás
+Grab	Agarrar
+Throw	Arremessar
+Block	Defender
+Counter	Contra-ataque
+Weapons	Armas
+Sword	Espada
+Knife	Faca
+Axe	Machado
+Hammer	Martelo
+Spear	Lança
+Whip	Chicote
+Bow	Arco
+Shuriken	Shuriken
+Gun	Arma
+Aim	Mirar
+Reload	Recarregar
+Bomb	Bomba
+Beam	Rajada
+Charge	Concentrar
+Body	Corpo
+High jump	Pulo alto
+Roll	Rolar
+Crouch	Abaixar
+Climb	Escalar
+Swim	Nadar
+Teleport	Teleporte
+Talk and use	Falar e usar
+Talk	Falar
+Pick up	Pegar
+Enter	Entrar
+Exit	Sair
+Unlock	Destrancar
+Confirm	Confirmar
+Map	Mapa
+Bag	Mochila
+Party	Grupo
+Look~2	Olhar
+Look up	Olhar acima
+Camera	Câmera
+Music~2	Música
+Dig	Cavar
+Build	Construir
+Sleep	Dormir
+Pet	Bicho
+Magic and items	Magia e itens
+Fire	Fogo
+Ice	Gelo
+Lightning	Raio
+Water	Água
+Heal	Curar
+Life	Vida
+Potion	Poção
+Coin	Moeda
+Star	Estrela
+Machines	Máquinas
+Accelerate	Acelerar
+Brake	Frear
+Nitro	Nitro
+Gear up	Marcha acima
+Gear down	Marcha abaixo
+Horn	Buzina
+Car	Carro
+Steering	Volante
+Plane	Avião
+Ball	Bola
+Pass	Passe
+Kick the ball	Chutar
+Tackle	Carrinho
+Racket	Raquete
+Arrows	Setas
+Turn left	Girar esquerda
+Turn right	Girar direita
+Drop	Largar

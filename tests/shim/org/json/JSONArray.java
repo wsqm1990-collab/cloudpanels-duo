@@ -4,6 +4,8 @@ public class JSONArray { final List<Object> l=new ArrayList<>(); public JSONArra
   public JSONArray(Collection<?> c){ l.addAll(c); }
   public JSONObject getJSONObject(int i) throws JSONException { JSONObject o=optJSONObject(i); if(o==null) throw new JSONException("no "+i); return o; }
   public int getInt(int i) throws JSONException { Object o=opt(i); if(o instanceof Number) return ((Number)o).intValue(); throw new JSONException("no "+i); }
+  public int optInt(int i){ return optInt(i,0); }
+  public String optString(int i){ Object o=opt(i); return o==null?"":String.valueOf(o); }
   public int optInt(int i,int d){ Object o=opt(i); return o instanceof Number?((Number)o).intValue():d; }
   public double optDouble(int i,double d){ Object o=opt(i); return o instanceof Number?((Number)o).doubleValue():d; }
   public JSONArray put(Object o){ l.add(o); return this; } public Object opt(int i){ return i<l.size()?l.get(i):null; }

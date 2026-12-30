@@ -68,6 +68,8 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
   /** The buttons float over the picture, with no console around them; and what each one does in this game. Null: nobody said it yet. */
   boolean free;
   Plan plan;
+  /** What he made of the buttons of this game. Null: he never did anything of them. */
+  Dress dress;
   /** What he walks with in it, as in Walk. */
   int walk = Walk.CROSS;
   /** Of the PlayStation: whether the game listens to the sticks now, as Engine.analog says. */
@@ -104,6 +106,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     super.onCreate(b);
     again = b != null; // Android closed it while he was elsewhere, and opens it where it was.
     Signs.from(getAssets());
+    Signs.his(Sticker.folder(this));
     Intent i = getIntent();
     id = i.getStringExtra(ID);
     m = Machine.of(i.getStringExtra(MACHINE));
@@ -124,6 +127,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     free = Plan.floats(p, id);
     plan = Plan.load(p, id, m);
     if (plan == null) plan = Plan.ready(this, game, m);
+    dress = Dress.load(p, id);
     used = Plan.used(p, id);
     engine = m.engine(game, p.getBoolean("leve-" + id, false));
     turned(p.getInt("girar", 0));
@@ -312,8 +316,118 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     arrange();
   }
 
+  // ---- The controller that he makes ----------------------------------------------------------------------------
+
+  /** From now on the buttons of this game are only of this game, and float, for each one to have its drawing. */
+  void own() {
+    if (dress == null) {
+      if (plan == null) Layout.own(p, m, six, id);
+      dress = new Dress();
+      dress.save(p, id);
+    }
+    if (free) arrange();
+    else floats(true);
+  }
+
+  /** The look of one button: which, as in Dress.id. Null for what stays as it is. */
+  void dressed(String which, String sign, String name, Integer color) {
+    if (dress == null || pad.layout == null) return;
+    // One that was hidden, and now has a drawing, is to be used.
+    if (sign != null) for (Layout.Key b : pad.layout.keys) if (Dress.fits(b) && Dress.id(b).equals(which)) b.on = true;
+    pad.layout.save(p);
+    dress.put(which, sign, name, color);
+    dress.save(p, id);
+    arrange();
+    pad.layout.save(p);
+    if (pad.bench instanceof Workbench) ((Workbench) pad.bench).again(which);
+  }
+
+  /** The buttons as they came. drawings: also without what he chose for them. */
+  void undressed(boolean drawings) {
+    if (drawings && dress != null) {
+      dress.clear();
+      dress.save(p, id);
+    }
+    Layout.forgetAll(p, id);
+    arrange();
+    if (pad.bench instanceof Workbench) ((Workbench) pad.bench).again(null);
+  }
+
+  private static final int PICTURE = 72;
+
+  /** Any picture of the tablet, for this button. */
+  void picture(String which) {
+    // Android may close the game while he looks for it.
+    p.edit().putString("espera-desenho", which).commit();
+    for (String act : new String[] {Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT})
+      try {
+        startActivityForResult(new Intent(act).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICTURE);
+        return;
+      } catch (RuntimeException refused) {
+        android.util.Log.w("duo", "desenho", refused);
+      }
+    k.toast(T.s("This part is not in the app."));
+  }
+
+  protected void onActivityResult(int what, int result, Intent i) {
+    super.onActivityResult(what, result, i);
+    String which = what == PICTURE ? p.getString("espera-desenho", null) : null;
+    if (which == null) return;
+    p.edit().remove("espera-desenho").commit();
+    if (result != RESULT_OK || i == null || i.getData() == null) return;
+    android.net.Uri from = i.getData();
+    disk.execute(() -> {
+      Bitmap b = null;
+      try {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(from)) {
+          BitmapFactory.decodeStream(in, null, o);
+        }
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = 1;
+        while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 340) o.inSampleSize *= 2;
+        try (InputStream in = getContentResolver().openInputStream(from)) {
+          b = BitmapFactory.decodeStream(in, null, o);
+        }
+      } catch (Exception | OutOfMemoryError e) {
+        android.util.Log.w("duo", "desenho", e);
+      }
+      Bitmap it = b;
+      runOnUiThread(() -> {
+        if (it != null) stick(which, it);
+        else k.toast(T.s("This picture does not open."));
+      });
+    });
+  }
+
+  /** A picture becomes the drawing of this button. */
+  void stick(String which, Bitmap b) {
+    disk.execute(() -> {
+      String s = null;
+      try {
+        s = Sticker.keep(this, b);
+      } catch (IOException | OutOfMemoryError e) {
+        android.util.Log.w("duo", "desenho", e);
+      }
+      String sign = s;
+      runOnUiThread(() -> {
+        if (sign == null) k.toast(T.s("There is nothing in this picture to cut out."));
+        else {
+          if (dress == null) own();
+          dressed(which, sign, null, null);
+        }
+      });
+    });
+  }
+
   /** From now on the buttons of this game are these. Null: they go away. */
   void planned(Plan q) {
+    // What the AI makes now is seen as it made it.
+    if (dress != null) {
+      Dress.forget(p, id);
+      dress = null;
+    }
     Plan.save(p, id, m, q);
     plan = q != null ? q : Plan.ready(this, game, m);
     if (q == null) Layout.forgetAll(p, id);
@@ -471,7 +585,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     pad.lamp(false);
     awake.leave();
     main.removeCallbacks(tick);
-    if (plan != null && free) Plan.used(p, id, used);
+    if ((plan != null || dress != null) && free) Plan.used(p, id, used);
     disk.execute(() -> Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT));
     keep();
     disk.execute(() -> Calm.playing(this, false));
@@ -628,7 +742,7 @@ public final class Stage extends Activity implements SurfaceHolder.Callback, Pad
     at.gravity = Gravity.LEFT | Gravity.TOP;
     glass.setLayoutParams(at);
     walk = Walk.of(p, id, m, free ? plan : null);
-    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk);
+    Layout l = new Layout(m, land, free && plan != null ? plan.six : six, w / d, h / d, (shown.bottom + 50 * d) / d, combos, free, plan, id, Grip.read(p, land), walk, dress);
     l.load(p);
     pad.still = !Walk.comes(p, free, walk);
     pad.gentle = (listens & 1) != 0;

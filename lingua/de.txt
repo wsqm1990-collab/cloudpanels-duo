@@ -2995,3 +2995,106 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Zeichnen: Mit zwei Fingern kommt das Blatt näher, bewegt und dreht sich sofort.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: Das Spiel hat das ganze Tablet für sich, und der Rest wartet, während du spielst.
 Open the comics	Comics öffnen
+What does {0} do?	Was macht {0}?
+Choose its drawing. Then drag it to where you want it.	Wähle sein Bild. Dann zieh ihn dorthin, wo du ihn haben willst.
+Mine	Eigene
+Only the letter	Nur der Buchstabe
+A drawing of mine	Ein Bild von mir
+Mine~2	Eigenes
+The paper around it is cut out, and it gets a white edge, as a sticker.	Das Papier drumherum wird ausgeschnitten, und es bekommt einen weißen Rand wie ein Sticker.
+One that I made in Draw	Eines, das ich in Zeichnen gemacht habe
+Delete this drawing?	Dieses Bild löschen?
+The buttons that have it go back to their letters.	Die Tasten, die es haben, zeigen wieder ihren Buchstaben.
+One moment…	Einen Moment…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Es gibt noch kein Bild. Mach eines in Zeichnen, mit nichts drumherum, und komm zurück.
+Tap the one that goes on the button.	Tippe auf das, was auf die Taste soll.
+This picture does not open.	Dieses Bild lässt sich nicht öffnen.
+There is nothing in this picture to cut out.	In diesem Bild gibt es nichts auszuschneiden.
+Name and color	Name und Farbe
+Up to {0} letters	Bis zu {0} Buchstaben
+The color of the game	Die Farbe des Spiels
+New button	Neue Taste
+Only the places and the sizes	Nur die Plätze und Größen
+Also the drawings that I chose	Auch die Bilder, die ich gewählt habe
+Tap a button to choose its drawing	Tippe auf eine Taste, um ihr Bild zu wählen
+Change my controller	Meinen Controller ändern
+Make my own controller	Meinen eigenen Controller bauen
+You choose the drawing, the place and the size of each button.	Du wählst Bild, Platz und Größe jeder Taste.
+Fighting	Kampf
+Punch	Schlag
+Kick	Tritt
+Uppercut	Aufwärtshaken
+Hit behind	Schlag hinten
+Grab	Greifen
+Throw	Werfen
+Block	Blocken
+Counter	Konter
+Weapons	Waffen
+Sword	Schwert
+Knife	Messer
+Axe	Axt
+Hammer	Hammer
+Spear	Speer
+Whip	Peitsche
+Bow	Bogen
+Shuriken	Shuriken
+Gun	Pistole
+Aim	Zielen
+Reload	Nachladen
+Bomb	Bombe
+Beam	Strahl
+Charge	Aufladen
+Body	Körper
+High jump	Hochsprung
+Roll	Rollen
+Crouch	Ducken
+Climb	Klettern
+Swim	Schwimmen
+Teleport	Teleport
+Talk and use	Reden und nutzen
+Talk	Reden
+Pick up	Nehmen
+Enter	Hinein
+Exit	Hinaus
+Unlock	Aufschließen
+Confirm	Bestätigen
+Map	Karte
+Bag	Rucksack
+Party	Gruppe
+Look~2	Ansehen
+Look up	Hochsehen
+Camera	Kamera
+Music~2	Musik
+Dig	Graben
+Build	Bauen
+Sleep	Schlafen
+Pet	Tier
+Magic and items	Magie und Dinge
+Fire	Feuer
+Ice	Eis
+Lightning	Blitz
+Water	Wasser
+Heal	Heilen
+Life	Leben
+Potion	Trank
+Coin	Münze
+Star	Stern
+Machines	Maschinen
+Accelerate	Gas geben
+Brake	Bremsen
+Nitro	Nitro
+Gear up	Hochschalten
+Gear down	Runterschalten
+Horn	Hupe
+Car	Auto
+Steering	Lenkrad
+Plane	Flugzeug
+Ball	Ball
+Pass	Pass
+Kick the ball	Schießen
+Tackle	Grätsche
+Racket	Schläger
+Arrows	Pfeile
+Turn left	Links drehen
+Turn right	Rechts drehen
+Drop	Fallen lassen

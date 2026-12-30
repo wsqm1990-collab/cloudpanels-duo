@@ -2995,3 +2995,106 @@ Comics: the page goes with your finger, glides when you let go, and always has i
 Drawing: with two fingers, the sheet comes near, moves and turns at once.	Disegno: con due dita il foglio si avvicina, si sposta e gira subito.
 PlayStation: the game has the whole tablet for itself, and the rest waits while you play.	PlayStation: il gioco ha tutto il tablet per sé, e il resto aspetta mentre giochi.
 Open the comics	Apri i fumetti
+What does {0} do?	Che cosa fa {0}?
+Choose its drawing. Then drag it to where you want it.	Scegli il suo disegno. Poi trascinalo dove vuoi.
+Mine	Miei
+Only the letter	Solo la lettera
+A drawing of mine	Un mio disegno
+Mine~2	Mio
+The paper around it is cut out, and it gets a white edge, as a sticker.	La carta intorno viene ritagliata e resta un bordo bianco, come una figurina.
+One that I made in Draw	Uno che ho fatto in Disegnare
+Delete this drawing?	Eliminare questo disegno?
+The buttons that have it go back to their letters.	I pulsanti che ce l’hanno tornano alla loro lettera.
+One moment…	Un momento…
+There is no drawing yet. Make one in Draw, with nothing around it, and come back.	Non c’è ancora nessun disegno. Fanne uno in Disegnare, senza niente intorno, e torna qui.
+Tap the one that goes on the button.	Tocca quello che va sul pulsante.
+This picture does not open.	Questa immagine non si apre.
+There is nothing in this picture to cut out.	In questa immagine non c’è niente da ritagliare.
+Name and color	Nome e colore
+Up to {0} letters	Fino a {0} lettere
+The color of the game	Il colore del gioco
+New button	Nuovo pulsante
+Only the places and the sizes	Solo i posti e le dimensioni
+Also the drawings that I chose	Anche i disegni che ho scelto
+Tap a button to choose its drawing	Tocca un pulsante per scegliere il disegno
+Change my controller	Cambia il mio controller
+Make my own controller	Crea il mio controller
+You choose the drawing, the place and the size of each button.	Scegli tu il disegno, il posto e la dimensione di ogni pulsante.
+Fighting	Lotta
+Punch	Pugno
+Kick	Calcio
+Uppercut	Montante
+Hit behind	Colpo dietro
+Grab	Afferra
+Throw	Lancia
+Block	Para
+Counter	Contrattacco
+Weapons	Armi
+Sword	Spada
+Knife	Coltello
+Axe	Ascia
+Hammer	Martello
+Spear	Lancia
+Whip	Frusta
+Bow	Arco
+Shuriken	Shuriken
+Gun	Pistola
+Aim	Mira
+Reload	Ricarica
+Bomb	Bomba
+Beam	Raggio
+Charge	Carica
+Body	Corpo
+High jump	Salto alto
+Roll	Rotola
+Crouch	Abbassati
+Climb	Scala
+Swim	Nuota
+Teleport	Teletrasporto
+Talk and use	Parla e usa
+Talk	Parla
+Pick up	Prendi
+Enter	Entra
+Exit	Esci
+Unlock	Sblocca
+Confirm	Conferma
+Map	Mappa
+Bag	Zaino
+Party	Gruppo
+Look~2	Guarda
+Look up	Guarda su
+Camera	Camera
+Music~2	Musica
+Dig	Scava
+Build	Costruisci
+Sleep	Dormi
+Pet	Animale
+Magic and items	Magia e oggetti
+Fire	Fuoco
+Ice	Ghiaccio
+Lightning	Fulmine
+Water	Acqua
+Heal	Cura
+Life	Vita
+Potion	Pozione
+Coin	Moneta
+Star	Stella
+Machines	Macchine
+Accelerate	Accelera
+Brake	Frena
+Nitro	Nitro
+Gear up	Marcia su
+Gear down	Marcia giù
+Horn	Clacson
+Car	Auto
+Steering	Volante
+Plane	Aereo
+Ball	Palla
+Pass	Passaggio
+Kick the ball	Tira
+Tackle	Tackle
+Racket	Racchetta
+Arrows	Frecce
+Turn left	Gira sinistra
+Turn right	Gira destra
+Drop	Lascia

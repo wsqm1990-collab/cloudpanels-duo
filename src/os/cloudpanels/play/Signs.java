@@ -22,12 +22,28 @@ final class Signs {
 
   private Signs() {}
 
+  /** Where the ones that he made are. */
+  private static java.io.File his;
+
   static void from(AssetManager a) {
     from = a;
   }
 
+  static void his(java.io.File folder) {
+    his = folder;
+  }
+
+  /** Where one of his is. */
+  static java.io.File file(java.io.File folder, String sign) {
+    return new java.io.File(folder, sign.substring(Dress.OWN.length()) + ".png");
+  }
+
   /** The painted one: a square, with nothing behind it. Null: there is only the plain one, that is drawn here. */
-  static Bitmap picture(String name) {
+  static synchronized Bitmap picture(String name) {
+    if (name.startsWith(Dress.OWN)) {
+      if (!painted.containsKey(name)) painted.put(name, his == null ? null : BitmapFactory.decodeFile(file(his, name).getPath()));
+      return painted.get(name);
+    }
     if (from == null || !ALL.containsKey(name)) return null;
     if (painted.containsKey(name)) return painted.get(name);
     Bitmap b = null;
@@ -151,16 +167,19 @@ final class Signs {
 
   /** The painted one, in the middle of x, y and as large as side. False: it was not painted. */
   static boolean paint(Canvas c, String name, float x, float y, float side, Paint p) {
-    Bitmap b = picture(name);
+    Bitmap b = sized(name, side);
     if (b == null) return false;
-    // Made smaller by halves: in one go, the thin lines would be lost between one dot and the next.
-    if (side < b.getWidth() * .56f) {
-      Bitmap h = halves.get(name);
-      if (h == null) halves.put(name, h = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true));
-      b = h;
-    }
     c.drawBitmap(b, null, new RectF(x - side / 2, y - side / 2, x + side / 2, y + side / 2), p);
     return true;
+  }
+
+  private static synchronized Bitmap sized(String name, float side) {
+    Bitmap b = picture(name);
+    // Made smaller by halves: in one go, the thin lines would be lost between one dot and the next.
+    if (b == null || side >= b.getWidth() * .56f) return b;
+    Bitmap h = halves.get(name);
+    if (h == null) halves.put(name, h = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true));
+    return h;
   }
 
   private static final Map<String, Bitmap> halves = new HashMap<>();
@@ -169,20 +188,32 @@ final class Signs {
     return ALL.containsKey(name);
   }
 
+  /** One of his that is not there any more. */
+  static synchronized void forget(String name) {
+    painted.remove(name);
+    halves.remove(name);
+  }
+
   /** Every name, in the order above. */
   static Set<String> names() {
     return Collections.unmodifiableSet(ALL.keySet());
   }
 
+  /** Null: there is none with this name. */
+  private static synchronized Path[] shapes(String name) {
+    Path[] two = made.get(name);
+    if (two != null) return two;
+    String[] d = ALL.get(name);
+    if (d == null) return null;
+    made.put(name, two = new Path[] {Ink.svg(d[0]), Ink.svg(d[1])});
+    two[0].setFillType(Path.FillType.EVEN_ODD);
+    return two;
+  }
+
   /** In the middle of x, y, as large as side. p: with the colour, and with the shadow if there is one. */
   static void draw(Canvas c, String name, float x, float y, float side, Paint p) {
-    Path[] two = made.get(name);
-    if (two == null) {
-      String[] d = ALL.get(name);
-      if (d == null) return;
-      made.put(name, two = new Path[] {Ink.svg(d[0]), Ink.svg(d[1])});
-      two[0].setFillType(Path.FillType.EVEN_ODD);
-    }
+    Path[] two = shapes(name);
+    if (two == null) return;
     float k = side / 48;
     c.save();
     c.translate(x - side / 2, y - side / 2);
