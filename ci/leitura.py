@@ -74,10 +74,7 @@ def passos(passo):
         toca('Cores', 40, exato=False, depois=3)
         if acha('Ler agora'):
             toca('Ler agora', depois=3)
-        for _ in range(4):  # Os guias da primeira leitura.
-            if not acha('Toque para começar'):
-                break
-            ponto(300, 960, 1.2)
+        ponto(300, 960, 1.2)  # O guia da primeira leitura.
         ruins, tempos = [], []
         for n in range(6):
             t, q = nitida(12)

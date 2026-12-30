@@ -16,13 +16,28 @@ def mede(nome, faz, espera_s=0.0):
     cabeca, *onde = m.group(1).split('|')
     n = {k: float(v) for k, v in (q.split('=') for q in cabeca.split(';'))}
     tabela.append((nome, n))
-    por = n['trabalho'] / max(1, n['com'])
-    print(f"      {nome}: {n['trabalho']:.0f} ms de trabalho em {n['com']:.0f} quadros ({por:.1f} cada), o pior com {n['pior']:.1f}; {n['lentos']:.0f} lentos", flush=True)
+    # Só a parte do app: o que o chip gráfico de mentira deste computador gasta fica de fora.
+    n['app'] = n['trabalho'] * n['vezes'] / max(1, n['vezes'] + n['chip'])
+    n['por'] = n['app'] / max(1, n['com'])
+    print(f"      {nome}: {n['app']:.0f} ms de trabalho do app em {n['com']:.0f} quadros ({n['por']:.1f} cada), o pior com {n['pior']:.1f}; {n['lentos']:.0f} lentos", flush=True)
     for o in onde[:12]:
         v, k = o.split(' ', 1)
         if int(v) * 100 >= 3 * n['vezes']:
             print(f"         {100 * int(v) / n['vezes']:3.0f}%  {k}", flush=True)
     return n
+
+
+def muitos(n=14):
+    """Uma galeria com alguns desenhos, e não só a raposa."""
+    d = f'/data/data/{PKG}/files/desenhos'
+    um = [x for x in sh(f'ls {d}').split() if x.endswith('.cpstudio')]
+    if not um or len(um) > n:
+        return
+    dono = [c for l in sh('ls -l /data/data').split('\n') if l.strip().endswith(PKG) for c in l.split() if re.match(r'u\d+_a\d+$', c)][0]
+    for i in range(n):
+        novo = f'{d}/ensaio-{i:02d}.cpstudio'
+        sh(f'cat {d}/{um[0]} > {novo}; chown {dono}:{dono} {novo}; chmod 600 {novo}')
+    sh(f'restorecon -R {d}')
 
 
 def rolar(vezes=4, y0=850, y1=300, ms=220):
@@ -51,32 +66,41 @@ def passos(passo):
 
     @passo('ritmo: o Início, e as portas de cada parte', 'ritmo')
     def _():
+        def porta(nome, espera_por=None):
+            """Do Início até a parte, como quem toca nela."""
+            fecha()
+            abre()
+            espera('Escrever')
+            mede(f'abrir: {nome}', lambda: toca(nome, depois=2.5))
+        muitos()
         fecha()
+        abre()
         mede('Início, parado', lambda: time.sleep(3))
-        mede('abrir os Ajustes rápidos', lambda: puxa(), .5)
+        tecla(82, .1)
+        time.sleep(1)
+        foto('ritmo-rapidos')
         tecla(4, .8)
-        mede('abrir a Leitura', lambda: biblioteca(), 1)
-        mede('Leitura: rolar a biblioteca', rolar())
+        porta('Ler')
+        mede('Ler: rolar a biblioteca', rolar())
         foto('ritmo-biblioteca')
-        fecha()
-        mede('abrir o Desenhar', lambda: toca('Desenhar', depois=2))
+        porta('Desenhar')
         mede('Desenhar: rolar a galeria', rolar())
         foto('ritmo-galeria')
-        fecha()
-        mede('abrir o Escrever', lambda: toca('Escrever', depois=2))
+        porta('Escrever')
         mede('Escrever: rolar', rolar())
         foto('ritmo-escrever')
-        fecha()
-        mede('abrir o Jogar', lambda: toca('Jogar', depois=2))
+        porta('Jogar')
+        if acha('Pular', exato=True):
+            toca('Pular', exato=True, depois=2)
         foto('ritmo-jogar')
         mede('Jogar: rolar a estante', rolar())
         foto('ritmo-jogar-rolado')
-        fecha()
         sem_queda()
 
     @passo('ritmo: a folha de desenho, com traço, pinça e giro', 'ritmo')
     def _():
         fecha()
+        abre()
         toca('Desenhar', depois=2)
         if acha('Galeria', exato=True):
             toca('Galeria', exato=True)
@@ -102,4 +126,4 @@ def passos(passo):
         time.sleep(1.5)
         mede('Leitura: rolar todas as histórias', rolar())
         foto('ritmo-historias')
-        return ' · '.join(f"{nome}: {n['trabalho'] / max(1, n['com']):.1f}" for nome, n in tabela)
+        return ' · '.join(f"{nome}: {n['por']:.1f}" for nome, n in tabela)

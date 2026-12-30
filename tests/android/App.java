@@ -306,7 +306,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     private final java.util.List<float[]> frames = new java.util.ArrayList<>();
     private volatile boolean on = true;
     private long cpu, at;
-    private int seen, idle;
+    private int seen, idle, chip;
 
     void begin() {
       cpu = android.os.Debug.threadCpuTimeNanos();
@@ -339,6 +339,11 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
         for (StackTraceElement e : s)
           if (e.getClassName().startsWith("os.cloudpanels.") && !e.getClassName().contains("App$Work") && n++ < 3) k.append(n > 1 ? " < " : "").append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
         String top = s[0].getClassName().replaceAll(".*\\.", "") + "." + s[0].getMethodName();
+        // O chip gráfico deste computador é de mentira, e o tempo dele não diz nada do tablet.
+        if (s[0].getClassName().startsWith("com.google.android.gles_jni") || s[0].getClassName().endsWith(".GLES20Canvas") && s[0].getMethodName().matches("nFinish|nDrawDisplayList|nPrepare.*|nFlush.*|nCallDrawGL.*|nInvokeFunctors|nBuildTextureLayers|nInit.*")) {
+          chip++;
+          continue;
+        }
         String key = n == 0 ? "android: " + (s.length > 1 ? s[1].getClassName().replaceAll(".*\\.", "") + "." + s[1].getMethodName() + " > " : "") + top : k + (s[0].getClassName().startsWith("os.cloudpanels.") ? "" : " > " + top);
         Integer c = where.get(key);
         where.put(key, c == null ? 1 : c + 1);
@@ -358,7 +363,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       java.util.List<String> keys = new java.util.ArrayList<>(where.keySet());
       java.util.Collections.sort(keys, (x, y) -> where.get(y) - where.get(x));
       StringBuilder s = new StringBuilder();
-      s.append(String.format(java.util.Locale.ROOT, "quadros=%d;trabalho=%.0f;com=%d;pior=%.1f;lentos=%d;vezes=%d", frames.size(), all, busy, worst, slow, Math.max(1, seen - idle)));
+      s.append(String.format(java.util.Locale.ROOT, "quadros=%d;trabalho=%.0f;com=%d;pior=%.1f;lentos=%d;vezes=%d;chip=%d", frames.size(), all, busy, worst, slow, Math.max(1, seen - idle - chip), chip));
       for (int i = 0; i < Math.min(16, keys.size()); i++) s.append("|").append(where.get(keys.get(i))).append(' ').append(keys.get(i));
       return s.toString().replace('"', '\'');
     }

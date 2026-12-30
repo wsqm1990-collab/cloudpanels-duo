@@ -1,6 +1,7 @@
 """Uma conta do MEGA com milhares de HQs, como as de verdade: a tela não pode parar de responder."""
 from mao import *
 from conta import SENHA, biblioteca, sem_queda
+import ritmo
 
 QUANTAS = int(os.environ.get('PESO', '4000'))
 lido = [0]
@@ -103,6 +104,8 @@ def passos(passo):
         olha('voltar à Biblioteca', lambda: toca('Biblioteca', 40, exato=True), 'Todas as histórias')
         olha('Todas as histórias', lambda: toca('Todas as histórias   ', 40), 'Em andamento', 120)
         foto('peso-todas')
+        ritmo.mede('Todas as histórias: rolar', ritmo.rolar())
+        foto('peso-rolado')
         olha('rolar', lambda: [sh('input swipe 300 850 300 150 200') for _ in range(4)])
         ao_topo('Todas as séries')
         olha('abrir a lista de séries', lambda: toca('Todas as séries', 40), 'Akira')

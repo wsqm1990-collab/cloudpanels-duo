@@ -137,22 +137,26 @@ def passos(passo):
         def dois(a, b, dura):
             """Dois dedos por estes caminhos: quando a folha começa a ir com eles, e quanto anda atrás."""
             antes = folha()
-            mexe((0, dura, POLEGAR, a), (20, dura, DEDO, b))
+            mexe((0, dura, POLEGAR, a), (28, dura, DEDO, b))
             r = rastro()
-            x0, y0 = a(0)
-            x1, y1 = b(0)
-            abre0, vira0 = math.hypot(x1 - x0, y1 - y0), math.atan2(y1 - y0, x1 - x0)
+
+            def entre(t):
+                (ax, ay), (bx, by) = a(max(0, min(t, dura))), b(max(0, min(t, dura) - 28))
+                return math.hypot(bx - ax, by - ay), math.degrees(math.atan2(by - ay, bx - ax))
+            # A conta começa quando os dois estão na folha.
+            abre0, vira0 = entre(28)
 
             def onde(t):
-                (ax, ay), (bx, by) = a(max(0, min(t, dura))), b(max(0, min(t, dura) - 20))
-                return math.hypot(bx - ax, by - ay) / abre0 * antes['zoom'], math.degrees(math.atan2(by - ay, bx - ax) - vira0)
+                abre, vira = entre(max(28, t))
+                return abre / abre0 * antes['zoom'], (vira - vira0 + 180) % 360 - 180
             return antes, r, onde
         # A pinça, sem pausa nenhuma antes.
         antes, r, onde = dois(vai(260, 560, -170, 40), vai(340, 540, 200, -50), 640)
         d, fora, parou = atraso(r, 'zoom', lambda t: onde(t)[0], 130, 620)
         cedo = [t for t, v in r if abs(v['zoom'] / antes['zoom'] - 1) > .02]
-        assert d < 45 and fora < .12 and cedo and cedo[0] < 150, f'pinça: {d} ms atrás, a {fora:.2f} do caminho, começou em {cedo[:1]}'
-        fala.append(f'pinça: começou em {cedo[0]} ms, {d} ms atrás dos dedos')
+        n = len([1 for t, v in r if 130 <= t <= 620])
+        assert d < 45 and fora < .12 and cedo and cedo[0] < 150, f'pinça: {d} ms atrás, a {fora:.2f} do caminho, começou em {cedo[:1]}, {n} quadros, parada até {parou} ms'
+        fala.append(f'pinça: começou em {cedo[0]} ms, {d} ms atrás dos dedos, {n} quadros em meio segundo')
         mexe((0, 190, DEDO, vai(130, 620, 900, -80, 20)), (20, 200, DEDO, vai(470, 580, -900, 80, 10)))
         time.sleep(.6)
 
@@ -161,7 +165,7 @@ def passos(passo):
         antes, r, onde = dois(roda(180, 60, 640), roda(0, 60, 640), 640)
         d, fora, parou = atraso(r, 'turn', lambda t: onde(t)[1], 250, 620)
         cedo = [t for t, v in r if abs(v['turn'] - antes['turn']) > .5]
-        assert d < 60 and fora < 3 and cedo and cedo[0] < 200, f'giro: {d} ms atrás, a {fora:.1f}° do caminho, começou em {cedo[:1]}'
+        assert d < 45 and fora < 3 and cedo and cedo[0] < 200, f'giro: {d} ms atrás, a {fora:.1f}° do caminho, começou em {cedo[:1]}, parada até {parou} ms'
         fala.append(f'giro: começou em {cedo[0]} ms, {d} ms atrás dos dedos')
         mexe((0, 190, DEDO, vai(130, 620, 900, -80, 20)), (20, 200, DEDO, vai(470, 580, -900, 80, 10)))
         time.sleep(.6)
