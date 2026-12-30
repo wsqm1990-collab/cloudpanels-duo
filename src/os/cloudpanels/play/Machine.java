@@ -221,6 +221,18 @@ public enum Machine {
     }
   }
 
+  /** How many processors there are, also the ones that sleep. */
+  static int hands() {
+    int n = Runtime.getRuntime().availableProcessors();
+    try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader("/sys/devices/system/cpu/present"))) {
+      String s = in.readLine(); // "0-1"
+      if (s != null) n = Math.max(n, 1 + Integer.parseInt(s.trim().replaceAll(".*[-,]", "")));
+    } catch (java.io.IOException | NumberFormatException unknown) {
+      // Then only the ones that it told.
+    }
+    return n;
+  }
+
   /** What the engine is told, for this console to be at its best on this tablet. */
   void prepare(Map<String, String> o) {
     switch (this) {
@@ -248,8 +260,11 @@ public enum Machine {
         o.put("pcsx_rearmed_frameskip_type", "auto");
         o.put("pcsx_rearmed_memcard2", "none");
         o.put("pcsx_rearmed_analog_combo", "disabled"); // L1 and R1 with SELECT are of the game.
-        // The sound is worked out by the other processor, when there is one.
-        o.put("pcsx_rearmed_spu_thread", Runtime.getRuntime().availableProcessors() > 1 ? "enabled" : "disabled");
+        // The picture, the sound and the translation of the program go to the other processor. The engine only counts the ones that are awake
+        // as it begins, and one of the two of this tablet may be asleep just then: the whole game would be made by the other alone.
+        for (String part : new String[] {"gpu_thread_rendering", "drc_thread", "spu_thread"}) o.put("pcsx_rearmed_" + part, hands() > 1 ? "enabled" : "disabled");
+        // What comes next in the disc, almost half a second of it: the card stops for a while now and then.
+        o.put("pcsx_rearmed_cd_readahead", "64");
         if (System.getProperty("os.arch", "").matches("i.86|x86.*")) o.put("pcsx_rearmed_drc", "disabled");
         break;
       default:

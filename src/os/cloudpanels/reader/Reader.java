@@ -93,6 +93,14 @@ final class Reader implements Pages.Screen {
     FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
     low.setMargins(dp(20), 0, dp(20), dp(26));
     frame.addView(banner, low);
+    frame.setOnHierarchyChangeListener(
+        new ViewGroup.OnHierarchyChangeListener() {
+          public void onChildViewAdded(View in, View v) {
+            warm(v);
+          }
+
+          public void onChildViewRemoved(View in, View v) {}
+        });
     chrome();
     appearance();
   }
@@ -279,6 +287,7 @@ final class Reader implements Pages.Screen {
     pages.pairs(side(), rtl());
     if (book.remote != null) book.monitor = percent -> a.main(() -> whole(percent));
     pages.start();
+    paper.mosaic.start();
     ask(page, panel, 0);
   }
 
@@ -371,8 +380,8 @@ final class Reader implements Pages.Screen {
     eyes.shutdownNow();
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if (pages != null) pages.stop();
+    paper.mosaic.stop();
     paper.leaf = paper.other = null;
-    paper.patch = null;
     paper.balloon = null;
   }
 
@@ -499,7 +508,6 @@ final class Reader implements Pages.Screen {
     ready = true;
     total = Math.max(total, page + leaf.span);
     paper.leaf = leaf;
-    paper.patch = null;
     loading.setVisibility(View.GONE);
     boxes = !guided ? new ArrayList<RectF>() : leaf.boxes != null ? leaf.boxes : Panels.detect(leaf.pic, rtl());
     which = !guided || boxes.isEmpty() || panel < 0 ? -1 : Math.min(panel, boxes.size() - 1);
@@ -1098,18 +1106,39 @@ final class Reader implements Pages.Screen {
 
   void appearance() {
     int bg = p.getInt("bg", 0);
-    frame.setBackgroundColor(new int[] {Color.BLACK, 0xfffaf7ed, 0xffe6d1ac}[bg]);
     float bright = p.getInt("brightness", 100) / 100f, contrast = p.getInt("contrast", 100) / 100f;
     float scale = bright * contrast, offset = 128 * (1 - contrast) * bright;
-    paper.ink.setColorFilter(
-        scale == 1 && offset == 0
+    // The warm light goes in the same way: passing the whole screen through a filter would be to paint everything twice.
+    float[] warm = Light.tint(a);
+    float g = warm == null ? 1 : warm[1], b = warm == null ? 1 : warm[2];
+    ColorFilter all =
+        scale == 1 && offset == 0 && warm == null
             ? null
             : new ColorMatrixColorFilter(
                 new float[] {
-                  scale, 0, 0, 0, offset, 0, scale, 0, 0, offset, 0, 0, scale, 0, offset, 0, 0, 0,
+                  scale, 0, 0, 0, offset, 0, scale * g, 0, 0, offset * g, 0, 0, scale * b, 0, offset * b, 0, 0, 0,
                   1, 0
-                }));
+                });
+    paper.ink.setColorFilter(all);
+    paper.exact.setColorFilter(all);
+    paper.veil.setColorFilter(warm == null ? null : Light.filter(warm));
+    int back = new int[] {Color.BLACK, 0xfffaf7ed, 0xffe6d1ac}[bg];
+    frame.setBackgroundColor(Color.rgb(Color.red(back), Math.round(Color.green(back) * g), Math.round(Color.blue(back) * b)));
     paper.invalidate();
+    for (int i = 0; i < frame.getChildCount(); i++) warm(frame.getChildAt(i));
+  }
+
+  /** What is over the page is small, and hardly ever changes: it may go through a filter of its own. */
+  private void warm(View v) {
+    if (v == paper) return;
+    float[] warm = Light.tint(a);
+    if (warm == null) {
+      if (v.getLayerType() != View.LAYER_TYPE_NONE) v.setLayerType(View.LAYER_TYPE_NONE, null);
+      return;
+    }
+    Paint ink = new Paint();
+    ink.setColorFilter(Light.filter(warm));
+    v.setLayerType(View.LAYER_TYPE_HARDWARE, ink);
   }
 
   boolean key(int k, int repeats) {
@@ -1142,28 +1171,57 @@ final class Reader implements Pages.Screen {
   private static final RectF WHOLE = new RectF(0, 0, 1, 1);
 
   /** The page itself: where it is, how near, and how it goes from one to the next. */
-  final class Paper extends View {
-    final Paint ink = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+  final class Paper extends View implements Mosaic.Screen {
+    /** exact: for what is already at the size of the screen. */
+    final Paint ink = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG), exact = new Paint();
     Pages.Leaf leaf, other; // other: the one coming in.
-    float z = 1, cx, cy, slide, downX, downY, oldX, oldY, base = 1;
-    boolean pinching, moved, multi, touched;
+    /** What makes the letters sharp, at any size. */
+    final Mosaic mosaic = new Mosaic(this);
+    float z = 1, cx, cy, slide, base = 1;
     final GestureDetector gestures;
-    final ScaleGestureDetector scale;
-    private final RectF pageRect = new RectF(), sideRect = new RectF(), focus = new RectF();
+    private final RectF pageRect = new RectF(), sideRect = new RectF();
+
+    // The fingers: where the one came down, the middle of all of them now, and how far they are from it.
+    private float downX, downY, gx, gy, gap;
+    /** pinching: two fingers are changing the size. moved: it is not a touch any more. multi: there were two or more. caught: it held a page that was still going. */
+    private boolean pinching, moved, multi, touched, caught;
+    /** Which way one finger goes, for as long as it is down. */
+    private static final int ACROSS = 1, ALONG = 2;
+    private int way;
+    /** The page was already at its beginning, or at its end, when the finger came down. */
+    private boolean first, last;
+    private VelocityTracker speed;
+    /** The page goes on by itself after the finger let go of it. */
+    private final OverScroller glide = new OverScroller(a);
+    private boolean rolling;
+    private long woke;
 
     // A movement under way: the page sliding, or going from one panel to another.
     private long since;
     private int length;
     private float slideFrom, slideTo;
+    /** The next page comes from below or from above, and not from the side; and it is still to come. */
+    private boolean upright, pulled;
     /** The next page comes through this one instead of pushing it. */
     private boolean fade;
     private float eased;
     // Two fingers that only touch.
     private boolean two;
     private long twoAt;
-    private final float[] twoXY = new float[4];
+    private final float[] twoXY = new float[4], twoView = new float[3];
     private float[] viewFrom, viewTo;
     private Runnable after;
+
+    // To where the page goes, for who makes it sharp: in points a second.
+    private float vx, vy, seenX, seenY;
+    private long seen;
+    /** The two fingers stopped for a moment: what they are looking at is worth making sharp. */
+    private boolean paused;
+    private final Runnable pause =
+        () -> {
+          paused = true;
+          invalidate();
+        };
 
     /** The line being read out loud: where it is on the page. */
     PointF mark;
@@ -1176,36 +1234,11 @@ final class Reader implements Pages.Screen {
     /** The part of the page that counts: all of it, or without its margins. */
     private RectF cut = new RectF(0, 0, 1, 1);
 
-    // Part of the page by its full size, when seen from near.
-    Bitmap patch;
-    private final RectF patchAt = new RectF();
-    private final Runnable sharpen = this::sharpen;
-
     Paper() {
       super(a);
       setClickable(true);
       setContentDescription(T.s("Comic page~2"));
-      scale =
-          new ScaleGestureDetector(
-              a,
-              new ScaleGestureDetector.SimpleOnScaleGestureListener() {
-                public boolean onScaleBegin(ScaleGestureDetector s) {
-                  hurry();
-                  pinching = true;
-                  multi = true;
-                  slide = 0;
-                  return true;
-                }
-
-                public boolean onScale(ScaleGestureDetector s) {
-                  zoom(s.getScaleFactor(), s.getFocusX(), s.getFocusY());
-                  return true;
-                }
-
-                public void onScaleEnd(ScaleGestureDetector s) {
-                  pinching = false;
-                }
-              });
+      glide.setFriction(ViewConfiguration.getScrollFriction() * .75f);
       gestures =
           new GestureDetector(
               a,
@@ -1215,20 +1248,20 @@ final class Reader implements Pages.Screen {
                 }
 
                 public void onLongPress(MotionEvent e) {
-                  if (stopped || multi || moved || !ready) return;
+                  if (stopped || multi || moved || caught || !ready) return;
                   if (pop(e.getX(), e.getY())) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 }
 
                 public boolean onSingleTapUp(MotionEvent e) {
                   // The sides turn at once. Only the middle waits to see if it is a double tap.
-                  if (stopped || multi || moved || touched || z > base * 1.03f) return true;
+                  if (stopped || multi || moved || touched || caught || z > base * 1.03f) return true;
                   int side = side(e);
                   if (side != 0) step(side);
                   return true;
                 }
 
                 public boolean onSingleTapConfirmed(MotionEvent e) {
-                  if (stopped || multi || moved || touched) return true;
+                  if (stopped || multi || moved || touched || caught) return true;
                   int side = side(e);
                   if (side == 0) {
                     if (balloon != null) shut();
@@ -1241,11 +1274,15 @@ final class Reader implements Pages.Screen {
                 public boolean onDoubleTap(MotionEvent e) {
                   if (leaf == null || touched) return false;
                   if (z > base * 1.03f) back();
-                  else if (side(e) == 0) zoom(2.1f, e.getX(), e.getY());
+                  else if (side(e) == 0) near(2.1f, e.getX(), e.getY());
                   else return onSingleTapUp(e); // Two quick turns.
                   return true;
                 }
               });
+    }
+
+    public void fresh() {
+      postInvalidateOnAnimation();
     }
 
     /** -1, 1: a side of the screen that turns the page. 0: the middle. */
@@ -1297,7 +1334,6 @@ final class Reader implements Pages.Screen {
       cx = v[1];
       cy = v[2];
       slide = 0;
-      patch = null;
       invalidate();
     }
 
@@ -1307,7 +1343,9 @@ final class Reader implements Pages.Screen {
       after = null;
       viewFrom = viewTo = null;
       other = null;
-      fade = false;
+      fade = upright = false;
+      rolling = false;
+      glide.abortAnimation();
     }
 
     private int at(int ms) {
@@ -1316,6 +1354,8 @@ final class Reader implements Pages.Screen {
 
     /** Whatever is on its way arrives now. */
     void hurry() {
+      rolling = false;
+      glide.abortAnimation();
       Runnable r = after;
       if (r == null) return;
       if (viewTo != null) view(viewTo);
@@ -1334,7 +1374,10 @@ final class Reader implements Pages.Screen {
 
     /** The next page pushes this one out. way 1: forward. */
     void bring(Pages.Leaf next, int way, Runnable then) {
+      boolean up = upright || pulled; // It was the finger that pulled it from below.
+      float from = up == upright ? slide : 0;
       hurry();
+      pulled = false;
       if (motion() == 1) {
         slide = slideFrom = slideTo = 0;
         other = next;
@@ -1343,13 +1386,15 @@ final class Reader implements Pages.Screen {
         go(at(230), then);
         return;
       }
-      int sign = way * (rtl() ? -1 : 1);
+      upright = up;
+      slide = from;
+      int sign = up ? way : way * (rtl() ? -1 : 1), whole = Math.max(1, up ? getHeight() : getWidth());
       if (slide != 0 && slide * sign > 0) slide = 0;
       slideFrom = slide;
-      slideTo = -sign * getWidth();
+      slideTo = -sign * whole;
       other = next;
       // A page already halfway in has less to go.
-      go(at((int) (90 + 110 * Math.abs(slideTo - slideFrom) / Math.max(1, getWidth()))), then);
+      go(at((int) (90 + 110 * Math.abs(slideTo - slideFrom) / whole)), then);
     }
 
     /** From the panel on the screen to the one wanted now. */
@@ -1361,7 +1406,6 @@ final class Reader implements Pages.Screen {
         return;
       }
       slide = 0;
-      patch = null;
       balloon = null;
       float[] to = place(leaf.pic, which, false);
       viewFrom = new float[] {z, cx, cy};
@@ -1396,21 +1440,46 @@ final class Reader implements Pages.Screen {
       return t < 1;
     }
 
+    /** The nearest that it comes. */
+    private float most() {
+      return Math.max(base * 5, 4);
+    }
+
+    /** As near as f times what it is now, around this place, at once. */
     void zoom(float f, float x, float y) {
       if (leaf == null || base <= 0) return;
       hurry();
-      float next = Math.min(Math.max(base * 5, 4), Math.max(base, z * f));
-      if (next <= base + .00001f) {
-        reset(false);
+      size(z * f, x, y);
+      slide = 0;
+      invalidate();
+    }
+
+    private void size(float next, float x, float y) {
+      next = Math.min(most(), Math.max(base, next));
+      if (next <= base * 1.0001f && guided) {
+        view(place(leaf.pic, which, false));
         return;
       }
       cx = x + (cx - x) * next / z;
       cy = y + (cy - y) * next / z;
       z = next;
-      slide = 0;
       clamp();
-      invalidate();
-      calm();
+    }
+
+    /** The same, but one sees it coming. */
+    private void near(float f, float x, float y) {
+      hurry();
+      if (motion() == 2) {
+        zoom(f, x, y);
+        return;
+      }
+      float[] from = {z, cx, cy};
+      size(z * f, x, y);
+      viewTo = new float[] {z, cx, cy};
+      viewFrom = from;
+      view(from);
+      slide = slideFrom = slideTo = 0;
+      go(at(170), () -> {});
     }
 
     void clamp() {
@@ -1421,6 +1490,11 @@ final class Reader implements Pages.Screen {
     private float clamp(float c, float size, float from, float to, float room) {
       if (size * (to - from) <= room) return room / 2 + (.5f - (from + to) / 2) * size;
       return Math.max(room - (to - .5f) * size, Math.min((.5f - from) * size, c));
+    }
+
+    /** Whether the page, or what counts of it, is taller than the screen. */
+    private boolean tall() {
+      return leaf.pic.getHeight() * cut.height() * z > getHeight() + 1;
     }
 
     // ---- Balloons --------------------------------------------------------------------
@@ -1472,15 +1546,14 @@ final class Reader implements Pages.Screen {
       popped = SystemClock.uptimeMillis();
       leaving = false;
       invalidate();
-      // The same balloon by the full size of the page, when it is here.
-      final int n = page;
-      Rect r = new Rect((int) (b.at.left * 10000), (int) (b.at.top * 10000), (int) Math.ceil(b.at.right * 10000), (int) Math.ceil(b.at.bottom * 10000));
-      pages.sharpen(
-          n,
-          r,
+      // The same balloon by the full size of the page.
+      final Pages.Leaf on = leaf;
+      mosaic.cut(
+          on,
+          new RectF(b.at),
           wide,
           s -> {
-            if (stopped || page != n || balloon != b || s == null) return;
+            if (stopped || leaf != on || balloon != b || s == null) return;
             b.fill(s, new Rect(0, 0, s.getWidth(), s.getHeight()), wide);
             invalidate();
           });
@@ -1494,7 +1567,7 @@ final class Reader implements Pages.Screen {
       invalidate();
     }
 
-    private final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
     private void balloon(Canvas c) {
       float t = Math.min(1, (SystemClock.uptimeMillis() - popped) / 170f), e = 1 - (1 - t) * (1 - t) * (1 - t);
@@ -1514,55 +1587,44 @@ final class Reader implements Pages.Screen {
       }
     }
 
-    // ---- Small letters -------------------------------------------------------------
-
-    /** Once it stops moving, the part being looked at is read again by its full size. */
-    private void calm() {
-      removeCallbacks(sharpen);
-      postDelayed(sharpen, 260);
-    }
-
-    private void sharpen() {
-      if (stopped || leaf == null || pinching || after != null || z < 1.02f || waiting >= 0) return;
-      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z, x = cx - w / 2, y = cy - h / 2;
-      float mx = getWidth() * .2f, my = getHeight() * .2f; // Some more around it, to drag a little.
-      final RectF part =
-          new RectF(
-              Math.max(0, (-x - mx) / w),
-              Math.max(0, (-y - my) / h),
-              Math.min(1, (getWidth() - x + mx) / w),
-              Math.min(1, (getHeight() - y + my) / h));
-      if (part.width() <= 0 || part.height() <= 0) return;
-      final int n = page;
-      Rect r =
-          new Rect(
-              (int) (part.left * 10000),
-              (int) (part.top * 10000),
-              (int) Math.ceil(part.right * 10000),
-              (int) Math.ceil(part.bottom * 10000));
-      pages.sharpen(
-          n,
-          r,
-          (int) (w * part.width()),
-          b -> {
-            if (stopped || page != n || leaf == null) return;
-            patch = b;
-            patchAt.set(r.left / 10000f, r.top / 10000f, r.right / 10000f, r.bottom / 10000f);
-            invalidate();
-          });
-    }
-
     // ---- Drawing ---------------------------------------------------------------
+
+    /** How fast the page goes over the screen, or the screen over the page. */
+    private void pace() {
+      long now = SystemClock.uptimeMillis(), ms = now - seen;
+      if (ms <= 0) return;
+      if (ms > 100) vx = vy = 0;
+      else {
+        vx += ((seenX - cx) * 1000 / ms - vx) * .5f;
+        vy += ((seenY - cy) * 1000 / ms - vy) * .5f;
+      }
+      seenX = cx;
+      seenY = cy;
+      seen = now;
+    }
 
     protected void onDraw(Canvas c) {
       if (leaf == null || leaf.pic.isRecycled()) return;
       boolean more = after != null && advance();
+      if (rolling && after == null) {
+        if (glide.computeScrollOffset()) {
+          cx = glide.getCurrX();
+          cy = glide.getCurrY();
+          clamp();
+          more = true;
+        } else rolling = false;
+      }
+      pace();
       float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
-      pageRect.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
-      if (Math.abs(slide) < getWidth()) {
+      int wide = getWidth(), high = getHeight();
+      // On whole points of the screen: it is there that what is sharp looks sharp.
+      float left = Math.round(cx - w / 2), top = Math.round(cy - h / 2);
+      pageRect.set(left, top, left + w, top + h);
+      if (Math.abs(slide) < (upright ? high : wide)) {
         c.save();
-        c.translate(slide, 0);
-        c.clipRect(0, 0, getWidth(), getHeight());
+        c.translate(upright ? 0 : Math.round(slide), upright ? Math.round(slide) : 0);
+        c.clipRect(0, 0, wide, high);
+        float x0 = 0, y0 = 0, x1 = wide, y1 = high;
         if (guided && which >= 0 && which < boxes.size() && z <= base * 1.001f && viewTo == null) {
           RectF box = boxes.get(which);
           if (p.getBoolean("dim", false)) {
@@ -1570,21 +1632,15 @@ final class Reader implements Pages.Screen {
             c.drawBitmap(leaf.pic, null, pageRect, ink);
             ink.setAlpha(255);
           }
-          c.clipRect(
-              pageRect.left + w * box.left,
-              pageRect.top + h * box.top,
-              pageRect.left + w * box.right,
-              pageRect.top + h * box.bottom);
+          x0 = Math.max(0, left + w * box.left);
+          y0 = Math.max(0, top + h * box.top);
+          x1 = Math.min(wide, left + w * box.right);
+          y1 = Math.min(high, top + h * box.bottom);
+          c.clipRect(x0, y0, x1, y1);
         }
-        c.drawBitmap(leaf.pic, null, pageRect, ink);
-        if (patch != null && z > 1) {
-          focus.set(
-              pageRect.left + w * patchAt.left,
-              pageRect.top + h * patchAt.top,
-              pageRect.left + w * patchAt.right,
-              pageRect.top + h * patchAt.bottom);
-          c.drawBitmap(patch, null, focus, ink);
-        }
+        mosaic.look(leaf, w, h, (int) (x0 - left), (int) (y0 - top), (int) Math.ceil(x1 - left), (int) Math.ceil(y1 - top), vx, vy, viewTo == null && (!pinching || paused));
+        if (!mosaic.whole(leaf, w)) c.drawBitmap(leaf.pic, null, pageRect, ink);
+        mosaic.draw(c, leaf, left, top, w, exact, ink);
         c.restore();
       }
       if (fade && other != null && !other.pic.isRecycled()) {
@@ -1598,15 +1654,15 @@ final class Reader implements Pages.Screen {
         ink.setAlpha(255);
       }
       if (slide != 0 && !guided) {
-        int way = (slide < 0 ? 1 : -1) * (rtl() ? -1 : 1);
-        Pages.Leaf side = other != null ? other : way > 0 ? pages.at(page + span(), 1) : pages.at(page - 1, -1);
+        int way = (slide < 0 ? 1 : -1) * (!upright && rtl() ? -1 : 1);
+        Pages.Leaf side = other != null ? other : beside(way);
         if (side != null && !side.pic.isRecycled()) {
           float[] v = place(side.pic, -1, way < 0);
           float sw = side.pic.getWidth() * v[0] / 2, sh = side.pic.getHeight() * v[0] / 2;
-          float x = slide + (slide < 0 ? getWidth() : -getWidth());
-          sideRect.set(x + v[1] - sw, v[2] - sh, x + v[1] + sw, v[2] + sh);
+          float x = upright ? 0 : slide + (slide < 0 ? wide : -wide), y = !upright ? 0 : slide + (slide < 0 ? high : -high);
+          sideRect.set(x + v[1] - sw, y + v[2] - sh, x + v[1] + sw, y + v[2] + sh);
           c.save();
-          c.clipRect(x, 0, x + getWidth(), getHeight());
+          c.clipRect(x, y, x + wide, y + high);
           c.drawBitmap(side.pic, null, sideRect, ink);
           c.restore();
         }
@@ -1633,8 +1689,9 @@ final class Reader implements Pages.Screen {
       }
     }
 
-    private int frameColor() {
-      return new int[] {Color.BLACK, 0xfffaf7ed, 0xffe6d1ac}[Math.max(0, Math.min(2, p.getInt("bg", 0)))];
+    /** The page that comes after this one, or before. Null: it is not here yet, or there is none. */
+    private Pages.Leaf beside(int way) {
+      return way > 0 ? pages.at(page + span(), 1) : pages.at(page - 1, -1);
     }
 
     // ---- Touch -------------------------------------------------------------------
@@ -1645,86 +1702,242 @@ final class Reader implements Pages.Screen {
       if (act == MotionEvent.ACTION_POINTER_DOWN) {
         two = n == 2 && e.getEventTime() - e.getDownTime() < 180;
         twoAt = e.getEventTime();
-        if (two) for (int i = 0; i < 2; i++) {
-          twoXY[i * 2] = e.getX(i);
-          twoXY[i * 2 + 1] = e.getY(i);
+        if (two) {
+          for (int i = 0; i < 2; i++) {
+            twoXY[i * 2] = e.getX(i);
+            twoXY[i * 2 + 1] = e.getY(i);
+          }
+          twoView[0] = z;
+          twoView[1] = cx;
+          twoView[2] = cy;
         }
       } else if (two && act == MotionEvent.ACTION_MOVE && n == 2) {
         for (int i = 0; i < 2; i++) two &= Math.abs(e.getX(i) - twoXY[i * 2]) < dp(14) && Math.abs(e.getY(i) - twoXY[i * 2 + 1]) < dp(14);
       } else if (two && act == MotionEvent.ACTION_POINTER_UP) {
         two = false;
-        return e.getEventTime() - twoAt < 280;
+        if (e.getEventTime() - twoAt >= 280) return false;
+        view(twoView); // They moved it a little, without wanting to.
+        invalidate();
+        return true;
       }
       return false;
     }
 
     public boolean onTouchEvent(MotionEvent e) {
-      wake();
       int act = e.getActionMasked();
+      if (act == MotionEvent.ACTION_DOWN || e.getEventTime() - woke > 2000) {
+        woke = e.getEventTime();
+        wake();
+      }
       if (act == MotionEvent.ACTION_DOWN) {
         // With a balloon out, any touch only puts it back; unless one goes from balloon to balloon.
         touched = balloon != null && steps() == 0;
         if (touched) shut();
         two = false;
+        caught = rolling;
         hurry();
-        downX = oldX = e.getX();
-        downY = oldY = e.getY();
-        moved = false;
-        multi = false;
+        downX = e.getX();
+        downY = e.getY();
+        moved = multi = pinching = upright = pulled = false;
+        way = 0;
         slide = 0;
-        banner.setVisibility(View.GONE);
+        if (leaf != null && leaf.pic != null) {
+          float h = leaf.pic.getHeight() * z;
+          first = cy >= (.5f - cut.top) * h - 2;
+          last = cy <= getHeight() - (cut.bottom - .5f) * h + 2;
+        }
+        if (speed == null) speed = VelocityTracker.obtain();
+        speed.clear();
+        if (banner.getVisibility() != View.GONE) banner.setVisibility(View.GONE);
       }
       if (touched) return true;
+      Calm.moving();
+      if (speed != null) speed.addMovement(e);
       if (e.getPointerCount() > 1) multi = true;
       if (p.getBoolean("rapido", false) && pair(e)) {
+        pinching = false;
         quick();
         return true;
       }
-      scale.onTouchEvent(e);
       gestures.onTouchEvent(e);
-      if (multi || pinching || leaf == null || !ready || waiting >= 0 || after != null) {
-        if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) calm();
-        return true;
-      }
-      float x = e.getX(), y = e.getY(), dx = x - downX, dy = y - downY;
-      boolean pan = z > base * 1.02f, turns = p.getInt("turn", 0) != 2;
-      if (act == MotionEvent.ACTION_MOVE) {
-        if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) < dp(7)) return true;
-        moved = true;
-        if (balloon != null) shut();
-        boolean large = leaf.pic.getHeight() * cut.height() * z > getHeight() + 1 || leaf.pic.getWidth() * cut.width() * z > getWidth() + 1;
-        if (pan || !guided && large) {
-          float before = cx;
-          cx += x - oldX;
-          cy += y - oldY;
-          clamp();
-          if (!pan && Math.abs(dx) > Math.abs(dy) && turns) slide += x - oldX - (cx - before);
-        } else if (Math.abs(dx) > Math.abs(dy) && turns) slide = guided ? dx * .3f : dx;
-        oldX = x;
-        oldY = y;
-        invalidate();
-      }
+      follow(e);
       if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-        float amount = guided ? dx : slide;
-        if (!moved && Math.abs(dx) > dp(12) && !pan) amount = dx;
-        int firm = Math.max(1, Math.min(5, p.getInt("peso", 2)));
-        boolean turn =
-            act == MotionEvent.ACTION_UP
-                && !pan
-                && Math.abs(dx) > Math.abs(dy) * 1.1f
-                && turns
-                && (Math.abs(amount) > getWidth() * new float[] {.08f, .15f, .24f, .34f, .45f}[firm - 1]
-                    || Math.abs(amount) > dp(new int[] {18, 28, 46, 70, 100}[firm - 1]) && e.getEventTime() - e.getDownTime() < 340);
-        if (pan) calm();
-        if (turn) Reader.this.turn((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
-        // Not enough to turn, or nothing there to turn to yet: the page goes back to its place.
-        if (after == null && slide != 0) {
-          slideFrom = slide;
-          slideTo = 0;
-          go(120, () -> {});
+        if (pinching) {
+          pinching = false;
+          removeCallbacks(pause);
+          invalidate();
         }
+        if (leaf != null && ready && after == null) let(e, act == MotionEvent.ACTION_UP);
+        slip();
       }
       return true;
+    }
+
+    private void slip() {
+      if (speed != null) speed.recycle();
+      speed = null;
+    }
+
+    /** Where the fingers are now, and what the page does for them. */
+    private void follow(MotionEvent e) {
+      int act = e.getActionMasked(), n = e.getPointerCount(), gone = act == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1, many = 0;
+      float x = 0, y = 0, d = 0;
+      for (int i = 0; i < n; i++) {
+        if (i == gone) continue;
+        x += e.getX(i);
+        y += e.getY(i);
+        many++;
+      }
+      x /= many;
+      y /= many;
+      if (many > 1) {
+        for (int i = 0; i < n; i++) if (i != gone) d += (float) Math.hypot(e.getX(i) - x, e.getY(i) - y);
+        d = Math.max(dp(14), d / many);
+      }
+      float dx = x - gx, dy = y - gy, f = gap > 0 && d > 0 ? d / gap : 1;
+      gx = x;
+      gy = y;
+      gap = d;
+      if (act != MotionEvent.ACTION_MOVE) {
+        // One finger more, or one less: it goes on from where they are now.
+        if (act == MotionEvent.ACTION_POINTER_UP && many == 1) {
+          downX = x;
+          downY = y;
+          if (leaf != null && z > base * 1.02f) moved = true;
+          if (speed != null) speed.clear();
+          if (pinching) {
+            pinching = false;
+            removeCallbacks(pause);
+            invalidate();
+          }
+        }
+        return;
+      }
+      if (leaf == null || !ready || after != null) return;
+      if (many > 1) {
+        if (!pinching) {
+          if (upright || slide != 0) slide = 0;
+          pinching = true;
+          if (balloon != null) shut();
+        }
+        cx += dx;
+        cy += dy;
+        size(z * f, x, y);
+        if (Math.abs(f - 1) > .002f) {
+          paused = false;
+          removeCallbacks(pause);
+          postDelayed(pause, 110);
+        }
+        invalidate();
+      } else drag(x, y, dx, dy);
+    }
+
+    /** One finger. */
+    private void drag(float x, float y, float dx, float dy) {
+      float ax = x - downX, ay = y - downY;
+      boolean near = z > base * 1.02f, turns = p.getInt("turn", 0) != 2 && waiting < 0 && !multi;
+      if (!moved) {
+        if (Math.max(Math.abs(ax), Math.abs(ay)) < dp(6)) return;
+        moved = true;
+        if (balloon != null) shut();
+        // Nothing of what the finger did until now is lost.
+        dx = ax;
+        dy = ay;
+      }
+      if (way == 0) way = Math.abs(ax) > Math.abs(ay) ? ACROSS : ALONG;
+      if (near) {
+        cx += dx;
+        cy += dy;
+        clamp();
+      } else if (way == ACROSS) {
+        if (guided) {
+          if (turns) slide = ax * .3f;
+        } else {
+          // Wider than the screen, it moves first; and then the next page comes.
+          float before = cx;
+          cx += dx;
+          clamp();
+          if (turns) slide += dx - (cx - before);
+        }
+      } else if (!guided && (tall() || upright)) {
+        // The same from top to bottom: at the end of a page the next one comes after it, as in a roll of paper.
+        float back = upright ? slide : 0;
+        if (back != 0 && (back > 0) != (dy > 0)) {
+          float left = back + dy;
+          boolean over = (left > 0) != (back > 0);
+          slide = over ? 0 : left;
+          dy = over ? left : 0;
+        }
+        float before = cy;
+        cy += dy;
+        clamp();
+        float more = dy - (cy - before);
+        if (more != 0 && turns && (more > 0 ? first : last)) {
+          upright = true;
+          slide += beside(more > 0 ? -1 : 1) != null ? more : more * .4f;
+        }
+      }
+      invalidate();
+    }
+
+    /** The last finger went away: the page goes on, turns, or comes back to its place. */
+    private void let(MotionEvent e, boolean up) {
+      float ax = e.getX() - downX, ay = e.getY() - downY, sx = 0, sy = 0;
+      if (speed != null) {
+        speed.computeCurrentVelocity(1000, ViewConfiguration.get(a).getScaledMaximumFlingVelocity());
+        sx = speed.getXVelocity();
+        sy = speed.getYVelocity();
+      }
+      boolean near = z > base * 1.02f, turns = p.getInt("turn", 0) != 2 && waiting < 0 && !multi;
+      int firm = Math.max(1, Math.min(5, p.getInt("peso", 2)));
+      if (upright && slide != 0) {
+        // From below or from above: a good push, or far enough.
+        boolean turn = up && turns && (Math.abs(slide) > getHeight() * new float[] {.06f, .1f, .16f, .24f, .32f}[firm - 1] || slide * sy > 0 && Math.abs(sy) > dp(420));
+        if (turn) {
+          pulled = true;
+          Reader.this.turn(slide < 0 ? 1 : -1);
+        }
+        home();
+        return;
+      }
+      if (up && moved && (near || way == ALONG && !guided && tall())) {
+        roll(near ? sx : 0, sy);
+        return;
+      }
+      float amount = guided ? ax : slide;
+      if (!moved && Math.abs(ax) > dp(12) && !near) amount = ax;
+      boolean turn =
+          up
+              && !near
+              && Math.abs(ax) > Math.abs(ay) * 1.1f
+              && turns
+              && (Math.abs(amount) > getWidth() * new float[] {.08f, .15f, .24f, .34f, .45f}[firm - 1]
+                  || Math.abs(amount) > dp(new int[] {18, 28, 46, 70, 100}[firm - 1]) && e.getEventTime() - e.getDownTime() < 340);
+      if (turn) Reader.this.turn((amount < 0 ? 1 : -1) * (rtl() ? -1 : 1));
+      home();
+    }
+
+    /** Not enough to turn, or nothing there to turn to yet: the page goes back to its place. */
+    private void home() {
+      if (after != null || slide == 0) return;
+      slideFrom = slide;
+      slideTo = 0;
+      go(120, () -> upright = false);
+    }
+
+    /** It goes on by itself, slower and slower, up to its edge. */
+    private void roll(float sx, float sy) {
+      if (Math.hypot(sx, sy) < dp(60)) return;
+      float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
+      float x0 = clamp(-1e6f, w, cut.left, cut.right, getWidth()), x1 = clamp(1e6f, w, cut.left, cut.right, getWidth());
+      float y0 = clamp(-1e6f, h, cut.top, cut.bottom, getHeight()), y1 = clamp(1e6f, h, cut.top, cut.bottom, getHeight());
+      glide.fling(Math.round(cx), Math.round(cy), Math.round(sx), Math.round(sy), (int) Math.floor(x0), (int) Math.ceil(x1), (int) Math.floor(y0), (int) Math.ceil(y1));
+      rolling = true;
+      invalidate();
+    }
+
+    private int frameColor() {
+      return new int[] {Color.BLACK, 0xfffaf7ed, 0xffe6d1ac}[Math.max(0, Math.min(2, p.getInt("bg", 0)))];
     }
   }
 }

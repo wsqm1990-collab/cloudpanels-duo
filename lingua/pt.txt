@@ -2890,8 +2890,8 @@ Begins again	Começa de novo
 Controller: stick on the left; on the right,	Controle: analógico à esquerda; à direita,
 Where do your thumbs rest?	Onde os seus polegares descansam?
 Hold the tablet the way you play, upright or lying down, and touch where each thumb falls. The buttons go around them. You only do this once.	Segure o tablet do jeito que você joga, em pé ou deitado, e toque onde cada polegar cai. Os botões se arrumam em volta deles. É uma vez só.
-New: drawn buttons, and you choose how to walk	Novo: botões desenhados, e você escolhe como andar
-The buttons made for each game are drawings now, in color. And to walk, you choose in each game: the cross, the stick that stays in its place, or both. On the PlayStation it is a real stick: push it a little to go slowly.	Os botões feitos para cada jogo agora são desenhos coloridos. E para andar você escolhe em cada jogo: o direcional, o analógico parado no lugar, ou os dois. No PlayStation ele é de verdade: empurre pouco para ir devagar.
+New: you choose how to walk	Novo: você escolhe como andar
+In each game you choose how to walk: with the cross, with the stick, which stays in its place, or with both. On the PlayStation the stick is real: push it a little to go slowly, and all the way to run.	Em cada jogo você escolhe como andar: com o direcional, com o analógico, que fica parado no lugar, ou com os dois. No PlayStation o analógico é de verdade: empurre pouco para ir devagar, e até o fim para correr.
 Hold the tablet upright and it has buttons, that sink and vibrate under the thumb. Turn it on its side and the game takes the whole screen. You choose how to walk, with the cross, the stick or both, and where each button goes.	Segure o tablet em pé e ele tem botões, que afundam e vibram sob o dedo. Deite o tablet e o jogo ocupa a tela inteira. Você escolhe como andar, com o direcional, o analógico ou os dois, e o lugar de cada botão.
 To walk	Para andar
 Both	Os dois
@@ -2917,3 +2917,17 @@ The ship shoots by itself: you only aim it, with the left thumb.	A nave atira so
 Left and right choose the pair of powers.	Esquerda e direita escolhem a dupla de poderes.
 Flies to where you point	Dispara para onde você aponta
 Push the numbers to one side: two that are the same become one.	Empurre os números para um lado: dois iguais viram um só.
+In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.	Em Controle, escolha o direcional, o analógico ou os dois, neste jogo ou em todos. Num jogo de PlayStation feito para o analógico, empurrar pouco é ir devagar.
+Android closed it, to have more memory for something else. The game goes on from the last time that it was saved.	O Android fechou o jogo para ter mais memória para outra coisa. Ele continua de onde foi guardado pela última vez.
+The last time: {0}	Na última vez: {0}
+How it is going	Como está indo
+{0}% of the speed of the console, {1} pictures a second.	{0}% da velocidade do videogame, {1} imagens por segundo.
+It never stood still.	Não engasgou nenhuma vez.
+the game had too much to do	o jogo tinha coisa demais para fazer
+it was waiting for the disc, or for another program	esperava o disco, ou outro programa
+it was waiting for the screen	esperava a tela
+it was being saved	o jogo estava sendo guardado
+It stood still once, for {0} s: {1}.	Engasgou uma vez, por {0} s: {1}.
+It stood still {0} times. The longest, for {1} s: {2}.	Engasgou {0} vezes. A mais longa, por {1} s: {2}.
+This is the safe way: slower, but it holds. The next time, it opens in the usual way again.	Este é o modo seguro: mais lento, mas firme. Na próxima vez ele abre do jeito normal.
+This game is heavy for the tablet: its sound and picture got lighter, so that it runs better. It is in the menu, in Speed.	Este jogo é pesado para o tablet: o som e a imagem ficaram mais leves, para ele correr melhor. Está no menu, em Velocidade.

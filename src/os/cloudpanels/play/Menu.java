@@ -428,11 +428,9 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter picture and sound"), T.s("Only for this game. The sound loses its echo, and the colors a little of their softness."), k.flip(T.s("Lighter picture and sound"), s.p.getBoolean("leve-" + s.id, false), yes -> {
         s.p.edit().putBoolean("leve-" + s.id, yes).commit();
-        Look.tell(s, s.wishes);
-        s.loop.post(() -> {
-          for (String key : new String[] {"pcsx_rearmed_spu_reverb", "pcsx_rearmed_spu_interpolation", "pcsx_rearmed_dithering"}) Engine.option(key, s.wishes.get(key));
-        });
+        s.lightened();
       }));
+      going();
       return;
     }
     c = part(T.s("While holding ⏪, or the left trigger"));
@@ -441,6 +439,14 @@ final class Menu {
       c = part(T.s("If it is slow"));
       k.setting(c, null, T.s("Lighter sound"), T.s("Only for this game, from the next time that it opens. What was saved with one sound does not open with the other."), k.flip(T.s("Lighter sound"), s.engine.equals("snes9xleve"), yes -> s.p.edit().putBoolean("leve-" + s.id, yes).commit()));
     }
+    going();
+  }
+
+  /** How it went since it opened: what was slow, and why. */
+  private void going() {
+    if (s.counted < 5) return;
+    LinearLayout c = part(T.s("How it is going"));
+    k.put(c, k.text(T.s("{0}% of the speed of the console, {1} pictures a second.", (int) Math.min(100, Math.round(100 * s.fast / s.counted)), (int) Math.round(s.seen / s.counted)) + "\n" + Pace.words(s.stuck), 14, Ink.MUTED));
   }
 
   // ---- The controller ------------------------------------------------------------------------------------------------------
@@ -742,6 +748,7 @@ final class Menu {
       {"rewind", T.s("Made a mistake?"), T.s("Hold ⏪ and time goes back. Let go and go on from there.")},
       {"fast", T.s("In a hurry?"), T.s("Hold ⏩ to get through what is slow.")},
       {"rotate", T.s("Turn the tablet"), T.s("Upright, it is a console in the hands. Lying down, the game takes the whole screen.")},
+      {"ways", T.s("To walk"), T.s("In Controller, choose the cross, the stick or both, for this game or for all of them. In a PlayStation game made for the stick, a light push goes slowly.")},
       {"assistant", T.s("Buttons made for this game"), T.s("In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},

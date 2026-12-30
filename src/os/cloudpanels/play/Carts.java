@@ -70,6 +70,11 @@ final class Carts {
     return BitmapFactory.decodeFile(f.getPath(), o);
   }
 
+  /** A game begins, and needs the memory more. */
+  void light() {
+    kept.evictAll();
+  }
+
   /** The label changed. */
   void forget(String id) {
     for (String k : kept.snapshot().keySet()) if (k.startsWith(id + "/")) kept.remove(k);

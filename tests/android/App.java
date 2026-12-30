@@ -90,6 +90,12 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
             setResultData(sheet());
           }
         });
+    // Por onde a folha andou enquanto o último filme de toques corria: um ponto para cada quadro da tela.
+    hear("duo.rastro", new Ear() {
+          void hear(Intent i) {
+            setResultData(trail.toString());
+          }
+        });
     hear("duo.textos", new Ear() {
           void hear(Intent i) {
             StringBuilder s = new StringBuilder();
@@ -188,26 +194,80 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     }
   }
 
-  /** Como está a folha de desenho, ou a página de escrever, que está na tela. */
-  private String sheet() {
-    StringBuilder s = new StringBuilder();
-    for (String name : new String[] {"slate", "leaf"})
+  private static Object get(Object o, String name) throws Exception {
+    java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+    f.setAccessible(true);
+    return f.get(o);
+  }
+
+  /** A folha de desenho, a página de escrever ou a da HQ: a que está na tela. */
+  private Object paper() {
+    for (String name : new String[] {"slate", "leaf", "reader"})
       try {
-        java.lang.reflect.Field f = now.getClass().getDeclaredField(name);
-        f.setAccessible(true);
-        Object it = f.get(now);
-        for (String n : new String[] {"zoom", "turn", "scale", "ox", "oy"})
-          try {
-            java.lang.reflect.Field g = it.getClass().getDeclaredField(n);
-            g.setAccessible(true);
-            s.append(n).append('=').append(g.getFloat(it)).append(';');
-          } catch (NoSuchFieldException e) {
-            continue;
-          }
+        Object it = get(now, name);
+        if (it != null) return name.equals("reader") ? get(it, "paper") : it;
       } catch (Exception e) {
         continue;
       }
+    return null;
+  }
+
+  private static void put(StringBuilder s, Object it, String... names) {
+    for (String n : names)
+      try {
+        s.append(n).append('=').append(((Number) get(it, n)).floatValue()).append(';');
+      } catch (Exception e) {
+        continue;
+      }
+  }
+
+  /** Como ela está. */
+  private String sheet() {
+    StringBuilder s = new StringBuilder();
+    Object it = paper();
+    if (it == null) return "";
+    put(s, it, "zoom", "turn", "scale", "ox", "oy", "z", "base", "cx", "cy", "slide");
+    try {
+      // A página da HQ: o tamanho da figura, e se tudo o que se vê dela já está nítido.
+      Object leaf = get(it, "leaf"), pic = get(leaf, "pic");
+      int w = ((android.graphics.Bitmap) pic).getWidth(), h = ((android.graphics.Bitmap) pic).getHeight();
+      s.append("w=").append(w).append(";h=").append(h).append(';');
+      put(s, leaf, "first", "span");
+      s.append("inteira=").append(get(leaf, "plates") != null ? 1 : 0).append(';');
+      Object m = get(it, "mosaic");
+      java.lang.reflect.Method f = m.getClass().getDeclaredMethod("whole", leaf.getClass(), float.class);
+      f.setAccessible(true);
+      s.append("nitida=").append((Boolean) f.invoke(m, leaf, w * ((Number) get(it, "z")).floatValue()) ? 1 : 0).append(';');
+    } catch (Exception e) {
+      return s.toString();
+    }
     return s.toString();
+  }
+
+  private final StringBuilder trail = new StringBuilder();
+
+  /** A cada quadro, até este momento: quantos milissegundos depois do começo, e onde está a folha. */
+  private void follow(final long start, final long until) {
+    trail.setLength(0);
+    Choreographer.getInstance()
+        .postFrameCallback(
+            new Choreographer.FrameCallback() {
+              public void doFrame(long nanos) {
+                long t = SystemClock.uptimeMillis();
+                Object it = paper();
+                if (it != null) {
+                  trail.append(t - start).append(':');
+                  for (String n : new String[] {"z", "cx", "cy", "slide", "zoom", "turn", "ox", "oy"})
+                    try {
+                      trail.append(((Number) get(it, n)).floatValue()).append(',');
+                    } catch (Exception e) {
+                      trail.append("-,");
+                    }
+                  trail.append(' ');
+                }
+                if (t < until) Choreographer.getInstance().postFrameCallback(this);
+              }
+            });
   }
 
   /** As folhas em que se escreve uma senha não deixam tirar foto; no ensaio, as fotos são o que se confere. */
@@ -354,6 +414,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
     if (top != null) top.getLocationOnScreen(at);
     final Handler h = new Handler();
     final long start = SystemClock.uptimeMillis() + 30;
+    follow(start, start + Integer.parseInt(film.substring(film.lastIndexOf(';') + 1).split(",")[0]) + 700);
     for (final String step : film.split(";")) {
       String[] f = step.split(",");
       final int ms = Integer.parseInt(f[0]), index = Integer.parseInt(f[2]);

@@ -105,22 +105,30 @@ public final class Light {
   public static void warm(Activity a) {
     View all = a.findViewById(android.R.id.content);
     if (all == null) return;
-    int w = warmth(a);
-    if (w == 0 || !all.isHardwareAccelerated() && all.isAttachedToWindow()) {
+    float[] t = a instanceof Own && ((Own) a).warms() ? null : tint(a);
+    if (t == null || !all.isHardwareAccelerated() && all.isAttachedToWindow()) {
       if (all.getLayerType() != View.LAYER_TYPE_NONE) all.setLayerType(View.LAYER_TYPE_NONE, null);
       return;
     }
-    float t = w / 100f;
     Paint p = new Paint();
-    p.setColorFilter(
-        new ColorMatrixColorFilter(
-            new float[] {
-              1, 0, 0, 0, 0,
-              0, 1 - .27f * t, 0, 0, 0,
-              0, 0, 1 - .68f * t, 0, 0,
-              0, 0, 0, 1, 0
-            }));
+    p.setColorFilter(filter(t));
     all.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+  }
+
+  /** A screen that is always moving gives the warm light to its own colours: through a filter, all of it would be painted twice. */
+  public interface Own {
+    /** Whether it does so now; and does it. */
+    boolean warms();
+  }
+
+  /** How much is left of the red, of the green and of the blue, from 0 to 1. Null: the light is as it is. */
+  public static float[] tint(Context c) {
+    float t = warmth(c) / 100f;
+    return t == 0 ? null : new float[] {1, 1 - .27f * t, 1 - .68f * t};
+  }
+
+  public static ColorFilter filter(float[] t) {
+    return new ColorMatrixColorFilter(new float[] {t[0], 0, 0, 0, 0, 0, t[1], 0, 0, 0, 0, 0, t[2], 0, 0, 0, 0, 0, 1, 0});
   }
 
   /** How long until the screen goes dark by itself, in seconds. */

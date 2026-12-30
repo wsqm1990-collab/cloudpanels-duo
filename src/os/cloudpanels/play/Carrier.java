@@ -5,6 +5,7 @@ import android.net.wifi.WifiManager;
 import android.os.PowerManager;
 import java.io.*;
 import java.util.*;
+import os.cloudpanels.cloude.Calm;
 import os.cloudpanels.cloude.T;
 import os.cloudpanels.reader.Depot;
 
@@ -98,6 +99,11 @@ final class Carrier {
     return false;
   }
 
+  /** The game that is being played comes first: this one waits for it, and goes on by itself. */
+  private static boolean goes(Context c) {
+    return !stop && Calm.rest(c, () -> !stop);
+  }
+
   private static void work(Games g) {
     while (true) {
       Depot.Item i;
@@ -165,7 +171,7 @@ final class Carrier {
       if (to.length() != p.size)
         Depot.bring(p, to, k -> {
           bytes = from + k;
-          return !stop;
+          return goes(c);
         });
       sum += p.size;
     }
@@ -173,7 +179,7 @@ final class Carrier {
     out = 0;
     Going going = (now, whole) -> {
       out = (int) Math.min(99, 100 * now / Math.max(1, whole));
-      return !stop;
+      return goes(c);
     };
     if (!discs) {
       List<Game> got = new ArrayList<>();
