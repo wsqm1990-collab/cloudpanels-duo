@@ -50,10 +50,10 @@ def passos(passo):
     def _():
         sh(f'mkdir -p {SD}/Jogos')
         adb('push', f'{aqui}/assets/jogos/dragons-castle.md', f'{SD}/Jogos/{JOGO}.md')
-        estante()
-        for _ in range(8):  # A lição da primeira vez.
-            if not acha('Avançar', exato=True):
-                break
+        fecha()
+        abre()
+        toca('Todos os jogos', exato=True, depois=2)
+        while acha('Avançar', exato=True):  # A lição da primeira vez.
             toca('Avançar', exato=True, depois=.8)
         if acha('Jogar', exato=True) and not acha('Adicionar jogos'):
             toca('Jogar', exato=True, depois=1.5)

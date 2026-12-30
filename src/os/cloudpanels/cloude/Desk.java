@@ -215,9 +215,9 @@ public final class Desk extends Activity {
       k.gap(s.body, 10);
       s.say(T.s("In each game, tap a button and choose its drawing: a fist for the A that hits, someone jumping for the B. Then drag it to where you want it, and pinch it to make it larger."));
       s.say(T.s("A drawing that you made in Draw can be a button too."));
+      s.say(T.s("Open a game, and in its menu tap Controller."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
-      s.say(T.s("Open a game, and in its menu tap Controller."));
       s.show();
       return;
     }

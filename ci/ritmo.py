@@ -129,6 +129,15 @@ def passos(passo):
         if acha('Galeria', exato=True):
             toca('Galeria', exato=True)
         espera('Desenhos')
+        if not acha('Desenho 1', exato=True):  # Sozinho, este ensaio ainda não fez nenhum.
+            toca('Novo', exato=True)
+            toca('Tablet em pé', exato=True, depois=2)
+            if acha('As três ferramentas'):
+                toca('Pular', exato=True, depois=1)
+            dispensa()
+            espera('Camadas', exato=True)
+            mexe((0, 420, 22, vai(140, 300, 700, 60)))
+            toca('Galeria', exato=True, depois=1.5)
         mede('abrir um desenho', lambda: toca('Desenho 1', exato=True, depois=2.5))
         if acha('As três ferramentas'):
             toca('Pular', exato=True, depois=1)
