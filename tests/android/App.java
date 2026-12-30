@@ -215,7 +215,8 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
   private static void put(StringBuilder s, Object it, String... names) {
     for (String n : names)
       try {
-        s.append(n).append('=').append(((Number) get(it, n)).floatValue()).append(';');
+        float v = ((Number) get(it, n)).floatValue();
+        s.append(n).append('=').append(v).append(';');
       } catch (Exception e) {
         continue;
       }

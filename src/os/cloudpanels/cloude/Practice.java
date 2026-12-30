@@ -489,14 +489,19 @@ public final class Practice extends Activity {
       return !hand.guard;
     }
 
-    public void grip(MotionEvent e, int i, int j) {
+    public void grip(float ax, float ay, float bx, float by) {
       was.set(to);
-      midX = (e.getX(i) + e.getX(j)) / 2;
-      midY = (e.getY(i) + e.getY(j)) / 2;
-      dist = Math.max(1, (float) Math.hypot(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
-      angle = (float) Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i));
+      midX = (ax + bx) / 2;
+      midY = (ay + by) / 2;
+      dist = Math.max(1, (float) Math.hypot(bx - ax, by - ay));
+      angle = (float) Math.atan2(by - ay, bx - ax);
       zoom = 1;
       turn = 0;
+    }
+
+    public void back() {
+      to.set(was);
+      placed();
     }
 
     public void pinch(MotionEvent e, int i, int j) {

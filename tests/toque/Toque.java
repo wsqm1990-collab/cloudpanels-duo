@@ -63,13 +63,16 @@ public class Toque {
     public void dot(float x, float y) { now = new ArrayList<>(); now.add(new double[] {x, y, 0}); strokes.add(now); now = null; }
     public boolean second(MotionEvent e, int i) { return false; }
     public boolean open() { return false; }
-    public void grip(MotionEvent e, int i, int j) { grips++; gx = (e.getX(i) + e.getX(j)) / 2; gy = (e.getY(i) + e.getY(j)) / 2; gd = Math.hypot(e.getX(i) - e.getX(j), e.getY(i) - e.getY(j)); ga = Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i)); }
+    /** Quanto a folha andou com os dedos e depois voltou, porque eles só encostaram; e quando ela começou a andar. */
+    double lost, late = -1;
+    public void grip(float ax, float ay, float bx, float by) { grips++; gx = (ax + bx) / 2; gy = (ay + by) / 2; gd = Math.hypot(ax - bx, ay - by); ga = Math.atan2(by - ay, bx - ax); moved = 0; if (late < 0) late = clock; }
+    public void back() { grips--; lost = Math.max(lost, moved + 100 * Math.abs(zoom - 1)); moved = 0; zoom = 1; turned = 0; late = -1; }
     public void pinch(MotionEvent e, int i, int j) { moved = Math.max(moved, Math.hypot((e.getX(i) + e.getX(j)) / 2 - gx, (e.getY(i) + e.getY(j)) / 2 - gy)); zoom = Math.hypot(e.getX(i) - e.getX(j), e.getY(i) - e.getY(j)) / gd; turned = Math.atan2(e.getY(j) - e.getY(i), e.getX(j) - e.getX(i)) - ga; }
     public void loose(MotionEvent e, int i, int j, long ms) {}
     public void tap(int n) { taps.add(n); }
     public void swipe(int n, float dx, float dy) { swipes++; }
     public void wake(long ms) { wake = clock + ms; }
-    void clear() { strokes.clear(); taps.clear(); grips = swipes = 0; moved = 0; now = null; zoom = 1; turned = 0; }
+    void clear() { strokes.clear(); taps.clear(); grips = swipes = 0; moved = lost = 0; late = -1; now = null; zoom = 1; turned = 0; }
   }
 
   /** Toca tudo isto na folha, na ordem e com o ritmo de uma tela. */

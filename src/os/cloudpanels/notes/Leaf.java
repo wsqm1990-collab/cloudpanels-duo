@@ -960,14 +960,23 @@ final class Leaf extends View {
     invalidate();
   }
 
-  private void grip(MotionEvent e, int i, int j) {
+  private void grip(float ax, float ay, float bx, float by) {
     moving = true;
     wasScale = startScale = scale;
     wasX = startOx = ox;
     wasY = startOy = oy;
-    firstX = lastX = midX = (e.getX(i) + e.getX(j)) / 2;
-    midY = (e.getY(i) + e.getY(j)) / 2;
-    dist = Math.max(1, len(e.getX(j) - e.getX(i), e.getY(j) - e.getY(i)));
+    firstX = lastX = midX = (ax + bx) / 2;
+    midY = (ay + by) / 2;
+    dist = Math.max(1, len(bx - ax, by - ay));
+  }
+
+  /** The two fingers only touched it: it is as it was, and there is nothing to paint again. */
+  private void back() {
+    moving = false;
+    scale = startScale;
+    ox = startOx;
+    oy = startOy;
+    invalidate();
   }
 
   private void pinch(MotionEvent e, int i, int j) {
@@ -1083,8 +1092,12 @@ final class Leaf extends View {
       return !touch.guard || pulling != 0;
     }
 
-    public void grip(MotionEvent e, int i, int j) {
-      Leaf.this.grip(e, i, j);
+    public void grip(float ax, float ay, float bx, float by) {
+      Leaf.this.grip(ax, ay, bx, by);
+    }
+
+    public void back() {
+      Leaf.this.back();
     }
 
     public void pinch(MotionEvent e, int i, int j) {
