@@ -16,9 +16,30 @@ final class Films {
     this.bold = bold;
   }
 
+  /** How many points of the screen there are in one of here. */
+  private float unit = 1;
+  private final Path large = new Path();
+  private final Matrix grow = new Matrix();
+
+  /**
+   * The shape in hand, with the paint in hand. The graphics chip gets it already as large as it will be seen: of a small one it would make
+   * a small picture, and stretch it. by: how much larger still the canvas makes it.
+   */
+  private void shape(Canvas c, float by) {
+    float k = unit * by, w = p.getStrokeWidth();
+    grow.setScale(k, k);
+    path.transform(grow, large);
+    p.setStrokeWidth(w * k);
+    c.save();
+    c.scale(1 / k, 1 / k);
+    c.drawPath(large, p);
+    c.restore();
+    p.setStrokeWidth(w);
+  }
+
   /** In a frame w by h. What matters fits 100 by 92 in the middle. round: of the frame's corners. */
   void draw(Canvas c, int kind, float t, float w, float h, float round) {
-    float u = Math.min(w / 100, h / 92);
+    float u = unit = Math.min(w / 100, h / 92);
     p.setStyle(Paint.Style.FILL);
     p.setColor(0xff131d2a);
     r.set(0, 0, w, h);
@@ -60,7 +81,7 @@ final class Films {
     p.setStrokeJoin(Paint.Join.ROUND);
     p.setStrokeWidth(width);
     p.setColor(color);
-    c.drawPath(path, p);
+    shape(c, 1);
     p.setStyle(Paint.Style.FILL);
   }
 
@@ -123,6 +144,11 @@ final class Films {
   }
 
   private void fox(Canvas c, float x, float y) {
+    fox(c, x, y, 1);
+  }
+
+  /** by: how much larger the canvas makes it. */
+  private void fox(Canvas c, float x, float y, float by) {
     path.rewind();
     path.moveTo(x - 4.6f, y + 1);
     path.lineTo(x - 4.2f, y - 6);
@@ -133,7 +159,7 @@ final class Films {
     path.quadTo(x + 2, y + 4.6f, x, y + 5);
     path.quadTo(x - 2, y + 4.6f, x - 4.6f, y + 1);
     p.setColor(0xffe8562a);
-    c.drawPath(path, p);
+    shape(c, by);
     p.setColor(INK);
     c.drawCircle(x - 1.9f, y, .6f, p);
     c.drawCircle(x + 1.9f, y, .6f, p);
@@ -325,7 +351,7 @@ final class Films {
       path.lineTo(0, 0);
       path.close();
       p.setColor(INK);
-      c.drawPath(path, p);
+      shape(c, 1);
       c.restore();
     }
   }
@@ -504,7 +530,7 @@ final class Films {
       path.lineTo(at[0] + 2.4f, at[1] + 6.4f);
       path.close();
       p.setColor(INK);
-      c.drawPath(path, p);
+      shape(c, 1);
       box(c, at[0] - 2, at[1] + 6, 4, 30, 1, 0xffffa577);
       box(c, at[0] - 2, at[1] + 12, 4, 2.4f, 0, 0xffffe1bf);
       c.restore();
@@ -559,7 +585,7 @@ final class Films {
     c.scale(1 + .9f * near, 1 + .9f * near);
     box(c, -14, -20, 28, 40, .5f, 0xfffbf9f2);
     c.scale(2, 2);
-    fox(c, 0, 0);
+    fox(c, 0, 0, 2 + 1.8f * near);
     c.restore();
     c.restore();
     float dx = (float) Math.cos(turn) * gap, dy = (float) Math.sin(turn) * gap, hold = part(t, .06f, .12f) - part(t, .92f, .97f);
@@ -628,14 +654,14 @@ final class Films {
     path.lineTo(x + 32, y + 34);
     path.quadTo(x + 33, y + 24, x + 27, y + 21);
     path.close();
-    c.drawPath(path, p);
+    shape(c, 1);
     c.drawCircle(x + 24.5f, y + 17.5f, 3.6f, p);
     path.rewind();
     path.moveTo(x + 27, y + 14.6f);
     path.quadTo(x + 20, y + 13, x + 14, y + 19);
     path.quadTo(x + 19, y + 19, x + 21, y + 25);
     path.close();
-    c.drawPath(path, p);
+    shape(c, 1);
     // The pen, planted like a sword, and its ink.
     box(c, x + 34.6f, y + 24, 2.8f, 23, 1.2f, 0xff05070d);
     p.setColor(0xffb4ff3a);
@@ -644,7 +670,7 @@ final class Films {
     path.lineTo(x + 37.7f, y + 46.5f);
     path.lineTo(x + 36, y + 52);
     path.close();
-    c.drawPath(path, p);
+    shape(c, 1);
     box(c, x + 35.6f, y + 52, .8f, 7, .4f, 0xffb4ff3a);
   }
 
