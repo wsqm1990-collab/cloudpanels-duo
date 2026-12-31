@@ -23,7 +23,8 @@ jobs:
         run: |
           mkdir -p test-out
           export SO_MOTOR="$(sed -n -E 's/.*\[so ([a-z0-9]+)\].*/\1/p' <<< "$PEDIDO" | head -1)"; echo "só este motor: ${SO_MOTOR:-(todos)}"
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
           { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > test-out/apt.log 2>&1
           time bash motores/monta.sh 2>&1 | tee test-out/montar.log
       - uses: actions/upload-artifact@v4
@@ -78,7 +79,8 @@ jobs:
         run: |
           mkdir -p test-out
           bash tests/jogos/baixa.sh /tmp/mais | tee test-out/mais.log
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
           { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
           MAIS=/tmp/mais ARM_MOTORES=1 bash ci/arm.sh 2>&1 | tee test-out/arm.log
       - name: Guardar

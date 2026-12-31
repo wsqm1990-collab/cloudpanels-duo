@@ -26,5 +26,11 @@ public class Canvas {
 
   public void drawPath(Path p, Paint q) {}
 
+  public void drawCircle(float x, float y, float r, Paint p) {}
+
+  public void drawArc(RectF r, float from, float sweep, boolean middle, Paint p) {}
+
+  public void drawText(String s, float x, float y, Paint p) {}
+
   public void drawBitmap(Bitmap b, Object from, RectF to, Paint p) {}
 }

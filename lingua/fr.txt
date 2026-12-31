@@ -3053,3 +3053,54 @@ Some games of the Game Boy Advance shook what one had in the hands.	Certains jeu
 This machine does not know how to go on from where it was, and it began again.	Cette machine ne sait pas reprendre là où elle en était : elle a recommencé.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Les lignes de l'ancienne télé étaient lourdes pour cette tablette : l'image est maintenant nette. Pour changer : menu, Image.
 With the controller in your hands, the button with the four corners leaves only the game on the screen.	Avec la manette en main, le bouton aux quatre coins ne laisse que le jeu à l'écran.
+NEW	NOUVEAU
+Touch mode	Mode de toucher
+Classic. This game only uses the stick: there is no button to hold.	Classique. Ce jeu n'utilise que le joystick : il n'y a pas de bouton à maintenir.
+Classic. This game has only one button: there is no other to go with it.	Classique. Ce jeu n'a qu'un bouton : il n'y en a pas d'autre à ajouter.
+Slide control	Contrôle par glissement
+Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.	Chaque bouton est un appui, comme toujours. Avec le contrôle par glissement, le même pouce maintient un bouton et appuie sur un autre.
+Adjust the slide control	Régler le glissement
+Restore the default of this game?	Rétablir les réglages d'origine de ce jeu ?
+What you chose for the slide control of this game is erased, and it goes back to the classic one. The other games stay as they are.	Ce que vous avez choisi pour le glissement dans ce jeu est effacé, et il revient au contrôle classique. Les autres jeux restent tels quels.
+Save in this game	Enregistrer pour ce jeu
+Slide control on.	Contrôle par glissement activé.
+Hold {0}.	Maintenez {0}.
+Slide up: {0}.	Vers le haut : {0}.
+Slide left: {0}.	Vers la gauche : {0}.
+Item	Objet
+Power	Pouvoir
+What was kept for the slide control of this game could not be read, and the classic one stays. It was not erased.	Impossible de lire ce qui était gardé du contrôle par glissement de ce jeu : le classique reste. Rien n'a été effacé.
+The slide control of this game was kept by another version of the app, and the classic one stays. It was not erased.	Le contrôle par glissement de ce jeu a été gardé par une autre version de l'app : le classique reste. Rien n'a été effacé.
+The slide control that was kept is for another controller, and the classic one stays. It was not erased.	Le contrôle par glissement gardé est celui d'une autre manette : le classique reste. Rien n'a été effacé.
+The slide control was to hold the button {0}, which this controller does not have, and the classic one stays.	Le contrôle par glissement devait maintenir le bouton {0}, que cette manette n'a pas : le classique reste.
+Sliding up does nothing: the button {0} does not work there.	Glisser vers le haut ne fait rien : le bouton {0} ne convient pas ici.
+Sliding left does nothing: the button {0} does not work there.	Glisser vers la gauche ne fait rien : le bouton {0} ne convient pas ici.
+There is no shortcut: it had a button that is repeated, or that this controller does not have.	Le raccourci est écarté : il avait un bouton en double, ou que cette manette n'a pas.
+There is no room for the shortcut with the tablet like this.	Il n'y a pas de place pour le raccourci avec la tablette dans cette position.
+The button {0} is not on the screen in this style, and the classic control stays.	Le bouton {0} n'est pas à l'écran dans ce style : le contrôle classique reste.
+Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Maintenez un bouton et glissez sans lâcher : un autre s'enfonce avec lui. De retour au centre, seul le second remonte.
+Stays down	Reste enfoncé
+Slide up	Glisser vers le haut
+Slide left	Glisser vers la gauche
+Swap: what is above goes to the left	Inverser : celui du haut passe à gauche
+Shortcut	Raccourci
+One button that presses two	Un bouton qui en presse deux
+The two go down together, from the first instant.	Les deux s'enfoncent ensemble, dès le premier instant.
+{0} is on the screen, near the right thumb.	{0} est à l'écran, près du pouce droit.
+Sensitivity	Sensibilité
+Low~3	Basse
+High~3	Haute
+The thumb slides about {0} mm for the other button to go down.	Le pouce glisse d'environ {0} mm pour que l'autre bouton s'enfonce.
+Vibrate when it changes	Vibrer au changement
+A short tap each time the thumb gets to another button.	Une brève impulsion chaque fois que le pouce atteint un autre bouton.
+Restore the default of this game	Rétablir les réglages d'origine de ce jeu
+What does it do?	Que fait-il ?
+For instance: Accelerate	Par exemple : Accélérer
+Take the name away	Retirer le nom
+Nothing~3	Aucune
+Place to try it	Zone d'essai
+In the game	Dans le jeu
+Try it here: nothing goes to the game.	Essayez ici : rien ne va au jeu.
+Two buttons with one thumb	Deux boutons avec un pouce
+In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Dans Manette, Mode de toucher : avec le contrôle par glissement, maintenez un bouton et glissez vers le haut ou vers la gauche, et un autre s'enfonce avec lui. Il n'est activé que dans les jeux où vous le voulez.
+This one is of the slide control: it goes away there, in Touch mode.	Celui-ci appartient au contrôle par glissement : il s'enlève là-bas, dans Mode de toucher.

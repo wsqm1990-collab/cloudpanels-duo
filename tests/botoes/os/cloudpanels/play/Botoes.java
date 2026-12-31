@@ -11,7 +11,8 @@ import os.cloudpanels.cloude.Kit;
  * os que ficam ligados, os golpes para os dois lados. E os videogames como eram: cada botão do controle de verdade, onde ele está na foto.
  */
 final class Botoes {
-  private static int right, wrong, controles;
+  static int right, wrong;
+  private static int controles;
 
   static void ok(boolean yes, String what) {
     if (yes) right++;
@@ -33,6 +34,11 @@ final class Botoes {
     long now = 1000;
     /** Com que ele anda. */
     final int walk;
+    /** Onde está a imagem do jogo, e quantas vezes a tela é maior do que a do Tab 3. */
+    RectF vidro;
+    float escala = 1;
+    /** Quem quer saber de cada mudança. */
+    Ouve ouve;
 
     /** Com o analógico que vem até o dedo. */
     Mesa(Plan p, Machine m, boolean land) {
@@ -56,8 +62,29 @@ final class Botoes {
       pad.tall = Math.round(s.high * vezes) + (vezes == 1 ? 0 : 60);
       l = new Layout(m, s, six, pad.wide, pad.tall, dele, botoes);
       pad.art = new Scenery();
-      pad.set(l, new Skin(), new RectF(s.picture.left, s.picture.top, s.picture.right, s.picture.bottom), 1);
+      float d = pad.tall - s.high * vezes;
+      escala = vezes;
+      vidro = new RectF(s.picture.left * vezes, s.picture.top * vezes + d / 2, s.picture.right * vezes, s.picture.bottom * vezes + d / 2);
+      pad.set(l, new Skin(), vidro, 1);
       draw();
+    }
+
+    /** Sem o videogame em volta: os botões do aplicativo, no corpo dele ou por cima da imagem. */
+    Mesa(Machine m, boolean land, boolean six, int botoes, boolean livre) {
+      walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+      pad = new Pad(new Kit(), this);
+      pad.feel = feel;
+      pad.wide = land ? 1024 : 600;
+      pad.tall = land ? 600 : 1024;
+      l = new Layout(m, land, six, pad.wide, pad.tall, land ? 600 : 510, new ArrayList<>(), livre, null, "x", null, walk, null, botoes);
+      vidro = land ? new RectF(112, 0, 912, 600) : new RectF(16, 34, 584, 460);
+      pad.set(l, new Skin(), vidro, .62f);
+      draw();
+    }
+
+    /** Outros botões no lugar destes, com os dedos onde estiverem. */
+    void novo(Layout l) {
+      this.l = l;
     }
 
     void turn(Plan p, Machine m, boolean land) {
@@ -69,6 +96,7 @@ final class Botoes {
     }
 
     public void held(int b, int m) {
+      if (ouve != null) ouve.muda(bits, b);
       tells++;
       bits = b;
       made = m;
@@ -144,6 +172,20 @@ final class Botoes {
     String way() {
       return (has(Machine.UP) ? "c" : "") + (has(Machine.DOWN) ? "b" : "") + (has(Machine.LEFT) ? "e" : "") + (has(Machine.RIGHT) ? "d" : "");
     }
+  }
+
+  interface Ouve {
+    void muda(int de, int para);
+  }
+
+  /** Onde o dedo toca para andar, e para onde ele vai a seguir: 4, para a esquerda; 8, para a direita. */
+  static float[] lado(Mesa t, int qual) {
+    for (Layout.Key k : t.l.keys)
+      if (k.walks() && k.on) {
+        float x = k.x * t.pad.wide, y = k.y * t.pad.tall, d = k.size * .33f * (qual == 8 ? 1 : -1);
+        return new float[] {x + d * .3f, y, x + d, y};
+      }
+    throw new IllegalStateException("não há com que andar");
   }
 
   private static JSONObject b(String label, String press, String mode, String reach, String hand) throws JSONException {

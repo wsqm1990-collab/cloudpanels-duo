@@ -278,7 +278,8 @@ def passos(passo):
         topo()
         toca('Do CLOUDE OS', exato=True, depois=1.2)
         foto('controle-do-cloude')
-        toca('Como era', exato=True, depois=1.2)
+        toca_rolando('Como era', exato=True, depois=1.2)
+        topo()
 
     @passo('retro: um botão de combo ganha um lugar no controle de verdade', 'retro')
     def _():
