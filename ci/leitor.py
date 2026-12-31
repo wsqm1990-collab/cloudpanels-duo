@@ -2,7 +2,7 @@
 exatas de um volume. A IA e a enciclopédia são de mentira (tests/e2e/mesa.mjs); o que sairia do tablet fica guardado."""
 from mao import *
 from capas import folhas, qual
-from conta import biblioteca, sem_queda
+from conta import sem_queda
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 DADOS = f'/data/data/{PKG}'
@@ -17,6 +17,16 @@ def poe():
     for f in sorted(glob.glob('/tmp/fechadas/aqui/*')):
         adb('push', f, f'{d}/{os.path.basename(f)}')
     sh(f"chown {dono}:{dono} {d} {d}/*; chmod 700 {d}; chmod 600 {d}/*; restorecon -R {d}")
+
+
+def biblioteca():
+    """Do começo até a biblioteca, passando pela tela de bloqueio se ela estiver ligada."""
+    fecha()
+    abre()
+    destranca()
+    toca('Biblioteca', exato=True)
+    espera('Adicionar quadrinhos', 25)
+    time.sleep(1.5)
 
 
 def abre_hq(nome):
@@ -440,6 +450,7 @@ def passos(passo):
         toca_se('Parar')
         toca_se('Fechar')
         fecha()
+        prefere('tranca', jeito=0)
         abre_hq('Farol 002')
         vai_ate(1)
         sh(f'rm -f {DADOS}/files/vozes/*')
