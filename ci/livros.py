@@ -371,6 +371,7 @@ def passos(passo):
         toca('Autores', exato=True, depois=1)
         espera('Machado de Assis')
         foto('livros-autores')
+        assert acha('Machado de Assis')[1] < acha('Autora do Ensaio')[1] < acha('Autor não informado')[1], textos()[-12:]
         toca('Séries', exato=True, depois=1)
         toca('O Farol', exato=True, depois=1.2)
         foto('livros-serie')
@@ -432,6 +433,7 @@ def passos(passo):
             sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1')
             time.sleep(2.5)
             foto('livros-deitado-estante')
+            toca('Lendo', exato=True, depois=1)
             livro('Dom Casmurro')
             toca('Dom Casmurro', depois=1.5)
             lendo()

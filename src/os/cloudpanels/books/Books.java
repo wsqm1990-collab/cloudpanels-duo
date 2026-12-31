@@ -153,8 +153,12 @@ final class Books {
       ids.add(x.prepare().id);
     }
     final List<Row.Spot<Book>> t = Row.sort(had, TITLE), w = Row.sort(had, WRITER);
-    final Set<String> said = new HashSet<>(picks().getStringSet("quais", new HashSet<String>()));
-    said.addAll(pref().getStringSet("escolhidos", new HashSet<String>())); // They were among the settings until 0.24.
+    final Set<String> said = new HashSet<>(picks().getStringSet("quais", new HashSet<String>())), old = pref().getStringSet("escolhidos", new HashSet<String>());
+    if (!old.isEmpty()) {
+      // They were among the settings until 0.24.
+      said.addAll(old);
+      if (picks().edit().putStringSet("quais", new HashSet<>(said)).commit()) pref().edit().remove("escolhidos").apply();
+    }
     took("lida", had.size(), since);
     main.post(() -> {
       for (Book x : had) all.put(x.id, x);
@@ -178,12 +182,18 @@ final class Books {
   private final Map<String, Book> aside = new LinkedHashMap<>();
   /** There is something to write; whole: in the large list. */
   private boolean some, whole;
+  /** Until what there is in MEGA is known, a book of there seems to be nowhere. */
+  private boolean told;
+  private long when;
   private final Runnable keep = this::keep;
 
   private void soon(int ms) {
-    if (some) return;
+    long t = SystemClock.uptimeMillis() + ms;
+    if (some && when <= t) return;
     some = true;
-    main.postDelayed(keep, ms);
+    when = t;
+    main.removeCallbacks(keep);
+    main.postAtTime(keep, t);
   }
 
   /** Many of them changed. Soon: many changes together are written once. */
@@ -218,7 +228,7 @@ final class Books {
       whole = false;
       aside.clear();
       final List<Book> l = new ArrayList<>(all.size());
-      for (Book b : titles.all()) if (b.here() || b.loan != null || b.read > 0 || b.loved || b.hidden) l.add(b);
+      for (Book b : titles.all()) if (!told || b.here() || b.loan != null || b.read > 0 || b.loved || b.hidden) l.add(b);
       disk.execute(() -> write(list, l));
     } else {
       final List<Book> l = new ArrayList<>(aside.values());
@@ -251,6 +261,7 @@ final class Books {
       android.util.Log.w("duo", "livros", e);
     }
     tmp.delete();
+    if (to == list) main.post(() -> whole = true); // Another time.
   }
 
   void changed() {
@@ -323,6 +334,7 @@ final class Books {
   /** These are the ones in MEGA now. How many of them are new here. */
   private int loans(Found now) {
     long since = System.nanoTime();
+    told = true;
     Map<String, Book> twins = new HashMap<>();
     for (Book b : all.values()) if (b.here()) twins.put(b.twin(), b);
     for (Book b : all.values()) b.loan = null;

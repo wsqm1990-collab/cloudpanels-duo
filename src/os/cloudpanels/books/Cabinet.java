@@ -516,7 +516,8 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       }
       groups = new ArrayList<>(m.values());
       final Map<Group, String> names = new IdentityHashMap<>();
-      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\uffff" : kind == AUTHORS ? g.books.get(0).surname() : fold(g.name));
+      // Without a name, the last one: after every letter of ours.
+      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\u9fa5" : kind == AUTHORS ? g.books.get(0).surname() : fold(g.name));
       Collections.sort(groups, (a, b) -> ArchiveIndex.order(names.get(a), names.get(b)));
       books = l;
       notifyDataSetChanged();
