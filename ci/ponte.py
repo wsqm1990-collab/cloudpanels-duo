@@ -129,7 +129,7 @@ def passos(passo):
         toca('Ler', exato=True, depois=2.5)
         aberta(40, 30)
         barras()
-        toca('Balões', exato=True, depois=1)
+        toca('Balão a balão', exato=True, depois=1)  # O nome do botão com o balão por balão ligado.
         acha_rolando('Quem é?', exato=True)
         foto('ponte-baloes')
         raiz = tela()
