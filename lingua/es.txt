@@ -2662,11 +2662,21 @@ This book does not say which chapters it has.	Este libro no dice qué capítulos
 No page marked yet. With the book open, tap the top right corner of a page to mark it.	Ninguna página marcada todavía. Con el libro abierto, toca la esquina de arriba a la derecha para marcar la página.
 A page with a picture	Una página con una imagen
 Take the mark off	Quitar la marca
+Highlights~2	Resaltados
+Nothing highlighted yet. Hold a finger on a word, pull the ends to take more of them, and choose a color. There you can also write a note.	Nada resaltado todavía. Mantén el dedo en una palabra, tira de los extremos para coger más y elige un color. Ahí también puedes escribir una nota.
+Save them in a file	Guardar en un archivo
+Take the highlight off?	¿Quitar el resaltado?
+The words stay in the book: only the color goes.	Las palabras se quedan en el libro: solo se va el color.
+What you wrote about it goes too.	Lo que escribiste sobre él también se va.
+Saved in Download, in the CLOUDE OS folder	Guardado en Download, en la carpeta CLOUDE OS
+It was not possible to save the file.	No se pudo guardar el archivo.
 
 # books/Look
 Sturdy	Firme
 Dyslexia	Dislexia
 Gray	Gris
+Yellow	Amarillo
+Pink	Rosa
 
 # books/Opening
 This book is too large for the memory of the tablet.	Este libro es demasiado grande para la memoria de la tableta.
@@ -2719,9 +2729,61 @@ The end	Fin
 You got to the last page of {0}.	Llegaste a la última página de {0}.
 Read the next one: {0}	Leer el siguiente: {0}
 Finish, and back to the books	Terminar y volver a los libros
+What do you want to remember?	¿Qué quieres recordar?
+Erase the note	Borrar la nota
+To listen, first tap Only the words.	Para escuchar, toca antes Solo las palabras.
+Listen to the book	Escuchar el libro
+The tablet reads out loud with its own voice, from this page on, and the page goes along. It needs no internet, and costs nothing.	La tableta lee en voz alta, con su propia voz, a partir de esta página, y la página va con ella. No necesita internet y no cuesta nada.
+Press the power button: the screen goes off and the reading goes on. To pause, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	Pulsa el botón de encendido: la pantalla se apaga y la lectura sigue. Para pausar, enciende la pantalla: los botones están en la pantalla de bloqueo y en la notificación. El botón de los auriculares también sirve.
+To search, first tap Only the words.	Para buscar, toca antes Solo las palabras.
 
 # books/Zoom
 Picture of the book	Imagen del libro
+
+# books/Aloud
+Android has no voice on this tablet. See Android voices.	El Android de esta tableta no tiene voz. Mira en Voces de Android.
+The voice of Android stopped answering. Tap to try again.	La voz de Android dejó de responder. Toca para intentarlo de nuevo.
+Android has no voice in {0}. See Android voices.	Android no tiene voz en {0}. Mira en Voces de Android.
+Listening options	Opciones de escucha
+Stop listening	Dejar de escuchar
+One sentence back	Una frase atrás
+One sentence on	Una frase adelante
+Stop by itself	Parar solo
+With the power button, the screen goes off and the reading goes on.	Con el botón de encendido, la pantalla se apaga y la lectura sigue.
+Tap to go on from the sentence where it stopped.	Toca para seguir desde la frase donde se paró.
+At the end of the chapter	Al final del capítulo
+In {0} min	En {0} min
+
+# books/Ask
+Ask the assistant	Preguntar al asistente
+It tells what a word means in that sentence, translates what you choose, and says who somebody is by what you already read, without giving away what comes next.	Dice qué significa una palabra en esa frase, traduce lo que elijas y cuenta quién es alguien por lo que ya leíste, sin adelantar lo que viene después.
+Only the sentence and the name of the book go to the AI; for Who is this?, the parts that you already read where the name is. It uses the credit of your AI key: less than a cent for a word, a cent or two for a character. What was already asked stays on the tablet.	A la IA solo van la frase y el nombre del libro; en ¿Quién es?, los trozos que ya leíste donde aparece el nombre. Usa el crédito de tu clave de IA: menos de un centavo por palabra, uno o dos por personaje. Lo que ya se preguntó queda en la tableta.
+Asking the assistant…	Preguntando al asistente…
+It can also mean:	También puede ser:
+In its place: {0}	En su lugar: {0}
+Translation	Traducción
+Into	Al
+Looking for where the name showed…	Buscando dónde apareció el nombre…
+The name does not show before this page.	El nombre no aparece antes de esta página.
+Where it showed until here: once	Dónde apareció hasta aquí: una vez
+Where it showed until here: {0} times. The first one, and then the last ones.	Dónde apareció hasta aquí: {0} veces. La primera, y después las últimas.
+Only by what you already read.	Solo por lo que ya leíste.
+
+# books/Grasp
+Highlight in {0}	Resaltar en {0}
+Write a note	Escribir una nota
+Search in the book	Buscar en el libro
+Take the highlight off	Quitar el resaltado
+Meaning	Significado
+
+# books/Seek
+A word, a name or a few words	Una palabra, un nombre o algunas palabras
+Accents and capitals make no difference.	Los acentos y las mayúsculas no importan.
+Searching… {0}%	Buscando… {0}%
+These words are nowhere in the book.	Esas palabras no están en el libro.
+The first {0} places. With more words, there are fewer.	Los primeros {0} lugares. Con más palabras, salen menos.
+1 place	1 lugar
+{0} places	{0} lugares
 
 # play
 See why a game closed by itself	Ver por qué un juego se cerró solo

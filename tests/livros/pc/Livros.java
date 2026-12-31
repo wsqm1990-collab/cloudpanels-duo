@@ -257,6 +257,7 @@ public class Livros {
       Part p = Weaver.weave(s, s.length, v, 1);
       confere(p, forma(180 + r.nextInt(500), 260 + r.nextInt(700), 14 + r.nextInt(34), r.nextBoolean(), r.nextInt(4) == 0 ? null : silabas.get("pt")), "acaso " + k);
     }
+    frases(abre(new ArchiveIndex.Local(new File(pasta, "Dom Casmurro - Machado de Assis.epub")), ""), silabas.get("pt"));
     // Arquivos estragados: ou abrem, ou dizem que não, sem demorar e sem derrubar nada.
     long pior = 0;
     int abriram = 0, recusados = 0;
@@ -303,6 +304,82 @@ public class Livros {
     System.out.println("  estragados: " + abriram + " abriram, " + recusados + " disseram que não " + porque + ", o mais demorado em " + pior + " ms");
     System.out.println("livros: " + certos + " certos, " + falhas + " falhas");
     if (falhas > 0) System.exit(1);
+  }
+
+  private static Part tece(String s) throws Exception {
+    return Weaver.weave(s.toCharArray(), s.length(), new Plain("x".getBytes("UTF-8"), "x.txt"), 1);
+  }
+
+  private static List<String> frasesDe(Part p) {
+    List<String> l = new ArrayList<>();
+    for (int[] s = Says.next(p, 0); s != null; s = Says.next(p, s[1])) l.add(p.words(s[0], s[1]).trim());
+    return l;
+  }
+
+  /** As frases e as palavras: onde cada uma começa e acaba, como a voz as diz, e o que a busca acha. */
+  private static void frases(Volume v, Syllables s) throws Exception {
+    String[][] casos = {
+      {"<p>O Sr. Pádua saiu. Voltou às 5h. \u201cVeja!\u201d, disse J. R. Tolkien. E d. Glória? Não sei\u2026 talvez.</p>", "O Sr. Pádua saiu.", "Voltou às 5h.", "\u201cVeja!\u201d, disse J. R. Tolkien.", "E d. Glória?", "Não sei\u2026 talvez."},
+      {"<h2>CAPÍTULO XIV<br/>A INSCRIÇÃO</h2><p>\u2014 Já tinha rido.<a href=\"#n1\"><sup>1</sup></a> Papai quer ver? perguntou ela. Sim.</p>", "CAPÍTULO XIV\nA INSCRIÇÃO", "\u2014 Já tinha rido.1", "Papai quer ver? perguntou ela.", "Sim."},
+      {"<p>No séc. XIX, o preço era 3.500 réis. Em 1.º de maio, mudou. \"Fim.\" Nada mais.</p>", "No séc. XIX, o preço era 3.500 réis.", "Em 1.º de maio, mudou.", "\"Fim.\"", "Nada mais."}
+    };
+    for (String[] c : casos) {
+      List<String> l = frasesDe(tece("<html><body>" + c[0] + "</body></html>"));
+      ok(l.equals(Arrays.asList(c).subList(1, c.length)), "frases: " + l);
+    }
+    Part t = tece("<html><body><h2>CAPÍTULO XIV<br/>A INSCRIÇÃO</h2><p>\u2014 Já tinha rido.<a href=\"#n1\"><sup>1</sup></a> No século XIX, porém \u2014 veja bem \u2014 D. Pedro II era o imperador, e MIL coisas.</p></body></html>");
+    String[] dito = {"Capítulo 14, a inscrição", "Já tinha rido.", "No século 19, porém, veja bem, D. Pedro II era o imperador, e MIL coisas."};
+    int n = 0;
+    for (int[] x = Says.next(t, 0); x != null; x = Says.next(t, x[1])) {
+      String d = Says.aloud(t, x[0], x[1]);
+      ok(n < dito.length && d.equals(dito[n]), "a voz diria: " + d);
+      n++;
+    }
+    int total = 0, palavras = 0, achados = 0;
+    for (int i = 0; i < v.parts(); i++) {
+      Part p = v.part(i);
+      // Juntas, as frases são o texto inteiro, na ordem.
+      int fim = 0;
+      StringBuilder tudo = new StringBuilder(), eram = new StringBuilder();
+      for (int[] x = Says.next(p, 0); x != null; x = Says.next(p, x[1])) {
+        ok(x[0] >= fim && x[1] > x[0], "frase fora de ordem na parte " + i);
+        int[] y = Says.sentence(p, (x[0] + x[1]) / 2);
+        ok(y != null && y[1] == x[1], "a frase do meio de " + p.words(x[0], x[1]) + " é outra");
+        int[] z = Says.before(p, x[1]);
+        ok(z != null && z[0] == x[0], "a frase antes do fim de " + p.words(x[0], x[1]) + " é outra");
+        for (String b : Says.breaths(Says.aloud(p, x[0], x[1]), 220)) ok(b.length() <= 220 && !b.isEmpty(), "fôlego de " + b.length());
+        fim = x[1];
+        total++;
+        tudo.append(p.text, x[0], x[1] - x[0]);
+      }
+      for (Part.Block b : p.blocks) if (b.kind == Part.Block.WORDS || b.kind == Part.Block.ROW) eram.append(p.text, b.from, b.to - b.from);
+      ok(tudo.toString().replaceAll("[^\\p{L}]", "").equals(eram.toString().replaceAll("[^\\p{L}]", "")), "as frases da parte " + i + " não são o texto inteiro");
+      for (int k = 0; k < p.length; k += 7) {
+        int[] w = Says.word(p, k);
+        if (w == null) continue;
+        palavras++;
+        ok(w[0] < w[1] && p.words(w[0], w[1]).matches("[\\p{L}\\p{N}\\p{Mn}'\u2019\u2010-]+"), "palavra: " + p.words(w[0], w[1]));
+      }
+      for (String q : new String[] {"capitu", "CORAÇÃO", "coracao", "Mata-cavalos", "vista e de chapéu", "zzz"}) {
+        char[] w = Find.what(q);
+        String limpo = plano(new String(p.text, 0, p.length)), alvo = plano(q);
+        int seria = 0, foram = 0;
+        for (int at = limpo.indexOf(alvo); at >= 0; at = limpo.indexOf(alvo, at + 1)) seria++;
+        for (int[] x = Find.next(p, w, 0); x != null; x = Find.next(p, w, x[0] + 1)) {
+          foram++;
+          int[] at = new int[2];
+          String a = Find.around(p, x[0], x[1], 40, 60, at);
+          ok(plano(a.substring(at[0], at[1])).equals(alvo), "em volta de " + q + ": " + a);
+        }
+        ok(seria == foram, "busca de " + q + " na parte " + i + ": " + foram + " em vez de " + seria);
+        achados += foram;
+      }
+    }
+    System.out.println("  " + total + " frases, " + palavras + " palavras debaixo do dedo, " + achados + " achados na busca");
+  }
+
+  private static String plano(String s) {
+    return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("[\\p{Mn}\u00ad]", "").replaceAll("[\\s\u00a0]+", " ").toLowerCase(Locale.ROOT);
   }
 
   /** O livro impresso num PDF, com cabeçalho e número em cada página, e as palavras tiradas de volta dele: os parágrafos têm de ser os mesmos. */

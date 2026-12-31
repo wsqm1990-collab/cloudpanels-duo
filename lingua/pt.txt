@@ -2604,11 +2604,21 @@ This book does not say which chapters it has.	Este livro não diz quais capítul
 No page marked yet. With the book open, tap the top right corner of a page to mark it.	Nenhuma página marcada ainda. Com o livro aberto, toque no canto de cima, à direita, para marcar a página.
 A page with a picture	Uma página com figura
 Take the mark off	Tirar a marca
+Highlights~2	Grifos
+Nothing highlighted yet. Hold a finger on a word, pull the ends to take more of them, and choose a color. There you can also write a note.	Nada grifado ainda. Segure o dedo numa palavra, puxe as pontas para pegar mais, e escolha uma cor. Ali também dá para escrever uma anotação.
+Save them in a file	Salvar num arquivo
+Take the highlight off?	Tirar o grifo?
+The words stay in the book: only the color goes.	As palavras continuam no livro: só a cor sai.
+What you wrote about it goes too.	O que você escreveu sobre ele sai junto.
+Saved in Download, in the CLOUDE OS folder	Salvo em Download, na pasta CLOUDE OS
+It was not possible to save the file.	Não foi possível salvar o arquivo.
 
 # books/Look
 Sturdy	Firme
 Dyslexia	Dislexia
 Gray	Cinza
+Yellow	Amarelo
+Pink	Rosa
 
 # books/Opening
 This book is too large for the memory of the tablet.	Este livro é grande demais para a memória do tablet.
@@ -2661,9 +2671,61 @@ The end	Fim
 You got to the last page of {0}.	Você chegou à última página de {0}.
 Read the next one: {0}	Ler o próximo: {0}
 Finish, and back to the books	Terminar, e voltar aos livros
+What do you want to remember?	O que você quer lembrar?
+Erase the note	Apagar a anotação
+To listen, first tap Only the words.	Para ouvir, toque antes em Só as palavras.
+Listen to the book	Ouvir o livro
+The tablet reads out loud with its own voice, from this page on, and the page goes along. It needs no internet, and costs nothing.	O tablet lê em voz alta, com a voz dele, a partir desta página, e a página vai junto. Não precisa de internet, e não custa nada.
+Press the power button: the screen goes off and the reading goes on. To pause, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	Aperte o botão de ligar: a tela apaga e a leitura continua. Para pausar, acenda a tela: os botões ficam na tela de bloqueio e na notificação. O botão do fone também funciona.
+To search, first tap Only the words.	Para procurar, toque antes em Só as palavras.
 
 # books/Zoom
 Picture of the book	Figura do livro
+
+# books/Aloud
+Android has no voice on this tablet. See Android voices.	O Android deste tablet não tem voz. Veja em Vozes do Android.
+The voice of Android stopped answering. Tap to try again.	A voz do Android parou de responder. Toque para tentar de novo.
+Android has no voice in {0}. See Android voices.	O Android não tem voz em {0}. Veja em Vozes do Android.
+Listening options	Opções de ouvir
+Stop listening	Parar de ouvir
+One sentence back	Uma frase para trás
+One sentence on	Uma frase para a frente
+Stop by itself	Parar sozinho
+With the power button, the screen goes off and the reading goes on.	Com o botão de ligar, a tela apaga e a leitura continua.
+Tap to go on from the sentence where it stopped.	Toque para continuar da frase em que parou.
+At the end of the chapter	No fim do capítulo
+In {0} min	Em {0} min
+
+# books/Ask
+Ask the assistant	Perguntar ao assistente
+It tells what a word means in that sentence, translates what you choose, and says who somebody is by what you already read, without giving away what comes next.	Ele diz o que uma palavra significa naquela frase, traduz o que você escolher, e conta quem é alguém pelo que você já leu, sem entregar o que vem depois.
+Only the sentence and the name of the book go to the AI; for Who is this?, the parts that you already read where the name is. It uses the credit of your AI key: less than a cent for a word, a cent or two for a character. What was already asked stays on the tablet.	Vão para a IA só a frase e o nome do livro; no Quem é?, os trechos que você já leu em que o nome aparece. Usa o crédito da sua chave da IA: menos de um centavo de dólar por palavra, um ou dois por personagem. O que já foi perguntado fica no tablet.
+Asking the assistant…	Perguntando ao assistente…
+It can also mean:	Também pode ser:
+In its place: {0}	No lugar dela: {0}
+Translation	Tradução
+Into	Para
+Looking for where the name showed…	Procurando onde o nome apareceu…
+The name does not show before this page.	O nome não aparece antes desta página.
+Where it showed until here: once	Onde apareceu até aqui: uma vez
+Where it showed until here: {0} times. The first one, and then the last ones.	Onde apareceu até aqui: {0} vezes. A primeira, e depois as últimas.
+Only by what you already read.	Só pelo que você já leu.
+
+# books/Grasp
+Highlight in {0}	Grifar de {0}
+Write a note	Escrever uma anotação
+Search in the book	Procurar no livro
+Take the highlight off	Tirar o grifo
+Meaning	Significado
+
+# books/Seek
+A word, a name or a few words	Uma palavra, um nome ou algumas palavras
+Accents and capitals make no difference.	Acentos e maiúsculas não fazem diferença.
+Searching… {0}%	Procurando… {0}%
+These words are nowhere in the book.	Essas palavras não estão no livro.
+The first {0} places. With more words, there are fewer.	Os primeiros {0} lugares. Com mais palavras, aparecem menos.
+1 place	1 lugar
+{0} places	{0} lugares
 
 # play
 See why a game closed by itself	Ver por que um jogo fechou sozinho
