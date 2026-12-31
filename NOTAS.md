@@ -23,7 +23,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos,
 - **Onde**: em **Coleções**, abra uma, segure um volume grande e toque em **Dica detalhada, com as páginas exatas**. Leva alguns minutos, e dá para continuar usando o tablet ou parar no meio. De alguns centavos até perto de meio dólar, num omnibus de mil páginas. A dica fica só neste tablet: a coleção do iPad não muda.
 
 **CB7**
-- As HQs em **CB7** abrem, e também os CBR compactados em bloco, do tablet e do MEGA. A primeira página aparece logo, enquanto as outras ainda saem. Não precisa ligar nada.
+- As HQs em **CB7** abrem, e também os CBR compactados em bloco, do tablet e do MEGA. A primeira página aparece logo, enquanto as outras ainda saem. Não precisa ligar nada: as que já estavam no seu MEGA passam a aparecer na biblioteca.
 
 **O fliperama (MAME) saiu da área de jogos, na 0.22.0**
 - Ficam o **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance**, como estavam: os mesmos jogos, os mesmos controles, o que você salvou e o controle por deslize.

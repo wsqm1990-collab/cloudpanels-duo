@@ -2,6 +2,7 @@
 """Só as telas: abre cada uma e fotografa, para ver como ficaram. Rápido, sem conferir quase nada."""
 import mao
 from mao import *
+from leitor import barras
 
 
 def vista(nome):
@@ -210,10 +211,10 @@ def _():
     toca('Ajustes', exato=True)
     time.sleep(1)
     foto('leitura-ajustes')
-    toca('Desligada', exato=True)
+    toca_rolando('Desligada', exato=True)
     toca('Até 500 MB', exato=True)
     time.sleep(1)
-    toca('Organizar o MEGA')
+    toca_rolando('Organizar o MEGA')
     time.sleep(1)
     foto('organizar')
     tecla(4)
@@ -227,8 +228,8 @@ def _():
     time.sleep(1)
     toca('Balões. ')
     time.sleep(3)
-    ponto(300, 560, 1.2)
-    toca('Mais')
+    barras()
+    toca('Mais', exato=True)
     toca('Ouvir e traduzir')
     espera('meia-noite', 30)
     foto('ouvir')

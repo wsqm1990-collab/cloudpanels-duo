@@ -1682,7 +1682,7 @@ Issue {0}	Heft {0}
 What to read: {0}	Was lesen: {0}
 Continue on page {0}	Weiter auf Seite {0}
 Read again	Noch einmal lesen
-Open {0}at page {1}	{0}Seite {1} öffnen
+Open {0}at page {1}	Öffnen {0}auf Seite {1}
 at {0},\s	bei {0},\s
 Read from the start	Von vorn lesen
 Favorite~2	Favorit
