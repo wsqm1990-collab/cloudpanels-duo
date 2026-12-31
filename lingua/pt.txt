@@ -991,6 +991,11 @@ New: a place for your books	Novo: um lugar para os seus livros
 Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	Separado dos quadrinhos: os livros do seu MEGA e do cartão de memória, em EPUB, MOBI, AZW3, PDF e TXT. No MEGA você entra uma vez só, para os dois.
 With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Com um livro aberto, toque no lado direito para avançar, no esquerdo para voltar, e no meio para mudar a letra, o fundo e a luz.
 See the books	Ver os livros
+New: hold a word	Novo: segure uma palavra
+A finger held on a word of a book, and what it means	Um dedo segura uma palavra de um livro, e o significado aparece
+With a book open, hold a finger on a word. In a book in Portuguese the dictionary opens at once, without internet.	Com um livro aberto, segure o dedo numa palavra e toque em Significado. Num livro em português, o dicionário abre na hora, sem internet.
+Pull the ends to take in more words, and choose a color to highlight them. The same bar translates, searches and takes a note.	Puxe as pontas para pegar mais palavras, e escolha uma cor para grifar. A mesma barra traduz, procura no livro e guarda uma anotação.
+And in More, Listen to the book: the tablet reads it aloud, even with the screen off.	E em Mais, Ouvir o livro: o tablet lê em voz alta, até com a tela apagada.
 
 # cloude/Films
 December	dezembro
@@ -998,6 +1003,8 @@ Comics~2	HQs
 Photos	Fotos
 Work	Trabalho
 Hello!	Olá!
+dawn	aurora
+The light that comes before the sun.	A luz que vem antes do sol.
 
 # cloude/Hand
 The pen, with the hand beside it	A caneta, com a mão ao lado
@@ -2595,6 +2602,7 @@ The volume buttons turn the page too.	Os botões de volume também viram a pági
 In the middle: letters, page, contents and light.	No meio: letras, página, sumário e luz.
 Go on~2	Avançar
 Hold a picture to see it up close.	Segure uma figura para vê-la de perto.
+Hold a word to know what it means, or to highlight it.	Segure uma palavra para ver o significado, ou para grifar.
 
 # books/Index
 Contents	Sumário
@@ -2726,6 +2734,13 @@ These words are nowhere in the book.	Essas palavras não estão no livro.
 The first {0} places. With more words, there are fewer.	Os primeiros {0} lugares. Com mais palavras, aparecem menos.
 1 place	1 lugar
 {0} places	{0} lugares
+
+# books/Gloss
+What it means in this sentence	O que quer dizer nesta frase
+The dictionary did not open.	O dicionário não abriu.
+This word is not in the dictionary that comes with the app.	Esta palavra não está no dicionário que vem com o app.
+Dicionário Aberto, by Cândido de Figueiredo, from 1913, in the spelling of today.	Dicionário Aberto, de Cândido de Figueiredo, de 1913, na grafia de hoje.
+Origin:	Origem:
 
 # play
 See why a game closed by itself	Ver por que um jogo fechou sozinho

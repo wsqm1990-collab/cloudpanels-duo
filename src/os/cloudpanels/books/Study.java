@@ -1019,7 +1019,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     if (grasp == null) return;
     String w = grasp.words(), a = around(grasp.from, grasp.to);
     release();
-    Ask.sense(this, w, a);
+    if (Gloss.of(this, w)) Gloss.open(this, w, a);
+    else Ask.sense(this, w, a);
   }
 
   void translate() {

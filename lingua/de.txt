@@ -991,6 +991,11 @@ New: a place for your books	Neu: ein Ort für deine Bücher
 Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	Getrennt von den Comics: die Bücher aus deinem MEGA und von der Speicherkarte, als EPUB, MOBI, AZW3, PDF und TXT. Bei MEGA meldest du dich nur einmal an, für beides.
 With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Tippe bei geöffnetem Buch rechts, um weiterzublättern, links, um zurückzublättern, und in die Mitte, um Schrift, Hintergrund und Licht zu ändern.
 See the books	Bücher ansehen
+New: hold a word	Neu: Halte ein Wort
+A finger held on a word of a book, and what it means	Ein Finger hält ein Wort in einem Buch, und es erscheint, was es heißt
+With a book open, hold a finger on a word. In a book in Portuguese the dictionary opens at once, without internet.	Halte in einem offenen Buch ein Wort und tippe auf Bedeutung. In einem portugiesischen Buch geht das Wörterbuch sofort auf, ohne Internet.
+Pull the ends to take in more words, and choose a color to highlight them. The same bar translates, searches and takes a note.	Zieh an den Enden, um mehr Wörter zu nehmen, und wähle eine Farbe zum Markieren. Dieselbe Leiste übersetzt, sucht im Buch und merkt sich eine Notiz.
+And in More, Listen to the book: the tablet reads it aloud, even with the screen off.	Und unter Mehr, Buch anhören: Das Tablet liest es vor, auch bei ausgeschaltetem Bildschirm.
 
 # cloude/Films
 December	Dezember
@@ -998,6 +1003,8 @@ Comics~2	Comics
 Photos	Fotos
 Work	Arbeit
 Hello!	Hallo!
+dawn	Morgenrot
+The light that comes before the sun.	Das Licht, das vor der Sonne kommt.
 
 # cloude/Hand
 The pen, with the hand beside it	Der Stift, mit der Hand daneben
@@ -2653,6 +2660,7 @@ The volume buttons turn the page too.	Auch die Lautstärketasten blättern um.
 In the middle: letters, page, contents and light.	In der Mitte: Schrift, Seite, Inhalt und Licht.
 Go on~2	Weiter
 Hold a picture to see it up close.	Halte ein Bild gedrückt, um es aus der Nähe zu sehen.
+Hold a word to know what it means, or to highlight it.	Halte ein Wort, um zu sehen, was es heißt, oder um es zu markieren.
 
 # books/Index
 Contents	Inhalt
@@ -2784,6 +2792,13 @@ These words are nowhere in the book.	Diese Wörter stehen nirgends im Buch.
 The first {0} places. With more words, there are fewer.	Die ersten {0} Stellen. Mit mehr Wörtern werden es weniger.
 1 place	1 Stelle
 {0} places	{0} Stellen
+
+# books/Gloss
+What it means in this sentence	Was es in diesem Satz heißt
+The dictionary did not open.	Das Wörterbuch ging nicht auf.
+This word is not in the dictionary that comes with the app.	Dieses Wort steht nicht im Wörterbuch der App.
+Dicionário Aberto, by Cândido de Figueiredo, from 1913, in the spelling of today.	Dicionário Aberto von Cândido de Figueiredo, von 1913, in heutiger Schreibweise.
+Origin:	Herkunft:
 
 # play
 See why a game closed by itself	Sehen, warum sich ein Spiel geschlossen hat

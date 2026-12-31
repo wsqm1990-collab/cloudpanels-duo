@@ -48,6 +48,10 @@ final class Find {
     return b.toString().toCharArray();
   }
 
+  static String fold(String s) {
+    return new String(what(s));
+  }
+
   /** The first time that it shows from here on: where it begins, and where it ends. Null: it does not. */
   static int[] next(Part p, char[] what, int from) {
     if (what.length == 0) return null;
