@@ -286,7 +286,7 @@ def passos(passo):
         toca('Novo botão de combo', exato=True, depois=1)
         espera('Um botão que aperta vários de uma vez')
         toca('A + B', exato=True, depois=1)
-        espera('Os seus botões de combo')
+        acha_rolando('Os seus botões de combo', exato=True)
         foto('combo-guardado')
         tecla(4, .8)
         tecla(4, .8)

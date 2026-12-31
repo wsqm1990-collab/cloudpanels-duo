@@ -208,12 +208,19 @@ def passos(passo):
                 n = e.get('text') or ''
                 x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
                 if (len(n) == 1 or n == 'Sem função') and y < (y1 + y2) / 2 < y + 90:
-                    l[n] = ((x1 + x2) // 2, (y1 + y2) // 2)
+                    l['Sem função' if n == 'Sem função' else str(n)] = ((x1 + x2) // 2, (y1 + y2) // 2)
             return l
 
         assert ''.join(linha('Fica apertado: B')) == 'ABLRXY', linha('Fica apertado: B')
         ponto(*linha('Fica apertado: B')['R'], .6)  # R era o de cima: os dois trocam de lugar.
         assert acha('Fica apertado: R', exato=True) and acha('Deslizar para cima: R + B', exato=True), textos()
+        # O R é curvo, em volta do canto do controle: as setas saem do meio da curva.
+        toca('Salvar neste jogo', exato=True, depois=4)
+        dedos(d(0, 'D', (497, 578)), d(300, 'M', (497, 520)))
+        foto('base-curva')
+        dedos(d(0, 'U', (497, 520)))
+        no_controle()
+        toca('Ajustar o deslize', exato=True, depois=1)
         ponto(*linha('Fica apertado: R')['B'], .6)
         ponto(*linha('Deslizar para a esquerda: B + A')['Sem função'], .6)
         assert acha('Deslizar para a esquerda', exato=True), textos()
@@ -223,9 +230,9 @@ def passos(passo):
         assert acha('Deslizar para cima: B + Y', exato=True), textos()
         toca('O que ele faz?', exato=True, depois=1)
         foto('editor-nome')
-        escreve('Acelerar')
+        escreve('Turbo')
         toca('Salvar', exato=True, depois=1)
-        assert acha('Acelerar', exato=True), textos()
+        assert acha('Turbo', exato=True), textos()
         foto('editor-com-nome')
         toca_rolando('Um botão que aperta dois', exato=True)
         espera('B + Y fica na tela, perto do polegar direito')
@@ -235,7 +242,7 @@ def passos(passo):
         foto('editor-tudo')
         toca('Salvar neste jogo', exato=True, depois=4)
         o = json.loads(list(guardado().values())[0])
-        assert (o['base'], o['extra'], o['shortcut'], o['sensitivity'], o['haptics'], o['labels']['base']) == ('B', {'up': 'Y', 'left': 'R'}, ['B', 'Y'], 'high', True, 'Acelerar'), o
+        assert (o['base'], o['extra'], o['shortcut'], o['sensitivity'], o['haptics'], o['labels']['base']) == ('B', {'up': 'Y', 'left': 'R'}, ['B', 'Y'], 'high', True, 'Turbo'), o
         # A vibração de quando o polegar chega a outro botão: uma curta por entrada, e nada na volta ao centro.
         from toque import apaga, caderno
         p, q = anda('snes-pe')
@@ -255,9 +262,9 @@ def passos(passo):
         # O nome sai, o que ele escolheu de novo volta.
         no_controle()
         toca('Ajustar o deslize', exato=True, depois=1)
-        toca('Acelerar', exato=True, depois=1)
+        toca('Turbo', exato=True, depois=1)
         toca('Tirar o nome', exato=True, depois=1)
-        assert not acha('Acelerar', exato=True), textos()
+        assert not acha('Turbo', exato=True), textos()
         toca('Cancelar', exato=True, depois=.8)
         assert json.loads(list(guardado().values())[0]) == o, 'cancelar mudou o que estava guardado'
         # Clássico e de volta, sem passar pela página.
@@ -426,6 +433,7 @@ def passos(passo):
         tecla(4, .6)
         volta()
         # Só com o jogo na tela, os botões somem quando ele pega no controle: o dedo que já estava num deles ainda é ouvido.
+        ponto(300, 640, .8)  # Ele estava com o controle na mão: o primeiro toque só traz os botões de volta.
         p = (448, 830)
         dedos(d(0, 'D', p))
         de_verdade(Fisico.R1, 2600)

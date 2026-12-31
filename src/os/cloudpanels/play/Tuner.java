@@ -46,11 +46,11 @@ final class Tuner {
 
   private void fill() {
     below.removeAllViews();
-    LinearLayout c = part(T.s("Stays down") + ": " + q.name(d.base), d.base, d.does, x -> d.does = x);
+    LinearLayout c = part(T.s("Stays down: {0}", q.name(d.base)), d.base, d.does, x -> d.does = x);
     knobs(c, d.base, 0, false, bit -> d.hold(bit));
-    c = part(T.s("Slide up") + (d.up == 0 ? "" : ": " + q.told(d.base, d.up)), d.up, d.above, x -> d.above = x);
+    c = part(d.up == 0 ? T.s("Slide up") : T.s("Slide up: {0}", q.told(d.base, d.up)), d.up, d.above, x -> d.above = x);
     knobs(c, d.up, d.base, true, bit -> d.up = bit);
-    c = part(T.s("Slide left") + (d.left == 0 ? "" : ": " + q.told(d.base, d.left)), d.left, d.aside, x -> d.aside = x);
+    c = part(d.left == 0 ? T.s("Slide left") : T.s("Slide left: {0}", q.told(d.base, d.left)), d.left, d.aside, x -> d.aside = x);
     knobs(c, d.left, d.base, true, bit -> d.left = bit);
     if (d.up != d.left) {
       k.gap(below, 10);
@@ -209,7 +209,7 @@ final class Tuner {
       if (d.one != 0) pair = one(62 * u, skin.combo(0), q.name(d.one) + "+" + q.name(d.two), false);
       px = 56 * u;
       py = getHeight() - 50 * u;
-      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
+      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, null, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
     }
 
     private Bitmap one(float wide, int color, String name, boolean pressed) {
@@ -303,7 +303,7 @@ final class Tuner {
         c.drawCircle(thumb[0], thumb[1], 23 * u, p);
         p.setStyle(Paint.Style.FILL);
         if (getWindowToken() != null && isShown()) postInvalidateDelayed(33);
-      } else if (!now.equals(said)) setContentDescription(T.s("In the game") + ": " + (said = now));
+      } else if (!now.equals(said)) setContentDescription(T.s("In the game: {0}", said = now));
     }
 
     /** In as many lines as it takes. */

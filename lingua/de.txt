@@ -3079,7 +3079,6 @@ There is no shortcut: it had a button that is repeated, or that this controller 
 There is no room for the shortcut with the tablet like this.	Mit dem Tablet in dieser Lage ist kein Platz für die Abkürzung.
 The button {0} is not on the screen in this style, and the classic control stays.	Der Knopf {0} ist in diesem Aussehen nicht auf dem Bildschirm: Die klassische Steuerung bleibt.
 Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Halte einen Knopf und wische, ohne loszulassen: Ein zweiter geht mit hinunter. Zurück in der Mitte kommt nur der zweite wieder hoch.
-Stays down	Bleibt gedrückt
 Slide up	Nach oben wischen
 Slide left	Nach links wischen
 Swap: what is above goes to the left	Tauschen: Oben kommt nach links
@@ -3104,3 +3103,7 @@ Try it here: nothing goes to the game.	Hier ausprobieren: Nichts geht ans Spiel.
 Two buttons with one thumb	Zwei Knöpfe mit einem Daumen
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Unter Controller, Berührungsart: Bei der Wischsteuerung hältst du einen Knopf und wischst nach oben oder nach links, und ein zweiter geht mit hinunter. Sie ist nur in den Spielen an, in denen du sie willst.
 This one is of the slide control: it goes away there, in Touch mode.	Dieser gehört zur Wischsteuerung: Er verschwindet dort, unter Berührungsart.
+Stays down: {0}	Bleibt gedrückt: {0}
+Slide up: {0}	Nach oben wischen: {0}
+Slide left: {0}	Nach links wischen: {0}
+In the game: {0}	Im Spiel: {0}

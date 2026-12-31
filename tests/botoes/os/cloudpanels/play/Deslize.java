@@ -601,6 +601,9 @@ final class Deslize {
     ok(Slide.load(p, "caixa", dois).slide == null, "09, outra máquina, outro controle");
     volta = Slide.load(p, "caixa", outra);
     ok(volta.slide == null && volta.broken && !volta.why.isEmpty(), "09, a mesma ficha com outra máquina não serve: " + volta.why);
+    // O exemplo que está escrito na especificação.
+    volta = Slide.read("{\n  \"version\": 1,\n  \"system\": \"gba\",\n  \"gameId\": \"corrida\",\n  \"player\": 1,\n  \"device\": \"gba-pad\",\n  \"touchMode\": \"slide\",\n  \"base\": \"A\",\n  \"extra\": { \"up\": \"R\", \"left\": \"L\" },\n  \"shortcut\": [\"A\", \"R\"],\n  \"sensitivity\": \"normal\",\n  \"haptics\": false\n}", "corrida", gba, false);
+    ok(volta.slide != null && volta.slide.on && volta.why.isEmpty() && gba.told(volta.slide.base, volta.slide.up).equals("A + R") && gba.told(volta.slide.base, volta.slide.left).equals("A + L") && gba.told(volta.slide.one, volta.slide.two).equals("A + R") && volta.slide.sense == Slide.NORMAL && !volta.slide.shakes, "o exemplo da especificação");
     // Estragado, de outra versão, ou com pedaços que não servem.
     Object[][] casos = {
       {"{\"version\":1,", true, ""}, {"", true, ""}, {"[]", true, ""}, {"{}", true, ""}, {troca(texto, "\"version\":1", "\"version\":9"), true, ""}, {troca(texto, "\"touchMode\":\"slide\"", "\"touchMode\":\"trava\""), true, ""},

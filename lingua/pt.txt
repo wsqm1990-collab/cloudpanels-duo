@@ -3021,7 +3021,6 @@ There is no shortcut: it had a button that is repeated, or that this controller 
 There is no room for the shortcut with the tablet like this.	Não há lugar para o atalho com o tablet nesta posição.
 The button {0} is not on the screen in this style, and the classic control stays.	O botão {0} não está na tela neste visual, e o controle clássico continua.
 Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Segure um botão e deslize sem soltar: outro desce junto com ele. De volta ao centro, só o segundo sobe.
-Stays down	Fica apertado
 Slide up	Deslizar para cima
 Slide left	Deslizar para a esquerda
 Swap: what is above goes to the left	Inverter: o de cima vai para a esquerda
@@ -3046,3 +3045,7 @@ Try it here: nothing goes to the game.	Experimente aqui: nada vai para o jogo.
 Two buttons with one thumb	Dois botões com um polegar
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Em Controle, Modo de toque: no controle por deslize, segure um botão e deslize para cima ou para a esquerda, e outro desce junto. Só fica ligado nos jogos em que você quiser.
 This one is of the slide control: it goes away there, in Touch mode.	Este é do controle por deslize: ele sai de lá, em Modo de toque.
+Stays down: {0}	Fica apertado: {0}
+Slide up: {0}	Deslizar para cima: {0}
+Slide left: {0}	Deslizar para a esquerda: {0}
+In the game: {0}	No jogo: {0}
