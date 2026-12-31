@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.22.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.23.0">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
@@ -18,6 +18,7 @@
   <uses-feature android:name="android.hardware.wifi" android:required="false"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
   <queries><package android:name="os.cloudpanels.reader"/><package android:name="os.cloudpanels.studio"/></queries>
@@ -74,5 +75,12 @@
     <activity android:name="os.cloudpanels.play.Stage" android:exported="false" android:process=":jogo" android:theme="@style/Console" android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|uiMode"/>
     <service android:name="os.cloudpanels.play.Painter" android:exported="false" android:process=":capas"/>
     <service android:name="os.cloudpanels.reader.Saver" android:exported="false" android:foregroundServiceType="dataSync"/>
+    <!-- Um volume grande sendo lido inteiro, uma vez, para a dica com as páginas exatas. -->
+    <service android:name="os.cloudpanels.reader.Tomes$Work" android:exported="false" android:foregroundServiceType="dataSync"/>
+    <!-- Uma HQ ouvida com a tela apagada, e os botões do fone. -->
+    <service android:name="os.cloudpanels.reader.Listen" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+    <receiver android:name="os.cloudpanels.reader.Listen$Keys" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter>
+    </receiver>
   </application>
 </manifest>

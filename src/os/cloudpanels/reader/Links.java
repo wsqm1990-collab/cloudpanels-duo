@@ -43,7 +43,7 @@ final class Links {
     s.go(T.s("MEGA link in a TXT file"), "file", Kit.SECOND, this::text);
     if (Build.VERSION.SDK_INT < 30) s.go(T.s("Folder on the tablet or card"), "folder", Kit.SECOND, this::browse);
     s.go(T.s("Choose a file"), "upload", Kit.SECOND, () -> a.fileIntent(false));
-    s.say(T.s("Formats: CBZ, CBR, CBT, PDF, ZIP, RAR, TAR and images."));
+    s.say(T.s("Formats: CBZ, CBR, CB7, CBT, PDF, ZIP, RAR, TAR and images."));
     s.show();
   }
 

@@ -11,6 +11,7 @@ import java.util.Calendar;
 import java.util.concurrent.*;
 import os.cloudpanels.notes.Store;
 import os.cloudpanels.reader.Health;
+import os.cloudpanels.reader.Listen;
 
 /** What there is to see while the tablet is shut: the picture, the hour, and the way in. */
 final class Porch extends FrameLayout {
@@ -32,6 +33,9 @@ final class Porch extends FrameLayout {
   private TextView chip, say;
   private Board board;
   private boolean leaving, sliding, listening;
+  /** A comic that is being read aloud: its buttons, that whoever is here may touch without going in. */
+  private LinearLayout aloud;
+  private final Runnable read = this::aloud;
   private float x0, y0;
   private final BroadcastReceiver ear =
       new BroadcastReceiver() {
@@ -67,12 +71,15 @@ final class Porch extends FrameLayout {
     f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
     getContext().registerReceiver(ear, f);
     listening = true;
+    Listen.hear(read);
+    aloud();
   }
 
   protected void onDetachedFromWindow() {
     super.onDetachedFromWindow();
     if (listening) getContext().unregisterReceiver(ear);
     listening = false;
+    Listen.deaf(read);
     main.removeCallbacksAndMessages(null);
   }
 
@@ -118,6 +125,7 @@ final class Porch extends FrameLayout {
     board = null;
     say = null;
     chip = null;
+    aloud = null;
     Bits b = new Bits(k, false);
     b.bright = true;
     LayoutParams at = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
@@ -152,6 +160,11 @@ final class Porch extends FrameLayout {
 
     LinearLayout foot = k.col();
     foot.setGravity(Gravity.CENTER_HORIZONTAL);
+    aloud = k.pad(k.row(), 16, 7, 6, 7);
+    aloud.setBackground(Ink.box(k.density, comic ? 0xe6070b18 : 0xb80a122a, comic ? 6 : 22, comic ? 0xffe4263f : 0x38ffffff));
+    k.add(foot, aloud, Math.min(k.width() - 48, 430), Kit.WRAP);
+    k.gap(foot, 18);
+    aloud();
     if (comic && !land) {
       foot.addView(chip, new LinearLayout.LayoutParams(-2, -2));
       k.gap(foot, 16);
@@ -167,6 +180,30 @@ final class Porch extends FrameLayout {
     over.addView(foot, down);
     sky.dim(false, false);
     told();
+  }
+
+  /** What is being read aloud now, and what one can do with it from here. */
+  private void aloud() {
+    if (aloud == null) return;
+    aloud.removeAllViews();
+    aloud.setVisibility(Listen.on() ? VISIBLE : GONE);
+    if (!Listen.on()) return;
+    LinearLayout c = k.col();
+    // The name of the comic is for everybody only when the owner lets what is written be.
+    k.put(c, k.one(k.strong(keep.tells() == 2 ? Listen.title() : T.s("Reading aloud"), 14.5f, 0xffffffff)));
+    k.gap(c, 3);
+    k.put(c, k.one(k.text(Listen.where(), 12.5f, 0xffc6d0e2)));
+    k.add(aloud, c, 0, Kit.WRAP, 1);
+    boolean on = Listen.playing();
+    button("back", T.s("Previous page"), Listen.BACK);
+    if (on) Ink.icon("pause", "M8 5v14M16 5v14");
+    button(on ? "pause" : "play", on ? T.s("Pause") : T.s("Listen"), Listen.PLAY);
+    button("next", T.s("Next page"), Listen.NEXT);
+  }
+
+  private void button(String icon, String name, int what) {
+    boolean main = what == Listen.PLAY;
+    k.add(aloud, k.icon(icon, name, main ? 28 : 24, main ? k.accent : 0xffffffff, 0, () -> Listen.press(what)), 52, 50);
   }
 
   /** What is marked for today, as much of it as the owner wants everybody to read. */
@@ -231,7 +268,17 @@ final class Porch extends FrameLayout {
   // ---- The finger over the picture -----------------------------------------------------------------------
 
   public boolean onInterceptTouchEvent(MotionEvent e) {
-    return leaving || page == REST;
+    return leaving || page == REST && !over(aloud, e);
+  }
+
+  /** Whether the finger came down on it. */
+  private boolean over(View v, MotionEvent e) {
+    if (v == null || v.getVisibility() != VISIBLE) return false;
+    int[] me = new int[2], at = new int[2];
+    getLocationOnScreen(me);
+    v.getLocationOnScreen(at);
+    float x = e.getX() + me[0] - at[0], y = e.getY() + me[1] - at[1];
+    return x >= 0 && y >= 0 && x < v.getWidth() && y < v.getHeight();
   }
 
   public boolean onTouchEvent(MotionEvent e) {

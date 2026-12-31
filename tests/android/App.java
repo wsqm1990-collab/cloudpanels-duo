@@ -246,6 +246,8 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       int w = ((android.graphics.Bitmap) pic).getWidth(), h = ((android.graphics.Bitmap) pic).getHeight();
       s.append("w=").append(w).append(";h=").append(h).append(';');
       put(s, leaf, "first", "span");
+      // Na leitura por quadro: qual deles, e que vista de perto dele.
+      put(s, get(it, "this$0"), "which", "part");
       s.append("inteira=").append(get(leaf, "plates") != null ? 1 : 0).append(';');
       Object m = get(it, "mosaic");
       java.lang.reflect.Method f = m.getClass().getDeclaredMethod("whole", leaf.getClass(), float.class);

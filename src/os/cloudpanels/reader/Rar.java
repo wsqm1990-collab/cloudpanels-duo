@@ -216,6 +216,21 @@ final class Rar {
     return false;
   }
 
+  /**
+   * Packed as one: some page only opens after all the ones before it went by. The first files of it tell: in the old kind, when the
+   * first page is compressed, only the second one does.
+   */
+  synchronized boolean chained() throws Exception {
+    while (!complete && blocks < 24 && pages.size() < 3 && (blocks < 1 || solid || !five && (pages.isEmpty() || pages.size() < 2 && !stored(pages.get(0)))) && step()) {}
+    if (solid) for (Page p : pages) if (!stored(p) && (p.method & ALONE) == 0) return true;
+    return false;
+  }
+
+  /** From before 2013. */
+  boolean old() {
+    return !five;
+  }
+
   /** About how many pages, while the list goes on: by how much of the file those found take. */
   synchronized int guess() {
     int n = pages.size();
@@ -366,6 +381,7 @@ final class Rar {
           p.data = at + length;
           p.method = h[25] & 255 | (h[24] & 255) << 8 | (((h[24] & 255) > 15 ? (flags & 0x10) == 0 : files == 0) ? ALONE : 0);
           p.crc = word(h, 16);
+          if ((h[24] & 255) > 15 && (flags & 0x10) != 0) solid = true; // Some say it only here.
           fits(p, packed, unpacked);
           add(p);
         }
