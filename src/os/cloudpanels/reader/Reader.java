@@ -1491,10 +1491,15 @@ final class Reader implements Pages.Screen {
       int w = getWidth(), h = getHeight();
       float pw = pic.getWidth(), ph = pic.getHeight(), z = Math.min(w / pw, h / ph), cx = w / 2f, cy = h / 2f;
       if (guided && in != null) {
-        RectF r = in;
+        RectF r = in, all = lit();
         z = Math.min(w / (pw * r.width()), h / (ph * r.height()));
         cx += (.5f - r.centerX()) * pw * z;
         cy += (.5f - r.centerY()) * ph * z;
+        // From near, a panel that still fits from side to side, or from top to bottom, stays in the middle of the screen.
+        if (all != null && !all.equals(in)) {
+          if (pw * all.width() * z <= w + 1) cx = w / 2f + (.5f - all.centerX()) * pw * z;
+          if (ph * all.height() * z <= h + 1) cy = h / 2f + (.5f - all.centerY()) * ph * z;
+        }
       } else if (!guided) {
         int mode = p.getInt("fit", 0);
         RectF r = cut(pic);

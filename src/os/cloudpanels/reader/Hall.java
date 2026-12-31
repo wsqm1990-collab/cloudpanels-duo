@@ -668,7 +668,7 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   /** Which collection it is, for the tips made here. */
   private static String set(Orders.Order order, String own) {
-    return order != null ? "ipad:" + order.name : own.isEmpty() ? "" : "own:" + own;
+    return order != null ? "ipad:" + order.id : own.isEmpty() ? "" : "own:" + own;
   }
 
   // ---- The detailed tip of a big volume ------------------------------------------------------------------------
@@ -1447,7 +1447,10 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.add(top, copy, 0, -2, 1);
     k.add(top, k.icon("close", T.s("Close"), 20, Ink.MUTED, 0, s::close), 44, 44);
     k.put(s.body, top);
-    if (tip != null && !tip.tip.isEmpty()) s.say(T.s("What to read: {0}", tip.tip));
+    if (tip != null && !tip.tip.isEmpty()) {
+      k.gap(s.body, 8);
+      s.say(T.s("What to read: {0}", tip.tip));
+    }
     k.gap(s.body, 8);
     s.go(at.started() ? T.s("Continue on page {0}", at.page + 1) : at.done ? T.s("Read again") : T.s("Read now"), "play", Kit.MAIN, () -> open(b));
     if (tip != null && tip.page > 0) s.go(T.s("Open {0}at page {1}", tip.chapter.isEmpty() ? "" : T.s("at {0}, ", tip.chapter), tip.page), "reading", Kit.SECOND, () -> a.start(b, tip.page - 1));
@@ -1797,6 +1800,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       all.add(v);
       a.p.edit().putStringSet("groups", all).remove("list." + name).apply();
       a.setMembers(v, ids);
+      Tomes.renamed(a, "own:" + name, "own:" + v);
       if (own.equals(name)) own = v;
       again();
     }));
@@ -1805,6 +1809,7 @@ final class Hall implements Library.Heard, Grid.Taps {
           Set<String> all = a.groups();
           all.remove(name);
           a.p.edit().putStringSet("groups", all).remove("list." + name).apply();
+          Tomes.renamed(a, "own:" + name, null);
           own = "";
           again();
         }));

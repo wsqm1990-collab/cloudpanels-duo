@@ -98,6 +98,21 @@ final class Tomes {
     Stash.write(tips(c), all.toString().getBytes("UTF-8"));
   }
 
+  /** A collection has another name now, and its tips go along. now: null, it is gone. */
+  static synchronized void renamed(Context c, String was, String now) {
+    byte[] b = Stash.read(tips(c));
+    if (b == null) return;
+    try {
+      JSONObject all = new JSONObject(new String(b, "UTF-8"));
+      Object o = all.remove(was);
+      if (o == null) return;
+      if (now != null) all.put(now, o);
+      Stash.write(tips(c), all.toString().getBytes("UTF-8"));
+    } catch (Exception damaged) {
+      return;
+    }
+  }
+
   // ---- Making one -------------------------------------------------------------------------------------------------
 
   private static final class Job {

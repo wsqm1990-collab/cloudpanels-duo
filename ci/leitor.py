@@ -188,7 +188,7 @@ def passos(passo):
         toca('Balões', exato=True, depois=1)
         acha_rolando('Balões legíveis', exato=True)
         foto('legiveis-opcao')
-        opcao('Balões legíveis', 'Normal')
+        opcao('Balões legíveis', 'Grande')
         time.sleep(.6)
         foto('legiveis-ligado')
         for _ in range(3):
@@ -213,7 +213,7 @@ def passos(passo):
         assert q['first'] == 2, f'não chegou à página seguinte: {passos_}'
         perto = [p for p in passos_ if p[1] > 0]
         assert len(perto) >= 5 and {p[0] for p in perto} >= {0, 1, 2}, f'faltou chegar perto de algum: {passos_}'
-        assert min(p[2] for p in perto) > 11, f'letras pequenas de perto: {passos_}'
+        assert min(p[2] for p in perto) > 13, f'letras pequenas de perto: {passos_}'
         assert all(p[1] == 0 for p in passos_ if p[0] == 3), f'chegou perto onde ninguém fala: {passos_}'
         # Voltando, o mesmo caminho ao contrário.
         ponto(20, 520, 1.1)
@@ -370,8 +370,21 @@ def passos(passo):
         espera('Aperte o botão de ligar', 8)
         foto('ouvir-explicacao')
         tecla(4, 1)
+        for _ in range(20):
+            if any('com cenas' in x for x in pedidos('ia pagina')):
+                break
+            time.sleep(1)
+        assert any('com cenas' in x for x in pedidos('ia pagina')), pedidos('ia pagina')
+        # Com a tela acesa, o que cada quadro mostra só aparece se ele também ligar isso.
+        toca('Opções de voz', exato=True, depois=1)
+        foto('ouvir-opcoes')
+        toca('Descrever as cenas com a tela acesa', exato=True, depois=1)
+        tecla(4, 1)
         espera('Lia runs along the harbour wall', 30)
         foto('ouvir-cenas')
+        toca('Opções de voz', exato=True, depois=1)
+        toca('Descrever as cenas com a tela acesa', exato=True, depois=1)
+        tecla(4, 1)
         sem_queda()
 
     @passo('leitor: ouvir: no escuro a leitura segue de página em página, e a tela de bloqueio tem os botões', 'leitor')
@@ -380,7 +393,7 @@ def passos(passo):
             toca('Ouvir', exato=True, depois=2)
         assert acha('Parar', exato=True), textos()[:14]
         assert 'duo:ouvir' in sh('dumpsys power'), 'nada segura o tablet acordado'
-        assert 'os.cloudpanels.duo.lite' in sh('dumpsys notification | grep -i "NotificationRecord\\|pkg="'), 'sem notificação'
+        assert PKG in sh('dumpsys notification | grep NotificationRecord'), f'sem notificação: {sh("dumpsys notification")[:900]}'
         antes = folha()['first']
         sh('am broadcast -a duo.vigia')
         tecla(26, 1.5)
@@ -440,7 +453,7 @@ def passos(passo):
             foto('ouvir-sem-internet')
         finally:
             mesa(set={'down': False})
-        espera('Lia runs along', 40)
+        espera('6 falas', 40)
         assert acha('Parar', exato=True), f'não voltou a ler: {textos()[:14]}'
         toca('Parar', exato=True, depois=1)
         toca('Fechar', exato=True, depois=1.5)
@@ -452,32 +465,49 @@ def passos(passo):
         biblioteca()
         toca('Todas as histórias   ', 40)
         toca('Selecionar', exato=True)
-        for n in ('Farol 001 (1997). ', 'Saga Omnibus 3. ', 'Volume com pastas (TPB). '):
+        for n in ('Farol 001 (1997). ', 'Saga Omnibus 1. ', 'Saga Omnibus 3. ', 'Volume com pastas (TPB). '):
             toca_rolando(n)
         toca('Adicionar à coleção')
         toca('Nova coleção')
         escreve('Farol em ordem')
         tecla(66, 1.5)
         colecao()
-        segura('Saga Omnibus 3')
+        segura('Saga Omnibus 1')
         acha_rolando('Dica detalhada, com as páginas exatas')
         foto('dica-detalhes')
         sem_queda()
 
-    @passo('leitor: dica detalhada: ele para no meio, a IA falha uma vez, e nada se perde', 'leitor')
+    @passo('leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio', 'leitor')
     def _():
-        mesa(set={'leitor': 0, 'volume': 'cai'}, clear=1)
+        mesa(set={'leitor': 0, 'delay': 900}, clear=1)
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
         espera('meio dólar')
+        espera('vem do MEGA: 377 MB')
         foto('dica-antes')
         toca('Começar', exato=True, depois=.6)
-        acha_rolando('Lendo o volume: página')
+        acha_rolando('Lendo o volume: página', 2)
         foto('dica-lendo')
-        toca('Parar', exato=True, depois=.5)
-        espera('Dica detalhada, com as páginas exatas', 30)
+        tecla(4, 1)
+        espera('Lendo o volume: página', 5)
+        assert PKG in sh('dumpsys notification | grep NotificationRecord'), 'sem notificação'
+        assert 'duo:volume' in sh('dumpsys power'), 'nada segura o tablet acordado'
+        foto('dica-na-colecao')
+        toca('Parar', exato=True, depois=.4)
+        fim = time.time() + 25
+        while acha('Parar', exato=True):
+            assert time.time() < fim, f'não parou: {textos()[:20]}'
+        mesa(set={'delay': 60})
         foto('dica-parada')
-        feitas = len(sh(f'ls {DADOS}/cache/volumes/*').split())
+        assert 'duo:volume' not in sh('dumpsys power'), 'parada, ainda segura o tablet acordado'
+        assert not pedidos('ia leitor'), pedidos('ia leitor')
+        sem_queda()
+
+    @passo('leitor: dica detalhada: a IA falha uma vez, e nada do que já foi feito se perde', 'leitor')
+    def _():
+        mesa(set={'leitor': 0, 'volume': 'cai', 'delay': 60}, clear=1)
+        segura('Saga Omnibus 3')
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
+        espera('meio dólar')
         toca('Começar', exato=True, depois=1)
         # A primeira resposta dela não serve: ele fica sabendo, e as folhas já prontas ficam.
         espera('Dica detalhada, com as páginas exatas', 120)
@@ -485,7 +515,6 @@ def passos(passo):
         assert l == ['ia leitor folhas'], l
         folhas_ = sh(f'ls {DADOS}/cache/volumes/*').split()
         assert sum('folha-' in x for x in folhas_) == 3, folhas_
-        return f'{feitas} arquivos ao parar'
 
     @passo('leitor: dica detalhada: as páginas exatas, e o cartão dela', 'leitor')
     def _():
@@ -520,7 +549,7 @@ def passos(passo):
         toca('Dica: 1 de 12', depois=1)
         espera('Páginas 45 a 56')
         foto('dica-partes')
-        toca('Páginas 5 a 24', depois=1)
+        toca('Páginas 5 a 24   ·   Farol #1', exato=True, depois=1)
         chega(4)
         sem_queda()
 

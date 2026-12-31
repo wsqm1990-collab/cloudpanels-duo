@@ -84,6 +84,7 @@ final class Who {
     final Pages.Leaf leaf = r.paper.leaf;
     if (leaf == null) return;
     hide();
+    if (r.controls) r.bars(false);
     high = up;
     int page = leaf.first;
     if (leaf.span > 1 && !leaf.where(page).contains(px, .5f)) page++;
@@ -436,7 +437,7 @@ final class Who {
         k.gap(c, 5);
       }
     }
-    if (j.card != null && !j.card.optString("source").isEmpty()) {
+    if (j.card != null && !j.card.optString("source").isEmpty() && (j.more == null || j.more.optJSONArray("sources") == null || j.more.optJSONArray("sources").length() == 0)) {
       k.gap(c, 12);
       k.put(c, k.text(T.s("Source: {0}", "Wikipedia"), 12.5f, Ink.DIM));
     }

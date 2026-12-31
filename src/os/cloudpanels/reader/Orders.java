@@ -52,6 +52,8 @@ final class Orders {
 
   static final class Order {
     String name = "";
+    /** The same on every device, whatever it is called. */
+    String id = "";
     boolean ordered;
     final List<Part> parts = new ArrayList<>();
   }
@@ -91,9 +93,12 @@ final class Orders {
     try {
       JSONObject all = new JSONObject(new String(b, "UTF-8"));
       for (Iterator<String> keys = all.keys(); keys.hasNext(); ) {
-        JSONObject o = all.optJSONObject(keys.next());
+        String id = keys.next();
+        JSONObject o = all.optJSONObject(id);
         if (o == null || o.optBoolean("deleted") || o.optString("name").trim().isEmpty()) continue;
-        out.add(read(o));
+        Order one = read(o);
+        one.id = id;
+        out.add(one);
       }
     } catch (Exception unreadable) {
       return out;
