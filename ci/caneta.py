@@ -24,6 +24,8 @@ def valor(dica):
 def passos(passo):
     @passo('caneta: sem a chave da IA, os dois jeitos, e o teclado abre', 'caneta')
     def _():
+        # No fim do mês, a quinta que vem cai noutro mês; e no fim do ano, a data vem com o ano, e sem o dia da semana. No meio é sempre igual.
+        sh(f"echo $(date +%Y%m%d) > /data/local/tmp/hoje; date -s {sh('date +%Y%m').strip()}10.100000")
         agenda()
         foto('agenda-com-a-caneta')
         toca('Marcar com a caneta', exato=True, depois=1)
@@ -230,3 +232,4 @@ def passos(passo):
             tecla(4)
         finally:
             gira(0)
+            sh('date -s $(cat /data/local/tmp/hoje).110000')
