@@ -3052,3 +3052,58 @@ This board is heavy for the tablet, and the game goes slower than in the arcade.
 Some games of the Game Boy Advance shook what one had in the hands.	Einige Spiele des Game Boy Advance ließen vibrieren, was man in den Händen hielt.
 This machine does not know how to go on from where it was, and it began again.	Dieser Automat kann nicht dort weitermachen, wo er war, und hat neu begonnen.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Die Linien des alten Fernsehers waren zu viel für dieses Tablet, und das Bild ist jetzt scharf. Zum Ändern: Menü, Bild.
+With the controller in your hands, the button with the four corners leaves only the game on the screen.	Mit dem Controller in der Hand lässt die Taste mit den vier Ecken nur das Spiel auf dem Bildschirm.
+NEW	NEU
+Touch mode	Berührungsart
+Classic. This game only uses the stick: there is no button to hold.	Klassisch. Dieses Spiel nutzt nur den Hebel: Es gibt keinen Knopf zum Halten.
+Classic. This game has only one button: there is no other to go with it.	Klassisch. Dieses Spiel hat nur einen Knopf: Es gibt keinen zweiten dazu.
+Slide control	Wischsteuerung
+Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.	Jeder Knopf ist eine Berührung, wie immer. Mit der Wischsteuerung hält derselbe Daumen einen Knopf und drückt einen zweiten.
+Adjust the slide control	Wischsteuerung anpassen
+Restore the default of this game?	Standard dieses Spiels wiederherstellen?
+What you chose for the slide control of this game is erased, and it goes back to the classic one. The other games stay as they are.	Was du für die Wischsteuerung dieses Spiels gewählt hast, wird gelöscht, und die klassische Steuerung kommt zurück. Die anderen Spiele bleiben, wie sie sind.
+Save in this game	Für dieses Spiel speichern
+Slide control on.	Wischsteuerung an.
+Hold {0}.	Halte {0}.
+Slide up: {0}.	Nach oben: {0}.
+Slide left: {0}.	Nach links: {0}.
+Item	Item
+Power	Kraft
+What was kept for the slide control of this game could not be read, and the classic one stays. It was not erased.	Was für die Wischsteuerung dieses Spiels gespeichert war, ließ sich nicht lesen: Die klassische bleibt. Es wurde nichts gelöscht.
+The slide control of this game was kept by another version of the app, and the classic one stays. It was not erased.	Die Wischsteuerung dieses Spiels wurde von einer anderen Version der App gespeichert: Die klassische bleibt. Es wurde nichts gelöscht.
+The slide control that was kept is for another controller, and the classic one stays. It was not erased.	Die gespeicherte Wischsteuerung gehört zu einem anderen Controller: Die klassische bleibt. Es wurde nichts gelöscht.
+The slide control was to hold the button {0}, which this controller does not have, and the classic one stays.	Die Wischsteuerung sollte den Knopf {0} halten, den dieser Controller nicht hat: Die klassische bleibt.
+Sliding up does nothing: the button {0} does not work there.	Nach oben wischen tut nichts: Der Knopf {0} geht dort nicht.
+Sliding left does nothing: the button {0} does not work there.	Nach links wischen tut nichts: Der Knopf {0} geht dort nicht.
+There is no shortcut: it had a button that is repeated, or that this controller does not have.	Die Abkürzung entfällt: Sie hatte einen doppelten Knopf oder einen, den dieser Controller nicht hat.
+There is no room for the shortcut with the tablet like this.	Mit dem Tablet in dieser Lage ist kein Platz für die Abkürzung.
+The button {0} is not on the screen in this style, and the classic control stays.	Der Knopf {0} ist in diesem Aussehen nicht auf dem Bildschirm: Die klassische Steuerung bleibt.
+Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Halte einen Knopf und wische, ohne loszulassen: Ein zweiter geht mit hinunter. Zurück in der Mitte kommt nur der zweite wieder hoch.
+Slide up	Nach oben wischen
+Slide left	Nach links wischen
+Swap: what is above goes to the left	Tauschen: Oben kommt nach links
+Shortcut	Abkürzung
+One button that presses two	Ein Knopf, der zwei drückt
+The two go down together, from the first instant.	Beide gehen zusammen hinunter, vom ersten Moment an.
+{0} is on the screen, near the right thumb.	{0} ist auf dem Bildschirm, nahe am rechten Daumen.
+Sensitivity	Empfindlichkeit
+Low~3	Niedrig
+High~3	Hoch
+The thumb slides about {0} mm for the other button to go down.	Der Daumen wischt etwa {0} mm, bis der andere Knopf hinuntergeht.
+Vibrate when it changes	Beim Wechsel vibrieren
+A short tap each time the thumb gets to another button.	Ein kurzer Stoß, jedes Mal wenn der Daumen einen anderen Knopf erreicht.
+Restore the default of this game	Standard dieses Spiels wiederherstellen
+What does it do?	Was tut er?
+For instance: Accelerate	Zum Beispiel: Gas geben
+Take the name away	Namen entfernen
+Nothing~3	Nichts
+Place to try it	Feld zum Ausprobieren
+In the game	Im Spiel
+Try it here: nothing goes to the game.	Hier ausprobieren: Nichts geht ans Spiel.
+Two buttons with one thumb	Zwei Knöpfe mit einem Daumen
+In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Unter Controller, Berührungsart: Bei der Wischsteuerung hältst du einen Knopf und wischst nach oben oder nach links, und ein zweiter geht mit hinunter. Sie ist nur in den Spielen an, in denen du sie willst.
+This one is of the slide control: it goes away there, in Touch mode.	Dieser gehört zur Wischsteuerung: Er verschwindet dort, unter Berührungsart.
+Stays down: {0}	Bleibt gedrückt: {0}
+Slide up: {0}	Nach oben wischen: {0}
+Slide left: {0}	Nach links wischen: {0}
+In the game: {0}	Im Spiel: {0}

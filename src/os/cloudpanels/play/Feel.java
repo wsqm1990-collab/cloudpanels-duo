@@ -176,6 +176,12 @@ final class Feel {
     if (edge) soft(.62f);
   }
 
+  /** The thumb slid to another button without leaving the first one. He asked for this one by itself: it is felt also with the others turned off. */
+  void slid() {
+    if (!motor.there() || turning > 0 && holder == 0) return;
+    push(0, 20);
+  }
+
   /** One that may be missed: only when the weight is still. */
   private void soft(float part) {
     if (force == 0 || turning > 0 && holder == 0 || SystemClock.uptimeMillis() < quiet) return;

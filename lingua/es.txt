@@ -3052,3 +3052,58 @@ This board is heavy for the tablet, and the game goes slower than in the arcade.
 Some games of the Game Boy Advance shook what one had in the hands.	Algunos juegos de Game Boy Advance hacían temblar lo que se tenía en las manos.
 This machine does not know how to go on from where it was, and it began again.	Esta máquina no sabe seguir desde donde estaba, y empezó de nuevo.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Las líneas de la tele antigua pesaban en esta tableta, y ahora la imagen es la nítida. Para cambiarla: menú, Imagen.
+With the controller in your hands, the button with the four corners leaves only the game on the screen.	Con el mando en las manos, el botón de las cuatro esquinas deja solo el juego en la pantalla.
+NEW	NUEVO
+Touch mode	Modo de toque
+Classic. This game only uses the stick: there is no button to hold.	Clásico. Este juego solo usa la palanca: no hay ningún botón que mantener.
+Classic. This game has only one button: there is no other to go with it.	Clásico. Este juego solo tiene un botón: no hay otro que pulsar a la vez.
+Slide control	Control por deslizamiento
+Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.	Cada botón es un toque, como siempre. Con el control por deslizamiento, el mismo pulgar mantiene un botón y pulsa otro.
+Adjust the slide control	Ajustar el deslizamiento
+Restore the default of this game?	¿Restaurar lo predeterminado de este juego?
+What you chose for the slide control of this game is erased, and it goes back to the classic one. The other games stay as they are.	Se borra lo que elegiste en el deslizamiento de este juego, y vuelve al control clásico. Los demás juegos quedan como están.
+Save in this game	Guardar en este juego
+Slide control on.	Control por deslizamiento activado.
+Hold {0}.	Mantén {0}.
+Slide up: {0}.	Hacia arriba: {0}.
+Slide left: {0}.	Hacia la izquierda: {0}.
+Item	Objeto
+Power	Poder
+What was kept for the slide control of this game could not be read, and the classic one stays. It was not erased.	No se pudo leer lo guardado del control por deslizamiento de este juego, y sigue el clásico. No se borró nada.
+The slide control of this game was kept by another version of the app, and the classic one stays. It was not erased.	El control por deslizamiento de este juego lo guardó otra versión de la app, y sigue el clásico. No se borró nada.
+The slide control that was kept is for another controller, and the classic one stays. It was not erased.	El control por deslizamiento guardado es de otro mando, y sigue el clásico. No se borró nada.
+The slide control was to hold the button {0}, which this controller does not have, and the classic one stays.	El control por deslizamiento iba a mantener el botón {0}, que este mando no tiene, y sigue el clásico.
+Sliding up does nothing: the button {0} does not work there.	Deslizar hacia arriba no hace nada: el botón {0} no sirve ahí.
+Sliding left does nothing: the button {0} does not work there.	Deslizar hacia la izquierda no hace nada: el botón {0} no sirve ahí.
+There is no shortcut: it had a button that is repeated, or that this controller does not have.	El atajo quedó fuera: tenía un botón repetido, o que este mando no tiene.
+There is no room for the shortcut with the tablet like this.	No hay sitio para el atajo con la tableta en esta posición.
+The button {0} is not on the screen in this style, and the classic control stays.	El botón {0} no está en la pantalla con este aspecto, y sigue el control clásico.
+Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Mantén un botón y desliza sin soltar: otro baja con él. De vuelta al centro, solo sube el segundo.
+Slide up	Deslizar hacia arriba
+Slide left	Deslizar hacia la izquierda
+Swap: what is above goes to the left	Intercambiar: el de arriba pasa a la izquierda
+Shortcut	Atajo
+One button that presses two	Un botón que pulsa dos
+The two go down together, from the first instant.	Los dos bajan juntos, desde el primer instante.
+{0} is on the screen, near the right thumb.	{0} está en la pantalla, cerca del pulgar derecho.
+Sensitivity	Sensibilidad
+Low~3	Baja
+High~3	Alta
+The thumb slides about {0} mm for the other button to go down.	El pulgar se desliza unos {0} mm para que baje el otro botón.
+Vibrate when it changes	Vibrar cuando cambia
+A short tap each time the thumb gets to another button.	Un toque corto cada vez que el pulgar llega a otro botón.
+Restore the default of this game	Restaurar lo predeterminado de este juego
+What does it do?	¿Qué hace?
+For instance: Accelerate	Por ejemplo: Acelerar
+Take the name away	Quitar el nombre
+Nothing~3	Sin función
+Place to try it	Lugar para probarlo
+In the game	En el juego
+Try it here: nothing goes to the game.	Pruébalo aquí: nada llega al juego.
+Two buttons with one thumb	Dos botones con un pulgar
+In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	En Mando, Modo de toque: con el control por deslizamiento, mantén un botón y desliza hacia arriba o hacia la izquierda, y otro baja con él. Solo está activado en los juegos que quieras.
+This one is of the slide control: it goes away there, in Touch mode.	Este es del control por deslizamiento: se quita allí, en Modo de toque.
+Stays down: {0}	Queda pulsado: {0}
+Slide up: {0}	Deslizar hacia arriba: {0}
+Slide left: {0}	Deslizar hacia la izquierda: {0}
+In the game: {0}	En el juego: {0}

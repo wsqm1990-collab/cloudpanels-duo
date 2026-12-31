@@ -22,9 +22,11 @@ final class Menu {
   private final Stage s;
   private final Kit k;
   private FrameLayout shade;
-  private LinearLayout page;
+  private LinearLayout page, side, foot;
   private ScrollView scroll;
   private Runnable now;
+  /** To where the way back leads from this page. Null: to the first one. */
+  private Runnable before;
   private boolean top, saving = true;
 
   Menu(Stage s) {
@@ -55,7 +57,13 @@ final class Menu {
     scroll.setVerticalFadingEdgeEnabled(false);
     page = k.pad(k.col(), land ? 20 : 24, 14, land ? 20 : 24, 22);
     scroll.addView(page, new ScrollView.LayoutParams(-1, -2));
-    scroll.setBackgroundColor(0xff0c131d);
+    side = k.col();
+    side.setBackgroundColor(0xff0c131d);
+    side.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    foot = k.pad(k.row(), land ? 20 : 24, 9, land ? 20 : 24, 10);
+    foot.setBackgroundColor(0xff131d2a);
+    foot.setVisibility(View.GONE);
+    side.addView(foot, new LinearLayout.LayoutParams(-1, -2));
     FrameLayout.LayoutParams at;
     if (land) {
       int w = Math.min(k.dp(500), s.all.getWidth() * 58 / 100);
@@ -68,9 +76,25 @@ final class Menu {
     } else {
       at = new FrameLayout.LayoutParams(-1, -1);
       // The game stays in sight, and there is room for the menu.
-      at.topMargin = (int) Math.min(s.shown.bottom + 50 * d, s.all.getHeight() * .55f);
+      above = at.topMargin = (int) Math.min(s.shown.bottom + 50 * d, s.all.getHeight() * .55f);
     }
-    shade.addView(scroll, at);
+    shade.addView(side, at);
+  }
+
+  /** How much of the game stays in sight above the pages, with the tablet upright. */
+  private int above;
+
+  /** This page takes the whole height, and has these at the foot of it, always in sight. */
+  private void whole(View... all) {
+    FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) side.getLayoutParams();
+    at.topMargin = all.length > 0 || at.width > 0 ? 0 : above;
+    side.setLayoutParams(at);
+    foot.removeAllViews();
+    foot.setVisibility(all.length > 0 ? View.VISIBLE : View.GONE);
+    for (int i = 0; i < all.length; i++) {
+      if (i > 0) k.gap(foot, 10);
+      k.add(foot, all[i], 0, 52, i == all.length - 1 && i > 0 ? 1.8f : 1);
+    }
   }
 
   void turned() {
@@ -84,6 +108,7 @@ final class Menu {
     s.all.removeView(shade);
     shade = null;
     now = null;
+    draft = null;
   }
 
   private void play() {
@@ -95,6 +120,7 @@ final class Menu {
   /** Back from where one is: to the first page, and from there to the game. */
   void back() {
     if (top) play();
+    else if (before != null) before.run();
     else first();
   }
 
@@ -103,9 +129,11 @@ final class Menu {
 
   private void show(Runnable r, boolean first) {
     controlling = false;
+    before = null;
     now = r;
     top = first;
     page.removeAllViews();
+    whole();
     scroll.scrollTo(0, 0);
   }
 
@@ -139,7 +167,7 @@ final class Menu {
 
   private void head(String name) {
     LinearLayout r = k.row();
-    k.add(r, k.icon("back", T.s("Back"), this::first), 46, 46);
+    k.add(r, k.icon("back", T.s("Back"), this::back), 46, 46);
     k.gap(r, 4);
     k.add(r, k.one(k.title(name, 23)), 0, -2, 1);
     k.put(page, r);
@@ -171,12 +199,27 @@ final class Menu {
       for (int i = 0; i < 4; i++) {
         int n = row * 4 + i;
         if (i > 0) k.gap(l, 10);
-        k.add(l, tile(icons[n], names[n], what[n]), 0, 92, 1);
+        View t = tile(icons[n], names[n], what[n]);
+        if (n == 3 && !s.p.getBoolean("deslize-visto", false)) t = fresh(t);
+        k.add(l, t, 0, 92, 1);
       }
       k.put(page, l);
       k.gap(page, 10);
     }
     go.requestFocus();
+  }
+
+  /** Something in there is new, and he did not go there yet. */
+  private View fresh(View v) {
+    FrameLayout f = new FrameLayout(s);
+    f.addView(v, new FrameLayout.LayoutParams(-1, -1));
+    TextView t = k.strong(T.s("NEW"), 10.5f, Ink.ONLIME);
+    k.pad(t, 6, 1);
+    t.setBackground(Ink.box(k.density, Ink.LIME, 7, 0));
+    FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+    at.topMargin = at.rightMargin = k.dp(7);
+    f.addView(t, at);
+    return f;
   }
 
   private View tile(String icon, String name, Runnable r) {
@@ -412,6 +455,9 @@ final class Menu {
     show(this::controller, false);
     controlling = true;
     head(T.s("Controller"));
+    if (!s.p.getBoolean("deslize-visto", false)) s.p.edit().putBoolean("deslize-visto", true).apply();
+    sliding();
+    k.gap(page, 14);
     boolean own = s.plan != null && !s.plan.ours;
     k.put(page, k.button(s.dress != null && !s.dress.empty() ? T.s("Change my controller") : T.s("Make my own controller"), "pad", s.asking || s.made != null ? Kit.SECOND : Kit.MAIN, this::craft));
     k.gap(page, 5);
@@ -484,6 +530,65 @@ final class Menu {
     List<InputDevice> all = Keys.all();
     String who = all.isEmpty() ? T.s("None connected. Pair it in the Bluetooth settings of Android, and press any button of it here.") : all.get(0).getName();
     k.line(c, null, T.s("Teach the buttons"), who, this::teach);
+  }
+
+  /** The buttons of always, or one that is held while the thumb slides to the others: only in this game. */
+  private void sliding() {
+    LinearLayout c = part(T.s("Touch mode"));
+    Slide.Kind q = s.kind();
+    int many = q.knobs().size();
+    if (many < 2) {
+      k.put(c, k.text(many == 0 ? T.s("Classic. This game only uses the stick: there is no button to hold.") : T.s("Classic. This game has only one button: there is no other to go with it."), 13.5f, Ink.MUTED));
+      return;
+    }
+    Slide.Kept kept = Slide.load(s.p, s.id, q);
+    k.put(c, choices(new String[] {T.s("Classic"), T.s("Slide control")}, s.slide != null ? 1 : 0, n -> {
+      if (n == 1 == (s.slide != null)) return;
+      if (n == 1 && kept.slide == null) {
+        tune();
+        return;
+      }
+      kept.slide.on = n == 1;
+      s.slides(kept.slide);
+      again();
+    }));
+    k.gap(c, 9);
+    String say = !s.amiss.isEmpty() ? s.amiss : s.slide != null ? s.slide.words(q) : T.s("Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.");
+    k.put(c, k.text(say, 13.5f, s.amiss.isEmpty() ? Ink.MUTED : Ink.WARM));
+    if (kept.slide == null) return;
+    k.gap(c, 10);
+    k.put(c, k.button(T.s("Adjust the slide control"), "edit", Kit.SECOND, this::tune));
+  }
+
+  /** What he is choosing for it, until he keeps it. */
+  private Slide draft;
+
+  private void tune() {
+    show(this::tune, false);
+    before = () -> {
+      draft = null;
+      controller();
+    };
+    Slide.Kind q = s.kind();
+    Slide.Kept kept = Slide.load(s.p, s.id, q);
+    if (draft == null) draft = kept.slide != null ? kept.slide.copy() : Slide.first(q, s.title);
+    draft.on = true;
+    head(T.s("Slide control"));
+    if (kept.broken) {
+      k.put(page, k.text(kept.why, 13.5f, Ink.WARM));
+      k.gap(page, 8);
+    }
+    new Tuner(s, q, page, draft, kept.slide == null && !kept.broken ? null : () -> k.confirm(T.s("Restore the default of this game?"), T.s("What you chose for the slide control of this game is erased, and it goes back to the classic one. The other games stay as they are."), T.s("Restore"), () -> {
+      Slide.forget(s.p, s.id);
+      s.arrange();
+      before.run();
+    }));
+    whole(k.fit(k.button(T.s("Cancel"), Kit.SECOND, before)), k.fit(k.button(T.s("Save in this game"), Kit.MAIN, () -> {
+      Slide d = draft;
+      s.slides(d);
+      play();
+      if (s.amiss.isEmpty()) s.say(T.s("Slide control on.") + " " + d.words(q));
+    })));
   }
 
   /** Where the console is as it was, a button of his has a place of its own on it: there is nothing to drag. was: the one to change. Null: a new one. */
@@ -763,6 +868,7 @@ final class Menu {
       {"rotate", T.s("Turn the tablet"), T.s("Upright, the controller is below the television. Lying down, there is one end of it in each hand.")},
       {"screen", T.s("Only the game"), T.s("The button with the four corners takes away what is around the picture, and the game fills the screen. Another touch, and it all comes back.")},
       {"assistant", T.s("Buttons made for this game"), T.s("In Controller, the AI makes round buttons that show what each one does: to jump, to hit, to talk. They float over the picture, around your thumbs.")},
+      {"swap", T.s("Two buttons with one thumb"), T.s("In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.")},
       {"plus", T.s("Several buttons in one"), T.s("In Controller, New combo button makes one that presses others: together, such as L + A, or in sequence.")},
       {"touch", T.s("Buttons you can feel"), T.s("In Controller, Feel of the buttons: how strong the vibration is, the click, and whether the game shakes too.")},
       {"pad", T.s("Your own controller"), T.s("Move, resize and hide the buttons, or use a Bluetooth controller: L2 goes back, R2 goes faster, and Select with Start opens this menu.")}

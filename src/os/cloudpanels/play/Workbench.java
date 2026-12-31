@@ -250,7 +250,12 @@ final class Workbench implements Pad.Bench {
       k.toast(T.s("The menu button always stays."));
       return;
     }
+    if (on == pad.layout.pair) {
+      k.toast(T.s("This one is of the slide control: it goes away there, in Touch mode."));
+      return;
+    }
     on.on = !on.on;
+    on.lent = false;
     pick(on);
     pad.invalidate();
   }
