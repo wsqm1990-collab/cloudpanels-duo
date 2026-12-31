@@ -129,6 +129,55 @@ def _():
     return ', '.join(viu)
 
 
+@mao.passo('ARM: os livros: um EPUB, e um PDF que vira palavras')
+def _():
+    """A estante, a página e as letras de um PDF, com o código ARM; e quanto cada coisa demora."""
+    prontos = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests/livros/prontos')
+    sh('mkdir -p /sdcard/Livros')
+    for n in ('Dom Casmurro - Machado de Assis.epub', 'Romance em PDF.pdf', 'Contos de Machado.mobi'):
+        adb('push', f'{prontos}/{n}', f'/sdcard/Livros/{n}', timeout=600)
+    fecha()
+    intenta('os.cloudpanels.studio.Studio')
+    espera('Desenhar', S)
+    toca('Livros', S, exato=True, depois=10)
+    espera('Um lugar só para eles', S)
+    foto('arm-livros-aula')
+    toca('Começar', S, exato=True, depois=6)
+    espera('Dom Casmurro', S)
+    time.sleep(15)
+    foto('arm-livros-estante')
+    dito = []
+    for n, pede in (('Dom Casmurro', 'partes contadas'), ('Romance em PDF', 'partes contadas'), ('Contos', 'partes contadas')):
+        sh('logcat -c')
+        t = time.time()
+        toca(n, S, depois=4)
+        fim = time.time() + 3 * S
+        while True:
+            x = textos()
+            if any('Como ler um livro' in y for y in x):
+                foto('arm-livros-explicacao')
+                ponto(300, 500, 3)
+            elif not any('Abrindo' in y or 'Tirando' in y for y in x) and not acha('Adicionar livros'):
+                break
+            assert time.time() < fim, x[:12]
+            time.sleep(3)
+        abriu = time.time() - t
+        foto(f'arm-livro-{n.split()[0]}')
+        for _ in range(3):
+            ponto(520, 300, 4)
+        foto(f'arm-livro-{n.split()[0]}-2')
+        fim = time.time() + 3 * S
+        while pede not in (l := sh('logcat -d -v raw duo:I *:S', timeout=300)):
+            assert time.time() < fim, f'{n}: não contou as páginas'
+            time.sleep(8)
+        dito.append(f'{n}: abriu em {abriu:.0f} s; ' + '; '.join(x.strip() for x in l.split('\n') if 'partes contadas' in x or 'pdf' in x.lower())[:160])
+        tecla(4, 6)
+        if not acha('Adicionar livros'):
+            tecla(4, 6)
+    print('\n'.join(dito))
+    return ' | '.join(dito)
+
+
 @mao.passo('ARM: um jogo de cada motor')
 def _():
     """No Android 4.4 com ARM não há placa de vídeo: a imagem passa pelo caminho mais simples."""

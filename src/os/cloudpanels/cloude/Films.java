@@ -64,6 +64,7 @@ final class Films {
     if (kind == 9) unlock(c, t);
     if (kind == GLIDE) glide(c, t);
     if (kind == Clip.HOLD) hold(c, t);
+    if (kind == Clip.BOOK) pages(c, t);
     c.restore();
   }
 
@@ -651,6 +652,53 @@ final class Films {
     c.restore();
     ripple(c, x + 57, y + 17, part(t, .18f, .42f));
     if (t < .56f) hand(c, x + 57, y + 17, down, false);
+  }
+
+  /** One page of a book: only the shape of its lines. grow: how large the letters are. */
+  private void lines(Canvas c, float x, float y, float w, float h, int seed, boolean title, float grow) {
+    box(c, x, y, w, h, 0, 0xfff9f5ea);
+    float at = y + 9, step = 4.1f * grow, thick = 1.5f * grow, side = 6;
+    if (title) {
+      box(c, x + w * .28f, at, w * .44f, 2.6f * grow, 1.3f, 0xff4a4238);
+      at += 9 * grow;
+    }
+    for (int i = 0; at + thick < y + h - 7; i++, at += step) {
+      int n = (i * 7 + seed * 5) % 11;
+      float from = n == 3 ? 4 * grow : 0, to = n == 2 ? w * .34f : 0;
+      box(c, x + side + from, at, w - 2 * side - from - to, thick, thick / 2, 0xff8d8374);
+    }
+  }
+
+  /** A finger turns the page, and then the letters grow. */
+  private void pages(Canvas c, float t) {
+    float x = 26, y = 9, w = 48, h = 72, go = part(t, .2f, .36f), grow = 1 + .75f * (part(t, .58f, .7f) - part(t, .95f, 1));
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    lines(c, x, y, w, h, 4, false, grow);
+    if (go < 1) {
+      lines(c, x - (w + 3) * go, y, w, h, 1, true, 1);
+      box(c, x - (w + 3) * go + w, y, 1.6f, h, 0, 0x33000000);
+    }
+    if (t > .5f) {
+      // Where the size is chosen: the small letter, the large one, and what goes between them.
+      float up = part(t, .5f, .56f) - part(t, .93f, .98f), top = y + h - 15 * up;
+      box(c, x, top, w, 16, 0, 0xf7101823);
+      word(c, "A", x + 5, top + 9.4f, 4.6f, 0xfff3f5f8, false);
+      word(c, "A", x + w - 10.5f, top + 10.4f, 8, 0xfff3f5f8, false);
+      box(c, x + 11, top + 7, w - 24, 1.4f, .7f, 0xff35445a);
+      float k = (w - 24) * (.25f + .45f * part(t, .58f, .7f));
+      box(c, x + 11, top + 7, k, 1.4f, .7f, LIME);
+      p.setColor(LIME);
+      c.drawCircle(x + 11 + k, top + 7.7f, 2.1f, p);
+    }
+    c.restore();
+    ripple(c, x + w - 8, 46, part(t, .16f, .36f));
+    if (t < .46f) hand(c, x + w - 8, 46, part(t, .08f, .16f) - part(t, .3f, .4f), false);
+    else {
+      float k = (w - 24) * (.25f + .45f * part(t, .58f, .7f));
+      hand(c, x + 11 + k, y + h - 7.3f, part(t, .52f, .57f) - part(t, .74f, .82f), false);
+    }
   }
 
   private static final int[] WAY = {0, 1, 4, 6, 7, 5};

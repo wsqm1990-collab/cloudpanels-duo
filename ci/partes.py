@@ -17,6 +17,7 @@ import idioma
 import jogos
 import leitor
 import leitura
+import livros
 import meu
 import nuvem
 import peso
@@ -63,6 +64,8 @@ if 'leitura' in quais:
     leitura.passos(mao.passo)
 if 'leitor' in quais:
     leitor.passos(mao.passo)
+if 'livros' in quais:
+    livros.passos(mao.passo)
 if 'ritmo' in quais:
     ritmo.passos(mao.passo)
 if 'meu' in quais:

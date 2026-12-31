@@ -69,6 +69,16 @@ folha() { # alvo, pasta, opções da máquina
   fi
   cp "$to" "$OUT/stage/lib/$2/"
 }
+# O que tira as letras das páginas de um PDF (pasta glyph): pede cada uma à biblioteca que já as desenha.
+letra() { # alvo, pasta, opções da máquina
+  local to="$PWD/out-motor/$2/libglifo.so"
+  if [ ! -f "$to" ] || [ -n "$(find glyph -newer "$to" -print -quit)" ]; then
+    mkdir -p "$(dirname "$to")"
+    "$NDK/clang" --target="$1" ${@:3} -std=gnu99 -O2 -fPIC -fvisibility=hidden -Wall \
+      -shared -Wl,-soname,libglifo.so -Wl,--hash-style=both -Wl,--no-undefined -Wl,-s -o "$to" glyph/*.c -ldl
+  fi
+  cp "$to" "$OUT/stage/lib/$2/"
+}
 unzip -op lib/pdfium.aar classes.jar > "$OUT/pdfium.jar"
 unzip -op lib/conscrypt-android-2.5.3.aar classes.jar > "$OUT/cons.jar"
 for abi in $ABIS; do
@@ -80,10 +90,12 @@ for abi in $ABIS; do
       motor armv7a-linux-androideabi19 "$abi" brisa -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
       motor armv7a-linux-androideabi19 "$abi" brisaneon -marm -mfloat-abi=softfp -mfpu=neon
       folha armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon
+      letra armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=vfpv3-d16
       jogo armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=neon
       caixa armv7a-linux-androideabi19 "$abi" -marm -mfloat-abi=softfp -mfpu=vfpv3-d16 ;;
     x86) motor i686-linux-android19 "$abi" brisa -mstackrealign -msse3 -mfpmath=sse
       folha i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
+      letra i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
       jogo i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse
       caixa i686-linux-android19 "$abi" -mstackrealign -msse3 -mfpmath=sse ;;
   esac

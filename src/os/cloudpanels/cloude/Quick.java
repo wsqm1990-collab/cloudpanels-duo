@@ -125,7 +125,7 @@ public final class Quick {
     return r;
   }
 
-  static void light(Kit k, LinearLayout into) {
+  public static void light(Kit k, LinearLayout into) {
     LinearLayout r = level(k, into, "sun", T.s("Brightness"));
     k.add(r, k.slider(T.s("Brightness"), 0, 100, Light.get(k.a), (v, done) -> Light.set(k.a, v, done)), 0, 46, 1);
     r = level(k, into, "moon", T.s("Warm light"));
