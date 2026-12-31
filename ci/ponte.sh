@@ -2,7 +2,7 @@
 # Traz também a versão publicada antes desta: o app de ensaio que o GitHub guardou da corrida que a publicou, com os motores dela,
 # assinado outra vez com a chave deste ensaio. ci/ponte.py usa a antiga, instala a nova por cima e confere que o que era dele continua.
 set -euo pipefail
-TAG="${1:-v0.22.0-84}"; CORRIDA="${2:-52905600876}"; T="$(mktemp -d)"
+TAG="${1:-v0.23.0-86}"; CORRIDA="${2:-52988953676}"; T="$(mktemp -d)"
 git fetch -q --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
 [ -d ../ponte ] || git worktree add -q ../ponte "$TAG"
 gh run download "$CORRIDA" --repo "$GITHUB_REPOSITORY" --name apk --dir "$T"

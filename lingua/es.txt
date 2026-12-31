@@ -979,12 +979,18 @@ Tablet	Tableta
 Card	Tarjeta
 No memory card in the tablet.	No hay tarjeta de memoria en la tableta.
 {0}   ·   {1} free of {2}	{0}   ·   {1} libres de {2}
+New: the translation in writing	Nuevo: la traducción por escrito
+A finger held on a balloon, and the translation in writing	Un dedo mantenido sobre un globo, y la traducción por escrito
+With a comic open, tap the middle of the screen and turn on Translate. Then hold a finger on a balloon: what it says shows in writing, in your language, with the names that are in it.	Con un cómic abierto, toca el centro de la pantalla y activa Traducir. Después mantén el dedo sobre un globo: lo que dice aparece por escrito, en tu idioma, con los nombres que hay en él.
+Tap a name to know who it is. There is no voice: reading aloud is apart, in More.	Toca un nombre para saber quién es. No hay voz: la lectura en voz alta está aparte, en Más.
+See the comics	Ver los cómics
 
 # cloude/Films
 December	diciembre
 Comics~2	Cómics
 Photos	Fotos
 Work	Trabajo
+Hello!	¡Hola!
 
 # cloude/Hand
 The pen, with the hand beside it	El lápiz, con la mano al lado
@@ -1897,6 +1903,8 @@ Who is this?	¿Quién es?
 Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic.	Mantén el dedo en un globo para ver quiénes son los nombres que hay en él. El asistente lo cuenta sin destripar lo que pasa en el cómic.
 Reading by panel was turned on too: it is there that the balloons come closer.	También se activó la lectura por viñeta: es ahí donde los globos se acercan.
 Balloon by balloon was turned off: only one of the two at a time.	El globo a globo se desactivó: solo uno de los dos a la vez.
+Translate balloons	Traducir globos
+Hold a finger on a balloon to see it in your language, in writing, with the original words below.	Mantén el dedo sobre un globo para verlo en tu idioma, por escrito, con el texto original debajo.
 
 # reader/Library
 {0} / Saved from MEGA	{0} / Guardados de MEGA
@@ -2206,8 +2214,6 @@ Balloon by balloon: {0}	Globo a globo: {0}
 Crop margins	Recortar márgenes
 This page	Esta página
 Brightness and background	Brillo y fondo
-Listen and translate	Escuchar y traducir
-With the assistant	Con el asistente
 Page {0}, where you stopped on the other device	Página {0}, donde paraste en el otro aparato
 On the other device you are on page {0}   ·   Go	En el otro aparato estás en la página {0}   ·   Ir
 End of {0}	Fin de {0}
@@ -2232,7 +2238,6 @@ Darken the other panels	Oscurecer las otras viñetas
 When reading by panel, the rest of the page appears dimmed.	En la lectura por viñeta, el resto de la página aparece apagado.
 Darken the others	Oscurecer las otras
 Back to normal	Volver a lo normal
-Listen and translate this page	Escuchar y traducir esta página
 Remove from favorites	Quitar de favoritos
 Removed from favorites	Quitado de favoritos
 How to turn the pages	Cómo pasar las páginas
@@ -2259,6 +2264,10 @@ Downloading the whole comic   ·   {0}%	Descargando el cómic entero   ·   {0}%
 Unpacking page {0}   ·   {1}%	Abriendo la página {0}   ·   {1}%
 ✦ End of this part of the tip   ·   Go to page {0}	✦ Fin de esta parte del consejo   ·   Ir a la página {0}
 ✦ The next part of the tip starts here	✦ La siguiente parte del consejo empieza aquí
+Translate	Traducir
+Read aloud	Leer en voz alta
+With the voice of the tablet	Con la voz de la tableta
+Read this page aloud	Leer esta página en voz alta
 
 # reader/Saver
 Saving comics	Guardando cómics
@@ -2349,7 +2358,6 @@ The internet dropped halfway. Try again.	Internet se cortó a la mitad. Inténta
 The file did not arrive whole. Try again.	El archivo no llegó entero. Inténtalo de nuevo.
 
 # reader/Voice
-The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad.	El asistente lee los globos de la página, los traduce a tu idioma y la tableta los dice en voz alta. Para eso necesita tu clave de la IA, la misma de CloudPanels del iPad.
 Connect the assistant	Conectar el asistente
 Translate into	Traducir al
 Listen	Escuchar
@@ -2387,6 +2395,7 @@ Listening with the screen off	Escuchar con la pantalla apagada
 1. Tap ▶ to listen.\n\n2. Press the power button: the screen goes off and the reading goes on, page after page.\n\n3. To pause or change the page, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	1. Toca ▶ para escuchar.\n\n2. Pulsa el botón de encendido: la pantalla se apaga y la lectura sigue, página tras página.\n\n3. Para pausar o cambiar de página, enciende la pantalla: los botones están en la pantalla de bloqueo y en la notificación. El botón de los auriculares también funciona.
 The narrator tells what each panel shows. For that, the pages that were already read are read once more, and each page uses about a quarter more of the credit on your AI key.	El narrador cuenta lo que muestra cada viñeta. Para eso, las páginas que ya se leyeron se leen una vez más, y cada página usa cerca de un cuarto más del crédito de tu clave de la IA.
 End of {0}.	Fin de {0}.
+The assistant reads the balloons on the page and the tablet speaks them aloud, in your language. For that it needs your AI key, the same one from CloudPanels on the iPad.	El asistente lee los globos de la página y la tableta los dice en voz alta, en tu idioma. Para eso necesita tu clave de la IA, la misma de CloudPanels en el iPad.
 
 # reader/Wheel
 Getting the wheel ready…	Preparando la ruleta…
@@ -2441,6 +2450,14 @@ No later stories to show.	No hay historias posteriores que mostrar.
 Sources: {0}	Fuentes: {0}
 Not in your library	No está en tu biblioteca
 Who is {0}? I am reading {1} (page {2}).	¿Quién es {0}? Estoy leyendo {1} (página {2}).
+Translation on: hold a finger on a balloon.	Traducción activada: mantén el dedo sobre un globo.
+Translation off.	Traducción desactivada.
+While reading, hold a finger on a balloon. What it says shows in writing, in your language, with the original words below.	Durante la lectura, mantén el dedo sobre un globo. Lo que dice aparece por escrito, en tu idioma, con el texto original debajo.
+It uses the credit of your AI key: a cent or two for each page, only the first time. Then it stays on the tablet.	Usa el crédito de tu clave de la IA: uno o dos centavos de dólar por página, solo la primera vez. Después queda guardado en la tableta.
+In writing, with the original words below.	Por escrito, con el texto original debajo.
+The names in the balloon show too. Tap one to know who it is, without giving away what happens in the comic.	Los nombres del globo también aparecen. Toca uno para saber quién es, sin revelar lo que pasa en el cómic.
+Translating…	Traduciendo…
+No balloon here. Hold the finger on top of one.	No hay ningún globo aquí. Mantén el dedo encima de uno.
 
 # reader/Zones
 How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	Cómo leer. Toca el lado derecho para avanzar, el izquierdo para volver y el medio para ver los controles.

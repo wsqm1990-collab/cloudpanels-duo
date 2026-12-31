@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """A troca como vai ser no tablet: a versão publicada antes desta, com HQs da conta do MEGA, uma delas na página 40, uma página que a IA
-já leu, uma coleção e o balão por balão ligado. A nova entra por cima: tudo continua, nada do que é novo se liga sozinho, e as HQs em CB7,
-que já estavam no MEGA e não apareciam, aparecem."""
+já leu, uma coleção e o balão por balão ligado. A nova entra por cima: tudo continua, o que é novo é contado uma vez e não se liga sozinho,
+e a página já lida serve para a tradução por escrito, sem perguntar de novo."""
 from mao import *
 from conta import SENHA, biblioteca, sem_queda
 from capas import qual
-from leitor import barras
+from leitor import barras, na_folha, segura_em
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 DADOS = f'/data/data/{PKG}'
@@ -28,13 +28,13 @@ def todas():
     time.sleep(1)
 
 
-def ouve():
+def ouve(botao='Ler esta página em voz alta'):
     if acha('Toque no lado direito'):
         ponto(300, 960, 1)
     if not acha('Mais', exato=True):
         ponto(300, 640, 1)
     toca('Mais', exato=True)
-    toca('Ouvir e traduzir')
+    toca(botao)
     espera('meia-noite', 40)
 
 
@@ -67,13 +67,6 @@ def passos(passo):
         toca('Usar esta pasta', 40)
         espera('Omnibus', 90)
         todas()
-        t = []
-        for _ in range(4):
-            t += textos()
-            rola()
-        assert not any('Nuvem 30' in x for x in t), 'a versão anterior já mostrava o CB7'
-        foto('ponte-antes-biblioteca')
-        todas()
         toca_rolando('Saga Omnibus 1', depois=3)
         ponto(300, 960, 1)
         if not acha('Páginas', exato=True):
@@ -93,7 +86,7 @@ def passos(passo):
         espera('Experimente perguntar', 30)
         todas()
         toca_rolando('Balões. ', depois=3)
-        ouve()
+        ouve('Ouvir e traduzir esta página')
         toca('Fechar', exato=True, depois=1.5)
         todas()
         toca('Selecionar', exato=True)
@@ -123,6 +116,10 @@ def passos(passo):
         assert 'Success' in r, r
         assert guardado('vozes') == foi['vozes'] and leitura()[0] == foi['leitura'], 'a troca mexeu no que estava guardado'
         abre()
+        espera('Novo: a tradução por escrito', 40)
+        time.sleep(1.6)
+        foto('ponte-novidade')
+        toca('Depois', exato=True, depois=1.5)
         espera('Página 40 de 60', 40)
         time.sleep(1)
         foto('ponte-inicio')
@@ -136,7 +133,7 @@ def passos(passo):
         valor = lambda nome: min((abs(acha(nome, raiz, exato=True)[1] - (int(re.findall(r'\d+', e.get('bounds'))[1]) + int(re.findall(r'\d+', e.get('bounds'))[3])) / 2), e.get('text')) for e in raiz.iter('node') if (e.get('text') or '') in ('Desligado', 'Ao tocar', 'Normal'))[1]
         assert valor('Balão por balão') == 'Ao tocar' and valor('Balões legíveis') == 'Desligado', textos()
         p, x = leitura()
-        assert not any(f'name="{k}" value="true"' in x for k in ('quem', 'vozEscuro', 'vozCenas')), x[:900]
+        assert not any(f'name="{k}" value="true"' in x for k in ('quem', 'baloesTraduz', 'vozEscuro', 'vozCenas')), x[:900]
         mesa(clear=1)
         todas()
         toca_rolando('Balões. ', depois=3)
@@ -146,7 +143,24 @@ def passos(passo):
         toca('Fechar', exato=True, depois=1.5)
         sem_queda()
 
-    @passo('ponte: a coleção continua, e as HQs em CB7 que já estavam no MEGA aparecem', 'ponte')
+    @passo('ponte: quem já usava o Quem é? continua vendo a tradução, agora com o texto original embaixo', 'ponte')
+    def _():
+        fecha()
+        prefere('independent', quem=True)
+        mesa(clear=1)
+        todas()
+        toca_rolando('Balões. ', depois=3)
+        barras(False)
+        segura_em(*na_folha(.3, .16))
+        p, q = espera('O sinal voltou à meia-noite', 20), espera('The signal came back at midnight', 5)
+        assert q[1] > p[1], f'o texto original não está embaixo: {p} e {q}'
+        time.sleep(1)
+        foto('ponte-traduzido')
+        l = [x for x in mesa(get=1)['log'] if x.startswith('ia pagina')]
+        assert not l, f'leu de novo a página que já tinha: {l}'
+        sem_queda()
+
+    @passo('ponte: a coleção continua, e as HQs em CB7 também', 'ponte')
     def _():
         biblioteca()
         toca('Coleções', exato=True)
