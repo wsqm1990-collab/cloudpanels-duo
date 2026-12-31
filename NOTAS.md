@@ -3,6 +3,7 @@
 Atualiza o que já está no tablet. Seus livros, suas páginas, marcas, grifos, coleções, desenhos, jogos e a tela de bloqueio continuam.
 
 - **Com o tablet no chip, sem Wi-Fi**, as capas dos livros do MEGA esperam o Wi-Fi, como já era com as dos quadrinhos, e um livro grande pergunta antes de vir.
+- **Lidos**: um botão a mais na estante, com os livros que você já terminou.
 
 **Segure uma palavra, desde a 0.25.0**
 
