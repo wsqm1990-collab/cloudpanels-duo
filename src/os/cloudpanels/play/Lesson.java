@@ -9,7 +9,7 @@ import os.cloudpanels.cloude.*;
 final class Lesson {
   private static String[][] pages() {
     return new String[][] {
-      {T.s("The consoles as they were"), T.s("Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller, and the game on an old television. Tap a game and play.")},
+      {T.s("The consoles as they were"), T.s("Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller, and the game on an old television. Tap a game and play.")},
       {T.s("In your hands"), T.s("Upright, the controller is below the television, and its buttons sink and vibrate under the thumb. Turn the tablet, and there is one end of the controller in each hand. The button with the four corners leaves only the game on the screen.")},
       {T.s("Buttons made for each game"), T.s("Instead of A and B, a jump, a sword, a door. Ask the AI for a controller and it puts what you do in each game around your thumbs, over the picture. In the menu of the game, tap Controller.")},
       {T.s("Missed the jump? Go back"), T.s("Hold ⏪ and time runs backwards. Let go and try again. And when you leave, the game waits for you at the same point.")},

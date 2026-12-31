@@ -3006,27 +3006,22 @@ Use	Benutzen
 Summon	Beschwören
 Toss	Werfen
 New: the consoles as they were	Neu: die Konsolen, wie sie waren
-Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television. And the arcade is new: it opens the games of MAME.	Super Nintendo, Mega Drive und Game Boy Advance, jede mit ihrem echten Controller unter deinen Daumen und dem Spiel auf einem alten Fernseher. Und die Spielhalle ist neu: Sie öffnet die Spiele von MAME.
+Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television.	Super Nintendo, Mega Drive und Game Boy Advance, jede mit ihrem echten Controller unter deinen Daumen und dem Spiel auf einem alten Fernseher.
 The other consoles left. What you saved in their games is kept.	Die anderen Konsolen sind weg. Was du in ihren Spielen gespeichert hast, bleibt erhalten.
 See the games	Die Spiele ansehen
 The consoles as they were	Die Konsolen, wie sie waren
-Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller and an old television. And the game always waits where you stopped.	Super Nintendo, Mega Drive, Game Boy Advance und Spielhalle, jede mit ihrem echten Controller und einem alten Fernseher. Und das Spiel wartet immer dort, wo du aufgehört hast.
-Besides this file, this machine had a hard disk, which is too large to play here.	Außer dieser Datei hatte dieser Automat eine Festplatte, die zum Spielen hier zu groß ist.
-This game needs another file beside it, in the same folder: {0}.	Dieses Spiel braucht eine weitere Datei daneben, im selben Ordner: {0}.
-The engine itself says that this machine does not run well in it.	Der Emulator selbst sagt, dass dieser Automat darin nicht gut läuft.
-This machine was a powerful one: on this tablet the game may go slowly.	Dieser Automat war leistungsstark: Auf diesem Tablet läuft das Spiel vielleicht langsam.
-The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar; and the games of the arcades, each one a .zip with its short name, such as sf2.zip.	Das Regal öffnet die Dateien der Spiele, die dir gehören: .sfc und .smc des Super Nintendo, .md und .gen des Mega Drive und .gba des Game Boy Advance, auch in einer .zip, .7z oder .rar; und die Spiele der Spielhalle, jedes in einer .zip mit seinem kurzen Namen, etwa sf2.zip.
+Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller and an old television. And the game always waits where you stopped.	Super Nintendo, Mega Drive und Game Boy Advance, jede mit ihrem echten Controller und einem alten Fernseher. Und das Spiel wartet immer dort, wo du aufgehört hast.
+The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar.	Das Regal öffnet die Dateien der Spiele, die dir gehören: .sfc und .smc des Super Nintendo, .md und .gen des Mega Drive und .gba des Game Boy Advance, auch in einer .zip, .7z oder .rar.
 Games of the consoles that left: {0}	Spiele der entfernten Konsolen: {0}
 Games of the consoles that left	Spiele der entfernten Konsolen
 They came from your MEGA to the tablet, and take {0}. In MEGA they stay as they are. What you saved in each game is kept here, in any case.	Sie kamen aus deinem MEGA auf das Tablet und belegen {0}. In MEGA bleiben sie, wie sie sind. Was du in jedem Spiel gespeichert hast, bleibt auf jeden Fall hier.
 Leave them where they are	Dort lassen, wo sie sind
 Delete them from the tablet	Vom Tablet löschen
 Done.	Erledigt.
-The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television, the arcade and what is around them were made for CLOUDE OS.	Die Konsolen und die Controller stammen von den Fotos von Evan-Amos, der sie allen geschenkt hat. Der Fernseher, der Automat und alles drumherum wurden für CLOUDE OS gemacht.
-Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller, and the game on an old television. Tap a game and play.	Super Nintendo, Mega Drive, Game Boy Advance und Spielhalle, jede mit ihrem echten Controller, und das Spiel auf einem alten Fernseher. Tippe auf ein Spiel und spiel los.
+The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television and what is around it were made for CLOUDE OS.	Die Konsolen und die Controller stammen von den Fotos von Evan-Amos, der sie allen geschenkt hat. Der Fernseher und alles drumherum wurden für CLOUDE OS gemacht.
+Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller, and the game on an old television. Tap a game and play.	Super Nintendo, Mega Drive und Game Boy Advance, jede mit ihrem echten Controller, und das Spiel auf einem alten Fernseher. Tippe auf ein Spiel und spiel los.
 In your hands	In deinen Händen
 Upright, the controller is below the television, and its buttons sink and vibrate under the thumb. Turn the tablet, and there is one end of the controller in each hand. The button with the four corners leaves only the game on the screen.	Hochkant liegt der Controller unter dem Fernseher, und seine Knöpfe sinken ein und vibrieren unter dem Daumen. Dreh das Tablet, und jede Hand hat ein Ende des Controllers. Die Taste mit den vier Ecken lässt nur das Spiel auf dem Bildschirm.
-Arcade	Arcade
 Only the game	Nur das Spiel
 Of CLOUDE OS	Von CLOUDE OS
 As it was	Wie früher
@@ -3041,22 +3036,14 @@ It is on the controller now.	Er ist jetzt auf dem Controller.
 Upright, the controller is below the television. Lying down, there is one end of it in each hand.	Hochkant liegt der Controller unter dem Fernseher. Quer hat jede Hand ein Ende davon.
 The button with the four corners takes away what is around the picture, and the game fills the screen. Another touch, and it all comes back.	Die Taste mit den vier Ecken nimmt weg, was um das Bild ist, und das Spiel füllt den Bildschirm. Noch ein Druck, und alles kommt zurück.
 It is too large for the consoles that are here.	Sie ist zu groß für die Konsolen, die es hier gibt.
-It is not a game: it is what several games of the arcades have in common. It comes along with them.	Das ist kein Spiel: Es ist das, was mehrere Automatenspiele gemeinsam haben. Es kommt mit ihnen mit.
 No games yet	Noch keine Spiele
 1 game	1 Spiel
-A game of the arcades is a .zip with a short name, such as sf2.zip. The name has to stay as it is: it tells which machine it was. Put them on the memory card, or bring them from your MEGA.	Ein Automatenspiel ist eine .zip mit einem kurzen Namen, etwa sf2.zip. Der Name muss bleiben, wie er ist: Er sagt, welcher Automat es war. Leg sie auf die Speicherkarte oder hol sie aus deinem MEGA.
 It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.	Sie öffnet Dateien mit der Endung {0}, auch in einer .zip, .7z oder .rar. Leg sie auf die Speicherkarte, schick sie vom Handy oder hol sie aus deinem MEGA.
-The engine does not know a board with this name. The file has to keep the name that it had: sf2.zip, for instance.	Der Emulator kennt keinen Automaten mit diesem Namen. Die Datei muss ihren Namen behalten: sf2.zip zum Beispiel.
-The file is not the one that the engine expects. Each version of MAME has its own files: this one is MAME 2003-Plus, and the game has to be of a set made for it.	Die Datei ist nicht die, die der Emulator erwartet. Jede Version von MAME hat ihre eigenen Dateien: Diese ist MAME 2003-Plus, und das Spiel muss aus einem dafür gemachten Satz sein.
-This board is heavy for the tablet, and the game goes slower than in the arcade.	Dieser Automat ist schwer für das Tablet, und das Spiel läuft langsamer als in der Spielhalle.
 Some games of the Game Boy Advance shook what one had in the hands.	Einige Spiele des Game Boy Advance ließen vibrieren, was man in den Händen hielt.
-This machine does not know how to go on from where it was, and it began again.	Dieser Automat kann nicht dort weitermachen, wo er war, und hat neu begonnen.
 The lines of the old television were heavy for this tablet, and the picture is sharp now. To change it: menu, Picture.	Die Linien des alten Fernsehers waren zu viel für dieses Tablet, und das Bild ist jetzt scharf. Zum Ändern: Menü, Bild.
 With the controller in your hands, the button with the four corners leaves only the game on the screen.	Mit dem Controller in der Hand lässt die Taste mit den vier Ecken nur das Spiel auf dem Bildschirm.
 NEW	NEU
 Touch mode	Berührungsart
-Classic. This game only uses the stick: there is no button to hold.	Klassisch. Dieses Spiel nutzt nur den Hebel: Es gibt keinen Knopf zum Halten.
-Classic. This game has only one button: there is no other to go with it.	Klassisch. Dieses Spiel hat nur einen Knopf: Es gibt keinen zweiten dazu.
 Slide control	Wischsteuerung
 Each button is one touch, as always. With the slide control, the same thumb holds one button and presses another.	Jeder Knopf ist eine Berührung, wie immer. Mit der Wischsteuerung hält derselbe Daumen einen Knopf und drückt einen zweiten.
 Adjust the slide control	Wischsteuerung anpassen

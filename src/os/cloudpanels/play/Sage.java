@@ -94,7 +94,7 @@ final class Sage {
   }
 
   private static String console(Machine m) {
-    return m == Machine.MD ? "Sega Mega Drive / Genesis" : m == Machine.MAME ? "arcade machine, run by MAME (buttons 1 to 6 are the ones of the cabinet, in the order in which MAME numbers them)" : m.title();
+    return m == Machine.MD ? "Sega Mega Drive / Genesis" : m.title();
   }
 
   private static String names(Machine m, boolean six) {

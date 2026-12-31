@@ -99,8 +99,6 @@ public final class Depot {
     public final List<Item> games = new ArrayList<>();
     /** What only a look inside will tell, beginning by the likeliest; and what does not open here. */
     public final List<Item> doubts = new ArrayList<>(), shut = new ArrayList<>();
-    /** All of them, also the ones that are not a game by themselves. */
-    public final List<Item> all = new ArrayList<>();
     /** Whose account it is. Null: it came from a link. */
     public String who;
   }
@@ -171,7 +169,6 @@ public final class Depot {
   }
 
   private static void put(Found f, Item i) {
-    f.all.add(i);
     if (i.hint >= Hint.LIKELY) f.games.add(i);
     else if (i.hint == Hint.MAYBE) f.doubts.add(i);
     else if (i.hint == Hint.SHUT) f.shut.add(i);

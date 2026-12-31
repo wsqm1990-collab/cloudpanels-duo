@@ -7,11 +7,9 @@ Uso: monta.py <pasta com as cópias> <saída>. As cópias, só com os nomes, sem
   git clone --filter=blob:none --no-checkout --depth 1 https://github.com/libretro/libretro-database
 Para cada videogame saem dois arquivos: <id>.txt, com um título por linha e, depois dele, separadas por tabulações, as capas que
 ele tem (região, versão), a mais comum primeiro; e <id>.bin, em ordem: o número do arquivo (CRC-32), a linha e qual das capas dela.
-Nos fliperamas o jogo é conhecido pelo nome curto do arquivo, que nunca muda: o número é o CRC-32 desse nome, e as capas são os
-folhetos de propaganda. Quem é quem vem de assets/capas/placas.txt, que ci/placas.py faz.
 
 A libretro-database é CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0), e a lista que sai daqui também."""
-import collections, os, re, struct, subprocess, sys, unicodedata, zlib
+import collections, os, re, struct, subprocess, sys, unicodedata
 
 SISTEMAS = {'snes': 'Nintendo - Super Nintendo Entertainment System', 'md': 'Sega - Mega Drive - Genesis', 'gba': 'Nintendo - Game Boy Advance'}
 REGIOES = ['USA', 'World', 'Brazil', 'Europe', 'United Kingdom', 'Australia', 'Canada']  # O que se conhece por aqui primeiro.
@@ -158,49 +156,7 @@ def guarda(saida, quem, ordem, linhas, codigos):
     print(f'{quem}: {len(ordem)} títulos com {sum(map(len, linhas.values()))} capas; {len(codigos)} arquivos conhecidos; {os.path.getsize(f"{saida}/{quem}.txt") >> 10} + {os.path.getsize(f"{saida}/{quem}.bin") >> 10} KB')
 
 
-def fliperama(copia, placas, saida):
-    """Os folhetos dos fliperamas: só os dos títulos que o motor conhece."""
-    imagem, atalho = capas(copia)
-    titulos, nomes = collections.defaultdict(dict), collections.defaultdict(dict)
-    for nome, soma in imagem.items():
-        t, marca = parte(nome)
-        nomes[t][marca] = soma
-        melhor = titulos[t].get(soma)
-        if melhor is None or (nome in atalho, len(marca), marca) < (f'{t} {melhor}'.strip() in atalho, len(melhor), melhor):
-            titulos[t][soma] = marca
-    por_chave = {}
-    for t in sorted(titulos, key=lambda t: (len(t), t)):
-        por_chave.setdefault(chave(t), t)
-    limpo = lambda n: re.sub(r'[&*/:`<>?\\|"]', '_', n)
-    placa, usa = {}, {}
-    for l in open(placas, encoding='utf-8'):
-        nome, de, ano, como, titulo = l.rstrip('\n').split('\t')
-        if 'b' in como:
-            continue
-        placa[nome] = titulo
-        base, marca = parte(limpo(titulo))
-        # O nome todo; o que vem antes do segundo nome, que é o de outro país; e o que vem antes do subtítulo.
-        for x in [base, *re.split(r' _ ', titulo.replace(' / ', ' _ '))[:2], base.split(' - ')[0] if len(base.split(' - ')[0]) > 6 else base]:
-            x = parte(limpo(x))[0].strip()
-            t = x if x in titulos else por_chave.get(chave(x)) if len(chave(x)) > 2 else None
-            if t:
-                usa[nome] = (t, marca)
-                break
-    ordem = sorted({t for t, _ in usa.values()})
-    onde = {t: i for i, t in enumerate(ordem)}
-    linhas = {t: sorted(titulos[t].values(), key=lambda m: (bool(re.search(r'bootleg|hack|prototype', m)), 'Japan' in m, len(m), m))[:12] for t in ordem}
-    codigos = {}
-    for nome, (t, marca) in usa.items():
-        soma = nomes[t].get(marca)
-        certa = titulos[t].get(soma) if soma else None
-        codigos[zlib.crc32(nome.encode())] = (onde[t], linhas[t].index(certa) if certa in linhas[t] else 0)
-    guarda(saida, 'mame', ordem, linhas, codigos)
-    print(f'  {len(placa)} placas, {len(placa) - len(usa)} sem folheto')
-    return placa, usa
-
-
 if __name__ == '__main__':
     for q in SISTEMAS:
         if os.path.isdir(os.path.join(sys.argv[1], SISTEMAS[q].replace(' ', '_'))):
             monta(sys.argv[1], os.path.join(sys.argv[1], 'libretro-database'), sys.argv[2], q)
-    fliperama(os.path.join(sys.argv[1], 'MAME'), os.path.join(os.path.dirname(__file__), '../assets/capas/placas.txt'), sys.argv[2])
