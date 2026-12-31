@@ -979,12 +979,18 @@ Tablet	Tablet
 Card	Karte
 No memory card in the tablet.	Keine Speicherkarte im Tablet.
 {0}   ·   {1} free of {2}	{0}   ·   {1} frei von {2}
+New: the translation in writing	Neu: die Übersetzung in Schrift
+A finger held on a balloon, and the translation in writing	Ein Finger, der auf einer Sprechblase liegt, und die Übersetzung in Schrift
+With a comic open, tap the middle of the screen and turn on Translate. Then hold a finger on a balloon: what it says shows in writing, in your language, with the names that are in it.	Tippe bei geöffnetem Comic auf die Mitte des Bildschirms und schalte Übersetzen ein. Halte dann den Finger auf eine Sprechblase: Was darin steht, erscheint in Schrift, in deiner Sprache, mit den Namen, die darin vorkommen.
+Tap a name to know who it is. There is no voice: reading aloud is apart, in More.	Tippe auf einen Namen, um zu erfahren, wer das ist. Es gibt keine Stimme: Das Vorlesen ist getrennt, unter Mehr.
+See the comics	Zu den Comics
 
 # cloude/Films
 December	Dezember
 Comics~2	Comics
 Photos	Fotos
 Work	Arbeit
+Hello!	Hallo!
 
 # cloude/Hand
 The pen, with the hand beside it	Der Stift, mit der Hand daneben
@@ -1897,6 +1903,8 @@ Who is this?	Wer ist das?
 Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic.	Halte den Finger auf eine Sprechblase, um zu sehen, wer die Namen darin sind. Der Assistent erklärt es, ohne zu verraten, was im Comic passiert.
 Reading by panel was turned on too: it is there that the balloons come closer.	Das Lesen nach Panels wurde auch eingeschaltet: Dort kommen die Sprechblasen näher.
 Balloon by balloon was turned off: only one of the two at a time.	Blase für Blase wurde ausgeschaltet: immer nur eins von beiden.
+Translate balloons	Sprechblasen übersetzen
+Hold a finger on a balloon to see it in your language, in writing, with the original words below.	Halte den Finger auf eine Sprechblase, um sie in deiner Sprache zu sehen, in Schrift, mit dem Originaltext darunter.
 
 # reader/Library
 {0} / Saved from MEGA	{0} / Aus MEGA gespeichert
@@ -2206,8 +2214,6 @@ Balloon by balloon: {0}	Blase für Blase: {0}
 Crop margins	Ränder beschneiden
 This page	Diese Seite
 Brightness and background	Helligkeit und Hintergrund
-Listen and translate	Hören & übersetzen
-With the assistant	Mit dem Assistenten
 Page {0}, where you stopped on the other device	Seite {0}, wo du auf dem anderen Gerät warst
 On the other device you are on page {0}   ·   Go	Auf dem anderen Gerät bist du auf Seite {0}   ·   Los
 End of {0}	Ende von {0}
@@ -2232,7 +2238,6 @@ Darken the other panels	Andere Panels abdunkeln
 When reading by panel, the rest of the page appears dimmed.	Beim Lesen nach Panels ist der Rest der Seite abgedunkelt.
 Darken the others	Andere abdunkeln
 Back to normal	Zurück zu normal
-Listen and translate this page	Diese Seite anhören und übersetzen
 Remove from favorites	Aus Favoriten entfernen
 Removed from favorites	Aus Favoriten entfernt
 How to turn the pages	Wie umgeblättert wird
@@ -2259,6 +2264,10 @@ Downloading the whole comic   ·   {0}%	Der ganze Comic wird geladen   ·   {0}%
 Unpacking page {0}   ·   {1}%	Seite {0} wird entpackt   ·   {1}%
 ✦ End of this part of the tip   ·   Go to page {0}	✦ Ende dieses Abschnitts   ·   Weiter zu Seite {0}
 ✦ The next part of the tip starts here	✦ Der nächste Abschnitt des Tipps beginnt hier
+Translate	Übersetzen
+Read aloud	Vorlesen
+With the voice of the tablet	Mit der Stimme des Tablets
+Read this page aloud	Diese Seite vorlesen
 
 # reader/Saver
 Saving comics	Comics werden gespeichert
@@ -2349,7 +2358,6 @@ The internet dropped halfway. Try again.	Das Internet ist mittendrin ausgefallen
 The file did not arrive whole. Try again.	Die Datei kam nicht vollständig an. Versuch es noch einmal.
 
 # reader/Voice
-The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad.	Der Assistent liest die Sprechblasen der Seite, übersetzt sie in deine Sprache, und das Tablet spricht sie laut. Dafür braucht er deinen KI-Schlüssel, denselben wie in CloudPanels auf dem iPad.
 Connect the assistant	Assistenten verbinden
 Translate into	Übersetzen in
 Listen	Anhören
@@ -2387,6 +2395,7 @@ Listening with the screen off	Zuhören bei ausgeschaltetem Bildschirm
 1. Tap ▶ to listen.\n\n2. Press the power button: the screen goes off and the reading goes on, page after page.\n\n3. To pause or change the page, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	1. Tippe auf ▶, um zuzuhören.\n\n2. Drücke die Einschalttaste: Der Bildschirm geht aus, und es wird weitergelesen, Seite für Seite.\n\n3. Zum Anhalten oder Blättern schalte den Bildschirm ein: Die Tasten sind auf dem Sperrbildschirm und in der Benachrichtigung. Die Taste am Kopfhörer geht auch.
 The narrator tells what each panel shows. For that, the pages that were already read are read once more, and each page uses about a quarter more of the credit on your AI key.	Der Erzähler sagt, was jedes Panel zeigt. Dafür werden schon gelesene Seiten noch einmal gelesen, und jede Seite braucht etwa ein Viertel mehr Guthaben deines KI-Schlüssels.
 End of {0}.	Ende von {0}.
+The assistant reads the balloons on the page and the tablet speaks them aloud, in your language. For that it needs your AI key, the same one from CloudPanels on the iPad.	Der Assistent liest die Sprechblasen der Seite und das Tablet spricht sie laut, in deiner Sprache. Dafür braucht er deinen KI-Schlüssel, denselben wie bei CloudPanels auf dem iPad.
 
 # reader/Wheel
 Getting the wheel ready…	Das Rad wird vorbereitet…
@@ -2441,6 +2450,14 @@ No later stories to show.	Keine späteren Geschichten zu zeigen.
 Sources: {0}	Quellen: {0}
 Not in your library	Nicht in deiner Bibliothek
 Who is {0}? I am reading {1} (page {2}).	Wer ist {0}? Ich lese gerade {1} (Seite {2}).
+Translation on: hold a finger on a balloon.	Übersetzung an: Halte den Finger auf eine Sprechblase.
+Translation off.	Übersetzung aus.
+While reading, hold a finger on a balloon. What it says shows in writing, in your language, with the original words below.	Halte beim Lesen den Finger auf eine Sprechblase. Was darin steht, erscheint in Schrift, in deiner Sprache, mit dem Originaltext darunter.
+It uses the credit of your AI key: a cent or two for each page, only the first time. Then it stays on the tablet.	Es verbraucht Guthaben deines KI-Schlüssels: ein bis zwei US-Cent pro Seite, nur beim ersten Mal. Danach bleibt es auf dem Tablet gespeichert.
+In writing, with the original words below.	In Schrift, mit dem Originaltext darunter.
+The names in the balloon show too. Tap one to know who it is, without giving away what happens in the comic.	Die Namen in der Sprechblase erscheinen auch. Tippe auf einen, um zu erfahren, wer das ist, ohne zu verraten, was im Comic passiert.
+Translating…	Wird übersetzt …
+No balloon here. Hold the finger on top of one.	Hier ist keine Sprechblase. Halte den Finger direkt darauf.
 
 # reader/Zones
 How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	So liest du. Rechts tippen geht vor, links zurück und in der Mitte erscheinen die Knöpfe.

@@ -11,9 +11,10 @@ import org.json.*;
 import os.cloudpanels.cloude.*;
 
 /**
- * Who is this? He holds a finger on a balloon, and the names in it show; a touch on one opens a short card: who or what it is, where it
- * comes from, and what happened before this story that made it matter here. Never what happens in the comic being read, nor after it. The
- * assistant writes it, with his own key, from what Wikipedia says of the name. Each name is asked once, and stays on the tablet.
+ * A finger held on a balloon. What it says shows in his language, in writing, with its own words in small letters below; and Who is this?
+ * shows the names in it. A touch on one opens a short card: who or what it is, where it comes from, and what happened before this story
+ * that made it matter here. Never what happens in the comic being read, nor after it. The assistant writes it, with his own key, from what
+ * Wikipedia says of the name. Each page and each name is asked once, and stays on the tablet.
  */
 final class Who {
   private final Reader r;
@@ -27,11 +28,81 @@ final class Who {
     k = a.k;
   }
 
+  /** Whether the names show. */
   static boolean on(SharedPreferences p) {
     return p.getBoolean("quem", false);
   }
 
-  /** How it is used, each time that it is turned on. */
+  /** Whether what it says shows in his language. In 0.23.0 it came along with the names. */
+  static boolean into(SharedPreferences p) {
+    return p.getBoolean("baloesTraduz", on(p) && p.getBoolean("traduz", true));
+  }
+
+  /** Whether a finger held on a balloon asks for anything. */
+  static boolean asks(SharedPreferences p) {
+    return on(p) || into(p);
+  }
+
+  /** The translation of the balloons, on or off. The first time, the names come along: he only has to say if he does not want them. then: for who shows it. */
+  static void into(Home a, boolean yes, Runnable then) {
+    SharedPreferences.Editor e = a.p.edit().putBoolean("baloesTraduz", yes);
+    if (yes && !a.p.contains("quem")) e.putBoolean("quem", true);
+    boolean first = yes && !a.p.getBoolean("baloesTraduzDito", false);
+    if (first) e.putBoolean("baloesTraduzDito", true);
+    e.apply();
+    if (!yes && a.reader != null) a.reader.who.hide();
+    told(a, then);
+    if (first || yes && !Oracle.on(a)) translator(a, then);
+    else a.k.toast(yes ? T.s("Translation on: hold a finger on a balloon.") : T.s("Translation off."));
+  }
+
+  private static void told(Home a, Runnable then) {
+    if (a.reader != null) a.reader.update();
+    if (then != null) then.run();
+  }
+
+  /** How the translation is used, and what goes with it. */
+  static void translator(Home a, Runnable then) {
+    Kit k = a.k;
+    Kit.Sheet s = k.sheet(T.s("Translate balloons"));
+    Clip film = new Clip(k).show(Clip.HOLD, T.s("A finger held on a balloon, and the translation in writing"));
+    k.add(s.body, film, Kit.FILL, k.land() ? 170 : 250);
+    k.gap(s.body, 12);
+    s.say(T.s("While reading, hold a finger on a balloon. What it says shows in writing, in your language, with the original words below."));
+    LinearLayout c = k.col();
+    k.put(s.body, c);
+    choices(a, c, then);
+    s.say(T.s("It uses the credit of your AI key: a cent or two for each page, only the first time. Then it stays on the tablet."));
+    if (!Oracle.on(a)) s.go(T.s("Connect the assistant"), "assistant", Kit.MAIN, () -> {
+      if (a.reader != null) a.leaveReader();
+      a.hall.go(Hall.ASSISTANT);
+    });
+    else s.go(T.s("OK"), null, Kit.MAIN, () -> {});
+    s.show();
+  }
+
+  /** What a finger held on a balloon shows. */
+  private static void choices(Home a, LinearLayout c, Runnable then) {
+    Kit k = a.k;
+    k.setting(c, "globe", T.s("Translate balloons"), T.s("In writing, with the original words below."), k.flip(T.s("Translate balloons"), into(a.p), yes -> {
+      a.p.edit().putBoolean("baloesTraduz", yes).putBoolean("baloesTraduzDito", true).apply();
+      told(a, then);
+    }));
+    List<String> codes = Arrays.asList(T.CODES);
+    TextView[] to = new TextView[1];
+    to[0] = k.select(T.NAMES[codes.indexOf(a.p.getString("vozPara", T.code()))], () -> k.choose(T.s("Translate into"), Arrays.asList(T.NAMES), codes.indexOf(a.p.getString("vozPara", T.code())), n -> {
+      a.p.edit().putString("vozPara", T.CODES[n]).apply();
+      to[0].setText(T.NAMES[n]);
+    }));
+    k.setting(c, "book", T.s("Translate into"), null, to[0]);
+    k.setting(c, "search", T.s("Who is this?"), T.s("The names in the balloon show too. Tap one to know who it is, without giving away what happens in the comic."), k.flip(T.s("Who is this?"), on(a.p), yes -> {
+      // The translation stays as it was: until now it could be only following the names.
+      a.p.edit().putBoolean("baloesTraduz", into(a.p)).putBoolean("quem", yes).apply();
+      told(a, then);
+    }));
+  }
+
+  /** How the names are used, when they are turned on. */
   static void welcome(Home a) {
     Kit.Sheet s = a.k.sheet(T.s("Who is this?"));
     s.say(T.s("1. While reading, hold a finger on a balloon. It comes closer, and the names in it show above or below it.\n\n2. Tap a name: a card tells who or what it is, where it comes from, and what happened before this story.\n\n3. It never tells what happens in the comic you are reading. The stories that come after it only show if you ask."));
@@ -101,7 +172,7 @@ final class Who {
       }), -2, 44);
       return;
     }
-    say(T.s("Reading the page…"), Ink.MUTED);
+    say(into(a.p) ? T.s("Translating…") : T.s("Reading the page…"), Ink.MUTED);
     // Meanwhile the balloons are looked for here: they tell exactly which one the finger is on.
     final List<Match.Spot> found = Collections.synchronizedList(new ArrayList<Match.Spot>());
     final float tall = leaf.pic.getHeight() / (leaf.pic.getWidth() * at.width());
@@ -166,22 +237,28 @@ final class Who {
     return k.put(strip, k.most(k.text(s, 14.5f, color), 5));
   }
 
-  /** What is in the balloon: the same in his language, and its names. */
+  /** What is in the balloon: the same in his language, with its own words below, and its names. */
   private void balloon(int n, JSONObject o, JSONArray lines, List<Integer> touched) {
     strip.removeAllViews();
     if (touched.isEmpty()) {
-      say(T.s("I found no words there."), Ink.MUTED);
+      say(into(a.p) ? T.s("No balloon here. Hold the finger on top of one.") : T.s("I found no words there."), Ink.MUTED);
       return;
     }
-    StringBuilder s = new StringBuilder();
-    if (a.p.getBoolean("traduz", true))
+    if (into(a.p)) {
+      StringBuilder into = new StringBuilder(), said = new StringBuilder();
       for (int i : touched) {
         JSONObject l = lines.optJSONObject(i);
-        if (!l.optString("translation").isEmpty() && !l.optString("translation").equals(l.optString("text"))) s.append(s.length() == 0 ? "" : "\n").append(l.optString("translation"));
+        String was = l.optString("text"), is = l.optString("translation");
+        into.append(into.length() == 0 ? "" : "\n").append(is.isEmpty() ? was : is);
+        said.append(said.length() == 0 ? "" : "\n").append(was);
       }
-    if (s.length() > 0) {
-      say(s.toString(), Ink.TEXT).setTextSize(15.5f);
-      k.gap(strip, 9);
+      k.put(strip, k.most(k.strong(into.toString(), 17, Ink.TEXT), 9));
+      if (!into.toString().equals(said.toString())) {
+        k.gap(strip, 7);
+        k.put(strip, k.most(k.text(said, 13, Ink.MUTED), 5));
+      }
+      if (!on(a.p)) return;
+      k.gap(strip, 11);
     }
     final TextView state = say(T.s("Looking for names…"), Ink.MUTED);
     final int mine = ticket;
@@ -198,7 +275,9 @@ final class Who {
         all = Collections.emptyList();
       }
       if (all.isEmpty()) {
-        state.setText(T.s("No names in this balloon."));
+        // Below the translation there is nothing to say of it.
+        if (into(a.p)) strip.removeView(state);
+        else state.setText(T.s("No names in this balloon."));
         return;
       }
       strip.removeView(state);

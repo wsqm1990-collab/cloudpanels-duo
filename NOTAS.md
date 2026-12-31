@@ -1,9 +1,18 @@
-**CLOUDE OS 0.23.0: cinco novidades no leitor**
+**CLOUDE OS 0.23.1: a tradução agora é por escrito**
 
-Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos, jogos e a tela de bloqueio continuam. O que é novo vem **desligado**: você liga só o que quiser, e cada parte explica como se usa na primeira vez.
+Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos, jogos e a tela de bloqueio continuam.
+
+- **Segure o dedo num balão**, e o que ele diz aparece por escrito no seu idioma, com o texto original embaixo, em letras menores. Os nomes que estão no balão vêm junto: toque num deles para saber **quem é**.
+- **Sem voz.** A leitura em voz alta não faz mais parte do tradutor. Ela fica à parte, em **Mais → Ler esta página em voz alta**, para quem quiser.
+- **Onde ligar**: com uma HQ aberta, toque no meio da tela e depois em **Traduzir**. Outro toque no mesmo botão desliga. Na primeira vez ele explica como se usa, e ali você escolhe o idioma e se quer os nomes.
+- Usa a chave da IA: um ou dois centavos de dólar por página, só na primeira vez. O que já foi lido fica no tablet e não custa de novo.
+
+**Cinco novidades no leitor, desde a 0.23.0**
+
+O que é novo vem **desligado**: você liga só o que quiser, e cada parte explica como se usa na primeira vez.
 
 **Quem é?**
-- **Segure o dedo num balão.** Ele chega mais perto, a frase aparece no seu idioma, e embaixo ficam os nomes que estão nela. Toque num nome e um cartão conta quem é, de onde vem e o que aconteceu **antes** desta história.
+- **Segure o dedo num balão.** Ele chega mais perto, e aparecem os nomes que estão nele. Toque num nome e um cartão conta quem é, de onde vem e o que aconteceu **antes** desta história.
 - Ele nunca conta o que acontece na HQ que você está lendo. As histórias que vêm depois só aparecem se você pedir.
 - **Outras histórias em que aparece** diz quais você já tem na biblioteca, com um botão para abrir.
 - **Onde ligar**: com uma HQ aberta, toque no meio da tela e depois em **Balões → Quem é?**. Usa a chave da IA, alguns centavos de dólar por nome novo; o que já foi perguntado não custa de novo.
@@ -15,7 +24,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos,
 **Ouvir com a tela apagada**
 - Aperte o botão de ligar e a leitura continua, página após página, com o narrador contando também **o que cada quadro mostra**.
 - Os botões de pausar e de mudar de página ficam na tela de bloqueio e na notificação. O botão do fone também funciona. Se a internet cair, ela espera e continua sozinha.
-- **Onde ligar**: **Mais → Ouvir e traduzir → ⋯ → Continuar com a tela apagada**. Cada página usa cerca de um quarto a mais do crédito da IA.
+- **Onde ligar**: **Mais → Ler esta página em voz alta → ⋯ → Continuar com a tela apagada**. Cada página usa cerca de um quarto a mais do crédito da IA.
 
 **Dica detalhada**
 - Numa coleção, um omnibus pode ter só um pedaço que interessa. O tablet lê o volume inteiro uma vez, descobre em que página cada edição começa e escreve **quais páginas ler**, também quando são dois trechos separados.
@@ -170,7 +179,7 @@ Os motores que rodam os jogos são projetos de outras pessoas: Snes9x, PicoDrive
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.
 - Para trocar depois: **Ajustes → Idioma · Language**. O app fecha, abre de novo no mesmo lugar e não pede o código da tela de bloqueio.
 - Muda tudo: os botões, o tutorial, a agenda e as datas, os nomes dos pincéis e as respostas do assistente. O que você escreveu ou nomeou fica como está.
-- **Ouvir e traduzir** traduz para o idioma do app. Se quiser outro, escolha em **⋯ → Traduzir para**.
+- A leitura em voz alta e a tradução dos balões usam o idioma do app. Se quiser outro, escolha em **Mais → Traduzir balões → Traduzir para**.
 
 **Também**
 - Na imagem **Nas nuvens**, o céu muda de hora mesmo com o tablet já trancado.
@@ -234,7 +243,7 @@ Os motores que rodam os jogos são projetos de outras pessoas: Snes9x, PicoDrive
 
 **Ler**
 - Com o tablet deitado, duas páginas lado a lado, como uma revista aberta.
-- Ouvir a página agora pode ter música de fundo, que acompanha o clima da cena, e sons: chuva, cidade, BOOM, TOC TOC. Tudo é feito no próprio tablet. Liga em Ouvir e traduzir, nas opções de voz.
+- Ouvir a página agora pode ter música de fundo, que acompanha o clima da cena, e sons: chuva, cidade, BOOM, TOC TOC. Tudo é feito no próprio tablet. Liga em Ler em voz alta, nas opções de voz.
 
 **O que é diferente do iPad**
 - O Tab 3 não sente a força da caneta: a grossura vem da velocidade da mão.

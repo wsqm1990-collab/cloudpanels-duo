@@ -34,7 +34,7 @@ def ouve():
     if not acha('Mais', exato=True):
         ponto(300, 640, 1)
     toca('Mais', exato=True)
-    toca('Ouvir e traduzir')
+    toca('Ler esta página em voz alta')
     espera('meia-noite', 40)
 
 
