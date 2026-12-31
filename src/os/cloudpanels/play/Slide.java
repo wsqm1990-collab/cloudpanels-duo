@@ -32,31 +32,26 @@ final class Slide {
 
   // ---- Of which controller ---------------------------------------------------------------------------------------
 
-  /** The controller of a game: the console, the buttons that there are to press and, in an arcade, which machine it is. */
+  /** The controller of a game: the console, and with which buttons. */
   static final class Kind {
     final Machine m;
     final boolean six;
-    private final int buttons;
-    private final String board;
 
-    /** buttons, board: only of an arcade. */
-    Kind(Machine m, boolean six, int buttons, String board) {
+    Kind(Machine m, boolean six) {
       this.m = m;
       this.six = six;
-      this.buttons = buttons;
-      this.board = m == Machine.MAME ? board : "";
     }
 
     /** What it is called where things are kept. */
     String id() {
-      return m == Machine.MD ? six ? "md-pad-6" : "md-pad-3" : m == Machine.MAME ? "mame-" + buttons : m.id + "-pad";
+      return m.id + "-pad" + (m != Machine.MD ? "" : six ? "-6" : "-3");
     }
 
-    /** The ones that may be held, or come with it, by their names. Never the ones that begin or stop the game, or put a coin in it. */
+    /** The ones that may be held, or come with it, by their names. Never the ones that begin or stop the game. */
     List<Machine.Knob> knobs() {
       List<Machine.Knob> l = new ArrayList<>();
       for (Machine.Knob[] some : new Machine.Knob[][] {m.face(six), m.shoulders()})
-        for (Machine.Knob b : some) if (m != Machine.MAME || b.name.compareTo(String.valueOf(buttons)) <= 0) l.add(b);
+        l.addAll(Arrays.asList(some));
       Collections.sort(l, (a, b) -> a.name.compareTo(b.name));
       return l;
     }
@@ -150,7 +145,7 @@ final class Slide {
   /** What a race needs most, in each console: one button that never comes up, and two others. title: of the game. */
   static Slide first(Kind q, String title) {
     Slide s = new Slide();
-    String[] b = q.m == Machine.SNES ? new String[] {"B", "R", "A"} : q.m == Machine.MD ? new String[] {"B", "C", "A"} : q.m == Machine.GBA ? new String[] {"A", "R", "L"} : new String[] {"1", "2", "3"};
+    String[] b = q.m == Machine.SNES ? new String[] {"B", "R", "A"} : q.m == Machine.MD ? new String[] {"B", "C", "A"} : new String[] {"A", "R", "L"};
     s.base = q.bit(b[0]);
     s.up = q.bit(b[1]);
     s.left = q.bit(b[2]);
@@ -188,7 +183,7 @@ final class Slide {
     if (s != null) return read(s, game, q, false);
     if (q.m != Machine.MD) return new Kept();
     // The controller of six buttons has the three of the other one: what was chosen for one serves in the other, while it has nothing of its own.
-    s = p.getString(place(game, new Kind(q.m, !q.six, 0, "")), null);
+    s = p.getString(place(game, new Kind(q.m, !q.six)), null);
     return s == null ? new Kept() : read(s, game, q, true);
   }
 
@@ -203,7 +198,7 @@ final class Slide {
     }
     String way = o.optString("touchMode");
     if (o.optInt("version") != VERSION || !way.equals("slide") && !way.equals("classic")) return broken(k, T.s("The slide control of this game was kept by another version of the app, and the classic one stays. It was not erased."));
-    if (!q.m.id.equals(o.optString("system")) || !game.equals(o.optString("gameId")) || o.optInt("player") != PLAYER || !other && !q.id().equals(o.optString("device")) || !q.board.equals(o.optString("machine")))
+    if (!q.m.id.equals(o.optString("system")) || !game.equals(o.optString("gameId")) || o.optInt("player") != PLAYER || !other && !q.id().equals(o.optString("device")))
       return broken(k, T.s("The slide control that was kept is for another controller, and the classic one stays. It was not erased."));
     Slide s = new Slide();
     s.on = way.equals("slide");
@@ -266,7 +261,7 @@ final class Slide {
     try {
       JSONArray two = new JSONArray();
       if (one != 0) two.put(q.name(one)).put(q.name(this.two));
-      return new JSONObject().put("version", VERSION).put("system", q.m.id).put("gameId", game).put("machine", q.board).put("player", PLAYER).put("device", q.id()).put("touchMode", on ? "slide" : "classic")
+      return new JSONObject().put("version", VERSION).put("system", q.m.id).put("gameId", game).put("player", PLAYER).put("device", q.id()).put("touchMode", on ? "slide" : "classic")
           .put("base", q.name(base)).put("extra", new JSONObject().put("up", q.name(up)).put("left", q.name(left))).put("shortcut", two).put("sensitivity", SENSES[sense]).put("haptics", shakes)
           .put("labels", new JSONObject().put("base", does).put("up", above).put("left", aside)).toString();
     } catch (JSONException never) {

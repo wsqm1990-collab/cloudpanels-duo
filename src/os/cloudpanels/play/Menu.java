@@ -536,11 +536,6 @@ final class Menu {
   private void sliding() {
     LinearLayout c = part(T.s("Touch mode"));
     Slide.Kind q = s.kind();
-    int many = q.knobs().size();
-    if (many < 2) {
-      k.put(c, k.text(many == 0 ? T.s("Classic. This game only uses the stick: there is no button to hold.") : T.s("Classic. This game has only one button: there is no other to go with it."), 13.5f, Ink.MUTED));
-      return;
-    }
     Slide.Kept kept = Slide.load(s.p, s.id, q);
     k.put(c, choices(new String[] {T.s("Classic"), T.s("Slide control")}, s.slide != null ? 1 : 0, n -> {
       if (n == 1 == (s.slide != null)) return;
@@ -731,8 +726,8 @@ final class Menu {
         o.translate(-20 * u, -70 * u);
         skin.body(o, w / .62f + 40 * u, h / .62f + 70 * u, new RectF(0, -400 * u, w / .62f + 40 * u, -100 * u), u, "", k.medium);
         o.restore();
-        skin.round(o, w * .3f, h * .4f, 38 * u, skin.key(Machine.MAME, 1, 4), "B", k.semi, false);
-        skin.round(o, w * .62f, h * .32f, 38 * u, skin.key(Machine.MAME, 1, 4), "A", k.semi, false);
+        skin.round(o, w * .3f, h * .4f, 38 * u, skin.key(Machine.SNES, 2), "B", k.semi, false);
+        skin.round(o, w * .62f, h * .32f, 38 * u, skin.key(Machine.SNES, 2), "A", k.semi, false);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0x8c000000);
         o.drawRect(0, h - 24 * u, w, h, p);

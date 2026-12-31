@@ -91,30 +91,27 @@ final class Deslize {
     guardado();
     iguais();
     android.content.res.AssetManager as = new android.content.res.AssetManager();
-    for (Machine m : new Machine[] {Machine.GBA, Machine.SNES, Machine.MD, Machine.MAME})
-      for (int tipo = 0; tipo < (m == Machine.MD ? 2 : m == Machine.MAME ? 5 : 1); tipo++) {
-        boolean six = m == Machine.MD && tipo == 1 || m == Machine.MAME && tipo > 2;
-        int botoes = m == Machine.MAME ? tipo + 2 : 6;
+    for (Machine m : Machine.values())
+      for (int tipo = 0; tipo < (m == Machine.MD ? 2 : 1); tipo++) {
+        boolean six = tipo == 1;
         for (int land = 0; land < 2; land++) {
           boolean deitado = land == 1;
           String lado = deitado ? " deitado" : " em pé";
-          for (int empe = 0; empe < (m == Machine.MAME && !deitado && botoes < 4 ? 2 : 1); empe++) {
-            Scene c = Scene.of(as, Scene.which(m, deitado, six, empe == 1));
-            for (float vezes : new float[] {1, 1.3f}) tudo("como era" + lado + (empe > 0 ? ", tela em pé" : "") + (vezes > 1 ? ", tela maior" : ""), () -> new Botoes.Mesa(m, c, six, botoes, new ArrayList<>(), vezes), m, six, botoes);
-            // Com os botões de combo dele nos lugares que há.
-            for (int quantos = 1; quantos <= 4; quantos++) {
-              List<Combo> dele = new ArrayList<>();
-              for (int i = 0; i < quantos; i++) {
-                Combo x = new Combo("c" + i);
-                x.steps.add(1 << Machine.START);
-                dele.add(x);
-              }
-              tudo("como era" + lado + (empe > 0 ? ", tela em pé" : "") + ", com " + quantos + " combos", () -> new Botoes.Mesa(m, c, six, botoes, dele, 1), m, six, botoes);
+          Scene c = Scene.of(as, Scene.which(m, deitado, six));
+          for (float vezes : new float[] {1, 1.3f}) tudo("como era" + lado + (vezes > 1 ? ", tela maior" : ""), () -> new Botoes.Mesa(m, c, six, new ArrayList<>(), vezes), m, six);
+          // Com os botões de combo dele nos lugares que há.
+          for (int quantos = 1; quantos <= 4; quantos++) {
+            List<Combo> dele = new ArrayList<>();
+            for (int i = 0; i < quantos; i++) {
+              Combo x = new Combo("c" + i);
+              x.steps.add(1 << Machine.START);
+              dele.add(x);
             }
+            tudo("como era" + lado + ", com " + quantos + " combos", () -> new Botoes.Mesa(m, c, six, dele, 1), m, six);
           }
           for (int livre = 0; livre < 2; livre++) {
             boolean flutua = livre == 1;
-            tudo((flutua ? "sobre a imagem" : "outro visual") + lado, () -> new Botoes.Mesa(m, deitado, six, botoes, flutua), m, six, botoes);
+            tudo((flutua ? "sobre a imagem" : "outro visual") + lado, () -> new Botoes.Mesa(m, deitado, six, flutua), m, six);
           }
         }
       }
@@ -124,12 +121,14 @@ final class Deslize {
     if (Botoes.wrong > 0) System.exit(1);
   }
 
-  private static void tudo(String onde, Monta m, Machine v, boolean six, int botoes) {
-    Slide.Kind q = new Slide.Kind(v, six, botoes, v == Machine.MAME ? "placa" : "");
-    for (int atalho = 0; atalho < 2; atalho++) {
+  private static void tudo(String onde, Monta m, Machine v, boolean six) {
+    Slide.Kind q = new Slide.Kind(v, six);
+    // Como começa; com o atalho; e sem nada para a esquerda, como ele pode querer.
+    for (int atalho = 0; atalho < 3; atalho++) {
       Slide s = Slide.first(q, "");
-      ok(s.base != 0 && s.up != 0 && (s.left != 0) == (q.knobs().size() > 2) && s.one == 0 && !s.shakes && s.sense == Slide.NORMAL, onde + "o começo de " + q.id());
+      ok(s.base != 0 && s.up != 0 && s.left != 0 && s.one == 0 && !s.shakes && s.sense == Slide.NORMAL, onde + "o começo de " + q.id());
       if (atalho == 1) s.couple(q, true);
+      if (atalho == 2) s.left = 0;
       SharedPreferences p = new SharedPreferences();
       lugar(new Mao(onde, m, q, s, p));
       curva(new Mao(onde, m, q, s, p));
@@ -139,7 +138,7 @@ final class Deslize {
       avulsos(new Mao(onde, m, q, s, p));
       curto(new Mao(onde, m, q, s, p));
       perdido(new Mao(onde, m, q, s, p), m, p);
-      acaso(onde, m, q, p, atalho * 31 + botoes);
+      acaso(onde, m, q, p, atalho * 31 + 6);
     }
   }
 
@@ -550,10 +549,10 @@ final class Deslize {
   /** 08 e 09: por jogo e por tipo de controle; o que não serve sai sozinho, com o motivo, e o que não se lê não se perde. */
   private static void guardado() throws Exception {
     SharedPreferences p = new SharedPreferences();
-    Slide.Kind gba = new Slide.Kind(Machine.GBA, false, 6, ""), snes = new Slide.Kind(Machine.SNES, false, 6, ""), md3 = new Slide.Kind(Machine.MD, false, 6, ""), md6 = new Slide.Kind(Machine.MD, true, 6, "");
-    Slide.Kind tres = new Slide.Kind(Machine.MAME, false, 3, "blockout"), dois = new Slide.Kind(Machine.MAME, false, 2, "scramble"), outra = new Slide.Kind(Machine.MAME, false, 3, "tmnt");
-    ok(letras(gba).equals("ABLR") && letras(snes).equals("ABLRXY") && letras(md3).equals("ABC") && letras(md6).equals("ABCXYZ") && letras(tres).equals("123") && letras(dois).equals("12"), "os botões de cada um: " + letras(gba) + " " + letras(snes) + " " + letras(md3) + " " + letras(md6) + " " + letras(tres) + " " + letras(dois));
-    for (Slide.Kind q : new Slide.Kind[] {gba, snes, md3, md6, tres, dois}) for (Machine.Knob b : q.knobs()) ok(b.bit != Machine.START && b.bit != Machine.SELECT, "nunca começar, nem ficha");
+    Slide.Kind gba = new Slide.Kind(Machine.GBA, false), snes = new Slide.Kind(Machine.SNES, false), md3 = new Slide.Kind(Machine.MD, false), md6 = new Slide.Kind(Machine.MD, true);
+    ok(gba.id().equals("gba-pad") && snes.id().equals("snes-pad") && md3.id().equals("md-pad-3") && md6.id().equals("md-pad-6"), "o nome de cada controle nunca muda: é por ele que se acha o que está guardado");
+    ok(letras(gba).equals("ABLR") && letras(snes).equals("ABLRXY") && letras(md3).equals("ABC") && letras(md6).equals("ABCXYZ"), "os botões de cada um: " + letras(gba) + " " + letras(snes) + " " + letras(md3) + " " + letras(md6));
+    for (Slide.Kind q : new Slide.Kind[] {gba, snes, md3, md6}) for (Machine.Knob b : q.knobs()) ok(b.bit != Machine.START && b.bit != Machine.SELECT, "nunca começar nem escolher");
     ok(Slide.load(p, "jogo-1", gba).slide == null && Slide.load(p, "jogo-1", gba).why.isEmpty(), "08, num jogo novo não há nada: é o clássico");
     Slide s = Slide.first(gba, "Mario Kart: Super Circuit (USA)");
     ok(gba.name(s.base).equals("A") && gba.name(s.up).equals("R") && gba.name(s.left).equals("L") && s.does.equals("Accelerate"), "o começo da corrida no GBA");
@@ -561,10 +560,6 @@ final class Deslize {
     ok(snes.name(k.base).equals("B") && snes.name(k.up).equals("R") && snes.name(k.left).equals("A"), "e no Super Nintendo");
     k = Slide.first(md3, "");
     ok(md3.told(k.base, k.up).equals("B + C") && md3.told(k.base, k.left).equals("B + A"), "e no Mega Drive");
-    k = Slide.first(tres, "");
-    ok(tres.told(k.base, k.up).equals("1 + 2") && tres.told(k.base, k.left).equals("1 + 3"), "e no fliperama");
-    k = Slide.first(dois, "");
-    ok(dois.told(k.base, k.up).equals("1 + 2") && k.left == 0, "09, com dois botões, a segunda direção fica sem função");
     s.couple(gba, true);
     s.sense = Slide.HIGH;
     s.shakes = true;
@@ -595,12 +590,9 @@ final class Deslize {
     p.edit().remove("deslize-sonic-1-md-pad-3").commit();
     volta = Slide.load(p, "sonic", md3);
     ok(volta.slide != null && volta.slide.up == 0 && volta.slide.left == md3.bit("A") && volta.why.contains("X"), "09, de seis para três, o que ele não tem sai, com o motivo: " + volta.why);
-    // Fliperama: por máquina, e pelo número de botões.
-    k = Slide.first(tres, "");
-    k.save(p, "caixa", tres);
-    ok(Slide.load(p, "caixa", dois).slide == null, "09, outra máquina, outro controle");
-    volta = Slide.load(p, "caixa", outra);
-    ok(volta.slide == null && volta.broken && !volta.why.isEmpty(), "09, a mesma ficha com outra máquina não serve: " + volta.why);
+    // Um perfil guardado pela versão 0.21.0, letra por letra, continua valendo: nela havia um campo a mais, o da máquina de fliperama.
+    volta = Slide.read("{\"version\":1,\"system\":\"snes\",\"gameId\":\"dele\",\"machine\":\"\",\"player\":1,\"device\":\"snes-pad\",\"touchMode\":\"slide\",\"base\":\"B\",\"extra\":{\"up\":\"R\",\"left\":\"A\"},\"shortcut\":[\"B\",\"R\"],\"sensitivity\":\"low\",\"haptics\":true,\"labels\":{\"base\":\"Acelerar\",\"up\":\"Pular\",\"left\":\"Item\"}}", "dele", snes, false);
+    ok(volta.slide != null && volta.why.isEmpty() && volta.slide.on && snes.told(volta.slide.base, volta.slide.up).equals("B + R") && snes.name(volta.slide.left).equals("A") && snes.told(volta.slide.one, volta.slide.two).equals("B + R") && volta.slide.sense == Slide.LOW && volta.slide.shakes && volta.slide.does.equals("Acelerar") && volta.slide.above.equals("Pular") && volta.slide.aside.equals("Item"), "o que a versão de antes guardou volta igual: " + volta.why);
     // O exemplo que está escrito na especificação.
     volta = Slide.read("{\n  \"version\": 1,\n  \"system\": \"gba\",\n  \"gameId\": \"corrida\",\n  \"player\": 1,\n  \"device\": \"gba-pad\",\n  \"touchMode\": \"slide\",\n  \"base\": \"A\",\n  \"extra\": { \"up\": \"R\", \"left\": \"L\" },\n  \"shortcut\": [\"A\", \"R\"],\n  \"sensitivity\": \"normal\",\n  \"haptics\": false\n}", "corrida", gba, false);
     ok(volta.slide != null && volta.slide.on && volta.why.isEmpty() && gba.told(volta.slide.base, volta.slide.up).equals("A + R") && gba.told(volta.slide.base, volta.slide.left).equals("A + L") && gba.told(volta.slide.one, volta.slide.two).equals("A + R") && volta.slide.sense == Slide.NORMAL && !volta.slide.shakes, "o exemplo da especificação");
@@ -665,10 +657,10 @@ final class Deslize {
   /** 08: com o deslize desligado, o controle é o de sempre, evento por evento. */
   private static void iguais() {
     Random r = new Random(3);
-    Slide.Kind q = new Slide.Kind(Machine.SNES, false, 6, "");
+    Slide.Kind q = new Slide.Kind(Machine.SNES, false);
     for (int i = 0; i < 40; i++) {
       boolean land = r.nextBoolean();
-      Botoes.Mesa a = new Botoes.Mesa(Machine.SNES, land, false, 6, i % 2 == 0), b = new Botoes.Mesa(Machine.SNES, land, false, 6, i % 2 == 0);
+      Botoes.Mesa a = new Botoes.Mesa(Machine.SNES, land, false, i % 2 == 0), b = new Botoes.Mesa(Machine.SNES, land, false, i % 2 == 0);
       desliza(b, null, q, b.vidro, new SharedPreferences());
       for (int n = 0; n < 200; n++) {
         int id = r.nextInt(3);
@@ -688,16 +680,15 @@ final class Deslize {
   /** Uma partida inteira em cada videogame: o que os dedos fizeram, e o que o motor deve ler em cada quadro. */
   private static void fitas(File pasta) throws IOException {
     pasta.mkdirs();
-    Object[][] jogos = {{"gba", Machine.GBA, false, 6}, {"snes", Machine.SNES, false, 6}, {"md3", Machine.MD, false, 6}, {"md6", Machine.MD, true, 6}, {"mame4", Machine.MAME, false, 4}, {"mame2", Machine.MAME, false, 2}};
+    Object[][] jogos = {{"gba", Machine.GBA, false}, {"snes", Machine.SNES, false}, {"md3", Machine.MD, false}, {"md6", Machine.MD, true}};
     for (Object[] j : jogos) {
       Machine m = (Machine) j[1];
       boolean six = (Boolean) j[2];
-      int botoes = (Integer) j[3];
-      Slide.Kind q = new Slide.Kind(m, six, botoes, m == Machine.MAME ? "placa" : "");
+      Slide.Kind q = new Slide.Kind(m, six);
       Slide s = Slide.first(q, "");
       s.couple(q, true);
-      Scene c = Scene.of(new android.content.res.AssetManager(), Scene.which(m, false, six, false));
-      Mao t = new Mao("fita", () -> new Botoes.Mesa(m, c, six, botoes, new ArrayList<>(), 1), q, s, new SharedPreferences());
+      Scene c = Scene.of(new android.content.res.AssetManager(), Scene.which(m, false, six));
+      Mao t = new Mao("fita", () -> new Botoes.Mesa(m, c, six, new ArrayList<>(), 1), q, s, new SharedPreferences());
       List<int[]> quadros = new ArrayList<>();
       StringBuilder conta = new StringBuilder();
       Fita f = (nome, n) -> {

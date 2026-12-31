@@ -24,7 +24,6 @@ public class Longe {
     android.content.Context c = new android.content.Context(new File(dir, "app"));
     Games.one = new Games(c);
     Box.room = c.getCacheDir();
-    Hint.from(new android.content.res.AssetManager());
     new File(dir, "cofre").mkdirs();
     Porta.abre(new File(dir, "cofre"), a[1], a[2]);
     BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
@@ -37,13 +36,11 @@ public class Longe {
         switch (q[0]) {
           case "mine": {
             Depot.Found f = Depot.mine(c);
-            Carrier.near(f.all);
             r = f.who + "\t" + lista(f.games) + "\t" + lista(f.doubts) + "\t" + lista(f.shut);
             break;
           }
           case "link": {
             Depot.Found f = Depot.link(q[1]);
-            Carrier.near(f.all);
             r = lista(f.games) + "\t" + lista(f.doubts) + "\t" + lista(f.shut);
             break;
           }
@@ -53,6 +50,14 @@ public class Longe {
             p.keep(c, i, null);
             Peek had = Peek.had(c, i);
             r = p.what() + "\t" + p.why + "\t" + p.size + "\t" + (had != null && had.what().equals(p.what()));
+            break;
+          }
+          case "antes": {
+            // O que uma versão de antes anotou deste arquivo, e o que esta diz dele sem perguntar nada.
+            Depot.Item i = tudo.get(q[1]);
+            c.getSharedPreferences("vistos", 0).edit().putString(i.key(), q[2]).apply();
+            Peek p = Peek.had(c, i);
+            r = p == null ? "olhar outra vez" : p.what() + "\t" + p.why + "\t" + p.games + "\t" + Carrier.has(Games.one, i);
             break;
           }
           case "bring": {

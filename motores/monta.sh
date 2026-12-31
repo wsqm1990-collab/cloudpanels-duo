@@ -18,13 +18,6 @@ grep -v '^#' motores/lista.txt | while read -r nome onde versao _; do
   fi
   echo "código de $nome: $(git -C "$d" rev-parse --short HEAD)"
 done
-# O que esta montagem muda neles: um remendo por motor, com o nome dele, sempre por cima do código limpo.
-for r in "$PWD"/motores/*.patch; do
-  m="$(basename "$r" .patch)"
-  git -C "$F/$m" checkout -q -- .
-  git -C "$F/$m" apply "$r"
-  echo "remendo em $m: $(git -C "$F/$m" diff --shortstat)"
-done
 arm="-O3 -marm -mfpu=neon -mtune=cortex-a9 -fomit-frame-pointer -ffunction-sections -w"
 x86="-O3 -mstackrealign -fomit-frame-pointer -ffunction-sections -w"
 monta() { # nome de saída, motor, pasta da receita, processadores, opções a mais
@@ -34,7 +27,7 @@ monta() { # nome de saída, motor, pasta da receita, processadores, opções a m
     case " $ABIS " in *" $abi "*) ;; *) continue ;; esac
     local op="$x86" t=$SECONDS; [ "$abi" = x86 ] || op="$arm"
     mkdir -p "$OUT/$abi"
-    timeout "${PRAZO:-900}" "$NDK/ndk-build" -C "$F/$motor" -s -j"$(nproc)" NDK_PROJECT_PATH="$F/$motor" APP_BUILD_SCRIPT="$F/$motor/$receita/Android.mk" NDK_APPLICATION_MK="$PWD/motores/Application.mk" \
+    timeout 900 "$NDK/ndk-build" -C "$F/$motor" -s -j"$(nproc)" NDK_PROJECT_PATH="$F/$motor" APP_BUILD_SCRIPT="$F/$motor/$receita/Android.mk" NDK_APPLICATION_MK="$PWD/motores/Application.mk" \
       NDK_OUT="$OUT/obj/$saida" NDK_LIBS_OUT="$OUT/libs/$saida" APP_ABI="$abi" APP_CFLAGS="$op" "$@" > "$OUT/$saida-$abi.log" 2>&1 < /dev/null || { tail -40 "$OUT/$saida-$abi.log"; echo "FALHOU: $saida para $abi"; return 1; }
     cp "$OUT/libs/$saida/$abi/libretro.so" "$OUT/$abi/lib$saida.so"
     echo "$saida para $abi: $(stat -c %s "$OUT/$abi/lib$saida.so") bytes, em $((SECONDS - t)) s"
@@ -69,8 +62,6 @@ PY
   echo "lugares do Mega Drive: $(grep -c '#define' "$P/tools/offsets/generic-ilp32-offsets.h")"
 }
 mkdir -p "$OUT/gnu"; ln -sf "$(command -v arm-linux-gnueabi-as || echo /usr/bin/arm-linux-gnueabi-as)" "$OUT/gnu/as"
-# O fliperama é grande: milhares de placas. Aqui vale mais o tamanho que o último restinho de velocidade.
-arm="${arm/-O3/-O2} -fdata-sections" x86="${x86/-O3/-O2} -fdata-sections" PRAZO=3000 monta mame mame jni "armeabi-v7a x86" GIT_VERSION=cloude APP_LDFLAGS=-Wl,--gc-sections APP_ASFLAGS="-fno-integrated-as -B$OUT/gnu" || R=1
 [ -n "$SO" ] && [ "$SO" != picodrive ] || lugares && monta picodrive picodrive jni armeabi-v7a "${rapido[@]}" || R=1
 x86="${x86/-O3/-O1}" # Com mais que isso, o compilador leva horas num dos arquivos.
 monta picodrive picodrive jni x86 || R=1

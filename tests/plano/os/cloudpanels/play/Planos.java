@@ -58,7 +58,7 @@ public final class Planos {
   // ---- O que ela responde ----------------------------------------------------------------------------------------
 
   private static void respostas() throws Exception {
-    Machine s = Machine.SNES, md = Machine.MD, fl = Machine.MAME;
+    Machine s = Machine.SNES, md = Machine.MD;
     ve("um jogo de conversar", diz(le(s, false, "\"full_push\":\"B\",\"stick\":\"8\"", botao("Falar", "talk", "A", "\"reach\":\"main\""), botao("Fugir", "exit", "L+R", "\"reach\":\"far\""), botao("Menu", "menu", "X", "\"reach\":\"near\""), botao("Mapa", "map", "SELECT", ""), botao("Pausar", "pause", "START", "")), s),
         "Falar/talk/A0 | Menu/menu/X1 | Fugir/exit/L + R1 | Mapa/map/SELECT1 | Pausar/pause/START1");
     ve("quem anda até o fim corre", le(s, false, "\"full_push\":\"B\"", botao("Falar", "talk", "A", "")).far, 1 << Machine.B);
@@ -78,8 +78,6 @@ public final class Planos {
     ve("nulos", diz(le(s, false, "\"game\":null,\"tip\":null,\"color\":null", "{\"label\":null,\"does\":null,\"sign\":null,\"press\":\"B\",\"mode\":null}"), s), "B//B0");
     ve("o que não é botão", diz(le(s, false, "", "3", "\"x\"", "null", botao("Pular", "jump", "B", "")), s), "Pular/jump/B0");
     ve("ligar e desligar, e a mão esquerda", diz(le(s, false, "", botao("Atirar", "shoot", "B", "\"reach\":\"main\""), botao("Mirar", "aim", "R", "\"mode\":\"toggle\",\"hand\":\"left\"")), s), "Atirar/shoot/B0 | Mirar/aim/R/fica/esq1");
-    ve("os nomes do fliperama", diz(le(fl, true, "", botao("a", "", "1+2", ""), botao("b", "", "6", ""), botao("c", "", "Coin", ""), botao("d", "", "START", "")), fl), "a//1 + 20 | b//61 | c//COIN1 | d//START1");
-    ve("um fliperama de quatro botões", diz(le(fl, false, "", botao("a", "", "4", ""), botao("b", "", "5", "")), fl), "a//40");
     Plan golpe = le(s, false, "", botao("Soco", "punch", "Y", ""), botao("Bola", "fire", "DOWN, DOWN+FORWARD, FORWARD+Y", "\"mode\":\"sequence\""), botao("Rajada", "shoot", "B", "\"mode\":\"turbo\""));
     ve("um golpe em sequência e um turbo", diz(golpe, s), "Soco/punch/Y0 | Bola/fire/↓  ↘  → + Y1 | Rajada/shoot/B »1");
     ve("o golpe para os dois lados, e o turbo", golpe.chains().size(), 3);
@@ -112,10 +110,10 @@ public final class Planos {
     p = le(s, false, "", botao("a", "", "Y", "\"hand\":\"left\""), botao("b", "", "B", "\"hand\":\"left\""), botao("c", "", "A", "\"hand\":\"left\""), botao("d", "", "X", "\"hand\":\"left\""), botao("e", "", "L", "\"hand\":\"left\""));
     ve("tudo na mão esquerda", diz(p, s), "a//Y0 | e//L1 | b//B/esq1 | c//A/esq1 | d//X/esq1");
     // O que se guarda volta igual.
-    for (Plan x : new Plan[] {golpe, briga, p, le(fl, true, "\"known\":\"partly\",\"full_push\":\"3\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"stick\":\"4\"", botao("Mirar", "aim", "5+6", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "1", ""))}) {
-      Machine m = x == golpe || x == briga || x == p ? s : fl;
+    for (Plan x : new Plan[] {golpe, briga, p, le(md, true, "\"known\":\"partly\",\"full_push\":\"A\",\"full_push_label\":\"Correr\",\"tip\":\"Dica \\\"boa\\\"\",\"color\":\"#ffb03a\",\"game\":\"Jogo\",\"stick\":\"4\"", botao("Mirar", "aim", "Y+Z", "\"mode\":\"toggle\",\"hand\":\"left\""), botao("Atirar", "shoot", "B", ""))}) {
+      Machine m = x == golpe || x == briga || x == p ? s : md;
       JSONObject w = new JSONObject(x.write(m).toString());
-      Plan y = Plan.read(w, m, m == fl);
+      Plan y = Plan.read(w, m, m == md);
       ve("guardar e voltar", y.write(m).toString(), x.write(m).toString());
       ve("guardar e voltar, os botões", diz(y, m), diz(x, m));
     }
@@ -134,7 +132,7 @@ public final class Planos {
     }
     // Milhares de respostas sorteadas: nenhuma derruba, e nenhuma passa do que cabe.
     Random z = new Random(7);
-    String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "3", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "COIN", "4", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
+    String[] pecas = {"A", "B", "X", "Y", "L", "R", "L1", "3", "UP", "DOWN", "FORWARD", "BACK", "START", "SELECT", "Z", "4", "+", ",", " ", "++", "Q", "", "1", "2", "C", "MODE", "●", "null", "\\u0000"};
     List<String> sinais = new ArrayList<>(Signs.names());
     for (int i = 0; i < 30000; i++) {
       Machine m = Machine.values()[z.nextInt(Machine.values().length)];
@@ -162,25 +160,29 @@ public final class Planos {
 
   private static void pedido(String pasta) throws Exception {
     Files.createDirectories(Paths.get(pasta));
-    for (Machine m : Machine.values()) {
-      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90, m == Machine.MAME ? Walk.STICK : m == Machine.GBA ? Walk.BOTH : Walk.CROSS);
+    // Um pedido para cada videogame; e mais um, em que a primeira resposta é que esse jeito de pedir não serve.
+    for (int vez = 0; vez < 4; vez++) {
+      Machine m = Machine.values()[vez % 3];
+      boolean recusa = vez == 3;
+      Sage.Game g = new Sage.Game(m, false, "O \"Jogo\"", "The Game (USA)", new android.graphics.Bitmap(), 154, 90, recusa ? Walk.STICK : m == Machine.GBA ? Walk.BOTH : Walk.CROSS);
       Oracle.answer = "Aqui está: {\"game\":\"\",\"known\":\"no\",\"buttons\":[{\"label\":\"Pular\",\"press\":\"" + m.face(false)[0].name + "\",\"sign\":\"jump\"}]} pronto";
-      Oracle.refuses = m == Machine.MAME ? 1 : 0;
+      Oracle.refuses = recusa ? 1 : 0;
       Plan p = Sage.ask(null, g, null, m == Machine.SNES ? "um botão para \"fugir\"" : "");
       ve("a resposta com palavras em volta", p.deeds.get(0).label + " " + p.known + " " + p.game, "Pular 0 O \"Jogo\"");
       JSONObject b = Oracle.asked;
       JSONArray c = b.getJSONArray("messages").getJSONObject(0).getJSONArray("content");
       ve("a foto e as palavras", c.length() + " " + c.getJSONObject(0).getString("type") + " " + c.getJSONObject(1).getString("type"), "2 image text");
       String t = c.getJSONObject(1).getString("text");
-      Files.write(Paths.get(pasta, m.id + ".txt"), t.getBytes("UTF-8"));
-      Files.write(Paths.get(pasta, m.id + ".json"), b.toString().getBytes("UTF-8"));
-      ve("a forma da resposta", b.optJSONObject("output_config") != null, m != Machine.MAME);
+      Files.write(Paths.get(pasta, m.id + (recusa ? "-recusa" : "") + ".txt"), t.getBytes("UTF-8"));
+      Files.write(Paths.get(pasta, m.id + (recusa ? "-recusa" : "") + ".json"), b.toString().getBytes("UTF-8"));
+      ve("a forma da resposta", b.optJSONObject("output_config") != null, !recusa);
       for (Machine.Knob k : Plan.knobs(m, m == Machine.MD)) certo("os botões do console", t.contains(k.name), m + " " + k.name);
       for (String n : Signs.names()) certo("os desenhos", t.contains(n), n);
       certo("as medidas do Tab 3", t.contains("Samsung Galaxy Tab 3 7.0") && t.contains("154 x 90 mm") && t.contains("17 mm") && t.contains("17 mm away") && t.contains("29 mm away"), t);
-      certo("com o que ele anda", t.contains("never leaves the cross (d-pad), which") == (m == Machine.SNES || m == Machine.MD) && t.contains("never leaves the stick, which") == (m == Machine.MAME) && t.contains("never leaves the cross (d-pad) or the stick, which") == (m == Machine.GBA), t);
+      certo("com o que ele anda", t.contains("never leaves the cross (d-pad), which") == (!recusa && m != Machine.GBA) && t.contains("never leaves the stick, which") == recusa && t.contains("never leaves the cross (d-pad) or the stick, which") == (m == Machine.GBA), t);
       certo("o que ele pediu", t.contains("um botão para 'fugir'") == (m == Machine.SNES), t);
-      if (m == Machine.MAME) continue;
+      certo("nada de fliperama", !t.contains("MAME") && !t.contains("COIN"), t);
+      if (recusa) continue;
       JSONObject f = b.getJSONObject("output_config").getJSONObject("format").getJSONObject("schema");
       fechada(f, "raiz");
     }
@@ -321,26 +323,28 @@ public final class Planos {
           for (Layout.Key k : l.keys) if (k.walks()) longeDosOutros(l, k, w, h, 0, m + " " + land + " andar " + ANDA[mao % 4] + " " + Arrays.toString(maos));
           for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) certo("as letras inteiras na tela", k.x * w - k.size / 2 >= -1 && k.x * w + k.size / 2 <= w + 1 && k.y * h + k.size / 2 <= h + 1 && k.y * h - k.size / 2 >= top - 1, m + " " + land + " " + Arrays.toString(maos) + " " + k.name + " " + k.x * w + "," + k.y * h);
         }
-    // Uma máquina de fliperama tem só os botões que o jogo dela usava, e cada quantidade tem os seus lugares guardados à parte.
+    // Cada controle tem só os botões dele, e os seus lugares guardados à parte: também o Mega Drive de três e o de seis botões.
+    String[] letras = {"ABXY", "ABC", "ABCXYZ", "AB"};
     for (int land = 0; land < 2; land++)
       for (int flutua = 0; flutua < 2; flutua++) {
         SharedPreferences pr = new SharedPreferences();
-        for (int n = 0; n <= 6; n++) {
+        for (int vez = 0; vez < 8; vez++) {
+          int n = vez % 4;
+          Machine m = n == 0 ? Machine.SNES : n == 3 ? Machine.GBA : Machine.MD;
           float w = land == 1 ? 1024 : 600, h = land == 1 ? 600 : 1024, top = land == 1 ? 0 : 510;
-          Layout l = new Layout(Machine.MAME, land == 1, n > 4, w, h, top, new ArrayList<>(), flutua == 1, null, "j", null, Walk.STICK, null, n);
+          Layout l = new Layout(m, land == 1, n == 2, w, h, top, new ArrayList<>(), flutua == 1, null, "j", null, Walk.STICK, null);
+          if (vez < 4) for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) longeDosOutros(l, k, w, h, -.1, m + " " + letras[n] + ", " + land + " " + flutua);
           l.load(pr);
           TreeSet<String> nomes = new TreeSet<>();
           for (Layout.Key k : l.keys) if (k.kind == Layout.ROUND && k.act == 0) {
-            certo("cada um uma vez só", nomes.add(k.name), n + " " + k.name);
-            certo("onde nasceu, e não onde está o de outra máquina", Math.abs(k.x * w - 300) > .01 || Math.abs(k.y * h - 300) > .01, n + " " + k.name);
+            certo("cada um uma vez só", nomes.add(k.name), letras[n] + " " + k.name);
+            boolean la = Math.abs(k.x * w - 300 - n) < .2 && Math.abs(k.y * h - 300) < .2;
+            certo("onde nasceu, e não onde está o de outro controle; e da segunda vez, onde ele deixou", la == (vez > 3 && k.name.equals("A")), letras[n] + " " + k.name + " " + vez + " " + k.x * w);
           }
-          StringBuilder devia = new StringBuilder();
-          for (int i = 1; i <= n; i++) devia.append(i);
-          ve("os botões da máquina de " + n, String.join("", nomes), devia.toString());
-          for (Layout.Key k : l.keys) if (k.on && k.kind == Layout.ROUND) longeDosOutros(l, k, w, h, -.1, "máquina de " + n + " botões, " + land + " " + flutua);
-          // Ele muda um de lugar: só vale para as máquinas com tantos botões quanto esta.
-          for (Layout.Key k : l.keys) if (k.kind == Layout.ROUND && k.name.equals("1")) {
-            k.x = 300 / w;
+          ve("os botões de " + m + " " + letras[n], String.join("", nomes), letras[n]);
+          // Ele muda um de lugar: só vale para os jogos com este controle.
+          for (Layout.Key k : l.keys) if (k.kind == Layout.ROUND && k.name.equals("A")) {
+            k.x = (300 + n) / w;
             k.y = 300 / h;
           }
           l.save(pr);
@@ -413,7 +417,7 @@ public final class Planos {
     d.put(Dress.id(de(a, Machine.X)), Dress.OWN + "abc", null, null);
     d.save(pr, "j");
     d = Dress.load(pr, "j");
-    Layout b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
+    Layout b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
     b.load(pr);
     ve("o soco no A", de(b, Machine.A).sign() + " " + de(b, Machine.A).label() + " " + lugar(de(b, Machine.A)), "punch Punch " + lugar(de(a, Machine.A)));
     ve("as letras dele no B", de(b, Machine.B).sign() + "/" + de(b, Machine.B).label() + "/" + Integer.toHexString(de(b, Machine.B).look.color), "/Atacar com mui/ffd8433c");
@@ -427,7 +431,7 @@ public final class Planos {
     r.y = .7f;
     r.size = 130;
     b.save(pr);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
     b.load(pr);
     ve("o lugar e o tamanho ficam", lugar(de(b, Machine.R)) + " " + Math.round(de(b, Machine.R).size), "500 700 130");
     Layout o = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "outro", null, Walk.STICK);
@@ -435,7 +439,7 @@ public final class Planos {
     ve("noutro jogo do mesmo videogame, nada mudou", lugar(de(o, Machine.R)) + " " + de(o, Machine.R).kind, lugar(de(a, Machine.R)) + " " + Layout.PILL);
     // Sem o desenho, ele volta a ser comprido, no lugar em que estava.
     d.put(Dress.id(de(b, Machine.R)), "", null, null);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d, 6);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, d);
     b.load(pr);
     r = de(b, Machine.R);
     ve("sem o desenho", r.kind + " " + Math.round(r.size) + " " + (Math.hypot(r.x * w - 300, r.y * h - 716.8) < 40), Layout.PILL + " 150 true");
@@ -455,8 +459,8 @@ public final class Planos {
     y.x = .42f;
     y.y = .9f;
     o.save(pr);
-    Layout.own(pr, s, false, 6, "j");
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, new Dress(), 6);
+    Layout.own(pr, s, false, "j");
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, null, "j", null, Walk.STICK, new Dress());
     b.load(pr);
     ve("começa de onde ele tinha posto", lugar(de(b, Machine.Y)), "420 900");
     // Por cima do que a IA fez: o desenho dele vale, e a letra também.
@@ -464,7 +468,7 @@ public final class Planos {
     d = new Dress();
     d.put("b" + Integer.toHexString(1 << Machine.B), "fly", null, null);
     d.put("b" + Integer.toHexString(1 << Machine.Y), Dress.LETTERS, null, null);
-    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, p, "j", null, Walk.STICK, d, 6);
+    b = new Layout(s, false, false, w, h, top, new ArrayList<>(), true, p, "j", null, Walk.STICK, d);
     ve("sobre o da IA", de(b, Machine.B).sign() + " " + de(b, Machine.B).label() + "; " + de(b, Machine.Y).sign() + "/" + de(b, Machine.Y).label() + "/" + de(b, Machine.Y).strength() + "; " + b.get(p.deeds.get(2).id()).sign(), "fly Fly; /Soco/0; magic");
     // O que se guardou estragado não derruba.
     pr.edit().putString("roupa-x", "{\"b1\":[\"nada\",\"\",0],\"b2\":[\"meu:1\",\"\",0],\"b4\":7,\"b8\":[\"-\"]}").commit();
@@ -481,14 +485,14 @@ public final class Planos {
             float ww = land == 1 ? 1024 : 600, hh = land == 1 ? 600 : 1024, tt = land == 1 ? 0 : 510;
             pr = new SharedPreferences();
             d = new Dress();
-            Layout l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d, 6);
+            Layout l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
             l.load(pr);
             List<String> todos = new ArrayList<>();
             for (Layout.Key k : l.keys) if (Dress.fits(k)) todos.add(Dress.id(k));
             for (String id : todos) {
               l.save(pr);
               d.put(id, "punch", null, null);
-              l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d, 6);
+              l = new Layout(m, land == 1, seis == 1, ww, hh, tt, new ArrayList<>(), true, null, "j", null, anda, d);
               l.load(pr);
               vezes++;
               String onde = m + " " + land + " " + seis + " andar " + anda + " " + id;

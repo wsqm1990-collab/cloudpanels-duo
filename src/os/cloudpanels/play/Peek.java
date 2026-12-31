@@ -9,8 +9,8 @@ import os.cloudpanels.reader.*;
 /** What was seen inside of a file, also of one that is far away, without bringing it: which games it has or, without any, why. */
 public final class Peek {
   /** Why there is no game for here. The first ones are in Crate. */
-  static final int NOTHING = 20, LARGE = 22, CONSOLE = 23, KIND = 24, COMMON = 25;
-  /** How large a file that has others inside may be: no cartridge, and no board, is near that. */
+  static final int NOTHING = 20, LARGE = 22, CONSOLE = 23, KIND = 24;
+  /** How large a file that has others inside may be: no cartridge is near that. */
   static final long SOME = 512L << 20;
 
   /** Of which console. Null: there is none, or they are of more than one. */
@@ -46,7 +46,7 @@ public final class Peek {
   static Peek in(Blocks b, String name) throws IOException {
     try (Box box = Box.open(b)) {
       if (box != null) {
-        Peek l = in(box, name);
+        Peek l = in(box);
         if (l.more) l.size = Math.max(l.size, 2 * b.size()); // About that.
         return l;
       }
@@ -65,8 +65,7 @@ public final class Peek {
     games++;
   }
 
-  /** name: the one of the box itself, which for a board of an arcade is all that there is to know it. */
-  static Peek in(Box b, String name) throws IOException {
+  static Peek in(Box b) throws IOException {
     Peek l = new Peek();
     l.files = b.all.size();
     l.more = b.more;
@@ -75,17 +74,15 @@ public final class Peek {
       l.size += o.size;
       l.found(of(b, o));
     }
-    if (l.games == 0 && board(b, name)) l.found(Machine.MAME);
-    if (l.games == 0) l.why = b.torn ? Crate.BROKEN : l.pictures == 0 && Board.part(name) ? COMMON : NOTHING;
+    if (l.games == 0) l.why = b.torn ? Crate.BROKEN : chips(b) ? CONSOLE : NOTHING;
     return l;
   }
 
-  /** Whether it is the box of a board of an arcade: it has the name of one, and what it has inside is neither pages nor papers. */
-  static boolean board(Box b, String name) {
-    if (!Board.is(name) || b.all.isEmpty()) return false;
-    int other = 0;
-    for (Box.One o : b.all) if (ArchiveIndex.image(o.name) || Machine.ending(o.name).matches("txt|pdf|html?|xml|mp3|docx?|epub|exe|apk")) other++;
-    return other * 3 < b.all.size();
+  /** Whether what it has are the chips of a machine of the arcades: several, and almost all of them of a size that only memories have, one power of two or two of them together. */
+  private static boolean chips(Box b) {
+    int n = 0;
+    for (Box.One o : b.all) if (o.size >= 32 && Long.bitCount(o.size) < 3) n++;
+    return n > 1 && n * 5 >= b.all.size() * 4;
   }
 
   // ---- What of a box is of a game ---------------------------------------------------------------------------------------
@@ -125,7 +122,6 @@ public final class Peek {
       case Crate.MEMORY: return T.s("Opening it takes more memory than the tablet has. As a .zip it opens.");
       case Crate.ROOM: return T.s("There is no more room on the card.");
       case LARGE: return T.s("It is too large for the consoles that are here.");
-      case COMMON: return T.s("It is not a game: it is what several games of the arcades have in common. It comes along with them.");
       case CONSOLE: return T.s("It is of a console that is not here.");
       case Crate.STRANGE:
       case KIND: return T.s("Files of this kind do not open here. As a .zip it opens.");
@@ -159,6 +155,11 @@ public final class Peek {
       l.files = Integer.parseInt(v[5]);
       l.why = Integer.parseInt(v[6]);
       l.more = v[7].equals("+");
+      // From when the machines of the arcades were here: the game that it was, or what several of them had in common.
+      if (v[0].equals("mame") || l.why == 25) {
+        l.games = 0;
+        l.why = CONSOLE;
+      }
     } catch (NumberFormatException e) {
       return null;
     }

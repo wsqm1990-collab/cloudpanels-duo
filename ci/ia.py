@@ -5,7 +5,6 @@ import json, math, os
 import mao
 from mao import *
 from PIL import Image
-from retro import fliperamas
 from jogos import abre_jogo, agora, estante, jogando, muda, pausa, sai, segura_em, topo
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
@@ -411,7 +410,6 @@ def passos(passo):
     def _():
         aqui = os.path.dirname(os.path.abspath(__file__))
         J = os.path.join(aqui, '..', 'assets', 'jogos')
-        fliperamas()
         sh('mkdir -p /sdcard/Jogos/Letras')
         for de, para in ((f'{J}/old-towers.md', 'Letras Mega.md'), (f'{J}/horizontal-shooter.sfc', 'Letras Super.sfc'), (f'{J}/the-hat-chooses-the-wizard.gba', 'Letras Bolso.gba')):
             adb('push', de, f'/sdcard/Jogos/Letras/{para}')
@@ -420,7 +418,7 @@ def passos(passo):
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
         time.sleep(3)
         espera('Adicionar jogos', 60)
-        for nome in ('Letras Mega', 'Letras Super', 'Letras Bolso', 'Block Out'):
+        for nome in ('Letras Mega', 'Letras Super', 'Letras Bolso'):
             topo()
             abre_jogo(nome)
             controle()

@@ -203,7 +203,7 @@ final class Tuner {
       Machine.Knob[] face = q.m.face(q.six);
       int order = -1;
       for (int i = 0; i < face.length; i++) if (1 << face[i].bit == d.base) order = i;
-      int color = order < 0 ? skin.combo(0) : skin.key(q.m, order, face.length);
+      int color = order < 0 ? skin.combo(0) : skin.key(q.m, order);
       up = one(size, color, q.name(d.base), false);
       down = one(size, color, q.name(d.base), true);
       if (d.one != 0) pair = one(62 * u, skin.combo(0), q.name(d.one) + "+" + q.name(d.two), false);

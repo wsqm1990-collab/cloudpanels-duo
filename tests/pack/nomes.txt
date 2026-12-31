@@ -17,16 +17,25 @@ Chrono.part1.rar	100MB	MEGA / My MEGA	olhar
 Chrono.r00	100MB	MEGA / My MEGA	olhar
 Chrono.7z.001	100MB	MEGA / My MEGA / Jogos	parece
 backup.zip	20000	MEGA / My MEGA	nada
-sf2.zip	3MB	MEGA / My MEGA / Fliperama	jogo
-sf2.zip	3MB	MEGA / My MEGA / MAME 0.78 ROMs	jogo
+# As máquinas de fliperama não estão aqui: um nome curto num .zip, numa pasta que diz que é delas.
+sf2.zip	3MB	MEGA / My MEGA / Fliperama	nao abre
+sf2.zip	3MB	MEGA / My MEGA / Jogos / MAME 0.78 ROMs	nao abre
+SF2.ZIP	3MB	MEGA / My MEGA / arcade	nao abre
+sf2ce.7z	3MB	MEGA / My MEGA / Roms / FBNeo	nao abre
+mslug.zip	14MB	MEGA / My MEGA / Neo Geo	nao abre
+neogeo.zip	1MB	MEGA / My MEGA / Neo Geo	nao abre
+s1945_2.zip	9MB	MEGA / My MEGA / Emulador / CPS2	nao abre
+# Fora de uma pasta delas, só olhando; e numa pasta delas, o que tem jeito de cartucho também.
 sf2.zip	3MB	MEGA / My MEGA	olhar
-SF2.ZIP	3MB	MEGA / My MEGA / arcade	jogo
-mslug.zip	14MB	MEGA / My MEGA / Neo Geo	jogo
-neogeo.zip	1MB	MEGA / My MEGA / Neo Geo	nada
-pacman.zip	30000	MEGA / My MEGA / Jogos	jogo
+pacman.zip	30000	MEGA / My MEGA / Jogos	parece
+Street Fighter II.zip	3MB	MEGA / My MEGA / Arcade	parece
+Final Fight (USA).zip	1MB	MEGA / My MEGA / Mame	parece
+ffight.zip	1MB	MEGA / My MEGA / Jogos / Arcade / Super Nintendo	parece
+ffight.sfc	1MB	MEGA / My MEGA / Arcade	jogo
+mameluco.zip	1MB	MEGA / My MEGA / Tia Mamede	olhar
 pacman.7z	30000	MEGA / My MEGA / Jogos	parece
 Pac-Man (USA).zip	30000	MEGA / My MEGA / Jogos	parece
-kinst.zip	600MB	MEGA / My MEGA / MAME	nao abre
+kinst.zip	600MB	MEGA / My MEGA / MAME	nada
 Mario 64.z64	8MB	MEGA / My MEGA	nao abre
 Pokemon.nds	64MB	MEGA / My MEGA	nao abre
 Mario.nes	40976	MEGA / My MEGA	nao abre

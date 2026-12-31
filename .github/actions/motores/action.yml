@@ -17,7 +17,7 @@ runs:
       run: |
         { sudo apt-get update -q; sudo apt-get install -y -q binutils-arm-linux-gnueabi; } > /tmp/apt-motores.log 2>&1 || { tail -5 /tmp/apt-motores.log; exit 1; }
         time bash motores/monta.sh
-    # Já agora, e não no fim do trabalho: o do fliperama demora, e um ensaio que falha não pode fazer montar tudo outra vez.
+    # Já agora, e não no fim do trabalho: um ensaio que falha não pode fazer montar tudo outra vez.
     - if: steps.guardados.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:

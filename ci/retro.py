@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Os videogames como eram: a sala com cada um no lugar dele, o controle de verdade debaixo dos dedos, a TV antiga, o fliperama e o
-botão que deixa só o jogo. Onde fica cada coisa vem do mesmo arquivo que o app lê."""
-from PIL import Image
+"""Os videogames como eram: a sala com cada um no lugar dele, o controle de verdade debaixo dos dedos, a TV antiga e o botão que deixa
+só o jogo. Onde fica cada coisa vem do mesmo arquivo que o app lê."""
+import random, zipfile
 import mao
 from mao import *
 
@@ -29,14 +29,13 @@ CENAS = _cenas()
 
 
 def lado(cena, qual, quanto=.32):
-    """Um ponto da cruz ou da alavanca: 'cima', 'baixo', 'esq' ou 'dir'."""
+    """Um ponto da cruz: 'cima', 'baixo', 'esq' ou 'dir'."""
     c = CENAS[cena]
-    k = 'cruz' if 'cruz' in c else 'alavanca'
-    (x, y), w = c[k], c[k + ':largo'] * quanto
+    (x, y), w = c['cruz'], c['cruz:largo'] * quanto
     return round(x + w * ((qual == 'dir') - (qual == 'esq'))), round(y + w * ((qual == 'baixo') - (qual == 'cima')))
 
 
-ONDE = {'sala': 'sala', 'Super Nintendo': 'snes', 'Mega Drive': 'md', 'Game Boy Advance': 'gba', 'Fliperama': 'mame'}
+ONDE = {'sala': 'sala', 'Super Nintendo': 'snes', 'Mega Drive': 'md', 'Game Boy Advance': 'gba'}
 
 
 def vai_a(maquina):
@@ -63,13 +62,18 @@ def topo():
     time.sleep(.5)
 
 
-def fliperamas():
-    """Dois jogos de fliperama feitos aqui, para o motor: um de tela em pé e um de tela deitada (tests/jogos/fliperama.py)."""
-    subprocess.run([sys.executable, f'{AQUI}/../tests/jogos/fliperama.py', '/tmp/flip'], check=True, stdout=subprocess.DEVNULL)
-    sh('mkdir -p /sdcard/Jogos/mame')
-    for n in ('pacman', 'puckman', 'blockout'):
-        if os.path.exists(f'/tmp/flip/{n}.zip'):
-            adb('push', f'/tmp/flip/{n}.zip', f'/sdcard/Jogos/mame/{n}.zip')
+MAQUINAS = ('blockout.zip', 'pacman.zip', 'puckman.zip')
+
+
+def maquinas(pasta):
+    """Arquivos como os das máquinas de fliperama, que o app não abre: um nome curto e, dentro, pedaços do tamanho das memórias. O que
+    eles têm é sorteado."""
+    r = random.Random(3)
+    os.makedirs(pasta, exist_ok=True)
+    for x in MAQUINAS:
+        with zipfile.ZipFile(f'{pasta}/{x}', 'w', zipfile.ZIP_DEFLATED) as z:
+            for i, n in enumerate((65536, 65536, 32768, 8192, 256, 32)):
+                z.writestr(f'{x[:3]}-{i}.{i + 1}e', r.randbytes(n))
 
 
 def abre_jogo(nome, videogame):
@@ -91,7 +95,7 @@ def passos(passo):
         foto('inicio')
         toca('Jogar', exato=True, depois=1)
         espera('Os videogames como eram')
-        for i in range(4):
+        for i in range(3):
             time.sleep(2.2)
             foto(f'licao-1-{i + 1}')
         toca('Avançar', exato=True, depois=1.5)
@@ -114,8 +118,9 @@ def passos(passo):
             time.sleep(1.4)
             foto(f'sala-{i + 2}')
             t += textos()
-        falta = [x for x in [*LIVRES, 'Super Nintendo', 'Mega Drive', 'Game Boy Advance', 'Fliperama'] if x not in t]
+        falta = [x for x in [*LIVRES, 'Super Nintendo', 'Mega Drive', 'Game Boy Advance'] if x not in t]
         assert not falta, f'faltam: {falta}'
+        assert not any(re.search('fliperama|mame', x, re.I) for x in t), t
         gira(1)
         time.sleep(1.5)
         foto('sala-deitada')
@@ -134,11 +139,31 @@ def passos(passo):
         assert "Dragon's Castle" in t and 'Horizontal Shooter' not in t, t
         tecla(4, 1)
         espera('Escolha um cartucho')
-        acha_rolando('Fliperama', exato=True)
-        toca('Fliperama', exato=True, depois=1.2)
-        espera('sf2.zip')
-        foto('prateleira-fliperama-vazia')
-        tecla(4, 1)
+
+    @passo('retro: um videogame sem nenhum jogo diz que arquivos ele abre', 'retro')
+    def _():
+        vai_a('Game Boy Advance')
+        p = espera('The Hat Chooses the Wizard', exato=True)
+        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 900')
+        time.sleep(.8)
+        toca_rolando('Tirar da estante', exato=True, depois=.8)
+        toca('Tirar, e guardar o que eu salvei', exato=True, depois=1.5)
+        foto('prateleira-vazia')
+        vai_a('sala')
+        rola()
+        espera('Nenhum jogo ainda', exato=True)
+        espera('arquivos que terminam em .gba')
+        foto('sala-com-um-vazio')
+        gira(1)
+        time.sleep(1.5)
+        foto('sala-com-um-vazio-deitada')
+        gira(0)
+        toca('Mais opções', exato=True, depois=1)
+        toca('Trazer de volta os jogos livres', exato=True, depois=1.5)
+        topo()
+        rola()
+        espera('The Hat Chooses the Wizard', exato=True)
+        topo()
 
     for nome, cena, maquina in (('Horizontal Shooter', 'snes', 'Super Nintendo'), ("Dragon's Castle", 'md3', 'Mega Drive'), ('The Hat Chooses the Wizard', 'gba', 'Game Boy Advance')):
         @passo(f'retro: {maquina} como era, em pé, deitado e só o jogo', 'retro')
@@ -298,48 +323,41 @@ def passos(passo):
         foto('combo-apertado')
         dedos((0, 'U', 0, [(0, x, y, 16)]))
 
-    @passo('retro: o fliperama, de tela deitada e de tela em pé', 'retro')
+    @passo('retro: os arquivos de fliperama do cartão não viram jogo e ficam onde estão; um cartucho no meio deles vira', 'retro')
     def _():
-        fliperamas()
+        from jogos import CASA
+        maquinas('/tmp/maquinas')
+        sh('mkdir -p /sdcard/Jogos/mame')
+        for x in MAQUINAS:
+            adb('push', f'/tmp/maquinas/{x}', f'/sdcard/Jogos/mame/{x}')
+        with zipfile.ZipFile('/tmp/maquinas/ponte.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+            z.write(f'{AQUI}/../assets/jogos/old-towers.md', 'Ponte no Meio (World).md')
+        adb('push', '/tmp/maquinas/ponte.zip', '/sdcard/Jogos/mame/ponte.zip')
+        la = sh('md5 /sdcard/Jogos/mame/*')
+        assert len(re.findall(r'(?m)^[0-9a-f]{32} ', la)) == 4, la
+        antes = json.loads(sh(f'cat {CASA}/estante.json'))
         sala()
         toca('Adicionar jogos', exato=True, depois=.8)
         foto('adicionar')
+        assert not any(re.search('fliperama|mame|sf2', x, re.I) for x in textos()), textos()
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        fim = time.time() + 60
+        fim = time.time() + 60 * LENTO
         while acha('Procurando jogos') and time.time() < fim:
             time.sleep(1)
         time.sleep(2)
-        acha_rolando('Fliperama', exato=True)
-        foto('sala-com-fliperama')
-        toca('Fliperama', exato=True, depois=1.5)
-        foto('prateleira-fliperama')
-        print('    ', textos(), flush=True)
-        for nome, cena in (('Block Out', 'mame'), ('Pac-Man', 'mame')):
-            fim_ = '-alto' if nome == 'Pac-Man' else ''
-            pe, de = CENAS[f'mame-pe{fim_}'], CENAS[f'mame-deitado{fim_}']
-            vai_a('Fliperama')
-            p = espera(nome, exato=True)
-            sh(f'input tap {p[0]} {p[1] - 90}')
-            time.sleep(.6)
-            foto(f'mame{fim_}-ligando')
-            jogando(60, caixa=pe['imagem'])
-            time.sleep(4)
-            foto(f'mame{fim_}-pe')
-            time.sleep(6)
-            dedos((0, 'D', 0, [(0, *lado(f'mame-pe{fim_}', 'dir'), 16)]), (60, 'P', 1, [(0, *lado(f'mame-pe{fim_}', 'dir'), 16), (1, *pe['m0'], 16)]))
-            time.sleep(.5)
-            foto(f'mame{fim_}-pe-apertado')
-            dedos((0, 'L', 1, [(0, *lado(f'mame-pe{fim_}', 'dir'), 16), (1, *pe['m0'], 16)]), (60, 'U', 0, [(0, *lado(f'mame-pe{fim_}', 'dir'), 16)]))
-            gira(1)
-            time.sleep(1.5)
-            foto(f'mame{fim_}-deitado')
-            segura_em(*de['tela'], 90)
-            time.sleep(1.5)
-            foto(f'mame{fim_}-so-o-jogo')
-            gira(0)
-            tecla(4, 1)
-            foto(f'mame{fim_}-menu')
-            toca('Sair do jogo', exato=True, depois=2)
+        veio = json.loads(sh(f'cat {CASA}/estante.json'))
+        assert [o['t'] for o in veio if o['id'] not in {a['id'] for a in antes}] == ['Ponte no Meio'], veio
+        vai_a('Mega Drive')
+        espera('Ponte no Meio', exato=True)
+        foto('prateleira-com-o-do-meio')
+        vai_a('sala')
+        t = textos()
+        for _ in range(3):
+            rola()
+            t += textos()
+        assert not any(re.search('fliperama|pac-?man|puckman|block ?out', x, re.I) for x in t), t
+        assert sh('md5 /sdcard/Jogos/mame/*') == la, 'algum arquivo dele mudou'
+        topo()
 
     @passo('retro: de volta à sala, com o último jogo na TV dele', 'retro')
     def _():
@@ -354,34 +372,6 @@ def passos(passo):
         espera('Desenhar', exato=True)
         time.sleep(1.5)
         foto('inicio-com-jogo')
-
-    @passo('retro: o fliperama continua de onde parou, e começa de novo quando a máquina não sabe voltar', 'retro')
-    def _():
-        import hashlib
-        from jogos import CASA, sai
-        caixa = CENAS['mame-pe-alto']['imagem']
-        sala()
-        espera('CONTINUE JOGANDO')
-        toca('Continuar', exato=True, depois=.5)
-        jogando(60, caixa=caixa)
-        time.sleep(1)
-        assert not any('começou de novo' in x for x in textos_ja()), textos_ja()[:12]
-        sai()
-        # Como se o que voltou fosse outra coisa: a foto guardada é de uma tela quase escura.
-        g = f"{CASA}/guardado/{hashlib.sha1(b'mame/pacman.zip').hexdigest()[:16]}"
-        assert 'auto.jpg' in sh(f'ls {g}'), sh(f'ls {CASA}/guardado')
-        Image.new('RGB', (224, 288), (20, 20, 20)).save('/tmp/escura.jpg', quality=95)
-        adb('push', '/tmp/escura.jpg', '/data/local/tmp/escura.jpg')
-        sh(f'cat /data/local/tmp/escura.jpg > {g}/auto.jpg')
-        sala()
-        toca('Continuar', exato=True, depois=.5)
-        fim = time.time() + 60 * LENTO
-        while not any('começou de novo' in x for x in textos_ja()):
-            assert time.time() < fim, textos_ja()[:12]
-            time.sleep(.3)
-        foto('mame-comecou-de-novo')
-        jogando(60, caixa=caixa)
-        sai()
 
     @passo('retro: quem já estava aqui fica sabendo, uma novidade em cada vez', 'retro')
     def _():

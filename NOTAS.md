@@ -1,8 +1,14 @@
-**CLOUDE OS 0.21.0: controle por deslize**
+**CLOUDE OS 0.22.0: sem o fliperama**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam, e também os jogos, o que você salvou neles e os controles que montou.
 
-**Dois botões com um polegar só**
+**O fliperama (MAME) saiu da área de jogos**
+- Ficam o **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance**, como estavam: os mesmos jogos, os mesmos controles, o que você salvou e o controle por deslize.
+- **Nenhum arquivo seu foi apagado.** Os `.zip` de fliperama continuam na pasta em que estavam, e o que você salvou neles também. Eles só não aparecem mais na estante, nem entre os jogos do seu MEGA.
+- Se quiser o espaço de volta: **Jogar → ⋯ → Jogos dos videogames que saíram** diz quanto ocupam os que o app tinha trazido do seu MEGA, e apaga só esses, se você mandar.
+- O app ficou bem menor.
+
+**Dois botões com um polegar só, desde a 0.21.0**
 - Em cada jogo há agora dois modos de tocar. O **Clássico** continua igual, e é como todo jogo começa. O **Controle por deslize** é novo, e só liga onde você quiser.
 - **Segure um botão e deslize sem soltar.** Para cima, outro desce junto com ele; para a esquerda, um terceiro. De volta ao centro, só o segundo sobe, e o primeiro continua apertado. Numa corrida do Game Boy Advance: **A** acelera, para cima **A + R** pula, para a esquerda **A + L** usa o item, e o outro polegar segue fazendo a curva.
 - **Um atalho**, se quiser: um botão que aperta os dois de uma vez, desde o primeiro instante.
@@ -10,16 +16,16 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 - Os outros botões continuam funcionando sozinhos, e um tremor do polegar não aperta nada.
 - **Onde ligar**: abra um jogo e toque em **Menu → Controle → Modo de toque → Controle por deslize**. Na página você escolhe os botões, inverte os dois, dá um nome a cada um, acerta a sensibilidade, liga uma vibração curta e **experimenta ali mesmo**, sem mexer no jogo. Depois, **Salvar neste jogo**.
 - **Onde desligar**: no mesmo lugar, toque em **Clássico**. O que você escolheu fica guardado para a próxima vez. **Restaurar padrão deste jogo**, no fim da página, apaga só o deste jogo.
-- Vale no Super Nintendo, no Mega Drive (com três e com seis botões), no Game Boy Advance e no fliperama, em pé e deitado, em todos os estilos de controle. No fliperama, os botões são os daquela máquina: com dois, uma das direções fica sem função; com um só, ou nenhum, o jogo fica no clássico, e a página diz por quê.
+- Vale no Super Nintendo, no Mega Drive (com três e com seis botões) e no Game Boy Advance, em pé e deitado, em todos os estilos de controle.
 
 **Os videogames como eram, desde a 0.20.0**
 
 **A sala dos videogames**
-- Ficaram o **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance**, e chegou o **fliperama**, com os jogos de MAME. Cada um aparece em foto, grande, com a luz dele, e os jogos ficam na prateleira logo embaixo.
+- O **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance** aparecem em foto, grandes, cada um com a luz dele, e os jogos ficam na prateleira logo embaixo.
 - No alto está o último jogo, dentro da TV ou do aparelho dele, parado onde você deixou.
 
 **O controle de verdade nas suas mãos**
-- **Em pé**, uma TV de tubo em cima e o controle do videogame embaixo, com cada botão no lugar e na cor certa. No Game Boy Advance é o próprio aparelho. No fliperama é a máquina, com o nome do jogo no letreiro, a alavanca e os botões coloridos.
+- **Em pé**, uma TV de tubo em cima e o controle do videogame embaixo, com cada botão no lugar e na cor certa. No Game Boy Advance é o próprio aparelho.
 - **Deitado**, o jogo fica no meio e cada mão segura uma ponta do controle.
 - Foi feito para jogar: os botões ficam onde o polegar chega, afundam, vibram, e respondem a um toque um pouco fora deles.
 - **Só o jogo**: o botão com os quatro cantos tira tudo o que há em volta, e o jogo ocupa a tela. O mesmo botão traz de volta.
@@ -28,14 +34,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 - Os botões de combo ganham um lugar no controle de verdade.
 - A TV tem as linhas de uma TV antiga. Se preferir sem elas: **Menu → Imagem**.
 
-**Fliperama**
-- Cada jogo é um `.zip` de nome curto, como `sf2.zip` ou `mslug.zip`. **Não mude o nome**: é ele que diz que máquina era. O app mostra o nome de verdade, o ano e a versão.
-- A coleção certa é a do **MAME 2003-Plus**. A de outra versão pode não abrir.
-- Alguns precisam de outro arquivo ao lado: os de Neo Geo, do `neogeo.zip`; e as versões, do jogo original. Vindo do seu MEGA, ele vem junto. Se faltar, o app diz qual é.
-- **COIN** põe a ficha, e **START** começa.
-- O Tab 3 é um tablet modesto: as máquinas mais fortes podem ficar lentas, e o app avisa.
-
-**O que saiu**
+**O que saiu na 0.20.0**
 - Nintendinho, Master System, Game Gear, Game Boy, Game Boy Color, Atari e PlayStation. **Nada seu foi apagado**: os arquivos e o que você salvou neles continuam no tablet.
 - Se quiser o espaço de volta: **Jogar → ⋯ → Jogos dos videogames que saíram** diz quanto ocupam e apaga só os que o app tinha trazido do seu MEGA. O que você salvou fica.
 
@@ -78,7 +77,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 **A IA faz o controle de cada jogo, quando você pede**
 - Abra um jogo, toque no **Menu**, em **Controle** e em **Criar controle com IA**. Ela descobre que jogo é, pelo nome e por uma foto da tela, e faz botões redondos que **mostram o que cada um faz**: pular, bater, falar, abrir a porta. Se quiser, diga como você quer.
 - Os botões **flutuam por cima da imagem**, sem as letras do videogame. O que você mais usa é grande e fica **onde o polegar descansa**; os outros ficam em volta, e os que quase não se usam, mais longe.
-- **Nos jogos de luta**, os golpes ficam em duas fileiras iguais, como no fliperama: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
+- **Nos jogos de luta**, os golpes ficam em duas fileiras iguais: socos em cima, chutes embaixo, com um, dois ou três pontinhos para fraco, médio e forte.
 - **O nome aparece embaixo do desenho até você aprender**: depois de seis vezes, some. Dá para deixar sempre, ou nunca.
 - Ela sabe as medidas do Tab 3 e até onde o polegar chega. E o app **confere o que ela fez**: nenhum botão fica pequeno demais, longe demais ou encostado em outro.
 - Antes de usar, você vê o controle por cima do jogo e a lista do que cada botão faz. Se não gostar, **Pedir uma mudança**: um botão para fugir, um que fique ligado, menos botões.
@@ -107,7 +106,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 
 **A capa certa em cada jogo, desde a 0.14.0**
 - O app **reconhece cada jogo** da estante, pelo nome ou pelo conteúdo do arquivo, e busca **a capa da caixa** que estava nas lojas. Ela vem uma vez só, pelo Wi-Fi, e fica guardada no tablet.
-- A caixa fica na frente, e o cartucho atrás dela. No fliperama, a capa é o cartaz da máquina.
+- A caixa fica na frente, e o cartucho atrás dela.
 - Quando ele **não tem certeza**, não põe nenhuma: o jogo fica com a tela de abertura dele.
 - **Para trocar**: segure o jogo e toque em **Trocar a capa**. Dá para escolher outra da coleção, buscar por outro nome, usar uma imagem do tablet ou a tela de abertura.
 - Em **Jogar → ⋯ → Capas dos jogos** você vê quantas já vieram, busca de novo e desliga a busca. Com a economia de bateria ligada, elas esperam a tomada.
@@ -115,7 +114,7 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 
 **O toque dos botões, em todos os videogames, desde a 0.13.0**
 - **Cada botão empurra o dedo do seu jeito**: uma vez quando desce, outra quando volta. O direcional, os botões de ação, os de cima (L e R), o START e os combos têm, cada um, a sua força. Um combo em sequência bate duas vezes.
-- **Cada videogame também**: o botão do Mega Drive é firme, o do Game Boy Advance é macio, o do fliperama bate no fundo.
+- **Cada videogame também**: o botão do Mega Drive é firme, o do Game Boy Advance é macio.
 - **Dá para sentir a borda**: um toque leve avisa que o dedo está escapando do botão, sem precisar olhar.
 - **O botão afunda na tela**, com uma luz em volta do dedo. No material Gibi, é um impacto de quadrinho.
 - **O jogo também treme**, onde o controle de verdade tremia: em alguns jogos de Game Boy Advance. Com um controle Bluetooth na mão, quem treme é ele, se tiver motor, e não o tablet.
@@ -137,12 +136,12 @@ Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de 
 - **Botões de combo**: em **Menu → Controle → Novo botão de combo**, um botão só aperta vários de uma vez. Já vêm prontos os de cima com os de baixo (L + A, R + B...), os pares, o turbo e os golpes dos jogos de luta (↓ ↘ → + soco). Ou monte o seu: juntos ou em sequência, com nome, cor e formato.
 - **Controle Bluetooth**: pareie nos ajustes do Android e jogue. Se um botão vier trocado, **Ensinar os botões** resolve.
 - **Errou? Segure ⏪ e o tempo volta.** Segure ⏩ para passar pelo que é demorado.
-- **O jogo se salva sozinho** quando você sai ou quando a tela apaga, e continua do mesmo ponto pela tela inicial. Há ainda oito lugares para salvar. Algumas máquinas de fliperama não sabem continuar de onde estavam, e começam de novo.
+- **O jogo se salva sozinho** quando você sai ou quando a tela apaga, e continua do mesmo ponto pela tela inicial. Há ainda oito lugares para salvar.
 - A foto do jogo pode ir para a Brisa, para desenhar por cima.
 - **Os jogos são os seus**: copie para uma pasta **Jogos** no cartão, traga do MEGA pelo botão **+** ou envie do celular por Bluetooth. Cinco jogos livres já vêm junto, para experimentar.
 - **Mais opções → Velocidade neste tablet** mostra se cada videogame está na velocidade do verdadeiro.
 
-Os motores que rodam os jogos são projetos de outras pessoas: Snes9x, PicoDrive, gpSP e MAME 2003-Plus. Três deles não permitem venda, e o app é gratuito. As fotos dos videogames são de Evan-Amos, que as deu ao domínio público. Quem abre os `.7z` e os `.rar` são a libarchive e a XZ Utils, também livres. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
+Os motores que rodam os jogos são projetos de outras pessoas: Snes9x, PicoDrive e gpSP. Dois deles não permitem venda, e o app é gratuito. As fotos dos videogames são de Evan-Amos, que as deu ao domínio público. Quem abre os `.7z` e os `.rar` são a libarchive e a XZ Utils, também livres. As licenças estão em **Jogar → Mais opções**, e o código de todos está em `CLOUDE_OS_motores_fontes.tar.xz`, aqui embaixo.
 
 **O idioma, desde a 0.9.0**
 - O CLOUDE OS agora é em **inglês**, e na primeira vez que abre ele pergunta: English, Português, Español, Français, Italiano ou Deutsch.

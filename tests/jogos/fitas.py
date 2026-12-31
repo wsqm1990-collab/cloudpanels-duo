@@ -3,11 +3,50 @@
 jogos leem e desenha o que leu. A tela fica sendo uma fita: um pedacinho por quadro, com um ponto para cada botão.
   fitas.py jogos <pasta>                       faz os programas
   fitas.py confere <pasta> <programa pc> <pasta dos motores>   põe cada um a correr com o que os dedos fizeram (Deslize.java), e compara"""
-import os, struct, subprocess, sys, zipfile
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fliperama import Codigo
+import os, struct, subprocess, sys
 
 # ---- Os programas ------------------------------------------------------------------------------------------------
+
+
+class Codigo:
+    """Bytes em ordem, com nomes para os lugares."""
+
+    def __init__(self, tamanho, maior):
+        self.b, self.nome, self.falta, self.maior, self.p = bytearray(tamanho), {}, [], maior, 0
+
+    def em(self, p):
+        self.p = p
+
+    def aqui(self, nome):
+        self.nome[nome] = self.p
+
+    def x(self, *textos):
+        """Hexadecimal; =nome é o endereço de um lugar, e >nome, a distância até ele."""
+        for t in ' '.join(textos).split():
+            if t[0] in '=>~':
+                self.falta.append((self.p, t[0], t[1:]))
+                self.p += {'=': 4 if self.maior else 2, '>': 2 if self.maior else 1, '~': 1}[t[0]]
+            else:
+                for i in range(0, len(t), 2):
+                    self.b[self.p] = int(t[i:i + 2], 16)
+                    self.p += 1
+
+    def pronto(self):
+        for p, como, nome in self.falta:
+            v = self.nome[nome]
+            if como == '=':
+                self.b[p:p + (4 if self.maior else 2)] = struct.pack('>I' if self.maior else '<H', v)
+            elif como == '~':  # a distância curta do 68000 fica no último byte da instrução
+                d = v - (p + 1)
+                assert -128 <= d < 128 and d, nome
+                self.b[p] = d & 255
+            elif self.maior:
+                self.b[p:p + 2] = struct.pack('>h', v - p)
+            else:
+                d = v - (p + 1)
+                assert -128 <= d < 128, nome
+                self.b[p] = d & 255
+        return bytes(self.b)
 
 
 def gba():
@@ -121,69 +160,10 @@ def mega(seis):
     return bytes(b)
 
 
-def blockout():
-    """A placa do blockout, de quatro botões: quatro pontos por quadro, em dezesseis tons."""
-    c = Codigo(0x40000, True)
-    c.x('001DFFF0 =inicio')
-    c.em(0x74)
-    c.x('=moeda =imagem')
-    c.em(0x400)
-    c.aqui('moeda')
-    c.x('4E73')
-    c.aqui('imagem')
-    c.x('48E7FFFE 303900100000 323900100008 4640 4641 024000FF 02410040 E549 8041')
-    c.x('3400 E04A 00420F00 3600 E94B 02430F00 0240000F 8640 2079001D4000 30C2 30C3 2008 024001FF 0C400140 6604 41E800C0 23C8001D4000 4CDF7FFF 4E73')
-    c.aqui('inicio')
-    c.x('46FC2700 41F900280200 303C01FF 7200')
-    c.aqui('p1')
-    c.x('3401 0242000F C4FC0111 30C2 5241 51C8 >p1 33FC0FFF00280002')
-    c.x('41F900180000 70FF 323CFFFF')
-    c.aqui('q1')
-    c.x('20C0 51C9 >q1 41F900180000 7000 323CFFFF')
-    c.aqui('q2')
-    c.x('20C0 51C9 >q2 23FC00182000001D4000 46FC2000')
-    c.aqui('volta')
-    c.x('4E71 60 ~volta')
-    b = c.pronto()
-    return b[0::2], b[1::2]
-
-
-def scramble():
-    """A placa do scramble, de dois botões e tela em pé: uma letra por quadro, e cada letra desenha os próprios bits."""
-    c = Codigo(0x4000, False)
-    c.x('F3 310048 ED56 C3 =inicio')
-    c.em(0x66)
-    # O aviso de cada imagem só volta a tocar depois de desligado e ligado outra vez.
-    c.x('F5 C5 E5 AF 320168 3A0070 2A0040 3A0081 2F E63A 47 3A0281 2F E650 0F0F0F0F B0 F680 77 23 7C FE4C 20 03 214048 220040 3600 3E01 320168 E1 C1 F1 ED45')
-    c.em(0x100)
-    c.aqui('inicio')
-    c.x('210048 110148 01FF03 3600 EDB0 210050 110150 01FF00 3600 EDB0 AF 320268 320468 320668 320768 3E9B 320381 214048 220040 3E01 320168')
-    c.aqui('volta')
-    c.x('3A0070 18 >volta')
-    letras = b''.join(bytes([i, i, 0, 0, 0, 0, 0, 0]) for i in range(256))
-    return c.pronto(), letras
-
-
 def jogos(pasta):
     os.makedirs(pasta, exist_ok=True)
     for nome, dados in (('fita.gba', gba()), ('fita.sfc', snes()), ('fita3.md', mega(False)), ('fita6.md', mega(True))):
         open(f'{pasta}/{nome}', 'wb').write(dados)
-    a, b = blockout()
-    with zipfile.ZipFile(f'{pasta}/blockout.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('bo29a0-2.bin', a)
-        z.writestr('bo29a1-2.bin', b)
-        z.writestr('bo29e3-0.bin', bytes.fromhex('F331008818FE').ljust(0x8000, b'\0'))
-        z.writestr('bo29e2-0.bin', bytes(0x20000))
-        z.writestr('mb7114h.25', bytes(0x100))
-    p, letras = scramble()
-    with zipfile.ZipFile(f'{pasta}/scramble.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        for i, n in enumerate('defhjlmp'):
-            z.writestr(f'2{n}.k', p[i * 0x800:(i + 1) * 0x800])
-        for n in 'cde':
-            z.writestr(f'5{n}', bytes.fromhex('F331008418FE').ljust(0x800, b'\0'))
-        z.writestr('5f.k', letras)
-        z.writestr('5h.k', letras)
-        z.writestr('82s123.6e', bytes(0 if i % 4 == 0 else 0xff for i in range(32)))
 
 
 # ---- O que ficou na tela ---------------------------------------------------------------------------------------------
@@ -210,7 +190,7 @@ def _dos(bits, tabela):
     return nomes(b, l)
 
 
-TELA = {'gba': (240, 160), 'snes': (256, 224), 'md3': (320, 224), 'md6': (320, 224), 'blockout': (320, 240), 'scramble': (224, 256)}
+TELA = {'gba': (240, 160), 'snes': (256, 224), 'md3': (320, 224), 'md6': (320, 224)}
 
 
 def le(im, sistema):
@@ -238,31 +218,16 @@ def le(im, sistema):
                 break
             r.append(_dos(v, ['A', 'B', '', '', 'd', 'e', 'c', 'b', 'R', 'L']))
         return r
-    if sistema in ('snes', 'md3', 'md6'):
-        n, linhas = w // 8, 28
-        for i in range(n * linhas):
-            x, y = i % n * 8, i // n * 8
-            fim = ponto[x + 3, y + 7]
-            if not (fim[0] > 160 and fim[1] < 90):
-                r.append(None)
-                continue
-            linha = lambda k: sum((ponto[x + j, y + k][1] > 128) << 7 - j for j in range(8))
-            v = linha(0) | linha(1) << 8
-            r.append(_dos(v, ['d', 'e', 'b', 'c', '', '', 'Y', 'B', '', '', '', '', 'R', 'L', 'X', 'A'] if sistema == 'snes' else ['c', 'b', 'e', 'd', 'B', 'C', 'A', '', 'Z', 'Y', 'X', '']))
-        return _fila(r)
-    if sistema == 'blockout':
-        for i in range(80 * (h - 8)):
-            x, y = i % 80 * 4, i // 80 + 8
-            t = [round(ponto[x + j, y][1] / 17) for j in range(4)]
-            if t[0] < 14:
-                break
-            r.append(_dos(t[1] << 8 | t[2] << 4 | t[3], ['d', 'e', 'c', 'b', '4', '2', '3', '', '1']))
-        return r
-    ponto = im.transpose(2).load()  # A tela em pé: a imagem vem virada, com a esquerda em cima.
-    for i in range(32 * 28):
-        x, y = i % 32 * 8, i // 32 * 8
-        v = sum((ponto[x + j, y][1] > 100) << 7 - j for j in range(8))
-        r.append(_dos(v, ['c', '2', 'b', '1', 'd', 'e']) if v >> 7 else None)
+    n, linhas = w // 8, 28
+    for i in range(n * linhas):
+        x, y = i % n * 8, i // n * 8
+        fim = ponto[x + 3, y + 7]
+        if not (fim[0] > 160 and fim[1] < 90):
+            r.append(None)
+            continue
+        linha = lambda k: sum((ponto[x + j, y + k][1] > 128) << 7 - j for j in range(8))
+        v = linha(0) | linha(1) << 8
+        r.append(_dos(v, ['d', 'e', 'b', 'c', '', '', 'Y', 'B', '', '', '', '', 'R', 'L', 'X', 'A'] if sistema == 'snes' else ['c', 'b', 'e', 'd', 'B', 'C', 'A', '', 'Z', 'Y', 'X', '']))
     return _fila(r)
 
 
@@ -279,8 +244,8 @@ def resumo(quadros):
 
 # ---- Dos dedos ao jogo ---------------------------------------------------------------------------------------------------
 
-QUAIS = {'gba': ('gpsp', 'fita.gba', 'gba'), 'snes': ('snes9x', 'fita.sfc', 'snes'), 'snes-leve': ('snes9xleve', 'fita.sfc', 'snes'), 'md3': ('picodrive', 'fita3.md', 'md3'), 'md6': ('picodrive', 'fita6.md', 'md6'), 'mame4': ('mame', 'blockout.zip', 'blockout'), 'mame2': ('mame', 'scramble.zip', 'scramble')}
-OPCOES = {'md6': ['picodrive_input1=6 button pad'], 'md3': ['picodrive_input1=3 button pad'], 'mame4': ['mame2003-plus_skip_disclaimer=enabled', 'mame2003-plus_skip_warnings=enabled'], 'mame2': ['mame2003-plus_skip_disclaimer=enabled', 'mame2003-plus_skip_warnings=enabled']}
+QUAIS = {'gba': ('gpsp', 'fita.gba', 'gba'), 'snes': ('snes9x', 'fita.sfc', 'snes'), 'snes-leve': ('snes9xleve', 'fita.sfc', 'snes'), 'md3': ('picodrive', 'fita3.md', 'md3'), 'md6': ('picodrive', 'fita6.md', 'md6')}
+OPCOES = {'md6': ['picodrive_input1=6 button pad'], 'md3': ['picodrive_input1=3 button pad']}
 
 
 def confere(pasta, pc, motores):

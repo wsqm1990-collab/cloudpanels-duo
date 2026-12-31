@@ -12,16 +12,13 @@ from retro import AQUI, CENAS, lado, vai_a
 sys.path.insert(0, f'{AQUI}/../tests/jogos')
 import fitas
 
-BASE = {'mame-pe': 'k0', 'mame-pe-alto': 'k0'}
 FOTOS = f'{SD}/Pictures/CLOUDE OS'
-# O nome na estante, o videogame, o cenário, como se lê a fita, e a base, o de cima, o da esquerda e outro qualquer.
+# O nome na estante, o videogame, o cenário, como se lê a fita, e a base, o de cima e o da esquerda.
 FITAS = {
-    'gba': ('Fita Avanco', 'Game Boy Advance', 'gba-pe', 'gba', 'ARLB'),
-    'snes': ('Fita Super', 'Super Nintendo', 'snes-pe', 'snes', 'BRAY'),
-    'md3': ('Fita Mega Tres', 'Mega Drive', 'md3-pe', 'md3', 'BCA '),
-    'md6': ('Fita Mega Seis', 'Mega Drive', 'md6-pe', 'md6', 'BCAX'),
-    'mame4': ('Block Out', 'Fliperama', 'mame-pe', 'blockout', '1234'),
-    'mame2': ('Scramble', 'Fliperama', 'mame-pe-alto', 'scramble', '12  '),
+    'gba': ('Fita Avanco', 'Game Boy Advance', 'gba-pe', 'gba', 'ARL'),
+    'snes': ('Fita Super', 'Super Nintendo', 'snes-pe', 'snes', 'BRA'),
+    'md3': ('Fita Mega Tres', 'Mega Drive', 'md3-pe', 'md3', 'BCA'),
+    'md6': ('Fita Mega Seis', 'Mega Drive', 'md6-pe', 'md6', 'BCA'),
 }
 
 
@@ -32,8 +29,7 @@ def d(ms, acao, *onde, i=0):
 def anda(cena):
     """O meio do botão que fica apertado, e quanto o dedo anda, com folga, para o outro entrar."""
     c = CENAS[cena]
-    k = BASE.get(cena, 'k1')
-    return c[k], round(max(22, min(62, c[k + ':largo'] * .45)) * 1.25)
+    return c['k1'], round(max(22, min(62, c['k1:largo'] * .45)) * 1.25)
 
 
 def atalho(cena):
@@ -65,7 +61,7 @@ def abre_fita(qual):
     p = na_estante(nome)
     ponto(p[0], (p[3] + p[5]) // 2 if p[5] - p[3] > 100 else p[1] - 80, 1)
     no_jogo(60)
-    time.sleep(11 if videogame == 'Fliperama' else 1.5)  # A máquina mostra primeiro os avisos dela.
+    time.sleep(1.5)
 
 
 def volta():
@@ -313,13 +309,9 @@ def passos(passo):
     @passo('deslize: as fitas chegam à estante', 'deslize')
     def _():
         fitas.jogos('/tmp/fitas')
-        from fliperama import main as fliperama
-        fliperama('/tmp/flip')
-        sh(f'mkdir -p {SD}/Jogos/Fita {SD}/Jogos/mame')
+        sh(f'mkdir -p {SD}/Jogos/Fita')
         for de, para in (('fita.gba', 'Fita Avanco.gba'), ('fita.sfc', 'Fita Super.sfc'), ('fita3.md', 'Fita Mega Tres.md'), ('fita6.md', 'Fita Mega Seis.md')):
             adb('push', f'/tmp/fitas/{de}', f'{SD}/Jogos/Fita/{para}')
-        for f in ('/tmp/fitas/blockout.zip', '/tmp/fitas/scramble.zip', '/tmp/flip/pacman.zip', '/tmp/flip/puckman.zip'):
-            adb('push', f, f'{SD}/Jogos/mame/{os.path.basename(f)}')
         estante()
         toca('Adicionar jogos', exato=True, depois=.8)
         toca('Procurar no tablet e no cartão', exato=True, depois=2)
@@ -330,7 +322,7 @@ def passos(passo):
         @passo(f'deslize: {nome}: o que o jogo lê, no clássico e no deslize', 'deslize')
         def _(qual=qual, cena=cena, sistema=sistema, letras=letras):
             abre_fita(qual)
-            b, c, e, outro = letras
+            b, c, e = letras
             p, q = anda(cena)
             cima, esq, diagonal = (p[0], p[1] - q), (p[0] - q, p[1]), (p[0] - q, p[1] - q)
             # No clássico, que é como todo jogo começa: a base entra, e deslizar não soma nada a ela.
@@ -338,18 +330,16 @@ def passos(passo):
             veio(sistema, '', b, '')
             volta()
             liga()
-            sozinho = lambda *l: '+'.join(sorted(x for x in l if x.strip()))
-            com = lambda x: sozinho(b, x)
+            com = lambda x: '+'.join(sorted((b, x)))
             # A curva com o salto, e dois itens seguidos: a base nunca se solta, e a direção segue até o fim.
             dedos(*curva(cena))
             foto(f'fita-{qual}')
-            item = [com(e) + ' d', b + ' d'] * 2 if e.strip() else []
-            r = veio(sistema, '', 'd', b + ' d', com(c) + ' d', b + ' d', *item, 'd', '')
+            r = veio(sistema, '', 'd', b + ' d', com(c) + ' d', b + ' d', *[com(e) + ' d', b + ' d'] * 2, 'd', '')
             volta()
             # O poder carregado, a diagonal que não decide, e de um lado para o outro sem passar pelo centro.
             filme = [d(0, 'D', p), d(250, 'M', cima), d(1050, 'M', diagonal), d(1300, 'M', esq), d(1550, 'M', diagonal), d(1800, 'M', cima), d(2050, 'M', p), d(2300, 'U', p)]
             dedos(*filme)
-            veio(sistema, '', b, com(c), *([com(e), com(c)] if e.strip() else [b, com(c)]), b, '')
+            veio(sistema, '', b, com(c), com(e), com(c), b, '')
             volta()
             # O atalho: os dois de uma vez, na primeira leitura; e, com o dedo a passear, só os dois.
             a = atalho(cena)
@@ -452,7 +442,7 @@ def passos(passo):
     @passo('deslize: fechar e abrir, os outros jogos, e o Mega Drive com três e com seis botões', 'deslize')
     def _():
         antes = guardado()
-        assert len(antes) == 6, antes.keys()
+        assert len(antes) == 4, antes.keys()
         fecha()
         abre_fita('snes')
         dedos(*curva('snes-pe'))
@@ -462,7 +452,7 @@ def passos(passo):
         toca_rolando('Restaurar padrão deste jogo', exato=True, depois=.8)
         toca('Restaurar', exato=True, depois=1)
         depois = guardado()
-        assert len(depois) == 5 and all(antes[k] == v for k, v in depois.items()), 'restaurar mexeu nos outros'
+        assert len(depois) == 3 and all(antes[k] == v for k, v in depois.items()), 'restaurar mexeu nos outros'
         tecla(4, .6)
         volta()
         # De volta ao clássico: deslizar para cima não soma o R.
@@ -495,18 +485,10 @@ def passos(passo):
         volta()
         sai()
 
-    @passo('deslize: um jogo sem botões explica por que fica no clássico', 'deslize')
+    @passo('deslize: a ajuda do jogo também o explica', 'deslize')
     def _():
-        vai_a('Fliperama')
-        p = na_estante('Pac-Man')
-        ponto(p[0], p[1] - 90, 1)
-        no_jogo(60)
-        time.sleep(3)
-        no_controle()
-        espera('Este jogo só usa a alavanca')
-        assert not acha('Controle por deslize', exato=True), textos()
-        foto('sem-botoes')
-        tecla(4, .6)
+        abre_fita('snes')
+        pausa()
         toca('Ajuda', exato=True, depois=.8)
         acha_rolando('Dois botões com um polegar', exato=True)
         foto('ajuda')
