@@ -979,12 +979,25 @@ Tablet	Tablette
 Card	Carte
 No memory card in the tablet.	Aucune carte mémoire dans la tablette.
 {0}   ·   {1} free of {2}	{0}   ·   {1} libres sur {2}
+New: the translation in writing	Nouveau : la traduction par écrit
+A finger held on a balloon, and the translation in writing	Un doigt maintenu sur une bulle, et la traduction par écrit
+With a comic open, tap the middle of the screen and turn on Translate. Then hold a finger on a balloon: what it says shows in writing, in your language, with the names that are in it.	Avec une BD ouverte, touchez le milieu de l'écran et activez Traduire. Maintenez ensuite le doigt sur une bulle : ce qu'elle dit s'affiche par écrit, dans votre langue, avec les noms qui s'y trouvent.
+Tap a name to know who it is. There is no voice: reading aloud is apart, in More.	Touchez un nom pour savoir qui c'est. Il n'y a pas de voix : la lecture à voix haute est à part, dans Plus.
+See the comics	Voir les BD
+COMICS	BD
+BOOKS	LIVRES
+Read the book	Lire le livre
+New: a place for your books	Nouveau : un endroit pour vos livres
+Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	À part des BD : les livres de votre MEGA et de la carte mémoire, en EPUB, MOBI, AZW3, PDF et TXT. Vous vous connectez à MEGA une seule fois, pour les deux.
+With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Avec un livre ouvert, touchez le côté droit pour avancer, le gauche pour reculer, et le milieu pour changer les lettres, le fond et la lumière.
+See the books	Voir les livres
 
 # cloude/Films
 December	décembre
 Comics~2	BD
 Photos	Photos
 Work	Travail
+Hello!	Bonjour !
 
 # cloude/Hand
 The pen, with the hand beside it	Le stylet, avec la main à côté
@@ -1835,6 +1848,7 @@ Android notice {0}	avis d'Android {0}
 answered in {0} ms	a répondu en {0} ms
 no answer	sans réponse
 failed ({0})	échec ({0})
+Saved books	Livres enregistrés
 
 # reader/Home
 {0}\n\nWaiting for the memory card…	{0}\n\nEn attente de la carte mémoire…
@@ -1897,6 +1911,8 @@ Who is this?	Qui est-ce ?
 Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic.	Gardez le doigt sur une bulle pour savoir qui sont les noms qu'elle contient. L'assistant le dit sans dévoiler ce qui se passe dans la BD.
 Reading by panel was turned on too: it is there that the balloons come closer.	La lecture par case a été activée aussi : c'est là que les bulles se rapprochent.
 Balloon by balloon was turned off: only one of the two at a time.	Le bulle par bulle a été désactivé : une seule des deux options à la fois.
+Translate balloons	Traduire les bulles
+Hold a finger on a balloon to see it in your language, in writing, with the original words below.	Maintenez le doigt sur une bulle pour la voir dans votre langue, par écrit, avec le texte d'origine en dessous.
 
 # reader/Library
 {0} / Saved from MEGA	{0} / Enregistrées de MEGA
@@ -2206,8 +2222,6 @@ Balloon by balloon: {0}	Bulle par bulle : {0}
 Crop margins	Rogner les marges
 This page	Cette page
 Brightness and background	Luminosité et fond
-Listen and translate	Écouter et traduire
-With the assistant	Avec l'assistant
 Page {0}, where you stopped on the other device	Page {0}, où vous étiez sur l'autre appareil
 On the other device you are on page {0}   ·   Go	Sur l'autre appareil, vous êtes à la page {0}   ·   Aller
 End of {0}	Fin de {0}
@@ -2232,7 +2246,6 @@ Darken the other panels	Assombrir les autres cases
 When reading by panel, the rest of the page appears dimmed.	En lecture par case, le reste de la page est estompé.
 Darken the others	Assombrir les autres
 Back to normal	Revenir à la normale
-Listen and translate this page	Écouter et traduire cette page
 Remove from favorites	Retirer des favoris
 Removed from favorites	Retirée des favoris
 How to turn the pages	Comment tourner les pages
@@ -2259,6 +2272,10 @@ Downloading the whole comic   ·   {0}%	Téléchargement de toute la BD   ·   {
 Unpacking page {0}   ·   {1}%	Ouverture de la page {0}   ·   {1}%
 ✦ End of this part of the tip   ·   Go to page {0}	✦ Fin de cette partie du conseil   ·   Aller à la page {0}
 ✦ The next part of the tip starts here	✦ La partie suivante du conseil commence ici
+Translate	Traduire
+Read aloud	Lire à voix haute
+With the voice of the tablet	Avec la voix de la tablette
+Read this page aloud	Lire cette page à voix haute
 
 # reader/Saver
 Saving comics	Enregistrement des BD
@@ -2349,7 +2366,6 @@ The internet dropped halfway. Try again.	Internet a coupé en cours de route. R�
 The file did not arrive whole. Try again.	Le fichier n'est pas arrivé en entier. Réessayez.
 
 # reader/Voice
-The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad.	L'assistant lit les bulles de la page, les traduit dans votre langue et la tablette les dit à voix haute. Il lui faut votre clé d'IA, la même que dans le CloudPanels de l'iPad.
 Connect the assistant	Connecter l'assistant
 Translate into	Traduire en
 Listen	Écouter
@@ -2387,6 +2403,7 @@ Listening with the screen off	Écouter écran éteint
 1. Tap ▶ to listen.\n\n2. Press the power button: the screen goes off and the reading goes on, page after page.\n\n3. To pause or change the page, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	1. Touchez ▶ pour écouter.\n\n2. Appuyez sur le bouton d'alimentation : l'écran s'éteint et la lecture continue, page après page.\n\n3. Pour mettre en pause ou changer de page, allumez l'écran : les boutons sont sur l'écran de verrouillage et dans la notification. Le bouton du casque marche aussi.
 The narrator tells what each panel shows. For that, the pages that were already read are read once more, and each page uses about a quarter more of the credit on your AI key.	Le narrateur raconte ce que montre chaque case. Pour cela, les pages déjà lues sont lues une fois de plus, et chaque page utilise environ un quart de plus du crédit de votre clé d'IA.
 End of {0}.	Fin de {0}.
+The assistant reads the balloons on the page and the tablet speaks them aloud, in your language. For that it needs your AI key, the same one from CloudPanels on the iPad.	L'assistant lit les bulles de la page et la tablette les dit à voix haute, dans votre langue. Pour cela, il lui faut votre clé d'IA, la même que celle de CloudPanels sur l'iPad.
 
 # reader/Wheel
 Getting the wheel ready…	Préparation de la roue…
@@ -2441,6 +2458,14 @@ No later stories to show.	Aucune histoire suivante à montrer.
 Sources: {0}	Sources : {0}
 Not in your library	Pas dans votre bibliothèque
 Who is {0}? I am reading {1} (page {2}).	Qui est {0} ? Je lis {1} (page {2}).
+Translation on: hold a finger on a balloon.	Traduction activée : maintenez le doigt sur une bulle.
+Translation off.	Traduction désactivée.
+While reading, hold a finger on a balloon. What it says shows in writing, in your language, with the original words below.	Pendant la lecture, maintenez le doigt sur une bulle. Ce qu'elle dit s'affiche par écrit, dans votre langue, avec le texte d'origine en dessous.
+It uses the credit of your AI key: a cent or two for each page, only the first time. Then it stays on the tablet.	Cela utilise le crédit de votre clé d'IA : un ou deux centimes de dollar par page, seulement la première fois. Ensuite, c'est gardé sur la tablette.
+In writing, with the original words below.	Par écrit, avec le texte d'origine en dessous.
+The names in the balloon show too. Tap one to know who it is, without giving away what happens in the comic.	Les noms de la bulle s'affichent aussi. Touchez-en un pour savoir qui c'est, sans dévoiler ce qui se passe dans la BD.
+Translating…	Traduction…
+No balloon here. Hold the finger on top of one.	Aucune bulle ici. Maintenez le doigt dessus.
 
 # reader/Zones
 How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	Comment lire. Touchez à droite pour avancer, à gauche pour reculer et au milieu pour voir les boutons.
@@ -2507,6 +2532,196 @@ Tap to start	Touchez pour commencer
 =Néon	Néon
 =Faíscas	Étincelles
 =Raio de sol	Rayon de soleil
+
+# books/Cabinet
+Books	Livres
+Authors	Auteurs
+Series~2	Séries
+Reading~2	En cours
+Not started~2	À commencer
+On the tablet	Sur la tablette
+Recent	Récents
+Author	Auteur
+Add books	Ajouter des livres
+MEGA asked for a sum…	MEGA a demandé un calcul…
+Looking in MEGA…	Recherche dans MEGA…
+Without a name	Sans nom
+1 book	1 livre
+{0} books	{0} livres
+Order: {0}	Ordre : {0}
+Order of the books	Ordre des livres
+{0}% read	{0} % lu
+Read~4	Lu
+Keep reading {0}	Continuer {0}
+No book with these words in its name.	Aucun livre avec ces mots dans son nom.
+Hold a book and choose Favorite to have it here.	Maintenez un livre et choisissez Favori pour l'avoir ici.
+No book here.	Aucun livre ici.
+Looking for your books in MEGA. The first time takes a little.	Recherche de vos livres dans MEGA. La première fois prend un peu de temps.
+No books here yet. They come from your MEGA, from the memory card or from the phone.	Pas encore de livres ici. Ils viennent de votre MEGA, de la carte mémoire ou du téléphone.
+No book here says that it is of a series.	Aucun livre d'ici ne dit qu'il fait partie d'une série.
+Author not known	Auteur inconnu
+Without a folder	Sans dossier
+The book is not in its place	Le livre n'est pas à sa place
+Check that the memory card is in. If the file went to another folder, look for books again.	Vérifiez que la carte mémoire est en place. Si le fichier est allé dans un autre dossier, cherchez à nouveau les livres.
+It is coming from your MEGA, and opens by itself when it gets here.	Il arrive de votre MEGA et s'ouvrira tout seul une fois là.
+Go on	Continuer
+This book is only in MEGA	Ce livre est seulement dans MEGA
+Without internet it does not come. The ones without the little cloud are on the tablet, and open at any time.	Sans internet, il ne vient pas. Ceux qui n'ont pas le petit nuage sont sur la tablette et s'ouvrent à tout moment.
+The book did not come	Le livre n'est pas arrivé
+There is no more room, on the tablet or on the card.	Il n'y a plus de place, ni sur la tablette ni sur la carte.
+On the tablet, and in your MEGA	Sur la tablette et dans votre MEGA
+Only in your MEGA	Seulement dans votre MEGA
+Mark as read~3	Marquer comme lu
+Mark as not read	Marquer comme non lu
+Bring to the tablet, to read without internet	Mettre sur la tablette, pour lire sans internet
+Take off the tablet, and leave in MEGA	Retirer de la tablette et laisser dans MEGA
+The copy that came to the tablet leaves with it. In MEGA nothing changes, and it can come back in More options.	La copie venue sur la tablette part avec lui. Dans MEGA rien ne change, et il peut revenir dans Plus d'options.
+The file stays where it is, and the book can come back in More options.	Le fichier reste où il est, et le livre peut revenir dans Plus d'options.
+Take it off	Retirer
+Title, author or series	Titre, auteur ou série
+PDFs and texts of other folders: {0}	PDF et textes d'autres dossiers : {0}
+EPUB, MOBI, AZW3, PDF and TXT open here. EPUB and MOBI show wherever they are; a PDF or a TXT shows by itself when its folder is of books.	Ici s'ouvrent EPUB, MOBI, AZW3, PDF et TXT. EPUB et MOBI apparaissent où qu'ils soient ; un PDF ou un TXT apparaît tout seul quand son dossier est un dossier de livres.
+Nothing new on the tablet or on the card	Rien de nouveau sur la tablette ni sur la carte
+1 new book on the shelf	1 nouveau livre sur l'étagère
+{0} new books on the shelf	{0} nouveaux livres sur l'étagère
+1. On the phone, open the files, choose the book and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. Sur le téléphone, ouvrez les fichiers, choisissez le livre et touchez Partager, Bluetooth.\n2. Choisissez la tablette et acceptez le fichier ici.\n3. Revenez à cet écran et touchez le bouton ci-dessous.
+I sent it: look for books	C'est envoyé : chercher des livres
+Which ones are books?	Lesquels sont des livres ?
+They are in folders that do not say it. Choose the ones that you want on the shelf of books.	Ils sont dans des dossiers qui ne le disent pas. Choisissez ceux que vous voulez sur l'étagère de livres.
+Choose some	Choisissez-en
+Put on the shelf: {0}	Mettre sur l'étagère : {0}
+Your books in MEGA	Vos livres dans MEGA
+The account {0} is the same of the comics. The books show wherever they are in it.	Le compte {0} est le même que celui des BD. Les livres apparaissent de n'importe quel dossier.
+The books come from the links that you gave.	Les livres viennent des liens que vous avez donnés.
+Look for new ones now	Chercher les nouveaux maintenant
+Forget the links that I gave here	Oublier les liens donnés ici
+Forget the links?	Oublier les liens ?
+The books that came only from them leave the shelf. In MEGA nothing changes.	Les livres qui venaient seulement d'eux quittent l'étagère. Dans MEGA rien ne change.
+Sign in once with the email and the password of your MEGA, the same way as for the comics. Then the books show here by themselves. Nothing there is changed.	Connectez-vous une fois avec l'e-mail et le mot de passe de votre MEGA, comme pour les BD. Ensuite les livres apparaissent ici tout seuls. Rien n'y est modifié.
+The tablet is without internet now.	La tablette n'a pas d'internet en ce moment.
+MEGA did not answer	MEGA n'a pas répondu
+No books found in your MEGA	Aucun livre trouvé dans votre MEGA
+Nothing new: {0} in MEGA	Rien de nouveau : {0} dans MEGA
+The link of a book or of a folder of books, with the key that comes after the #. It stays locked on this tablet.	Le lien d'un livre ou d'un dossier de livres, avec la clé qui vient après le #. Il reste verrouillé sur cette tablette.
+The link did not open	Le lien ne s'est pas ouvert
+No books in this link	Aucun livre dans ce lien
+The file is no longer in its place.	Le fichier n'est plus à sa place.
+The file did not open.	Le fichier ne s'est pas ouvert.
+Books that came from MEGA: {0} on the tablet	Livres venus de MEGA : {0} sur la tablette
+Bring back the ones I took off: {0}	Remettre ceux que j’ai retirés : {0}
+Files that do not open here: {0}	Fichiers qui ne s'ouvrent pas ici : {0}
+Files that do not open here	Fichiers qui ne s'ouvrent pas ici
+They are of kinds that only one app or one device opens, such as the KFX of the newest Kindles. The same books as EPUB, MOBI or AZW3 open here.	Ils sont de types qu'une seule appli ou un seul appareil ouvre, comme le KFX des Kindle récents. Les mêmes livres en EPUB, MOBI ou AZW3 s'ouvrent ici.
+Who made the letters	Qui a fait les lettres
+Room on the tablet	Place sur la tablette
+The books that you open come from MEGA to the tablet, to be read without internet. They take {0}. In MEGA they stay as they are.	Les livres que vous ouvrez viennent de MEGA sur la tablette, pour être lus sans internet. Ils prennent {0}. Dans MEGA, ils restent tels quels.
+Take off the ones already read: {0}	Retirer ceux déjà lus : {0}
+Take all of them off the tablet	Les retirer tous de la tablette
+Your books	Vos livres
+A finger turns the page of a book, and the letters grow	Un doigt tourne la page d'un livre, et les lettres grandissent
+A place only for them, apart from the comics. The books of your MEGA show here by themselves, and so do the ones on the memory card.	Un endroit rien que pour eux, à part des BD. Les livres de votre MEGA apparaissent ici tout seuls, et ceux de la carte mémoire aussi.
+Tap a cover to read. The ones with a little cloud come from MEGA first, and then stay on the tablet, to be read without internet.	Touchez une couverture pour lire. Celles avec un petit nuage viennent d'abord de MEGA, puis restent sur la tablette, pour lire sans internet.
+Hold a cover to see more of the book. With a book open, tap the middle of the page to change the letters, the background and the light.	Maintenez une couverture pour en voir plus. Avec un livre ouvert, touchez le milieu de la page pour changer les lettres, le fond et la lumière.
+The faces are free, made by many people who gave them to everybody. Here only the letters of our languages came, with names of their own.	Les polices sont libres, faites par beaucoup de gens qui les ont données à tous. Ici ne sont venues que les lettres de nos langues, avec des noms à elles.
+Where each word can be split at the end of a line comes from hyph-utf8, kept by the volunteers of TeX.	Les endroits où couper chaque mot en fin de ligne viennent de hyph-utf8, tenu par les bénévoles de TeX.
+
+# books/Fitting
+Letters	Lettres
+The warm light is kind to the eyes at night.	La lumière chaude est douce pour les yeux la nuit.
+Smaller letters	Lettres plus petites
+Size of the letters	Taille des lettres
+Larger letters	Lettres plus grandes
+Margins	Marges
+Straight on both sides	Droit des deux côtés
+Split words at the end of the line	Couper les mots en fin de ligne
+Split words	Couper les mots
+Two pages side by side	Deux pages côte à côte
+Close lines	Lignes serrées
+Usual lines	Lignes normales
+Open lines	Lignes espacées
+Narrow margins	Marges étroites
+Usual margins	Marges normales
+Wide margins	Marges larges
+
+# books/Hints
+How to read a book. Tap the right side to go on, the left side to go back, and the middle to see the buttons.	Comment lire un livre. Touchez le côté droit pour avancer, le gauche pour reculer, et le milieu pour voir les boutons.
+Buttons	Boutons
+Tap this corner to mark the page	Touchez ce coin pour marquer la page
+Or slide the page with the finger.	Ou faites glisser la page avec le doigt.
+Two fingers make the letters larger.	Deux doigts agrandissent les lettres.
+The volume buttons turn the page too.	Les boutons de volume tournent aussi la page.
+In the middle: letters, page, contents and light.	Au milieu : lettres, page, sommaire et lumière.
+Go on~2	Avancer
+Hold a picture to see it up close.	Maintenez une image pour la voir de près.
+
+# books/Index
+Contents	Sommaire
+Chapters	Chapitres
+Marks	Marques
+This book does not say which chapters it has.	Ce livre ne dit pas quels chapitres il a.
+No page marked yet. With the book open, tap the top right corner of a page to mark it.	Aucune page marquée pour le moment. Avec le livre ouvert, touchez le coin en haut à droite pour marquer la page.
+A page with a picture	Une page avec une image
+Take the mark off	Enlever la marque
+
+# books/Look
+Sturdy	Solide
+Dyslexia	Dyslexie
+Gray	Gris
+
+# books/Opening
+This book is too large for the memory of the tablet.	Ce livre est trop gros pour la mémoire de la tablette.
+This PDF has a password, and files with a password do not open here.	Ce PDF a un mot de passe, et les fichiers avec mot de passe ne s'ouvrent pas ici.
+This book is protected by the shop where it was bought, and opens only in the app or in the device of that shop. The ones without that protection open here.	Ce livre est protégé par la boutique où il a été acheté, et ne s'ouvre que dans l'appli ou l'appareil de cette boutique. Ceux sans cette protection s'ouvrent ici.
+This file is of the newest kind of the Kindle (KFX), which only the Kindle itself opens. The same book as EPUB, MOBI or AZW3 opens here.	Ce fichier est du type le plus récent du Kindle (KFX), que seul le Kindle ouvre. Le même livre en EPUB, MOBI ou AZW3 s'ouvre ici.
+This is not the book yet: it is a ticket that the app of the shop changes for the book.	Ce n'est pas encore le livre : c'est un bon que l'appli de la boutique échange contre le livre.
+This file is damaged, or is not a book of a kind that the tablet knows. EPUB, MOBI, AZW3, PDF and TXT open here.	Ce fichier est abîmé, ou n'est pas un livre d'un type que la tablette connaît. Ici s'ouvrent EPUB, MOBI, AZW3, PDF et TXT.
+
+# books/Spine
+Coming from MEGA: {0}%	Arrive de MEGA : {0} %
+In MEGA	Dans MEGA
+
+# books/Study
+See the pages as they are	Voir les pages telles quelles
+Taking the words out of this PDF, to make them as large as you want: {0}%\nOnly the first time.	Extraction des mots de ce PDF, pour les agrandir autant que vous voulez : {0} %\nSeulement la première fois.
+This PDF only has photos of pages: there are no words to take out.	Ce PDF n'a que des photos de pages : il n'y a pas de mots à extraire.
+This book does not open	Ce livre ne s'ouvre pas
+Back to the books	Retour aux livres
+{0} h	{0} h
+{0} left in the chapter	Encore {0} dans le chapitre
+{0} left in the book	Encore {0} dans le livre
+Pages {0} and {1} of {2}	Pages {0} et {1} sur {2}
+Back to page {0}	Retour à la page {0}
+Back to where I was	Retour où j'étais
+This link leads out of the book.	Ce lien mène hors du livre.
+Note~2	Note
+Go there	Y aller
+This link leads nowhere in the book.	Ce lien ne mène nulle part dans le livre.
+Mark this page	Marquer cette page
+Place in the book	Place dans le livre
+Letters and page	Lettres et page
+Original page	Page d'origine
+Only the words	Les mots seuls
+Light page	Page claire
+Dark page	Page sombre
+Page marked	Page marquée
+Mark taken off	Marque enlevée
+Go to the page	Aller à la page
+Go to a part of the book	Aller à un endroit du livre
+From 0 to 100%	De 0 à 100 %
+Go to a page	Aller à une page
+I finished this book	J'ai fini ce livre
+Marked as read~2	Marqué comme lu
+What it is about	De quoi il parle
+How to read	Comment lire
+The page slides when it turns	La page glisse quand elle tourne
+The page slides	La page glisse
+The end	Fin
+You got to the last page of {0}.	Vous êtes à la dernière page de {0}.
+Read the next one: {0}	Lire le suivant : {0}
+Finish, and back to the books	Terminer et revenir aux livres
+
+# books/Zoom
+Picture of the book	Image du livre
 
 # play
 See why a game closed by itself	Voir pourquoi un jeu s'est fermé

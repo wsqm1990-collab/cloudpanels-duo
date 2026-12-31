@@ -15,6 +15,8 @@ java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/perto" os.cloudpanels
 # Quem é quem num balão, o que se tira da enciclopédia, e o mapa de um volume grande: casos com a resposta certa.
 mkdir "$T/quem"; javac -encoding UTF-8 -nowarn -d "$T/quem" $(find tests/shim/org -name '*.java') tests/shim/os/cloudpanels/cloude/T.java src/os/cloudpanels/reader/{Folk,Wiki,Match,Stories,Tome}.java tests/quem/Quem.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/quem" os.cloudpanels.reader.Quem tests/quem/casos.jsonl
+# Os livros: o que cada arquivo diz de si, as linhas e as páginas sem perder uma letra, um PDF que volta a ser texto, e arquivos estragados.
+bash tests/livros/pc.sh "$T/livros"
 # Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
 mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/shim/os/cloudpanels/cloude/T.java tests/toque/Toque.java
 java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400

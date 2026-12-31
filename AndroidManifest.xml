@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.23.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.cloudpanels.duo.lite" android:versionCode="5" android:versionName="0.24.0">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="22"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
@@ -69,6 +69,26 @@
     </receiver>
     <receiver android:name="os.cloudpanels.cloude.Nap" android:exported="false"/>
     <activity android:name="os.cloudpanels.reader.Home" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
+    <!-- Os livros: a estante, que também abre o arquivo que outro app entregar; e a leitura. -->
+    <activity android:name="os.cloudpanels.books.Cabinet" android:label="CLOUDE OS · Livros" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.epub"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\..*\\.epub"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.mobi"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\..*\\.mobi"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.azw3"/>
+        <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\..*\\.azw3"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/epub+zip"/>
+        <data android:mimeType="application/x-mobipocket-ebook"/>
+      </intent-filter>
+    </activity>
+    <activity android:name="os.cloudpanels.books.Study" android:exported="false" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>
     <activity android:name="os.cloudpanels.reader.QRScan" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize"/>
     <!-- Os videogames: a estante; o jogo, num processo só dele; e quem descobre a tela de abertura de cada um, noutro. -->
     <activity android:name="os.cloudpanels.play.Arcade" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize"/>

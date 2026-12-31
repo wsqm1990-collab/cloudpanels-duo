@@ -63,6 +63,8 @@ final class Films {
     if (kind == 8) write(c, t);
     if (kind == 9) unlock(c, t);
     if (kind == GLIDE) glide(c, t);
+    if (kind == Clip.HOLD) hold(c, t);
+    if (kind == Clip.BOOK) pages(c, t);
     c.restore();
   }
 
@@ -591,6 +593,112 @@ final class Films {
     float dx = (float) Math.cos(turn) * gap, dy = (float) Math.sin(turn) * gap, hold = part(t, .06f, .12f) - part(t, .92f, .97f);
     touch(c, x + w / 2 - dx, y + h / 2 - dy, hold);
     touch(c, x + w / 2 + dx, y + h / 2 + dy, hold);
+  }
+
+  /** Lying down, to have room for what is written: a finger held on a balloon, and what it says comes up below, with a name. */
+  private void hold(Canvas c, float t) {
+    float x = 9, y = 12, w = 82, h = 60, down = part(t, .10f, .18f) - part(t, .42f, .5f), up = part(t, .34f, .46f) - part(t, .94f, 1);
+    boolean english = T.code().equals("en");
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    box(c, x, y, w, h, 0, 0xfffaf6ea);
+    box(c, x + 2, y + 2, w - 4, h - 4, .4f, 0xff3f79b8);
+    // Hills, a moon, and somebody who speaks.
+    p.setColor(0xfff6e7a8);
+    c.drawCircle(x + 14, y + 13, 6, p);
+    path.rewind();
+    path.moveTo(x + 2, y + 44);
+    path.quadTo(x + 26, y + 28, x + 50, y + 44);
+    path.quadTo(x + 66, y + 34, x + w - 2, y + 42);
+    path.lineTo(x + w - 2, y + h - 2);
+    path.lineTo(x + 2, y + h - 2);
+    path.close();
+    p.setColor(0xff254a75);
+    shape(c, 1);
+    box(c, x + 15, y + 34, 15, 30, 6, 0xffd2574a);
+    p.setColor(0xfff0c9a0);
+    c.drawCircle(x + 22.5f, y + 29.5f, 6.4f, p);
+    path.rewind();
+    path.moveTo(x + 15.8f, y + 29);
+    path.quadTo(x + 17, y + 20.5f, x + 24, y + 21.6f);
+    path.quadTo(x + 30, y + 22, x + 29.2f, y + 28);
+    path.quadTo(x + 24, y + 24.5f, x + 15.8f, y + 29);
+    path.close();
+    p.setColor(0xff2a1c18);
+    shape(c, 1);
+    float swell = 1 + .08f * down;
+    c.save();
+    c.scale(swell, swell, x + 54, y + 17);
+    path.rewind();
+    path.moveTo(x + 40, y + 21);
+    path.lineTo(x + 31, y + 28);
+    path.lineTo(x + 47, y + 25);
+    path.close();
+    p.setColor(0xffffffff);
+    shape(c, swell);
+    r.set(x + 35, y + 6.5f, x + 75, y + 27);
+    c.drawOval(r, p);
+    word(c, english ? "\u00a1HOLA!" : "HELLO!", x + 55, y + 19.4f, 7.4f, 0xff10161f, true);
+    c.restore();
+    if (up > 0) {
+      float top = y + h - 25.5f * up;
+      box(c, x + 4, top, w - 8, 23, 2.6f, 0xf7172230);
+      word(c, T.s("Hello!"), x + 8, top + 8, 6.4f, 0xfff3f5f8, false);
+      word(c, english ? "\u00a1HOLA!" : "HELLO!", x + 8, top + 12.6f, 3, 0xff8593a7, false);
+      box(c, x + 8, top + 14.8f, 15, 5.8f, 1.8f, LIME);
+      word(c, "Lia", x + 15.5f, top + 18.9f, 3.6f, INK, true);
+    }
+    c.restore();
+    ripple(c, x + 57, y + 17, part(t, .18f, .42f));
+    if (t < .56f) hand(c, x + 57, y + 17, down, false);
+  }
+
+  /** One page of a book: only the shape of its lines. grow: how large the letters are. */
+  private void lines(Canvas c, float x, float y, float w, float h, int seed, boolean title, float grow) {
+    box(c, x, y, w, h, 0, 0xfff9f5ea);
+    float at = y + 9, step = 4.1f * grow, thick = 1.5f * grow, side = 6;
+    if (title) {
+      box(c, x + w * .28f, at, w * .44f, 2.6f * grow, 1.3f, 0xff4a4238);
+      at += 9 * grow;
+    }
+    for (int i = 0; at + thick < y + h - 7; i++, at += step) {
+      int n = (i * 7 + seed * 5) % 11;
+      float from = n == 3 ? 4 * grow : 0, to = n == 2 ? w * .34f : 0;
+      box(c, x + side + from, at, w - 2 * side - from - to, thick, thick / 2, 0xff8d8374);
+    }
+  }
+
+  /** A finger turns the page, and then the letters grow. */
+  private void pages(Canvas c, float t) {
+    float x = 26, y = 9, w = 48, h = 72, go = part(t, .2f, .36f), grow = 1 + .75f * (part(t, .58f, .7f) - part(t, .95f, 1));
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    lines(c, x, y, w, h, 4, false, grow);
+    if (go < 1) {
+      lines(c, x - (w + 3) * go, y, w, h, 1, true, 1);
+      box(c, x - (w + 3) * go + w, y, 1.6f, h, 0, 0x33000000);
+    }
+    if (t > .5f) {
+      // Where the size is chosen: the small letter, the large one, and what goes between them.
+      float up = part(t, .5f, .56f) - part(t, .93f, .98f), top = y + h - 15 * up;
+      box(c, x, top, w, 16, 0, 0xf7101823);
+      word(c, "A", x + 5, top + 9.4f, 4.6f, 0xfff3f5f8, false);
+      word(c, "A", x + w - 10.5f, top + 10.4f, 8, 0xfff3f5f8, false);
+      box(c, x + 11, top + 7, w - 24, 1.4f, .7f, 0xff35445a);
+      float k = (w - 24) * (.25f + .45f * part(t, .58f, .7f));
+      box(c, x + 11, top + 7, k, 1.4f, .7f, LIME);
+      p.setColor(LIME);
+      c.drawCircle(x + 11 + k, top + 7.7f, 2.1f, p);
+    }
+    c.restore();
+    ripple(c, x + w - 8, 46, part(t, .16f, .36f));
+    if (t < .46f) hand(c, x + w - 8, 46, part(t, .08f, .16f) - part(t, .3f, .4f), false);
+    else {
+      float k = (w - 24) * (.25f + .45f * part(t, .58f, .7f));
+      hand(c, x + 11 + k, y + h - 7.3f, part(t, .52f, .57f) - part(t, .74f, .82f), false);
+    }
   }
 
   private static final int[] WAY = {0, 1, 4, 6, 7, 5};
