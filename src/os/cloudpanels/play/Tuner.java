@@ -203,13 +203,13 @@ final class Tuner {
       Machine.Knob[] face = q.m.face(q.six);
       int order = -1;
       for (int i = 0; i < face.length; i++) if (1 << face[i].bit == d.base) order = i;
-      int color = order < 0 ? skin.combo(0) : skin.key(q.m, order, face.length);
+      int color = order < 0 ? skin.combo(0) : skin.key(q.m, order);
       up = one(size, color, q.name(d.base), false);
       down = one(size, color, q.name(d.base), true);
       if (d.one != 0) pair = one(62 * u, skin.combo(0), q.name(d.one) + "+" + q.name(d.two), false);
       px = 56 * u;
       py = getHeight() - 50 * u;
-      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
+      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, null, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
     }
 
     private Bitmap one(float wide, int color, String name, boolean pressed) {

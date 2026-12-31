@@ -8,7 +8,7 @@ import java.util.*;
 /** Goes through the tablet and the card, looking for games. */
 final class Finder {
   private static final int DEEP = 9, MANY = 60000;
-  private static final String LIKELY = ".*(jogo|game|juego|jeu|gioc|spiel|rom|emul|retro|snes|nintend|mega|sega|genesis|boy|gba|mame|arcade|fliperama|neo.?geo|cps|bluetooth|download|cloude).*";
+  private static final String LIKELY = ".*(jogo|game|juego|jeu|gioc|spiel|rom|emul|retro|snes|nintend|mega|sega|genesis|boy|gba|bluetooth|download|cloude).*";
   private final Context c;
   private final Map<String, Game> found = new LinkedHashMap<>();
   private int seen;
@@ -106,7 +106,7 @@ final class Finder {
     }
   }
 
-  /** The games in a box, and not the pages of a comic: all its cartridges or, without any, the board of an arcade that it is. */
+  /** The games in a box, and not the pages of a comic: all its cartridges. */
   private static List<Game> boxed(File f) {
     List<Game> l = new ArrayList<>();
     try (Box b = Box.open(f)) {
@@ -115,7 +115,6 @@ final class Finder {
         Machine m = Peek.of(b, o);
         if (m != null) l.add(new Game(m, f.getPath(), o.name, o.size));
       }
-      if (l.isEmpty() && Peek.board(b, f.getName())) l.add(new Game(Machine.MAME, f.getPath(), null, f.length()));
       return l;
     } catch (IOException | RuntimeException broken) {
       return l;

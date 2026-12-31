@@ -1,15 +1,12 @@
 package os.cloudpanels.play;
 
 import java.util.*;
-import os.cloudpanels.cloude.T;
 
 /** The consoles, each with what makes it look and work like itself. */
 public enum Machine {
   SNES("snes", "snes9x", "sfc smc swc fig", 0xff8d7bdc),
   MD("md", "picodrive", "md gen smd 68k", 0xff3f7fd0),
-  GBA("gba", "gpsp", "gba agb", 0xff6a63d6),
-  /** The machines of the arcades. Its games are boxes, and it is the name of the box that says which one it is: see Board. */
-  MAME("mame", "mame", "", 0xffff7a3c);
+  GBA("gba", "gpsp", "gba agb", 0xff6a63d6);
 
   // The buttons, as the engines know them. The last two are only of the controllers of Bluetooth.
   static final int B = 0, Y = 1, SELECT = 2, START = 3, UP = 4, DOWN = 5, LEFT = 6, RIGHT = 7, A = 8, X = 9, L = 10, R = 11, L2 = 12, R2 = 13, L3 = 14, R3 = 15;
@@ -25,7 +22,7 @@ public enum Machine {
   Machine(String id, String engine, String endings, int color) {
     this.id = id;
     this.engine = engine;
-    this.endings = endings.isEmpty() ? Collections.<String>emptySet() : new HashSet<>(Arrays.asList(endings.split(" ")));
+    this.endings = new HashSet<>(Arrays.asList(endings.split(" ")));
     files = "." + endings.replace(" ", ", .");
     this.color = color;
   }
@@ -39,8 +36,7 @@ public enum Machine {
     switch (this) {
       case SNES: return "Super Nintendo";
       case MD: return "Mega Drive";
-      case GBA: return "Game Boy Advance";
-      default: return T.s("Arcade");
+      default: return "Game Boy Advance";
     }
   }
 
@@ -83,8 +79,7 @@ public enum Machine {
     switch (this) {
       case SNES: return "Nintendo - Super Nintendo Entertainment System";
       case MD: return "Sega - Mega Drive - Genesis";
-      case GBA: return "Nintendo - Game Boy Advance";
-      default: return "MAME";
+      default: return "Nintendo - Game Boy Advance";
     }
   }
 
@@ -145,35 +140,26 @@ public enum Machine {
     }
   }
 
-  /**
-   * The ones for the right thumb, from the left to the right and from the bottom up. six: with the other three of the Mega Drive; and of an
-   * arcade, one with two rows of three, and then the first one is above, as in the ones where one fights.
-   */
+  /** The ones for the right thumb, from the left to the right and from the bottom up. six: with the other three of the Mega Drive. */
   Knob[] face(boolean six) {
     switch (this) {
       case SNES: return new Knob[] {new Knob("Y", Y), new Knob("B", B), new Knob("A", A), new Knob("X", X)};
       case MD: return six
           ? new Knob[] {new Knob("A", Y), new Knob("B", B), new Knob("C", A), new Knob("X", L), new Knob("Y", X), new Knob("Z", R)}
           : new Knob[] {new Knob("A", Y), new Knob("B", B), new Knob("C", A)};
-      case GBA: return new Knob[] {new Knob("B", B), new Knob("A", A)};
-      default: return six
-          ? new Knob[] {new Knob("4", X), new Knob("5", L), new Knob("6", R), new Knob("1", B), new Knob("2", A), new Knob("3", Y)}
-          : new Knob[] {new Knob("3", Y), new Knob("1", B), new Knob("2", A), new Knob("4", X)};
+      default: return new Knob[] {new Knob("B", B), new Knob("A", A)};
     }
   }
 
   /** One for each side: the first is of the left hand, the second of the right. */
   Knob[] shoulders() {
-    return this == SNES || this == GBA ? new Knob[] {new Knob("L", L), new Knob("R", R)} : new Knob[0];
+    return this == MD ? new Knob[0] : new Knob[] {new Knob("L", L), new Knob("R", R)};
   }
 
   /** The small ones in the middle. */
   Knob[] middle(boolean six) {
-    switch (this) {
-      case MD: return six ? new Knob[] {new Knob("MODE", SELECT), new Knob("START", START)} : new Knob[] {new Knob("START", START)};
-      case MAME: return new Knob[] {new Knob("COIN", SELECT), new Knob("START", START)};
-      default: return new Knob[] {new Knob("SELECT", SELECT), new Knob("START", START)};
-    }
+    if (this != MD) return new Knob[] {new Knob("SELECT", SELECT), new Knob("START", START)};
+    return six ? new Knob[] {new Knob("MODE", SELECT), new Knob("START", START)} : new Knob[] {new Knob("START", START)};
   }
 
   /** What the engine is told, for this console to be at its best on this tablet. */
@@ -185,22 +171,11 @@ public enum Machine {
       case MD:
         o.put("picodrive_frameskip", "auto");
         break;
-      case GBA:
+      default:
         o.put("gpsp_frameskip", "auto");
         o.put("gpsp_rtc_time_source", "system");
         // The fast way is made for ARM; in the emulator, which is of another kind, nothing would show.
         if (System.getProperty("os.arch", "").matches("i.86|x86.*")) o.put("gpsp_drc", "disabled");
-        break;
-      default:
-        String[] all = {
-          // What its authors say about the games, in the first seconds, stays: they ask for it.
-          "frameskip", "auto",
-          // Each board with the processor that is written for this tablet, where it is known to do well.
-          "cyclone_mode", "default",
-          // The drawings that were on the glass of some of them take memory, and the picture has its own frame here.
-          "display_artwork", "disabled", "vector_resolution", "640x480", "autosave_hiscore", "default"
-        };
-        for (int i = 0; i < all.length; i += 2) o.put("mame2003-plus_" + all[i], all[i + 1]);
     }
   }
 }

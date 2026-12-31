@@ -91,8 +91,6 @@ public class Caixas {
   public static void main(String[] a) throws Exception {
     t = Files.createTempDirectory("caixas");
     Box.room = nova("sala");
-    Hint.from(new android.content.res.AssetManager());
-    placas();
     nomes(a[1]);
     antigas(new File(a[0]));
     abrir(rom(5 << 20, 1));
@@ -106,39 +104,6 @@ public class Caixas {
     System.exit(falhas == 0 ? 0 : 1);
   }
 
-  // ---- As placas dos fliperamas -------------------------------------------------------------------------------
-
-  private static void placas() throws Exception {
-    List<String> linhas = Files.readAllLines(Paths.get("assets/capas/placas.txt"));
-    String antes = "";
-    int sem = 0, grandes = 0;
-    for (String l : linhas) {
-      String n = l.substring(0, l.indexOf('\t'));
-      if (n.compareTo(antes) <= 0) ve("em ordem", antes + " " + n, "");
-      antes = n;
-      Board b = Board.of(n + ".zip");
-      if (b == null || !b.name.equals(n)) ve("cada uma é achada pelo nome", n, "");
-      else {
-        if (b.called().isEmpty() || b.called().matches(".*[\\[\\]()].*")) ve("um nome para gente", b.title + " => " + b.called(), "");
-        if (!b.from.isEmpty() && b.needs().isEmpty()) sem++;
-        if (b.buttons > 6) grandes++;
-      }
-    }
-    ve("a lista toda", linhas.size() > 5000 && sem == 0, true);
-    ve("nomes", Board.of("/x/Jogos/SF2.ZIP").called() + "|" + Board.of("gng.zip").called() + "|" + Board.of("pacman").called() + "|" + Board.of("mslug.zip").called(), "Street Fighter II - The World Warrior|Ghosts'n Goblins|Pac-Man|Metal Slug - Super Vehicle-001");
-    ve("versões", Board.of("sf2").version() + "|" + Board.of("gng").version() + "|" + Board.of("frogger").version(), "World 910522|World set 1|");
-    ve("de quem precisam", nomes(Board.of("mslug").needs()) + nomes(Board.of("pacman").needs()) + nomes(Board.of("sf2").needs()) + nomes(Board.of("sf2ce").needs()), "neogeo puckman ");
-    ve("não é de ninguém", Board.of("chrono.zip") + " " + Board.of("umnomemuitocompridomesmo.zip") + " " + Board.of(""), "null null null");
-    ve("jogo, parte e nada", Board.is("sf2.zip") + " " + Board.is("neogeo.zip") + " " + Board.part("neogeo.zip") + " " + Board.is("sf2.7z") + " " + Board.is("sf2"), "true false true false false");
-    ve("tela em pé, e quantos botões", Board.of("pacman").tall + " " + Board.of("sf2").tall + " " + Board.of("sf2").buttons + " " + Board.of("mslug").buttons + " " + Board.of("galaga").buttons, "true false 6 4 1");
-  }
-
-  private static String nomes(List<Board> l) {
-    StringBuilder s = new StringBuilder();
-    for (Board b : l) s.append(b.name).append(' ');
-    return s.toString();
-  }
-
   // ---- Pelo nome -------------------------------------------------------------------------------------------
 
   private static void nomes(String tabela) throws Exception {
@@ -149,15 +114,15 @@ public class Caixas {
       long n = q[1].endsWith("MB") ? Long.parseLong(q[1].replace("MB", "")) << 20 : Long.parseLong(q[1]);
       ve(q[0] + " em " + q[2], nivel[Hint.of(q[0], n, q[2])], q[3]);
       if (!q[3].equals("nada")) ve("fica guardado: " + q[0], Hint.kept(q[0], n), true);
+      if (q[3].equals("nao abre")) ve("o motivo de " + q[0] + " em " + q[2], Hint.why(q[0], n), q[0].endsWith(".zst") ? Peek.KIND : Peek.CONSOLE);
     }
-    ve("o que os jogos de fliperama têm em comum também fica guardado", Hint.kept("neogeo.zip", 1 << 20), true);
     ve("partes", Box.part("a.part01.rar") + " " + Box.part("a.part12.rar") + " " + Box.part("a.7z.003") + " " + Box.part("a.r00") + " " + Box.part("a.rar") + " " + Box.part("a.zip.010") + " " + Box.part("a.mp4.001"), "1 12 3 2 0 10 0");
     ve("inteiro", Box.whole("Jogo.part01.rar") + " " + Box.whole("Jogo.7z.003") + " " + Box.whole("Jogo.r05") + " " + Box.whole("Jogo.zip"), "Jogo.rar Jogo.7z Jogo.rar Jogo.zip");
     ve("sem o fim", Box.bare("Jogo (USA).part01.rar") + "|" + Box.bare("Jogo.7z.001") + "|" + Box.bare("Dr. Jogo.sfc") + "|" + Box.bare(".x"), "Jogo (USA)|Jogo|Dr. Jogo|.x");
     ve("caixas", Box.is("a.part1.rar") + " " + Box.is("a.part2.rar") + " " + Box.is("a.7z.001") + " " + Box.is("a.r00") + " " + Box.is("a.7Z") + " " + Box.is("a.bin"), "true false true false true false");
     for (String s : new String[] {"game", "Jogo 1", "rom", "Nova pasta", "12"}) ve("nada diz: " + s, Covers.poor(s), true);
     for (String s : new String[] {"Crash Bandicoot", "1943", "Tekken 3", "Game Over", "R4", "2048"}) ve("diz: " + s, Covers.poor(s), false);
-    ve("titulos", Hint.title("Tomba! (USA).part1.rar") + "|" + Hint.title("sf2.zip") + "|" + Hint.title("sf2.7z") + "|" + Hint.title("Chrono Trigger (USA).zip"), "Tomba!|Street Fighter II - The World Warrior|Sf2|Chrono Trigger");
+    ve("titulos", Hint.title("Tomba! (USA).part1.rar") + "|" + Hint.title("sf2.zip") + "|" + Hint.title("sf2.7z") + "|" + Hint.title("Chrono Trigger (USA).zip"), "Tomba!|Sf2|Sf2|Chrono Trigger");
   }
 
   // ---- As amostras de RAR ------------------------------------------------------------------------------------
@@ -299,10 +264,15 @@ public class Caixas {
     ve("uma HQ", olha(grava(d, "i.zip", zip("1.jpg", foto, "2.jpg", foto, "3.jpg", foto)), "i.zip"), "- 0 figuras 3 porque 20");
     ve("um .bin do Mega", olha(grava(d, "l.bin", md), "l.bin"), "md 1");
     ve("um .bin de nada", olha(grava(d, "m.bin", new byte[3 << 20]), "m.bin"), "- 0 porque 20");
-    ve("uma placa de fliperama", olha(grava(d, "sf2.zip", zip("sf2e.30g", um, "sf2_9.12a", foto)), "sf2.zip"), "mame 1");
-    ve("o que várias placas têm em comum", olha(grava(d, "neogeo.zip", zip("neo-geo.rom", um)), "neogeo.zip"), "- 0 porque 25");
-    ve("uma HQ com o nome de uma placa", olha(grava(d, "sf2.zip", zip("1.jpg", foto, "2.jpg", foto)), "sf2.zip"), "- 0 figuras 2 porque 20");
-    ve("um cartucho com o nome de uma placa", olha(grava(d, "sf2.zip", zip("Street Fighter II (USA).sfc", um)), "sf2.zip"), "snes 1");
+    // Os pedaços de uma máquina de fliperama têm o tamanho das memórias dela: o app diz que é de um videogame que não está aqui.
+    byte[] meio = rom(65536, 5), cores = rom(32, 6), grande = rom(0x180000, 7), torto = rom(279, 8);
+    ve("uma máquina de fliperama", olha(grava(d, "sf2.zip", zip("sf2e.30g", um, "sf2_9.12a", meio)), "sf2.zip"), "- 0 porque 23");
+    ve("com as cores, um pedaço de tamanho quebrado, e um grande", olha(grava(d, "p.zip", zip("a.6e", um, "b.6f", meio, "82s123.7f", cores, "c.1", grande, "pal.9", torto)), "p.zip"), "- 0 porque 23");
+    ve("em .7z também", olha(sete(d, "sf2.7z", "lzma2", "sf2e.30g", um, "sf2_9.12a", meio), "sf2.7z"), "- 0 porque 23");
+    ve("textos soltos não são os pedaços de uma máquina", olha(grava(d, "q.zip", zip("a.txt", foto, "b.txt", torto, "c.doc", rom(90001, 9))), "q.zip"), "- 0 porque 20");
+    ve("um pedaço só não diz nada", olha(grava(d, "neogeo.zip", zip("neo-geo.rom", um)), "neogeo.zip"), "- 0 porque 20");
+    ve("uma HQ com o nome de uma máquina", olha(grava(d, "sf2.zip", zip("1.jpg", foto, "2.jpg", foto)), "sf2.zip"), "- 0 figuras 2 porque 20");
+    ve("um cartucho com o nome de uma máquina", olha(grava(d, "sf2.zip", zip("Street Fighter II (USA).sfc", um)), "sf2.zip"), "snes 1");
     ve("senha", olha0(sete(d, "o.7z", "senha", "a.gba", um)), Crate.LOCKED);
     Games.wipe(d);
   }
@@ -348,21 +318,21 @@ public class Caixas {
     grava(jogos, "Mega/notas.md", rom(90000, 9)); // Um texto, e não um jogo.
     grava(jogos, "Velho.nes", um);
     grava(jogos, "HQ.zip", zip("1.jpg", dois, "2.jpg", dois));
-    grava(jogos, "mame/sf2.zip", zip("sf2e.30g", um));
+    // As máquinas de fliperama que ele tinha não viram nada; e um cartucho guardado no meio delas é um cartucho.
+    grava(jogos, "mame/sf2.zip", zip("sf2e.30g", um, "sf2_9.12a", dois));
     grava(jogos, "mame/neogeo.zip", zip("neo-geo.rom", um));
     grava(jogos, "mame/qualquer.zip", zip("x.1", um));
+    grava(jogos, "mame/kirby.zip", zip("Kirby (USA).sfc", dois));
     byte[] sete = Files.readAllBytes(sete(d, "p.7z", "lzma2", "Partido.gba", um).toPath());
     grava(jogos, "Partido.7z.001", Arrays.copyOf(sete, 3000));
     grava(jogos, "Partido.7z.002", Arrays.copyOfRange(sete, 3000, sete.length));
     Map<String, Game> l = new TreeMap<>();
     for (Game g : new Finder(c).in(d)) l.put(g.title, g);
-    ve("no cartão", l.keySet(), "[Chrono Trigger, Luigi, Mario, Partido, Street Fighter II - The World Warrior, Torres]");
+    ve("no cartão", l.keySet(), "[Chrono Trigger, Kirby, Luigi, Mario, Partido, Torres]");
+    ve("e nenhum arquivo saiu do lugar", new File(jogos, "mame").list().length, 4);
     ve("cartucho num 7z", soma(l.get("Mario").file(c)), soma(um));
     ve("cartucho em partes", soma(l.get("Partido").file(c)), soma(um));
     ve("um nome que nada diz", soma(l.get("Chrono Trigger").file(c)), soma(um));
-    Game sf2 = l.get("Street Fighter II - The World Warrior");
-    ve("a placa fica onde está, com o nome dela", sf2.file(c).getPath() + " " + sf2.machine.id, new File(jogos, "mame/sf2.zip").getPath() + " mame");
-    ve("e é a mesma com um arquivo a mais dentro", new Game(Machine.MAME, "/x/sf2.zip", null, 99).id, sf2.id);
     Games.wipe(d);
   }
 }

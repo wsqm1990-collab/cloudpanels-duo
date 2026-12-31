@@ -47,10 +47,8 @@ final class Scene {
 
   final String name;
   final int wide, high;
-  /** Where the picture of the game goes, and where its name is lit. Null: nowhere. */
-  RectF picture = new RectF(), sign;
-  /** What the picture was seen on: a television, the glass of an arcade, or the one of a console of the hand. */
-  String glass = "";
+  /** Where the picture of the game goes. */
+  RectF picture = new RectF();
   final List<Part> parts = new ArrayList<>();
   /** Where there is room for the buttons that he makes: the middle and how wide. */
   final List<float[]> rooms = new ArrayList<>();
@@ -68,10 +66,9 @@ final class Scene {
 
   // ---- Which one ---------------------------------------------------------------------------------------------------
 
-  /** six: the controller of the Mega Drive with more buttons. tall: a game of an arcade whose screen stood up. */
-  static String which(Machine m, boolean land, boolean six, boolean tall) {
-    String side = land ? "-deitado" : "-pe";
-    return m == Machine.MD ? (six ? "md6" : "md3") + side : m == Machine.MAME ? "mame" + side + (tall ? "-alto" : "") : m.id + side;
+  /** six: the controller of the Mega Drive with more buttons. */
+  static String which(Machine m, boolean land, boolean six) {
+    return (m == Machine.MD ? six ? "md6" : "md3" : m.id) + (land ? "-deitado" : "-pe");
   }
 
   private static Map<String, Scene> all;
@@ -86,8 +83,6 @@ final class Scene {
           switch (x[0]) {
             case "cena": l.put(x[1], s = new Scene(x[1], Integer.parseInt(x[2]), Integer.parseInt(x[3]))); break;
             case "imagem": s.picture = new RectF(f(x[1]), f(x[2]), f(x[3]), f(x[4])); break;
-            case "letreiro": s.sign = new RectF(f(x[1]), f(x[2]), f(x[3]), f(x[4])); break;
-            case "filtro": s.glass = x[1]; break;
             case "tecla": s.parts.add(new Part(x)); break;
             case "arco": {
               float[] v = new float[x.length - 2];

@@ -223,7 +223,7 @@ final class Maker {
   private static final int ABOUT = 71;
 
   private int walk(Plan p) {
-    return Walk.of(s.p, s.id, s.m);
+    return Walk.of(s.p, s.id);
   }
 
   /** How one runs in it: with the stick, or with one more button. */
@@ -452,8 +452,8 @@ final class Maker {
         k.body(c, w + 40 * u, h + 70 * u, new RectF(0, -400 * u, w + 40 * u, -100 * u), u, "", s.k.medium);
         c.restore();
         Ways.paint(c, null, k, s.walk, w * .24f, y, h * .58f, 0);
-        k.round(c, w * .7f, y + h * .1f, h * .34f, k.key(Machine.MAME, 1, 4), "B", s.k.semi, false);
-        k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.MAME, 1, 4), "A", s.k.semi, false);
+        k.round(c, w * .7f, y + h * .1f, h * .34f, k.key(Machine.SNES, 2), "B", s.k.semi, false);
+        k.round(c, w * .87f, y - h * .04f, h * .34f, k.key(Machine.SNES, 2), "A", s.k.semi, false);
       }
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
       p.setColor(0xd8080b10);

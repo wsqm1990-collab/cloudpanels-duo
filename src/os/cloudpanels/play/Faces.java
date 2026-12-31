@@ -218,20 +218,6 @@ final class Faces {
     }
     String file = name(g), l = g.machine.id;
     Covers all = covers(l);
-    if (g.machine == Machine.MAME) {
-      // The name of a board is the same everywhere. A version without a cover has the one of the game that it is a version of.
-      Board b = Board.of(file);
-      if (b == null) return out;
-      List<Board> up = new ArrayList<>(b.needs());
-      up.add(0, b);
-      for (Board x : up) {
-        CRC32 n = new CRC32();
-        n.update(x.name.getBytes("US-ASCII"));
-        String s = x.common ? null : all.known((int) n.getValue());
-        if (s != null) out.add(g.machine.library() + "/" + s);
-      }
-      return out;
-    }
     Covers.Found f = all.named(file, 4);
     // The name inside of a box may say little, and the one of the box itself more.
     if (!f.sure && g.inner != null) f = all.named(g.path.substring(g.path.lastIndexOf('/') + 1), 4);
@@ -338,8 +324,7 @@ final class Faces {
         if (words == null) out.addAll(which(g));
         out.remove(null);
         String l = g.machine.library() + "/";
-        // The file of a board has a short name, that says nothing: it is looked for by the whole one.
-        for (String s : covers(g.machine.id).named(words != null ? words : g.free || g.machine == Machine.MAME ? g.title : name(g), most).names) out.add(l + s);
+        for (String s : covers(g.machine.id).named(words != null ? words : g.free ? g.title : name(g), most).names) out.add(l + s);
         if (words == null && out.size() < 3 && !g.free) for (String s : covers(g.machine.id).named(g.title, most).names) out.add(l + s);
       } catch (IOException e) {
         android.util.Log.w("duo", "capa", e);

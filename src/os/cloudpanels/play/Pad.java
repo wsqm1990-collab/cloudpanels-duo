@@ -108,7 +108,16 @@ final class Pad extends View {
     String[] does = {does(l, q, s.base, s.does), does(l, q, s.up, s.above), does(l, q, s.left, s.aside)};
     slide = s;
     base = held;
-    guide = new Guide(s, q, does, held.x * w, held.y * h, held.size * u, held.high() * u, w, h, u, k.semi, k.medium);
+    float x = held.x * w, y = held.y * h, wide = held.size * u, high = held.high() * u;
+    if (held.arc != null) {
+      // One that goes around the corner: from the middle of its curve, where the thumb is.
+      float[] a = held.arc;
+      double turn = Math.toRadians((a[4] + a[5]) / 2), far = (a[2] + a[3]) / 2 * u;
+      x = a[0] * u + a[6] * (float) (Math.cos(turn) * far);
+      y = a[1] * u - (float) (Math.sin(turn) * far);
+      wide = high = wide(held) * u;
+    }
+    guide = new Guide(s, q, does, held.arc == null ? null : held, x, y, wide, high, w, h, u, k.semi, k.medium);
     return fits ? "" : T.s("There is no room for the shortcut with the tablet like this.");
   }
 
@@ -152,7 +161,6 @@ final class Pad extends View {
       for (Layout.Key b : layout.keys) {
         if (!b.on) continue;
         if (b.kind == Layout.STICK) {
-          if (b.part != null) continue;
           int i = 1;
           while (i < 11 && ((WAYS >> i & 1) == 0 || rings[i] != null)) i++;
           if (i == 11 && knobs[1] != null) continue;
@@ -280,7 +288,7 @@ final class Pad extends View {
       int own = skin.combo(b.combo.color);
       if (b.kind == Layout.ROUND) skin.round(c, x, y, w, own, b.name, k.semi, pressed);
       else skin.pill(c, x, y, w, h, b.name, null, k.semi, pressed, own);
-    } else if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order, layout.machine.face(layout.six).length), b.name, k.semi, pressed);
+    } else if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order), b.name, k.semi, pressed);
     else skin.pill(c, x, y, w, h, b.name, b.icon == null ? null : icon(b.icon), b.kind == Layout.PILL && b.name.length() == 1 ? k.semi : k.medium, pressed);
     return two[i] = o;
   }
@@ -401,12 +409,6 @@ final class Pad extends View {
     }
     for (Layout.Key q : layout.keys) {
       if (!q.on) continue;
-      if (q.kind == Layout.STICK) {
-        RectF o = place(q);
-        // It leans less than the thumb goes: the shaft of a real one is short.
-        art.lever(c, q.part, o.centerX(), o.centerY(), kx * .46f, ky * .46f, k, p);
-        continue;
-      }
       Bitmap o = q.kind == Layout.CROSS ? crossed(q, cross, true) : picture(q, down.contains(q));
       if (o == null) continue;
       float cx = q.x * getWidth(), cy = q.y * getHeight();

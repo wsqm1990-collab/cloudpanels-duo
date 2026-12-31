@@ -86,13 +86,3 @@ md|Dune II.bin|Dune II - The Battle for Arrakis (Europe)
 snes|Sem Nome.smc|-
 gba|jogo.gba|-
 md|rom.bin|-
-# Os de fliperama se acham só pelo nome curto do arquivo: a capa é a do jogo, ou a daquele de que ele é uma versão.
-mame|sf2.zip|Street Fighter II - The World Warrior (World 910522)
-mame|SF2CE.ZIP|Street Fighter II' - Champion Edition (World 920313)
-mame|pacman.zip|Pac-Man (Midway)
-mame|mslug.zip|Metal Slug - Super Vehicle-001
-mame|galaga.zip|Galaga (Namco)
-mame|dkong.zip|Donkey Kong (US set 1)
-mame|ffight.zip|Final Fight (World)
-mame|neogeo.zip|-
-mame|naoexiste.zip|-

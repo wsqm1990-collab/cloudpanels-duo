@@ -25,11 +25,10 @@ final class Walk {
 
   // ---- What he chose ---------------------------------------------------------------------------------------------
 
-  /** In this game: as he said for it, or for all of them; and otherwise as the console had it: the ones of the arcades had a stick. */
-  static int of(SharedPreferences p, String id, Machine m) {
+  /** In this game: as he said for it, or for all of them; and otherwise as the consoles had it. */
+  static int of(SharedPreferences p, String id) {
     int v = p.getInt("andar-" + id, 0);
     if (v == 0) v = p.getInt("andar", 0);
-    if (v == 0) return m == Machine.MAME ? STICK : CROSS;
     return v == CROSS || v == STICK || both(v) ? v : CROSS;
   }
 
@@ -42,7 +41,7 @@ final class Walk {
     return p.getInt("andar", 0) == walk;
   }
 
-  /** For all the games that have no choice of their own, also the ones to come. walk: 0, each one as its console had it. */
+  /** For all the games that have no choice of their own, also the ones to come. */
   static void everywhere(SharedPreferences p, boolean yes, int walk) {
     if (yes) p.edit().putInt("andar", walk).commit();
     else p.edit().remove("andar").commit();

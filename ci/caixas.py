@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""As capas verdadeiras dos jogos: as que vêm sozinhas, pelo nome, pelo número do arquivo e pelo nome curto dos fliperamas; as que
-não vêm; e as que ele troca. A coleção é de mentira: imagens desenhadas aqui, que o servidor de ensaio entrega (tests/e2e/mesa.mjs)."""
+"""As capas verdadeiras dos jogos: as que vêm sozinhas, pelo nome e pelo número do arquivo; as que não vêm; e as que ele troca. A coleção é de mentira: imagens desenhadas aqui, que o servidor de ensaio entrega (tests/e2e/mesa.mjs)."""
 import shutil, zipfile
 from PIL import Image, ImageDraw, ImageFont
 import mao
 from mao import *
 from jogos import CASA, SD, abre_jogo, agora, arquivos, estante, na_estante, pausa, sai, topo
-from retro import LIVRES as OS_LIVRES, fliperamas
+from retro import LIVRES as OS_LIVRES
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 COLECAO = '/tmp/capas'
-SNES, MD, GBA, FLIP = 'Nintendo - Super Nintendo Entertainment System', 'Sega - Mega Drive - Genesis', 'Nintendo - Game Boy Advance', 'MAME'
+SNES, MD, GBA = 'Nintendo - Super Nintendo Entertainment System', 'Sega - Mega Drive - Genesis', 'Nintendo - Game Boy Advance'
 # As dos jogos livres que têm uma: é o que o app pede sem ninguém mandar.
 LIVRES = [f'{MD}/Miniplanets Remix (World) (Aftermarket) (Unl)', f'{MD}/Old Towers (World)']
-DELE = {f'{MD}/Tanglewood (USA) (Unl)': (190, 90, 40), f'{GBA}/Celeste Classic (World)': (170, 60, 90), f'{SNES}/Super Boss Gaiden (World)': (40, 60, 120),
-        f'{FLIP}/Pac-Man (Midway)': (200, 160, 30), f'{FLIP}/PuckMan (Japan set 1)': (60, 110, 80), f'{FLIP}/Block Out (set 1)': (70, 150, 210)}
-FORMAS = {SNES: (512, 372), MD: (360, 504), GBA: (480, 480), FLIP: (360, 484)}
+DELE = {f'{MD}/Tanglewood (USA) (Unl)': (190, 90, 40), f'{GBA}/Celeste Classic (World)': (170, 60, 90), f'{SNES}/Super Boss Gaiden (World)': (40, 60, 120)}
+FORMAS = {SNES: (512, 372), MD: (360, 504), GBA: (480, 480)}
 
 
 # As dos livres, uma de cada um dos dele, e mais duas do mesmo jogo: uma pelo número do arquivo, outra pelo nome dentro do ZIP.
@@ -125,13 +123,12 @@ def passos(passo):
         a = cor_da_caixa('Miniplanets')
         assert a[0] > a[1] * 1.4, a  # A caixa vermelha está mesmo desenhada.
 
-    @passo('capas: os jogos dele: pelo nome, pelo número do arquivo, pelo nome curto dos fliperamas, e nenhuma quando há dúvida', 'caixas')
+    @passo('capas: os jogos dele: pelo nome, pelo número do arquivo, e nenhuma quando há dúvida', 'caixas')
     def _():
         J = f'{RAIZ}/assets/jogos'
         fecha()
         mesa(clear=True)
         sh(f'mkdir -p {SD}/Jogos')
-        fliperamas()
         with zipfile.ZipFile('/tmp/z.zip', 'w', zipfile.ZIP_DEFLATED) as z:
             z.write(f'{J}/dragons-castle.md', 'Old Towers PT-BR.md')
         # O que não tem como ser reconhecido: nem pelo nome, nem pelo número do arquivo.
@@ -151,7 +148,7 @@ def passos(passo):
         except AssertionError:
             assert len(caixas()) > 5, 'nem o andamento nem as capas'  # Já acabou.
         time.sleep(1)
-        assert len(json.loads(sh(f'cat {CASA}/estante.json'))) == len(OS_LIVRES) + 9, sh(f'cat {CASA}/estante.json')[:1500]
+        assert len(json.loads(sh(f'cat {CASA}/estante.json'))) == len(OS_LIVRES) + 6, sh(f'cat {CASA}/estante.json')[:1500]
         assert chegam(TODAS) == TODAS, (caixas(), pedidos())
         v = [x[1][:-4] for x in pedidos()]
         for x in (*DELE, f'{MD}/Old Towers (World)'):
@@ -165,9 +162,6 @@ def passos(passo):
         foto('capas-dos-meus-3')
         x = sh(f'cat /data/data/{PKG}/shared_prefs/capas.xml')
         assert len(re.findall(r'>0\d{5}<', x)) == 1, x  # O que não tem capa: só daqui a um mês pergunta de novo.
-        estante('mame')
-        time.sleep(1.5)
-        foto('capas-fliperamas')
         estante('sala')
         time.sleep(1.5)
         foto('capas-sala')

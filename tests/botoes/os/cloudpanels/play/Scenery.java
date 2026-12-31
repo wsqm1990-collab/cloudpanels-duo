@@ -13,6 +13,4 @@ final class Scenery {
   Bitmap cross(Scene.Part q, int held, float k) {
     return null;
   }
-
-  void lever(Canvas c, Scene.Part q, float x, float y, float dx, float dy, float k, Paint p) {}
 }
