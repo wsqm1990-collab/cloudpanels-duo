@@ -1,6 +1,18 @@
-**CLOUDE OS 0.20.0: os videogames como eram**
+**CLOUDE OS 0.21.0: controle por deslize**
 
-Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam, e também o que você salvou nos jogos.
+Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam, e também os jogos, o que você salvou neles e os controles que montou.
+
+**Dois botões com um polegar só**
+- Em cada jogo há agora dois modos de tocar. O **Clássico** continua igual, e é como todo jogo começa. O **Controle por deslize** é novo, e só liga onde você quiser.
+- **Segure um botão e deslize sem soltar.** Para cima, outro desce junto com ele; para a esquerda, um terceiro. De volta ao centro, só o segundo sobe, e o primeiro continua apertado. Numa corrida do Game Boy Advance: **A** acelera, para cima **A + R** pula, para a esquerda **A + L** usa o item, e o outro polegar segue fazendo a curva.
+- **Um atalho**, se quiser: um botão que aperta os dois de uma vez, desde o primeiro instante.
+- Enquanto você segura, setas e letras aparecem para fora do dedo, e cada botão que está valendo fica com um contorno verde.
+- Os outros botões continuam funcionando sozinhos, e um tremor do polegar não aperta nada.
+- **Onde ligar**: abra um jogo e toque em **Menu → Controle → Modo de toque → Controle por deslize**. Na página você escolhe os botões, inverte os dois, dá um nome a cada um, acerta a sensibilidade, liga uma vibração curta e **experimenta ali mesmo**, sem mexer no jogo. Depois, **Salvar neste jogo**.
+- **Onde desligar**: no mesmo lugar, toque em **Clássico**. O que você escolheu fica guardado para a próxima vez. **Restaurar padrão deste jogo**, no fim da página, apaga só o deste jogo.
+- Vale no Super Nintendo, no Mega Drive (com três e com seis botões), no Game Boy Advance e no fliperama, em pé e deitado, em todos os estilos de controle. No fliperama, os botões são os daquela máquina: com dois, uma das direções fica sem função; com um só, ou nenhum, o jogo fica no clássico, e a página diz por quê.
+
+**Os videogames como eram, desde a 0.20.0**
 
 **A sala dos videogames**
 - Ficaram o **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance**, e chegou o **fliperama**, com os jogos de MAME. Cada um aparece em foto, grande, com a luz dele, e os jogos ficam na prateleira logo embaixo.

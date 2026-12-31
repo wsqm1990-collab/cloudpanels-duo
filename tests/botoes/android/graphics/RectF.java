@@ -40,6 +40,22 @@ public class RectF {
     set(left + x, top + y, right + x, bottom + y);
   }
 
+  public void inset(float x, float y) {
+    set(left + x, top + y, right - x, bottom - y);
+  }
+
+  public void union(float l, float t, float r, float b) {
+    set(Math.min(left, l), Math.min(top, t), Math.max(right, r), Math.max(bottom, b));
+  }
+
+  public void union(RectF o) {
+    union(o.left, o.top, o.right, o.bottom);
+  }
+
+  public void roundOut(Rect to) {
+    to.set((int) Math.floor(left), (int) Math.floor(top), (int) Math.ceil(right), (int) Math.ceil(bottom));
+  }
+
   public boolean equals(Object x) {
     if (!(x instanceof RectF)) return false;
     RectF o = (RectF) x;

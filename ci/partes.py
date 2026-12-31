@@ -9,6 +9,7 @@ import caixas
 import caneta
 import capas
 import conta
+import deslize
 import escrita
 import gestos
 import ia
@@ -87,6 +88,8 @@ if 'bateria' in quais:
     bateria.passos(mao.passo)
 if 'toque' in quais:
     toque.passos(mao.passo)
+if 'deslize' in quais:
+    deslize.passos(mao.passo)
 if 'caixas' in quais:
     caixas.passos(mao.passo)
 if 'nuvem' in quais:

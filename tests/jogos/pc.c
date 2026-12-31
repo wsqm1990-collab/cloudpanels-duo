@@ -1,6 +1,7 @@
 /*
  * Os motores dos videogames, sem Android: abre um jogo, aperta os botões pedidos, guarda fotos e confere que
  * salvar, voltar e recomeçar funcionam. Uso: pc motor jogo pasta quadros [quadro:botões:duração,...] [chave=valor...]
+ * Com fita=arquivo, os botões de cada quadro vêm dele, dois números por quadro, um para cada jogador; e só fica a última imagem.
  */
 #include "../../play/host.h"
 #include <stdio.h>
@@ -87,11 +88,13 @@ int main(int c, char **v) {
   if (c < 5) return 2;
   const char *pasta = v[3];
   int quadros = atoi(v[4]);
+  const char *fita = NULL;
   uint32_t certa = 0; /* imagem=a1b2c3d4: a última tem de ser esta, com qualquer processador */
   mkdir(pasta, 0777);
   for (int i = 5; i < c; i++) {
     char *igual = strchr(v[i], '=');
     if (!strncmp(v[i], "imagem=", 7)) { certa = (uint32_t) strtoul(v[i] + 7, NULL, 16); continue; }
+    if (!strncmp(v[i], "fita=", 5)) { fita = v[i] + 5; continue; }
     if (igual) { *igual = 0; host_option(v[i], igual + 1); *igual = '='; continue; }
     for (char *p = v[i]; *p; ) {
       char *f = p + strcspn(p, ","), *a = strchr(p, ':');
@@ -106,6 +109,22 @@ int main(int c, char **v) {
   int e = host_open(v[1], v[2], pasta, pasta);
   if (e) { printf("FALHOU ao abrir: %d\n", e); return 1; }
   mix_start(facts.rate, 48000, 3072);
+  if (fita) {
+    FILE *f = fopen(fita, "rb");
+    uint32_t dois[2];
+    char nome[512];
+    if (!f) return 1;
+    while (fread(dois, 4, 2, f) == 2) {
+      pads[0] = dois[0];
+      pads[1] = dois[1];
+      host_run(1);
+    }
+    fclose(f);
+    snprintf(nome, sizeof nome, "%s/fita.png", pasta);
+    foto(nome, 1);
+    host_close();
+    return 0;
+  }
   size_t n = host_size(), b = 0;
   host_memory(0, &b);
   printf("%s: %.4f quadros/s, som a %.0f, proporção %.3f, momento %zu, bateria %zu\n", host_name(), facts.fps, facts.rate, facts.aspect, n, b);
