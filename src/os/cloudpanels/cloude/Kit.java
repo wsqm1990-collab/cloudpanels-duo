@@ -720,6 +720,7 @@ public final class Kit {
     private final LinearLayout outer;
     private final ScrollView scroll;
     private ListView many;
+    private TextView named;
     private int widest = 520;
 
     Sheet(String name) {
@@ -729,7 +730,7 @@ public final class Kit {
       outer.setBackground(Ink.box(density, Ink.SURFACE, 18, 0xff35445a));
       if (name != null) {
         LinearLayout head = pad(row(), 20, 12, 10, 4);
-        add(head, most(title(name, 21), 2), 0, WRAP, 1);
+        add(head, named = most(title(name, 21), 2), 0, WRAP, 1);
         gap(head, 8);
         add(head, icon("close", T.s("Close"), 20, Ink.MUTED, 0, this::close), 46, 46);
         put(outer, head);
@@ -833,6 +834,12 @@ public final class Kit {
     public void to(int i) {
       if (many != null) many.setSelection(i < 0 ? 0 : i + 1);
       else if (i < 0) scroll.scrollTo(0, 0);
+    }
+
+    /** Another name. */
+    public Sheet call(String name) {
+      if (named != null) named.setText(name);
+      return this;
     }
 
     public Sheet wide(int most) {

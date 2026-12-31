@@ -23,9 +23,10 @@ static int found(void *of, int i, const char *name, int64_t size) {
 }
 
 /* SO=n tira só esse; o nome que sai é o número, e o .ecm volta a ser o disco. */
-static const char *where(void *of, int i, int *enough) {
+static const char *where(void *of, int i, int64_t size, int *enough) {
   const char *so = getenv("SO");
   (void)of;
+  (void)size;
   if (so && atoi(so) != i) return NULL;
   if (so) *enough = 1;
   snprintf(path, sizeof path, "%s/%d", folder, i);

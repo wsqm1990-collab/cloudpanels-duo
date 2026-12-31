@@ -31,6 +31,15 @@ final class Net {
     return c;
   }
 
+  /** A enciclopédia de mentira. */
+  static HttpURLConnection wiki(String address) throws Exception {
+    HttpURLConnection c = (HttpURLConnection) new URL(address.replace("https://en.wikipedia.org/w/api.php", "http://" + HOST + ":" + SYNC_PORT + "/wiki")).openConnection();
+    c.setConnectTimeout(5000);
+    c.setReadTimeout(12000);
+    c.setUseCaches(false);
+    return c;
+  }
+
   /** As capas de ensaio, que o próprio ensaio desenha. */
   static HttpURLConnection poster(int place, String library, String name) throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL("http://" + HOST + ":" + SYNC_PORT + "/capas/" + place + "/" + android.net.Uri.encode(library) + "/" + android.net.Uri.encode(name) + ".png").openConnection();

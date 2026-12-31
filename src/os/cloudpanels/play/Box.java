@@ -229,7 +229,7 @@ abstract class Box implements Closeable {
   }
 
   /** The old ones do not say in which alphabet the names are: the one of the systems of that time, then. */
-  private static String text(byte[] b) {
+  static String text(byte[] b) {
     try {
       String s = new String(b, "UTF-8");
       return s.indexOf('\ufffd') < 0 ? s : new String(b, "ISO-8859-1");

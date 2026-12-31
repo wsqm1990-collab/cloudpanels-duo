@@ -3,7 +3,9 @@ import { servidor, Pasta, Conta, rar4, rar5, zip } from './servidor.mjs'; import
 const port = Number(process.argv[2] || 8765), here = new URL('.', import.meta.url).pathname;
 const pages = Array.from({ length: 60 }, (_, i) => ({ name: `pag ${i + 1}.jpg`, data: fs.readFileSync(`${here}paginas/${String(i + 1).padStart(3, '0')}.jpg`) }));
 const series = {}; for (let v = 1; v <= 12; v++) series[`Série Longa ${v}.cbz`] = zip(pages.slice(0, 6));
-const pasta = new Pasta('Quadrinhos', { 'Omnibus': { 'Saga Omnibus 1.cbr': rar4(pages, 6_500_000), 'Saga Omnibus 2.cbr': rar5(pages, 6_500_000, true) }, 'Séries': series, 'Avulsa pequena.cbr': rar5(pages.slice(0, 20)), 'Zine.cbz': zip(pages.slice(0, 12)), 'Balões.cbz': zip([{ name: '1.jpg', data: fs.readFileSync(`${here}paginas/baloes.jpg`) }, ...pages.slice(1, 5)]) });
+// Só no ensaio do leitor: uma pasta deste computador, com HQs de outros tipos.
+const extra = process.env.EXTRA && fs.existsSync(process.env.EXTRA) ? { Fechadas: Object.fromEntries(fs.readdirSync(process.env.EXTRA).map(n => { const b = fs.readFileSync(`${process.env.EXTRA}/${n}`); return [n, [{ n: b.length, get: (x, y) => b.subarray(x, y) }]]; })) } : {};
+const pasta = new Pasta('Quadrinhos', { ...extra, 'Omnibus': { 'Saga Omnibus 1.cbr': rar4(pages, 6_500_000), 'Saga Omnibus 2.cbr': rar5(pages, 6_500_000, true) }, 'Séries': series, 'Avulsa pequena.cbr': rar5(pages.slice(0, 20)), 'Zine.cbz': zip(pages.slice(0, 12)), 'Balões.cbz': zip([{ name: '1.jpg', data: fs.readFileSync(`${here}paginas/baloes.jpg`) }, ...pages.slice(1, 5)]) });
 // A conta em que essa pasta está, com outras coisas dentro. A senha e o código são de ensaio.
 const nada = [{ n: 3000, get: (a, b) => Buffer.alloc(b - a) }], edicao = a => zip(pages.slice(a, a + 6));
 const conta = new Conta({ email: 'leitor@example.com', senha: 'senha-do-mega', codigo: '123456', pasta, tree: { HQs: { Quadrinhos: 'pasta', 'Só na conta': { 'Especial 1.cbz': edicao(20), 'Especial 2.cbz': edicao(30), 'Lidas': { 'Especial 0.cbz': edicao(10) } } }, Fotos: { 'Viagem': { 'praia.jpg': nada } }, Trabalho: { 'contrato.docx': nada } }, lixo: { 'Jogada fora.cbz': edicao(0) } });
@@ -29,7 +31,7 @@ function capa(req, res) {
   if (!fs.existsSync(f)) { res.writeHead(404); return res.end('nada'); }
   const b = fs.readFileSync(f); res.writeHead(200, { 'content-type': 'image/png', 'content-length': b.length }); res.end(b);
 }
-s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url.startsWith('/capas/')) return capa(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
+s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req, res); if (req.url.startsWith('/wiki?')) return wiki(req, res); if (req.url.startsWith('/capas/')) return capa(req, res); if (req.url !== '/mesa') return base(req, res); const chunks = []; for await (const c of req) chunks.push(c); const q = JSON.parse(Buffer.concat(chunks).toString() || '{}'); let r = {};
   if (q.set) Object.assign(s, q.set); if (q.clear) { s.log.length = 0; s.sent = 0; } if (q.remote) { const email = 'leitor@example.com', row = s.rows.get(email) || { data: { v: 1, progress: {} }, revision: 0 }; Object.assign(row.data.progress, q.remote); if (q.collections) row.data.collections = q.collections; row.revision++; s.rows.set(email, row); }
   // HQs com as páginas guardadas fora de ordem, como tantos CBR: a capa verdadeira não é a primeira do arquivo.
   if (q.conta?.embaralhadas) { const de = l => l.map(n => pages[n - 1]), ate = n => Array.from({ length: n }, (_, i) => i + 1), solta = n => ate(n).sort((a, b) => a * 37 % 101 - b * 37 % 101), meio = [...ate(20).slice(4), ...ate(4)];
@@ -58,6 +60,8 @@ async function ia(req, res) {
   const reply = (stop_reason, ...content) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'message', role: 'assistant', stop_reason, content })); };
   if (req.headers['x-api-key'] !== 'sk-ant-ensaio-0000000000000000000000') { res.writeHead(401, { 'content-type': 'application/json' }); return res.end('{"type":"error","error":{"type":"authentication_error"}}'); }
   await new Promise(r => setTimeout(r, 700));
+  const sis = typeof q.system === 'string' ? q.system : '';
+  if (/names in the balloons|collected comics volume/.test(sis) || q.tools?.some(t => /^show_|^set_tip$/.test(t.name))) return leitor(q, sis, reply);
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
   const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
   if (/\[vazio\]|"itens"/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
@@ -68,7 +72,11 @@ async function ia(req, res) {
     return reply('end_turn', { type: 'text', text: '```json\n' + JSON.stringify({ texto: s.agenda === 'varios' ? 'feira sexta 9h\naniversário da mãe dia 12\npagar a luz' : s.agenda === 'nenhum' ? 'hoje foi um dia bom\nli três HQs' : 'Dentista quinta 15h', aberto, itens }) + '\n```' });
   }
   if (/You design the touch controls/.test(pedido)) return controle(q, last, pedido, reply, res);
-  if (Array.isArray(last) && last.some(b => b.type === 'image')) return reply('end_turn', { type: 'text', text: JSON.stringify(falas) });
+  if (Array.isArray(last) && last.some(b => b.type === 'image')) {
+    const o = JSON.parse(JSON.stringify(s.falas === 'farol' ? farol : falas)); s.paginas = (s.paginas || 0) + 1; s.log.push(`ia pagina ${s.paginas}${/"kind":"scene"/.test(sis) ? ' com cenas' : ''}`);
+    if (/"kind":"scene"/.test(sis)) { const e = /Write it in natural English/.test(sis); o.lines.splice(3, 0, { x: .7, y: .5, kind: 'scene', text: e ? 'Lia looks out of the window.' : 'Lia olha pela janela.' }); o.lines.unshift({ x: .5, y: .17, kind: 'scene', text: e ? 'Lia runs along the harbour wall.' : 'Lia corre pelo muro do porto, à noite.' }); }
+    return reply('end_turn', { type: 'text', text: JSON.stringify(o) });
+  }
   const results = Array.isArray(last) ? last.filter(b => b.type === 'tool_result').map(b => b.content).join('\n') : '';
   const refs = [...new Set([...results.matchAll(/\[\[(c\d+)\]\]/g)].map(m => m[1]))];
   if (!results) return reply('tool_use', { type: 'text', text: 'Vou olhar.' }, { type: 'tool_use', id: 't1', name: 'search_library', input: { query: 'Série Longa' } });
@@ -100,4 +108,39 @@ async function controle(q, last, pedido, reply, res) {
   if (quer) o.buttons.splice(4, 0, b('Fugir', 'run', 'DOWN+C', 'Pula para baixo e sai de perto'), b('Girar', 'special', 'DOWN, DOWN+FORWARD, FORWARD+B', 'Um golpe em sequência', { mode: 'sequence' }), b('Guardar', 'block', 'A+B', 'Fica apertado até tocar de novo', { mode: 'toggle', reach: 'far' }));
   if (modo === 'palpite') { o.known = 'no'; o.game = ''; }
   return reply('end_turn', { type: 'text', text: modo === 'sem-forma' ? 'Aqui está:\n```json\n' + JSON.stringify(o) + '\n```' : JSON.stringify(o) });
+}
+
+// ---- O leitor: os nomes de um balão, o cartão de cada um, e um volume grande lido inteiro. Gente e lugares inventados. ----
+const fala = (x, y, speaker, voice, text, translation, kind = 'speech') => ({ x, y, kind, speaker, voice, tone: 'normal', text, translation });
+const farol = { language: 'en-US', mood: 'mystery', intensity: 2, ambience: 'wind', lines: [
+  fala(.26, .07, 'narrador', 'narrator', 'Three nights after the fire.', 'Três noites depois do incêndio.', 'caption'),
+  fala(.66, .14, 'Lia', 'woman', 'Ondina Vale is back in Port Cinnabar!', 'A Ondina Vale voltou a Port Cinnabar!'),
+  fala(.26, .41, 'Tomas', 'man', 'Then the Tin Choir already knows.', 'Então o Coro de Lata já sabe.'),
+  fala(.74, .41, 'Lia', 'woman', 'She will need us, Tomas.', 'Ela vai precisar de nós, Tomas.'),
+  fala(.33, .73, 'Tomas', 'man', 'Nobody says that name in this house.', 'Ninguém diz esse nome nesta casa.'),
+  fala(.72, .81, 'Lia', 'woman', 'This time I will.', 'Desta vez eu digo.')] };
+const nome = (line, name, who, kind, wiki) => ({ line, name, who, kind, wiki });
+const NOMES = { names: [nome(2, 'Ondina Vale', 'Ondina Vale', 'character', 'Ondina Vale'), nome(2, 'Port Cinnabar', 'Port Cinnabar', 'place', ''), nome(3, 'Tin Choir', 'The Tin Choir', 'team', 'Tin Choir'), nome(4, 'Tomas', 'Tomas Reed', 'character', '')], speakers: [{ name: 'Lia', who: 'Lia Marsh', kind: 'character', wiki: '' }, { name: 'Tomas', who: 'Tomas Reed', kind: 'character', wiki: '' }] };
+const ONDE = { show_who: { name: 'Ondina Vale', role: 'Faroleira de Port Cinnabar', who: 'Guarda o farol da baía e enxerga no escuro como se fosse dia. Fala pouco e fica sempre do lado de quem está no mar.', origin: 'Cresceu no farol com o avô, e herdou dele a lente que mostra o que a neblina esconde.' },
+  show_past: { before: true, sofar: 'Em O Primeiro Naufrágio (1997), ela apagou o farol de propósito para salvar um barco, e o Coro de Lata a expulsou da cidade. Desde então ninguém fala dela em voz alta.', relations: [{ with: 'Tomas', text: 'Ele a levou embora no barco dele, na noite em que ela foi expulsa.' }, { with: 'Lia Marsh', text: 'Foi ela quem ensinou a Lia a ler os sinais da luz.' }] },
+  show_card: { name: 'Port Cinnabar', role: 'Cidade à beira-mar', who: 'Um porto pequeno, de casas vermelhas, onde o farol manda mais do que o prefeito.', origin: '', before: true, sofar: 'Metade dela queimou poucas noites atrás.', relations: [] },
+  show_more: { before: { title: 'Farol #1: O Primeiro Naufrágio', series: 'Farol', number: '1', year: '1997', note: 'Ela apaga o farol e é expulsa da cidade.' }, stories: [{ title: 'Farol #0', series: 'Farol', number: '0', year: '1996', when: 'before', note: 'A infância dela com o avô.' }, { title: 'Farol #9: A Volta', series: 'Farol', number: '9', year: '1999', when: 'after' }], first: { title: 'Contos do Porto #4', series: 'Contos do Porto', number: '4', year: '1995', date: 'março de 1995' }, sources: [{ title: 'x', url: 'https://en.wikipedia.org/wiki/Ondina_Vale' }] } };
+const COMECOS = [{ page: 1, kind: 'front', label: null }, { page: 5, kind: 'issue', label: 'Farol #1' }, { page: 25, kind: 'issue', label: 'Farol #?' }, { page: 33, kind: 'issue', label: null }, { page: 45, kind: 'issue', label: 'Farol #3' }, { page: 57, kind: 'extra', label: 'Esboços' }], PERTO = [{ page: 5, kind: 'issue', label: 'Farol #1' }, { page: 25, kind: 'issue', label: 'Farol #2' }, { page: 33, kind: 'none', label: null }, { page: 45, kind: 'issue', label: 'Farol #3' }];
+function leitor(q, sis, reply) {
+  const c = q.messages[0].content, texto = typeof c === 'string' ? c : c.filter(b => b.type === 'text').map(b => b.text).join('\n'), n = s.leitor = (s.leitor || 0) + 1, diz = o => reply('end_turn', { type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o) });
+  const forma = q.tools?.find(t => /^show_|^set_tip$/.test(t.name))?.name, que = forma || (/names in the balloons/.test(sis) ? 'nomes' : /pointed out as beginnings/.test(texto) ? 'perto' : 'folhas'); s.log.push('ia leitor ' + que);
+  fs.writeFileSync(`test-out/ia-leitor-${String(n).padStart(2, '0')}-${que}.txt`, `${sis}\n\n----\n${texto}\n\n----\n${JSON.stringify({ tool_choice: q.tool_choice, output_config: q.output_config, tools: q.tools?.map(t => t.name) })}`);
+  if (Array.isArray(c)) c.filter(b => b.type === 'image').forEach((b, i) => fs.writeFileSync(`test-out/ia-leitor-${String(n).padStart(2, '0')}-${que}-${i + 1}.jpg`, Buffer.from(b.source.data, 'base64')));
+  if (que === 'nomes') return diz(NOMES);
+  if (que === 'folhas') { if (s.volume === 'cai') { s.volume = ''; return diz('Não consegui ver.'); } return diz({ starts: COMECOS }); }
+  if (que === 'perto') return diz('Aqui está:\n```json\n' + JSON.stringify({ pages: PERTO }) + '\n```');
+  if (que === 'set_tip') return reply('tool_use', { type: 'tool_use', id: 'd1', name: que, input: /12 pages in|- pages 1–4: Cap/.test(texto) ? { note: 'Leia as páginas 5 a 8.', chapter: 'Capítulo 2', page: 5, endPage: 8 } : { note: 'Leia as páginas 5 a 24 e 45 a 56: Farol #1 e #3.', chapter: 'Farol #1', page: 5, endPage: 24, parts: [{ page: 5, endPage: 24, chapter: 'Farol #1' }, { page: 45, endPage: 56, chapter: 'Farol #3' }] } });
+  return reply('tool_use', { type: 'tool_use', id: 'c1', name: que, input: ONDE[que] });
+}
+// A enciclopédia: um artigo que existe, um que não, e a busca.
+const ARTIGO = 'Ondina Vale is a fictional lighthouse keeper in the Farol comics.\n\n== Fictional character biography ==\nRaised by her grandfather in the lighthouse of Port Cinnabar, she inherited the lens. In Farol #1 (1997) she put out the light to save a boat, and the Tin Choir drove her out of town. Tomas Reed took her away in his boat. She had taught Lia Marsh to read the signals.\n\n== Later years ==\nIn Farol #9 (1999) she comes back for good.\n';
+function wiki(req, res) {
+  const p = new URL(req.url, 'http://x').searchParams, t = p.get('titles'); s.log.push('wiki ' + (t ?? 'busca ' + p.get('srsearch')));
+  const r = t == null ? { query: { search: [{ title: 'Ondina Vale' }] } } : t === 'Ondina Vale' ? { query: { pages: [{ title: t, extract: ARTIGO }] } } : { query: { pages: [{ title: t, missing: true }] } };
+  res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(r));
 }

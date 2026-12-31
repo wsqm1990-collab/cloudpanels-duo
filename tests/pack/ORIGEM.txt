@@ -1,0 +1,1 @@
+solido5.rar: amostra pequena dos testes públicos da libarchive (licença BSD), um RAR 5 com os arquivos apertados em bloco. Serve só para conferir o leitor.

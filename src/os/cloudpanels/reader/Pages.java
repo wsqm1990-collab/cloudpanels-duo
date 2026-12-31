@@ -57,6 +57,19 @@ final class Pages implements Runnable {
       this.name = name;
     }
 
+    /** Where page n is in the picture, in parts of it. */
+    RectF where(int n) {
+      if (span == 1) return new RectF(0, 0, 1, 1);
+      boolean left = n == first != turned;
+      return new RectF(left ? 0 : fold, 0, left ? fold : 1, 1);
+    }
+
+    /** Page n by its full size. Null: it is not here. */
+    Plate plate(int n) {
+      Plate[] l = plates;
+      return l == null || l.length != span ? null : l[span == 1 || n == first != turned ? 0 : 1];
+    }
+
     private long bytes() {
       Plate[] l = plates;
       long n = 0;
@@ -173,6 +186,11 @@ final class Pages implements Runnable {
     return find(key(n, way));
   }
 
+  /** Whether this one is still here, with its own picture. */
+  synchronized boolean holds(Leaf l) {
+    return ready.containsValue(l);
+  }
+
   private int key(int n, int way) {
     return !pairs || n <= 0 ? n : way < 0 ? n | BACK : way == 0 ? n | LEAP : n;
   }
@@ -224,7 +242,7 @@ final class Pages implements Runnable {
   }
 
   synchronized boolean near(int n) {
-    return !book.away() || !pairs && ready.containsKey(n) || stash.hasPage(book.id, n);
+    return book.here(n) || !pairs && ready.containsKey(n) || stash.hasPage(book.id, n);
   }
 
   synchronized void stop() {
@@ -310,7 +328,8 @@ final class Pages implements Runnable {
   }
 
   private boolean due(int n) {
-    return n >= 0 && !(complete && page(n) >= count) && find(n) == null && !failed.contains(n);
+    // One whose turn to come out has not come yet is not worth standing still for: when it is here, it will be told.
+    return n >= 0 && !(complete && page(n) >= count) && find(n) == null && !failed.contains(n) && (!book.packed() || near(page(n)));
   }
 
   private static boolean roomy() {
@@ -320,6 +339,11 @@ final class Pages implements Runnable {
 
   private void open() throws Exception {
     book.open(app, stash);
+    book.unpack(() -> {
+      synchronized (this) {
+        notifyAll();
+      }
+    });
     synchronized (this) {
       opened = true;
     }
@@ -441,7 +465,7 @@ final class Pages implements Runnable {
     }
     data = book.bytes(n);
     long read = SystemClock.elapsedRealtime();
-    if (book.away()) Meter.add(Meter.FETCH, read - start);
+    if (book.away() && !book.packed()) Meter.add(Meter.FETCH, read - start);
     Leaf l = leaf(n, data, book.name(n));
     Meter.add(Meter.DECODE, SystemClock.elapsedRealtime() - read);
     publish(n, l);
@@ -664,7 +688,7 @@ final class Pages implements Runnable {
     if (book.isPdf()) return new Half(null, book.draw(n, side));
     data = book.bytes(n);
     long read = SystemClock.elapsedRealtime();
-    if (book.away()) Meter.add(Meter.FETCH, read - start);
+    if (book.away() && !book.packed()) Meter.add(Meter.FETCH, read - start);
     Plate p = plate(data);
     Half q = new Half(p, p != null ? null : Book.decode(data, side, false, null));
     Meter.add(Meter.DECODE, SystemClock.elapsedRealtime() - read);
@@ -708,7 +732,7 @@ final class Pages implements Runnable {
     int n = (Integer) t[0];
     Picture to = (Picture) t[1];
     if (!near(n) || !book.reach(n)) return;
-    byte[] data = book.isPdf() ? null : book.away() ? stash.page(book.id, n, false) : book.bytes(n);
+    byte[] data = book.isPdf() ? null : book.here(n) ? book.bytes(n) : stash.page(book.id, n, false);
     Bitmap b = book.isPdf() ? book.draw(n, 150) : data == null ? null : Book.decode(data, 150, false, null);
     if (b != null) main.post(() -> to.show(b));
   }
