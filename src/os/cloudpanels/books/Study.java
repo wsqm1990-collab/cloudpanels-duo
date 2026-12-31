@@ -962,7 +962,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   /** What he has to say about these words. */
   void write(final Marks.Glow g) {
-    Kit.Sheet s = k.sheet(T.s("Note")).guarded();
+    Kit.Sheet s = k.sheet(T.s("Note"));
+    s.dialog.setCanceledOnTouchOutside(false); // A tap outside would lose what he wrote.
     TextView q = k.most(k.text("\u201c" + g.words + "\u201d", 14, Ink.MUTED), 4);
     q.setTypeface(Pen.face(this, look.face, 0));
     k.put(s.body, q);

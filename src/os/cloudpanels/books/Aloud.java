@@ -58,8 +58,9 @@ final class Aloud implements Listen.Player {
       if (closed) return;
       ready = status == TextToSpeech.SUCCESS;
       if (ready) hear();
-      if (ready && playing) feed();
-      if (!ready) say.setText(T.s("Android has no voice on this tablet. See Android voices."));
+      String why = ready ? voice() : T.s("Android has no voice on this tablet. See Android voices.");
+      if (why != null) mute(why);
+      else if (playing) feed();
     }));
     build(true);
     play(true);
@@ -270,7 +271,11 @@ final class Aloud implements Listen.Player {
       stop(null);
       return;
     }
-    if (ready && !voice()) return;
+    String why = ready ? voice() : null;
+    if (why != null) {
+      mute(why);
+      return;
+    }
     playing = true;
     over = false;
     chapter = -2;
@@ -338,21 +343,23 @@ final class Aloud implements Listen.Player {
     return p.getInt("vozRapidez", 100);
   }
 
-  /** The one of the language of the book. False: there is none. */
-  private boolean voice() {
+  /** It can not talk: why shows, with the button that leads to the voices. */
+  private void mute(String why) {
+    stop(null);
+    build(true);
+    say.setText(why);
+  }
+
+  /** The one of the language of the book. What is said when there is none; null, when there is. */
+  private String voice() {
     String code = v.language.isEmpty() ? T.code() : v.language;
     String[] tag = (code.length() == 2 ? T.tag(code) : code).split("[-_]");
     Locale to = new Locale(tag[0], tag.length > 1 && tag[1].length() == 2 ? tag[1].toUpperCase(Locale.US) : "");
-    if (speech.isLanguageAvailable(to) < TextToSpeech.LANG_AVAILABLE) {
-      say.setText(T.s("Android has no voice in {0}. See Android voices.", to.getDisplayLanguage(T.locale)));
-      build(true);
-      say.setText(T.s("Android has no voice in {0}. See Android voices.", to.getDisplayLanguage(T.locale)));
-      return false;
-    }
+    if (speech.isLanguageAvailable(to) < TextToSpeech.LANG_AVAILABLE) return T.s("Android has no voice in {0}. See Android voices.", to.getDisplayLanguage(T.locale));
     speech.setLanguage(to);
     speech.setPitch(1);
     speech.setSpeechRate(speed() / 100f);
-    return true;
+    return null;
   }
 
   // ---- What shows -----------------------------------------------------------------------------------------------------------------------------------------
