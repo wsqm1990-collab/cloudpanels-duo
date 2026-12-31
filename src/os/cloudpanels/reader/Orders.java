@@ -16,6 +16,38 @@ final class Orders {
     long size;
     /** From one, where the part to read of a big volume begins. Zero: all of it. */
     int page, end;
+    /** When it is in separate stretches: the first page and the last of each, and what begins there. */
+    final List<int[]> stretches = new ArrayList<>();
+    final List<String> heads = new ArrayList<>();
+    /** It was made here, from the volume itself: see Tomes. */
+    boolean exact;
+
+    /** The stretch that a page, from 1, is in. -1: none of them. */
+    int in(int n) {
+      for (int i = 0; i < stretches.size(); i++) if (n >= stretches.get(i)[0] && n <= stretches.get(i)[1]) return i;
+      return -1;
+    }
+
+    /** What a tip says, as the iPad and this tablet write it. */
+    void told(JSONObject x) {
+      tip = x.optString("text").trim();
+      chapter = x.optString("chapter").trim();
+      page = Math.max(0, x.optInt("page"));
+      end = Math.max(0, x.optInt("endPage"));
+      stretches.clear();
+      heads.clear();
+      JSONArray all = x.optJSONArray("parts");
+      for (int i = 0; all != null && i < all.length(); i++) {
+        JSONObject p = all.optJSONObject(i);
+        if (p == null || p.optInt("page") < 1 || p.optInt("endPage") < p.optInt("page")) continue;
+        stretches.add(new int[] {p.optInt("page"), p.optInt("endPage")});
+        heads.add(p.optString("chapter").trim());
+      }
+      if (stretches.isEmpty() && page > 0 && end >= page) {
+        stretches.add(new int[] {page, end});
+        heads.add(chapter);
+      }
+    }
   }
 
   static final class Order {
@@ -89,10 +121,7 @@ final class Orders {
       JSONObject x = notes.optJSONObject(i);
       int k = x == null ? -1 : x.optInt("at", -1);
       if (k < 0 || k >= n || at[k] == null) continue;
-      at[k].tip = x.optString("text").trim();
-      at[k].chapter = x.optString("chapter").trim();
-      at[k].page = Math.max(0, x.optInt("page"));
-      at[k].end = Math.max(0, x.optInt("endPage"));
+      at[k].told(x);
     }
     for (int i = 0; i <= n; i++) {
       for (int m = 0; missing != null && m < missing.length(); m++) {

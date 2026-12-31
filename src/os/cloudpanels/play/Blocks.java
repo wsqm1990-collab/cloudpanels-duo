@@ -5,7 +5,7 @@ import java.util.*;
 import os.cloudpanels.reader.ArchiveIndex;
 
 /** The bytes of a file, here or far away, by stretches. What was already asked for is not asked for again. */
-final class Blocks {
+final class Blocks implements Sack.Bytes {
   private static final int SIZE = 1 << 15, KEPT = 40;
   private final ArchiveIndex.Source from;
   private final long size;
@@ -30,12 +30,12 @@ final class Blocks {
   }
 
   /** Called by pack.c too, by this name. */
-  long size() {
+  public long size() {
     return size;
   }
 
   /** How many came, from this place on, up to n. Zero: it is over. Called by pack.c too, by this name. */
-  int read(long at, byte[] to, int n) throws IOException {
+  public int read(long at, byte[] to, int n) throws IOException {
     int got = 0;
     while (got < n && at < size && at >= 0) {
       long k = at / SIZE;

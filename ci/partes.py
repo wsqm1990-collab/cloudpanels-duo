@@ -15,6 +15,7 @@ import gestos
 import ia
 import idioma
 import jogos
+import leitor
 import leitura
 import meu
 import nuvem
@@ -60,6 +61,8 @@ if 'gestos' in quais:
     gestos.passos(mao.passo)
 if 'leitura' in quais:
     leitura.passos(mao.passo)
+if 'leitor' in quais:
+    leitor.passos(mao.passo)
 if 'ritmo' in quais:
     ritmo.passos(mao.passo)
 if 'meu' in quais:

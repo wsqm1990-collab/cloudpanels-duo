@@ -26,6 +26,12 @@ final class Reader implements Pages.Screen {
   private Kit.Slider progress;
   /** Reading out loud, when it is on. */
   Voice voice;
+  /** What is written on the pages, for who listens and for who asks who somebody is. */
+  final Script script;
+  /** Who the names in a balloon are, when he holds a finger on it. */
+  final Who who;
+  /** The screen is off and somebody is listening: nothing is drawn, and nothing may wait for a movement to end. */
+  private boolean asleep;
   volatile boolean stopped;
   boolean resuming, ready, guided, controls, interaction, displayedLast, finished;
   /** Nothing was turned here yet: a newer place from another device can be followed right away. */
@@ -35,6 +41,10 @@ final class Reader implements Pages.Screen {
   /** The page asked for that is not here yet, or -1. */
   int waiting = -1, waitPanel, waitWay;
   ArrayList<RectF> boxes = new ArrayList<>();
+  /** Reading by panel, with the balloons coming closer: which of the views of this panel it is, from 1. 0: all of it. */
+  int part;
+  /** For each panel, or for the whole page when it has none: what is lit, and then what is seen from near, one after the other. */
+  private RectF[][] views = {};
   /** The balloons of what is on the screen, and the one that is out. */
   private List<Speech> mine = new ArrayList<>();
   private int said = -1;
@@ -72,6 +82,8 @@ final class Reader implements Pages.Screen {
     book = b;
     p = a.p;
     places = a.places;
+    script = new Script(this);
+    who = new Who(this);
     guided = p.getBoolean("guided", false);
     frame = new FrameLayout(a);
     frame.setBackgroundColor(Color.BLACK);
@@ -180,9 +192,13 @@ final class Reader implements Pages.Screen {
   /** What one reaches for while reading. */
   private void tools() {
     tools.removeAllViews();
-    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
+    tool("panels", guided ? (part > 0 ? T.s("Balloons {0} of {1}", part, parts(which)) : which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
     tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("Automatic~2"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
-    if (tip != null && !tip.tip.isEmpty()) tool("assistant", T.s("Tip"), false, this::hint);
+    if (tip != null && !tip.tip.isEmpty()) {
+      int in = tip.in(page + 1);
+      int[] s = in < 0 ? null : tip.stretches.get(in);
+      tool("assistant", s == null ? T.s("Tip") : T.s("Tip: {0} of {1}", page + 2 - s[0], s[1] + 1 - s[0]), s != null, this::hint);
+    }
     tool("grid", T.s("Pages"), false, this::navigator);
     tool("reading", os.cloudpanels.cloude.T.s("Bookmark"), false, this::bookmarks);
     tool("sun", T.s("Look"), false, this::options);
@@ -209,6 +225,7 @@ final class Reader implements Pages.Screen {
 
   /** The tablet was turned. */
   void turned() {
+    who.hide();
     chrome();
     if (voice != null) voice.turned();
     sides();
@@ -246,9 +263,12 @@ final class Reader implements Pages.Screen {
     if (pages != null) pages.panels(guided, rtl());
     if (sides()) return;
     if (ready && guided && paper.leaf != null) {
-      boxes = Panels.detect(paper.leaf.pic, rtl());
-      which = boxes.isEmpty() ? -1 : 0;
+      ArrayList<RectF> all = Panels.detect(paper.leaf.pic, rtl());
+      if (!all.equals(boxes)) which = all.isEmpty() ? -1 : 0;
+      boxes = all;
     }
+    part = 0;
+    plan();
     update();
     paper.reset(false);
     hush();
@@ -259,6 +279,11 @@ final class Reader implements Pages.Screen {
 
   /** One step back that is not leaving. */
   boolean back() {
+    if (who.shown()) {
+      who.hide();
+      if (steps() == 0) paper.shut();
+      return true;
+    }
     if (voice != null) {
       voice.close();
       return true;
@@ -300,12 +325,12 @@ final class Reader implements Pages.Screen {
   private void whole(int percent) {
     if (stopped || ready) return;
     loading.setVisibility(View.VISIBLE);
-    loading.setText(T.s("Downloading the whole PDF   ·   {0}%", percent));
+    loading.setText(book.isPdf() ? T.s("Downloading the whole PDF   ·   {0}%", percent) : T.s("Downloading the whole comic   ·   {0}%", percent));
   }
 
   void wake() {
     a.handler.removeCallbacks(sleep);
-    frame.setKeepScreenOn(p.getBoolean("stay", true));
+    frame.setKeepScreenOn(p.getBoolean("stay", true) && !asleep && !Gate.isShut());
     if (frame.getKeepScreenOn()) a.handler.postDelayed(sleep, os.cloudpanels.cloude.Awake.most(a));
   }
 
@@ -367,6 +392,7 @@ final class Reader implements Pages.Screen {
 
   void stop() {
     if (stopped) return;
+    who.hide();
     if (voice != null) voice.close();
     remember();
     stopped = true;
@@ -415,13 +441,13 @@ final class Reader implements Pages.Screen {
     boolean looking = book.away() && !known() && waiting >= pages.count;
     if (Cloud.solving && book.away()) loading.setText(Links.SOLVING);
     else if (pages.sorting) loading.setText(T.s("Putting the pages in order   ·   {0} of {1}", pages.count, Math.max(pages.count, pages.about)));
-    else if (book.monitor == null || ready || !book.isPdf())
+    else if (book.monitor == null || ready || !book.isPdf() && !book.fetching)
       loading.setText(
           looking && waiting > 1
               ? T.s("Looking for page {0}   ·   {1}", waiting + 1, pages.count)
               : percent < 0
                   ? T.s("Loading…")
-                  : T.s("Page {0}   ·   {1}%", waiting + 1, percent));
+                  : book.packed() ? T.s("Unpacking page {0}   ·   {1}%", waiting + 1, percent) : T.s("Page {0}   ·   {1}%", waiting + 1, percent));
     loading.setVisibility(View.VISIBLE);
     a.handler.postDelayed(patience, 300);
   }
@@ -437,6 +463,8 @@ final class Reader implements Pages.Screen {
     if (stopped) return;
     if (n != waiting) {
       paper.invalidate(); // It may be the neighbour being pulled in.
+      if (paper.leaf != null && paper.leaf.words != null) listen(pages.at(page + span(), 1));
+      if (voice != null) voice.ahead();
       return;
     }
     Pages.Leaf leaf = pages.at(n, waitWay);
@@ -502,8 +530,9 @@ final class Reader implements Pages.Screen {
   private void arrive(int panel, Pages.Leaf leaf, boolean backwards) {
     if (stopped) return;
     boolean first = !ready;
-    int n = leaf.first;
+    int n = leaf.first, from = page + span() - 1;
     if (!first && n != page) untouched = false;
+    who.hide();
     page = n;
     ready = true;
     total = Math.max(total, page + leaf.span);
@@ -511,19 +540,18 @@ final class Reader implements Pages.Screen {
     loading.setVisibility(View.GONE);
     boxes = !guided ? new ArrayList<RectF>() : leaf.boxes != null ? leaf.boxes : Panels.detect(leaf.pic, rtl());
     which = !guided || boxes.isEmpty() || panel < 0 ? -1 : Math.min(panel, boxes.size() - 1);
+    part = 0;
+    plan();
     paper.reset(backwards);
     hush();
     gather();
     pages.settle(n);
     update();
     remember();
-    if (voice != null) voice.page();
+    if (voice != null) voice.read();
     listen(leaf);
     pace();
-    if (tip != null && !first) {
-      if (tip.page > 0 && on(tip.page - 1)) k.toast(T.s("✦ The part in the tip starts here"));
-      else if (tip.end > 0 && on(tip.end)) k.toast(T.s("✦ End of the part in the tip"));
-    }
+    if (tip != null && !first) along(from);
     if (first) {
       Meter.end(Meter.OPEN);
       a.opened(this);
@@ -535,6 +563,36 @@ final class Reader implements Pages.Screen {
     }
   }
 
+  /** A word when a part of what the tip says to read begins, and when it ends. from: the last page that was on the screen. */
+  private void along(int from) {
+    if (tip.stretches.isEmpty()) {
+      if (tip.page > 0 && on(tip.page - 1)) k.toast(T.s("✦ The part in the tip starts here"));
+      return;
+    }
+    for (int i = 0; i < tip.stretches.size(); i++) {
+      int[] s = tip.stretches.get(i);
+      // Going forward, one or two pages at a time, past the last page of it.
+      if (from + 1 >= s[0] && from + 1 <= s[1] && page + 1 > s[1] && page - from <= 2) {
+        if (i + 1 == tip.stretches.size()) k.toast(T.s("✦ End of the part in the tip"));
+        else if (!on(tip.stretches.get(i + 1)[0] - 1)) {
+          int next = tip.stretches.get(i + 1)[0];
+          banner.setText(T.s("✦ End of this part of the tip   ·   Go to page {0}", next));
+          banner.setVisibility(View.VISIBLE);
+          k.act(banner, () -> {
+            banner.setVisibility(View.GONE);
+            jump(next - 1, 0);
+          });
+          a.handler.postDelayed(() -> banner.setVisibility(View.GONE), 15000);
+        }
+        return;
+      }
+      if (on(s[0] - 1)) {
+        k.toast(i == 0 ? T.s("✦ The part in the tip starts here") : T.s("✦ The next part of the tip starts here"));
+        return;
+      }
+    }
+  }
+
   void jump(int n, int panel) {
     paper.hurry();
     if (!ready || on(n) && waiting < 0 && !guided) return;
@@ -543,7 +601,23 @@ final class Reader implements Pages.Screen {
 
   /** 0: the page slides, 1: it fades into the next, 2: it just changes. */
   private int motion() {
-    return p.contains("vira") ? p.getInt("vira", 0) : p.getBoolean("slide", true) ? 0 : 2;
+    return asleep ? 2 : p.contains("vira") ? p.getInt("vira", 0) : p.getBoolean("slide", true) ? 0 : 2;
+  }
+
+  /** To the next page, or the one before, whatever is still to be seen in this one: for who listens. */
+  void leap(int way) {
+    if (!ready || stopped || waiting >= 0) return;
+    int n = way > 0 ? page + span() : page - 1;
+    if (n < 0 || known() && n >= total) return;
+    paper.hurry();
+    ask(n, 0, way);
+  }
+
+  void asleep(boolean yes) {
+    if (asleep == yes) return;
+    if (yes) paper.hurry();
+    asleep = yes;
+    paper.invalidate();
   }
 
   /** One step: the next balloon when going balloon by balloon, the next panel, or the next page. */
@@ -573,15 +647,18 @@ final class Reader implements Pages.Screen {
       }
       return;
     }
+    if (guided && closer(delta)) return;
     if (guided && !boxes.isEmpty()) {
       if (delta > 0 && which >= 0) {
         which++;
+        part = 0;
         if (which == boxes.size()) which = -1;
         moved();
         return;
       }
       if (delta < 0 && (which > 0 || which == -1)) {
         which = which < 0 ? boxes.size() - 1 : which - 1;
+        part = parts(which);
         moved();
         return;
       }
@@ -599,10 +676,88 @@ final class Reader implements Pages.Screen {
     ask(next, delta < 0 ? -1 : 0, delta);
   }
 
+  // ---- Balloons that come closer by themselves -------------------------------------------------
+
+  /** How tall a capital letter should be on the screen, reading by panel. 0: the balloons stay where they are. */
+  private float letters() {
+    int n = guided && steps() == 0 ? p.getInt("perto", 0) : 0;
+    return n <= 0 ? 0 : new float[] {12.5f, 15, 18}[Math.min(n, 3) - 1] * k.density;
+  }
+
+  /** What is to be seen from near in this page, once its balloons were found. Until then, only its panels. */
+  private void plan() {
+    views = new RectF[Math.max(1, boxes.size())][];
+    for (int i = 0; i < views.length; i++) views[i] = new RectF[] {boxes.isEmpty() ? WHOLE : boxes.get(i)};
+    Pages.Leaf leaf = paper.leaf;
+    float target = letters();
+    if (target > 0 && leaf != null && leaf.words != null && !leaf.words.isEmpty() && paper.getWidth() > 0 && paper.getHeight() > 0) {
+      List<double[]> panels = new ArrayList<>();
+      for (RectF[] v : views) panels.add(sides(v[0]));
+      List<Closer.Said> all = new ArrayList<>();
+      for (Speech s : leaf.words) all.add(new Closer.Said(sides(s.at), sides(s.text), s.letter));
+      Plate[] full = leaf.plates;
+      double wide = full != null && full.length == 1 ? full[0].w : leaf.pic.getWidth();
+      List<List<RectF>> now = new ArrayList<>();
+      for (Closer.Step s : Closer.steps(panels, all, leaf.pic.getWidth(), leaf.pic.getHeight(), paper.getWidth(), paper.getHeight(), target, wide * 3.2, rtl(), true)) {
+        if (s.part == 0) now.add(new ArrayList<RectF>());
+        now.get(s.panel).add(new RectF((float) s.view[0], (float) s.view[1], (float) s.view[2], (float) s.view[3]));
+      }
+      for (int i = 0; i < views.length; i++) views[i] = now.get(i).toArray(new RectF[0]);
+    }
+    part = Math.min(part, parts(which));
+  }
+
+  private static double[] sides(RectF r) {
+    return new double[] {r.left, r.top, r.right, r.bottom};
+  }
+
+  private RectF[] views(int panel) {
+    int i = boxes.isEmpty() ? 0 : panel;
+    return i >= 0 && i < views.length ? views[i] : null;
+  }
+
+  /** How many views from near this panel has. */
+  private int parts(int panel) {
+    RectF[] v = guided ? views(panel) : null;
+    return v == null ? 0 : v.length - 1;
+  }
+
+  /** What fills the screen now, reading by panel. Null: the whole page. */
+  private RectF focus() {
+    RectF[] v = guided ? views(which) : null;
+    return v == null || part >= v.length || which < 0 && part == 0 ? null : v[part];
+  }
+
+  /** The panel on the screen: all the rest is covered. Null: nothing is. */
+  private RectF lit() {
+    RectF[] v = guided && which >= 0 ? views(which) : null;
+    return v == null ? null : v[0];
+  }
+
+  /** The next view from near of the same panel, or the one before. False: it is time to go to another. */
+  private boolean closer(int delta) {
+    Pages.Leaf leaf = paper.leaf;
+    if (delta > 0 && letters() > 0 && leaf != null && leaf.words == null && !pending && (which >= 0 || boxes.isEmpty())) {
+      wait(leaf); // Nobody looked at this page yet: a moment, so that none is skipped.
+      return true;
+    }
+    int n = part + delta;
+    if (n < 0 || n > parts(which) || n == part) return false;
+    part = n;
+    moved(true);
+    return true;
+  }
+
   /** To another panel of the same page. */
   private void moved() {
+    moved(false);
+  }
+
+  /** within: it is still the same panel. */
+  private void moved(boolean within) {
+    who.hide();
     hush();
-    paper.travel();
+    paper.travel(within);
     gather();
     remember();
     update();
@@ -619,9 +774,9 @@ final class Reader implements Pages.Screen {
 
   /** Finds the balloons of a page that is here, and then those of the page after it. */
   private void listen(Pages.Leaf leaf) {
-    if (steps() == 0 || leaf == null || leaf.words != null || leaf.looking || stopped) return;
+    if (steps() == 0 && letters() == 0 || leaf == null || leaf.words != null || leaf.looking || stopped) return;
     leaf.looking = true;
-    boolean rtl = rtl();
+    boolean rtl = rtl(), cuts = steps() != 0;
     eyes.execute(
         () -> {
           android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
@@ -633,7 +788,7 @@ final class Reader implements Pages.Screen {
           }
           leaf.words = l;
           a.main(() -> heard(leaf));
-          for (Speech s : l) {
+          if (cuts) for (Speech s : l) {
             if (stopped) return;
             try {
               s.cut = Balloon.of(leaf.pic, s);
@@ -647,10 +802,18 @@ final class Reader implements Pages.Screen {
   private void heard(Pages.Leaf leaf) {
     if (stopped || paper.leaf != leaf) return;
     gather();
+    RectF before = focus();
+    plan();
     boolean asked = pending;
     hush();
     if (asked) step(1);
-    else pace();
+    else {
+      // The panel may have grown a little, to take in a balloon that breaks out of it.
+      RectF now = focus();
+      if (before != null && now != null && !before.equals(now)) paper.again();
+      update();
+      pace();
+    }
     listen(pages.at(page + span(), 1));
   }
 
@@ -662,6 +825,16 @@ final class Reader implements Pages.Screen {
     for (Speech s : paper.leaf.words) if (in == null || in.contains(s.text.centerX(), s.text.centerY())) mine.add(s);
   }
 
+  /** The next step was asked for before the balloons of the page were found. */
+  private void wait(Pages.Leaf leaf) {
+    pending = true;
+    listen(leaf);
+    loading.setOnClickListener(null);
+    loading.setClickable(false);
+    loading.setText(T.s("Looking for the balloons…"));
+    loading.setVisibility(View.VISIBLE);
+  }
+
   /** One more balloon, or one less. False: nothing is left to say here, it is time to turn. */
   private boolean talk(int delta) {
     Pages.Leaf leaf = paper.leaf;
@@ -671,12 +844,7 @@ final class Reader implements Pages.Screen {
         hush();
         return false;
       }
-      pending = true;
-      listen(leaf);
-      loading.setOnClickListener(null);
-      loading.setClickable(false);
-      loading.setText(T.s("Looking for the balloons…"));
-      loading.setVisibility(View.VISIBLE);
+      wait(leaf);
       return true;
     }
     int n = said + delta;
@@ -714,7 +882,14 @@ final class Reader implements Pages.Screen {
   private void hint() {
     Kit.Sheet s = k.sheet(T.s("What to read"));
     s.say(tip.tip);
-    if (tip.page > 0) {
+    if (tip.stretches.size() > 1) {
+      k.gap(s.body, 6);
+      for (int i = 0; i < tip.stretches.size(); i++) {
+        int[] x = tip.stretches.get(i);
+        String to = x[1] > x[0] ? T.s("Pages {0} to {1}", x[0], x[1]) : T.s("Page {0}", x[0]);
+        s.go(to + (tip.heads.get(i).isEmpty() ? "" : "   ·   " + tip.heads.get(i)), "reading", tip.in(page + 1) == i ? Kit.MAIN : Kit.SECOND, () -> jump(x[0] - 1, 0));
+      }
+    } else if (tip.page > 0) {
       String to = tip.end > tip.page ? T.s("Pages {0} to {1}", tip.page, tip.end) : T.s("From page {0} on", tip.page);
       s.say(to + (tip.chapter.isEmpty() ? "" : "   ·   " + tip.chapter));
       s.go(T.s("Go to page {0}", tip.page), "reading", Kit.MAIN, () -> jump(tip.page - 1, 0));
@@ -840,21 +1015,30 @@ final class Reader implements Pages.Screen {
 
   void togglePanels() {
     if (!ready) return;
-    paper.hurry();
-    guided = !guided;
-    p.edit().putBoolean("guided", guided).apply();
-    pages.panels(guided, rtl());
-    if (sides()) {
+    if (!panels(!guided)) {
       if (guided) bars(false);
       return;
     }
-    boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : new ArrayList<RectF>();
-    which = boxes.isEmpty() ? -1 : 0;
-    moved();
     if (guided) {
       bars(false);
       k.toast(boxes.isEmpty() ? T.s("No clear divisions: whole page") : T.s("{0} panels", boxes.size()));
     }
+  }
+
+  /** By panel, or not. False: the page was asked for again, and is still to come. */
+  boolean panels(boolean on) {
+    paper.hurry();
+    guided = on;
+    p.edit().putBoolean("guided", guided).apply();
+    pages.panels(guided, rtl());
+    if (sides()) return false;
+    boxes = guided ? Panels.detect(paper.leaf.pic, rtl()) : new ArrayList<RectF>();
+    which = boxes.isEmpty() ? -1 : 0;
+    part = 0;
+    plan();
+    moved();
+    listen(paper.leaf);
+    return true;
   }
 
   /** How the balloons are read. */
@@ -1011,13 +1195,13 @@ final class Reader implements Pages.Screen {
   private View small(Kit.Sheet s, int n) {
     LinearLayout card = k.pad(k.col(), 5, 5, 5, 7);
     card.setGravity(Gravity.CENTER_HORIZONTAL);
-    boolean here = on(n);
-    card.setBackground(Ink.touch(k.density, here ? 0x2ac5ef62 : Ink.DEEP, 9, here ? Ink.LIME : Ink.LINE));
+    boolean here = on(n), told = tip != null && tip.in(n + 1) >= 0;
+    card.setBackground(Ink.touch(k.density, here ? 0x2ac5ef62 : Ink.DEEP, 9, here ? Ink.LIME : told ? 0x99c5ef62 : Ink.LINE));
     ImageView im = new ImageView(a);
     im.setScaleType(ImageView.ScaleType.FIT_CENTER);
     k.add(card, im, -1, 122);
     k.gap(card, 5);
-    k.add(card, k.strong("" + (n + 1), 12.5f, here ? Ink.LIME : Ink.MUTED), -2, -2);
+    k.add(card, k.strong((told ? "✦ " : "") + (n + 1), 12.5f, here || told ? Ink.LIME : Ink.MUTED), -2, -2);
     card.setContentDescription(T.s("Page {0}", n + 1));
     k.act(card, () -> {
       s.close();
@@ -1201,6 +1385,8 @@ final class Reader implements Pages.Screen {
     private long twoAt;
     private final float[] twoXY = new float[4], twoView = new float[3];
     private float[] viewFrom, viewTo;
+    /** While it goes from one place of a panel to another, the other panels stay covered. */
+    private boolean covered;
     private Runnable after;
 
     // To where the page goes, for who makes it sharp: in points a second.
@@ -1222,6 +1408,8 @@ final class Reader implements Pages.Screen {
     private long popped;
     private boolean leaving;
     private float bk, bx, by;
+    /** What a balloon that comes out leaves free, for the names in it. */
+    private float above, below;
     /** The part of the page that counts: all of it, or without its margins. */
     private RectF cut = new RectF(0, 0, 1, 1);
 
@@ -1239,8 +1427,17 @@ final class Reader implements Pages.Screen {
                 }
 
                 public void onLongPress(MotionEvent e) {
-                  if (stopped || multi || moved || caught || !ready) return;
-                  if (pop(e.getX(), e.getY())) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                  if (stopped || multi || moved || caught || !ready || leaf == null || after != null) return;
+                  boolean asks = Who.on(p), up = e.getY() > getHeight() * .5f;
+                  // The names go where the finger is not, and the balloon leaves them their place.
+                  above = asks && up ? dp(Who.ROOM) : 0;
+                  below = asks && !up ? dp(Who.ROOM) : 0;
+                  boolean out = pop(e.getX(), e.getY());
+                  above = below = 0;
+                  float px = (e.getX() - cx) / (leaf.pic.getWidth() * z) + .5f, py = (e.getY() - cy) / (leaf.pic.getHeight() * z) + .5f;
+                  asks &= px > 0 && py > 0 && px < 1 && py < 1;
+                  if (asks) who.hold(px, py, up);
+                  if (out || asks) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 }
 
                 public boolean onSingleTapUp(MotionEvent e) {
@@ -1285,15 +1482,16 @@ final class Reader implements Pages.Screen {
 
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
       hurry();
+      plan();
       reset(false);
     }
 
-    /** Where a page goes when it first shows: how near, and the middle of it. */
-    private float[] place(Bitmap pic, int panel, boolean back) {
+    /** Where a page goes when it first shows: how near, and the middle of it. in: the part of it that fills the screen; null, all of it. */
+    private float[] place(Bitmap pic, RectF in, boolean back) {
       int w = getWidth(), h = getHeight();
       float pw = pic.getWidth(), ph = pic.getHeight(), z = Math.min(w / pw, h / ph), cx = w / 2f, cy = h / 2f;
-      if (guided && panel >= 0 && panel < boxes.size()) {
-        RectF r = boxes.get(panel);
+      if (guided && in != null) {
+        RectF r = in;
         z = Math.min(w / (pw * r.width()), h / (ph * r.height()));
         cx += (.5f - r.centerX()) * pw * z;
         cy += (.5f - r.centerY()) * ph * z;
@@ -1320,7 +1518,7 @@ final class Reader implements Pages.Screen {
       stay();
       balloon = null;
       cut = cut(leaf.pic);
-      float[] v = place(leaf.pic, which, back);
+      float[] v = place(leaf.pic, focus(), back);
       z = base = v[0];
       cx = v[1];
       cy = v[2];
@@ -1388,8 +1586,18 @@ final class Reader implements Pages.Screen {
       go(at((int) (90 + 110 * Math.abs(slideTo - slideFrom) / whole)), then);
     }
 
+    /** The same panel, whose place changed a little. Not while he is moving it. */
+    void again() {
+      if (after == null && !pinching && !rolling && slide == 0 && z <= base * 1.001f) travel(true);
+    }
+
     /** From the panel on the screen to the one wanted now. */
     void travel() {
+      travel(false);
+    }
+
+    /** within: it stays inside of the same panel, and the others stay covered. */
+    void travel(boolean within) {
       hurry();
       if (leaf == null) return;
       if (motion() == 2 || getWidth() == 0) {
@@ -1398,7 +1606,8 @@ final class Reader implements Pages.Screen {
       }
       slide = 0;
       balloon = null;
-      float[] to = place(leaf.pic, which, false);
+      float[] to = place(leaf.pic, focus(), false);
+      covered = within;
       viewFrom = new float[] {z, cx, cy};
       viewTo = to;
       base = to[0];
@@ -1448,7 +1657,7 @@ final class Reader implements Pages.Screen {
     private void size(float next, float x, float y) {
       next = Math.min(most(), Math.max(base, next));
       if (next <= base * 1.0001f && guided) {
-        view(place(leaf.pic, which, false));
+        view(place(leaf.pic, focus(), false));
         return;
       }
       cx = x + (cx - x) * next / z;
@@ -1520,7 +1729,8 @@ final class Reader implements Pages.Screen {
       float w = leaf.pic.getWidth() * z, h = leaf.pic.getHeight() * z;
       float bw = b.at.width() * w, bh = b.at.height() * h, letter = b.letter * h;
       // Until its letters read well, within the screen.
-      float k = Math.min(Math.min(getWidth() * .94f / bw, getHeight() * .8f / bh), Math.max(1.5f, dp(21) / Math.max(2, letter)));
+      float room = getHeight() - above - below;
+      float k = Math.min(Math.min(getWidth() * .94f / bw, room * (room < getHeight() ? .92f : .8f) / bh), Math.max(1.5f, dp(21) / Math.max(2, letter)));
       if (k < 1.12f && !always) return false;
       k = Math.max(k, 1.04f);
       Rect part = new Rect((int) (b.at.left * leaf.pic.getWidth()), (int) (b.at.top * leaf.pic.getHeight()), (int) Math.ceil(b.at.right * leaf.pic.getWidth()), (int) Math.ceil(b.at.bottom * leaf.pic.getHeight()));
@@ -1531,9 +1741,9 @@ final class Reader implements Pages.Screen {
       // It opens where it is, as far as it fits.
       float hw = bw * k / 2, hh = bh * k / 2, m = dp(10);
       bx = Math.max(hw + m, Math.min(getWidth() - hw - m, cx - w / 2 + b.at.centerX() * w));
-      by = Math.max(hh + m, Math.min(getHeight() - hh - m, cy - h / 2 + b.at.centerY() * h));
+      by = Math.max(above + hh + m, Math.min(getHeight() - below - hh - m, cy - h / 2 + b.at.centerY() * h));
       if (2 * hw + 2 * m > getWidth()) bx = getWidth() / 2f;
-      if (2 * hh + 2 * m > getHeight()) by = getHeight() / 2f;
+      if (2 * hh + 2 * m > room) by = above + room / 2;
       popped = SystemClock.uptimeMillis();
       leaving = false;
       invalidate();
@@ -1616,8 +1826,8 @@ final class Reader implements Pages.Screen {
         c.translate(upright ? 0 : Math.round(slide), upright ? Math.round(slide) : 0);
         c.clipRect(0, 0, wide, high);
         float x0 = 0, y0 = 0, x1 = wide, y1 = high;
-        if (guided && which >= 0 && which < boxes.size() && z <= base * 1.001f && viewTo == null) {
-          RectF box = boxes.get(which);
+        RectF box = lit();
+        if (box != null && (viewTo == null ? z <= base * 1.001f : covered)) {
           if (p.getBoolean("dim", false)) {
             ink.setAlpha(58);
             c.drawBitmap(leaf.pic, null, pageRect, ink);
@@ -1635,7 +1845,7 @@ final class Reader implements Pages.Screen {
         c.restore();
       }
       if (fade && other != null && !other.pic.isRecycled()) {
-        float[] v = place(other.pic, -1, false);
+        float[] v = place(other.pic, null, false);
         float sw = other.pic.getWidth() * v[0] / 2, sh = other.pic.getHeight() * v[0] / 2;
         sideRect.set(v[1] - sw, v[2] - sh, v[1] + sw, v[2] + sh);
         // The one leaving goes away too, where the new one does not cover it.
@@ -1648,7 +1858,7 @@ final class Reader implements Pages.Screen {
         int way = (slide < 0 ? 1 : -1) * (!upright && rtl() ? -1 : 1);
         Pages.Leaf side = other != null ? other : beside(way);
         if (side != null && !side.pic.isRecycled()) {
-          float[] v = place(side.pic, -1, way < 0);
+          float[] v = place(side.pic, null, way < 0);
           float sw = side.pic.getWidth() * v[0] / 2, sh = side.pic.getHeight() * v[0] / 2;
           float x = upright ? 0 : slide + (slide < 0 ? wide : -wide), y = !upright ? 0 : slide + (slide < 0 ? high : -high);
           sideRect.set(x + v[1] - sw, y + v[2] - sh, x + v[1] + sw, y + v[2] + sh);
@@ -1724,6 +1934,10 @@ final class Reader implements Pages.Screen {
         // With a balloon out, any touch only puts it back; unless one goes from balloon to balloon.
         touched = balloon != null && steps() == 0;
         if (touched) shut();
+        if (who.shown()) {
+          who.hide();
+          touched = true;
+        }
         two = false;
         caught = rolling;
         hurry();

@@ -99,6 +99,8 @@ jobs:
             so: 'gestos,caneta,capas'
           - parte: leitura
             so: 'leitura,ritmo'
+          - parte: leitor
+            so: 'leitor'
           - parte: tranca
             so: 'tranca'
           - parte: idioma

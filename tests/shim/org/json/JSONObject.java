@@ -33,7 +33,11 @@ public class JSONObject {
   public int getInt(String k) throws JSONException { Object o=need(k); if(o instanceof Number) return ((Number)o).intValue(); throw new JSONException(k); }
   public boolean getBoolean(String k) throws JSONException { Object o=need(k); if(o instanceof Boolean) return (Boolean)o; throw new JSONException(k); }
   public String toString(){ StringBuilder b=new StringBuilder(); w(b,this); return b.toString(); }
-  static final Object NULL=new Object(){ public String toString(){ return "null"; } };
+  public Object opt(String k){ return m.get(k); }
+  public Object get(String k) throws JSONException { return need(k); }
+  public boolean optBoolean(String k,boolean d){ Object o=m.get(k); return o instanceof Boolean?(Boolean)o:d; }
+  public double optDouble(String k,double d){ Object o=m.get(k); return o instanceof Number?((Number)o).doubleValue():d; }
+  public static final Object NULL=new Object(){ public String toString(){ return "null"; } };
   static void w(StringBuilder b,Object o){
     if(o instanceof JSONObject){ b.append('{'); boolean f=true; for(Map.Entry<String,Object> e:((JSONObject)o).m.entrySet()){ if(!f)b.append(','); f=false; q(b,e.getKey()); b.append(':'); w(b,e.getValue()); } b.append('}'); }
     else if(o instanceof JSONArray){ b.append('['); boolean f=true; for(Object x:((JSONArray)o).l){ if(!f)b.append(','); f=false; w(b,x);} b.append(']'); }

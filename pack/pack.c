@@ -403,7 +403,7 @@ int pack_out(pack_source *s, pack_where where, pack_going going, void *of) {
   k.hold = malloc(HOLD);
   if (!k.hold) k.why = PACK_MEMORY;
   for (i = 0; !k.why && !enough && (r = next(&o, &e)) > 0; i++) {
-    const char *to = where(of, i, &enough);
+    const char *to = where(of, i, archive_entry_size_is_set(e) ? archive_entry_size(e) : -1, &enough);
     int64_t at = 0;
     if (!to) continue;
     begin(&k, to);

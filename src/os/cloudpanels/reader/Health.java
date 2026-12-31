@@ -38,7 +38,7 @@ public final class Health {
       n++;
     }
     out.add(new String[] {T.s("Saved comics"), n == 0 ? T.s("none") : n + "   ·   " + Links.size(saved)});
-    out.add(new String[] {T.s("Kept for fast opening"), Links.size(new Stash(c).size())});
+    out.add(new String[] {T.s("Kept for fast opening"), Links.size(new Stash(c).size() + Bale.size(c) + Tomes.size(c))});
     String speed = Meter.speed();
     if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});
     for (String[] l : Meter.lines()) out.add(new String[] {l[0], T.s("{0}   ·   up to {1}", l[1], l[2])});
@@ -434,6 +434,11 @@ public final class Health {
   /** What came from MEGA and can come again. */
   public static void clean(Context c) {
     new Stash(c).clear();
+    Bale.clear(c);
+    if (!Tomes.going()) {
+      Tomes.clear(new File(c.getCacheDir(), "volumes"));
+      Book.over(c);
+    }
     File[] all = c.getCacheDir().listFiles((d, n) -> n.startsWith("duo-pdf-"));
     if (all != null) for (File f : all) f.delete();
   }

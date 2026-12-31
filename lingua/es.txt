@@ -1031,6 +1031,7 @@ Ask to open	Pedir que se abra
 Open without the code	Abrir sin el código
 To protect what is yours, the tablet waits 24 hours and then opens by itself. Nothing is deleted. If you remember it before that, just open it, and the request is canceled.	Para proteger lo tuyo, la tableta espera 24 horas y después se abre sola. No se borra nada. Si lo recuerdas antes, basta con entrar, y el pedido se cancela.
 The request has been made. The tablet opens by itself {0}. Nothing is deleted. If you remember it before that, just open it.	El pedido ya está hecho. La tableta se abre sola {0}. No se borra nada. Si lo recuerdas antes, basta con entrar.
+Reading aloud	Lectura en voz alta
 
 # cloude/Practice
 Make three strokes with the pen	Haz tres rayas con el lápiz
@@ -1793,6 +1794,15 @@ Main folder	Carpeta principal
 . You can move the whole folder.	. Se puede mover la carpeta entera.
 \nand\s	\ny\s
 Could not open.	No se pudo abrir.
+Make the detailed tip again	Hacer otra vez el consejo detallado
+Detailed tip, with the exact pages	Consejo detallado, con las páginas exactas
+Another volume is being read now. Wait for it to finish.	Ahora se está leyendo otro volumen. Espera a que termine.
+This uses the AI key of the assistant. Save yours first.	Esto usa la clave de la IA del asistente. Guarda la tuya primero.
+Detailed tip	Consejo detallado
+This volume was already read. Now only the tip is written again, for this collection.	Este volumen ya se leyó. Ahora solo se vuelve a escribir el consejo, para esta colección.
+The volume is read whole, page by page, only once{0}, and the assistant finds on which page each issue begins. Then the tip tells the exact pages to read.\n\nIt takes some minutes, more for a large omnibus, and you can go on using the tablet. It uses the credit of your AI key: from some cents to about half a dollar, in an omnibus of a thousand pages.	El volumen se lee entero, página por página, una sola vez{0}, y el asistente encuentra en qué página empieza cada número. Después el consejo dice las páginas exactas que hay que leer.\n\nTarda unos minutos, más en un omnibus grande, y puedes seguir usando la tableta. Usa el crédito de tu clave de la IA: desde unos centavos hasta cerca de medio dólar, en un omnibus de mil páginas.
+\s(it comes from MEGA: {0})	\s(viene de MEGA: {0})
+\n\nThe tablet is not on Wi-Fi now: it would come through the mobile internet.	\n\nLa tableta no está en el wifi ahora: vendría por los datos móviles.
 
 # reader/Health
 App memory	Memoria de la app
@@ -1878,6 +1888,15 @@ Screen on	Pantalla encendida
 Lighter pages	Páginas más ligeras
 Less memory, faster turns.	Menos memoria, pasadas más rápidas.
 Light pages	Páginas ligeras
+Large	Grande
+Extra large	Muy grande
+The readable balloons were turned off: only one of the two at a time.	Los globos legibles se desactivaron: solo uno de los dos a la vez.
+Readable balloons	Globos legibles
+Reading by panel. When the letters would be small on this screen, the panel shows whole first; then its balloons come closer by themselves, in reading order. Nothing is skipped.	En la lectura por viñeta. Cuando las letras quedarían pequeñas en esta pantalla, primero aparece la viñeta entera; después sus globos se acercan solos, en el orden de lectura. No se salta nada.
+Who is this?	¿Quién es?
+Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic.	Mantén el dedo en un globo para ver quiénes son los nombres que hay en él. El asistente lo cuenta sin destripar lo que pasa en el cómic.
+Reading by panel was turned on too: it is there that the balloons come closer.	También se activó la lectura por viñeta: es ahí donde los globos se acercan.
+Balloon by balloon was turned off: only one of the two at a time.	El globo a globo se desactivó: solo uno de los dos a la vez.
 
 # reader/Library
 {0} / Saved from MEGA	{0} / Guardados de MEGA
@@ -1897,7 +1916,6 @@ Paste a MEGA link	Pegar un enlace de MEGA
 MEGA link in a TXT file	Enlace de MEGA en un archivo TXT
 Folder on the tablet or card	Carpeta de la tableta o de la tarjeta
 Choose a file	Elegir un archivo
-Formats: CBZ, CBR, CBT, PDF, ZIP, RAR, TAR and images.	Formatos: CBZ, CBR, CBT, PDF, ZIP, RAR, TAR e imágenes.
 The camera did not open. Use a link or a TXT.	La cámara no se abrió. Usa un enlace o un TXT.
 The QR code does not hold the full link. Include the key of the folder or of the comic.	El código QR no contiene el enlace completo. Incluye la clave de la carpeta o del cómic.
 Could not open it	No se pudo abrir
@@ -1975,6 +1993,7 @@ In the queue   ·   {0}	En la cola   ·   {0}
 Stop saving {0}	Dejar de guardar {0}
 And {0} more in the queue.	Y {0} más en la cola.
 Save only over Wi-Fi	Guardar solo por Wi-Fi
+Formats: CBZ, CBR, CB7, CBT, PDF, ZIP, RAR, TAR and images.	Formatos: CBZ, CBR, CB7, CBT, PDF, ZIP, RAR, TAR e imágenes.
 
 # reader/Meter
 Home screen	Pantalla de inicio
@@ -2235,6 +2254,12 @@ A note, if you like	Una nota, si quieres
 Page bookmarked	Página marcada
 Save bookmark	Guardar marcador
 Comic page~2	Página del cómic
+Balloons {0} of {1}	Globos {0} de {1}
+Tip: {0} of {1}	Consejo: {0} de {1}
+Downloading the whole comic   ·   {0}%	Descargando el cómic entero   ·   {0}%
+Unpacking page {0}   ·   {1}%	Abriendo la página {0}   ·   {1}%
+✦ End of this part of the tip   ·   Go to page {0}	✦ Fin de esta parte del consejo   ·   Ir a la página {0}
+✦ The next part of the tip starts here	✦ La siguiente parte del consejo empieza aquí
 
 # reader/Saver
 Saving comics	Guardando cómics
@@ -2267,6 +2292,20 @@ The tablet could not save the sign-in safely.	La tableta no pudo guardar la entr
 No internet at the moment.	Sin internet en este momento.
 The account did not answer now.	La cuenta no respondió ahora.
 
+# reader/Tomes
+Stopping…	Parando…
+The tip of {0} now has the exact pages.	El consejo de {0} ya tiene las páginas exactas.
+Stopped. What was already looked at is kept for the next time.	Se detuvo. Lo que ya se miró queda guardado para la próxima vez.
+This file has only one page.	Este archivo tiene una sola página.
+This file has too many pages to be looked through.	Este archivo tiene demasiadas páginas para leerlo así.
+Writing the tip…	Escribiendo el consejo…
+Bringing the volume to the tablet: {0}%	Trayendo el volumen a la tableta: {0}%
+Finding the pages: {0}	Buscando las páginas: {0}
+Finding where each issue begins: pages {0} to {1}	Buscando dónde empieza cada número: páginas {0} a {1}
+Reading which issue each one is: {0} of {1}	Leyendo qué número es cada uno: {0} de {1}
+Reading the volume: page {0} of {1}	Leyendo el volumen: página {0} de {1}
+Detailed tips	Consejos detallados
+
 # reader/Trouble
 The email or the password is not right. Watch out for capital letters and spaces, and try again.	El correo o la contraseña no coinciden. Cuidado con las mayúsculas y los espacios, e inténtalo de nuevo.
 Your account uses two-factor authentication. Wait for the code in your authenticator app to change and type the new one right away: that way it lasts longer.	Tu cuenta usa verificación en dos pasos. Espera a que el código cambie en tu app de verificación y escribe el nuevo enseguida: así vale por más tiempo.
@@ -2281,7 +2320,6 @@ This CBR was packed in a way (solid) that does not allow opening one page at a t
 This CBR has a password, and CloudPanels does not open files with a password.	Este CBR tiene contraseña, y CloudPanels no abre archivos con contraseña.
 This CBR is only one part of a file split into several.	Este CBR es solo una parte de un archivo dividido en varios.
 This CBR was made with a RAR newer than the tablet knows. As a CBZ it opens.	Este CBR se hizo con un RAR más nuevo de lo que conoce la tableta. En CBZ se abre.
-This file is a CB7 (7-Zip), which the tablet does not open. Use CBZ or CBR.	Este archivo es un CB7 (7-Zip), que la tableta no abre. Usa CBZ o CBR.
 This page is too large for the memory of the tablet.	Esta página es demasiado grande para la memoria de la tableta.
 There is not enough room on the tablet to open this PDF. Free some space and try again.	Falta espacio en la tableta para abrir este PDF. Libera espacio e inténtalo de nuevo.
 The file is no longer in its place. Check that the memory card is in.	El archivo ya no está en su lugar. Revisa si la tarjeta de memoria está puesta.
@@ -2298,6 +2336,11 @@ MEGA asked for a check, and it did not finish. Try again.	MEGA pidió una verifi
 MEGA did not answer as it should ({0}). Try again.	MEGA no respondió como debía ({0}). Inténtalo de nuevo.
 The file seems damaged, or it is not a comic.	El archivo parece dañado, o no es un cómic.
 Could not open it. Check the file and the connection.	No se pudo abrir. Revisa el archivo y la conexión.
+This comic has a password, and CloudPanels does not open files with a password.	Este cómic tiene contraseña, y CloudPanels no abre archivos con contraseña.
+This comic was packed in a way that the tablet does not know. As a CBZ it opens.	Este cómic se comprimió de una forma que la tableta no conoce. En CBZ sí se abre.
+The tablet has too little memory for the way this comic was packed. As a CBZ it opens.	La tableta tiene poca memoria para la forma en que se comprimió este cómic. En CBZ sí se abre.
+There is not enough room on the tablet to open this comic. Free some space and try again.	No hay espacio en la tableta para abrir este cómic. Libera un poco e inténtalo de nuevo.
+This comic is only one part of a file split into several.	Este cómic es solo una parte de un archivo dividido en varios.
 
 # reader/Updater
 Could not check now. Try again in a few minutes.	No se pudo buscar ahora. Inténtalo de nuevo en unos minutos.
@@ -2333,6 +2376,18 @@ This page has no dialogue.	Esta página no tiene diálogos.
 \slines	\sdiálogos
 , in {0}	, en {0}
 Android has no voice in {0}. See ⋯, Android voices.	Android no tiene voz en {0}. Mira en ⋯, Voces de Android.
+Go on with the screen off	Seguir con la pantalla apagada
+Press the power button and it goes on reading; the narrator also tells what each panel shows. The buttons are on the lock screen.	Pulsa el botón de encendido y sigue leyendo; el narrador también cuenta lo que muestra cada viñeta. Los botones están en la pantalla de bloqueo.
+Describe the scenes with the screen on	Describir las escenas con la pantalla encendida
+The narrator also tells what each panel shows while you look. It uses about a quarter more credit for each page.	El narrador también cuenta lo que muestra cada viñeta mientras miras. Usa cerca de un cuarto más de crédito en cada página.
+No connection. It goes on by itself when the internet is back.	Sin conexión. Sigue sola cuando vuelva internet.
+The reading stopped	La lectura se detuvo
+It stopped because the screen went off. If you want, from now on it goes on with the screen off, and the narrator tells what each panel shows.	Se detuvo porque la pantalla se apagó. Si quieres, a partir de ahora sigue con la pantalla apagada, y el narrador cuenta lo que muestra cada viñeta.
+No, stop with the screen	No, parar con la pantalla
+Listening with the screen off	Escuchar con la pantalla apagada
+1. Tap ▶ to listen.\n\n2. Press the power button: the screen goes off and the reading goes on, page after page.\n\n3. To pause or change the page, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	1. Toca ▶ para escuchar.\n\n2. Pulsa el botón de encendido: la pantalla se apaga y la lectura sigue, página tras página.\n\n3. Para pausar o cambiar de página, enciende la pantalla: los botones están en la pantalla de bloqueo y en la notificación. El botón de los auriculares también funciona.
+The narrator tells what each panel shows. For that, the pages that were already read are read once more, and each page uses about a quarter more of the credit on your AI key.	El narrador cuenta lo que muestra cada viñeta. Para eso, las páginas que ya se leyeron se leen una vez más, y cada página usa cerca de un cuarto más del crédito de tu clave de la IA.
+End of {0}.	Fin de {0}.
 
 # reader/Wheel
 Getting the wheel ready…	Preparando la ruleta…
@@ -2358,6 +2413,35 @@ Up next:\s	A continuación:\s
 Spin again	Girar de nuevo
 Start reading	Empezar a leer
 Wheel	Ruleta
+
+# reader/Who
+1. While reading, hold a finger on a balloon. It comes closer, and the names in it show above or below it.\n\n2. Tap a name: a card tells who or what it is, where it comes from, and what happened before this story.\n\n3. It never tells what happens in the comic you are reading. The stories that come after it only show if you ask.	1. Mientras lees, mantén el dedo en un globo. Se acerca, y los nombres que hay en él aparecen arriba o abajo.\n\n2. Toca un nombre: una tarjeta cuenta quién o qué es, de dónde viene y qué pasó antes de esta historia.\n\n3. Nunca cuenta lo que pasa en el cómic que estás leyendo. Las historias que vienen después solo aparecen si las pides.
+It uses the credit of your AI key: a few cents for each new name. What was already asked stays on the tablet, and costs nothing again.	Usa el crédito de tu clave de la IA: unos centavos de dólar por cada nombre nuevo. Lo que ya se preguntó queda en la tableta y no vuelve a costar.
+Reading the page…	Leyendo la página…
+I found no words there.	No encontré palabras ahí.
+Looking for names…	Buscando nombres…
+Could not look for the names now. {0}	No se pudieron buscar los nombres ahora. {0}
+No names in this balloon.	Ningún nombre en este globo.
+\s· speaking	\s· hablando
+Looking up {0}…	Buscando {0}…
+Origin	Origen
+The story so far	La historia hasta aquí
+Looking at the earlier stories…	Mirando las historias anteriores…
+Relation	Relación
+Source: {0}	Fuente: {0}
+Looking for the other stories…	Buscando las otras historias…
+Other stories with it	Otras historias en las que aparece
+Ask the assistant more	Preguntar más al asistente
+Could not find this out now. {0}	No se pudo averiguar ahora. {0}
+Before this one	Antes de esta
+Also appears in	También aparece en
+First appearance	Primera aparición
+Show later stories (may spoil)	Mostrar las historias posteriores (puede haber spoilers)
+After this one	Después de esta
+No later stories to show.	No hay historias posteriores que mostrar.
+Sources: {0}	Fuentes: {0}
+Not in your library	No está en tu biblioteca
+Who is {0}? I am reading {1} (page {2}).	¿Quién es {0}? Estoy leyendo {1} (página {2}).
 
 # reader/Zones
 How to read. Tap the right side to go forward, the left side to go back and the middle to see the controls.	Cómo leer. Toca el lado derecho para avanzar, el izquierdo para volver y el medio para ver los controles.

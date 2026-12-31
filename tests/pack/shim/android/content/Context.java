@@ -36,6 +36,10 @@ public class Context {
     return at("arquivos");
   }
 
+  public File[] getExternalCacheDirs() {
+    return new File[] {at("cartao/cache")};
+  }
+
   public File[] getExternalFilesDirs(String n) {
     return new File[] {at("cartao/" + n)};
   }

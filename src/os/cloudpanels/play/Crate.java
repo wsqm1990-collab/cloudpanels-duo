@@ -17,13 +17,16 @@ final class Crate {
   }
 
   // paths: the file, or all of its parts. Without them, the bytes come from far.
-  static native int list(String[] paths, Blocks far, Listed to);
+  static native int list(String[] paths, Sack.Bytes far, Listed to);
 
   /** The beginning of one of them. How many bytes came or, below zero, why they did not. */
-  static native int head(String[] paths, Blocks far, int which, byte[] to);
+  static native int head(String[] paths, Sack.Bytes far, int which, byte[] to);
 
   /** to: where each one goes; null, it stays. */
   static native int out(String[] paths, String[] to, Going going, long all);
+
+  /** The same, also from far, and each one is asked about when its turn comes. */
+  static native int each(String[] paths, Sack.Bytes far, Sack.Each to);
 
   /** Where the memory of the very large ones may live. */
   static native void room(String folder);
