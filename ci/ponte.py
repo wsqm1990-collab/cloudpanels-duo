@@ -189,7 +189,7 @@ def passos(passo):
         assert acha('Tirar a marca', exato=True), textos()[:14]
         tecla(4, 1)
         livros.barras(False)
-        segura(300, 520)
+        segura(300, 256)  # No alto da página: o capítulo acaba no meio dela.
         espera('Significado', 10, exato=True)
         foto('ponte-palavra')
         toca('Grifar de amarelo', exato=True, depois=1.5)

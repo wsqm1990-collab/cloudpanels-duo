@@ -251,7 +251,13 @@ def passos(passo):
         foto('grifos-ouvindo')
         time.sleep(7)
         foto('grifos-ouvindo-2')
+        # Com a voz ligada, os botões de volume são dela: a página não vira.
         d = estado()
+        tecla(24, .6)
+        tecla(24, 1.2)
+        foto('grifos-volume')
+        time.sleep(2)
+        assert estado() == d, f'os botões de volume viraram a página: {d} e {estado()}'
         sh('am broadcast -a duo.vigia')
         tecla(26, 2)
         assert not acesa(), 'a tela não apagou'
