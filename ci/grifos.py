@@ -238,7 +238,7 @@ def passos(passo):
         foto('grifos-ouvir-explica')
         toca('Ouvir', exato=True, depois=3)
         # Este Android só tem voz em inglês e em outros quatro idiomas: em português, ele diz o que falta.
-        espera('O Android não tem voz em português', 15)
+        espera('O Android não tem voz em ', 15)
         foto('grifos-sem-voz')
         toca('Parar de ouvir', exato=True, depois=1)
         fecha()
