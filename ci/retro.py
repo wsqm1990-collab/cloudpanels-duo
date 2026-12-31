@@ -376,7 +376,7 @@ def passos(passo):
     @passo('retro: quem já estava aqui fica sabendo, uma novidade em cada vez', 'retro')
     def _():
         fecha()
-        assert '<int name="novidade" value="200"' in sh(f'cat /data/data/{PKG}/shared_prefs/prefs.xml'), 'a novidade não ficou marcada'
+        assert '<int name="novidade" value="231"' in sh(f'cat /data/data/{PKG}/shared_prefs/prefs.xml'), 'a novidade não ficou marcada'
         prefere('prefs', novidade=160)
         abre()
         espera('Novo: um controle montado por você', 15, exato=True)
@@ -390,6 +390,12 @@ def passos(passo):
         foto('novidade-retro')
         toca('Ver os jogos', exato=True, depois=1.5)
         espera('Adicionar jogos')
+        fecha()
+        abre()
+        espera('Novo: a tradução por escrito', 15, exato=True)
+        time.sleep(1.6)
+        foto('novidade-traduzir')
+        toca('Depois', exato=True, depois=1)
         fecha()
         abre()
         time.sleep(3)
