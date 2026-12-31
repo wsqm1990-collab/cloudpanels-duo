@@ -24,8 +24,11 @@ def valor(dica):
 def passos(passo):
     @passo('caneta: sem a chave da IA, os dois jeitos, e o teclado abre', 'caneta')
     def _():
-        # No fim do mês, a quinta que vem cai noutro mês; e no fim do ano, a data vem com o ano, e sem o dia da semana. No meio é sempre igual.
-        sh(f"echo $(date +%Y%m%d) > /data/local/tmp/hoje; date -s {sh('date +%Y%m').strip()}10.100000")
+        # Uma segunda-feira no meio do mês: numa quinta, a que vem já é daqui a uma semana, e a data aparece sem o dia; e no fim do mês ela é noutro.
+        import datetime
+        d = datetime.date(*map(int, sh('date +%Y-%m').strip().split('-')), 8)
+        d += datetime.timedelta((7 - d.weekday()) % 7)
+        sh(f"echo $(date +%Y%m%d) > /data/local/tmp/hoje; date -s {d:%Y%m%d}.100000")
         agenda()
         foto('agenda-com-a-caneta')
         toca('Marcar com a caneta', exato=True, depois=1)
