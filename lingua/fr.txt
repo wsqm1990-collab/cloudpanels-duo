@@ -3079,7 +3079,6 @@ There is no shortcut: it had a button that is repeated, or that this controller 
 There is no room for the shortcut with the tablet like this.	Il n'y a pas de place pour le raccourci avec la tablette dans cette position.
 The button {0} is not on the screen in this style, and the classic control stays.	Le bouton {0} n'est pas à l'écran dans ce style : le contrôle classique reste.
 Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Maintenez un bouton et glissez sans lâcher : un autre s'enfonce avec lui. De retour au centre, seul le second remonte.
-Stays down	Reste enfoncé
 Slide up	Glisser vers le haut
 Slide left	Glisser vers la gauche
 Swap: what is above goes to the left	Inverser : celui du haut passe à gauche
@@ -3104,3 +3103,7 @@ Try it here: nothing goes to the game.	Essayez ici : rien ne va au jeu.
 Two buttons with one thumb	Deux boutons avec un pouce
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Dans Manette, Mode de toucher : avec le contrôle par glissement, maintenez un bouton et glissez vers le haut ou vers la gauche, et un autre s'enfonce avec lui. Il n'est activé que dans les jeux où vous le voulez.
 This one is of the slide control: it goes away there, in Touch mode.	Celui-ci appartient au contrôle par glissement : il s'enlève là-bas, dans Mode de toucher.
+Stays down: {0}	Reste enfoncé : {0}
+Slide up: {0}	Glisser vers le haut : {0}
+Slide left: {0}	Glisser vers la gauche : {0}
+In the game: {0}	Dans le jeu : {0}

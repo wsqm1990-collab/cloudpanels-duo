@@ -208,7 +208,7 @@ def passos(passo):
                 n = e.get('text') or ''
                 x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
                 if (len(n) == 1 or n == 'Sem função') and y < (y1 + y2) / 2 < y + 90:
-                    l[n] = ((x1 + x2) // 2, (y1 + y2) // 2)
+                    l['Sem função' if n == 'Sem função' else str(n)] = ((x1 + x2) // 2, (y1 + y2) // 2)
             return l
 
         assert ''.join(linha('Fica apertado: B')) == 'ABLRXY', linha('Fica apertado: B')
@@ -223,9 +223,9 @@ def passos(passo):
         assert acha('Deslizar para cima: B + Y', exato=True), textos()
         toca('O que ele faz?', exato=True, depois=1)
         foto('editor-nome')
-        escreve('Acelerar')
+        escreve('Turbo')
         toca('Salvar', exato=True, depois=1)
-        assert acha('Acelerar', exato=True), textos()
+        assert acha('Turbo', exato=True), textos()
         foto('editor-com-nome')
         toca_rolando('Um botão que aperta dois', exato=True)
         espera('B + Y fica na tela, perto do polegar direito')
@@ -235,7 +235,7 @@ def passos(passo):
         foto('editor-tudo')
         toca('Salvar neste jogo', exato=True, depois=4)
         o = json.loads(list(guardado().values())[0])
-        assert (o['base'], o['extra'], o['shortcut'], o['sensitivity'], o['haptics'], o['labels']['base']) == ('B', {'up': 'Y', 'left': 'R'}, ['B', 'Y'], 'high', True, 'Acelerar'), o
+        assert (o['base'], o['extra'], o['shortcut'], o['sensitivity'], o['haptics'], o['labels']['base']) == ('B', {'up': 'Y', 'left': 'R'}, ['B', 'Y'], 'high', True, 'Turbo'), o
         # A vibração de quando o polegar chega a outro botão: uma curta por entrada, e nada na volta ao centro.
         from toque import apaga, caderno
         p, q = anda('snes-pe')
@@ -255,9 +255,9 @@ def passos(passo):
         # O nome sai, o que ele escolheu de novo volta.
         no_controle()
         toca('Ajustar o deslize', exato=True, depois=1)
-        toca('Acelerar', exato=True, depois=1)
+        toca('Turbo', exato=True, depois=1)
         toca('Tirar o nome', exato=True, depois=1)
-        assert not acha('Acelerar', exato=True), textos()
+        assert not acha('Turbo', exato=True), textos()
         toca('Cancelar', exato=True, depois=.8)
         assert json.loads(list(guardado().values())[0]) == o, 'cancelar mudou o que estava guardado'
         # Clássico e de volta, sem passar pela página.

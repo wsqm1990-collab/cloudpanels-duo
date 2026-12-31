@@ -3079,7 +3079,6 @@ There is no shortcut: it had a button that is repeated, or that this controller 
 There is no room for the shortcut with the tablet like this.	Non c'è posto per la scorciatoia con il tablet in questa posizione.
 The button {0} is not on the screen in this style, and the classic control stays.	Il pulsante {0} non è sullo schermo con questo aspetto: resta il controllo classico.
 Hold a button and slide without letting go: another one goes down with it. Back in the middle, only the second one comes up.	Tieni premuto un pulsante e scorri senza lasciarlo: ne scende un altro insieme. Tornando al centro, risale solo il secondo.
-Stays down	Resta premuto
 Slide up	Scorrere verso l'alto
 Slide left	Scorrere verso sinistra
 Swap: what is above goes to the left	Inverti: quello sopra va a sinistra
@@ -3104,3 +3103,7 @@ Try it here: nothing goes to the game.	Provalo qui: nulla arriva al gioco.
 Two buttons with one thumb	Due pulsanti con un pollice
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	In Controller, Modalità di tocco: con il controllo a scorrimento, tieni premuto un pulsante e scorri verso l'alto o verso sinistra, e ne scende un altro insieme. È attivo solo nei giochi in cui lo vuoi.
 This one is of the slide control: it goes away there, in Touch mode.	Questo è del controllo a scorrimento: si toglie da lì, in Modalità di tocco.
+Stays down: {0}	Resta premuto: {0}
+Slide up: {0}	Scorrere verso l'alto: {0}
+Slide left: {0}	Scorrere verso sinistra: {0}
+In the game: {0}	Nel gioco: {0}
