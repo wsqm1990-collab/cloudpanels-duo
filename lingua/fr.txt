@@ -2254,7 +2254,6 @@ A note, if you like	Une note, si vous voulez
 Page bookmarked	Page marquée
 Save bookmark	Enregistrer le marque-page
 Comic page~2	Page de la BD
-Balloons {0} of {1}	Bulles {0} sur {1}
 Tip: {0} of {1}	Conseil : {0} sur {1}
 Downloading the whole comic   ·   {0}%	Téléchargement de toute la BD   ·   {0}%
 Unpacking page {0}   ·   {1}%	Ouverture de la page {0}   ·   {1}%

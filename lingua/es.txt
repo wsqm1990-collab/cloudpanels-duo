@@ -2254,7 +2254,6 @@ A note, if you like	Una nota, si quieres
 Page bookmarked	Página marcada
 Save bookmark	Guardar marcador
 Comic page~2	Página del cómic
-Balloons {0} of {1}	Globos {0} de {1}
 Tip: {0} of {1}	Consejo: {0} de {1}
 Downloading the whole comic   ·   {0}%	Descargando el cómic entero   ·   {0}%
 Unpacking page {0}   ·   {1}%	Abriendo la página {0}   ·   {1}%

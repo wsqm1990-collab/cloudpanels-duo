@@ -227,7 +227,7 @@ def passos(passo):
         assert volta == [p[:2] for p in passos_[::-1]][:4], f'{volta} e não {passos_[::-1][:4]}'
         barras()
         foto('legiveis-barra')
-        toca('Balões', exato=False, depois=1)
+        toca('Balões', exato=True, depois=1)
         opcao('Balões legíveis', 'Desligado')
         for _ in range(3):
             if not acha('Balões legíveis'):
@@ -350,6 +350,7 @@ def passos(passo):
     def _():
         fecha()
         prefere('independent', vozPara='en', traduz=True, guided=False)
+        prefere('tranca', jeito=1, agenda=2)
         mesa(clear=1)
         abre_hq('Farol 001')
         barras()
@@ -412,7 +413,7 @@ def passos(passo):
         espera('Deslize para abrir', 12, exato=True)
         time.sleep(.6)
         foto('ouvir-tela-de-bloqueio')
-        espera('Leitura em voz alta')
+        espera('Farol 001 (1997)')
         toca('Pausar', exato=True, depois=1.2)
         p = folha()['first']
         time.sleep(5)
@@ -481,13 +482,13 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio', 'leitor')
     def _():
-        mesa(set={'leitor': 0, 'delay': 900}, clear=1)
+        mesa(set={'leitor': 0, 'delay': 250}, clear=1)
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
         espera('meio dólar')
         espera('vem do MEGA: 377 MB')
         foto('dica-antes')
         toca('Começar', exato=True, depois=.6)
-        acha_rolando('Lendo o volume: página', 2)
+        espera('Lendo o volume: página', 90)
         foto('dica-lendo')
         tecla(4, 1)
         espera('Lendo o volume: página', 5)

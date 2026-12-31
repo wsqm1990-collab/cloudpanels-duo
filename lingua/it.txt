@@ -2254,7 +2254,6 @@ A note, if you like	Una nota, se vuoi
 Page bookmarked	Pagina segnata
 Save bookmark	Salva segnalibro
 Comic page~2	Pagina del fumetto
-Balloons {0} of {1}	Nuvolette {0} di {1}
 Tip: {0} of {1}	Consiglio: {0} di {1}
 Downloading the whole comic   ·   {0}%	Scarico tutto il fumetto   ·   {0}%
 Unpacking page {0}   ·   {1}%	Apro la pagina {0}   ·   {1}%

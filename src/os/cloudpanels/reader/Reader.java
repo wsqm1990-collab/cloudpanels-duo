@@ -192,7 +192,7 @@ final class Reader implements Pages.Screen {
   /** What one reaches for while reading. */
   private void tools() {
     tools.removeAllViews();
-    tool("panels", guided ? (part > 0 ? T.s("Balloons {0} of {1}", part, parts(which)) : which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
+    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
     tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("Automatic~2"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
     if (tip != null && !tip.tip.isEmpty()) {
       int in = tip.in(page + 1);
