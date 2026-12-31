@@ -474,6 +474,15 @@ public final class Desk extends Activity {
         lp.width = side;
         cover.requestLayout();
       }
+      // The words of the label, in every language, in what is left beside the cover.
+      float z = 10, room = getWidth() - k.dp(45) - side;
+      label.setTextSize(z);
+      while (z > 7.5f && label.getPaint().measureText(label.getText().toString()) + 2 * label.getPaddingLeft() + 1 > room) label.setTextSize(z -= .25f);
+    }
+
+    void says(String s) {
+      label.setText(s);
+      post(this::fit);
     }
   }
 
@@ -494,7 +503,7 @@ public final class Desk extends Activity {
     void fill() {
       any = !reading.getString("ultimaId", "").isEmpty();
       int at = reading.getInt("ultimaPagina", 1), of = reading.getInt("ultimaTotal", 0);
-      label.setText(any ? T.s("KEEP READING") : T.s("START HERE"));
+      says(any ? T.s("KEEP READING") : T.s("START HERE"));
       name.setText(any ? reading.getString("ultimaTitulo", T.s("Comic")) : T.s("Your comics"));
       where.setText(any ? T.s("Page {0}{1}", at, of > 0 ? T.s(" of {0}", of) : "") + (reading.getBoolean("ultimaLonge", false) ? "\n" + T.s("You stopped on the iPad") : "") : T.s("From MEGA, from the tablet or from the memory card."));
       part.set(any && of > 0 ? at / (float) of : 0);
@@ -519,7 +528,7 @@ public final class Desk extends Activity {
 
     void fill() {
       any = Latest.any(Desk.this);
-      label.setText(any ? T.s("KEEP READING") : T.s("START HERE"));
+      says(any ? T.s("KEEP READING") : T.s("START HERE"));
       name.setText(any ? Latest.title(Desk.this) : T.s("Your books"));
       int much = Latest.much(Desk.this);
       where.setText(any ? T.s("{0}% read", much) : T.s("From MEGA, from the tablet or from the memory card."));

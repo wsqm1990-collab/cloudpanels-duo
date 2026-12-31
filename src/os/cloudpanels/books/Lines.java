@@ -270,7 +270,84 @@ final class Lines {
   /** The dots that go from a name to its page, in a list of chapters. */
   private static final java.util.regex.Pattern DOTS = java.util.regex.Pattern.compile("(?:[.\u2026\u00b7_]\\s?){5,}");
 
-  private static final String CLITICS = " me te se lhe lhes nos vos o a os as lo la los las no na nas ei \u00e1s \u00e1 emos \u00e3o ia iam ";
+  // ---- The words that were cut at the end of a line ------------------------------------------------------------------------------
+
+  /** The words that this file has inside of its lines: what tells whether a hyphen is of the word, or only of the line. */
+  private final Set<String> known = new HashSet<>();
+  private String tongue = "";
+  private static final java.util.regex.Pattern WORD = java.util.regex.Pattern.compile("\\p{L}+(?:-\\p{L}+)*");
+
+  private void known() {
+    StringBuilder some = new StringBuilder();
+    boolean cut = false;
+    for (Page p : pages)
+      for (Line l : p.lines) {
+        if (some.length() < 60000) some.append(l.text).append('\n');
+        java.util.regex.Matcher m = WORD.matcher(l.text);
+        while (m.find()) if (!(cut && m.start() == 0) && !(m.end() == l.text.length() - 1 && l.text.endsWith("-")) && known.size() < 60000) known.add(m.group().toLowerCase(Locale.ROOT));
+        cut = l.text.endsWith("-");
+      }
+    Part p = new Part();
+    p.text = some.toString().toCharArray();
+    p.length = p.text.length;
+    tongue = Volume.tongue(p, "");
+  }
+
+  /** Whether the hyphen between these two is of the word itself, as in "disse-me", or only says that the line ended there. */
+  boolean kept(String x, String y) {
+    x = x.toLowerCase(Locale.ROOT);
+    y = y.toLowerCase(Locale.ROOT);
+    String last = x.substring(x.lastIndexOf('-') + 1), first = y.indexOf('-') < 0 ? y : y.substring(0, y.indexOf('-'));
+    if (known.contains(x + y) || known.contains(last + first)) return false;
+    if (known.contains(x + "-" + y) || known.contains(last + "-" + first)) return true;
+    if (tongue.equals("fr")) return first.matches("il|ils|elles?|on|je|tu|ce|ci|l\u00e0|m\u00eames?|\u00eatre|y|en|moi|toi|nous|vous|bas|dire") && !last.isEmpty();
+    if (!tongue.equals("pt")) return false;
+    if (last.matches("rec\u00e9m|al\u00e9m|aqu\u00e9m|vice")) return true;
+    switch (first) {
+      case "feira":
+      case "feiras":
+        return last.matches("(?:segunda|ter\u00e7a|quarta|quinta|sexta)s?");
+      case "o":
+      case "a":
+      case "os":
+      case "as":
+        return true;
+      case "ei":
+      case "\u00e1":
+      case "\u00e1s":
+      case "emos":
+      case "\u00e3o":
+      case "ia":
+      case "ias":
+      case "iam":
+        // "dar-te-ei": only after one of the others.
+        return last.matches("[mts]e|lhes?|[nv]os|l?[oa]s?");
+      case "lo":
+      case "la":
+      case "los":
+      case "las":
+        return last.matches(".*[\u00e1\u00ea\u00f4\u00ed\u00e9]|[nv]o|ei") || last.endsWith("i") && !last.matches("qui|asi|esti|(?:in)?tranqui|vaci|argi|pupi|mochi|vi|fi|si|mi|chinchi");
+      case "no":
+      case "na":
+      case "nas":
+        return last.matches(".*(?:am|em|\u00e3o|\u00f5e)");
+      case "nos":
+        return last.matches(".*(?:am|em|\u00e3o|\u00f5e|ou|eu|iu|sse|ava|[ai]r|ndo|\u00e1|\u00ea)|.{2,}mo");
+      case "me":
+        return last.matches(".*(?:ou|eu|iu)") || !last.matches(".*(?:u|\u00fa|or|fir|cri|gi)|no|fo|to|co|so|li|ti|qua|in|ane|le");
+      case "te":
+        return last.matches(".*(?:ou|eu|iu|sse|ava|ia|\u00e1|\u00ea|\u00f4|ste|ndo)");
+      case "se":
+        return !last.matches(".*[sn]|qua|ba|fra|te|cri|cau|pau|do|ca|fa|va|hip\u00f3te|s\u00ednte|an\u00e1li|par\u00e1fra|pr\u00f3te|parali");
+      case "lhe":
+      case "lhes":
+        return !last.matches("deta|enta|va|fo|mo|esco|aco|reco|enco|traba|espa|embru|embara");
+      case "vos":
+        return last.matches("digo|dou|dei|darei|direi|rogo|mando|ide|vou|desejo|.+(?:ai|ndo|\u00e7o)");
+      default:
+        return false;
+    }
+  }
 
   private static String escape(String s) {
     return DOTS.matcher(s).replaceAll("\u2026 ").replace("&", "&amp;").replace("<", "&lt;").replace("\ue001", "<sup>").replace("\ue002", "</sup>");
@@ -295,20 +372,23 @@ final class Lines {
     }
   }
 
-  private void join(String s) {
+  /** The line goes on with what is open. at: the name of the page that begins with it, or nothing. */
+  private void join(String s, String at) {
     int n = open.length();
     if (n > 1 && open.charAt(n - 1) == '-' && Character.isLetter(open.charAt(n - 2)) && Character.isLowerCase(s.charAt(0))) {
-      String word = s.split("[^\\p{L}]", 2)[0];
-      // "disse-me": the line ended where there was a hyphen already.
-      if (!CLITICS.contains(" " + word + " ")) open.setLength(n - 1);
-    } else if (n > 0 && !(open.charAt(n - 1) == '\u2014' || open.charAt(n - 1) == '/')) open.append(' ');
-    open.append(escape(s));
+      int from = n - 1, to = 0;
+      while (from > 0 && (Character.isLetter(open.charAt(from - 1)) || open.charAt(from - 1) == '-')) from--;
+      while (to < s.length() && (Character.isLetter(s.charAt(to)) || s.charAt(to) == '-' && to + 1 < s.length() && Character.isLetter(s.charAt(to + 1)))) to++;
+      if (!kept(open.substring(from, n - 1), s.substring(0, to))) open.setLength(n - 1);
+    } else if (n > 0 && !(open.charAt(n - 1) == '/' || open.charAt(n - 1) == '\u2014' && n > 1 && open.charAt(n - 2) != ' ')) open.append(' ');
+    open.append(at).append(escape(s));
   }
 
   /** marks: the chapters that the file says that it has. Empty: they are looked for. */
   void write(List<Mark> marks) {
     clean();
     usual();
+    known();
     boolean said = marks.size() >= 2;
     // Where a piece begins: at the chapters of the first level, or of the second one when they are too few.
     Set<Integer> cuts = new TreeSet<>();
@@ -405,8 +485,7 @@ final class Lines {
           if (first) open.append(at);
           open.append(escape(l.show));
         } else {
-          join(l.show);
-          if (first) open.append(at);
+          join(l.show, first ? at : "");
         }
         first = false;
         full = in.right - l.right < Math.max(body * 1.7f, in.even ? 0 : wide * .16f);

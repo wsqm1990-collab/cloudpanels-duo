@@ -36,7 +36,7 @@ def estante():
     """Do começo até a estante dos livros."""
     inicio()
     toca('Livros', exato=True, depois=2)
-    if acha('Os seus livros', exato=True):
+    if acha('Um lugar só para eles'):
         toca('Começar', exato=True, depois=1)
     espera('Adicionar livros', 20)
 
@@ -107,9 +107,9 @@ def passos(passo):
         adb('push', f'{PRONTOS}/{TXT}', f'{SD}/Livros/{TXT}')
         inicio()
         foto('livros-inicio')
-        assert acha('LIVROS') and acha('QUADRINHOS') and acha('Seus livros'), textos()[:20]
+        assert acha('Seus livros', exato=True) and acha('Suas HQs', exato=True), textos()[:20]
         toca('Livros', exato=True, depois=2.5)
-        espera('Os seus livros', 15)
+        espera('Um lugar só para eles', 15)
         time.sleep(1.5)
         foto('livros-aula')
         toca('Começar', exato=True, depois=1.5)
