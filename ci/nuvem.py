@@ -179,6 +179,7 @@ def passos(passo):
         lista()
         olhado()
         t = linhas_()
+        t = t[:t.index('Voltar')] if 'Voltar' in t else t  # Só a folha: a estante continua atrás dela.
         assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 2 jogos') for x in t), t
         toca('Trazer todos', depois=1)
         chega('Dupla Face', 'Castelo Antigo', 'Planetas')
