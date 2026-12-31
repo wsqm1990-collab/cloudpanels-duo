@@ -29,6 +29,8 @@ trap 'kill $SERVER $LOG 2>/dev/null || true' EXIT
 case "${SO_TELAS:-}" in
   "") python3 -u ci/roteiro.py apk test-out 2>&1 | tee test-out/saida.log ;;
   1) python3 -u ci/vistas.py apk test-out 2>&1 | tee test-out/saida.log ;;
-  macaco) python3 -u ci/macaco.py apk test-out 2 2>&1 | tee test-out/saida.log ;;
+  macaco) python3 -u ci/macaco.py apk test-out 2 estudio,caderno,texto,selecao,transforma,animado,galeria,agenda,listas,biblioteca,leitor,inicio 2>&1 | tee test-out/saida.log ;;
+  macacolivros) python3 -u ci/macaco.py apk test-out 2 estante,livro,palavra,ouvindo,pdf 2>&1 | tee test-out/saida.log ;;
+  macacojogos) python3 -u ci/macaco.py apk test-out 3 sala,jogo,menu 2>&1 | tee test-out/saida.log ;;
   *) python3 -u ci/partes.py apk test-out "$SO_TELAS" 2>&1 | tee test-out/saida.log ;;
 esac

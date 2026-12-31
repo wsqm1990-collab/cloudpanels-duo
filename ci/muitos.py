@@ -4,6 +4,8 @@ from mao import *
 from conta import sem_queda
 import livros
 from livros import barras, estante, inicio, lendo
+from ritmo import mede, rolar, tabela
+from grifos import segura
 
 AQUI, N = '/tmp/muitos', 5000
 SILABAS = 'ba be bi bo ca co da de do fa fe ga go la le li lo ma me mi mo na ne no pa pe po ra re ri ro sa se si so ta te ti to va ve vi vo za'.split()
@@ -156,3 +158,30 @@ def passos(passo):
         assert agora == onde['parou'], f'parou em {onde["parou"]}, e abriu em {agora}'
         sem_queda()
         return f'{levou:.1f} s; presa: {p}; {d}; {guardados()}; na mesma página, {agora}'
+
+    @passo('muitos: quanto trabalho dá cada quadro, na estante e no livro', 'muitos')
+    def _():
+        antes = len(tabela)
+        estante()
+        time.sleep(5)
+        mede('Livros: rolar a estante', rolar())
+        mede('Livros: rolar outra vez, com as capas prontas', rolar())
+        livros.aba('Autores')
+        time.sleep(3)
+        mede('Livros: rolar os autores', rolar())
+        livros.aba('Livros')
+        toca('Continuar lendo', depois=1)
+        lendo(60)
+        time.sleep(4)
+        foto('muitos-ritmo-livro')
+        mede('Livro: virar com um toque', lambda: [ponto(560, 600, .5) for _ in range(6)])
+        time.sleep(2)
+        mede('Livro: virar com o dedo', lambda: [(mexe((0, 240, 52, vai(520, 600, -1500, 30))), time.sleep(.6)) for _ in range(6)])
+        time.sleep(2)
+        mede('Livro: levar a página devagar', lambda: mexe((0, 1600, 52, vai(540, 600, -280, 10))), 1)
+        segura(300, 300)
+        time.sleep(1)
+        mede('Livro: puxar a ponta do que está na mão', lambda: mexe((0, 1200, 52, vai(330, 330, 40, 260))), 1)
+        foto('muitos-ritmo-mao')
+        sem_queda()
+        return ' · '.join(f"{nome}: {n['por']:.1f}, o pior {n['pior']:.1f}" for nome, n in tabela[antes:])
