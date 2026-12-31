@@ -56,7 +56,7 @@ final class Hints extends View {
     p.setTextAlign(Paint.Align.RIGHT);
     line(c, T.s("Tap this corner to mark the page"), rx - 12 * d, 24 * d, 14, Ink.TEXT);
     y = h * .56f;
-    String[] say = {T.s("Or slide the page with the finger."), T.s("Two fingers make the letters larger."), T.s("The volume buttons turn the page too."), T.s("Hold a picture to see it up close."), T.s("In the middle: letters, page, contents and light.")};
+    String[] say = {T.s("Or slide the page with the finger."), T.s("Two fingers make the letters larger."), T.s("The volume buttons turn the page too."), T.s("Hold a word to know what it means, or to highlight it."), T.s("Hold a picture to see it up close."), T.s("In the middle: letters, page, contents and light.")};
     for (String s : say) {
       text(c, s, w / 2f, y, 15, false, Ink.TEXT);
       y += 27 * d;

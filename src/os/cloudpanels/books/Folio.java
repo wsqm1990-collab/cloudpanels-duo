@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.view.*;
 import android.view.animation.DecelerateInterpolator;
+import java.util.List;
 import os.cloudpanels.cloude.Calm;
 
 /** The page on the screen. It goes with the finger, like a sheet over the next one. */
@@ -15,6 +16,11 @@ class Folio extends View {
     void tap(float x, float y);
 
     void hold(float x, float y);
+
+    /** The finger that is held goes on to here; and then it leaves. */
+    void pull(float x, float y);
+
+    void drop();
 
     /** The leaf at this side, ready to be seen. Null: it is not made yet, or there is none. */
     Bitmap side(int way);
@@ -136,6 +142,13 @@ class Folio extends View {
       shade.setBounds((int) right, 0, (int) (right + 14 * density), getHeight());
       shade.draw(c);
     }
+    if (lit != null && moving == null) {
+      ink.setColor(shine);
+      for (float[] b : lit) {
+        box.set(b[0] - 3 * density, b[1], b[2] + 3 * density, b[3]);
+        c.drawRoundRect(box, 4 * density, 4 * density, ink);
+      }
+    }
     if (marked) {
       // A ribbon, at the corner.
       float x = getWidth() - 34 * density, w = 15 * density, h = 30 * density;
@@ -152,6 +165,17 @@ class Folio extends View {
   }
 
   private final Path ribbon = new Path();
+  /** What shines over the words, while the page is still. Null: nothing. */
+  private List<float[]> lit;
+  private int shine;
+  private final RectF box = new RectF();
+
+  void light(List<float[]> boxes, int color) {
+    if (boxes == null && lit == null) return;
+    lit = boxes;
+    shine = color;
+    invalidate();
+  }
 
   // ---- The finger -----------------------------------------------------------------------------------------------------------
 
@@ -213,6 +237,7 @@ class Folio extends View {
       case MotionEvent.ACTION_CANCEL:
         removeCallbacks(long_);
         if (drag != 0) back();
+        if (held) hand.drop();
         free();
         return true;
       default:
@@ -230,6 +255,7 @@ class Folio extends View {
   }
 
   private void move(float x, float y) {
+    if (held) hand.pull(x, y);
     if (held || gone) return;
     Calm.moving();
     float dx = x - downX, dy = y - downY;
@@ -276,7 +302,8 @@ class Folio extends View {
         if (way > 0) still = was;
         hand.turn(way);
       } else back();
-    } else if (!held && !two && !gone && Math.hypot(e.getX() - downX, e.getY() - downY) < 2 * slop && e.getEventTime() - downAt < 700) hand.tap(e.getX(), e.getY());
+    } else if (held) hand.drop();
+    else if (!two && !gone && Math.hypot(e.getX() - downX, e.getY() - downY) < 2 * slop && e.getEventTime() - downAt < 700) hand.tap(e.getX(), e.getY());
     free();
   }
 

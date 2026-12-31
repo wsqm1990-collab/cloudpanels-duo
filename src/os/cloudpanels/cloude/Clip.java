@@ -10,6 +10,8 @@ public final class Clip extends View {
   public static final int HOLD = 11;
   /** A book whose page turns, and whose letters grow. */
   public static final int BOOK = 12;
+  /** A finger held on a word of a book. */
+  public static final int WORD = 13;
   private static final int LOOP = 3400;
   private final Kit k;
   private final Films films;

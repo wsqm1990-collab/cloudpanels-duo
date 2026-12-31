@@ -1,6 +1,19 @@
-**CLOUDE OS 0.24.0: um lugar para os seus livros**
+**CLOUDE OS 0.25.0: segure uma palavra**
 
-Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos, jogos e a tela de bloqueio continuam.
+Atualiza o que já está no tablet. Seus livros, suas páginas, marcas, coleções, desenhos, jogos e a tela de bloqueio continuam.
+
+- **Segure o dedo numa palavra de um livro.** Ela fica na sua mão, com duas pontas para puxar até onde você quiser, e uma barra aparece perto dela.
+- **Significado**: num livro em português, o dicionário abre na hora, sem internet e sem custo. São mais de 110 mil palavras, e ele acha a sua do jeito que ela estiver na frase: de “recitando-me” ele vai a “recitar”. É o Dicionário Aberto, de 1913, na grafia de hoje: muito bom para palavras antigas e difíceis; as que nasceram depois ele não tem.
+- **O que quer dizer nesta frase**: ali mesmo, um botão pergunta ao assistente, com a sua chave da IA. Nos livros em outros idiomas, é ele quem responde.
+- **Traduzir**: a palavra ou o trecho inteiro, no idioma que você escolher.
+- **Quem é?** aparece quando o que você segura é um nome. Conta quem é só pelo que você já leu, sem entregar o que vem depois, e mostra onde o nome apareceu até ali.
+- **Grifos** em quatro cores, e **anotações** com o teclado ou com a caneta. Ficam em **Sumário → Grifos**, e dali viram um arquivo de texto, se você quiser.
+- **Procurar** no livro inteiro, sem se importar com acentos.
+- **Ouvir o livro**, em **Mais**: o tablet lê em voz alta, com a voz dele. A frase fica acesa e a página vai junto, e a leitura continua com a tela apagada. Dá para mudar a velocidade, e para ele parar sozinho depois de um tempo ou no fim do capítulo. Não usa internet e não custa nada.
+- **O que vai para a IA**: só a frase e o nome do livro; em Quem é?, os trechos que você já leu em que o nome aparece. Menos de um centavo de dólar por palavra, um ou dois por personagem. O que já foi perguntado fica no tablet e não custa de novo.
+- O app ficou uns 4 MB maior, por causa do dicionário.
+
+**Um lugar para os seus livros, desde a 0.24.0**
 
 - **Livros**, na tela inicial, ao lado dos quadrinhos e separado deles: a sua estante, com capas, busca e **Continuar lendo** só de livros.
 - **Os livros do seu MEGA aparecem sozinhos**, de qualquer pasta. Quem já entrou no MEGA pelos quadrinhos não precisa entrar de novo; quem não entrou, entra uma vez só, em **Livros → + → Do meu MEGA**. Os do cartão de memória também aparecem, e dá para receber do celular por Bluetooth. Nada no seu MEGA é mudado.
@@ -11,7 +24,6 @@ Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos,
 - **Sumário e marcas**: toque no canto de cima, à direita, para marcar a página. As notas do livro abrem por cima da página, sem sair do lugar.
 - **PDF**: o tablet tira as palavras das páginas, para as letras crescerem como num livro comum. **Página original** mostra o PDF como ele é. Os que são só fotos de páginas abrem direto assim.
 - **Livros comprados com proteção** (como os da loja do Kindle) só abrem no aparelho ou no app da loja. O tablet diz isso quando encontra um, e não tira a proteção.
-- Vêm depois, em outra atualização: grifos, anotações, busca dentro do livro, significado e tradução de uma palavra, ouvir o livro e **Quem é?** para os personagens.
 
 **A tradução é por escrito, desde a 0.23.1**
 
