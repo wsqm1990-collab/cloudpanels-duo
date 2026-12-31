@@ -201,14 +201,14 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 200;
+  private static final int NEWS = 231;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 190 ? 190 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : NEWS).apply();
     if (seen < 190) {
       Kit.Sheet s = k.sheet(T.s("New: a controller that you make"));
       k.add(s.body, new Film(this, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
@@ -217,6 +217,17 @@ public final class Desk extends Activity {
       s.say(T.s("A drawing that you made in Draw can be a button too."));
       s.say(T.s("Open a game, and in its menu tap Controller."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.show();
+      return;
+    }
+    if (seen >= 200) {
+      Kit.Sheet s = k.sheet(T.s("New: the translation in writing"));
+      k.add(s.body, new Clip(k).show(Clip.HOLD, T.s("A finger held on a balloon, and the translation in writing")), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("With a comic open, tap the middle of the screen and turn on Translate. Then hold a finger on a balloon: what it says shows in writing, in your language, with the names that are in it."));
+      s.say(T.s("Tap a name to know who it is. There is no voice: reading aloud is apart, in More."));
+      s.go(T.s("See the comics"), "library", Kit.MAIN, () -> toRead("biblioteca"));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.show();
       return;

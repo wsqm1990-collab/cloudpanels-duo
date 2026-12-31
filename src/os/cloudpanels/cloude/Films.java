@@ -63,6 +63,7 @@ final class Films {
     if (kind == 8) write(c, t);
     if (kind == 9) unlock(c, t);
     if (kind == GLIDE) glide(c, t);
+    if (kind == Clip.HOLD) hold(c, t);
     c.restore();
   }
 
@@ -591,6 +592,65 @@ final class Films {
     float dx = (float) Math.cos(turn) * gap, dy = (float) Math.sin(turn) * gap, hold = part(t, .06f, .12f) - part(t, .92f, .97f);
     touch(c, x + w / 2 - dx, y + h / 2 - dy, hold);
     touch(c, x + w / 2 + dx, y + h / 2 + dy, hold);
+  }
+
+  /** Lying down, to have room for what is written: a finger held on a balloon, and what it says comes up below, with a name. */
+  private void hold(Canvas c, float t) {
+    float x = 9, y = 12, w = 82, h = 60, down = part(t, .10f, .18f) - part(t, .42f, .5f), up = part(t, .34f, .46f) - part(t, .94f, 1);
+    boolean english = T.code().equals("en");
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    box(c, x, y, w, h, 0, 0xfffaf6ea);
+    box(c, x + 2, y + 2, w - 4, h - 4, .4f, 0xff3f79b8);
+    // Hills, a moon, and somebody who speaks.
+    p.setColor(0xfff6e7a8);
+    c.drawCircle(x + 14, y + 13, 6, p);
+    path.rewind();
+    path.moveTo(x + 2, y + 44);
+    path.quadTo(x + 26, y + 28, x + 50, y + 44);
+    path.quadTo(x + 66, y + 34, x + w - 2, y + 42);
+    path.lineTo(x + w - 2, y + h - 2);
+    path.lineTo(x + 2, y + h - 2);
+    path.close();
+    p.setColor(0xff254a75);
+    shape(c, 1);
+    box(c, x + 15, y + 34, 15, 30, 6, 0xffd2574a);
+    p.setColor(0xfff0c9a0);
+    c.drawCircle(x + 22.5f, y + 29.5f, 6.4f, p);
+    path.rewind();
+    path.moveTo(x + 15.8f, y + 29);
+    path.quadTo(x + 17, y + 20.5f, x + 24, y + 21.6f);
+    path.quadTo(x + 30, y + 22, x + 29.2f, y + 28);
+    path.quadTo(x + 24, y + 24.5f, x + 15.8f, y + 29);
+    path.close();
+    p.setColor(0xff2a1c18);
+    shape(c, 1);
+    float swell = 1 + .08f * down;
+    c.save();
+    c.scale(swell, swell, x + 54, y + 17);
+    path.rewind();
+    path.moveTo(x + 40, y + 21);
+    path.lineTo(x + 31, y + 28);
+    path.lineTo(x + 47, y + 25);
+    path.close();
+    p.setColor(0xffffffff);
+    shape(c, swell);
+    r.set(x + 35, y + 6.5f, x + 75, y + 27);
+    c.drawOval(r, p);
+    word(c, english ? "\u00a1HOLA!" : "HELLO!", x + 55, y + 19.4f, 7.4f, 0xff10161f, true);
+    c.restore();
+    if (up > 0) {
+      float top = y + h - 25.5f * up;
+      box(c, x + 4, top, w - 8, 23, 2.6f, 0xf7172230);
+      word(c, T.s("Hello!"), x + 8, top + 8, 6.4f, 0xfff3f5f8, false);
+      word(c, english ? "\u00a1HOLA!" : "HELLO!", x + 8, top + 12.6f, 3, 0xff8593a7, false);
+      box(c, x + 8, top + 14.8f, 15, 5.8f, 1.8f, LIME);
+      word(c, "Lia", x + 15.5f, top + 18.9f, 3.6f, INK, true);
+    }
+    c.restore();
+    ripple(c, x + 57, y + 17, part(t, .18f, .42f));
+    if (t < .56f) hand(c, x + 57, y + 17, down, false);
   }
 
   private static final int[] WAY = {0, 1, 4, 6, 7, 5};

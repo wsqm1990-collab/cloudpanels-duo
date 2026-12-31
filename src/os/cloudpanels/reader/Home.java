@@ -564,8 +564,9 @@ public final class Home extends Activity implements Light.Own {
     });
     one(c, "clock", T.s("Automatic pace"), null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
     one(c, "panels", T.s("Readable balloons"), T.s("Reading by panel. When the letters would be small on this screen, the panel shows whole first; then its balloons come closer by themselves, in reading order. Nothing is skipped."), NEAR, bound(p.getInt("perto", 0), 0, 3), n -> near(c, n));
+    k.setting(c, "globe", T.s("Translate balloons"), T.s("Hold a finger on a balloon to see it in your language, in writing, with the original words below."), k.flip(T.s("Translate balloons"), Who.into(p), yes -> Who.into(this, yes, () -> balloons(c))));
     k.setting(c, "search", T.s("Who is this?"), T.s("Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic."), k.flip(T.s("Who is this?"), Who.on(p), yes -> {
-      p.edit().putBoolean("quem", yes).apply();
+      p.edit().putBoolean("baloesTraduz", Who.into(p)).putBoolean("quem", yes).apply();
       if (yes) Who.welcome(this);
     }));
   }

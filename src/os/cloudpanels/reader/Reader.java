@@ -195,6 +195,7 @@ final class Reader implements Pages.Screen {
   private void tools() {
     tools.removeAllViews();
     tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
+    tool("globe", T.s("Translate"), Who.into(p), () -> Who.into(a, !Who.into(p), null));
     tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("Automatic~2"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
     if (tip != null && !tip.tip.isEmpty()) {
       int in = tip.in(page + 1);
@@ -931,10 +932,17 @@ final class Reader implements Pages.Screen {
       p.edit().putBoolean("corte", !cut).apply();
       paper.reset(false);
     });
-    big(s, row, 4, "grid", T.s("Pages"), here(), false, this::navigator);
-    big(s, row, 5, "reading", os.cloudpanels.cloude.T.s("Bookmark"), T.s("This page"), false, this::bookmarks);
-    big(s, row, 6, "sun", T.s("Look"), T.s("Brightness and background"), false, this::options);
-    big(s, row, 7, "globe", T.s("Listen and translate"), T.s("With the assistant"), false, () -> new Voice(this).open());
+    boolean into = Who.into(p), names = Who.on(p);
+    big(s, row, 4, "globe", T.s("Translate balloons"), into ? T.s("On") : T.s("Off~2"), into, () -> Who.into(a, !into, null));
+    big(s, row, 5, "search", T.s("Who is this?"), names ? T.s("On") : T.s("Off~2"), names, () -> {
+      p.edit().putBoolean("baloesTraduz", into).putBoolean("quem", !names).apply();
+      update();
+      if (!names) Who.welcome(a);
+    });
+    big(s, row, 6, "grid", T.s("Pages"), here(), false, this::navigator);
+    big(s, row, 7, "reading", os.cloudpanels.cloude.T.s("Bookmark"), T.s("This page"), false, this::bookmarks);
+    big(s, row, 8, "sun", T.s("Look"), T.s("Brightness and background"), false, this::options);
+    big(s, row, 9, "sound", T.s("Read aloud"), T.s("With the voice of the tablet"), false, () -> new Voice(this).open());
     s.show();
   }
 
@@ -1134,13 +1142,14 @@ final class Reader implements Pages.Screen {
   /** The rest of what can be done with the comic open. */
   private void more() {
     Kit.Sheet s = k.sheet(book.title);
-    s.go(T.s("Listen and translate this page"), "globe", Kit.MAIN, () -> new Voice(this).open());
+    s.go(T.s("Translate balloons"), "globe", Kit.MAIN, () -> Who.translator(a, null));
     boolean fav = a.has(book, "fav");
     s.go(fav ? T.s("Remove from favorites") : T.s("Favorite~2"), "heart", Kit.SECOND, () -> {
       a.mark(book, "fav", !fav);
       k.toast(fav ? T.s("Removed from favorites") : T.s("In your favorites"));
     });
     if (book.remote != null && !Saver.has(a, book.remote.node)) s.go(T.s("Save on the tablet to read without internet"), "tablet", Kit.SECOND, () -> a.links.save(Collections.singletonList(book)));
+    s.go(T.s("Read this page aloud"), "sound", Kit.SECOND, () -> new Voice(this).open());
     s.go(T.s("How to turn the pages"), "info", Kit.SECOND, () -> {
       bars(false);
       Zones.over(a, frame);
@@ -1443,7 +1452,7 @@ final class Reader implements Pages.Screen {
 
                 public void onLongPress(MotionEvent e) {
                   if (stopped || multi || moved || caught || !ready || leaf == null || after != null) return;
-                  boolean asks = Who.on(p), up = e.getY() > getHeight() * .5f;
+                  boolean asks = Who.asks(p), up = e.getY() > getHeight() * .5f;
                   // The names go where the finger is not, and the balloon leaves them their place.
                   above = asks && up ? dp(Who.ROOM) : 0;
                   below = asks && !up ? dp(Who.ROOM) : 0;

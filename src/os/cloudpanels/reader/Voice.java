@@ -46,8 +46,8 @@ final class Voice implements Listen.Player {
   void open() {
     if (r.voice != null) return;
     if (!Oracle.on(a)) {
-      Kit.Sheet s = k.sheet(T.s("Listen and translate"));
-      s.say(T.s("The assistant reads the balloons on the page, translates them into your language and the tablet speaks them aloud. For that it needs your AI key, the same one from CloudPanels on the iPad."));
+      Kit.Sheet s = k.sheet(T.s("Read aloud"));
+      s.say(T.s("The assistant reads the balloons on the page and the tablet speaks them aloud, in your language. For that it needs your AI key, the same one from CloudPanels on the iPad."));
       s.go(T.s("Connect the assistant"), "assistant", Kit.MAIN, () -> {
         a.leaveReader();
         a.hall.go(Hall.ASSISTANT);
