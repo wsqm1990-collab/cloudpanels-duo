@@ -138,14 +138,16 @@ final class Covers {
 
   private Bitmap keep(String id, Bitmap page) throws IOException {
     int w = 240, h = Math.max(60, Math.min(480, Math.round(240f * page.getHeight() / page.getWidth())));
-    Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+    // Android makes a photo out of 16 bits darker and greener than it was: only the one that stays in the memory is of 16.
+    Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(small);
     c.drawColor(Color.WHITE);
     c.drawBitmap(page, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     small.compress(Bitmap.CompressFormat.JPEG, 84, out);
     stash.keepCover(id, out.toByteArray());
-    return small;
+    Bitmap slim = small.copy(Bitmap.Config.RGB_565, false);
+    return slim == null ? small : slim;
   }
 
   // ---- What is on the tablet already ------------------------------------------------

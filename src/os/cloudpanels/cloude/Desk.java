@@ -10,6 +10,7 @@ import android.view.*;
 import android.widget.*;
 import java.io.File;
 import java.util.*;
+import os.cloudpanels.books.Latest;
 import os.cloudpanels.duo.lite.R;
 import os.cloudpanels.notes.Days;
 import os.cloudpanels.notes.Store;
@@ -33,6 +34,7 @@ public final class Desk extends Activity {
   private Tour tour;
   private TextView clock, date, news;
   private Read read;
+  private Shelf shelf;
   private Draw draw;
   private Write write;
   private Play play;
@@ -201,14 +203,14 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 231;
+  private static final int NEWS = 240;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : seen < 231 ? 231 : NEWS).apply();
     if (seen < 190) {
       Kit.Sheet s = k.sheet(T.s("New: a controller that you make"));
       k.add(s.body, new Film(this, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
@@ -217,6 +219,17 @@ public final class Desk extends Activity {
       s.say(T.s("A drawing that you made in Draw can be a button too."));
       s.say(T.s("Open a game, and in its menu tap Controller."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.show();
+      return;
+    }
+    if (seen >= 231) {
+      Kit.Sheet s = k.sheet(T.s("New: a place for your books"));
+      k.add(s.body, new Clip(k).show(Clip.BOOK, T.s("A finger turns the page of a book, and the letters grow")), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both."));
+      s.say(T.s("With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light."));
+      s.go(T.s("See the books"), "reading", Kit.MAIN, () -> toBooks(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.show();
       return;
@@ -306,7 +319,12 @@ public final class Desk extends Activity {
       k.gap(all, 22);
       k.add(all, doors, 0, Kit.FILL, 1);
     }
-    k.add(doors, read = new Read(), Kit.FILL, 0, 1.16f);
+    // Comics on one side, books on the other: each with its own cover, and its own place where he stopped.
+    LinearLayout over = narrow ? k.col() : k.row();
+    k.add(over, read = new Read(), narrow ? Kit.FILL : 0, narrow ? 0 : Kit.FILL, 1);
+    k.gap(over, narrow ? 10 : 16);
+    k.add(over, shelf = new Shelf(), narrow ? Kit.FILL : 0, narrow ? 0 : Kit.FILL, 1);
+    k.add(doors, over, Kit.FILL, 0, 1.16f);
     k.gap(doors, 16);
     LinearLayout two = k.row();
     k.add(two, draw = new Draw(), 0, Kit.FILL, 1);
@@ -350,6 +368,7 @@ public final class Desk extends Activity {
   private void fill() {
     if (page != START || read == null || !active) return;
     read.fill();
+    shelf.fill();
     draw.fill();
     write.fill();
     play.fill();
@@ -374,76 +393,166 @@ public final class Desk extends Activity {
     else if (together.on()) Care.account(k, this::fill);
   }
 
-  /** Back to the comic, or into the library. */
-  private final class Read extends FrameLayout {
-    private final Pic cover = new Pic(Desk.this, k.dp(9));
-    private final TextView label, name, where, how;
-    private final Part part = new Part();
-    private boolean any;
+  /** Something to read, and where he stopped in it: a comic, or a book. */
+  private abstract class Reading extends FrameLayout {
+    final Pic cover = new Pic(Desk.this, k.dp(8));
+    final TextView label, name, where;
+    final Part part = new Part();
+    /** On a phone there is no room for one beside the other: they are one above the other, and lower. */
+    final boolean slim = k.width() < 420;
+    boolean any;
 
-    Read() {
+    Reading(String kind, String all, String icon, String read) {
       super(Desk.this);
       setBackground(Ink.touch(k.density, Ink.SURFACE, 20, 0xff263447));
-      LinearLayout r = k.pad(k.row(), 18, 18);
-      addView(r, new LayoutParams(-1, -1));
+      LinearLayout in = slim ? k.pad(k.row(), 12, 12) : k.pad(k.col(), 16, 14, 16, 15);
+      addView(in, new LayoutParams(-1, -1));
       cover.fy = 0;
-      r.addView(cover, new LinearLayout.LayoutParams(-2, -1));
-      k.gap(r, 22);
-      LinearLayout copy = k.col();
-      label = k.strong("", 11.5f, Ink.ONLIME);
-      k.pad(label, 9, 6);
-      label.setBackground(Ink.box(k.density, Ink.LIME, 6, 0));
-      k.add(copy, label, -2, -2);
-      k.gap(copy, 14);
-      name = k.put(copy, k.most(k.title("", k.width() < 420 ? 22 : 29), 3));
-      k.gap(copy, 9);
-      where = k.put(copy, k.text("", 16, Ink.MUTED));
-      k.gap(copy, 14);
-      k.add(copy, part, -1, 6);
-      k.gap(copy, 8);
-      how = k.put(copy, k.text("", 13.5f, Ink.DIM));
-      k.push(copy);
-      LinearLayout foot = k.row();
-      TextView all = k.button(T.s("Library"), "library", Kit.SECOND, () -> toRead("biblioteca"));
-      k.add(foot, all, -2, 48);
-      k.push(foot);
-      ImageView go = k.icon("arrow", T.s("Read"), 25, Ink.ONLIME, Ink.LIME, this::open);
-      go.setBackground(Ink.touch(k.density, Ink.LIME, 28, 0));
-      k.add(foot, go, 56, 56);
-      k.put(copy, foot);
-      k.add(r, copy, 0, -1, 1);
+      label = k.strong("", 10, Ink.ONLIME);
+      k.pad(label, 7, 4);
+      label.setSingleLine();
+      label.setBackground(Ink.box(k.density, Ink.LIME, 5, 0));
+      name = k.most(k.title("", slim ? 17 : 18.5f), slim ? 2 : 4);
+      where = k.text("", 13, Ink.MUTED);
+      ImageView go = k.icon("arrow", read, 23, Ink.ONLIME, Ink.LIME, this::open);
+      go.setBackground(Ink.touch(k.density, Ink.LIME, 26, 0));
+      ImageView rest = k.icon(icon, all, 21, Ink.TEXT, Ink.RAISED, this::rest);
+      if (slim) {
+        in.addView(cover, new LinearLayout.LayoutParams(-2, -1));
+        k.gap(in, 13);
+        LinearLayout copy = k.col();
+        k.put(copy, k.eyebrow(kind));
+        k.gap(copy, 5);
+        k.put(copy, name);
+        k.push(copy);
+        k.put(copy, k.one(where));
+        k.gap(copy, 6);
+        k.add(copy, part, -1, 5);
+        k.add(in, copy, 0, -1, 1);
+        k.gap(in, 10);
+        LinearLayout two = k.col();
+        k.add(two, rest, 44, 44);
+        k.push(two);
+        k.add(two, go, 46, 46);
+        k.add(in, two, 46, -1);
+      } else {
+        LinearLayout head = k.row();
+        k.add(head, k.eyebrow(kind), 0, -2, 1);
+        k.put(in, head);
+        k.gap(in, 10);
+        LinearLayout r = k.row();
+        r.setGravity(Gravity.TOP);
+        r.addView(cover, new LinearLayout.LayoutParams(-2, -1));
+        k.gap(r, 13);
+        LinearLayout copy = k.col();
+        k.add(copy, label, -2, -2);
+        k.gap(copy, 9);
+        k.put(copy, name);
+        k.add(r, copy, 0, -2, 1);
+        k.add(in, r, -1, 0, 1);
+        k.gap(in, 12);
+        k.add(in, part, -1, 5);
+        k.gap(in, 8);
+        LinearLayout foot = k.row();
+        k.add(foot, k.most(where, 2), 0, -2, 1);
+        k.gap(foot, 8);
+        k.add(foot, rest, 48, 48);
+        k.gap(foot, 9);
+        k.add(foot, go, 50, 50);
+        k.put(in, foot);
+      }
       k.act(this, this::open);
-      setContentDescription(T.s("Read"));
+      if (slim) k.hold(this, this::rest);
+      setContentDescription(read);
     }
 
-    private void open() {
-      toRead(any ? "retomar" : "biblioteca");
-    }
+    abstract void open();
+
+    abstract void rest();
+
+    abstract void fill();
 
     protected void onSizeChanged(int w, int h, int ow, int oh) {
       super.onSizeChanged(w, h, ow, oh);
-      int side = Math.min(w * 2 / 5, (h - k.dp(36)) * 2 / 3);
+      post(this::fit);
+    }
+
+    /** As wide as its height asks for. */
+    private void fit() {
+      int h = cover.getHeight(), side = Math.min(getWidth() * 9 / 20, h * 2 / 3);
       ViewGroup.LayoutParams lp = cover.getLayoutParams();
       if (side > 0 && lp.width != side) {
         lp.width = side;
-        post(cover::requestLayout);
+        cover.requestLayout();
       }
+      // The words of the label, in every language, in what is left beside the cover.
+      float z = 10, room = getWidth() - k.dp(45) - side;
+      label.setTextSize(z);
+      while (z > 7.5f && label.getPaint().measureText(label.getText().toString()) + 2 * label.getPaddingLeft() + 1 > room) label.setTextSize(z -= .25f);
+    }
+
+    void says(String s) {
+      label.setText(s);
+      post(this::fit);
+    }
+  }
+
+  /** Back to the comic, or into the library. */
+  private final class Read extends Reading {
+    Read() {
+      super(T.s("COMICS"), T.s("Library"), "library", T.s("Read"));
+    }
+
+    void open() {
+      toRead(any ? "retomar" : "biblioteca");
+    }
+
+    void rest() {
+      toRead("biblioteca");
     }
 
     void fill() {
       any = !reading.getString("ultimaId", "").isEmpty();
       int at = reading.getInt("ultimaPagina", 1), of = reading.getInt("ultimaTotal", 0);
-      label.setText(any ? T.s("KEEP READING") : T.s("START HERE"));
+      says(any ? T.s("KEEP READING") : T.s("START HERE"));
       name.setText(any ? reading.getString("ultimaTitulo", T.s("Comic")) : T.s("Your comics"));
-      where.setText(any ? T.s("Page {0}{1}", at, of > 0 ? T.s(" of {0}", of) : "") : T.s("From MEGA, from the tablet or from the memory card."));
-      how.setText(any && reading.getBoolean("ultimaLonge", false) ? T.s("You stopped on the iPad") : "");
+      where.setText(any ? T.s("Page {0}{1}", at, of > 0 ? T.s(" of {0}", of) : "") + (reading.getBoolean("ultimaLonge", false) ? "\n" + T.s("You stopped on the iPad") : "") : T.s("From MEGA, from the tablet or from the memory card."));
       part.set(any && of > 0 ? at / (float) of : 0);
       File f = Health.calm() ? null : Shelves.of(Desk.this).cover();
       cover.load(f, "capa-ler.jpg", 240);
     }
   }
 
-  /** How far a comic was read. */
+  /** Back to the book, or to the shelf of the books. */
+  private final class Shelf extends Reading {
+    Shelf() {
+      super(T.s("BOOKS"), T.s("Books"), "reading", T.s("Read the book"));
+    }
+
+    void open() {
+      toBooks(any ? "retomar" : "");
+    }
+
+    void rest() {
+      toBooks("");
+    }
+
+    void fill() {
+      any = Latest.any(Desk.this);
+      says(any ? T.s("KEEP READING") : T.s("START HERE"));
+      name.setText(any ? Latest.title(Desk.this) : T.s("Your books"));
+      int much = Latest.much(Desk.this);
+      where.setText(any ? T.s("{0}% read", much) : T.s("From MEGA, from the tablet or from the memory card."));
+      part.set(any ? much / 100f : 0);
+      Latest.cover(Desk.this, cover);
+    }
+  }
+
+  private void toBooks(String where) {
+    go("os.cloudpanels.books.Cabinet", where);
+  }
+
+  /** How far it was read. */
   private final class Part extends View {
     private final android.graphics.Paint p = new android.graphics.Paint(1);
     private final android.graphics.RectF r = new android.graphics.RectF();
