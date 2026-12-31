@@ -699,8 +699,6 @@ public final class Arcade extends Activity {
     String size = g.size >= 1 << 20 ? String.format(T.locale, "%.1f MB", g.size / 1048576f) : (g.size >> 10) + " KB";
     StringBuilder t = new StringBuilder(g.machine.title()).append("   ·   ").append(size);
     if (g.seconds >= 60) t.append('\n').append(T.s("{0} played", time(g.seconds)));
-    Board board = g.machine == Machine.MAME ? Board.of(g.path) : null;
-    if (board != null) t.append('\n').append(board.year.isEmpty() ? board.name + ".zip" : board.year + "   ·   " + board.name + ".zip").append(board.version().isEmpty() ? "" : "\n" + board.version());
     if (g.gone) t.append('\n').append(T.s("The file is not in its place."));
     // As it is on the shelf, and beside it what is known of it.
     LinearLayout r = k.row();
@@ -720,11 +718,6 @@ public final class Arcade extends Activity {
     k.gap(s.body, 6);
     k.put(s.body, r);
     k.gap(s.body, 6);
-    String bad = board == null || g.gone ? "" : warn(g, board);
-    if (!bad.isEmpty()) {
-      k.put(s.body, k.text(bad, 14.5f, 0xffffc98a));
-      k.gap(s.body, 8);
-    }
     s.go(g.played > 0 ? T.s("Continue") : T.s("Play"), "play", Kit.MAIN, () -> launch(g, false));
     if (g.played > 0) s.go(T.s("Start over"), "again", Kit.SECOND, () -> k.confirm(T.s("Start over?"), T.s("The game opens from the beginning. What the cartridge keeps by itself stays, and so do the moments you saved."), T.s("Start over"), () -> launch(g, true)));
     s.go(g.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
@@ -740,17 +733,6 @@ public final class Arcade extends Activity {
     s.show();
   }
 
-  /** What may keep a board from running here. Empty: nothing that is known. */
-  private static String warn(Game g, Board b) {
-    if (b.disc) return T.s("Besides this file, this machine had a hard disk, which is too large to play here.");
-    StringBuilder l = new StringBuilder();
-    File in = new File(g.path).getParentFile();
-    for (Board n : b.needs()) if (!new File(in, n.name + ".zip").isFile()) l.append(l.length() > 0 ? ", " : "").append(n.name).append(".zip");
-    if (l.length() > 0) return T.s("This game needs another file beside it, in the same folder: {0}.", l);
-    if (b.bad) return T.s("The engine itself says that this machine does not run well in it.");
-    return b.heavy ? T.s("This machine was a powerful one: on this tablet the game may go slowly.") : "";
-  }
-
   private void out(Game g) {
     boolean ours = !g.free && g.path.contains("/" + getPackageName() + "/");
     Kit.Sheet s = k.sheet(T.s("Take off the shelf?"));
@@ -764,14 +746,7 @@ public final class Arcade extends Activity {
   private void away(Game g, boolean file, boolean everything) {
     games.remove(g, everything);
     games.disk.execute(() -> {
-      if (!file) return;
-      // Other boards may take from this one what they do not have.
-      if (g.machine == Machine.MAME)
-        for (Game o : games.all()) {
-          Board b = o.machine == Machine.MAME ? Board.of(o.path) : null;
-          if (b != null) for (Board n : b.needs()) if (g.path.endsWith("/" + n.name + ".zip")) return;
-        }
-      new File(g.path).delete();
+      if (file) new File(g.path).delete();
     });
     if (!g.free && !file) {
       Set<String> no = new HashSet<>(p.getStringSet("nao", new HashSet<String>()));
@@ -796,7 +771,7 @@ public final class Arcade extends Activity {
     s.go(T.s("From my MEGA"), "cloud", Kit.SECOND, this::mega);
     s.go(T.s("From a MEGA link"), "link", Kit.SECOND, this::link);
     s.go(T.s("From the phone, by Bluetooth"), "tablet", Kit.SECOND, this::phone);
-    s.say(T.s("The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar; and the games of the arcades, each one a .zip with its short name, such as sf2.zip."));
+    s.say(T.s("The shelf opens the files of games you own: .sfc and .smc of the Super Nintendo, .md and .gen of the Mega Drive and .gba of the Game Boy Advance, also inside a .zip, a .7z or a .rar."));
     s.show();
   }
 
@@ -996,8 +971,8 @@ public final class Arcade extends Activity {
   private void credits() {
     Kit.Sheet s = k.sheet(T.s("Who made this possible"));
     s.say(T.s("The engines are free projects, made by many people over many years. CLOUDE OS only gives them a shelf, a screen and buttons, and is free as they ask. The code of all of them comes with each version, on the page of the app."));
-    s.say("Snes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\ngpSP  ·  GPL 2\nMAME 2003-Plus  ·  MAME, " + T.s("non-commercial") + "\nlibretro  ·  MIT\nlibarchive  ·  BSD\nXZ Utils  ·  0BSD");
-    s.say(T.s("The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television, the arcade and what is around them were made for CLOUDE OS."));
+    s.say("Snes9x 2005  ·  Snes9x, " + T.s("non-commercial") + "\nPicoDrive  ·  PicoDrive, " + T.s("non-commercial") + "\ngpSP  ·  GPL 2\nlibretro  ·  MIT\nlibarchive  ·  BSD\nXZ Utils  ·  0BSD");
+    s.say(T.s("The consoles and the controllers are from the photos of Evan-Amos, who gave them to everybody. The television and what is around it were made for CLOUDE OS."));
     s.say(T.s("The games that came with the app:"));
     StringBuilder o = new StringBuilder();
     for (String[] f : Games.FREE) o.append(o.length() > 0 ? "\n" : "").append(f[1]).append("  ·  ").append(f[2]).append("  ·  ").append(f[3]);

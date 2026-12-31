@@ -22,8 +22,6 @@ final class Carrier {
   private static volatile boolean stop;
   /** What is being looked at now, far away. */
   private static final Blocks[] looking = new Blocks[1];
-  /** The boards of the arcades that he has in MEGA, by their short names: one that comes brings along the ones that it needs. */
-  private static final Map<String, Depot.Item> boards = new HashMap<>();
 
   private Carrier() {}
 
@@ -39,19 +37,6 @@ final class Carrier {
     for (int i = l.length - 1; i >= 0; i--)
       if (l[i] != null && (l[i].isDirectory() || l[i].mkdirs()) && l[i].getUsableSpace() - (i > 0 ? 40L : 250L << 20) > need) return l[i];
     return null;
-  }
-
-  /** What there is in MEGA now, for the boards that need another one. */
-  static void near(Collection<Depot.Item> all) {
-    synchronized (boards) {
-      boards.clear();
-      for (Depot.Item i : all) {
-        Board b = i.parts == null && Machine.ending(i.name).equals("zip") ? Board.of(i.name) : null;
-        Depot.Item had = b == null ? null : boards.get(b.name);
-        // With two of the same, the larger one has more in it.
-        if (b != null && (had == null || had.size < i.size)) boards.put(b.name, i);
-      }
-    }
   }
 
   static void add(Context c, List<Depot.Item> some) {
@@ -100,11 +85,9 @@ final class Carrier {
   /** Whether everything that this one has is already on the shelf. */
   static boolean has(Games g, Depot.Item i) {
     if (Peek.came(g.app, i, g)) return true;
-    Machine m = Machine.named(i.name);
     // The ones that came before the app took notes: by their name and size.
-    if (m != null) return g.get(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size)) != null;
-    Game x = Board.is(i.name) ? g.get(Game.hash(Machine.MAME.id + "/" + i.name.toLowerCase(Locale.US))) : null;
-    return x != null && !x.gone;
+    Machine m = Machine.named(i.name);
+    return m != null && g.get(Game.hash(m.id + "/" + i.name.toLowerCase(Locale.US) + "/" + i.size)) != null;
   }
 
   /** The game that is being played comes first: this one waits for it, and goes on by itself. */
@@ -162,7 +145,7 @@ final class Carrier {
 
   /** All its files and, if it is a box, what is inside. The games that came of it. */
   private static List<Game> bring(Context c, Depot.Item i, Peek l, long before) throws Exception {
-    boolean board = l.machine == Machine.MAME, box = !board && Box.is(i.files().get(0).name);
+    boolean box = Box.is(i.files().get(0).name);
     File home = place(c, i.size + (box ? l.size : 0));
     if (home == null) throw new IOException("lugar");
     // Where they wait until they are whole: what has to be opened goes away from here.
@@ -192,35 +175,16 @@ final class Carrier {
       Games.wipe(wait);
       return got;
     }
-    // The folder of its console is the place of a cartridge; and all the boards are together, because one looks for what it needs beside it.
+    // The folder of its console is the place of a cartridge.
     File dir = new File(home, l.machine.id);
     dir.mkdirs();
     for (File f : wait.listFiles()) {
       if (f.getName().startsWith(".")) continue;
-      File to = board ? new File(dir, f.getName().toLowerCase(Locale.US)) : Zips.free(dir, f.getName(), f.length(), Collections.<File>emptySet());
+      File to = Zips.free(dir, f.getName(), f.length(), Collections.<File>emptySet());
       if (to.length() == f.length() || f.renameTo(to)) got.addAll(Finder.of(to, true));
     }
     Games.wipe(wait);
-    if (board && !got.isEmpty()) others(c, Board.of(i.name), dir);
     return got;
-  }
-
-  /** The boards that this one needs, when they are in MEGA too: they come along, and are not games by themselves. */
-  private static void others(Context c, Board b, File dir) throws Exception {
-    for (Board o : b.needs()) {
-      File to = new File(dir, o.name + ".zip");
-      Depot.Item i;
-      synchronized (boards) {
-        i = boards.get(o.name);
-      }
-      if (i == null || to.length() == i.size) continue;
-      long had = bytes;
-      all += i.size;
-      Depot.bring(i, to, k -> {
-        bytes = had + k;
-        return goes(c);
-      });
-    }
   }
 
   /** A folder of this one alone, with this name or, if it is of another, beside it. */

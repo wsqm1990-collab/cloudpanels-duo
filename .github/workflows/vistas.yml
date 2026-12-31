@@ -7,6 +7,7 @@ on:
     branches: [vistas]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: ${{ contains(github.event.head_commit.message, '[macaco]') && 'macaco' || contains(github.event.head_commit.message, '[lado]') && 'lado' || contains(github.event.head_commit.message, '[lado 2]') && 'lado2' || contains(github.event.head_commit.message, '[lado 3]') && 'lado3' || contains(github.event.head_commit.message, '[lado 4]') && 'lado4' || 'telas' }}
   cancel-in-progress: true
@@ -37,6 +38,7 @@ jobs:
         if: "!contains(github.event.head_commit.message, '[mega]')"
         env:
           FALTA: ${{ contains(github.event.head_commit.message, '[sem traduzir]') && '1' || '' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p test-out apk
           BUILD_NUMBER=900 ENSAIO=mesa bash build.sh 2>&1 | tee test-out/montar.log

@@ -161,7 +161,6 @@ final class Pad extends View {
       for (Layout.Key b : layout.keys) {
         if (!b.on) continue;
         if (b.kind == Layout.STICK) {
-          if (b.part != null) continue;
           int i = 1;
           while (i < 11 && ((WAYS >> i & 1) == 0 || rings[i] != null)) i++;
           if (i == 11 && knobs[1] != null) continue;
@@ -289,7 +288,7 @@ final class Pad extends View {
       int own = skin.combo(b.combo.color);
       if (b.kind == Layout.ROUND) skin.round(c, x, y, w, own, b.name, k.semi, pressed);
       else skin.pill(c, x, y, w, h, b.name, null, k.semi, pressed, own);
-    } else if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order, layout.machine.face(layout.six).length), b.name, k.semi, pressed);
+    } else if (b.kind == Layout.ROUND) skin.round(c, x, y, w, skin.key(layout.machine, b.order), b.name, k.semi, pressed);
     else skin.pill(c, x, y, w, h, b.name, b.icon == null ? null : icon(b.icon), b.kind == Layout.PILL && b.name.length() == 1 ? k.semi : k.medium, pressed);
     return two[i] = o;
   }
@@ -410,12 +409,6 @@ final class Pad extends View {
     }
     for (Layout.Key q : layout.keys) {
       if (!q.on) continue;
-      if (q.kind == Layout.STICK) {
-        RectF o = place(q);
-        // It leans less than the thumb goes: the shaft of a real one is short.
-        art.lever(c, q.part, o.centerX(), o.centerY(), kx * .46f, ky * .46f, k, p);
-        continue;
-      }
       Bitmap o = q.kind == Layout.CROSS ? crossed(q, cross, true) : picture(q, down.contains(q));
       if (o == null) continue;
       float cx = q.x * getWidth(), cy = q.y * getHeight();

@@ -272,7 +272,7 @@ public final class Games {
   private List<File> leftovers() {
     List<File> l = new ArrayList<>();
     for (File box : app.getExternalFilesDirs("Jogos"))
-      if (box != null) for (String id : new String[] {"ps1", "nes", "sms", "gg", "gb", "gbc", "atari"}) if (new File(box, id).isDirectory()) l.add(new File(box, id));
+      if (box != null) for (String id : new String[] {"ps1", "nes", "sms", "gg", "gb", "gbc", "atari", "mame"}) if (new File(box, id).isDirectory()) l.add(new File(box, id));
     return l;
   }
 

@@ -89,11 +89,9 @@ int main(int c, char **v) {
   const char *pasta = v[3];
   int quadros = atoi(v[4]);
   const char *fita = NULL;
-  uint32_t certa = 0; /* imagem=a1b2c3d4: a última tem de ser esta, com qualquer processador */
   mkdir(pasta, 0777);
   for (int i = 5; i < c; i++) {
     char *igual = strchr(v[i], '=');
-    if (!strncmp(v[i], "imagem=", 7)) { certa = (uint32_t) strtoul(v[i] + 7, NULL, 16); continue; }
     if (!strncmp(v[i], "fita=", 5)) { fita = v[i] + 5; continue; }
     if (igual) { *igual = 0; host_option(v[i], igual + 1); *igual = '='; continue; }
     for (char *p = v[i]; *p; ) {
@@ -154,7 +152,6 @@ int main(int c, char **v) {
   }
   uint32_t soma = host_sum(picture, (size_t) facts.w * facts.h * 2);
   printf("  a última imagem: %08x\n", soma);
-  if (certa && certa != soma) { printf("  ERRADA: tinha de ser %08x\n", certa); falhas++; }
   printf("  %d quadros de %dx%d em %.2f s (%.2f ms cada, pior %.2f), volume %.0f, som seco %d vezes\n", quadros, facts.w, facts.h, total, total / quadros * 1000, pior * 1000, tirados ? __builtin_sqrt(energia / tirados) : 0, mix_dry);
   if (mais < 3) { printf("  VAZIO: a tela nunca teve mais de %d cores\n", mais); falhas++; }
   /* Salvar, andar, voltar e andar de novo tem de dar no mesmo lugar. */

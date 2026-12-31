@@ -110,8 +110,8 @@ def passos(passo):
 
     @passo('toque: cada videogame tem o seu, do botão macio ao que estala', 'toque')
     def _():
-        nomes, r = {'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Game Boy Advance': (2, 29), 'Fliperama': (4, 47)}, []
-        for _ in range(4):
+        nomes, r = {'Super Nintendo': (4, 32), 'Mega Drive': (3, 41), 'Game Boy Advance': (2, 29)}, []
+        for _ in range(3):
             t = textos()
             nome = [n for n in nomes if any(n in (x, getattr(x, 'visto', x)) for x in t)]
             assert len(nome) == 1, t

@@ -17,55 +17,22 @@ final class Scenery {
     this.sheet = sheet;
   }
 
-  /** Brings it from the app: a tenth of a second on this tablet. title: what is lit above the screen of an arcade. Null: it is not there, or there is no memory. */
-  static Scenery load(AssetManager a, Scene scene, String title, Typeface face) {
+  /** Brings it from the app: a tenth of a second on this tablet. Null: it is not there, or there is no memory. */
+  static Scenery load(AssetManager a, Scene scene) {
     if (scene == null) return null;
     try {
-      BitmapFactory.Options o = new BitmapFactory.Options();
-      o.inMutable = scene.sign != null;
       Bitmap body, sheet;
       try (InputStream in = a.open("retro/" + scene.name + ".webp")) {
-        body = BitmapFactory.decodeStream(in, null, o);
+        body = BitmapFactory.decodeStream(in);
       }
       try (InputStream in = a.open("retro/" + scene.name + "-pecas.webp")) {
         sheet = BitmapFactory.decodeStream(in);
       }
-      if (body == null || sheet == null) return null;
-      if (scene.sign != null) lit(new Canvas(body), scene.sign, title, face);
-      return new Scenery(scene, body, sheet);
+      return body == null || sheet == null ? null : new Scenery(scene, body, sheet);
     } catch (IOException | OutOfMemoryError e) {
       android.util.Log.w("duo", "cena", e);
       return null;
     }
-  }
-
-  /** The name of the game on the lit panel, as large as it fits. */
-  private static void lit(Canvas c, RectF sign, String title, Typeface face) {
-    if (title.isEmpty()) return;
-    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-    p.setTypeface(face);
-    p.setTextAlign(Paint.Align.CENTER);
-    String s = title.toUpperCase(os.cloudpanels.cloude.T.locale);
-    float most = sign.width() - 40, size = sign.height() * .62f;
-    p.setTextSize(size);
-    if (p.measureText(s) > most) p.setTextSize(size = Math.max(sign.height() * .3f, size * most / p.measureText(s)));
-    while (s.length() > 4 && p.measureText(s) > most) s = s.substring(0, s.length() - 2).trim() + "…";
-    Rect r = new Rect();
-    p.getTextBounds("H", 0, 1, r);
-    float x = sign.centerX(), y = sign.centerY() + r.height() / 2f;
-    // The light behind the letters, a dark edge, and the letters.
-    p.setMaskFilter(new BlurMaskFilter(size * .28f, BlurMaskFilter.Blur.NORMAL));
-    p.setColor(0xb0ffd9f2);
-    c.drawText(s, x, y, p);
-    p.setMaskFilter(null);
-    p.setStyle(Paint.Style.STROKE);
-    p.setStrokeJoin(Paint.Join.ROUND);
-    p.setStrokeWidth(size * .17f);
-    p.setColor(0xff2a0a3c);
-    c.drawText(s, x, y + size * .03f, p);
-    p.setStyle(Paint.Style.FILL);
-    p.setShader(new LinearGradient(0, y - r.height(), 0, y, 0xffffffff, 0xffffe27a, Shader.TileMode.CLAMP));
-    c.drawText(s, x, y, p);
   }
 
   /** The picture of one of them, k times as large. */
@@ -104,36 +71,10 @@ final class Scenery {
     return o;
   }
 
-  private Bitmap ball;
-  private float size;
-
-  /** The stick of an arcade, leaning so much to each side: the shaft that comes out of the panel, and the ball at the end of it. */
-  void lever(Canvas c, Scene.Part q, float x, float y, float dx, float dy, float k, Paint p) {
-    if (ball == null || size != k) {
-      ball = picture(q, false, k);
-      size = k;
-    }
-    if (ball == null) return;
-    float bx = x + dx, by = y + dy, r = ball.getWidth() / 2f;
-    Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // Its shadow falls on the panel, to the side where the light does not come from.
-    t.setShader(new RadialGradient(bx + r * .25f + dx * .2f, by + r * .42f + dy * .2f, r * 1.25f, new int[] {0x99000000, 0x60000000, 0x00000000}, new float[] {0, .6f, 1}, Shader.TileMode.CLAMP));
-    c.drawCircle(bx + r * .25f + dx * .2f, by + r * .42f + dy * .2f, r * 1.25f, t);
-    float far = (float) Math.hypot(dx, dy);
-    if (far > 1) {
-      float nx = -dy / far, ny = dx / far, half = 6.5f * k;
-      t.setShader(new LinearGradient(x - nx * half, y - ny * half, x + nx * half, y + ny * half, new int[] {0xff54575d, 0xfff2f4f7, 0xff7d8087, 0xff2c2e33}, new float[] {0, .35f, .7f, 1}, Shader.TileMode.CLAMP));
-      t.setStrokeWidth(2 * half);
-      t.setStrokeCap(Paint.Cap.ROUND);
-      c.drawLine(x, y, bx, by, t);
-    }
-    c.drawBitmap(ball, bx - r, by - ball.getHeight() / 2f, p);
-  }
-
   // ---- Small, for the shelf and the lessons -----------------------------------------------------------------------------
 
   /** One of them with everything that is pressed, half as large. game: what is on its screen. Null: only the hole. Null: there is no memory for it. */
-  static Bitmap half(AssetManager a, Scene s, Bitmap game, String title, Typeface face) {
+  static Bitmap half(AssetManager a, Scene s, Bitmap game) {
     if (s == null) return null;
     try {
       int w = s.wide / 2, h = s.high / 2;
@@ -159,10 +100,6 @@ final class Scenery {
             c.drawBitmap(t, new Rect(x.up.left / 2, x.up.top / 2, x.up.right / 2, x.up.bottom / 2), new RectF(x.px / 2 - pw / 2, x.py / 2 - ph / 2, x.px / 2 + pw / 2, x.py / 2 + ph / 2), p);
           }
         }
-      if (s.sign != null) {
-        c.scale(.5f, .5f);
-        lit(c, s.sign, title, face);
-      }
       return b;
     } catch (IOException | OutOfMemoryError e) {
       android.util.Log.w("duo", "cena", e);
@@ -181,9 +118,9 @@ final class Scenery {
   }
 
   /** Only what the picture was seen on, with a game in it. */
-  static Bitmap seen(AssetManager a, Machine m, Bitmap game, String title, Typeface face) {
-    Scene s = Scene.of(a, Scene.which(m, false, false, game != null && game.getHeight() > game.getWidth()));
-    return s == null ? null : round(half(a, s, game == null ? Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888) : game, title, face), Math.round((s.picture.bottom + (m == Machine.GBA ? 84 : 44)) / 2), 12);
+  static Bitmap seen(AssetManager a, Machine m, Bitmap game) {
+    Scene s = Scene.of(a, Scene.which(m, false, false));
+    return s == null ? null : round(half(a, s, game == null ? Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888) : game), Math.round((s.picture.bottom + (m == Machine.GBA ? 84 : 44)) / 2), 12);
   }
 
   // ---- The photos of the shelf ----------------------------------------------------------------------------------------

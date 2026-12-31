@@ -60,7 +60,6 @@ public final class Painter extends Service {
     Games.watch(this, m, engine);
     Map<String, String> o = new HashMap<>();
     m.prepare(o);
-    o.put("mame2003-plus_skip_disclaimer", "enabled"); // Here nobody reads: it would only be over the picture.
     for (Map.Entry<String, String> e : o.entrySet()) Engine.option(e.getKey(), e.getValue());
     File box = new File(getCacheDir(), "capa"), sys = new File(Game.root(this), "sistema");
     box.mkdirs();
@@ -70,11 +69,9 @@ public final class Painter extends Service {
     List<Bitmap> all = new ArrayList<>();
     List<Float> worth = new ArrayList<>();
     float most = 0;
-    // The boards of the arcades test themselves before they say their name.
-    int last = m == Machine.MAME ? LAST * 2 : LAST, step = m == Machine.MAME ? STEP * 2 : STEP;
     Engine.run(78, false);
-    for (int n = 78; n < last; n += step) {
-      Engine.run(step, false);
+    for (int n = 78; n < LAST; n += STEP) {
+      Engine.run(STEP, false);
       Engine.facts(f);
       int w = (int) f[3], h = (int) f[4];
       if (w <= 0 || h <= 0) continue;

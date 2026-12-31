@@ -53,14 +53,14 @@ final class Botoes {
       turn(p, m, land);
     }
 
-    /** O videogame como era. botoes: quantos tem o jogo, no fliperama. */
-    Mesa(Machine m, Scene s, boolean six, int botoes, List<Combo> dele, float vezes) {
-      walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+    /** O videogame como era. */
+    Mesa(Machine m, Scene s, boolean six, List<Combo> dele, float vezes) {
+      walk = Walk.CROSS;
       pad = new Pad(new Kit(), this);
       pad.feel = feel;
       pad.wide = Math.round(s.wide * vezes);
       pad.tall = Math.round(s.high * vezes) + (vezes == 1 ? 0 : 60);
-      l = new Layout(m, s, six, pad.wide, pad.tall, dele, botoes);
+      l = new Layout(m, s, six, pad.wide, pad.tall, dele);
       pad.art = new Scenery();
       float d = pad.tall - s.high * vezes;
       escala = vezes;
@@ -70,13 +70,13 @@ final class Botoes {
     }
 
     /** Sem o videogame em volta: os botões do aplicativo, no corpo dele ou por cima da imagem. */
-    Mesa(Machine m, boolean land, boolean six, int botoes, boolean livre) {
-      walk = m == Machine.MAME ? Walk.STICK : Walk.CROSS;
+    Mesa(Machine m, boolean land, boolean six, boolean livre) {
+      walk = Walk.CROSS;
       pad = new Pad(new Kit(), this);
       pad.feel = feel;
       pad.wide = land ? 1024 : 600;
       pad.tall = land ? 600 : 1024;
-      l = new Layout(m, land, six, pad.wide, pad.tall, land ? 600 : 510, new ArrayList<>(), livre, null, "x", null, walk, null, botoes);
+      l = new Layout(m, land, six, pad.wide, pad.tall, land ? 600 : 510, new ArrayList<>(), livre, null, "x", null, walk, null);
       vidro = land ? new RectF(112, 0, 912, 600) : new RectF(16, 34, 584, 460);
       pad.set(l, new Skin(), vidro, .62f);
       draw();
@@ -586,21 +586,16 @@ final class Botoes {
     for (float vezes : new float[] {1, 1.3f})
       for (Machine m : Machine.values())
         for (int land = 0; land < 2; land++)
-          for (int mais = 0; mais < (m == Machine.MD || m == Machine.MAME ? 2 : 1); mais++) {
-            // No Mega Drive, o de seis botões; no fliperama, a tela em pé.
-            boolean six = m == Machine.MD ? mais == 1 : m == Machine.MAME;
-            String nome = Scene.which(m, land == 1, six, m == Machine.MAME && mais == 1);
+          for (int seis = 0; seis < (m == Machine.MD ? 2 : 1); seis++) {
+            String nome = Scene.which(m, land == 1, seis == 1);
             Scene s = Scene.of(a, nome);
             ok(s != null, "há o cenário " + nome);
-            for (int b = m == Machine.MAME ? 1 : 6; b <= (m == Machine.MAME && mais == 1 ? 3 : 6); b++) antigo(m, s, m == Machine.MAME ? b > 4 : six, b, vezes);
+            antigo(m, s, seis == 1, vezes);
           }
   }
 
-  /** O que cada botão do fliperama é para o motor, na ordem dele. */
-  private static final int[] ORDEM = {Machine.B, Machine.A, Machine.Y, Machine.X, Machine.L, Machine.R};
-
-  private static void antigo(Machine m, Scene s, boolean six, int botoes, float vezes) {
-    String onde = s.name + " " + botoes + " ";
+  private static void antigo(Machine m, Scene s, boolean six, float vezes) {
+    String onde = s.name + " ";
     controles++;
     List<Combo> dele = new ArrayList<>();
     for (int i = 0; i < 6; i++) {
@@ -608,7 +603,7 @@ final class Botoes {
       c.steps.add(1 << Machine.B | 1 << Machine.A);
       dele.add(c);
     }
-    Mesa t = new Mesa(m, s, six, botoes, dele, vezes);
+    Mesa t = new Mesa(m, s, six, dele, vezes);
     float w = t.pad.wide, h = t.pad.tall, mm = vezes * 170 / 25.4f;
     int todos = 0, faces = 0, combos = 0;
     for (Layout.Key k : t.l.keys) {
@@ -671,19 +666,9 @@ final class Botoes {
       }
     }
     ok(combos == s.rooms.size() && combos >= 3, onde + "um lugar para cada combo que cabe: " + combos);
-    if (m != Machine.MAME) {
-      int devia = 0;
-      for (Machine.Knob[] some : new Machine.Knob[][] {m.face(six), m.shoulders()}) for (Machine.Knob b : some) devia |= 1 << b.bit;
-      ok((todos & devia) == devia && (todos & 1 << Machine.START) != 0, onde + "nenhum ficou de fora: " + Integer.toHexString(todos) + " de " + Integer.toHexString(devia));
-      return;
-    }
-    int devia = 1 << Machine.START | 1 << Machine.SELECT;
-    for (int i = 0; i < botoes; i++) devia |= 1 << ORDEM[i];
-    ok(todos == devia, onde + "os do jogo, e só eles: " + Integer.toHexString(todos) + " e era " + Integer.toHexString(devia));
-    // De baixo para cima ou de cima para baixo, o primeiro é sempre o da esquerda, na fileira em que os jogos os numeram.
-    Layout.Key um = null;
-    for (Layout.Key k : t.l.keys) if (k.bits == 1 << Machine.B) um = k;
-    for (Layout.Key k : t.l.keys) if (k.id.startsWith("k") && k != um && Math.abs(k.order % 3 - um.order % 3) > 0 && k.order / 3 == um.order / 3) ok(k.x > um.x, onde + "o primeiro é o da esquerda");
-    ok(faces == botoes, onde + "tantos quantos o jogo tem");
+    int devia = 0;
+    for (Machine.Knob[] some : new Machine.Knob[][] {m.face(six), m.shoulders()}) for (Machine.Knob b : some) devia |= 1 << b.bit;
+    ok((todos & devia) == devia && (todos & 1 << Machine.START) != 0, onde + "nenhum ficou de fora: " + Integer.toHexString(todos) + " de " + Integer.toHexString(devia));
+    ok(faces == m.face(six).length, onde + "todos os da direita");
   }
 }

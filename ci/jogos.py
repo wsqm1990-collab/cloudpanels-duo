@@ -4,7 +4,7 @@ girar, o que vem do cartão e do MEGA, a tranca, e o que acontece quando um moto
 from PIL import Image, ImageChops
 import mao
 from mao import *
-from retro import CENAS, LIVRES, fliperamas, lado, topo
+from retro import CENAS, LIVRES, lado, topo
 from tranca import digita, acesa
 
 CASA = f'/data/data/{PKG}/files/jogos'
@@ -733,23 +733,6 @@ def passos(passo):
         sai()
         return ' · '.join(x for x in t if 'ms' in x or 'engasg' in x or 'velocidade do' in x)[:300]
 
-    @passo('jogar: um jogo de fliperama sem o arquivo de que precisa diz qual é', 'jogos')
-    def _():
-        fliperamas()
-        sh(f'rm {SD}/Jogos/mame/puckman.zip')
-        estante()
-        toca('Adicionar jogos', exato=True, depois=.8)
-        toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        time.sleep(5)
-        estante('mame')
-        espera('Pac-Man', 30, exato=True)
-        foto('jogar-fliperamas')
-        p = na_estante('Pac-Man')
-        ponto(p[0], p[1] - 80, 3)
-        espera('Este jogo não abriu', 40)
-        foto('fliperama-falta-um')
-        espera('puckman.zip')
-
     @passo('jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet', 'jogos')
     def _():
         mesa(conta={'jogos': 1, 'codigo': None})
@@ -861,15 +844,14 @@ def passos(passo):
         fecha()
         estante()
         r = []
-        for jogo, partes in (('Old Towers', ((':jogo', 'um cartucho'), ('', 'o resto do app'))), ('Block Out', ((':jogo', 'um fliperama'),))):
-            topo()
-            abre_jogo(jogo)
-            time.sleep(3)
-            for fim, nome in partes:
-                for q in processo(fim):
-                    m = sh(f'dumpsys meminfo {q}')
-                    open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
-                    t = re.search(r'TOTAL\s+(\d+)', m)
-                    r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
-            sai()
+        topo()
+        abre_jogo('Old Towers')
+        time.sleep(3)
+        for fim, nome in ((':jogo', 'um cartucho'), ('', 'o resto do app')):
+            for q in processo(fim):
+                m = sh(f'dumpsys meminfo {q}')
+                open(f'{OUT}/memoria-{nome.replace(" ", "-")}.txt', 'w').write(m)
+                t = re.search(r'TOTAL\s+(\d+)', m)
+                r.append(f'{nome}: {int(t.group(1)) // 1024} MB' if t else nome)
+        sai()
         return ', '.join(r)

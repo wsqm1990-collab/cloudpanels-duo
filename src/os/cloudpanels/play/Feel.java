@@ -100,8 +100,7 @@ final class Feel {
     switch (m) {
       case SNES: return new float[] {.9f, .66f, 900, 6, .35f};
       case MD: return new float[] {1.15f, .62f, 680, 7, .4f};
-      case GBA: return new float[] {.8f, .8f, 2250, 3, .4f};
-      default: return new float[] {1.3f, .84f, 560, 7, .75f}; // The buttons of the arcades are large, and knock at the bottom.
+      default: return new float[] {.8f, .8f, 2250, 3, .4f};
     }
   }
 

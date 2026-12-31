@@ -6,7 +6,6 @@ import android.os.*;
 import android.view.View;
 import java.io.File;
 import java.util.concurrent.*;
-import os.cloudpanels.cloude.Ink;
 
 /** What the first screen shows of the games: the console of the last one, as it was, with the game where it stopped. */
 public final class Booth extends View {
@@ -17,7 +16,6 @@ public final class Booth extends View {
   private final float round;
   private File shot;
   private Machine machine = Machine.SNES;
-  private String title = "";
   private String from = "", done = "";
   private Bitmap b;
 
@@ -30,7 +28,6 @@ public final class Booth extends View {
   public void show(Games.Last l) {
     shot = l == null ? null : l.picture;
     machine = l == null ? Machine.SNES : l.of;
-    title = l == null ? "" : l.title;
     ask();
   }
 
@@ -39,7 +36,7 @@ public final class Booth extends View {
     if (w == 0 || h == 0) return;
     File f = shot;
     Machine m = machine;
-    String t = title, name = w + "/" + h + "/" + m.id + "/" + t + "/" + (f == null ? "" : f.getPath() + f.lastModified());
+    String name = w + "/" + h + "/" + m.id + "/" + (f == null ? "" : f.getPath() + f.lastModified());
     if (name.equals(from)) return;
     from = name;
     Context c = getContext();
@@ -50,8 +47,8 @@ public final class Booth extends View {
         Bitmap game = f == null ? null : BitmapFactory.decodeFile(f.getPath());
         o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         if (game == null) game = new Toy().draw(118, 84, 0, false, 12);
-        Scene s = Scene.of(c.getAssets(), Scene.which(m, false, false, game.getHeight() > game.getWidth()));
-        paint(new Canvas(o), w, h, u, Scenery.round(Scenery.half(c.getAssets(), s, game, t, Ink.impact(c)), 512, 22));
+        Scene s = Scene.of(c.getAssets(), Scene.which(m, false, false));
+        paint(new Canvas(o), w, h, u, Scenery.round(Scenery.half(c.getAssets(), s, game), 512, 22));
       } catch (OutOfMemoryError full) {
         return;
       }

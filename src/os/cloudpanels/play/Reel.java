@@ -4,7 +4,7 @@ import android.graphics.*;
 
 /** The moving pictures of the lessons. t goes from 0 to 1, over and over; what does not change is painted only once. */
 final class Reel {
-  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 11200, 7200, 9600, 9000};
+  static final int[] LONG = {5200, 5600, 5200, 5200, 6400, 8400, 7200, 9600, 9000};
   private final Typeface strong, medium;
   private final Paint p = new Paint(7), dots = new Paint(1);
   private final RectF r = new RectF();
@@ -78,7 +78,7 @@ final class Reel {
     c.scale(u, u);
     float k = Math.max(1, u);
     if (kind == 0) {
-      Machine[] m = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MD, Machine.MAME, Machine.SNES};
+      Machine[] m = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MD, Machine.GBA, Machine.SNES};
       parts = new Bitmap[6];
       for (int i = 0; i < 6; i++) parts[i] = cart(m[i], 150, i);
     } else if (kind == 1) {
@@ -102,7 +102,7 @@ final class Reel {
     } else if (kind == 4) {
       parts = new Bitmap[12];
     } else if (kind == 5) {
-      parts = new Bitmap[8];
+      parts = new Bitmap[6];
     } else if (kind == 6) {
       parts = new Bitmap[AIR.length * 2 + 6];
       Glass g = new Glass(0xffffb84d);
@@ -111,7 +111,7 @@ final class Reel {
       for (int i = 0; i < 4; i++) {
         // The letters that they were before.
         Bitmap b = Bitmap.createBitmap(70, 70, Bitmap.Config.ARGB_8888);
-        Skin.ALL[0].round(new Canvas(b), 35, 35, 62, Skin.ALL[0].key(Machine.SNES, i, 4), new String[] {"Y", "B", "A", "X"}[i], strong, false);
+        Skin.ALL[0].round(new Canvas(b), 35, 35, 62, Skin.ALL[0].key(Machine.SNES, i), new String[] {"Y", "B", "A", "X"}[i], strong, false);
         parts[AIR.length * 2 + i] = b;
       }
       for (int on = 0; on < 2; on++) parts[AIR.length * 2 + 4 + on] = cross(g, 128, on == 1 ? 8 : 0);
@@ -219,9 +219,9 @@ final class Reel {
 
   // ---- Each one with its cover -------------------------------------------------------------------------------------------
 
-  private static final Machine[] SHOP = {Machine.MD, Machine.SNES, Machine.MD, Machine.GBA, Machine.MAME, Machine.GBA};
+  private static final Machine[] SHOP = {Machine.MD, Machine.SNES, Machine.MD, Machine.GBA, Machine.MD, Machine.GBA};
   /** Of games that never were: how wide the box is for its height, its three colours and its name. */
-  private static final float[] WIDTH = {.7f, 1.36f, .72f, 1, .74f, 1};
+  private static final float[] WIDTH = {.7f, 1.36f, .72f, 1, .71f, 1};
   private static final int[][] PRINT = {{0xffff9a3c, 0xffd42a5b, 0xfffff1b8}, {0xff34c6d8, 0xff2247a8, 0xffffffff}, {0xffffd84a, 0xffe2562c, 0xffffffff}, {0xffb06cf0, 0xff3b2391, 0xffffe066}, {0xff5fd38a, 0xff12624f, 0xfffff7d6}, {0xffff7f8f, 0xff8c2050, 0xffffffff}};
   private static final String[] NAMES = {"LUMEN", "TURBO", "PIXEL", "BRISA", "RETRO", "DUO"};
 
@@ -312,30 +312,30 @@ final class Reel {
 
   // ---- The consoles as they were -------------------------------------------------------------------------------------------
 
-  private static final Machine[] WAS = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MAME};
+  private static final Machine[] WAS = {Machine.SNES, Machine.MD, Machine.GBA};
   /** The app's own files, for the photos. Null: there are none to show. */
   android.content.res.AssetManager assets;
 
   private Bitmap was(int n) {
-    Scene s = assets == null ? null : Scene.of(assets, Scene.which(WAS[n], false, false, false));
+    Scene s = assets == null ? null : Scene.of(assets, Scene.which(WAS[n], false, false));
     if (s == null) return null;
     toy.draw(30 + n * 57, 60, n % 3, false, n * 11);
-    return Scenery.round(Scenery.half(assets, s, toy.b, "", strong), s.high / 2, 20);
+    return Scenery.round(Scenery.half(assets, s, toy.b), s.high / 2, 20);
   }
 
   /** Each console comes to the middle, and the tablet that it was turned into comes after it. */
   private void were(Canvas c, float t) {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < 6; i++)
       if (parts[i] == null) {
         // One in each picture: a slow tablet does not stop for all of them.
-        parts[i] = i < 4 ? (assets == null ? null : Scenery.photo(assets, WAS[i])) : was(i - 4);
+        parts[i] = i < 3 ? (assets == null ? null : Scenery.photo(assets, WAS[i])) : was(i - 3);
         if (parts[i] == null) parts[i] = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
         break;
       }
-    float at = t * 4;
-    int n = Math.min(3, (int) at);
+    float at = t * 3;
+    int n = Math.min(2, (int) at);
     float q = at - n, in = ease(q / .16f) - ease((q - .9f) / .1f), over = ease((q - .3f) / .2f);
-    Bitmap a = parts[n], b = parts[n + 4];
+    Bitmap a = parts[n], b = parts[n + 3];
     c.save();
     c.scale(.80f, .80f);
     if (a != null && a.getWidth() > 2) {
@@ -364,9 +364,9 @@ final class Reel {
   private void hands(Canvas c, float t) {
     Scene[] s = new Scene[2];
     for (int i = 0; i < 2; i++) {
-      s[i] = assets == null ? null : Scene.of(assets, Scene.which(Machine.SNES, i == 1, false, false));
+      s[i] = assets == null ? null : Scene.of(assets, Scene.which(Machine.SNES, i == 1, false));
       if (s[i] == null) return;
-      if (parts[i] == null) parts[i] = Scenery.round(Scenery.half(assets, s[i], null, "", strong), s[i].high / 2, 20);
+      if (parts[i] == null) parts[i] = Scenery.round(Scenery.half(assets, s[i], null), s[i].high / 2, 20);
       if (parts[i] == null) return;
     }
     // Upright, a turn, lying down, and the turn back.

@@ -6,7 +6,7 @@ import android.graphics.*;
 final class Skin {
   static final int GLOW = 22;
 
-  int key(Machine m, int i, int n) {
+  int key(Machine m, int i) {
     return 0;
   }
 

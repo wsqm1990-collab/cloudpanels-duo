@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Os jogos que estão no MEGA, em todos os jeitos em que alguém os guarda: em qualquer pasta, dentro de .7z, .rar e .zip, em
-partes, com nomes que nada dizem, e os de fliperama. O que é jogo aparece e vem; o que não é, ou não abre, aparece com o motivo."""
+partes, com nomes que nada dizem. O que é jogo aparece e vem; o que não é, ou não abre, como os de fliperama, aparece com o motivo."""
 import os, random, shutil, subprocess, sys
 import mao
 from mao import *
 from jogos import CASA, SD, abre_jogo, estante, na_estante, sai, topo
+from retro import MAQUINAS, maquinas
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 AQUI, FORA = '/tmp/nuvem', '/tmp/nuvem-pecas'
 S7 = f'{RAIZ}/tests/pack/sete.py'
-FLIPERAMAS = ('blockout.zip', 'pacman.zip', 'puckman.zip')
 
 
 def roda(*c):
@@ -50,9 +50,9 @@ def conta():
     roda(f'{RAIZ}/tests/pack/rar.py', f'{AQUI}/Dupla Face (USA).rar', grava(f'{FORA}/dupla.sfc', bytes(b)) + '=Dupla Face (USA).sfc')
     roda(S7, f'{FORA}/pacote.7z', 'lzma2', '16', f'{j}/dragons-castle.md=Castelo Antigo (World).md', f'{j}/miniplanets.md=Planetas (World).md')
     grava(f'{AQUI}/Mega Drive/Pacote.7z', open(f'{FORA}/pacote.7z', 'rb').read())
-    roda(f'{RAIZ}/tests/jogos/fliperama.py', '/tmp/flip')
-    for x in FLIPERAMAS:
-        grava(f'{AQUI}/Fliperama/{x}', open(f'/tmp/flip/{x}', 'rb').read())
+    maquinas(f'{AQUI}/Fliperama')
+    # E uma numa pasta que nada diz: só o que ela tem dentro mostra o que é.
+    os.replace(f'{AQUI}/Fliperama/{MAQUINAS[0]}', f'{AQUI}/Downloads/{MAQUINAS[0]}')
 
 
 def lista(entrar=False):
@@ -119,7 +119,7 @@ def chega(*nomes, s=150):
 
 
 def fora():
-    return [x for x in (sh(f'ls -R {SD}/Android/data/{PKG}/files/Jogos') + sh(f'ls -R /storage/*/Android/data/{PKG}/files/Jogos')).split('\n') if re.search(r'\.(7z|rar|zip|part|\d\d\d)$|saindo', x) and x not in FLIPERAMAS]
+    return [x for x in (sh(f'ls -R {SD}/Android/data/{PKG}/files/Jogos') + sh(f'ls -R /storage/*/Android/data/{PKG}/files/Jogos')).split('\n') if re.search(r'\.(7z|rar|zip|part|\d\d\d)$|saindo', x)]
 
 
 def passos(passo):
@@ -132,12 +132,12 @@ def passos(passo):
         olhado()
         foto('nuvem-lista')
         t = linhas_()
-        for x in ('Nave Perdida', 'Torre Alta', 'Dupla Face', 'Pacote', 'Block Out', 'Pac-Man', 'PuckMan'):
+        for x in ('Nave Perdida', 'Torre Alta', 'Dupla Face', 'Pacote'):
             assert x in t, (x, t)
-        for x in ('Guardado', 'Disco Velho', 'Hellboy', 'Falta Um', 'Mundo Verde'):
+        for x in ('Guardado', 'Disco Velho', 'Hellboy', 'Falta Um', 'Mundo Verde', 'Blockout', 'Pacman', 'Puckman', 'Fliperama'):
             assert not any(x in y for y in t), (x, t)
-        assert any(y.startswith('Mega Drive   ·   2 jogos') for y in t) and any(y.startswith('Fliperama') for y in t), t
-        assert any(x.startswith('Trazer todos: 7 jogos') for x in t), t
+        assert any(y.startswith('Mega Drive   ·   2 jogos') for y in t), t
+        assert any(x.startswith('Trazer todos: 4 jogos') for x in t), t
         return next(x for x in t if x.startswith('Trazer todos'))
 
     @passo('nuvem: "meu jogo não está aqui": os outros arquivos, e o motivo de cada um', 'nuvem')
@@ -146,8 +146,9 @@ def passos(passo):
         espera('Estes são os outros arquivos')
         foto('nuvem-motivos')
         t = ' '.join(linhas_())
-        for nome, motivo in (('Guardado.7z', 'Tem senha'), ('Falta Um.rar', 'falta uma delas'), ('Disco Velho.pbp', 'de um videogame que não tem aqui'), ('Mundo Verde.z64', 'de um videogame que não tem aqui'), ('HQs - Hellboy.rar', 'Dentro há 3 imagens')):
+        for nome, motivo in (('Guardado.7z', 'Tem senha'), ('Falta Um.rar', 'falta uma delas'), ('Disco Velho.pbp', 'de um videogame que não tem aqui'), ('Mundo Verde.z64', 'de um videogame que não tem aqui'), ('HQs - Hellboy.rar', 'Dentro há 3 imagens'), *((x, 'de um videogame que não tem aqui') for x in MAQUINAS)):
             assert nome in t and motivo in t, (nome, motivo, t)
+        assert t.count('de um videogame que não tem aqui') == 5, t
         assert 'leitor@example.com' in t, t
         toca_rolando('Guardado.7z', exato=True, depois=.8)
         espera('Tem senha')
@@ -173,17 +174,17 @@ def passos(passo):
             foto('nuvem-jogo')
             sai()
 
-    @passo('nuvem: os outros: um .rar, um pacote de cartuchos, e os fliperamas com o que cada um precisa', 'nuvem')
+    @passo('nuvem: os outros: um .rar e um pacote de cartuchos', 'nuvem')
     def _():
         lista()
         olhado()
         t = linhas_()
-        assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 5 jogos') for x in t), t
+        assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 2 jogos') for x in t), t
         toca('Trazer todos', depois=1)
-        chega('Dupla Face', 'Castelo Antigo', 'Planetas', 'Block Out', 'Pac-Man', 'PuckMan')
+        chega('Dupla Face', 'Castelo Antigo', 'Planetas')
         foto('nuvem-todos')
         assert not fora(), fora()
-        for x in ('Dupla Face', 'Planetas', 'Pac-Man'):
+        for x in ('Dupla Face', 'Planetas'):
             topo()
             abre_jogo(x)
             foto('nuvem-jogo-' + re.sub(r'\W+', '-', x.lower()))

@@ -3,4 +3,3 @@
 snes9x     libretro/snes9x2005              a79dfe9047e7fec58808aefe48ad2bf499c7af11  Snes9x (não comercial)
 picodrive  libretro/picodrive               dbdec263599e9aed2a845899ee7e2c32ee74ef0c  PicoDrive (não comercial)
 gpsp       libretro/gpsp                    a9e1acec23448689a594c3ef20c7100bea42ea55  GPL-2.0-or-later
-mame       libretro/mame2003-plus-libretro  335a96924c82bddc4767a7ba7742c5e79312a793  MAME 0.78 (não comercial)
