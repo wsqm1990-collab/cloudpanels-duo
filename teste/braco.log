@@ -1,0 +1,48 @@
+qemu-arm version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+== brisa (vfpv3-d16)
+48 pincéis
+motor de desenho: 569 certos, 0 falhas
+
+real	0m4.807s
+user	0m5.120s
+sys	0m0.131s
+sons: 10 músicas em 3 forças, 10 lugares e 32 efeitos, todos certos
+
+real	0m18.174s
+user	0m18.162s
+sys	0m0.010s
+ok: senha de 14, sal de 16, 100000 voltas, 499 ms
+chave da senha: 9 de 9 certas
+verificação do MEGA: 5 de 5 certas, 37 ms por tentativa
+
+real	0m0.727s
+user	0m0.726s
+sys	0m0.001s
+== brisaneon (neon)
+48 pincéis
+motor de desenho: 569 certos, 0 falhas
+
+real	0m5.258s
+user	0m5.592s
+sys	0m0.157s
+sons: 10 músicas em 3 forças, 10 lugares e 32 efeitos, todos certos
+
+real	0m20.469s
+user	0m20.455s
+sys	0m0.012s
+ok: senha de 14, sal de 16, 100000 voltas, 486 ms
+chave da senha: 9 de 9 certas
+verificação do MEGA: 5 de 5 certas, 37 ms por tentativa
+
+real	0m0.714s
+user	0m0.711s
+sys	0m0.002s
+== folha (neon)
+
+real	0m2.395s
+user	0m2.325s
+sys	0m0.072s
+  300 arquivos estragados: 107 ainda abriram, e nenhum derrubou nada
+páginas: 1036 certos, 0 falhas
+iguais no computador e no tablet
+instruções NEON: 0 em libbrisa.so (de 60180), 3841 em libbrisaneon.so

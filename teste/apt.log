@@ -1,0 +1,91 @@
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute InRelease
+Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1191 B]
+Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1095 kB]
+Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [257 kB]
+Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [239 kB]
+Get:25 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [239 kB]
+Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [823 kB]
+Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [188 kB]
+Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [793 kB]
+Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [924 kB]
+Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [198 kB]
+Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [631 kB]
+Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [129 kB]
+Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [754 kB]
+Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [159 kB]
+Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [33.9 kB]
+Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [6368 B]
+Fetched 7093 kB in 1s (11.5 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Package qemu-user-static is a virtual package provided by:
+  qemu-user-binfmt-hwe 1:10.2.1+ds-1ubuntu4.4
+  qemu-user-binfmt 1:10.2.1+ds-1ubuntu3.4
+
+E: Package 'qemu-user-static' has no installation candidate
+NAO TEM qemu-user-static
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following additional packages will be installed:
+  qemu-user-binfmt ubuntu-helper-virt-hwe ubuntu-virt
+The following NEW packages will be installed:
+  qemu-user qemu-user-binfmt ubuntu-helper-virt-hwe ubuntu-virt
+0 upgraded, 4 newly installed, 0 to remove and 107 not upgraded.
+Need to get 14.9 MB of archives.
+After this operation, 136 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 ubuntu-helper-virt-hwe all 1:10.2.1+ds-1ubuntu4.4 [46.6 kB]
+Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 ubuntu-virt amd64 1:10.2.1+ds-1ubuntu3.4 [41.2 kB]
+Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.4 [14.8 MB]
+Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.4 [1686 B]
+Fetched 14.9 MB in 0s (131 MB/s)
+Selecting previously unselected package ubuntu-helper-virt-hwe.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214573 files and directories currently installed.)
+Preparing to unpack .../ubuntu-helper-virt-hwe_1%3a10.2.1+ds-1ubuntu4.4_all.deb ...
+Unpacking ubuntu-helper-virt-hwe (1:10.2.1+ds-1ubuntu4.4) ...
+Selecting previously unselected package ubuntu-virt.
+Preparing to unpack .../ubuntu-virt_1%3a10.2.1+ds-1ubuntu3.4_amd64v3.deb ...
+Unpacking ubuntu-virt (1:10.2.1+ds-1ubuntu3.4) ...
+Selecting previously unselected package qemu-user.
+Preparing to unpack .../qemu-user_1%3a10.2.1+ds-1ubuntu3.4_amd64v3.deb ...
+Unpacking qemu-user (1:10.2.1+ds-1ubuntu3.4) ...
+Selecting previously unselected package qemu-user-binfmt.
+Preparing to unpack .../qemu-user-binfmt_1%3a10.2.1+ds-1ubuntu3.4_amd64v3.deb ...
+Unpacking qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.4) ...
+Setting up ubuntu-helper-virt-hwe (1:10.2.1+ds-1ubuntu4.4) ...
+Setting up ubuntu-virt (1:10.2.1+ds-1ubuntu3.4) ...
+Setting up qemu-user (1:10.2.1+ds-1ubuntu3.4) ...
+Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.4) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for systemd (259.9-0ubuntu0.1) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Distributor ID:	Ubuntu
+Description:	Ubuntu 26.04.1 LTS
+Release:	26.04
+Codename:	resolute
+4
