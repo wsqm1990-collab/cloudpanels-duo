@@ -462,10 +462,10 @@ final class Lines {
           else notes.append("<p style=\"font-size:.82em;text-indent:0;margin:.3em 0 .3em 1em\">").append(escape(l.text)).append("</p>");
           continue; // Who comes next goes on from the line above the notes.
         }
-        boolean under = tag != null && tag.equals("h2") && before != null && before.page == i && Plain.CHAPTER.matcher(before.text).matches() && l.text.length() < 80 && before.bottom - l.top < l.size * 3
+        boolean under = tag != null && tag.startsWith("h2") && before != null && before.page == i && Plain.CHAPTER.matcher(before.text).matches() && l.text.length() < 80 && before.bottom - l.top < l.size * 3
             && (l.text.equals(l.text.toUpperCase(Locale.US)) || Math.abs(indent - (in.right - l.right)) < body * .8f && indent > body * 1.2f) && !l.text.matches(".*[-,;]$");
         if (under || title(p, k)) {
-          String level = under ? "h3" : l.size > body * 1.32f || Plain.CHAPTER.matcher(l.text).matches() ? "h2" : "h3";
+          String level = under ? "h3 style=\"text-align:center\"" : l.size > body * 1.32f || Plain.CHAPTER.matcher(l.text).matches() ? "h2" : "h3";
           boolean more = tag != null && tag.equals(level) && before != null && before.page == i && Math.abs(before.size - l.size) < l.size * .1f && before.bottom - l.top < l.size * 1.2f;
           if (more) {
             open.append("<br/>").append(escape(l.text));

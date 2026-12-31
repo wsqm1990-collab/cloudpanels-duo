@@ -2651,6 +2651,8 @@ Or slide the page with the finger.	Oder schieb die Seite mit dem Finger.
 Two fingers make the letters larger.	Zwei Finger vergrößern die Schrift.
 The volume buttons turn the page too.	Auch die Lautstärketasten blättern um.
 In the middle: letters, page, contents and light.	In der Mitte: Schrift, Seite, Inhalt und Licht.
+Go on~2	Weiter
+Hold a picture to see it up close.	Halte ein Bild gedrückt, um es aus der Nähe zu sehen.
 
 # books/Index
 Contents	Inhalt

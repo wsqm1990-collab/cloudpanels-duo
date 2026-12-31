@@ -151,6 +151,7 @@ final class Syllables {
     String code = language == null || language.length() < 2 ? "" : language.substring(0, 2).toLowerCase(Locale.US);
     if (language != null && language.toLowerCase(Locale.US).startsWith("por")) code = "pt";
     if (language != null && language.toLowerCase(Locale.US).startsWith("spa")) code = "es";
+    if (language != null && language.toLowerCase(Locale.US).startsWith("ger")) code = "de";
     int k = Arrays.asList(KNOWN).indexOf(code);
     if (k < 0) return null;
     Syllables had = all.get(code);

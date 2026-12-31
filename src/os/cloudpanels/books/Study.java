@@ -253,7 +253,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     where = w;
     marks = m;
     maker = made;
-    if (b.looked != 1) b.known(v);
+    // The name of a PDF is the one of its file, and its cover is still to be made.
+    if (b.looked != 1 && !paged) b.known(v);
     b.shut = "";
     b.read = System.currentTimeMillis();
     b.ended = false;
@@ -787,22 +788,12 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     return pen;
   }
 
-  /** A link, or a picture. False: neither. */
+  /** A link is followed. A picture is only seen closer when it is held: a tap on it does what it does on the words. */
   private boolean on(float x, float y) {
     int l = letter(x, y, false);
-    if (l < 0) return false;
-    Part.Link link = now.g.part.link(l);
-    if (link != null) {
-      follow(link);
-      return true;
-    }
-    Part.Picture pic = now.g.part.text[l] == Part.PICTURE ? now.g.part.picture(l) : null;
-    int[] z = pic == null ? null : ruler().sides(pic.name);
-    if (z == null || z[0] < 160 || z[1] < 160 || pic.name.startsWith("pagina:") && (x < folio.getWidth() * .28f || x > folio.getWidth() * .68f)) return false;
-    // On the sides, a picture that takes the whole page turns it, as the words do.
-    int w = folio.getWidth();
-    if (now.g.part.length < 60 && (x < w * .28f || x > w * .68f)) return false;
-    Zoom.open(this, v, pic.name, look.dark());
+    Part.Link link = l < 0 ? null : now.g.part.link(l);
+    if (link == null) return false;
+    follow(link);
     return true;
   }
 
@@ -942,7 +933,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     if (bottom != null) all.removeView(bottom);
     boolean narrow = k.width() < 420;
     top = k.pad(k.row(), 6, 5, 6, 5);
-    top.setBackgroundColor(0xf5101823);
+    top.setBackgroundColor(0xff101823);
     top.setClickable(true);
     k.add(top, k.icon("back", T.s("Back to the books"), this::finish), 48, 48);
     k.gap(top, 4);
@@ -959,7 +950,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     all.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
     bottom = k.pad(k.col(), narrow ? 10 : 18, 10, narrow ? 10 : 18, 8);
-    bottom.setBackgroundColor(0xf5101823);
+    bottom.setBackgroundColor(0xff101823);
     bottom.setClickable(true);
     LinearLayout line = k.row();
     chapter = k.one(k.text("", 13, Ink.MUTED));

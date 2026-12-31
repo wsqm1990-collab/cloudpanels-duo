@@ -21,7 +21,7 @@ final class Hints extends View {
   protected void onDraw(Canvas c) {
     int w = getWidth(), h = getHeight();
     float a = w * .28f, b = w * .68f, d = k.density;
-    c.drawColor(0xd80a1018);
+    c.drawColor(0xee0a1018);
     p.setStyle(Paint.Style.FILL);
     p.setColor(0x26c5ef62);
     c.drawRect(0, 0, a, h, p);
@@ -34,7 +34,7 @@ final class Hints extends View {
     arrow(c, a / 2, y, -1);
     arrow(c, (b + w) / 2, y, 1);
     text(c, T.s("Back"), a / 2, y + 48 * d, 17, true, Ink.TEXT);
-    text(c, T.s("Go on"), (b + w) / 2, y + 48 * d, 17, true, Ink.TEXT);
+    text(c, T.s("Go on~2"), (b + w) / 2, y + 48 * d, 17, true, Ink.TEXT);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(3 * d);
     p.setColor(Ink.LIME);
@@ -56,7 +56,7 @@ final class Hints extends View {
     p.setTextAlign(Paint.Align.RIGHT);
     line(c, T.s("Tap this corner to mark the page"), rx - 12 * d, 24 * d, 14, Ink.TEXT);
     y = h * .56f;
-    String[] say = {T.s("Or slide the page with the finger."), T.s("Two fingers make the letters larger."), T.s("The volume buttons turn the page too."), T.s("In the middle: letters, page, contents and light.")};
+    String[] say = {T.s("Or slide the page with the finger."), T.s("Two fingers make the letters larger."), T.s("The volume buttons turn the page too."), T.s("Hold a picture to see it up close."), T.s("In the middle: letters, page, contents and light.")};
     for (String s : say) {
       text(c, s, w / 2f, y, 15, false, Ink.TEXT);
       y += 27 * d;

@@ -1,6 +1,19 @@
-**CLOUDE OS 0.23.1: a tradução agora é por escrito**
+**CLOUDE OS 0.24.0: um lugar para os seus livros**
 
 Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos, jogos e a tela de bloqueio continuam.
+
+- **Livros**, na tela inicial, ao lado dos quadrinhos e separado deles: a sua estante, com capas, busca e **Continuar lendo** só de livros.
+- **Os livros do seu MEGA aparecem sozinhos**, de qualquer pasta. Quem já entrou no MEGA pelos quadrinhos não precisa entrar de novo; quem não entrou, entra uma vez só, em **Livros → + → Do meu MEGA**. Os do cartão de memória também aparecem, e dá para receber do celular por Bluetooth. Nada no seu MEGA é mudado.
+- **Abrem aqui**: EPUB, MOBI, AZW3, PDF e TXT. EPUB e MOBI aparecem de onde estiverem. Um PDF ou um TXT aparece sozinho quando a pasta dele é de livros; os de outras pastas estão em **+ → PDFs e textos de outras pastas**.
+- Um livro com a nuvenzinha vem do MEGA quando você toca nele, e depois fica no tablet, para ler sem internet.
+- **A página é como você quiser**: cinco tipos de letra, um deles para quem tem dislexia; o tamanho, também com dois dedos; o espaço entre as linhas; as margens; e o fundo branco, sépia, verde, cinza ou preto. Toque no lado direito para avançar, no esquerdo para voltar e no meio para ver os botões. Os botões de volume também viram a página.
+- **Embaixo da página**, um toque muda o que aparece: a página, a porcentagem, ou quanto falta para acabar o capítulo e o livro, no seu ritmo de leitura.
+- **Sumário e marcas**: toque no canto de cima, à direita, para marcar a página. As notas do livro abrem por cima da página, sem sair do lugar.
+- **PDF**: o tablet tira as palavras das páginas, para as letras crescerem como num livro comum. **Página original** mostra o PDF como ele é. Os que são só fotos de páginas abrem direto assim.
+- **Livros comprados com proteção** (como os da loja do Kindle) só abrem no aparelho ou no app da loja. O tablet diz isso quando encontra um, e não tira a proteção.
+- Vêm depois, em outra atualização: grifos, anotações, busca dentro do livro, significado e tradução de uma palavra, ouvir o livro e **Quem é?** para os personagens.
+
+**A tradução é por escrito, desde a 0.23.1**
 
 - **Segure o dedo num balão**, e o que ele diz aparece por escrito no seu idioma, com o texto original embaixo, em letras menores. Os nomes que estão no balão vêm junto: toque num deles para saber **quem é**.
 - **Sem voz.** A leitura em voz alta não faz mais parte do tradutor. Ela fica à parte, em **Mais → Ler esta página em voz alta**, para quem quiser.

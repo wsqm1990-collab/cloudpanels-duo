@@ -89,6 +89,28 @@ def contadas(s=90):
     raise AssertionError('não contou as páginas')
 
 
+def aba(nome):
+    """As quatro vistas da estante: o mesmo nome pode ser também o de uma pasta."""
+    y = acha('Autores', exato=True)[1]
+    for e in tela().iter('node'):
+        if (e.get('text') or '') == nome:
+            x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', e.get('bounds')))
+            if abs((y1 + y2) // 2 - y) < 12:
+                return ponto((x1 + x2) // 2, (y1 + y2) // 2, 1)
+    raise AssertionError(f'sem a aba {nome}: {textos()[:16]}')
+
+
+def pintado(nome, rgb, caixa=(30, 50, 580, 980)):
+    """Onde está, na página, o que tem esta cor: o meio dela."""
+    from PIL import Image
+    im = Image.open(foto(nome)).convert('RGB').crop(caixa)
+    w, h = im.size
+    p = im.load()
+    l = [(x, y) for y in range(h) for x in range(w) if sum(abs(p[x, y][i] - rgb[i]) for i in range(3)) < 70]
+    assert l, f'nada desta cor em {nome}'
+    return caixa[0] + sum(x for x, _ in l) // len(l), caixa[1] + sum(y for _, y in l) // len(l), len(l)
+
+
 def tinta(nome, caixa=(40, 60, 560, 970)):
     """Quanto da página está escrito, de 0 a 1: numa em branco, quase nada."""
     from PIL import Image
@@ -180,7 +202,31 @@ def passos(passo):
         foto('livros-sumario')
         toca('CAPÍTULO II · DO LIVRO', depois=1.5)
         foto('livros-capitulo-2')
-        assert acha('Voltar para a página 4', exato=True) or acha('Voltar para'), textos()[:12]
+        assert acha('Voltar para a página 4', exato=True), textos()[:12]
+        # O número pequeno de uma nota, na cor do que leva a algum lugar.
+        for _ in range(4):
+            try:
+                x, y, n = pintado('livros-nota', (0x22, 0x56, 0x8f))
+                break
+            except AssertionError:
+                ponto(570, 600, .9)
+        else:
+            raise AssertionError('a nota não está em nenhuma página do capítulo')
+        ponto(x, y, 1.5)
+        espera('Esta nota foi inventada', 10)
+        foto('livros-nota-aberta')
+        toca('Fechar', exato=True, depois=.8)
+        # A figura, de perto: segurando nela.
+        x, y, n = pintado('livros-figura', (0x8f, 0xaf, 0x87))
+        assert n > 20000, n
+        sh(f'input swipe {x} {y} {x} {y} 900')
+        time.sleep(1.2)
+        foto('livros-figura-de-perto')
+        tecla(4, 1)
+        for _ in range(3):
+            if acha('Voltar para a página 4', exato=True):
+                break
+            ponto(30, 600, .8)
         toca('Voltar para', depois=1.5)
         assert contadas()[0] == 4, onde()
         barras(False)
@@ -327,10 +373,7 @@ def passos(passo):
         tecla(4, 1)
         toca('Pastas', exato=True, depois=1)
         foto('livros-pastas')
-        # De volta aos livros, um por um.
-        tabs = [e for e in tela().iter('node') if (e.get('text') or '') == 'Livros']
-        x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', tabs[-1].get('bounds')))
-        ponto((x1 + x2) // 2, (y1 + y2) // 2, 1)
+        aba('Livros')
         toca('Procurar', exato=True, depois=1)
         escreve('farol dois')
         tecla(66, 1.2)

@@ -307,7 +307,7 @@ final class Setter {
       if (even && n > 0 && (!last || slack < 0)) {
         more = slack / n;
         // So few words that they would be too far from each other: the line ends before.
-        if (more > space * 2.3f) more = 0;
+        if (more > space * 3.2f) more = 0;
       }
       float x = left + in2 + (b.align == Style.CENTER ? slack / 2 : b.align == Style.RIGHT ? slack : 0);
       int l = out.line(lineFrom[i], lineTo[i], index, Math.max(0, x), more, h, (lineCut[i] ? Pages.CUT : 0) | (i == 0 && b.mark != null ? Pages.MARK : 0));

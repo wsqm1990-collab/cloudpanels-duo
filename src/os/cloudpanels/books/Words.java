@@ -55,7 +55,7 @@ final class Words extends Maker {
   static Syllables syllables(Context c, Volume v) {
     return Syllables.of(v.language, name -> {
       try {
-        return c.getAssets().open("livros/" + name);
+        return c.getAssets().open("livros/silabas-" + name + ".txt");
       } catch (java.io.IOException e) {
         return null;
       }

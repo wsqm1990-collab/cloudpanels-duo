@@ -2651,6 +2651,8 @@ Or slide the page with the finger.	Oppure trascina la pagina con il dito.
 Two fingers make the letters larger.	Due dita ingrandiscono le lettere.
 The volume buttons turn the page too.	Anche i tasti del volume girano la pagina.
 In the middle: letters, page, contents and light.	Al centro: lettere, pagina, indice e luce.
+Go on~2	Avanti
+Hold a picture to see it up close.	Tieni premuta una figura per vederla da vicino.
 
 # books/Index
 Contents	Indice
