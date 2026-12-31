@@ -2575,6 +2575,8 @@ Where each word can be split at the end of a line comes from hyph-utf8, kept by 
 They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Estão em pastas que não dizem que são de livros. Escolha a pasta inteira, ou só os que você quer na estante de livros.
 The whole folder, and what comes to it later	A pasta inteira, e o que chegar nela depois
 {0} files. Touch here for the whole folder.	{0} arquivos. Toque aqui para a pasta inteira.
+This book has {0}, and the tablet is not on Wi-Fi now: it would come through the mobile internet.	Este livro tem {0}, e o tablet não está no Wi-Fi agora: ele viria pela internet do chip.
+Read~5	Lidos
 
 # books/Fitting
 Letters	Letras

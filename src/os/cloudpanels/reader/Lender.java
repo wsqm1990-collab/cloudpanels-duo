@@ -32,6 +32,11 @@ public final class Lender {
 
   private static final String LIST = "livros-mega", LINKS = "livros-links";
 
+  /** Whether what nobody asked for may come: with the phone company's data, no. */
+  public static boolean free(Context c) {
+    return Net.free(c);
+  }
+
   /** Whether his account is open here. Not on the main thread. */
   public static boolean open(Context c) {
     Shelves.of(c); // It is what knows where the account is kept.

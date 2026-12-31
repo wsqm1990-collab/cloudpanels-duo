@@ -1,6 +1,6 @@
 """Os livros: a estante que se enche sozinha com os do MEGA e os do cartão, a leitura de cada tipo de arquivo, a letra, os capítulos, as
 marcas, o PDF nos seus dois jeitos, e o que não abre. O MEGA é de mentira (tests/e2e/mesa.mjs); os livros são os de tests/livros."""
-import shutil
+import shutil, zipfile
 from mao import *
 from conta import sem_queda
 
@@ -24,6 +24,14 @@ def conta():
     os.makedirs(f'{AQUI}/Papelada')
     for n in ('Curso de canto.pdf', 'Curso de dança.pdf'):
         shutil.copy(f'{PRONTOS}/{FOTO}', f'{AQUI}/Papelada/{n}')
+    # Um dos grandes, para quando o tablet está no chip: o mesmo romance com outro nome, e o que não se lê ocupando lugar.
+    with zipfile.ZipFile(f'{PRONTOS}/{CASMURRO}') as z, zipfile.ZipFile(f'{AQUI}/Livros/Enciclopédia.epub', 'w') as g:
+        for i in z.infolist():
+            b = z.read(i)
+            if i.filename.endswith('.opf'):
+                b = b.replace(b'>Dom Casmurro<', '>Enciclopédia<'.encode()).replace(b'>Machado de Assis<', b'>Autor Grande<')
+            g.writestr(i.filename, b)
+        g.writestr('figuras.bin', os.urandom(4 << 20))
     os.makedirs(f'{AQUI}/Backup')
     shutil.copy(f'{PRONTOS}/{CASMURRO}', f'{AQUI}/Backup/{CASMURRO}')
     open(f'{AQUI}/Backup/Do Kindle novo.kfx', 'wb').write(b'CONT' + os.urandom(5000))
@@ -394,6 +402,22 @@ def passos(passo):
         toca('Limpar', exato=True, depois=1)
         toca('Favoritos', exato=True, depois=1)
         espera('O Farol, volume dois')
+        # Um que ele já leu, sem ter lido aqui.
+        segura('O Farol, volume dois')
+        time.sleep(1)
+        toca('Marcar como lido', exato=True, depois=1)
+        toca('Por começar', exato=True, depois=1)
+        assert not acha('O Farol, volume dois') and acha('O Farol, volume um'), textos()[-14:]
+        x, y = acha('No tablet', exato=True)[:2]
+        sh(f'input swipe {x} {y} {x - 300} {y} 400')
+        time.sleep(.8)
+        toca('Lidos', exato=True, depois=1)
+        espera('O Farol, volume dois', 5)
+        assert not acha('O Farol, volume um'), textos()[-14:]
+        foto('livros-lidos')
+        x, y = acha('Favoritos', exato=True)[:2]
+        sh(f'input swipe {x} {y} {x + 300} {y} 400')
+        time.sleep(.8)
         toca('Todos', exato=True, depois=.8)
         toca('Adicionar livros', exato=True, depois=1)
         toca('PDFs e textos de outras pastas', depois=1)
@@ -426,6 +450,18 @@ def passos(passo):
 
     @passo('livros: deitado, duas páginas lado a lado; e sem internet, o que já veio abre', 'livros')
     def _():
+        estante()
+        # No chip, um livro grande só vem se ele quiser.
+        sh('touch /data/local/tmp/chip; chmod 644 /data/local/tmp/chip')
+        try:
+            livro('Enciclopédia')
+            toca('Enciclopédia', depois=1)
+            espera('pela internet do chip', 10)
+            foto('livros-chip')
+            tecla(4, 1)
+            assert acha('Enciclopédia. '), textos()[:20]
+        finally:
+            sh('rm /data/local/tmp/chip')
         estante()
         mesa(set={'down': True})
         try:
