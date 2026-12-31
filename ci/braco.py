@@ -255,9 +255,12 @@ def _():
         assert not acha('O jogo fechou sozinho', raiz) and not acha('Este jogo não abriu', raiz) and not acha('Este arquivo não abre', raiz) and time.time() < t + 2 * S, textos()[:12]
         time.sleep(2)
     levou = time.time() - t
-    time.sleep(20)
-    im = Image.open(foto('arm-jogo-torre')).convert('RGB').crop((100, 120, 500, 420))
-    n = len(im.resize((100, 75), Image.NEAREST).getcolors(1 << 20) or [])
+    # O jogo tem momentos de tela preta antes do título: olha até ela acender.
+    for i in range(12):
+        time.sleep(12 if i == 0 else 6)
+        im = Image.open(foto('arm-jogo-torre')).convert('RGB').crop((100, 120, 500, 420))
+        n = len(im.resize((100, 75), Image.NEAREST).getcolors(1 << 20) or [])
+        if n > 3: break
     assert n > 3, f'{n} cores'
     assert [l for l in sh('ps').split('\n') if l.strip().endswith(PKG + ':jogo')], 'o jogo não está mais aberto'
     tecla(4, 6)
