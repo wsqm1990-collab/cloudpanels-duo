@@ -5,6 +5,7 @@ que já estavam no MEGA e não apareciam, aparecem."""
 from mao import *
 from conta import SENHA, biblioteca, sem_queda
 from capas import qual
+from leitor import barras
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 DADOS = f'/data/data/{PKG}'
@@ -127,9 +128,7 @@ def passos(passo):
         foto('ponte-inicio')
         toca('Ler', exato=True, depois=2.5)
         aberta(40, 30)
-        ponto(300, 800, 1)
-        if not acha('Balões', exato=True):
-            ponto(300, 800, 1)
+        barras()
         toca('Balões', exato=True, depois=1)
         acha_rolando('Quem é?', exato=True)
         foto('ponte-baloes')

@@ -500,14 +500,19 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio', 'leitor')
     def _():
-        # Devagar: a tela só pode ser lida quando fica um segundo sem mudar.
-        mesa(set={'leitor': 0, 'delay': 1800}, clear=1)
+        mesa(set={'leitor': 0, 'delay': 150}, clear=1)
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
         espera('meio dólar')
         espera('vem do MEGA: 377 MB')
         foto('dica-antes')
-        toca('Começar', exato=True, depois=.6)
-        espera('Lendo o volume: página', 90)
+        toca('Começar', exato=True, depois=.2)
+        # Lendo as páginas, a conexão fica lenta: a tela só pode ser vista de fora quando passa um segundo sem mudar.
+        fim = time.time() + 90 * LENTO
+        while not any('Lendo o volume: página' in x for x in textos_ja()):
+            assert time.time() < fim, f'não chegou às páginas: {textos_ja()[:20]}'
+            time.sleep(.3)
+        mesa(set={'delay': 2500})
+        espera('Lendo o volume: página', 30)
         foto('dica-lendo')
         tecla(4, 1)
         espera('Lendo o volume: página', 5)
