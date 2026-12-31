@@ -30,8 +30,10 @@ final class Reader implements Pages.Screen {
   final Script script;
   /** Who the names in a balloon are, when he holds a finger on it. */
   final Who who;
-  /** The screen is off and somebody is listening: nothing is drawn, and nothing may wait for a movement to end. */
+  /** Nobody sees the page: the screen is off, or the lock or another app is over it. A movement that is not drawn never ends: there is none. */
   private boolean asleep;
+  /** The screen is off: said by who listens. */
+  private boolean dark;
   volatile boolean stopped;
   boolean resuming, ready, guided, controls, interaction, displayedLast, finished;
   /** Nothing was turned here yet: a newer place from another device can be followed right away. */
@@ -192,7 +194,7 @@ final class Reader implements Pages.Screen {
   /** What one reaches for while reading. */
   private void tools() {
     tools.removeAllViews();
-    tool("panels", guided ? (part > 0 ? T.s("Balloons {0} of {1}", part, parts(which)) : which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
+    tool("panels", guided ? (which >= 0 && !boxes.isEmpty() ? T.s("Panel {0} / {1}", which + 1, boxes.size()) : T.s("Whole page")) : T.s("By panel"), guided, this::togglePanels);
     tool("speak", steps() == 0 ? T.s("Balloons") : said >= 0 ? T.s("Balloon {0} / {1}", said + 1, mine.size()) : steps() == 1 ? T.s("Balloon by balloon~2") : T.s("Automatic~2"), steps() != 0 || p.getBoolean("baloes", true), this::balloons);
     if (tip != null && !tip.tip.isEmpty()) {
       int in = tip.in(page + 1);
@@ -613,11 +615,24 @@ final class Reader implements Pages.Screen {
     ask(n, 0, way);
   }
 
-  void asleep(boolean yes) {
-    if (asleep == yes) return;
-    if (yes) paper.hurry();
-    asleep = yes;
+  boolean asleep() {
+    return asleep;
+  }
+
+  void dark(boolean yes) {
+    dark = yes;
+    sight();
+  }
+
+  private void sight() {
+    boolean now = dark || !paper.isShown() || paper.getWindowVisibility() != View.VISIBLE;
+    if (stopped || asleep == now) return;
+    if (now) paper.hurry();
+    asleep = now;
     paper.invalidate();
+    if (now) return;
+    wake();
+    if (voice != null) voice.seen();
   }
 
   /** One step: the next balloon when going balloon by balloon, the next panel, or the next page. */
@@ -1484,6 +1499,17 @@ final class Reader implements Pages.Screen {
       hurry();
       plan();
       reset(false);
+    }
+
+    /** The lock came over it, or another app, or it is on the screen again. Later, because what follows changes what is around it. */
+    protected void onVisibilityChanged(View of, int now) {
+      super.onVisibilityChanged(of, now);
+      a.handler.post(Reader.this::sight);
+    }
+
+    protected void onWindowVisibilityChanged(int now) {
+      super.onWindowVisibilityChanged(now);
+      a.handler.post(Reader.this::sight);
     }
 
     /** Where a page goes when it first shows: how near, and the middle of it. in: the part of it that fills the screen; null, all of it. */

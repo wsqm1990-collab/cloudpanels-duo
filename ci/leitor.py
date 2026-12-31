@@ -2,7 +2,7 @@
 exatas de um volume. A IA e a enciclopédia são de mentira (tests/e2e/mesa.mjs); o que sairia do tablet fica guardado."""
 from mao import *
 from capas import folhas, qual
-from conta import biblioteca, sem_queda
+from conta import sem_queda
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 DADOS = f'/data/data/{PKG}'
@@ -17,6 +17,16 @@ def poe():
     for f in sorted(glob.glob('/tmp/fechadas/aqui/*')):
         adb('push', f, f'{d}/{os.path.basename(f)}')
     sh(f"chown {dono}:{dono} {d} {d}/*; chmod 700 {d}; chmod 600 {d}/*; restorecon -R {d}")
+
+
+def biblioteca():
+    """Do começo até a biblioteca, passando pela tela de bloqueio se ela estiver ligada."""
+    fecha()
+    abre()
+    destranca()
+    toca('Biblioteca', exato=True)
+    espera('Adicionar quadrinhos', 25)
+    time.sleep(1.5)
 
 
 def abre_hq(nome):
@@ -188,7 +198,7 @@ def passos(passo):
         toca('Balões', exato=True, depois=1)
         acha_rolando('Balões legíveis', exato=True)
         foto('legiveis-opcao')
-        opcao('Balões legíveis', 'Grande')
+        opcao('Balões legíveis', 'Muito grande')
         time.sleep(.6)
         foto('legiveis-ligado')
         for _ in range(3):
@@ -213,7 +223,7 @@ def passos(passo):
         assert q['first'] == 2, f'não chegou à página seguinte: {passos_}'
         perto = [p for p in passos_ if p[1] > 0]
         assert len(perto) >= 5 and {p[0] for p in perto} >= {0, 1, 2}, f'faltou chegar perto de algum: {passos_}'
-        assert min(p[2] for p in perto) > 13, f'letras pequenas de perto: {passos_}'
+        assert min(p[2] for p in perto) > 15, f'letras pequenas de perto: {passos_}'
         assert all(p[1] == 0 for p in passos_ if p[0] == 3), f'chegou perto onde ninguém fala: {passos_}'
         # Voltando, o mesmo caminho ao contrário.
         ponto(20, 520, 1.1)
@@ -227,7 +237,7 @@ def passos(passo):
         assert volta == [p[:2] for p in passos_[::-1]][:4], f'{volta} e não {passos_[::-1][:4]}'
         barras()
         foto('legiveis-barra')
-        toca('Balões', exato=False, depois=1)
+        toca('Balões', exato=True, depois=1)
         opcao('Balões legíveis', 'Desligado')
         for _ in range(3):
             if not acha('Balões legíveis'):
@@ -350,6 +360,7 @@ def passos(passo):
     def _():
         fecha()
         prefere('independent', vozPara='en', traduz=True, guided=False)
+        prefere('tranca', jeito=1, agenda=2)
         mesa(clear=1)
         abre_hq('Farol 001')
         barras()
@@ -389,6 +400,7 @@ def passos(passo):
 
     @passo('leitor: ouvir: no escuro a leitura segue de página em página, e a tela de bloqueio tem os botões', 'leitor')
     def _():
+        acorda()
         if acha('Ouvir', exato=True):
             toca('Ouvir', exato=True, depois=2)
         assert acha('Parar', exato=True), textos()[:14]
@@ -411,7 +423,7 @@ def passos(passo):
         espera('Deslize para abrir', 12, exato=True)
         time.sleep(.6)
         foto('ouvir-tela-de-bloqueio')
-        espera('Leitura em voz alta')
+        espera('Farol 001 (1997)')
         toca('Pausar', exato=True, depois=1.2)
         p = folha()['first']
         time.sleep(5)
@@ -423,6 +435,13 @@ def passos(passo):
         assert folha()['first'] == p, f'não voltou a página: {folha()}'
         toca('Ouvir', exato=True, depois=2)
         assert acha('Pausar', exato=True), textos()[:10]
+        # Acesa e com a tela de bloqueio na frente, a página também vira sozinha no fim. Um toque na imagem: a tela não apaga.
+        t = time.time()
+        while folha()['first'] == p:
+            assert time.time() - t < 120 * LENTO, 'com a tela de bloqueio na frente, parou no fim da página'
+            sh('input tap 300 420')
+            time.sleep(3)
+        assert acesa() and acha('Pausar', exato=True), textos()[:10]
         destranca()
         espera('Opções de voz', 12, exato=True)
         assert acha('Parar', exato=True), f'parou ao abrir: {textos()[:14]}'
@@ -434,10 +453,11 @@ def passos(passo):
 
     @passo('leitor: ouvir: sem internet ela espera, e continua sozinha', 'leitor')
     def _():
-        if acha('Parar', exato=True):
-            toca('Parar', exato=True, depois=1)
-        toca('Fechar', exato=True, depois=1.5)
+        acorda()
+        toca_se('Parar')
+        toca_se('Fechar')
         fecha()
+        prefere('tranca', jeito=0)
         abre_hq('Farol 002')
         vai_ate(1)
         sh(f'rm -f {DADOS}/files/vozes/*')
@@ -462,6 +482,7 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: uma coleção feita aqui, com um volume grande', 'leitor')
     def _():
+        acorda()
         biblioteca()
         toca('Todas as histórias   ', 40)
         toca('Selecionar', exato=True)
@@ -479,13 +500,19 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio', 'leitor')
     def _():
-        mesa(set={'leitor': 0, 'delay': 900}, clear=1)
+        mesa(set={'leitor': 0, 'delay': 150}, clear=1)
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
         espera('meio dólar')
         espera('vem do MEGA: 377 MB')
         foto('dica-antes')
-        toca('Começar', exato=True, depois=.6)
-        acha_rolando('Lendo o volume: página', 2)
+        toca('Começar', exato=True, depois=.2)
+        # Lendo as páginas, a conexão fica lenta: a tela só pode ser vista de fora quando passa um segundo sem mudar.
+        fim = time.time() + 90 * LENTO
+        while not any('Lendo o volume: página' in x for x in textos_ja()):
+            assert time.time() < fim, f'não chegou às páginas: {textos_ja()[:20]}'
+            time.sleep(.3)
+        mesa(set={'delay': 2500})
+        espera('Lendo o volume: página', 30)
         foto('dica-lendo')
         tecla(4, 1)
         espera('Lendo o volume: página', 5)
@@ -493,7 +520,7 @@ def passos(passo):
         assert 'duo:volume' in sh('dumpsys power'), 'nada segura o tablet acordado'
         foto('dica-na-colecao')
         toca('Parar', exato=True, depois=.4)
-        fim = time.time() + 25
+        fim = time.time() + 40 * LENTO
         while acha('Parar', exato=True):
             assert time.time() < fim, f'não parou: {textos()[:20]}'
         mesa(set={'delay': 60})
@@ -596,6 +623,13 @@ def volta_a_pagina():
     chega(None, 6)
     if acha('Páginas', exato=True):
         barras(False)
+
+
+def acorda():
+    """A tela acesa e aberta, como quer que o passo de antes a tenha deixado."""
+    if not acesa():
+        tecla(26, 2)
+    destranca()
 
 
 def destranca():

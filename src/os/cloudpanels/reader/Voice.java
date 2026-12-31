@@ -67,6 +67,7 @@ final class Voice implements Listen.Player {
     IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
     f.addAction(Intent.ACTION_SCREEN_ON);
     a.registerReceiver(eye, f);
+    r.dark(dark);
     if (!r.sides()) read(); // Otherwise the page comes again alone, and then it is read.
   }
 
@@ -247,7 +248,7 @@ final class Voice implements Listen.Player {
     quiet();
     Listen.end(this);
     a.unregisterReceiver(eye);
-    r.asleep(false);
+    r.dark(false);
     if (band != null) band.close();
     band = null;
     if (speech != null) speech.shutdown();
@@ -303,7 +304,7 @@ final class Voice implements Listen.Player {
     if (lost == 0) lost = now;
     if (playing && (Net.offline(bad) || bad instanceof java.io.InterruptedIOException) && now - lost < WAIT) {
       state.setText(T.s("No connection. It goes on by itself when the internet is back."));
-      if (dark && !said) say(T.s("No connection. It goes on by itself when the internet is back."));
+      if (r.asleep() && !said) say(T.s("No connection. It goes on by itself when the internet is back."));
       said = true;
       a.handler.postDelayed(() -> {
         if (closed || mine != ticket || !playing) return;
@@ -319,7 +320,7 @@ final class Voice implements Listen.Player {
       page = -1;
       read();
     });
-    if (was && dark) say(why);
+    if (was && r.asleep()) say(why);
   }
 
   /** How long it waits for the internet. */
@@ -347,7 +348,7 @@ final class Voice implements Listen.Player {
 
   /** At the end of a page it goes to the next one. */
   private boolean onward() {
-    return dark || a.p.getBoolean("vozVira", true);
+    return r.asleep() && after() || a.p.getBoolean("vozVira", true);
   }
 
   // ---- Without looking --------------------------------------------------------------------------------
@@ -369,7 +370,7 @@ final class Voice implements Listen.Player {
 
   /** What each panel shows is told now. */
   private boolean telling() {
-    return told() || dark && after();
+    return told() || r.asleep() && after();
   }
 
   /** The screen went off, or it is lit again. */
@@ -383,16 +384,20 @@ final class Voice implements Listen.Player {
   private void dim(boolean off) {
     if (closed || dark == off) return;
     dark = off;
-    r.asleep(off);
+    r.dark(off);
     if (off) {
       stopped = playing && !after();
       if (stopped) quiet();
       return;
     }
-    show();
     if (!stopped) return;
     stopped = false;
     if (!a.p.getBoolean("vozEscuroDito", false)) Gate.when(this::offer);
+  }
+
+  /** The page is on the screen again. */
+  void seen() {
+    if (!closed) show();
   }
 
   /** Once: it stopped because the screen went off, and it does not have to. */
@@ -499,7 +504,7 @@ final class Voice implements Listen.Player {
   /** This is the line now: it shows in the list, and where it is on the page. */
   private void at(int n) {
     line = n;
-    if (dark) return; // Nobody sees it.
+    if (r.asleep()) return; // Nobody sees it.
     JSONObject l = lines.optJSONObject(n);
     r.paper.mark = l == null ? null : new PointF((float) l.optDouble("x", .5), (float) l.optDouble("y", .5));
     r.paper.invalidate();
@@ -591,14 +596,14 @@ final class Voice implements Listen.Player {
     scene();
     a.handler.postDelayed(() -> {
       if (!closed && playing && mine == ticket) next();
-    }, dark ? 1200 : 3500);
+    }, r.asleep() ? 1200 : 3500);
   }
 
   private void next() {
     boolean last = r.known() && r.page + r.span() >= r.total;
     if (last || !onward()) {
       quiet();
-      if (last && dark) say(T.s("End of {0}.", r.book.title));
+      if (last && r.asleep()) say(T.s("End of {0}.", r.book.title));
       return;
     }
     r.leap(1);

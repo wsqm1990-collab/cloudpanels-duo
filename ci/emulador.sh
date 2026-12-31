@@ -3,7 +3,7 @@
 set -euo pipefail
 mkdir -p test-out
 # As HQs em CB7 do ensaio do leitor: uma vai para o tablet, a outra fica no MEGA de mentira.
-if [[ "${SO_TELAS:-}" == *leitor* ]]; then python3 ci/fechadas.py /tmp/fechadas; export EXTRA=/tmp/fechadas/mega; fi
+if [[ "${SO_TELAS:-}" == *leitor* || "${SO_TELAS:-}" == *ponte* ]]; then python3 ci/fechadas.py /tmp/fechadas; export EXTRA=/tmp/fechadas/mega; fi
 node tests/e2e/mesa.mjs 8765 > test-out/servidor.log 2>&1 &
 SERVER=$!
 python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true

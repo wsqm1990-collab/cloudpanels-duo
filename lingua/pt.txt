@@ -2254,7 +2254,6 @@ A note, if you like	Anotação, se quiser
 Page bookmarked	Página marcada
 Save bookmark	Salvar marcador
 Comic page~2	Página da HQ
-Balloons {0} of {1}	Balões {0} de {1}
 Tip: {0} of {1}	Dica: {0} de {1}
 Downloading the whole comic   ·   {0}%	Baixando a HQ inteira   ·   {0}%
 Unpacking page {0}   ·   {1}%	Abrindo a página {0}   ·   {1}%

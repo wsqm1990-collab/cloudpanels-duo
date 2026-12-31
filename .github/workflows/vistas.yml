@@ -50,6 +50,7 @@ jobs:
         run: |
           mkdir -p test-out
           node tests/e2e/mega-de-verdade.mjs 2>&1 | tee test-out/mega.txt
+          bash ci/confianca.sh 2>&1 | tee test-out/confianca.txt
       - name: KVM
         if: "!contains(github.event.head_commit.message, '[mega]')"
         run: |

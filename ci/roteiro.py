@@ -536,9 +536,9 @@ def main():
         foto('dica-do-ipad')
         toca('na página 33')
         aberta(33)
-        if not acha('Dica', exato=True):
+        if not acha('Dica: 1 de 16'):
             ponto(300, 800, .9)
-        toca('Dica', exato=True)
+        toca('Dica: 1 de 16')
         espera('Páginas 33 a 48')
         foto('dica-no-leitor')
         tecla(4)
