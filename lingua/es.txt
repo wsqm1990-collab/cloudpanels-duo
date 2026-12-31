@@ -2594,7 +2594,6 @@ Nothing new on the tablet or on the card	Nada nuevo en la tableta ni en la tarje
 1. On the phone, open the files, choose the book and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. En el teléfono, abre los archivos, elige el libro y toca Compartir, Bluetooth.\n2. Elige la tableta y acepta el archivo aquí.\n3. Vuelve a esta pantalla y toca el botón de abajo.
 I sent it: look for books	Ya lo envié: buscar libros
 Which ones are books?	¿Cuáles son libros?
-They are in folders that do not say it. Choose the ones that you want on the shelf of books.	Están en carpetas que no lo dicen. Elige los que quieras en la estantería de libros.
 Choose some	Elige algunos
 Put on the shelf: {0}	Poner en la estantería: {0}
 Your books in MEGA	Tus libros en MEGA
@@ -2631,6 +2630,9 @@ Tap a cover to read. The ones with a little cloud come from MEGA first, and then
 Hold a cover to see more of the book. With a book open, tap the middle of the page to change the letters, the background and the light.	Mantén pulsada una portada para ver más del libro. Con un libro abierto, toca el centro de la página para cambiar la letra, el fondo y la luz.
 The faces are free, made by many people who gave them to everybody. Here only the letters of our languages came, with names of their own.	Las letras son libres, hechas por mucha gente que las dio a todos. Aquí vinieron solo las de nuestros idiomas, con nombres propios.
 Where each word can be split at the end of a line comes from hyph-utf8, kept by the volunteers of TeX.	Dónde se puede partir cada palabra al final de la línea viene de hyph-utf8, mantenido por los voluntarios de TeX.
+They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Están en carpetas que no dicen que son de libros. Elige la carpeta entera, o solo los que quieras en la estantería de libros.
+The whole folder, and what comes to it later	La carpeta entera, y lo que llegue a ella después
+{0} files. Touch here for the whole folder.	{0} archivos. Toca aquí para la carpeta entera.
 
 # books/Fitting
 Letters	Letras

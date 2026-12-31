@@ -2594,7 +2594,6 @@ Nothing new on the tablet or on the card	Rien de nouveau sur la tablette ni sur 
 1. On the phone, open the files, choose the book and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. Sur le téléphone, ouvrez les fichiers, choisissez le livre et touchez Partager, Bluetooth.\n2. Choisissez la tablette et acceptez le fichier ici.\n3. Revenez à cet écran et touchez le bouton ci-dessous.
 I sent it: look for books	C'est envoyé : chercher des livres
 Which ones are books?	Lesquels sont des livres ?
-They are in folders that do not say it. Choose the ones that you want on the shelf of books.	Ils sont dans des dossiers qui ne le disent pas. Choisissez ceux que vous voulez sur l'étagère de livres.
 Choose some	Choisissez-en
 Put on the shelf: {0}	Mettre sur l'étagère : {0}
 Your books in MEGA	Vos livres dans MEGA
@@ -2631,6 +2630,9 @@ Tap a cover to read. The ones with a little cloud come from MEGA first, and then
 Hold a cover to see more of the book. With a book open, tap the middle of the page to change the letters, the background and the light.	Maintenez une couverture pour en voir plus. Avec un livre ouvert, touchez le milieu de la page pour changer les lettres, le fond et la lumière.
 The faces are free, made by many people who gave them to everybody. Here only the letters of our languages came, with names of their own.	Les polices sont libres, faites par beaucoup de gens qui les ont données à tous. Ici ne sont venues que les lettres de nos langues, avec des noms à elles.
 Where each word can be split at the end of a line comes from hyph-utf8, kept by the volunteers of TeX.	Les endroits où couper chaque mot en fin de ligne viennent de hyph-utf8, tenu par les bénévoles de TeX.
+They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Ils sont dans des dossiers qui ne disent pas que ce sont des livres. Choisissez le dossier entier, ou seulement ceux que vous voulez sur l'étagère de livres.
+The whole folder, and what comes to it later	Le dossier entier, et ce qui y arrivera plus tard
+{0} files. Touch here for the whole folder.	{0} fichiers. Touchez ici pour le dossier entier.
 
 # books/Fitting
 Letters	Lettres

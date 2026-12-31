@@ -2536,7 +2536,6 @@ Nothing new on the tablet or on the card	Nada de novo no tablet nem no cartão
 1. On the phone, open the files, choose the book and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. No celular, abra os arquivos, escolha o livro e toque em Compartilhar, Bluetooth.\n2. Escolha o tablet, e aceite o arquivo aqui.\n3. Volte a esta tela e toque no botão abaixo.
 I sent it: look for books	Já enviei: procurar livros
 Which ones are books?	Quais são livros?
-They are in folders that do not say it. Choose the ones that you want on the shelf of books.	Eles estão em pastas que não dizem isso. Escolha os que você quer na estante de livros.
 Choose some	Escolha alguns
 Put on the shelf: {0}	Pôr na estante: {0}
 Your books in MEGA	Seus livros no MEGA
@@ -2573,6 +2572,9 @@ Tap a cover to read. The ones with a little cloud come from MEGA first, and then
 Hold a cover to see more of the book. With a book open, tap the middle of the page to change the letters, the background and the light.	Segure uma capa para ver mais do livro. Com um livro aberto, toque no meio da página para mudar a letra, o fundo e a luz.
 The faces are free, made by many people who gave them to everybody. Here only the letters of our languages came, with names of their own.	As letras são livres, feitas por muita gente que as deu a todos. Para cá vieram só as dos nossos idiomas, com nomes próprios.
 Where each word can be split at the end of a line comes from hyph-utf8, kept by the volunteers of TeX.	Onde cada palavra pode ser dividida no fim da linha vem do hyph-utf8, mantido pelos voluntários do TeX.
+They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Estão em pastas que não dizem que são de livros. Escolha a pasta inteira, ou só os que você quer na estante de livros.
+The whole folder, and what comes to it later	A pasta inteira, e o que chegar nela depois
+{0} files. Touch here for the whole folder.	{0} arquivos. Toque aqui para a pasta inteira.
 
 # books/Fitting
 Letters	Letras

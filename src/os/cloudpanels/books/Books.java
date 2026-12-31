@@ -153,16 +153,19 @@ final class Books {
       ids.add(x.prepare().id);
     }
     final List<Row.Spot<Book>> t = Row.sort(had, TITLE), w = Row.sort(had, WRITER);
+    final Set<String> said = new HashSet<>(picks().getStringSet("quais", new HashSet<String>()));
+    said.addAll(pref().getStringSet("escolhidos", new HashSet<String>())); // They were among the settings until 0.24.
     took("lida", had.size(), since);
     main.post(() -> {
       for (Book x : had) all.put(x.id, x);
       for (Book x : after) aside.put(x.id, x);
       titles.come(t);
       writers.come(w);
+      picked.addAll(said);
       ready = true;
       changed();
     });
-    final Found loans = sift(Lender.kept(app), chosen(), ids);
+    final Found loans = sift(Lender.kept(app), said, ids);
     main.post(() -> {
       loans(loans);
       changed();
@@ -272,8 +275,20 @@ final class Books {
     List<Row.Spot<Book>> titles, writers;
   }
 
-  private Set<String> chosen() {
-    return new HashSet<>(pref().getStringSet("escolhidos", new HashSet<String>()));
+  /** What he said that is of books: files, by what MEGA calls them or by where they are on the tablet; and folders, with all there is in them. */
+  private final Set<String> picked = new HashSet<>();
+
+  /** Apart from the settings: it may be long, and those are written at every page. */
+  private SharedPreferences picks() {
+    return app.getSharedPreferences("livros-escolhidos", Context.MODE_PRIVATE);
+  }
+
+  private void pick(Collection<String> l) {
+    if (picked.addAll(l)) picks().edit().putStringSet("quais", new HashSet<>(picked)).apply();
+  }
+
+  private static String folder(String place) {
+    return "d:" + place;
   }
 
   /** had: the ones of the shelf. */
@@ -291,7 +306,7 @@ final class Books {
     for (Lender.Loan l : now) {
       int k = Kind.of(l.name);
       if (k == Kind.SHUT) f.shut.add(l.name);
-      else if (chosen.contains(l.id)) is.add(l);
+      else if (chosen.contains(l.id) || chosen.contains(folder(l.place))) is.add(l);
       else if (!is.contains(l)) f.others.add(l);
     }
     for (Lender.Loan l : is) {
@@ -375,9 +390,10 @@ final class Books {
   final List<Lender.Loan> others = new ArrayList<>();
   final Set<String> shut = new TreeSet<>();
 
-  /** He says that these are books. */
-  void choose(List<Lender.Loan> l) {
-    Set<String> now = chosen();
+  /** He says that these are books; and all that there is in these folders, also what comes later. */
+  void choose(Collection<Lender.Loan> l, Collection<File> near, Collection<String> folders) {
+    Set<String> now = new HashSet<>();
+    for (String s : folders) now.add(folder(s));
     for (Lender.Loan x : l) {
       now.add(x.id);
       Book b = all.get("m" + x.id);
@@ -390,8 +406,25 @@ final class Books {
       b.hidden = false;
       b.chosen = true;
     }
-    pref().edit().putStringSet("escolhidos", now).apply();
+    Map<String, Book> twins = new HashMap<>();
+    if (!near.isEmpty()) for (Book b : all.values()) twins.put(b.twin(), b);
+    for (File f : near) {
+      now.add(f.getPath());
+      Book b = twins.get(Book.twin(f.getName(), f.length()));
+      if (b == null) {
+        b = Book.of(f);
+        b.added = System.currentTimeMillis();
+        put(b);
+      } else if (b.path == null) {
+        b.path = f.getPath();
+        b.ours = false;
+      }
+      b.hidden = false;
+      b.chosen = true;
+    }
+    pick(now);
     others.removeAll(new HashSet<>(l));
+    loose.removeAll(new HashSet<>(near));
     save();
     changed();
   }
@@ -414,7 +447,7 @@ final class Books {
     if (then != null) waiting.add(then);
     if (asking) return;
     asking = true;
-    final Set<String> ids = new HashSet<>(all.keySet()), chosen = chosen();
+    final Set<String> ids = new HashSet<>(all.keySet()), chosen = new HashSet<>(picked);
     new Thread("livros do MEGA") {
       public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
@@ -449,7 +482,7 @@ final class Books {
     int before = shown().size();
     List<Lender.Loan> good = new ArrayList<>();
     for (Lender.Loan x : l) if (Kind.of(x.name) != Kind.SHUT) good.add(x);
-    choose(good);
+    choose(good, Collections.<File>emptyList(), Collections.<String>emptyList());
     return shown().size() - before;
   }
 
@@ -538,13 +571,12 @@ final class Books {
     for (Book b : all.values()) twins.put(b.twin(), b);
     int fresh = 0;
     boolean other = false;
-    Set<String> chosen = chosen();
     loose.clear();
     List<File> l = new ArrayList<>(books);
     Set<File> is = new HashSet<>(books);
     for (File f : found)
       if (!is.contains(f)) {
-        if (chosen.contains(f.getPath())) l.add(f);
+        if (picked.contains(f.getPath()) || picked.contains(folder(String.valueOf(f.getParent())))) l.add(f);
         else if (Kind.of(f.getName()) != Kind.SHUT) loose.add(f);
       }
     for (File f : l) {
@@ -579,9 +611,7 @@ final class Books {
 
   /** One file, that he chose or that another app gave. */
   Book add(File f) {
-    Set<String> now = chosen();
-    now.add(f.getPath());
-    pref().edit().putStringSet("escolhidos", now).apply();
+    pick(Collections.singleton(f.getPath()));
     loose.remove(f);
     for (Book b : all.values())
       if (b.size == f.length() && b.file.equalsIgnoreCase(f.getName())) {

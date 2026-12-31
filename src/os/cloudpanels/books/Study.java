@@ -562,7 +562,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     Leaf l = now;
     b.part = l.part;
     b.at = l.from;
-    b.done = (int) Math.min(9999, Math.round(10000 * where.before(l.part, l.from) / where.all()));
+    b.done = behind(l);
     b.read = System.currentTimeMillis();
     books.save(b);
     folio.mark(marks.in(l.part, l.from, l.to) != null);
@@ -608,9 +608,14 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     return new String[] {name, low, foot == NOTHING ? "" : percent(l) + "%"};
   }
 
-  private int percent(Leaf l) {
+  /** How much of the book was read at the end of this page, in ten thousand. The shelf says the same as the foot of the page. */
+  private int behind(Leaf l) {
     double at = where.before(l.part, l.to) / where.all();
-    return at > .9995 ? 100 : (int) (100 * at);
+    return at > .9995 ? 10000 : (int) (10000 * at);
+  }
+
+  private int percent(Leaf l) {
+    return behind(l) / 100;
   }
 
   private String page(Leaf l) {

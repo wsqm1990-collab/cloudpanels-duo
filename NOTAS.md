@@ -13,6 +13,13 @@ Atualiza o que já está no tablet. Seus livros, suas páginas, marcas, coleçõ
 - **O que vai para a IA**: só a frase e o nome do livro; em Quem é?, os trechos que você já leu em que o nome aparece. Menos de um centavo de dólar por palavra, um ou dois por personagem. O que já foi perguntado fica no tablet e não custa de novo.
 - O app ficou uns 4 MB maior, por causa do dicionário.
 
+**Na estante**
+
+- **Com milhares de livros** no MEGA ela abre, rola e procura sem travar o tablet. E se o app fechar no meio da leitura, a página não se perde.
+- **Uma pasta inteira de PDFs** entra com um toque só, em **+ → PDFs e textos de outras pastas**, e o que você puser nela depois aparece sozinho.
+- As listas de autores, séries e pastas mostram as capas.
+- Com dezenas de livros copiados para o cartão quase na mesma hora, a estante podia fechar sozinha. Corrigido.
+
 **Um lugar para os seus livros, desde a 0.24.0**
 
 - **Livros**, na tela inicial, ao lado dos quadrinhos e separado deles: a sua estante, com capas, busca e **Continuar lendo** só de livros.
