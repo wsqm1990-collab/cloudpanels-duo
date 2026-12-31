@@ -116,6 +116,12 @@ def passos(passo):
         espera('Um lugar só para eles', 20)
         toca('Começar', exato=True, depois=1)
         espera('Dom Casmurro', 150)
+        # Um PDF que ele disse que é livro.
+        toca('Adicionar livros', exato=True, depois=1)
+        toca('PDFs e textos de outras pastas', depois=1)
+        toca('Manual da geladeira', depois=.8)
+        toca('Pôr na estante: 1', exato=True, depois=1.5)
+        espera('Manual da geladeira', 10)
         toca('Dom Casmurro', depois=1)
         livros.lendo(60)
         for _ in range(6): ponto(560, 700, .8)
@@ -194,6 +200,14 @@ def passos(passo):
         foto('ponte-palavra')
         toca('Grifar de amarelo', exato=True, depois=1.5)
         tecla(4, 1.5)
+        # O que ele tinha escolhido continua na estante, também depois de olhar o MEGA outra vez.
+        livros.estante()
+        toca('Adicionar livros', exato=True, depois=1)
+        toca('Do meu MEGA', exato=True, depois=1)
+        toca('Procurar novos agora', exato=True, depois=5)
+        livros.livro('Manual da geladeira')
+        x = [sh(f'cat {DADOS}/shared_prefs/{n}.xml') for n in ('livros', 'livros-escolhidos')]
+        assert '"escolhidos"' not in x[0] and '<string>' in x[1], x
         tecla(4, 1.5)
         # As HQs continuam as mesmas.
         todas()

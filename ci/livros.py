@@ -21,6 +21,9 @@ def conta():
             shutil.copy(f'{PRONTOS}/{n}', f'{AQUI}/{onde}/{n}')
     # Um PDF numa pasta que nada diz; o mesmo livro outra vez; e um que só o Kindle abre.
     shutil.copy(f'{PRONTOS}/{FOTO}', f'{AQUI}/Manual da geladeira.pdf')
+    os.makedirs(f'{AQUI}/Papelada')
+    for n in ('Curso de canto.pdf', 'Curso de dança.pdf'):
+        shutil.copy(f'{PRONTOS}/{FOTO}', f'{AQUI}/Papelada/{n}')
     os.makedirs(f'{AQUI}/Backup')
     shutil.copy(f'{PRONTOS}/{CASMURRO}', f'{AQUI}/Backup/{CASMURRO}')
     open(f'{AQUI}/Backup/Do Kindle novo.kfx', 'wb').write(b'CONT' + os.urandom(5000))
@@ -100,15 +103,15 @@ def aba(nome):
     raise AssertionError(f'sem a aba {nome}: {textos()[:16]}')
 
 
-def pintado(nome, rgb, caixa=(30, 50, 580, 980)):
-    """Onde está, na página, o que tem esta cor: o meio dela."""
+def pintado(nome, rgb, caixa=(30, 50, 580, 980), cheio=True):
+    """Onde está, na página, o que tem esta cor: o meio dela. cheio: só o que é largo, e não uma letra."""
     from PIL import Image
     im = Image.open(foto(nome)).convert('RGB').crop(caixa)
     w, h = im.size
     p = im.load()
     s = {(x, y) for y in range(h) for x in range(w) if sum(abs(p[x, y][i] - rgb[i]) for i in range(3)) < 70}
-    # Só o que é cheio: a beirada de uma letra, sozinha, pode ter esta cor.
-    l = [(x, y) for x, y in s if (x - 2, y) in s and (x + 2, y) in s and (x, y - 2) in s and (x, y + 2) in s]
+    # A beirada de uma letra, sozinha, pode ter esta cor.
+    l = [(x, y) for x, y in s if not cheio or (x - 2, y) in s and (x + 2, y) in s and (x, y - 2) in s and (x, y + 2) in s]
     assert l, f'nada desta cor em {nome}'
     return caixa[0] + sum(x for x, _ in l) // len(l), caixa[1] + sum(y for _, y in l) // len(l), len(l)
 
@@ -208,7 +211,7 @@ def passos(passo):
         # O número pequeno de uma nota, na cor do que leva a algum lugar.
         for _ in range(4):
             try:
-                x, y, n = pintado('livros-nota', (0x22, 0x56, 0x8f))
+                x, y, n = pintado('livros-nota', (0x22, 0x56, 0x8f), cheio=False)
                 break
             except AssertionError:
                 ponto(570, 600, .9)
@@ -368,6 +371,7 @@ def passos(passo):
         toca('Autores', exato=True, depois=1)
         espera('Machado de Assis')
         foto('livros-autores')
+        assert acha('Machado de Assis')[1] < acha('Autora do Ensaio')[1] < acha('Autor não informado')[1], textos()[-12:]
         toca('Séries', exato=True, depois=1)
         toca('O Farol', exato=True, depois=1.2)
         foto('livros-serie')
@@ -397,6 +401,23 @@ def passos(passo):
         foto('livros-quais')
         toca('Pôr na estante: 1', exato=True, depois=1.5)
         livro('Manual da geladeira')
+        # A pasta inteira de uma vez, e o que chega nela depois vem sozinho.
+        assert not acha('Curso de canto')
+        toca('Adicionar livros', exato=True, depois=1)
+        toca('PDFs e textos de outras pastas', depois=1)
+        toca('Papelada', exato=True, depois=.8)
+        foto('livros-pasta-inteira')
+        toca('Curso de canto', depois=.6)
+        espera('Pôr na estante: 1', 5)
+        toca('Papelada', exato=True, depois=.6)
+        toca('Pôr na estante: 2', exato=True, depois=1.5)
+        mesa(conta={'nova': 'Curso de piano.pdf', 'em': '/Papelada'})
+        toca('Adicionar livros', exato=True, depois=1)
+        toca('Do meu MEGA', exato=True, depois=1)
+        toca('Procurar novos agora', exato=True, depois=4)
+        for n in ('Curso de canto', 'Curso de dança', 'Curso de piano'):
+            livro(n)
+        foto('livros-pasta-cresceu')
         toca('Mais opções', exato=True, depois=1)
         espera('Arquivos que não abrem aqui: 1')
         foto('livros-opcoes')
@@ -412,6 +433,7 @@ def passos(passo):
             sh('content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1')
             time.sleep(2.5)
             foto('livros-deitado-estante')
+            toca('Lendo', exato=True, depois=1)
             livro('Dom Casmurro')
             toca('Dom Casmurro', depois=1.5)
             lendo()

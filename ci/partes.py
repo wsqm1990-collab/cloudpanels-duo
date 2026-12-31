@@ -20,6 +20,7 @@ import leitura
 import grifos
 import livros
 import meu
+import muitos
 import nuvem
 import peso
 import ponte
@@ -69,6 +70,8 @@ if 'livros' in quais:
     livros.passos(mao.passo)
 if 'grifos' in quais:
     grifos.passos(mao.passo)
+if 'muitos' in quais:
+    muitos.passos(mao.passo)
 if 'ritmo' in quais:
     ritmo.passos(mao.passo)
 if 'meu' in quais:

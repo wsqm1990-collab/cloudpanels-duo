@@ -215,7 +215,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       b.part = page;
       b.at = 0;
     }
-    books.save();
+    books.save(b);
     waiting();
     chrome();
     ready();
@@ -226,7 +226,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     if (!(e instanceof IOException)) android.util.Log.w("duo", "livro", e);
     if (b != null && Opening.sure(e)) {
       b.shut = String.valueOf(e.getMessage());
-      books.save();
+      books.save(b);
     }
     unwait();
     Kit.Sheet s = k.sheet(T.s("This book does not open"));
@@ -261,7 +261,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     b.shut = "";
     b.read = System.currentTimeMillis();
     b.ended = false;
-    books.save();
+    books.save(b);
     chrome();
     title();
     sized();
@@ -562,9 +562,9 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     Leaf l = now;
     b.part = l.part;
     b.at = l.from;
-    b.done = (int) Math.min(9999, Math.round(10000 * where.before(l.part, l.from) / where.all()));
+    b.done = behind(l);
     b.read = System.currentTimeMillis();
-    books.save();
+    books.save(b);
     folio.mark(marks.in(l.part, l.from, l.to) != null);
     if (grasp != null) grasp.moved();
     if (aloud != null && !aloud.within(l)) aloud.go(l);
@@ -608,9 +608,14 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     return new String[] {name, low, foot == NOTHING ? "" : percent(l) + "%"};
   }
 
-  private int percent(Leaf l) {
+  /** How much of the book was read at the end of this page, in ten thousand. The shelf says the same as the foot of the page. */
+  private int behind(Leaf l) {
     double at = where.before(l.part, l.to) / where.all();
-    return at > .9995 ? 100 : (int) (100 * at);
+    return at > .9995 ? 10000 : (int) (10000 * at);
+  }
+
+  private int percent(Leaf l) {
+    return behind(l) / 100;
   }
 
   private String page(Leaf l) {
@@ -1124,7 +1129,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       b.at = from;
       b.done = (int) Math.min(9999, Math.round(10000 * where.before(part, from) / where.all()));
       b.read = System.currentTimeMillis();
-      books.save();
+      books.heard(b);
       return;
     }
     flash = new int[] {part, from, to};
@@ -1545,7 +1550,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     s.go(T.s("Go to a page"), "search", Kit.SECOND, this::to);
     s.go(b.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
       b.loved = !b.loved;
-      books.save();
+      books.save(b);
       k.toast(b.loved ? T.s("In your favorites") : T.s("Removed from favorites"));
     });
     s.go(T.s("I finished this book"), "check", Kit.SECOND, this::finished);
@@ -1573,6 +1578,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private void over() {
     if (!k.open.isEmpty()) return;
     b.done = 10000;
+    books.save(b);
     Kit.Sheet s = k.sheet(T.s("The end"));
     s.say(T.s("You got to the last page of {0}.", b.title));
     Book next = following();
@@ -1580,6 +1586,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       s.go(T.s("Read the next one: {0}", next.title), "play", Kit.MAIN, () -> {
         b.ended = true;
         b.done = 10000;
+        books.save(b);
         books.keep();
         startActivity(new Intent(this, Cabinet.class).putExtra("destino", "abrir").putExtra(BOOK, next.id));
         finish();
@@ -1592,6 +1599,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private void finished() {
     b.ended = true;
     b.done = 10000;
+    books.save(b);
     books.keep();
     k.toast(T.s("Marked as read~2"));
     finish();
