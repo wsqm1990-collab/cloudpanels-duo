@@ -15,6 +15,8 @@ final class Guide {
   private final String[] does;
   private final float u;
   private final Typeface strong, plain;
+  /** The button, when it goes around a corner. Null: it is round, or long. */
+  private final Layout.Key bent;
   /** The middle of the button, and half of how wide and how high it is. */
   private final float x, y, a, b;
   /** The middle of what is above it, and of what is beside it; and how large each one is. */
@@ -27,10 +29,14 @@ final class Guide {
   /** For who hears the screen. */
   final String told;
 
-  /** does: what each one is for: the one that is held, the one above and the one beside. x, y: its middle; w, h: its size; wide, high: the screen. */
-  Guide(Slide s, Slide.Kind q, String[] does, float x, float y, float w, float h, float wide, float high, float u, Typeface strong, Typeface plain) {
+  /**
+   * does: what each one is for: the one that is held, the one above and the one beside. bent: as above. x, y: its middle; w, h: its size;
+   * wide, high: the screen.
+   */
+  Guide(Slide s, Slide.Kind q, String[] does, Layout.Key bent, float x, float y, float w, float h, float wide, float high, float u, Typeface strong, Typeface plain) {
     this.s = s;
     this.does = does;
+    this.bent = bent;
     told = s.words(q);
     this.x = x;
     this.y = y;
@@ -51,6 +57,7 @@ final class Guide {
     ly = y;
     RectF whole = new RectF(x - a, y - b, x + a, y + b);
     whole.inset(-13 * u, -13 * u);
+    if (bent != null) whole.union(bent.x * wide - bent.size / 2 * u, bent.y * high - bent.high() / 2 * u, bent.x * wide + bent.size / 2 * u, bent.y * high + bent.high() / 2 * u);
     if (s.up != 0) whole.union(ux - r, uy - r, ux + r, uy + r);
     if (s.left != 0) whole.union(lx - r, ly - r, lx + r, ly + r);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -129,7 +136,8 @@ final class Guide {
       p.setStrokeWidth(3.4f * u);
       p.setColor(Ink.LIME);
       float e = 4 * u, round = Math.min(a, b) + e;
-      c.drawRoundRect(new RectF(x - a - e, y - b - e, x + a + e, y + b + e), round, round, p);
+      if (bent != null) ring(c, null, bent, u, p);
+      else c.drawRoundRect(new RectF(x - a - e, y - b - e, x + a + e, y + b + e), round, round, p);
       if (s.up != 0) {
         arrow(c, x, y - b - 6 * u, ux, uy + r + 4 * u, over, p);
         ball(c, ux, uy, up, over, p);

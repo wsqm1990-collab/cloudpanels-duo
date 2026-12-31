@@ -214,6 +214,13 @@ def passos(passo):
         assert ''.join(linha('Fica apertado: B')) == 'ABLRXY', linha('Fica apertado: B')
         ponto(*linha('Fica apertado: B')['R'], .6)  # R era o de cima: os dois trocam de lugar.
         assert acha('Fica apertado: R', exato=True) and acha('Deslizar para cima: R + B', exato=True), textos()
+        # O R é curvo, em volta do canto do controle: as setas saem do meio da curva.
+        toca('Salvar neste jogo', exato=True, depois=4)
+        dedos(d(0, 'D', (497, 578)), d(300, 'M', (497, 520)))
+        foto('base-curva')
+        dedos(d(0, 'U', (497, 520)))
+        no_controle()
+        toca('Ajustar o deslize', exato=True, depois=1)
         ponto(*linha('Fica apertado: R')['B'], .6)
         ponto(*linha('Deslizar para a esquerda: B + A')['Sem função'], .6)
         assert acha('Deslizar para a esquerda', exato=True), textos()
@@ -426,6 +433,7 @@ def passos(passo):
         tecla(4, .6)
         volta()
         # Só com o jogo na tela, os botões somem quando ele pega no controle: o dedo que já estava num deles ainda é ouvido.
+        ponto(300, 640, .8)  # Ele estava com o controle na mão: o primeiro toque só traz os botões de volta.
         p = (448, 830)
         dedos(d(0, 'D', p))
         de_verdade(Fisico.R1, 2600)

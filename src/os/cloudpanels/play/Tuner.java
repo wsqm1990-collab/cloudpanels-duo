@@ -209,7 +209,7 @@ final class Tuner {
       if (d.one != 0) pair = one(62 * u, skin.combo(0), q.name(d.one) + "+" + q.name(d.two), false);
       px = 56 * u;
       py = getHeight() - 50 * u;
-      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
+      guide = new Guide(d, q, new String[] {d.does, d.above, d.aside}, null, x, y, size, size, getWidth(), getHeight(), u, k.semi, k.medium);
     }
 
     private Bitmap one(float wide, int color, String name, boolean pressed) {
