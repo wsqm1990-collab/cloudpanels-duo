@@ -83,7 +83,9 @@ final class Gloss {
       public void run() {
         List<Lexicon.Entry> l = null;
         try {
+          long t = System.nanoTime();
           l = words(s).find(w, w.equals(word) ? before : "");
+          android.util.Log.i("duo", "dicionario: " + (System.nanoTime() - t) / 1000000 + " ms");
         } catch (Exception e) {
           android.util.Log.w("duo", "dicionario", e);
         }
