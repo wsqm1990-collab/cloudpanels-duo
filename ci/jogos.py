@@ -336,7 +336,7 @@ def passos(passo):
         espera('Mostrar', exato=True)
         foto('bancada-a-escondido')
         toca('Pronto', exato=True, depois=1)
-        espera('Estilo do controle')
+        acha_rolando('Estilo do controle', exato=True)
         for m in ('Gibi', 'Cristal', 'Rubi', 'Marfim', 'Cobalto'):
             toca_rolando(m, exato=True, depois=.7)
             tecla(4, .5)
