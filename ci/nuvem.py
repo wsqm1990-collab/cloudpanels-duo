@@ -83,19 +83,31 @@ def olhado():
     time.sleep(.6)
 
 
+def miolo():
+    """De onde a onde a folha aberta rola, ou nada, se cabe inteira. Fora dela, um toque a fecharia."""
+    for e in tela().iter('node'):
+        if e.get('scrollable') == 'true':
+            _, a, _, b = map(int, re.findall(r'-?\d+', e.get('bounds')))
+            if b - a > 200:
+                return a + 40, b - 40
+    return None
+
+
 def linhas_():
     """Tudo o que está na folha aberta, rolando até o fim."""
-    t, antes = [], None
+    t, antes, m = [], None, miolo()
     for _ in range(8):
         agora = textos()
         if agora == antes:
             break
         t += [x for x in agora if x not in t]
         antes = agora
-        sh('input swipe 300 760 300 420 400')
+        if not m:
+            return t
+        sh(f'input swipe 300 {m[1]} 300 {max(m[0], m[1] - 340)} 400')
         time.sleep(.6)
     for _ in range(4):
-        sh('input swipe 300 420 300 780 200')
+        sh(f'input swipe 300 {m[0]} 300 {m[1]} 200')
     time.sleep(.6)
     return t
 
@@ -179,7 +191,6 @@ def passos(passo):
         lista()
         olhado()
         t = linhas_()
-        t = t[:t.index('Voltar')] if 'Voltar' in t else t  # Só a folha: a estante continua atrás dela.
         assert 'Nave Perdida' not in t and any(x.startswith('Trazer todos: 2 jogos') for x in t), t
         toca('Trazer todos', depois=1)
         chega('Dupla Face', 'Castelo Antigo', 'Planetas')
