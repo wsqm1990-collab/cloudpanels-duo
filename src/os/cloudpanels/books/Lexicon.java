@@ -229,6 +229,19 @@ final class Lexicon implements Closeable {
     }
     if (!r.first) for (String x : r.sure) if (!add(l, of(x), VERB, w)) add(l, of(x), ANY, w);
     int n = 0;
+    if (had && w.endsWith("s") && !WHOLE.contains(key)) {
+      // Of many: "morais" is a month of somewhere, and much more often it is of "moral". The one that means more goes first.
+      List<Entry> one = new ArrayList<>();
+      for (String x : r.names) if (!x.equals(key) && !x.equals(key + "o") && add(one, of(x), NAME, w)) break;
+      if (!one.isEmpty()) {
+        boolean more = one.get(0).much() > l.get(0).much() && !l.get(0).verb();
+        for (Entry e : one) if (has(l, e)) more = false;
+        if (more) l.addAll(0, one);
+        else for (Entry e : one) if (!has(l, e)) l.add(e);
+        name = true;
+        n++;
+      }
+    }
     for (String x : r.names) {
       // Of one that is there already, only the plain one of it, and the one that it is said of: "certas" is of "certo".
       boolean plain = key.equals(x + "s"), said = key.endsWith("a") || key.endsWith("as");
@@ -258,6 +271,9 @@ final class Lexicon implements Closeable {
     return l;
   }
 
+  /** They end as if they were many, and are not. */
+  private static final Set<String> WHOLE = new HashSet<>(Arrays.asList("mais jamais demais ademais pois depois dois tres seis mas nos vos nas das dos aos menos simples onibus virus lapis pires deus adeus apos atras atraves cais gas mes vez reves ingles paris so".split(" ")));
+
   private static final int ANY = 0, VERB = 1, KNOWN = 2, NAME = 3, SAID = 4, LOOSE = 5;
 
   /** Whether it may be of a verb by its accents: "cap\u00edtulo" is not of "capitular", and "cant\u00e1vamos" is of "cantar". */
@@ -271,6 +287,16 @@ final class Lexicon implements Closeable {
   }
 
   /** Whether an entry has its accents where the word has them. What is said in another way ("-mente", "-inho") loses them. */
+  /** "Tro\u00e7a" is not of "trocar", and "conhe\u00e7o" is of "conhecer". */
+  private static boolean soft(String word, String w) {
+    for (int i = 0; i + 1 < Math.min(word.length(), w.length()); i++) {
+      char a = word.charAt(i), b = w.charAt(i);
+      if (a == '\u00e7' && b == 'c' && "ei\u00e9\u00ed\u00ea".indexOf(w.charAt(i + 1)) < 0 || a == 'c' && b == '\u00e7' && "ei".indexOf(word.charAt(i + 1)) < 0) return false;
+      if (Find.plain(a) != Find.plain(b)) break;
+    }
+    return true;
+  }
+
   private static boolean fits(String word, String w) {
     if (w.contains("mente") || w.contains("inh") || w.contains("\u00edssim") || w.contains("zit")) return true;
     int n = word.length();
@@ -289,7 +315,7 @@ final class Lexicon implements Closeable {
     boolean any = false, same = false;
     for (Entry e : l) same |= kind == NAME && w.equals(e.word + "s");
     for (Entry e : l) {
-      if ((kind == VERB || kind == KNOWN) && !e.verb() || kind == LOOSE && !e.name() || kind == NAME && (!e.name() || !fits(e.word, w)) || kind == SAID && (!e.said() || !fits(e.word, w))) continue;
+      if ((kind == VERB || kind == KNOWN) && (!e.verb() || !soft(e.word, w)) || kind == LOOSE && !e.name() || kind == NAME && (!e.name() || !fits(e.word, w)) || kind == SAID && (!e.said() || !fits(e.word, w))) continue;
       if (same && !w.equals(e.word + "s")) continue;
       // One that is hardly used would only be in the way of what the word is.
       if (kind == KNOWN && e.much() < 3) continue;

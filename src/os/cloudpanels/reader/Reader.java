@@ -1346,10 +1346,12 @@ final class Reader implements Pages.Screen {
       return true;
     }
     int dir = 0;
-    if (k == KeyEvent.KEYCODE_VOLUME_DOWN && p.getBoolean("vol", false)
+    // While it reads aloud, the buttons of the volume are of the voice.
+    boolean vol = voice == null && p.getBoolean("vol", false);
+    if (k == KeyEvent.KEYCODE_VOLUME_DOWN && vol
         || k == KeyEvent.KEYCODE_PAGE_DOWN
         || k == KeyEvent.KEYCODE_SPACE) dir = 1;
-    if (k == KeyEvent.KEYCODE_VOLUME_UP && p.getBoolean("vol", false)
+    if (k == KeyEvent.KEYCODE_VOLUME_UP && vol
         || k == KeyEvent.KEYCODE_PAGE_UP) dir = -1;
     if (k == KeyEvent.KEYCODE_DPAD_RIGHT) dir = rtl() ? -1 : 1;
     if (k == KeyEvent.KEYCODE_DPAD_LEFT) dir = rtl() ? 1 : -1;

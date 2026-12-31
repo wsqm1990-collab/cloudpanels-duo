@@ -47,6 +47,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   protected void onCreate(Bundle s) {
     super.onCreate(s);
+    setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
     Health.watch(this);
     k = new Kit(this);
     Kit.whole(this);
@@ -334,7 +335,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   public boolean onKeyDown(int key, KeyEvent e) {
     if (key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_PAGE_DOWN || key == KeyEvent.KEYCODE_PAGE_UP) {
       boolean sound = key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP;
-      if (sound && !p.getBoolean("volume", true)) return super.onKeyDown(key, e);
+      // While the book is read aloud, they are of the voice.
+      if (sound && (aloud != null || !p.getBoolean("volume", true))) return super.onKeyDown(key, e);
       if (e.getRepeatCount() % 4 == 0) turn(key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_PAGE_DOWN ? 1 : -1);
       return true;
     }
@@ -356,7 +358,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   public boolean onKeyUp(int key, KeyEvent e) {
     // Without the sound that Android makes for them.
-    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && p.getBoolean("volume", true)) return true;
+    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && aloud == null && p.getBoolean("volume", true)) return true;
     return super.onKeyUp(key, e);
   }
 

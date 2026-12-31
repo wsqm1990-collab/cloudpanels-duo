@@ -1,0 +1,139 @@
+"""Uma conta com milhares de livros. A estante e a leitura não podem prender a tela: o vigia do app anota cada vez que ela fica parada."""
+import random, shutil, zipfile
+from mao import *
+from conta import sem_queda
+import livros
+from livros import barras, estante, inicio, lendo
+
+AQUI, N = '/tmp/muitos', 5000
+SILABAS = 'ba be bi bo ca co da de do fa fe ga go la le li lo ma me mi mo na ne no pa pe po ra re ri ro sa se si so ta te ti to va ve vi vo za'.split()
+LIVRO = 'Aurora do Sertão'
+
+
+def palavra(r, n):
+    return ''.join(r.choice(SILABAS) for _ in range(n)).capitalize()
+
+
+def monta():
+    """Livros de verdade, pequenos, cada um com o nome e o autor dele por dentro."""
+    r = random.Random(7)
+    shutil.rmtree(AQUI, ignore_errors=True)
+    gente = [f'{palavra(r, 2)} {palavra(r, 3)}' for _ in range(900)]
+    texto = '<p>' + 'O dia nasceu devagar sobre a serra, e ninguém na casa tinha dormido. ' * 9 + '</p>'
+    for i in range(N):
+        quem = r.choice(gente)
+        nome = LIVRO if i == 0 else f'{r.choice(["O ", "A ", "", ""])}{palavra(r, r.randint(2, 3))} {r.choice(["de", "do", "sem", "e"])} {palavra(r, 2)}'
+        pasta = f'{AQUI}/Biblioteca/{quem[0]}/{quem}'
+        os.makedirs(pasta, exist_ok=True)
+        partes = 14 if i == 0 else 1
+        with zipfile.ZipFile(f'{pasta}/{nome} - {quem}.epub', 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('mimetype', 'application/epub+zip', zipfile.ZIP_STORED)
+            z.writestr('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+            itens = ''.join(f'<item id="p{k}" href="p{k}.xhtml" media-type="application/xhtml+xml"/>' for k in range(partes))
+            serie = f'<meta name="calibre:series" content="{palavra(r, 3)}"/><meta name="calibre:series_index" content="{r.randint(1, 9)}"/>' if i % 10 == 3 else ''
+            z.writestr('c.opf', f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="i"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{nome}</dc:title><dc:creator>{quem}</dc:creator><dc:language>pt</dc:language><dc:identifier id="i">ensaio-{i}</dc:identifier>{serie}</metadata><manifest>{itens}</manifest><spine>' + ''.join(f'<itemref idref="p{k}"/>' for k in range(partes)) + '</spine></package>')
+            for k in range(partes):
+                z.writestr(f'p{k}.xhtml', f'<html xmlns="http://www.w3.org/1999/xhtml"><head><title>{nome}</title></head><body><h1>Capítulo {k + 1}</h1>{texto * (9 if i == 0 else 1)}</body></html>')
+
+
+def paradas():
+    """Quanto a tela ficou presa desde a última pergunta, em milésimos; e o que o app diz que demorou."""
+    l = sh('logcat -d -v raw duo-parou:W duo:I *:S', timeout=60)
+    sh('logcat -c')
+    return [int(x) for x in re.findall(r'PAROU (\d+) ms', l)], [x.strip()[9:] for x in l.split('\n') if x.startswith('estante: ')]
+
+
+def passos(passo):
+    @passo(f'muitos: uma conta com {N} livros chega, e a estante abre', 'muitos')
+    def _():
+        monta()
+        mesa(conta={'pasta': AQUI, 'codigo': None})
+        estante()
+        sh('logcat -c')
+        toca('Adicionar livros', exato=True, depois=1)
+        toca('Do meu MEGA', exato=True, depois=1)
+        toca('Entrar no MEGA', exato=True, depois=1.5)
+        espera('Mostrar a senha', 40)
+        escreve('leitor@example.com')
+        tecla(66, .5)
+        escreve('senha-do-mega')
+        tecla(66, 1)
+        t = time.time()
+        fim = t + 200 * LENTO
+        while not any('No MEGA' in x for x in textos()):
+            assert time.time() < fim, textos()[:14]
+            time.sleep(1)
+        levou = time.time() - t
+        time.sleep(8)
+        foto('muitos-estante')
+        p, d = paradas()
+        assert not p or max(p) < 1200, (p, d)
+        return f'{levou:.0f} s até aparecerem; presa: {p}; {d}'
+
+    @passo('muitos: rolar, a ordem, autores, séries, pastas e a busca', 'muitos')
+    def _():
+        dito = []
+        for _ in range(4):
+            rola()
+        foto('muitos-rolou')
+        dito.append(('rolar', paradas()))
+        estante()
+        for aba in ('Autores', 'Séries', 'Pastas', 'Livros'):
+            livros.aba(aba)
+            time.sleep(1.5)
+            foto(f'muitos-{aba}')
+            dito.append((aba, paradas()))
+        for n, ordem in ((0, 'Título'), (1, 'Autor')):
+            i = acha('Ordem: ')
+            ponto(i[0], i[1], 1)
+            toca(ordem, exato=True, depois=1.5)
+            foto(f'muitos-ordem-{n}')
+            dito.append((ordem, paradas()))
+        toca('Procurar', exato=True, depois=1)
+        escreve('aurora do sertao')
+        tecla(66, 2)
+        espera(LIVRO, 20)
+        foto('muitos-busca')
+        dito.append(('busca', paradas()))
+        ruins = {k: p for k, (p, _) in dito if p and max(p) > 700}
+        assert not ruins, (ruins, dito)
+        sem_queda()
+        return ' | '.join(f'{k}: {p} {d}' for k, (p, d) in dito)
+
+    @passo('muitos: ler e virar páginas não prende a tela', 'muitos')
+    def _():
+        paradas()
+        toca(LIVRO, depois=1)
+        lendo(60)
+        time.sleep(2)
+        abriu = paradas()
+        for _ in range(16):
+            ponto(520, 600, .8)
+        time.sleep(6)
+        p, d = paradas()
+        foto('muitos-lendo')
+        assert not p or max(p) < 600, (p, d)
+        tecla(4, 2)
+        sem_queda()
+        return f'abrir: {abriu}; virar 16 páginas: {p} {d}'
+
+    @passo('muitos: abrir de novo, com a lista guardada', 'muitos')
+    def _():
+        fecha()
+        sh('logcat -c')
+        abre()
+        espera('Desenhar', 25)
+        t = time.time()
+        toca('Livros', exato=True, depois=0)
+        fim = time.time() + 90 * LENTO
+        while not any('No MEGA' in x or 'No tablet' in x and x != 'No tablet' for x in textos()):
+            assert time.time() < fim, textos()[:14]
+            time.sleep(.5)
+        levou = time.time() - t
+        time.sleep(4)
+        foto('muitos-de-novo')
+        p, d = paradas()
+        assert not p or max(p) < 900, (p, d)
+        n = sh(f'ls -l /data/data/{PKG}/files/livros/livros.json').split()
+        sem_queda()
+        return f'{levou:.1f} s; presa: {p}; {d}; lista de {[x for x in n if x.isdigit()][-1]} bytes'

@@ -282,11 +282,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
   }
 
   private static String key(int kind, Book b) {
-    if (kind == AUTHORS) return b.author.isEmpty() ? "" : b.author.split("\\s*[;&]\\s*|,\\s+(?=\\p{Lu}\\p{L}+ \\p{Lu})")[0].trim();
-    if (kind == SERIES) return b.series;
-    String s = b.place.replaceAll("^MEGA(?: / )?", "").replaceAll("[/\\\\]+$", "");
-    int at = Math.max(s.lastIndexOf(" / "), b.place.startsWith("/") ? s.lastIndexOf('/') : -1);
-    return at < 0 ? s : s.substring(at + (s.startsWith(" / ", at) ? 3 : 1));
+    return kind == AUTHORS ? b.who() : kind == SERIES ? b.series : b.folder();
   }
 
   private List<Book> shown() {
@@ -316,6 +312,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
 
   private void fill() {
     if (rows == null) return;
+    long since = System.nanoTime();
     shaped = shape();
     told();
     head.removeAllViews();
@@ -346,6 +343,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (l.isEmpty() && books.ready()) nothing(first);
     main.removeCallbacks(cover);
     main.postDelayed(cover, 500);
+    Books.took("arrumada", l.size(), since);
   }
 
   static String many(int n) {
@@ -489,6 +487,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       books = l;
       groups = null;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
     }
 
     void groups(List<Book> l) {
@@ -510,6 +509,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       Collections.sort(groups, (a, b) -> ArchiveIndex.order(names.get(a), names.get(b)));
       books = l;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
       if (kind == SERIES && groups.isEmpty() && !l.isEmpty()) {
         TextView t = k.pad(k.text(T.s("No book here says that it is of a series."), 15, Ink.MUTED), side, 26, side, 0);
         t.setGravity(Gravity.CENTER);
@@ -611,7 +611,9 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     List<Book> first = new ArrayList<>(), rest = new ArrayList<>();
     for (Spine s : spines) if (s.b != null && s.isShown() && s.getGlobalVisibleRect(new Rect())) first.add(s.b);
     boolean far = online(this) && !Thrift.quiet(this);
-    for (Book b : rows.books) if (b.here() || far) rest.add(b);
+    // From the ones on the screen on, and not all of them: with thousands of books, it would never end.
+    int at = rows.groups != null ? 0 : Math.max(0, list.getFirstVisiblePosition() - 1) * columns;
+    for (int i = at, n = rows.books.size(); i < n && rest.size() < 240; i++) if (rows.books.get(i).here() || far) rest.add(rows.books.get(i));
     if (!online(this)) for (Iterator<Book> i = first.iterator(); i.hasNext(); ) if (!i.next().here()) i.remove();
     jackets.look(first, rest);
   }
