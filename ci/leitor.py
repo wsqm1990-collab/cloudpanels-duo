@@ -188,7 +188,7 @@ def passos(passo):
         toca('Balões', exato=True, depois=1)
         acha_rolando('Balões legíveis', exato=True)
         foto('legiveis-opcao')
-        opcao('Balões legíveis', 'Grande')
+        opcao('Balões legíveis', 'Muito grande')
         time.sleep(.6)
         foto('legiveis-ligado')
         for _ in range(3):
@@ -213,7 +213,7 @@ def passos(passo):
         assert q['first'] == 2, f'não chegou à página seguinte: {passos_}'
         perto = [p for p in passos_ if p[1] > 0]
         assert len(perto) >= 5 and {p[0] for p in perto} >= {0, 1, 2}, f'faltou chegar perto de algum: {passos_}'
-        assert min(p[2] for p in perto) > 13, f'letras pequenas de perto: {passos_}'
+        assert min(p[2] for p in perto) > 15, f'letras pequenas de perto: {passos_}'
         assert all(p[1] == 0 for p in passos_ if p[0] == 3), f'chegou perto onde ninguém fala: {passos_}'
         # Voltando, o mesmo caminho ao contrário.
         ponto(20, 520, 1.1)
@@ -389,6 +389,7 @@ def passos(passo):
 
     @passo('leitor: ouvir: no escuro a leitura segue de página em página, e a tela de bloqueio tem os botões', 'leitor')
     def _():
+        acorda()
         if acha('Ouvir', exato=True):
             toca('Ouvir', exato=True, depois=2)
         assert acha('Parar', exato=True), textos()[:14]
@@ -434,9 +435,9 @@ def passos(passo):
 
     @passo('leitor: ouvir: sem internet ela espera, e continua sozinha', 'leitor')
     def _():
-        if acha('Parar', exato=True):
-            toca('Parar', exato=True, depois=1)
-        toca('Fechar', exato=True, depois=1.5)
+        acorda()
+        toca_se('Parar')
+        toca_se('Fechar')
         fecha()
         abre_hq('Farol 002')
         vai_ate(1)
@@ -462,6 +463,7 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: uma coleção feita aqui, com um volume grande', 'leitor')
     def _():
+        acorda()
         biblioteca()
         toca('Todas as histórias   ', 40)
         toca('Selecionar', exato=True)
@@ -596,6 +598,13 @@ def volta_a_pagina():
     chega(None, 6)
     if acha('Páginas', exato=True):
         barras(False)
+
+
+def acorda():
+    """A tela acesa e aberta, como quer que o passo de antes a tenha deixado."""
+    if not acesa():
+        tecla(26, 2)
+    destranca()
 
 
 def destranca():
