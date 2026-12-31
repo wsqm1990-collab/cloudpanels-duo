@@ -51,7 +51,7 @@ if [ -n "${MOTORES:-}" ]; then gcc -std=gnu11 -O2 -o "$T/pc" tests/jogos/pc.c pl
 # A tesoura que recorta os desenhos dele para os botões.
 javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Box,Blocks,Crate,Older,Sack,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java src/os/cloudpanels/books/Kind.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Box,Blocks,Crate,Older,Sack,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos guardados em .7z, .rar e .zip, no cartão e no MEGA, com a biblioteca de verdade.
 bash tests/pack/pc.sh "$T/pack"
