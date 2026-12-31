@@ -26,20 +26,24 @@ FITAS = {
 
 
 def d(ms, acao, *onde, i=0):
-    return (ms, acao, i, [(n, x, y, 16) for n, (x, y) in enumerate(onde)])
+    return (round(ms * LENTO), acao, i, [(n, x, y, 16) for n, (x, y) in enumerate(onde)])
 
 
 def anda(cena):
     """O meio do botão que fica apertado, e quanto o dedo anda, com folga, para o outro entrar."""
     c = CENAS[cena]
-    k = BASE.get(cena, 'k0' if cena.startswith('gba') else 'k1')
+    k = BASE.get(cena, 'k1')
     return c[k], round(max(22, min(62, c[k + ':largo'] * .45)) * 1.25)
 
 
 def atalho(cena):
-    """A vaga da foto do controle em que o atalho fica: a mais perto do botão, do lado direito."""
+    """A vaga da foto do controle em que o atalho fica: a mais perto do botão, do lado direito, e de preferência fora de onde o polegar desliza."""
     (x, y), _ = anda(cena)
-    return min((v for v in CENAS[cena]['vagas'] if v[0] >= CENAS[cena]['w'] / 2), key=lambda v: math.hypot(v[0] - x, v[1] - y))
+
+    def conta(v):
+        dx, dy = v[0] - x, v[1] - y
+        return math.hypot(dx, dy) + (90 if dx < 0 and abs(dy) < 52 or dy < 0 and abs(dx) < 52 else 45 if dx < 0 and dy < 0 else 0)
+    return min((v for v in CENAS[cena]['vagas'] if v[0] >= CENAS[cena]['w'] / 2), key=conta)
 
 
 def no_jogo(s=40):
@@ -392,33 +396,50 @@ def passos(passo):
     @passo('deslize: o controle de verdade e a tela ao mesmo tempo', 'deslize')
     def _():
         p, q = anda('snes-pe')
+        cima = (p[0], p[1] - q)
         c = Fisico()
+
+        def de_verdade(b, ms):
+            """Aperta no controle, por este tempo, sem esperar por ele."""
+            if c.ligado:
+                c.manda(f'k {b} 1', f'z {ms}', f'k {b} 0')
+            else:
+                c.teclas([Fisico.NOMES[b]], ms)
+
         # O dedo aperta a base; o controle aperta a mesma; o dedo sai, e ela continua até o controle a soltar.
-        assert c.ligado, 'este Android não deixa ligar um controle'
         dedos(d(0, 'D', p))
-        c.manda(f'k {Fisico.A} 1')
+        de_verdade(Fisico.A, 2600)
         time.sleep(.6)
         dedos(d(0, 'U', p))
-        time.sleep(.5)
-        c.manda(f'k {Fisico.A} 0')
-        time.sleep(.5)
-        r = fita('snes')
-        assert [x[0] for x in r[-3:]] == ['', 'B', ''], r[-8:]
+        time.sleep(3)
+        r = veio('snes', '', 'B', '')
         volta()
-        # Um no controle, o outro no deslize: cada um solta só o seu.
-        ponto(300, 640, .6)
-        dedos(d(0, 'D', p), d(200, 'M', (p[0], p[1] - q)))
-        c.manda(f'k {Fisico.A} 1')
-        time.sleep(.5)
-        dedos(d(0, 'U', (p[0], p[1] - q)))
-        time.sleep(.5)
-        c.manda(f'k {Fisico.A} 0')
-        time.sleep(.5)
-        r = fita('snes')
-        assert [x[0] for x in r[-5:]] == ['', 'B', 'B+R', 'B', ''], r[-8:]
+        # O dedo no deslize e o controle na base: sai o que é do dedo, e fica o que é do controle.
+        dedos(d(0, 'D', p), d(200, 'M', cima))
+        de_verdade(Fisico.A, 2600)
+        time.sleep(.6)
+        dedos(d(0, 'U', cima))
+        time.sleep(3)
+        veio('snes', '', 'B', 'B+R', 'B', '')
+        toca('Controle', exato=True, depois=.9)
+        toca_rolando('Só o jogo', exato=True, depois=1)
+        tecla(4, .6)
+        volta()
+        # Só com o jogo na tela, os botões somem quando ele pega no controle: o dedo que já estava num deles ainda é ouvido.
+        p = (448, 830)
+        dedos(d(0, 'D', p))
+        de_verdade(Fisico.R1, 2600)
+        time.sleep(.6)
+        dedos(d(0, 'U', p))
+        time.sleep(3)
+        veio('snes', '', 'B', 'B+R', 'R', '')
+        toca('Controle', exato=True, depois=.9)
+        toca_rolando('Como era', exato=True, depois=1)
+        tecla(4, .6)
         c.desliga()
         volta()
         sai()
+        return f'{r[1][1]} quadros seguidos, ' + ('controle de verdade' if c.ligado else 'teclas de outro aparelho')
 
     @passo('deslize: fechar e abrir, os outros jogos, e o Mega Drive com três e com seis botões', 'deslize')
     def _():

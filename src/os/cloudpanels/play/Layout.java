@@ -273,8 +273,9 @@ final class Layout {
       double least = 1e9;
       for (int i = combos.size(); i < scene.rooms.size(); i++) {
         float[] r = scene.rooms.get(i);
-        double d = Math.hypot(left + r[0] * times - near.x * w, above + r[1] * times - near.y * h);
-        if (d >= least || left + r[0] * times < w / 2) continue;
+        float x = left + r[0] * times, y = above + r[1] * times;
+        double d = far(x, y, r[2] * times / 2, near, times);
+        if (d >= least || x < w / 2) continue;
         least = d;
         best = r;
       }
@@ -299,14 +300,19 @@ final class Layout {
     return false;
   }
 
+  /** How good a place is for the short cut, the less the better: near the one that is held, and out of the ways where the thumb slides, and where it sees what is there. half: of how large it is. */
+  private float far(float x, float y, float half, Key near, float s) {
+    float dx = x - near.x * w, dy = y - near.y * h;
+    boolean way = dx < 0 && Math.abs(dy) < half + 24 * s || dy < 0 && Math.abs(dx) < half + 24 * s;
+    return (float) Math.hypot(dx, dy) + (way ? 90 * s : dx < 0 && dy < 0 ? 45 * s : 0);
+  }
+
   /** The nearest place to that one, for the thumb that is on it. off: only where the picture is not. */
   private boolean close(Key k, Key near, RectF picture, float air, boolean off) {
-    float s = scale(), a = k.size / 2, b = k.high() / 2, x0 = near.x * w, y0 = near.y * h, best = Float.MAX_VALUE, edge = 7 * s;
+    float s = scale(), a = k.size / 2, b = k.high() / 2, best = Float.MAX_VALUE, edge = 7 * s;
     for (float y = b + edge; y <= h - b - edge; y += 4 * s)
       for (float x = Math.max(a + edge, w * .4f); x <= w - a - edge; x += 4 * s) {
-        // Above and beside the one that is held is where the thumb slides to, and where it sees what is there.
-        boolean way = x < x0 && Math.abs(y - y0) < b + 24 * s || y < y0 && Math.abs(x - x0) < a + 24 * s;
-        float cost = (float) Math.hypot(x - x0, y - y0) + (way ? 90 * s : x < x0 && y < y0 ? 45 * s : 0);
+        float cost = far(x, y, Math.max(a, b), near, s);
         if (cost >= best || apart(k, x, y) < air) continue;
         if (off && x + a > picture.left && x - a < picture.right && y + b > picture.top && y - b < picture.bottom) continue;
         best = cost;

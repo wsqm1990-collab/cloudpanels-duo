@@ -34,8 +34,12 @@ G=src/os/cloudpanels/play
 mkdir "$T/plano" "$T/botoes" "$T/figurinha"
 javac -encoding UTF-8 -nowarn -d "$T/plano" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/plano -name '*.java') $G/{Machine,Combo,Layout,Scene,Walk,Plan,Signs,Dress,Meaning,Sage,Covers}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/plano" os.cloudpanels.play.Planos "$T/plano/pedidos" assets/jogos/controles.json
-javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java $G/{Machine,Combo,Layout,Scene,Walk,Plan,Signs,Dress,Meaning,Covers,Pad}.java
+javac -encoding UTF-8 -nowarn -d "$T/botoes" $(find tests/shim/org tests/shim/android tests/shim/os/cloudpanels/cloude tests/pack/shim/android tests/botoes -name '*.java') tests/toque/android/view/MotionEvent.java $G/{Machine,Combo,Layout,Scene,Walk,Plan,Signs,Dress,Meaning,Covers,Pad,Slide,Swipe,Guide}.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/botoes" os.cloudpanels.play.Botoes
+# O controle por deslize: os casos da especificação, em cada videogame e em cada visual, e dedos ao acaso comparados com a regra.
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/botoes" os.cloudpanels.play.Deslize "$T/fitas"
+# Dos dedos ao jogo: o que cada motor lê, quadro por quadro. Precisa deles montados para este computador.
+if [ -n "${MOTORES:-}" ]; then gcc -std=gnu11 -O2 -o "$T/pc" tests/jogos/pc.c play/{host,mix,rewind,combo}.c -lz -ldl -lm -lpthread && python3 tests/jogos/fitas.py confere "$T/fitas" "$T/pc" "$MOTORES"; else python3 tests/jogos/fitas.py jogos "$T/fitas"; echo "(as fitas dos motores: informe MOTORES, a pasta deles; no Android simulado, ci/deslize.py)"; fi
 # A tesoura que recorta os desenhos dele para os botões.
 javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
