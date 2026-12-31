@@ -2633,6 +2633,7 @@ Where each word can be split at the end of a line comes from hyph-utf8, kept by 
 They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Sono in cartelle che non dicono di essere di libri. Scegli la cartella intera, o solo quelli che vuoi sullo scaffale dei libri.
 The whole folder, and what comes to it later	La cartella intera, e ciò che vi arriverà dopo
 {0} files. Touch here for the whole folder.	{0} file. Tocca qui per la cartella intera.
+This book has {0}, and the tablet is not on Wi-Fi now: it would come through the mobile internet.	Questo libro è di {0}, e il tablet ora non è sul Wi-Fi: arriverebbe con i dati mobili.
 
 # books/Fitting
 Letters	Lettere

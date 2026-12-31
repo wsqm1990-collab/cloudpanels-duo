@@ -653,11 +653,12 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (!active || !books.ready()) return;
     List<Book> first = new ArrayList<>(), rest = new ArrayList<>();
     for (Spine s : spines) if (s.b != null && s.isShown() && s.getGlobalVisibleRect(new Rect())) first.add(s.b);
-    boolean far = online(this) && !Thrift.quiet(this);
+    // Like the covers of the comics: only through Wi-Fi. This tablet also takes a chip, and its data cost money.
+    boolean near = online(this) && Lender.free(this), far = near && !Thrift.quiet(this);
     // From the ones on the screen on, and not all of them: with thousands of books, it would never end.
     int at = rows.groups != null ? 0 : Math.max(0, list.getFirstVisiblePosition() - 1) * columns;
     for (int i = at, n = rows.books.size(); i < n && rest.size() < 240; i++) if (rows.books.get(i).here() || far) rest.add(rows.books.get(i));
-    if (!online(this)) for (Iterator<Book> i = first.iterator(); i.hasNext(); ) if (!i.next().here()) i.remove();
+    if (!near) for (Iterator<Book> i = first.iterator(); i.hasNext(); ) if (!i.next().here()) i.remove();
     jackets.look(first, rest);
   }
 
@@ -703,6 +704,17 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       k.confirm(T.s("This book is only in MEGA"), T.s("Without internet it does not come. The ones without the little cloud are on the tablet, and open at any time."), T.s("OK"), () -> {});
       return;
     }
+    paid(b, () -> come(b));
+  }
+
+  /** Through the chip, a large book is only brought when he knows it: that data costs money. */
+  private void paid(Book b, Runnable then) {
+    if (Lender.free(this) || b.loan.size < 3 << 20) then.run();
+    else k.confirm(b.title, T.s("This book has {0}, and the tablet is not on Wi-Fi now: it would come through the mobile internet.", much(b.loan.size)), T.s("Bring it"), then);
+  }
+
+  /** It comes, and opens by itself. */
+  private void come(final Book b) {
     waits = b.id;
     books.bring(b, (n, bad) -> {
       if (bad != null) {
@@ -765,9 +777,9 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       books.save(b);
       fill();
     });
-    if (!b.here() && b.loan != null && books.percent(b) < 0) s.go(T.s("Bring to the tablet, to read without internet"), "tablet", Kit.SECOND, () -> books.bring(b, (n, bad) -> {
+    if (!b.here() && b.loan != null && books.percent(b) < 0) s.go(T.s("Bring to the tablet, to read without internet"), "tablet", Kit.SECOND, () -> paid(b, () -> books.bring(b, (n, bad) -> {
       if (bad != null) k.toast(Lender.trouble(bad));
-    }));
+    })));
     if (b.ours && b.here()) s.go(T.s("Take off the tablet, and leave in MEGA"), "cloud", Kit.SECOND, () -> books.drop(b));
     s.go(T.s("Take off the shelf"), "trash", Kit.DANGER, () -> k.confirm(T.s("Take off the shelf?"), b.ours ? T.s("The copy that came to the tablet leaves with it. In MEGA nothing changes, and it can come back in More options.") : T.s("The file stays where it is, and the book can come back in More options."), T.s("Take it off"), () -> books.hide(b)));
     s.show();
