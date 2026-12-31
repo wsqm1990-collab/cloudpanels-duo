@@ -3103,3 +3103,4 @@ In the game	En el juego
 Try it here: nothing goes to the game.	Pruébalo aquí: nada llega al juego.
 Two buttons with one thumb	Dos botones con un pulgar
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	En Mando, Modo de toque: con el control por deslizamiento, mantén un botón y desliza hacia arriba o hacia la izquierda, y otro baja con él. Solo está activado en los juegos que quieras.
+This one is of the slide control: it goes away there, in Touch mode.	Este es del control por deslizamiento: se quita allí, en Modo de toque.

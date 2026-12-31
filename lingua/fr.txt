@@ -3103,3 +3103,4 @@ In the game	Dans le jeu
 Try it here: nothing goes to the game.	Essayez ici : rien ne va au jeu.
 Two buttons with one thumb	Deux boutons avec un pouce
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Dans Manette, Mode de toucher : avec le contrôle par glissement, maintenez un bouton et glissez vers le haut ou vers la gauche, et un autre s'enfonce avec lui. Il n'est activé que dans les jeux où vous le voulez.
+This one is of the slide control: it goes away there, in Touch mode.	Celui-ci appartient au contrôle par glissement : il s'enlève là-bas, dans Mode de toucher.

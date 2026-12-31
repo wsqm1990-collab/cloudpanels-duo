@@ -3103,3 +3103,4 @@ In the game	Nel gioco
 Try it here: nothing goes to the game.	Provalo qui: nulla arriva al gioco.
 Two buttons with one thumb	Due pulsanti con un pollice
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	In Controller, Modalità di tocco: con il controllo a scorrimento, tieni premuto un pulsante e scorri verso l'alto o verso sinistra, e ne scende un altro insieme. È attivo solo nei giochi in cui lo vuoi.
+This one is of the slide control: it goes away there, in Touch mode.	Questo è del controllo a scorrimento: si toglie da lì, in Modalità di tocco.

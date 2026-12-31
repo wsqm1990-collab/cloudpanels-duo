@@ -102,6 +102,7 @@ final class Pad extends View {
     Layout.Key held = s == null ? null : l.alone(s.base);
     if (held == null) return s == null ? "" : T.s("The button {0} is not on the screen in this style, and the classic control stays.", q.name(s.base));
     float u = u();
+    held.lent = !held.on;
     held.on = true;
     boolean fits = s.one == 0 || l.pair(p, q.name(s.one) + "+" + q.name(s.two), s.one | s.two, held, new RectF(glass.left / u, glass.top / u, glass.right / u, glass.bottom / u));
     String[] does = {does(l, q, s.base, s.does), does(l, q, s.up, s.above), does(l, q, s.left, s.aside)};

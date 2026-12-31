@@ -3103,3 +3103,4 @@ In the game	Im Spiel
 Try it here: nothing goes to the game.	Hier ausprobieren: Nichts geht ans Spiel.
 Two buttons with one thumb	Zwei Knöpfe mit einem Daumen
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Unter Controller, Berührungsart: Bei der Wischsteuerung hältst du einen Knopf und wischst nach oben oder nach links, und ein zweiter geht mit hinunter. Sie ist nur in den Spielen an, in denen du sie willst.
+This one is of the slide control: it goes away there, in Touch mode.	Dieser gehört zur Wischsteuerung: Er verschwindet dort, unter Berührungsart.

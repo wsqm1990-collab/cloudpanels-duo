@@ -32,6 +32,8 @@ final class Layout {
     long since;
     /** It is down because of a finger that is on another one, and slid. */
     boolean slid;
+    /** He hid it, and it shows only because it is the one that the control by sliding holds. */
+    boolean lent;
     /** One that says what it does in this game, and whether it is the one of every moment. */
     Plan.Deed deed;
     boolean first;
@@ -284,6 +286,7 @@ final class Layout {
         return true;
       }
     } else if (back(k, kept(p))) {
+      k.on = true;
       keys.add(pair = k);
       return true;
     }
@@ -900,7 +903,7 @@ final class Layout {
     try {
       JSONObject o = kept(p);
       if (o == null) o = new JSONObject();
-      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0).put(k.kind));
+      for (Key k : keys) o.put(k.id, new JSONArray().put(round(k.x)).put(round(k.y)).put(round(k.size)).put(k.on && !k.lent ? 1 : 0).put(k.combo != null && k.combo.wide ? 1 : 0).put(k.kind));
       p.edit().putString(name(), o.toString()).commit();
     } catch (JSONException never) {
       throw new IllegalStateException(never);

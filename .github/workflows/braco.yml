@@ -25,7 +25,8 @@ jobs:
           java-version: 17
       - name: Ferramentas do Android
         run: |
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
       - uses: ./.github/actions/motores
       - name: Montar para o tablet
         run: |
@@ -109,7 +110,8 @@ jobs:
       - name: Android 4.4 ARM
         run: |
           mkdir -p test-out
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
           { sudo apt-get update -q; for p in libpulse0 libgl1 libegl1 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3; do sudo apt-get install -y -q $p || echo "NAO TEM $p"; done; } > test-out/apt.log 2>&1 || true
           python3 -m pip install --quiet --disable-pip-version-check --break-system-packages pillow || true
           ARM_SO="${{ contains(github.event.head_commit.message, '[peso]') && '1' || '' }}" ARM_TUDO="${{ contains(github.event.head_commit.message, '[tudo]') && 'desenho,escrita' || contains(github.event.head_commit.message, '[peso]') && 'peso' || '' }}" bash ci/arm.sh 2>&1 | tee test-out/arm.log
@@ -136,7 +138,8 @@ jobs:
           gh release download "$(gh release list --repo "${{ github.repository }}" --limit 2 --json tagName --jq '.[1].tagName')" --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/antes
           gh release download --repo "${{ github.repository }}" -p CloudPanels_Duo_Lite.apk -D apk/agora
           sha256sum apk/*/*.apk | tee test-out/arquivos.txt
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "system-images;android-19;default;armeabi-v7a" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
           for f in apk/*/*.apk; do echo "$f"; "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$f" | grep -E "^package|native-code"; "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --min-sdk-version 19 --print-certs "$f" | grep -i -m1 SHA-256; done | tee -a test-out/arquivos.txt
       - name: Android 4.4 ARM
         run: |

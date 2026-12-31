@@ -35,7 +35,8 @@ jobs:
       - name: Ferramentas do Android
         run: |
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" | tee ci-out/sdk.log
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "platforms;android-19" "build-tools;34.0.0" "ndk;25.2.9519653" > ci-out/sdkmanager.log 2>&1 || { tail -20 ci-out/sdkmanager.log; exit 1; }
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "platforms;android-19" "build-tools;34.0.0" "ndk;25.2.9519653" > ci-out/sdkmanager.log 2>&1 && break; tail -20 ci-out/sdkmanager.log; [ $i = 3 ] && exit 1; sleep 15; done
       - uses: ./.github/actions/motores
       - name: Chave
         id: chave

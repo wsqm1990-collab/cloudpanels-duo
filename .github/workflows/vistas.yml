@@ -29,7 +29,8 @@ jobs:
       - name: Ferramentas do Android
         if: "!contains(github.event.head_commit.message, '[mega]')"
         run: |
-          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1
+          # A loja da Google às vezes falha uma vez: tenta de novo.
+          for i in 1 2 3; do { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653" > /dev/null 2>&1 && break; [ $i = 3 ] && exit 1; sleep 15; done
       - uses: ./.github/actions/motores
         if: "!contains(github.event.head_commit.message, '[mega]')"
       - name: Montar

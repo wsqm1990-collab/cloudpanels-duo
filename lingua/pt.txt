@@ -3045,3 +3045,4 @@ In the game	No jogo
 Try it here: nothing goes to the game.	Experimente aqui: nada vai para o jogo.
 Two buttons with one thumb	Dois botões com um polegar
 In Controller, Touch mode: with the slide control, hold a button and slide up or to the left, and another one goes down with it. It is on only in the games where you want it.	Em Controle, Modo de toque: no controle por deslize, segure um botão e deslize para cima ou para a esquerda, e outro desce junto. Só fica ligado nos jogos em que você quiser.
+This one is of the slide control: it goes away there, in Touch mode.	Este é do controle por deslize: ele sai de lá, em Modo de toque.
