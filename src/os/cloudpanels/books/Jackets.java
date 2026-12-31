@@ -261,6 +261,7 @@ final class Jackets {
             i.remove();
           }
           if (!Calm.rest(app, () -> open)) continue;
+          if (b.path == null && !os.cloudpanels.reader.Lender.free(app)) continue; // The Wi-Fi is gone, and the chip took its place.
           if (look(b)) troubles = 0;
           else troubles++;
         }

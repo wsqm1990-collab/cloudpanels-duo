@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Dedos sem juízo: milhares de toques e arrastos ao acaso em cada parte do app, para achar o que derruba.
-macaco.py apk saída [sementes]"""
+macaco.py apk saída [sementes [partes]]"""
 import mao
+import livros
 from mao import *
 from brisa import curva, onda, risca
+from grifos import segura
 
 VEZES = int(sys.argv[3]) if len(sys.argv) > 3 else 2
 achados, visto = {}, [0]
@@ -131,8 +133,55 @@ def leitor():
     toca('Balões. ', depois=3)
 
 
-for nome, f in (('estudio', estudio), ('caderno', caderno), ('texto', texto), ('selecao', selecao), ('transforma', transforma), ('animado', animado), ('galeria', lambda: toca('Galeria', exato=True)), ('agenda', escrever('Agenda')), ('listas', escrever('Listas')), ('biblioteca', pasta), ('leitor', leitor), ('inicio', lambda: None)):
-    na(nome, f)
+def estante():
+    """Os livros do MEGA de mentira, já na estante."""
+    toca('Livros', exato=True, depois=2)
+    if acha('Um lugar só para eles'):
+        toca('Começar', exato=True, depois=1)
+    if acha('Dom Casmurro'):
+        return
+    livros.conta()
+    mesa(conta={'pasta': livros.AQUI, 'codigo': None})
+    toca('Adicionar livros', exato=True, depois=1)
+    toca('Do meu MEGA', exato=True, depois=1)
+    toca('Entrar no MEGA', exato=True, depois=1.5)
+    espera('Mostrar a senha', 40)
+    escreve('leitor@example.com')
+    tecla(66, .5)
+    escreve('senha-do-mega')
+    tecla(66, 1)
+    espera('Dom Casmurro', 120)
+    time.sleep(4)
+
+
+def livro(nome):
+    def f():
+        estante()
+        livros.livro(nome)
+        toca(nome, depois=1)
+        livros.lendo(90)
+    return f
+
+
+def palavra():
+    livro('Dom Casmurro')()
+    segura(300, 560)
+    espera('Significado', 10, exato=True)
+
+
+def ouvindo():
+    livro('Dom Casmurro')()
+    livros.barras()
+    toca('Mais', exato=True, depois=1)
+    toca('Ouvir o livro', exato=True, depois=2)
+
+
+TODAS = (('estudio', estudio), ('caderno', caderno), ('texto', texto), ('selecao', selecao), ('transforma', transforma), ('animado', animado), ('galeria', lambda: toca('Galeria', exato=True)), ('agenda', escrever('Agenda')), ('listas', escrever('Listas')), ('biblioteca', pasta), ('leitor', leitor), ('inicio', lambda: None),
+         ('estante', estante), ('livro', livro('Dom Casmurro')), ('palavra', palavra), ('ouvindo', ouvindo), ('pdf', livro('Romance em PDF')))
+quais = sys.argv[4].split(',') if len(sys.argv) > 4 else [n for n, _ in TODAS]
+for nome, f in TODAS:
+    if nome in quais:
+        na(nome, f)
 print(f'{len(achados)} quedas diferentes')
 for k, v in achados.items():
     print(f'  {v}: {k}')
