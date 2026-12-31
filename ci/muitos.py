@@ -43,6 +43,20 @@ def paradas():
     return [int(x) for x in re.findall(r'PAROU (\d+) ms', l)], [x.strip()[9:] for x in l.split('\n') if x.startswith('estante: ')]
 
 
+def guardados():
+    """O tamanho da lista inteira, e o da pequena, só com o que mudou."""
+    t = {}
+    for l in sh(f'ls -l /data/data/{PKG}/files/livros/').split('\n'):
+        c = l.split()
+        if len(c) > 5 and c[-1] in ('livros.json', 'mudados.json'):
+            t[c[-1]] = int(next(x for x in reversed(c[:-1]) if x.isdigit()))
+    assert t.get('livros.json', 0) > 100000, t
+    return t
+
+
+onde = {}
+
+
 def passos(passo):
     @passo(f'muitos: uma conta com {N} livros chega, e a estante abre', 'muitos')
     def _():
@@ -113,11 +127,13 @@ def passos(passo):
         p, d = paradas()
         foto('muitos-lendo')
         assert not p or max(p) < 600, (p, d)
-        tecla(4, 2)
+        onde['parou'] = livros.contadas()
+        barras(False)
+        time.sleep(3)
         sem_queda()
-        return f'abrir: {abriu}; virar 16 páginas: {p} {d}'
+        return f'abrir: {abriu}; virar 16 páginas: {p} {d}; página {onde["parou"]}; {guardados()}'
 
-    @passo('muitos: abrir de novo, com a lista guardada', 'muitos')
+    @passo('muitos: o app cai no meio da leitura, e abre no mesmo lugar', 'muitos')
     def _():
         fecha()
         sh('logcat -c')
@@ -134,6 +150,9 @@ def passos(passo):
         foto('muitos-de-novo')
         p, d = paradas()
         assert not p or max(p) < 900, (p, d)
-        n = sh(f'ls -l /data/data/{PKG}/files/livros/livros.json').split()
+        toca(LIVRO, depois=1)
+        lendo(60)
+        agora = livros.contadas()
+        assert agora == onde['parou'], f'parou em {onde["parou"]}, e abriu em {agora}'
         sem_queda()
-        return f'{levou:.1f} s; presa: {p}; {d}; lista de {[x for x in n if x.isdigit()][-1]} bytes'
+        return f'{levou:.1f} s; presa: {p}; {d}; {guardados()}; na mesma página, {agora}'

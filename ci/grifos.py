@@ -298,6 +298,7 @@ def fim_da_mao():
 
 def estado():
     """Onde o livro diz que está: o pedaço e a letra."""
-    t = sh(f'cat /data/data/{PKG}/files/livros/livros.json')
-    x = next((x for x in re.findall(r'\{[^{}]*\}', t) if INGLES in x), '')
-    return tuple(int((re.search(rf'"{k}":(\d+)', x) or [0, 0])[1]) for k in ('pa', 'at'))
+    t = sh(f'cat /data/data/{PKG}/files/livros/livros.json; echo; cat /data/data/{PKG}/files/livros/mudados.json 2>/dev/null')
+    n = lambda x, k: int((re.search(rf'"{k}":(\d+)', x) or [0, 0])[1])
+    x = max((x for x in re.findall(r'\{[^{}]*\}', t) if INGLES in x), key=lambda x: n(x, 'r'), default='')
+    return n(x, 'pa'), n(x, 'at')

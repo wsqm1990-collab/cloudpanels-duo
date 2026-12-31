@@ -19,13 +19,15 @@ final class Books {
   }
 
   final Context app;
-  private final File home, list;
+  private final File home, list, few;
   final File covers;
   /** Whatever touches the disk, one thing after the other. */
   final ExecutorService disk = Executors.newSingleThreadExecutor();
   private final Handler main = new Handler(Looper.getMainLooper());
   // Only on the main thread, from here on.
   private final Map<String, Book> all = new LinkedHashMap<>();
+  private static final Row.Name<Book> TITLE = Book::order, WRITER = Book::writer;
+  private final Row<Book> titles = new Row<>(TITLE), writers = new Row<>(WRITER);
   private boolean ready;
   /** Told on the main thread when something changed. */
   Runnable onChange;
@@ -36,6 +38,7 @@ final class Books {
     covers = new File(home, "capas");
     covers.mkdirs();
     list = new File(home, "livros.json");
+    few = new File(home, "mudados.json");
     disk.execute(this::load);
   }
 
@@ -51,10 +54,25 @@ final class Books {
     return id == null ? null : all.get(id);
   }
 
+  private void put(Book b) {
+    all.put(b.id, b);
+    titles.comes(b);
+    writers.comes(b);
+  }
+
   /** The ones that show: with a file on the tablet, or in MEGA. */
   List<Book> shown() {
-    List<Book> l = new ArrayList<>();
-    for (Book b : all.values()) if (!b.hidden && (b.here() || b.loan != null)) l.add(b);
+    return shown(all.values());
+  }
+
+  /** The same, in the order of the titles, or of who wrote them. */
+  List<Book> inOrder(boolean writer) {
+    return shown((writer ? writers : titles).all());
+  }
+
+  private static List<Book> shown(Collection<Book> of) {
+    List<Book> l = new ArrayList<>(of.size());
+    for (Book b : of) if (!b.hidden && (b.here() || b.loan != null)) l.add(b);
     return l;
   }
 
@@ -92,7 +110,14 @@ final class Books {
     return false;
   }
 
+  /** How long something with all of the books took: with thousands of them, it is good to know. */
+  static void took(String what, int books, long since) {
+    long ms = (System.nanoTime() - since) / 1000000;
+    if (ms > 60) android.util.Log.i("duo", "estante: " + what + ", " + books + " livros, " + ms + " ms");
+  }
+
   private void load() {
+    long since = System.nanoTime();
     final List<Book> had = new ArrayList<>();
     byte[] b = read(list);
     if (b != null)
@@ -103,41 +128,126 @@ final class Books {
         // Better another list than losing where he was: this one stays aside.
         list.renameTo(new File(home, "livros-estragado.json"));
       }
-    for (Book x : had) if (x.path != null && !new File(x.path).isFile()) x.path = null;
+    // What changed after all of them were written.
+    byte[] last = read(few);
+    final List<Book> after = new ArrayList<>();
+    if (last != null)
+      try {
+        Map<String, Integer> at = new HashMap<>();
+        for (int i = 0; i < had.size(); i++) at.put(had.get(i).id, i);
+        JSONArray a = new JSONObject(new String(last, "UTF-8")).getJSONArray("livros");
+        for (int i = 0; i < a.length(); i++) {
+          Book x = Book.from(a.getJSONObject(i));
+          Integer n = at.get(x.id);
+          if (n != null && had.get(n).read > x.read) continue;
+          if (n == null) had.add(x);
+          else had.set(n, x);
+          after.add(x);
+        }
+      } catch (Exception e) {
+        few.delete();
+      }
+    final Set<String> ids = new HashSet<>();
+    for (Book x : had) {
+      if (x.path != null && !new File(x.path).isFile()) x.path = null;
+      ids.add(x.prepare().id);
+    }
+    final List<Row.Spot<Book>> t = Row.sort(had, TITLE), w = Row.sort(had, WRITER);
+    took("lida", had.size(), since);
     main.post(() -> {
       for (Book x : had) all.put(x.id, x);
+      for (Book x : after) aside.put(x.id, x);
+      titles.come(t);
+      writers.come(w);
       ready = true;
       changed();
     });
-    final List<Lender.Loan> loans = Lender.kept(app);
+    final Found loans = sift(Lender.kept(app), chosen(), ids);
     main.post(() -> {
       loans(loans);
       changed();
     });
   }
 
-  private boolean saving;
+  /** With more than this, to write all of them takes seconds in this tablet. */
+  private static final int MANY = 400, ASIDE = 60;
+  /** The ones that changed since all of them were written. With many books only these are written, in a small file. */
+  private final Map<String, Book> aside = new LinkedHashMap<>();
+  /** There is something to write; whole: in the large list. */
+  private boolean some, whole;
+  private final Runnable keep = this::keep;
 
-  /** Soon: many changes together are written once. */
+  private void soon(int ms) {
+    if (some) return;
+    some = true;
+    main.postDelayed(keep, ms);
+  }
+
+  /** Many of them changed. Soon: many changes together are written once. */
   void save() {
-    if (saving) return;
-    saving = true;
-    main.postDelayed(this::keep, 700);
+    whole = true;
+    soon(700);
+  }
+
+  /** Only this one changed. */
+  void save(Book b) {
+    aside.put(b.id, b);
+    soon(700);
+  }
+
+  /** He listens to this one, and is a little further: it is no hurry, for it is so all the time. */
+  void heard(Book b) {
+    aside.put(b.id, b);
+    soon(12000);
   }
 
   /** Now: he is leaving. */
   void keep() {
-    if (!ready) return;
+    main.removeCallbacks(keep);
+    if (!ready) {
+      if (some) main.postDelayed(keep, 700);
+      return;
+    }
+    if (!some) return;
+    some = false;
     Latest.is(app, latest());
-    saving = false;
-    JSONArray a = new JSONArray();
+    if (whole || all.size() <= MANY || aside.size() > ASIDE) {
+      whole = false;
+      aside.clear();
+      final List<Book> l = new ArrayList<>(all.size());
+      for (Book b : titles.all()) if (b.here() || b.loan != null || b.read > 0 || b.loved || b.hidden) l.add(b);
+      disk.execute(() -> write(list, l));
+    } else {
+      final List<Book> l = new ArrayList<>(aside.values());
+      disk.execute(() -> write(few, l));
+    }
+  }
+
+  /** One at a time, away from the screen. What changes in a book while it is written is written again: every change asks for another time. */
+  private void write(File to, List<Book> l) {
+    long since = System.nanoTime();
+    File tmp = new File(to.getPath() + ".novo");
     try {
-      for (Book b : all.values()) if (b.here() || b.loan != null || b.read > 0 || b.loved || b.hidden) a.put(b.json());
-      final byte[] text = new JSONObject().put("livros", a).toString().getBytes("UTF-8");
-      disk.execute(() -> write(list, text));
-    } catch (JSONException | UnsupportedEncodingException e) {
+      try (FileOutputStream out = new FileOutputStream(tmp)) {
+        Writer w = new BufferedWriter(new OutputStreamWriter(out, "UTF-8"), 1 << 15);
+        w.write("{\"livros\":[");
+        for (int i = 0; i < l.size(); i++) {
+          if (i > 0) w.write(',');
+          w.write(l.get(i).json().toString());
+        }
+        w.write("]}");
+        w.flush();
+        out.getFD().sync();
+      }
+      if (tmp.renameTo(to)) {
+        if (to == list) few.delete();
+        took("guardada", l.size(), since);
+        return;
+      }
+    } catch (Exception e) {
       android.util.Log.w("duo", "livros", e);
     }
+    tmp.delete();
   }
 
   void changed() {
@@ -152,13 +262,24 @@ final class Books {
 
   // ---- From MEGA -----------------------------------------------------------------------------------------------------------------
 
-  /** These are the ones in MEGA now. How many of them are new here. */
-  private int loans(List<Lender.Loan> now) {
-    Map<String, Book> twins = new HashMap<>();
-    for (Book b : all.values()) if (b.here()) twins.put(Book.twin(b.file, b.size), b);
-    for (Book b : all.values()) b.loan = null;
-    Set<String> chosen = pref().getStringSet("escolhidos", new HashSet<String>());
-    final List<Lender.Loan> found = Kind.only(now, new Kind.Seen<Lender.Loan>() {
+  /** What there is in MEGA, already told apart: with thousands of files, it is not work for the thread of the screen. */
+  private static final class Found {
+    final List<Lender.Loan> books = new ArrayList<>(), others = new ArrayList<>();
+    final List<String> twins = new ArrayList<>();
+    final Set<String> shut = new TreeSet<>();
+    /** The ones that the shelf did not have, also in order. */
+    final Map<String, Book> made = new HashMap<>();
+    List<Row.Spot<Book>> titles, writers;
+  }
+
+  private Set<String> chosen() {
+    return new HashSet<>(pref().getStringSet("escolhidos", new HashSet<String>()));
+  }
+
+  /** had: the ones of the shelf. */
+  private static Found sift(List<Lender.Loan> now, Set<String> chosen, Set<String> had) {
+    Found f = new Found();
+    Set<Lender.Loan> is = new LinkedHashSet<>(Kind.only(now, new Kind.Seen<Lender.Loan>() {
       public String name(Lender.Loan l) {
         return l.name;
       }
@@ -166,21 +287,41 @@ final class Books {
       public String place(Lender.Loan l) {
         return l.place;
       }
-    });
-    Set<Lender.Loan> is = new LinkedHashSet<>(found);
-    others.clear();
-    shut.clear();
+    }));
     for (Lender.Loan l : now) {
       int k = Kind.of(l.name);
-      if (k == Kind.SHUT) shut.add(l.name);
+      if (k == Kind.SHUT) f.shut.add(l.name);
       else if (chosen.contains(l.id)) is.add(l);
-      else if (!is.contains(l)) others.add(l);
+      else if (!is.contains(l)) f.others.add(l);
     }
-    int fresh = 0;
-    Set<String> once = new HashSet<>();
     for (Lender.Loan l : is) {
       if (Kind.of(l.name) == Kind.SHUT) continue;
-      String twin = Book.twin(l.name, l.size);
+      f.books.add(l);
+      f.twins.add(Book.twin(l.name, l.size));
+      if (!had.contains("m" + l.id)) f.made.put(l.id, Book.of(l).prepare());
+    }
+    f.titles = Row.sort(f.made.values(), TITLE);
+    f.writers = Row.sort(f.made.values(), WRITER);
+    return f;
+  }
+
+  /** These are the ones in MEGA now. How many of them are new here. */
+  private int loans(Found now) {
+    long since = System.nanoTime();
+    Map<String, Book> twins = new HashMap<>();
+    for (Book b : all.values()) if (b.here()) twins.put(b.twin(), b);
+    for (Book b : all.values()) b.loan = null;
+    others.clear();
+    others.addAll(now.others);
+    shut.clear();
+    shut.addAll(now.shut);
+    int fresh = 0;
+    boolean other = false;
+    long time = System.currentTimeMillis();
+    Set<String> once = new HashSet<>();
+    for (int i = 0; i < now.books.size(); i++) {
+      Lender.Loan l = now.books.get(i);
+      String twin = now.twins.get(i);
       Book b = all.get("m" + l.id), same = twins.get(twin);
       if (b == null && same != null) {
         same.loan = l; // The same file is on the tablet already: it is the same book.
@@ -189,14 +330,17 @@ final class Books {
       }
       if (!once.add(twin) && (b == null || b.read == 0)) continue; // Twice in MEGA, in two folders.
       if (b == null) {
-        b = Book.of(l);
-        b.added = System.currentTimeMillis();
-        all.put(b.id, b);
+        b = now.made.get(l.id);
+        if (b == null) put(b = Book.of(l));
+        else all.put(b.id, b);
+        b.added = time;
         fresh++;
       } else {
         b.loan = l;
-        b.place = l.place;
-        if (!b.file.equals(l.name)) b.named(l.name, l.place, l.size);
+        if (!b.file.equals(l.name) || !b.place.equals(l.place) || b.size != l.size) {
+          b.named(l.name, l.place, l.size);
+          other = true;
+        }
       }
       if (same != null && same != b && b.path == null) {
         // It was only on the tablet until now: what he read there goes along.
@@ -210,9 +354,21 @@ final class Books {
         }
         b.loved |= same.loved;
         same.path = null;
+        other = true;
       }
     }
+    titles.come(stay(now.titles));
+    writers.come(stay(now.writers));
+    if (fresh > 0 || other) save();
+    took("do MEGA", now.books.size(), since);
     return fresh;
+  }
+
+  /** Without the ones that did not come to the shelf: they are twice in MEGA, or on the tablet already. */
+  private List<Row.Spot<Book>> stay(List<Row.Spot<Book>> l) {
+    List<Row.Spot<Book>> out = new ArrayList<>(l.size());
+    for (Row.Spot<Book> x : l) if (all.get(x.x.id) == x.x) out.add(x);
+    return out;
   }
 
   /** What could be a book, in folders that do not say it; and the names of the ones that do not open here. */
@@ -221,21 +377,21 @@ final class Books {
 
   /** He says that these are books. */
   void choose(List<Lender.Loan> l) {
-    Set<String> now = new HashSet<>(pref().getStringSet("escolhidos", new HashSet<String>()));
+    Set<String> now = chosen();
     for (Lender.Loan x : l) {
       now.add(x.id);
       Book b = all.get("m" + x.id);
       if (b == null) {
         b = Book.of(x);
         b.added = System.currentTimeMillis();
-        all.put(b.id, b);
+        put(b);
       }
       b.loan = x;
       b.hidden = false;
       b.chosen = true;
     }
     pref().edit().putStringSet("escolhidos", now).apply();
-    others.removeAll(l);
+    others.removeAll(new HashSet<>(l));
     save();
     changed();
   }
@@ -258,17 +414,18 @@ final class Books {
     if (then != null) waiting.add(then);
     if (asking) return;
     asking = true;
+    final Set<String> ids = new HashSet<>(all.keySet()), chosen = chosen();
     new Thread("livros do MEGA") {
       public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-        List<Lender.Loan> l = null;
+        Found l = null;
         Throwable bad = null;
         try {
-          l = Lender.all(app);
+          l = sift(Lender.all(app), chosen, ids);
         } catch (Throwable e) {
           bad = e;
         }
-        final List<Lender.Loan> got = l;
+        final Found got = l;
         final Throwable why = bad;
         main.post(() -> {
           asking = false;
@@ -276,7 +433,6 @@ final class Books {
           if (got != null) {
             n = loans(got);
             pref().edit().putLong("visto", System.currentTimeMillis()).apply();
-            save();
           }
           List<Said> all = new ArrayList<>(waiting);
           waiting.clear();
@@ -369,7 +525,6 @@ final class Books {
         main.post(() -> {
           looking = false;
           int n = files(found, books, own);
-          save();
           if (then != null) then.said(n, null);
           changed();
         });
@@ -380,13 +535,15 @@ final class Books {
   private int files(List<File> found, List<File> books, List<File> own) {
     Map<String, Book> twins = new HashMap<>();
     Set<String> there = new HashSet<>();
-    for (Book b : all.values()) twins.put(Book.twin(b.file, b.size), b);
+    for (Book b : all.values()) twins.put(b.twin(), b);
     int fresh = 0;
-    Set<String> chosen = pref().getStringSet("escolhidos", new HashSet<String>());
+    boolean other = false;
+    Set<String> chosen = chosen();
     loose.clear();
     List<File> l = new ArrayList<>(books);
+    Set<File> is = new HashSet<>(books);
     for (File f : found)
-      if (!books.contains(f)) {
+      if (!is.contains(f)) {
         if (chosen.contains(f.getPath())) l.add(f);
         else if (Kind.of(f.getName()) != Kind.SHUT) loose.add(f);
       }
@@ -400,23 +557,29 @@ final class Books {
       if (b == null) {
         b = Book.of(f);
         b.added = f.lastModified() > 0 ? Math.min(System.currentTimeMillis(), f.lastModified()) : System.currentTimeMillis();
-        all.put(b.id, b);
-        twins.put(Book.twin(b.file, b.size), b);
+        put(b);
+        twins.put(b.twin(), b);
         fresh++;
       } else if (b.path == null) {
         b.path = f.getPath();
         b.ours = false;
+        other = true;
       }
     }
     for (File f : own) there.add(f.getPath());
     // What was there, and is not any more; with the card out, it comes back with it.
-    for (Book b : all.values()) if (b.path != null && !there.contains(b.path) && !new File(b.path).isFile()) b.path = null;
+    for (Book b : all.values())
+      if (b.path != null && !there.contains(b.path) && !new File(b.path).isFile()) {
+        b.path = null;
+        other = true;
+      }
+    if (fresh > 0 || other) save();
     return fresh;
   }
 
   /** One file, that he chose or that another app gave. */
   Book add(File f) {
-    Set<String> now = new HashSet<>(pref().getStringSet("escolhidos", new HashSet<String>()));
+    Set<String> now = chosen();
     now.add(f.getPath());
     pref().edit().putStringSet("escolhidos", now).apply();
     loose.remove(f);
@@ -427,14 +590,14 @@ final class Books {
           b.ours = false;
         }
         b.hidden = false;
-        save();
+        save(b);
         return b;
       }
     Book b = Book.of(f);
     b.added = System.currentTimeMillis();
     b.chosen = true;
-    all.put(b.id, b);
-    save();
+    put(b);
+    save(b);
     return b;
   }
 
@@ -447,7 +610,7 @@ final class Books {
     b.path = null;
     b.ours = false;
     disk.execute(f::delete);
-    save();
+    save(b);
     changed();
   }
 
@@ -462,7 +625,7 @@ final class Books {
   void hide(Book b) {
     b.hidden = true;
     if (b.ours) drop(b);
-    save();
+    save(b);
     changed();
   }
 
@@ -562,7 +725,7 @@ final class Books {
         if (why == null) {
           b.path = here.getPath();
           b.ours = true;
-          save();
+          save(b);
         }
         if (then != null && !gave) then.said(why == null ? 0 : -1, why);
         changed();

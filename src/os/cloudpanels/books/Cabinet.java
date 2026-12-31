@@ -281,41 +281,47 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     return true;
   }
 
+  private final Map<String, String> folds = new HashMap<>();
+
+  /** Without accents and in small letters. Many books have the same author, and are in the same folder. */
+  private String fold(String s) {
+    String f = folds.get(s);
+    if (f == null) folds.put(s, f = ArchiveIndex.norm(s));
+    return f;
+  }
+
   private static String key(int kind, Book b) {
-    if (kind == AUTHORS) return b.author.isEmpty() ? "" : b.author.split("\\s*[;&]\\s*|,\\s+(?=\\p{Lu}\\p{L}+ \\p{Lu})")[0].trim();
-    if (kind == SERIES) return b.series;
-    String s = b.place.replaceAll("^MEGA(?: / )?", "").replaceAll("[/\\\\]+$", "");
-    int at = Math.max(s.lastIndexOf(" / "), b.place.startsWith("/") ? s.lastIndexOf('/') : -1);
-    return at < 0 ? s : s.substring(at + (s.startsWith(" / ", at) ? 3 : 1));
+    return kind == AUTHORS ? b.who() : kind == SERIES ? b.series : b.folder();
   }
 
   private List<Book> shown() {
-    List<Book> l = new ArrayList<>();
+    boolean groups = in == null && search.isEmpty() && kind != BOOKS;
+    int how = kind == SERIES && search.isEmpty() ? 9 : !groups ? order : kind == AUTHORS ? AUTHOR : TITLE;
     String[] words = ArchiveIndex.norm(search).trim().split("\\s+");
-    for (Book b : books.shown()) {
+    String group = in == null ? null : fold(in);
+    List<Book> l = new ArrayList<>();
+    for (Book b : books.inOrder(how == AUTHOR)) {
       if (!search.isEmpty()) {
         boolean yes = true;
         for (String w : words) yes &= b.words().contains(w);
         if (yes) l.add(b);
-      } else if (in != null ? key(kind, b).equalsIgnoreCase(in) : kind != BOOKS || passes(b)) l.add(b);
+      } else if (group != null ? fold(key(kind, b)).equals(group) : kind != BOOKS || passes(b)) l.add(b);
     }
-    final int how = in != null && kind == SERIES ? 9 : order;
-    final Map<Book, String> names = new IdentityHashMap<>();
-    for (Book b : l) names.put(b, how == AUTHOR ? b.surname() + " " + b.order() : b.order());
-    Collections.sort(l, (a, b) -> {
-      if (how == 9 && a.number != b.number) return Float.compare(a.number, b.number);
-      if (how == RECENT) {
-        long x = Math.max(a.read, a.added), y = Math.max(b.read, b.added);
-        // What came all together is in the order of the titles, and not of the hour.
-        if (Math.abs(x - y) > 60000 || (a.read > 0) != (b.read > 0)) return Long.compare(y, x);
-      }
-      return ArchiveIndex.order(names.get(a), names.get(b));
-    });
-    return l;
+    if (how == 9) Collections.sort(l, (a, b) -> Float.compare(a.number, b.number));
+    if (how != RECENT) return l;
+    long[] when = new long[l.size()];
+    boolean[] alone = new boolean[l.size()];
+    for (int i = 0; i < when.length; i++) {
+      Book b = l.get(i);
+      alone[i] = b.read > 0;
+      when[i] = Math.max(b.read, b.added);
+    }
+    return Row.late(l, when, alone);
   }
 
   private void fill() {
     if (rows == null) return;
+    long since = System.nanoTime();
     shaped = shape();
     told();
     head.removeAllViews();
@@ -346,6 +352,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (l.isEmpty() && books.ready()) nothing(first);
     main.removeCallbacks(cover);
     main.postDelayed(cover, 500);
+    Books.took("arrumada", l.size(), since);
   }
 
   static String many(int n) {
@@ -489,14 +496,15 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       books = l;
       groups = null;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
     }
 
     void groups(List<Book> l) {
-      Map<String, Group> m = new HashMap<>();
+      Map<String, Group> m = new LinkedHashMap<>();
       for (Book b : l) {
         String name = key(kind, b);
         if (name.isEmpty() && kind == SERIES) continue;
-        String k = ArchiveIndex.norm(name);
+        String k = fold(name);
         Group g = m.get(k);
         if (g == null) {
           m.put(k, g = new Group());
@@ -506,10 +514,11 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       }
       groups = new ArrayList<>(m.values());
       final Map<Group, String> names = new IdentityHashMap<>();
-      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\uffff" : kind == AUTHORS ? g.books.get(0).surname() : ArchiveIndex.norm(g.name));
+      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\uffff" : kind == AUTHORS ? g.books.get(0).surname() : fold(g.name));
       Collections.sort(groups, (a, b) -> ArchiveIndex.order(names.get(a), names.get(b)));
       books = l;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
       if (kind == SERIES && groups.isEmpty() && !l.isEmpty()) {
         TextView t = k.pad(k.text(T.s("No book here says that it is of a series."), 15, Ink.MUTED), side, 26, side, 0);
         t.setGravity(Gravity.CENTER);
@@ -611,7 +620,9 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     List<Book> first = new ArrayList<>(), rest = new ArrayList<>();
     for (Spine s : spines) if (s.b != null && s.isShown() && s.getGlobalVisibleRect(new Rect())) first.add(s.b);
     boolean far = online(this) && !Thrift.quiet(this);
-    for (Book b : rows.books) if (b.here() || far) rest.add(b);
+    // From the ones on the screen on, and not all of them: with thousands of books, it would never end.
+    int at = rows.groups != null ? 0 : Math.max(0, list.getFirstVisiblePosition() - 1) * columns;
+    for (int i = at, n = rows.books.size(); i < n && rest.size() < 240; i++) if (rows.books.get(i).here() || far) rest.add(rows.books.get(i));
     if (!online(this)) for (Iterator<Book> i = first.iterator(); i.hasNext(); ) if (!i.next().here()) i.remove();
     jackets.look(first, rest);
   }
@@ -626,6 +637,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       s.go(T.s("Try again"), "again", Kit.SECOND, () -> {
         b.shut = "";
         b.looked = 0;
+        books.save(b);
         tapped(b);
       });
       s.show();
@@ -633,6 +645,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     }
     if (b.path != null && !new File(b.path).isFile()) {
       b.path = null;
+      books.save(b);
       if (b.loan == null) {
         k.confirm(T.s("The book is not in its place"), T.s("Check that the memory card is in. If the file went to another folder, look for books again."), T.s("Look again"), this::look);
         return;
@@ -709,13 +722,13 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     s.go(b.read > 0 && !b.ended ? T.s("Continue") : T.s("Read"), "play", Kit.MAIN, () -> tapped(b));
     s.go(b.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
       b.loved = !b.loved;
-      books.save();
+      books.save(b);
       fill();
     });
     s.go(b.ended ? T.s("Mark as not read") : T.s("Mark as read~3"), "check", Kit.SECOND, () -> {
       b.ended = !b.ended;
       if (!b.ended) b.done = Math.min(b.done, 9900);
-      books.save();
+      books.save(b);
       fill();
     });
     if (!b.here() && b.loan != null && books.percent(b) < 0) s.go(T.s("Bring to the tablet, to read without internet"), "tablet", Kit.SECOND, () -> books.bring(b, (n, bad) -> {

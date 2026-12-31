@@ -56,17 +56,57 @@ final class Jackets {
     if (x != null || w < 1 || h < 1 || !asked.add(key)) return x;
     final boolean own = b.cover;
     final String title = b.title, author = b.author;
-    disk.execute(() -> {
+    want(key, () -> {
       Bitmap got = own ? load(file(b), w, h) : null;
-      if (got == null) got = made(app, title, author, w, h);
+      if (got == null)
+        try {
+          got = made(app, title, author, w, h);
+        } catch (RuntimeException | OutOfMemoryError e) {
+          android.util.Log.w("duo", "capa", e);
+        }
       final Bitmap g = got;
       main.post(() -> {
         asked.remove(key);
+        if (g == null) return;
         had.put(key, g);
         if (ear != null) ear.came(b.id);
       });
     });
     return null;
+  }
+
+  /** The ones that are asked for. When the shelf goes by quickly, only the last ones are still on the screen. */
+  private final LinkedHashMap<String, Runnable> wanted = new LinkedHashMap<>();
+  private static final int SCREEN = 48;
+  private boolean drawing;
+
+  private void want(String key, Runnable r) {
+    synchronized (wanted) {
+      wanted.put(key, r);
+      for (Iterator<String> i = wanted.keySet().iterator(); wanted.size() > SCREEN; ) {
+        asked.remove(i.next());
+        i.remove();
+      }
+      if (drawing) return;
+      drawing = true;
+    }
+    disk.execute(this::draw);
+  }
+
+  private void draw() {
+    while (true) {
+      Runnable r;
+      synchronized (wanted) {
+        Iterator<Runnable> i = wanted.values().iterator();
+        if (!i.hasNext()) {
+          drawing = false;
+          return;
+        }
+        r = i.next();
+        i.remove();
+      }
+      r.run();
+    }
   }
 
   /** It changed: the ones in the memory are the ones of before. */
@@ -266,7 +306,7 @@ final class Jackets {
       } else b.looked = Math.min(0, b.looked) - 1;
       if (has) b.cover = true;
       if (got != null || has) forget(b.id);
-      books.save();
+      books.save(b);
       if (ear != null) ear.came(b.id);
     });
     return why == null || path != null || Opening.sure(why) || "much".equals(why.getMessage());
