@@ -1,0 +1,33 @@
+== 4969155 comum
+ligou em 70 s
+armeabi-v7a
+Processor	: ARMv7 Processor rev 0 (v7l)
+BogoMIPS	: 812.64
+Features	: swp half thumb fastmult vfp edsp neon vfpv3 tls 
+CPU implementer	: 0x41
+CPU architecture: 7
+CPU variant	: 0x0
+CPU part	: 0xc08
+CPU revision	: 0
+
+Hardware	: Goldfish
+Revision	: 0000
+Serial		: 0000000000000000
+/dev/block/vold/179:0 /mnt/media_rw/sdcard vfat rw,dirsync,nosuid,nodev,noexec,relatime,uid=1023,gid=1023,fmask=0007,dmask=0007,allow_utime=0020,codepage=cp437,iocharset=iso8859-1,shortname=mixed,utf8,errors=remount-ro 0 0
+/dev/fuse /storage/sdcard fuse rw,nosuid,nodev,relatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0
+ok    ARM: instala e abre · instalou em 13 s  [96 s]
+ok    ARM: o estúdio, com a raposa em camadas e três traços · motor: ['libbrisaneon.so']  [69 s]
+ok    ARM: um ajuste de cor e as camadas  [50 s]
+ok    ARM: um PDF na leitura · ACTIVITY os.cloudpanels.duo.lite/os.cloudpanels.reader.Home adf0b918 pid=2442  [69 s]
+ok    ARM: uma HQ em CB7 · 17 s, 28 s, 39 s  [83 s]
+Dom Casmurro: abriu em 28 s; livro: 16 partes contadas em 5051 ms; dicionario: 383 ms
+Romance em PDF: abriu em 36 s; livro: 15 partes contadas em 4173 ms
+Contos: abriu em 14 s; livro: 8 partes contadas em 1381 ms; livro: 8 partes contadas em 653 ms
+ok    ARM: os livros: um EPUB, e um PDF que vira palavras · Dom Casmurro: abriu em 28 s; livro: 16 partes contadas em 5051 ms; dicionario: 383 ms | Romance em PDF: abriu em 36 s; livro: 15 partes contadas em 4173 ms | Contos: abriu em 14 s; livro: 8 partes contadas em 1381 ms; livro: 8 partes contadas em 653 ms  [284 s]
+ok    ARM: um jogo de cada motor · super 9 s, mega 9 s, gba 9 s  [219 s]
+ok    ARM: um cartucho dentro de um .7z · abriu em 10 s  [92 s]
+ok    ARM: a segurança das conexões · MEGA: respondeu em 2300 ms · Conta do iPad: respondeu em 1187 ms  [56 s]
+FATAL EXCEPTION: : nenhuma
+Fatal signal: nenhuma
+jogo-caiu: nenhuma
+9 certos, 0 falhas: []
