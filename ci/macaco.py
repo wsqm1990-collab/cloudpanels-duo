@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Dedos sem juízo: milhares de toques e arrastos ao acaso em cada parte do app, para achar o que derruba.
 macaco.py apk saída [sementes [partes]]"""
-import mao
+import jogos
 import livros
+import mao
+import retro
 from mao import *
 from brisa import curva, onda, risca
 from grifos import segura
@@ -16,7 +18,7 @@ def olha(onde):
     log = open(f'{OUT}/logcat.txt', errors='replace').read()
     novo = log[visto[0]:]
     visto[0] = len(log)
-    for m in re.finditer(r'FATAL EXCEPTION: |Fatal signal|ANR in ' + re.escape(PKG), novo):
+    for m in re.finditer(r'FATAL EXCEPTION: |Fatal signal|jogo-caiu|ANR in ' + re.escape(PKG), novo):
         if '(app_process)' in novo[m.start():m.start() + 120]:  # É o próprio macaco, não o app.
             continue
         trecho = novo[max(0, m.start() - 120):m.start() + 2600]
@@ -205,9 +207,19 @@ def ouvindo():
     toca('Ouvir o livro', exato=True, depois=2)
 
 
-DENTRO = [estante, livro('Dom Casmurro'), palavra, ouvindo, livro('Romance em PDF')]
+def jogo():
+    jogos.estante()
+    jogos.abre_jogo("Dragon's Castle")
+
+
+def menu():
+    jogo()
+    jogos.pausa()
+
+
+DENTRO = [estante, livro('Dom Casmurro'), palavra, ouvindo, livro('Romance em PDF'), retro.sala, jogo, menu]
 TODAS = (('estudio', estudio), ('caderno', caderno), ('texto', texto), ('selecao', selecao), ('transforma', transforma), ('animado', animado), ('galeria', lambda: toca('Galeria', exato=True)), ('agenda', escrever('Agenda')), ('listas', escrever('Listas')), ('biblioteca', pasta), ('leitor', leitor), ('inicio', lambda: None),
-         *zip(('estante', 'livro', 'palavra', 'ouvindo', 'pdf'), DENTRO))
+         *zip(('estante', 'livro', 'palavra', 'ouvindo', 'pdf', 'sala', 'jogo', 'menu'), DENTRO))
 quais = sys.argv[4].split(',') if len(sys.argv) > 4 else [n for n, _ in TODAS]
 for nome, f in TODAS:
     if nome in quais:
