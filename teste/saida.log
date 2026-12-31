@@ -1,0 +1,21 @@
+      estante, dentro, 14: terminou em cloudpanels.books.Study
+      estante, dentro, 21: terminou em cloudpanels.books.Study
+      estante, dentro, 28: terminou em cloudpanels.books.Study
+      estante, dentro, 35: terminou em cloudpanels.books.Study
+      livro, dentro, 12: terminou em cloudpanels.books.Study
+      livro, dentro, 19: terminou em cloudpanels.notes.Quill
+      livro, dentro, 26: terminou em cloudpanels.books.Study
+      livro, dentro, 33: terminou em cloudpanels.books.Study
+      palavra, dentro, 14: terminou em cloudpanels.books.Study
+FALHA palavra 2: AssertionError não apareceu: 'Significado'. Na tela: []
+FALHA palavra 3: AssertionError não apareceu: 'Significado'. Na tela: []
+FALHA palavra 4: AssertionError não apareceu: 'Significado'. Na tela: []
+      ouvindo, dentro, 14: terminou em cloudpanels.books.Study
+      ouvindo, dentro, 21: terminou em cloudpanels.books.Study
+      ouvindo, dentro, 28: terminou em cloudpanels.books.Study
+      ouvindo, dentro, 35: terminou em cloudpanels.notes.Quill
+      pdf, dentro, 10: terminou em cloudpanels.books.Study
+      pdf, dentro, 17: terminou em cloudpanels.books.Study
+      pdf, dentro, 24: terminou em cloudpanels.books.Study
+      pdf, dentro, 31: terminou em cloudpanels.books.Study
+0 quedas diferentes
