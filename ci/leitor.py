@@ -23,7 +23,7 @@ def abre_hq(nome):
     """Da biblioteca até a página: a primeira vez, há um guia por cima dela."""
     biblioteca()
     toca('Todas as histórias   ', 40)
-    toca(nome + '. ', 40, depois=2.5)
+    toca_rolando(nome, 9, depois=2.5)
     if acha('Ler agora'):
         toca('Ler agora', depois=2.5)
     chega(None)
@@ -258,8 +258,11 @@ def passos(passo):
         foto('quem-sem-chave')
         toca('Ligar o assistente', depois=1.5)
         espera('Digitar a chave')
-        chave()
         sem_queda()
+
+    @passo('leitor: a chave do assistente', 'leitor')
+    def _():
+        chave()
 
     @passo('leitor: quem é: segura num balão, vê os nomes, e o cartão conta quem é', 'leitor')
     def _():

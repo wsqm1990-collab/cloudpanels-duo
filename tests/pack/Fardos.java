@@ -95,10 +95,10 @@ public final class Fardos {
       String r = "ok";
       try {
         switch (q[0]) {
-          case "abre": // nome da conversa, arquivo (longe:... ou o caminho)
+          case "abre": // nome da conversa, arquivo (longe:... ou o caminho), e "lado" quando ninguém está lendo
             boolean la = q[2].startsWith("longe:");
             String id = Integer.toHexString(q[2].hashCode());
-            Bale n = Bale.of(c, id, la ? null : new File(q[2]), la ? longe.get(q[2].substring(6)) : null);
+            Bale n = Bale.of(c, id, la ? null : new File(q[2]), la ? longe.get(q[2].substring(6)) : null, q.length > 3);
             todos.put(q[1], n);
             StringBuilder s = new StringBuilder().append(n.count());
             for (int i = 0; i < n.count(); i++) s.append('|').append(n.name(i)).append(n.has(i) ? "*" : "");
@@ -106,7 +106,7 @@ public final class Fardos {
             break;
           case "inteira": // Está toda aqui, de outro dia?
             boolean lb = q[2].startsWith("longe:");
-            Bale w = Bale.whole(c, Integer.toHexString(q[2].hashCode()), lb ? null : new File(q[2]), lb ? longe.get(q[2].substring(6)) : null);
+            Bale w = Bale.whole(c, Integer.toHexString(q[2].hashCode()), lb ? null : new File(q[2]), lb ? longe.get(q[2].substring(6)) : null, false);
             r = String.valueOf(w != null);
             if (w != null) w.close();
             break;
@@ -158,6 +158,9 @@ public final class Fardos {
             break;
           case "limpa":
             Bale.clear(c);
+            break;
+          case "acabou": // O volume já foi olhado.
+            Bale.over(c);
             break;
           case "some": // O Android precisou do lugar.
             File[] f = new File(c.getCacheDir(), "fardo").listFiles();

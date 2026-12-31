@@ -12,6 +12,9 @@ mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-saniti
 # Os balões que chegam mais perto na leitura por quadro.
 mkdir "$T/perto"; javac -encoding UTF-8 -nowarn -d "$T/perto" src/os/cloudpanels/reader/Closer.java tests/PertoCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/perto" os.cloudpanels.reader.PertoCheck sozinho
+# Quem é quem num balão, o que se tira da enciclopédia, e o mapa de um volume grande: casos com a resposta certa.
+mkdir "$T/quem"; javac -encoding UTF-8 -nowarn -d "$T/quem" $(find tests/shim/org -name '*.java') tests/shim/os/cloudpanels/cloude/T.java src/os/cloudpanels/reader/{Folk,Wiki,Match,Stories,Tome}.java tests/quem/Quem.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/quem" os.cloudpanels.reader.Quem tests/quem/casos.jsonl
 # Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
 mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/shim/os/cloudpanels/cloude/T.java tests/toque/Toque.java
 java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400

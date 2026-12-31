@@ -141,18 +141,47 @@ public final class Quem {
     return r;
   }
 
+  /** Duas respostas iguais, sem olhar a ordem dos nomes. */
+  private static boolean igual(Object a, Object b) throws Exception {
+    if (a instanceof JSONObject && b instanceof JSONObject) {
+      JSONObject x = (JSONObject) a, y = (JSONObject) b;
+      Set<String> nomes = new TreeSet<>();
+      for (JSONObject o : new JSONObject[] {x, y}) for (Iterator<String> i = o.keys(); i.hasNext(); ) nomes.add(i.next());
+      for (String n : nomes) if (x.isNull(n) != y.isNull(n) || !x.isNull(n) && !igual(x.get(n), y.get(n))) return false;
+      return true;
+    }
+    if (a instanceof JSONArray && b instanceof JSONArray) {
+      JSONArray x = (JSONArray) a, y = (JSONArray) b;
+      if (x.length() != y.length()) return false;
+      for (int i = 0; i < x.length(); i++) if (!igual(x.opt(i), y.opt(i))) return false;
+      return true;
+    }
+    return a instanceof Number && b instanceof Number ? ((Number) a).doubleValue() == ((Number) b).doubleValue() : String.valueOf(a).equals(String.valueOf(b));
+  }
+
+  /** Sem argumentos, responde ao que chega. Com um arquivo de casos, confere cada um: o pedido e a resposta certa. */
   public static void main(String[] a) throws Exception {
-    BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
+    BufferedReader in = new BufferedReader(new InputStreamReader(a.length > 0 ? new FileInputStream(a[0]) : System.in, "UTF-8"));
     PrintStream out = new PrintStream(System.out, true, "UTF-8");
+    int certos = 0, ruins = 0;
     for (String l; (l = in.readLine()) != null; ) {
+      JSONObject q = new JSONObject(l);
+      if (a.length > 0) {
+        Object certo = q.get("r"), veio = new JSONObject(new JSONObject().put("r", responde(q.getJSONObject("q"))).toString()).get("r");
+        if (igual(certo, veio)) certos++;
+        else if (ruins++ < 5) out.println("DIFERENTE " + q.getJSONObject("q").getString("a") + "\n  era  " + certo + "\n  veio " + veio);
+        continue;
+      }
       Object r;
       try {
-        r = responde(new JSONObject(l));
-      } catch (Throwable e) {
-        if (System.getenv("VER") != null) e.printStackTrace();
-        r = "erro " + e;
+        r = responde(q);
+      } catch (Exception e) {
+        r = "erro " + e.getMessage();
       }
       out.println(new JSONObject().put("r", r));
     }
+    if (a.length == 0) return;
+    out.println("nomes, cartões e volumes: " + certos + " casos certos" + (ruins > 0 ? ", " + ruins + " diferentes" : ""));
+    if (ruins > 0) System.exit(1);
   }
 }
