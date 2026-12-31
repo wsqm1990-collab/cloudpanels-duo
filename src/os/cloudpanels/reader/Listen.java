@@ -16,7 +16,7 @@ import os.cloudpanels.duo.lite.R;
  */
 public final class Listen extends Service {
   /** Who reads. */
-  interface Player {
+  public interface Player {
     boolean playing();
 
     String title();
@@ -29,6 +29,12 @@ public final class Listen extends Service {
     void play(boolean yes);
 
     void turn(int way);
+
+    /** Where it is, in its own words. Null: the number of the page says it. */
+    String where();
+
+    /** What the notification opens. Null: the comic. */
+    Intent open(Context c);
   }
 
   public static final int BACK = 1, PLAY = 2, NEXT = 3;
@@ -42,20 +48,22 @@ public final class Listen extends Service {
 
   // ---- For who reads ----------------------------------------------------------------------------------
 
-  static void begin(Context c, Player p) {
+  public static void begin(Context c, Player p) {
+    // Only one at a time: a book and a comic are not read together.
+    if (who != null && who != p) who.play(false);
     who = p;
     if (one == null) c.startService(new Intent(c, Listen.class));
     changed(p);
   }
 
   /** It stopped, went on, or is on another page. */
-  static void changed(Player p) {
+  public static void changed(Player p) {
     if (who != p) return;
     if (one != null) one.fresh();
     tell();
   }
 
-  static void end(Player p) {
+  public static void end(Player p) {
     if (who != p) return;
     who = null;
     if (one != null) one.stopSelf();
@@ -87,7 +95,8 @@ public final class Listen extends Service {
   }
 
   public static String where() {
-    return who == null ? "" : who.pages() > 0 ? T.s("Page {0} of {1}", who.page(), who.pages()) : T.s("Page {0}", who.page());
+    String own = who == null ? null : who.where();
+    return own != null ? own : who == null ? "" : who.pages() > 0 ? T.s("Page {0} of {1}", who.page(), who.pages()) : T.s("Page {0}", who.page());
   }
 
   public static void press(int what) {
@@ -206,7 +215,7 @@ public final class Listen extends Service {
   private Notification note(boolean on) {
     Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? Channel.on(this) : new Notification.Builder(this);
     int flags = Build.VERSION.SDK_INT >= 23 ? 0x04000000 : 0;
-    Intent open = new Intent(this, Home.class).putExtra("destino", "retomar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    Intent own = who == null ? null : who.open(this), open = own != null ? own : new Intent(this, Home.class).putExtra("destino", "retomar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     return b.setSmallIcon(R.drawable.icon)
         .setOngoing(on)
         .setShowWhen(false)

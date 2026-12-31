@@ -18,7 +18,7 @@ import os.cloudpanels.reader.*;
  * and the hour. What was written waits here until it is read: without internet, or if he leaves, it is not lost.
  */
 public final class Quill extends Activity {
-  static final int ASKED = 95;
+  public static final int ASKED = 95;
   private Kit k;
   private SharedPreferences p;
   private Sheet sheet;
@@ -33,8 +33,14 @@ public final class Quill extends Activity {
   private final ExecutorService io = Executors.newSingleThreadExecutor();
 
   /** day: the page of the agenda that is open. Below zero: only words, for the field called what. */
-  static Intent ask(Context c, int day, String what) {
+  public static Intent ask(Context c, int day, String what) {
     return new Intent(c, Quill.class).putExtra("dia", day).putExtra("oque", what);
+  }
+
+  /** The words that came back, for who asked only for them. */
+  public static String said(Intent i) {
+    Scribe.Read r = Scribe.take(i);
+    return r == null || r.text == null ? "" : r.text.trim();
   }
 
   private File kept() {

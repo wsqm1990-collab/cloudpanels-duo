@@ -991,6 +991,11 @@ New: a place for your books	Neu: ein Ort für deine Bücher
 Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	Getrennt von den Comics: die Bücher aus deinem MEGA und von der Speicherkarte, als EPUB, MOBI, AZW3, PDF und TXT. Bei MEGA meldest du dich nur einmal an, für beides.
 With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Tippe bei geöffnetem Buch rechts, um weiterzublättern, links, um zurückzublättern, und in die Mitte, um Schrift, Hintergrund und Licht zu ändern.
 See the books	Bücher ansehen
+New: hold a word	Neu: Halte ein Wort
+A finger held on a word of a book, and what it means	Ein Finger hält ein Wort in einem Buch, und es erscheint, was es heißt
+With a book open, hold a finger on a word. In a book in Portuguese the dictionary opens at once, without internet.	Halte in einem offenen Buch ein Wort und tippe auf Bedeutung. In einem portugiesischen Buch geht das Wörterbuch sofort auf, ohne Internet.
+Pull the ends to take in more words, and choose a color to highlight them. The same bar translates, searches and takes a note.	Zieh an den Enden, um mehr Wörter zu nehmen, und wähle eine Farbe zum Markieren. Dieselbe Leiste übersetzt, sucht im Buch und merkt sich eine Notiz.
+And in More, Listen to the book: the tablet reads it aloud, even with the screen off.	Und unter Mehr, Buch anhören: Das Tablet liest es vor, auch bei ausgeschaltetem Bildschirm.
 
 # cloude/Films
 December	Dezember
@@ -998,6 +1003,8 @@ Comics~2	Comics
 Photos	Fotos
 Work	Arbeit
 Hello!	Hallo!
+dawn	Morgenrot
+The light that comes before the sun.	Das Licht, das vor der Sonne kommt.
 
 # cloude/Hand
 The pen, with the hand beside it	Der Stift, mit der Hand daneben
@@ -2653,6 +2660,7 @@ The volume buttons turn the page too.	Auch die Lautstärketasten blättern um.
 In the middle: letters, page, contents and light.	In der Mitte: Schrift, Seite, Inhalt und Licht.
 Go on~2	Weiter
 Hold a picture to see it up close.	Halte ein Bild gedrückt, um es aus der Nähe zu sehen.
+Hold a word to know what it means, or to highlight it.	Halte ein Wort, um zu sehen, was es heißt, oder um es zu markieren.
 
 # books/Index
 Contents	Inhalt
@@ -2662,11 +2670,21 @@ This book does not say which chapters it has.	Dieses Buch sagt nicht, welche Kap
 No page marked yet. With the book open, tap the top right corner of a page to mark it.	Noch keine Seite gemerkt. Tippe bei geöffnetem Buch auf die obere rechte Ecke, um die Seite zu merken.
 A page with a picture	Eine Seite mit einem Bild
 Take the mark off	Lesezeichen entfernen
+Highlights~2	Markierungen
+Nothing highlighted yet. Hold a finger on a word, pull the ends to take more of them, and choose a color. There you can also write a note.	Noch nichts markiert. Halte den Finger auf ein Wort, zieh an den Enden, um mehr zu nehmen, und wähle eine Farbe. Dort kannst du auch eine Notiz schreiben.
+Save them in a file	In einer Datei speichern
+Take the highlight off?	Markierung entfernen?
+The words stay in the book: only the color goes.	Die Wörter bleiben im Buch: Nur die Farbe geht weg.
+What you wrote about it goes too.	Was du dazu geschrieben hast, geht auch weg.
+Saved in Download, in the CLOUDE OS folder	In Download gespeichert, im Ordner CLOUDE OS
+It was not possible to save the file.	Die Datei konnte nicht gespeichert werden.
 
 # books/Look
 Sturdy	Kräftig
 Dyslexia	Legasthenie
 Gray	Grau
+Yellow	Gelb
+Pink	Rosa
 
 # books/Opening
 This book is too large for the memory of the tablet.	Dieses Buch ist zu groß für den Speicher des Tablets.
@@ -2719,9 +2737,68 @@ The end	Ende
 You got to the last page of {0}.	Du bist auf der letzten Seite von {0}.
 Read the next one: {0}	Das nächste lesen: {0}
 Finish, and back to the books	Fertig, zurück zu den Büchern
+What do you want to remember?	Was möchtest du dir merken?
+Erase the note	Notiz löschen
+To listen, first tap Only the words.	Zum Zuhören tippe zuerst auf Nur die Wörter.
+Listen to the book	Buch anhören
+The tablet reads out loud with its own voice, from this page on, and the page goes along. It needs no internet, and costs nothing.	Das Tablet liest ab dieser Seite mit seiner eigenen Stimme vor, und die Seite geht mit. Es braucht kein Internet und kostet nichts.
+Press the power button: the screen goes off and the reading goes on. To pause, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	Drück den Einschaltknopf: Der Bildschirm geht aus, und das Vorlesen geht weiter. Zum Anhalten mach den Bildschirm an: Die Knöpfe sind auf dem Sperrbildschirm und in der Benachrichtigung. Der Knopf am Kopfhörer geht auch.
+To search, first tap Only the words.	Zum Suchen tippe zuerst auf Nur die Wörter.
 
 # books/Zoom
 Picture of the book	Bild des Buches
+
+# books/Aloud
+Android has no voice on this tablet. See Android voices.	Das Android dieses Tablets hat keine Stimme. Siehe Stimmen von Android.
+The voice of Android stopped answering. Tap to try again.	Die Stimme von Android antwortet nicht mehr. Tippe, um es noch einmal zu versuchen.
+Android has no voice in {0}. See Android voices.	Android hat keine Stimme für {0}. Siehe Stimmen von Android.
+Listening options	Optionen beim Zuhören
+Stop listening	Zuhören beenden
+One sentence back	Einen Satz zurück
+One sentence on	Einen Satz weiter
+Stop by itself	Von selbst anhalten
+With the power button, the screen goes off and the reading goes on.	Mit dem Einschaltknopf geht der Bildschirm aus, und das Vorlesen geht weiter.
+Tap to go on from the sentence where it stopped.	Tippe, um beim Satz weiterzumachen, bei dem es angehalten hat.
+At the end of the chapter	Am Ende des Kapitels
+In {0} min	In {0} Min.
+
+# books/Ask
+Ask the assistant	Den Assistenten fragen
+It tells what a word means in that sentence, translates what you choose, and says who somebody is by what you already read, without giving away what comes next.	Er sagt, was ein Wort in diesem Satz bedeutet, übersetzt, was du auswählst, und erzählt nach dem, was du schon gelesen hast, wer jemand ist, ohne zu verraten, was noch kommt.
+Only the sentence and the name of the book go to the AI; for Who is this?, the parts that you already read where the name is. It uses the credit of your AI key: less than a cent for a word, a cent or two for a character. What was already asked stays on the tablet.	An die KI gehen nur der Satz und der Name des Buches; bei Wer ist das? die schon gelesenen Stellen, an denen der Name vorkommt. Es verbraucht das Guthaben deines KI-Schlüssels: weniger als einen Cent pro Wort, ein oder zwei pro Figur. Was schon gefragt wurde, bleibt auf dem Tablet.
+Asking the assistant…	Der Assistent wird gefragt …
+It can also mean:	Es kann auch bedeuten:
+In its place: {0}	An seiner Stelle: {0}
+Translation	Übersetzung
+Into	Ins
+Looking for where the name showed…	Es wird gesucht, wo der Name vorkam …
+The name does not show before this page.	Der Name kommt vor dieser Seite nicht vor.
+Where it showed until here: once	Wo er bis hier vorkam: einmal
+Where it showed until here: {0} times. The first one, and then the last ones.	Wo er bis hier vorkam: {0}-mal. Das erste Mal, und dann die letzten.
+Only by what you already read.	Nur nach dem, was du schon gelesen hast.
+
+# books/Grasp
+Highlight in {0}	In {0} markieren
+Write a note	Eine Notiz schreiben
+Search in the book	Im Buch suchen
+Take the highlight off	Markierung entfernen
+Meaning	Bedeutung
+
+# books/Seek
+A word, a name or a few words	Ein Wort, ein Name oder einige Wörter
+Accents and capitals make no difference.	Akzente und Großbuchstaben machen keinen Unterschied.
+Searching… {0}%	Suche … {0} %
+These words are nowhere in the book.	Diese Wörter stehen nirgends im Buch.
+The first {0} places. With more words, there are fewer.	Die ersten {0} Stellen. Mit mehr Wörtern werden es weniger.
+1 place	1 Stelle
+{0} places	{0} Stellen
+
+# books/Gloss
+What it means in this sentence	Was es in diesem Satz heißt
+The dictionary did not open.	Das Wörterbuch ging nicht auf.
+This word is not in the dictionary that comes with the app.	Dieses Wort steht nicht im Wörterbuch der App.
+Dicionário Aberto, by Cândido de Figueiredo, from 1913, in the spelling of today.	Dicionário Aberto von Cândido de Figueiredo, von 1913, in heutiger Schreibweise.
+Origin:	Herkunft:
 
 # play
 See why a game closed by itself	Sehen, warum sich ein Spiel geschlossen hat

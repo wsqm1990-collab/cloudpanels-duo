@@ -152,6 +152,24 @@ final class Pen implements Ruler, Pages.Brush {
     on.drawText(s, dx + x, dy + y, p);
   }
 
+  /** Under the words that he painted. noted: he wrote something about them, and there is a sign of it where they end. */
+  void glow(List<float[]> boxes, int color, boolean noted) {
+    float d = look.size(1) / 24;
+    plain.setColor(Look.GLOWS[look.dark() ? 1 : 0][color & 3]);
+    for (float[] b : boxes) {
+      to.set(dx + b[0] - 2 * d, dy + b[1], dx + b[2] + 2 * d, dy + b[3]);
+      on.drawRoundRect(to, 4 * d, 4 * d, plain);
+    }
+    if (!noted || boxes.isEmpty()) return;
+    float[] b = boxes.get(boxes.size() - 1);
+    float x = dx + b[2] + 4 * d, y = dy + b[1] + 2 * d, r = 7.5f * d;
+    plain.setColor(Look.PAPERS[look.paper][3]);
+    to.set(x - r, y - r, x + r, y + r * .8f);
+    on.drawRoundRect(to, 3 * d, 3 * d, plain);
+    plain.setColor(Look.PAPERS[look.paper][0]);
+    for (int i = -1; i < 2; i += 2) on.drawRect(x - r * .55f, y - r * .1f + i * r * .32f - .7f * d, x + r * (i < 0 ? .55f : .2f), y - r * .1f + i * r * .32f + .7f * d, plain);
+  }
+
   /** A picture of the book, not much larger than what is asked for. */
   Bitmap bitmap(String name, int w, int h) {
     try {

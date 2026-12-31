@@ -65,6 +65,7 @@ final class Films {
     if (kind == GLIDE) glide(c, t);
     if (kind == Clip.HOLD) hold(c, t);
     if (kind == Clip.BOOK) pages(c, t);
+    if (kind == Clip.WORD) meaning(c, t);
     c.restore();
   }
 
@@ -699,6 +700,49 @@ final class Films {
       float k = (w - 24) * (.25f + .45f * part(t, .58f, .7f));
       hand(c, x + 11 + k, y + h - 7.3f, part(t, .52f, .57f) - part(t, .74f, .82f), false);
     }
+  }
+
+  /** A finger held on a word: it gets a color, and what it means comes up from below. */
+  private void meaning(Canvas c, float t) {
+    float x = 9, y = 12, w = 82, h = 60, down = part(t, .08f, .16f) - part(t, .42f, .5f), lit = part(t, .18f, .24f) - part(t, .95f, 1), up = part(t, .34f, .46f) - part(t, .94f, 1);
+    String word = T.s("dawn");
+    tablet(c, x, y, w, h);
+    c.save();
+    c.clipRect(x, y, x + w, y + h);
+    box(c, x, y, w, h, 0, 0xfff9f5ea);
+    p.setTypeface(bold);
+    p.setTextSize(7.2f);
+    float wide = p.measureText(word), from = x + 41 - wide / 2, step = 7.2f;
+    for (int i = 0; i < 9; i++) {
+      float at = y + 7 + i * step, end = i == 4 ? w * .3f : 0;
+      if (i != 2) box(c, x + 7 + (i == 5 ? 5 : 0), at, w - 14 - end - (i == 5 ? 5 : 0), 2.2f, 1.1f, 0xff8d8374);
+      else {
+        box(c, x + 7, at, from - x - 10, 2.2f, 1.1f, 0xff8d8374);
+        box(c, from + wide + 3, at, x + w - 10 - from - wide, 2.2f, 1.1f, 0xff8d8374);
+      }
+    }
+    float base = y + 7 + 2 * step + 3.6f;
+    if (lit > 0) box(c, from - 1.4f, base - 6.8f, (wide + 2.8f) * lit, 9, 1.2f, 0xffffdd6b);
+    word(c, word, from, base, 7.2f, 0xff29231c, false);
+    if (up > 0) {
+      float top = y + h - 26 * up;
+      box(c, x + 4, top, w - 8, 23.5f, 2.6f, 0xf7172230);
+      word(c, word, x + 8, top + 8, 6.2f, 0xfff3f5f8, false);
+      int[] paint = {0xffffdd6b, 0xffa9e58a, 0xffa5d2f6, 0xfff6b4d2};
+      for (int i = 0; i < paint.length; i++) {
+        p.setColor(paint[i]);
+        c.drawCircle(x + w - 34 + i * 7.4f, top + 6, 2.5f, p);
+      }
+      String says = T.s("The light that comes before the sun.");
+      p.setTypeface(bold);
+      p.setTextSize(3.9f);
+      float size = 3.9f * Math.min(1, (w - 17) / p.measureText(says));
+      word(c, says, x + 8, top + 14.2f, size, 0xffc9d2de, false);
+      box(c, x + 8, top + 17.6f, w * .42f, 1.4f, .7f, 0xff44546b);
+    }
+    c.restore();
+    ripple(c, x + 41, base - 2.4f, part(t, .16f, .4f));
+    if (t < .56f) hand(c, x + 41, base - 2.4f, down, false);
   }
 
   private static final int[] WAY = {0, 1, 4, 6, 7, 5};

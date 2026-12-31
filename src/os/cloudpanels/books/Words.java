@@ -20,6 +20,8 @@ final class Words extends Maker {
     }
   };
   private int gap;
+  /** Where he painted. Null: who counts the pages does not need to know. */
+  Marks marks;
 
   Words(Context c, Volume v, Where where) {
     this.c = c;
@@ -79,6 +81,7 @@ final class Words extends Maker {
     if (g != null) return g;
     Part p = v.part(part);
     where.saw(part, p);
+    if (marks != null) marks.settle(part, p);
     if (syllables == null && look.cuts) syllables = syllables(c, v);
     shape.syllables = syllables;
     Setter s = setter = new Setter(shape, pen);
@@ -141,6 +144,10 @@ final class Words extends Maker {
     pen.dy = above();
     for (int i = 0; i < columns() && l.page + i < l.g.pages; i++) {
       pen.dx = left(i);
+      if (marks != null) {
+        int a = l.g.start(l.page + i), b = l.g.end(l.page + i);
+        for (Marks.Glow g : marks.glows(l.part, a, b)) pen.glow(l.g.boxes(l.page + i, g.from, g.to, pen), g.color, !g.note.isEmpty() && g.to <= b);
+      }
       l.g.draw(l.page + i, pen, pen);
     }
   }
