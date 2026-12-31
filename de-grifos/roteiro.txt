@@ -1,0 +1,5 @@
+ok    grifos: uma palavra na mão, a cor, as pontas, e o grifo que continua depois de fechar · «recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu»  [69 s]
+ok    grifos: uma anotação, o sinal dela, a lista no Sumário, e o arquivo de texto · Dom Casmurro | Machado de Assis |  | CAPÍTULO PRIMEIRO · DO TÍTULO   ·   0% | “recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu” |  | CAPÍTULO PR  [40 s]
+ok    grifos: a busca acha sem acento, mostra cada lugar, e leva até ele · 3 lugares  [30 s]
+ok    grifos: o que uma palavra quer dizer, a tradução, e quem é alguém, só pelo que ele já leu · «pela»; ia livro meaning, ia livro translation, ia livro who  [158 s]
+ok    grifos: ouvir: a frase acesa, a página que vai junto, e a tela apagada · de (0, 0) a (0, 221) com a tela apagada  [104 s]

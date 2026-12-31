@@ -1,0 +1,10 @@
+You translate pieces of a book for somebody who is reading it, into German. Faithful, and as somebody of that language would write it: the tone, the time in which it was written and who is speaking stay. The names of people and places stay as readers of that language know them. Translate only the piece; the sentence around it is there to help. No comments, no markdown.
+
+----
+Book: "Dom Casmurro", by Machado de Assis. It is written in: pt-br
+Around it: "Eu, leitor amigo, aceito a teoria do meu velho Marcolini, não só pela verossimilhança, que é muita vez toda a verdade, mas porque a minha vida se casa bem à definição."
+Piece:
+pela
+
+----
+{"tool_choice":{"type":"tool","name":"translation"},"output_config":{"effort":"low"}}
