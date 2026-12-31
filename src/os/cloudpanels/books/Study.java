@@ -47,6 +47,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   protected void onCreate(Bundle s) {
     super.onCreate(s);
+    setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
     Health.watch(this);
     k = new Kit(this);
     Kit.whole(this);
@@ -334,7 +335,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   public boolean onKeyDown(int key, KeyEvent e) {
     if (key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_PAGE_DOWN || key == KeyEvent.KEYCODE_PAGE_UP) {
       boolean sound = key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP;
-      if (sound && !p.getBoolean("volume", true)) return super.onKeyDown(key, e);
+      // While the book is read aloud, they are of the voice.
+      if (sound && (aloud != null || !p.getBoolean("volume", true))) return super.onKeyDown(key, e);
       if (e.getRepeatCount() % 4 == 0) turn(key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_PAGE_DOWN ? 1 : -1);
       return true;
     }
@@ -356,7 +358,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   public boolean onKeyUp(int key, KeyEvent e) {
     // Without the sound that Android makes for them.
-    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && p.getBoolean("volume", true)) return true;
+    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && aloud == null && p.getBoolean("volume", true)) return true;
     return super.onKeyUp(key, e);
   }
 
@@ -976,18 +978,30 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     k.put(s.body, e);
     k.gap(s.body, 6);
     page = e;
+    final boolean[] done = {false};
     s.stay(T.s("Save"), "check", Kit.MAIN, () -> {
+      done[0] = true;
       g.note = e.getText().toString().trim();
       s.close();
       glowed(g);
     });
     s.stay(T.s("Write with the pen"), "edit", Kit.SECOND, () -> startActivityForResult(os.cloudpanels.notes.Quill.ask(this, -1, T.s("Note")), os.cloudpanels.notes.Quill.ASKED));
     if (!g.note.isEmpty())
-      s.go(T.s("Erase the note"), "trash", Kit.DANGER, () -> {
+      s.stay(T.s("Erase the note"), "trash", Kit.DANGER, () -> {
+        done[0] = true;
         g.note = "";
+        s.close();
         glowed(g);
       });
-    s.onClose = () -> page = null;
+    // Closed in any other way, what he wrote is not lost.
+    s.onClose = () -> {
+      page = null;
+      String t = e.getText().toString().trim();
+      if (done[0] || t.equals(g.note) || isFinishing()) return;
+      g.note = t;
+      glowed(g);
+      k.toast(T.s("Changes saved"));
+    };
     s.show();
     if (g.note.isEmpty()) k.keyboard(e);
   }

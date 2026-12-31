@@ -32,7 +32,7 @@ public final class Palavras {
       + "podia poder, reveste /revestir, vítimas vítima, mas mas, más má, construído construir, destrói destruir, proíbe proibir, saúda saudar, males mal, cônsules cônsul, fiéis fiel, lençóis lençol, fáceis fácil, "
       + "cafezinho café, idéias ideia, raízes raiz, gases gás, países país, meses mês, vôo voo, freqüente frequente, lingüiça linguiça, trouxeram trazer, pusesse pôr, mantinha /manter, propôs propor, conheço conhecer, "
       + "durmo dormir, sentia sentir, vestiu vestir, perco perder, peço pedir, odeio odiar, passeia passear, conduz conduzir, jaz jazer, haveria haver, teriam ter, sermos ser, belíssima /belo, amiguinho /amigo, barquinhos barquinho, "
-      + "alemães alemão, cães cão, mãos mão, azuis azul, anzóis anzol, funis funil, jovens jovem, viagens viagem, luzes luz, gatos gato, escrito escrito/escrever, descrita descrever, efetua efetuar, atrevia-se atrever-se, queixou queixar-se, arrependido arrependido, curiosas /curioso, curou curar, daquelas daquela, adiantemos adiantar, aberta /abrir, morto morto/morrer, saudade saudade, sorumbático sorumbático, alcunha alcunha, casmurro casmurro";
+      + "alemães alemão, cães cão, mãos mão, azuis azul, anzóis anzol, funis funil, jovens jovem, viagens viagem, luzes luz, gatos gato, escrito escrito/escrever, descrita descrever, efetua efetuar, morais moral, trocar trocar, troçava troçar, trocava trocar, caçou caçar, conheça conhecer, anos ano, mais mais, cruéis cruel, atrevia-se atrever-se, queixou queixar-se, arrependido arrependido, curiosas /curioso, curou curar, daquelas daquela, adiantemos adiantar, aberta /abrir, morto morto/morrer, saudade saudade, sorumbático sorumbático, alcunha alcunha, casmurro casmurro";
 
   public static void main(String[] a) throws Exception {
     byte[] b = Files.readAllBytes(new File(a[0]).toPath());
@@ -62,6 +62,7 @@ public final class Palavras {
       ok(x.find(p[1], p[0]).get(0).word.equals(p[2]), c + ": veio " + x.find(p[1], p[0]).get(0).word);
     }
     for (String w : new String[] {"", " ", "—", "xyzzy", "123", "'", "-", "a-", "çççç", "não me esqueças", "\u00ad", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}) ok(x.find(w).size() < 7, "«" + w + "»");
+    for (Lexicon.Entry e : x.find("trocar")) ok(!e.word.equals("troçar"), "trocar levou a troçar");
     ok(x.find("«Dom»").get(0).word.equals("dom"), "com aspas em volta");
     ok(x.find("den\u00adúncia,").get(0).word.equals("denúncia"), "com um hífen que não se vê");
     // Todas as palavras, uma por uma: em ordem, sem repetir, e cada uma com o que dizer.

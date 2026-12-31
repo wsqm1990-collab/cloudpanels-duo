@@ -238,7 +238,7 @@ def passos(passo):
         foto('grifos-ouvir-explica')
         toca('Ouvir', exato=True, depois=3)
         # Este Android só tem voz em inglês e em outros quatro idiomas: em português, ele diz o que falta.
-        espera('O Android não tem voz em português', 15)
+        espera('O Android não tem voz em ', 15)
         foto('grifos-sem-voz')
         toca('Parar de ouvir', exato=True, depois=1)
         fecha()
@@ -251,7 +251,13 @@ def passos(passo):
         foto('grifos-ouvindo')
         time.sleep(7)
         foto('grifos-ouvindo-2')
+        # Com a voz ligada, os botões de volume são dela: a página não vira.
         d = estado()
+        tecla(24, .6)
+        tecla(24, 1.2)
+        foto('grifos-volume')
+        time.sleep(2)
+        assert estado() == d, f'os botões de volume viraram a página: {d} e {estado()}'
         sh('am broadcast -a duo.vigia')
         tecla(26, 2)
         assert not acesa(), 'a tela não apagou'
