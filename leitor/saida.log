@@ -1,0 +1,21 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    leitor: um CB7 abre, com cada página no lugar dela · da biblioteca à página em 20 s; 1040×1600  [52 s]
+ok    leitor: um CB7 que está no MEGA abre enquanto as outras páginas ainda vêm · 19 pedidos, 7539 KB  [90 s]
+ok    leitor: balões legíveis: o quadro inteiro, e depois os balões dele de perto, sem pular nenhum · 0.0 0.1 0.2 0.3 0.4 1.0 1.1 1.2 2.0 2.1 3.0 -1.0; letras de 16.0 a 16.0 pontos  [101 s]
+ok    leitor: traduzir: o botão explica, e sem a chave ele diz o que falta  [83 s]
+ok    leitor: a chave do assistente  [20 s]
+ok    leitor: traduzir: por escrito, com o texto original embaixo, e sem voz · longe dos balões ele avisa  [76 s]
+ok    leitor: quem é: segura num balão, vê os nomes, e o cartão conta quem é  [76 s]
+ok    leitor: quem é: um lugar sem artigo, um balão sem nomes, e os nomes acima do dedo  [118 s]
+ok    leitor: ouvir: parou com a tela, e ele escolhe continuar no escuro  [69 s]
+ok    leitor: ouvir: no escuro a leitura segue de página em página, e a tela de bloqueio tem os botões · duas páginas em 34 s no escuro; 8 páginas lidas pela IA  [98 s]
+ok    leitor: ouvir: sem internet ela espera, e continua sozinha  [65 s]
+ok    leitor: dica detalhada: uma coleção feita aqui, com um volume grande  [62 s]
+ok    leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio  [29 s]
+ok    leitor: dica detalhada: a IA falha uma vez, e nada do que já foi feito se perde  [11 s]
+ok    leitor: dica detalhada: as páginas exatas, e o cartão dela  [57 s]
+ok    leitor: dica detalhada: um volume que já diz onde começa cada capítulo não precisa ser olhado  [29 s]
+nenhuma queda
+nenhuma queda no motor
+
+16 certos, 0 falhas: []

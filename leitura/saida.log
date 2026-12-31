@@ -1,0 +1,224 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    leitura: uma HQ com todo tipo de JPEG, e a cor certa em cada página, de longe e de perto · nítida de perto em 0.5, 0.5, 0.5, 0.5, 0.5, 0.5 s, já com a demora do computador  [67 s]
+ok    leitura: de perto, a página vai junto com o dedo · 15 ms atrás do dedo, 31 quadros em 520 ms, a maior parada de 17 ms  [4 s]
+ok    leitura: o embalo segue sozinho, e um toque o segura sem virar a página  [8 s]
+ok    leitura: a pinça segue os dois dedos, e quem fica continua a levar · começou em 69 ms; de 0.57 para 1.54  [5 s]
+ok    leitura: deitado, da largura da tela, uma página vem depois da outra  [40 s]
+ok    leitura: a luz quente e o brilho da página, sem pintar tudo duas vezes · azul de 139 para 56  [20 s]
+ok    ritmo: abrir o app, do zero · até aparecer, e o que o processador trabalhou: 768 ms / 230 ms, 752 ms / 220 ms, 749 ms / 230 ms  [14 s]
+      abrir o app, do zero: 22 ms de trabalho do app em 6 quadros (3.6 cada), o pior com 39.8; 4 lentos
+          13%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           8%  Kit$Words.onMeasure:192 > Paint.native_getTextRunAdvances
+           8%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           4%  Desk.root:179 < Desk.start:350 < Desk.open:75 > BitmapFactory.nativeDecodeAsset
+           4%  Latest.pref:13 < Latest.any:25 < Desk$Shelf.fill:553 > VMThread.create
+           4%  Kit.col:84 < Desk.start:293 < Desk.open:75 > BinderProxy.transact
+      abrir o app, do zero: 23 ms de trabalho do app em 5 quadros (4.5 cada), o pior com 39.8; 5 lentos
+          14%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           3%  Kit$Words.onMeasure:192 > Paint.native_getTextRunAdvances
+           3%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           3%  android: Choreographer.doCallbacks > SystemClock.uptimeMillis
+      abrir o app, do zero: 23 ms de trabalho do app em 8 quadros (2.9 cada), o pior com 46.3; 5 lentos
+           9%  Kit$Words.onMeasure:192 > Paint.native_getTextRunAdvances
+           5%  android: GLES20RenderLayer.<init> > GLES20Canvas.nCreateLayer
+           5%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           4%  Kit$Words.<init>:151 < Kit.words:240 < Kit.title:260 > AssetManager.applyStyle
+           4%  Desk.root:179 < Desk.start:350 < Desk.open:75 > BitmapFactory.nativeDecodeAsset
+           4%  Desk$Reading.fit:503 < Desk$Reading.$r8$lambda$gJKzrNeyIX_3xqpLEIKPobzxPyM:-1 < Desk$Reading$$ExternalSyntheticLambda0.run:-1 > Paint.native_measureText
+           4%  Latest.cover:81 < Desk$Shelf.fill:559 < Desk.fill:383 > VMThread.create
+           4%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           4%  Clock.mend:23 < Bits.hour:53 < Bits.hear:66 > Object.internalClone
+      abrir o app, do zero: 22 ms de trabalho do app em 6 quadros (3.7 cada), o pior com 45.3; 4 lentos
+          13%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           6%  android: GLES20RenderLayer.<init> > GLES20Canvas.nCreateLayer
+           4%  Desk.root:179 < Desk.start:350 < Desk.open:75 > BitmapFactory.nativeDecodeAsset
+           4%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           4%  android: GLES20Canvas.drawRoundRect > GLES20Canvas.nDrawRoundRect
+ok    ritmo: onde vai o tempo de abrir  [22 s]
+      Início, parado: 19 ms de trabalho do app em 0 quadros (19.0 cada), o pior com 0.2; 0 lentos
+          25%  android: Choreographer$FrameDisplayEventReceiver.onVsync > Message.obtain
+          25%  android: Looper.loop > Handler.dispatchMessage
+          25%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+          25%  android: App$Work.doFrame > Debug.threadCpuTimeNanos
+      abrir: a biblioteca das HQs: 40 ms de trabalho do app em 16 quadros (2.5 cada), o pior com 12.3; 3 lentos
+          14%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+          12%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+          10%  Grid.view:91 < Hall.body:962 < Hall.library:1061 > BinderProxy.transact
+           6%  android: GLES20RenderLayer.<init> > GLES20Canvas.nCreateLayer
+           4%  Kit$Words.onMeasure:192 > Paint.native_getTextRunAdvances
+           4%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+           2%  android: ContextImpl.getApplicationInfo > LoadedApk.getApplicationInfo
+           2%  android: GLES20Canvas.clipRect > GLES20Canvas.nClipRect
+           2%  android: View.getLayoutDirection > ContextWrapper.getApplicationInfo
+           2%  android: Choreographer$CallbackRecord.run > App$Work.doFrame
+           2%  android: ViewGroup$ViewLocationHolder.init > View.getLayoutDirection
+           2%  Kit$Words.<init>:151 < Kit.words:240 < Kit.strong:256 > Paint.native_setTextLocale
+      Ler: rolar a biblioteca: 40 ms de trabalho do app em 8 quadros (5.0 cada), o pior com 1.7; 0 lentos
+          14%  android: MessageQueue.enqueueMessage > MessageQueue.nativeWake
+           9%  App.lambda$touch$4$os-cloudpanels-ensaio-App:521 < App$$ExternalSyntheticLambda3.run:-1
+           9%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > VelocityTracker.nativeAddMovement
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > ViewGroup.dispatchTouchEvent
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > MotionEvent.nativeFindPointerIndex
+           5%  android: Choreographer.doCallbacks > SystemClock.uptimeMillis
+           5%  android: DisplayEventReceiver.dispatchVsync > Choreographer$FrameDisplayEventReceiver.onVsync
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:529 < App$$ExternalSyntheticLambda3.run:-1 > String.<init>
+           5%  android: Choreographer.access$500 > Choreographer.obtainCallbackLocked
+           5%  Health$Eye.lambda$run$0$os-cloudpanels-reader-Health$Eye:222 < Health$Eye$$ExternalSyntheticLambda1.run:-1 > SystemClock.uptimeMillis
+           5%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           5%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+      abrir: a galeria: 21 ms de trabalho do app em 16 quadros (1.3 cada), o pior com 6.1; 1 lentos
+          32%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           3%  Kit$Words.onMeasure:192 > Paint.native_getTextRunAdvances
+           3%  android: MessageQueue.removeSyncBarrier > MessageQueue.nativeWake
+           3%  android: View$SendViewStateChangedAccessibilityEvent.run > AccessibilityManager.getInstance
+           3%  android: Choreographer.doCallbacks > SystemClock.uptimeMillis
+           3%  android: View.getHardwareLayer > ViewRootImpl.pushHardwareLayerUpdate
+           3%  Gallery.fox:512 < Gallery.access$300:20 < Gallery$2.getView:323 > View.isShown
+           3%  Gallery.build:198 < Gallery.onCreate:70 > BitmapFactory.nativeDecodeAsset
+           3%  Kit$Words.<init>:151 < Kit.words:240 < Kit.text:252 > TextView.<init>
+           3%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           3%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+           3%  android: View.getDisplayList > ViewGroup.dispatchDraw
+      Desenhar: rolar a galeria: 42 ms de trabalho do app em 4 quadros (10.5 cada), o pior com 2.6; 0 lentos
+          20%  App.lambda$touch$4$os-cloudpanels-ensaio-App:533 < App$$ExternalSyntheticLambda3.run:-1 > MotionEvent.nativeInitialize
+          10%  App.get:212 < App.paper:221 < App.access$1800:12 > Class.getDeclaredField
+           5%  android: Choreographer.getInstance > ThreadLocal.get
+           5%  android: ThreadLocal.get > Thread.currentThread
+           5%  android: GLES20Canvas.clearLayerUpdates > GLES20Canvas.nClearLayerUpdates
+           5%  android: Handler.enqueueMessage > MessageQueue.enqueueMessage
+           5%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           5%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+           5%  android: Choreographer$FrameDisplayEventReceiver.onVsync > Choreographer.access$300
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:527 < App$$ExternalSyntheticLambda3.run:-1 > String.trim
+           5%  android: HardwareRenderer$GlRenderer.draw > HardwareRenderer$GlRenderer.swapBuffers
+           5%  android: App$Work.doFrame > Debug.threadCpuTimeNanos
+      abrir: Escrever: 56 ms de trabalho do app em 22 quadros (2.5 cada), o pior com 19.1; 4 lentos
+          12%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+           6%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           4%  android: IWindowSession$Stub$Proxy.finishDrawing > BinderProxy.transact
+           2%  android: ContextImpl.getApplicationInfo > LoadedApk.getApplicationInfo
+           2%  android: View.invalidate > Rect.set
+           2%  android: AccessibilityRecord.enforceNotSealed > AccessibilityRecord.isSealed
+           2%  Kit$Words.onMeasure:192 < Kit$Sheet.fit:908 < Kit$Sheet.show:893 > Paint.native_getTextRunAdvances
+           2%  android: Looper.loop > Handler.dispatchMessage
+           2%  android: MessageQueue.next > SystemClock.uptimeMillis
+           2%  Kit$Words.<init>:151 < Kit.words:240 < Kit.strong:256 > Paint.native_setTextLocale
+           2%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           2%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+      Escrever: rolar: 40 ms de trabalho do app em 14 quadros (2.9 cada), o pior com 2.2; 0 lentos
+          14%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > MotionEvent.nativeGetAction
+           9%  App.lambda$touch$4$os-cloudpanels-ensaio-App:522 < App$$ExternalSyntheticLambda3.run:-1 > Splitter.fastSplit
+           9%  App.get:212 < App.paper:221 < App.access$1800:12 > Class.getDeclaredField
+           9%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+           5%  android: Choreographer$FrameDisplayEventReceiver.run > Choreographer.doFrame
+           5%  android: LoadedApk$ReceiverDispatcher$Args.run > Class.getClassLoader
+           5%  android: Choreographer.doCallbacks > SystemClock.uptimeMillis
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > InputEvent.getSequenceNumber
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:533 < App$$ExternalSyntheticLambda3.run:-1 > AtomicInteger.get
+           5%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           5%  App.touch:513 < App.access$500:12 < App$1.hear:77 > String.substring
+           5%  App.touch:514 < App.access$500:12 < App$1.hear:77 > Character.digit
+      abrir: Jogar: 87 ms de trabalho do app em 13 quadros (6.7 cada), o pior com 33.4; 6 lentos
+          33%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+          19%  Scenery.half:92 < Reel.was:323 < Reel.were:331 > BitmapFactory.nativeDecodeAsset
+          18%  android: IWindowSession$Stub$Proxy.finishDrawing > BinderProxy.transact
+           5%  android: IInputMethodManager$Stub$Proxy.windowGainedFocus > BinderProxy.transact
+           3%  Scenery.photo:131 < Reel.were:331 < Reel.draw:43 > BitmapFactory.nativeDecodeAsset
+           2%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+      Jogar: rolar a sala dos videogames: 28 ms de trabalho do app em 546 quadros (0.1 cada), o pior com 7.7; 0 lentos
+           8%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+           4%  android: ViewGroup.drawChild > View.draw
+           4%  App$15.doFrame:285 > SystemClock.uptimeMillis
+           4%  android: GLES20Canvas.setViewport > GLES20Canvas.nSetViewport
+           4%  android: HardwareRenderer$GlRenderer.checkEglErrors > HardwareRenderer.isEnabled
+           3%  android: App$Work.doFrame > Debug.threadCpuTimeNanos
+           3%  android: Looper.loop > Binder.clearCallingIdentity
+           3%  android: HardwareRenderer.getSystemTime > HardwareRenderer.nGetSystemTime
+           3%  android: ViewRootImpl$InvalidateOnAnimationRunnable.run > ArrayList.toArray
+           3%  android: GLES20Canvas.getDisplayList > GLES20Canvas.nGetDisplayList
+           3%  android: ViewRootImpl.doTraversal > ViewRootImpl.performTraversals
+ok    ritmo: o Início, e as portas de cada parte  [94 s]
+      abrir um desenho: 36 ms de trabalho do app em 9 quadros (4.0 cada), o pior com 7.6; 0 lentos
+          11%  android: IWindowSession$Stub$Proxy.relayout > BinderProxy.transact
+          11%  Engine.view:-2 < Slate.render:175 < Slate.render:165
+           7%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+           7%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           4%  android: IWindowSession$Stub$Proxy.addToDisplay > BinderProxy.transact
+           4%  Brush.mine:137 < Atelier.onCreate:73 > SharedPreferencesImpl.awaitLoadedLocked
+           4%  Ink.box:97 < Ink.touch:108 < Atelier.update:497 > Paint.native_setTextLocale
+           4%  Engine.compose:-2 < Work.refresh:168 < Atelier.opened:169
+           4%  android: DisplayEventReceiver.dispatchVsync > Choreographer$FrameDisplayEventReceiver.onVsync
+           4%  android: ThreadLocal.get > Thread.currentThread
+           4%  android: ThreadLocal.get > ThreadLocal$Values.access$100
+           4%  android: Choreographer.scheduleVsyncLocked > DisplayEventReceiver.scheduleVsync
+      Desenho: riscar: 38 ms de trabalho do app em 92 quadros (0.4 cada), o pior com 9.0; 0 lentos
+          14%  Engine.shrink:-2 < Reel.tick:58 < Atelier.did:654
+          10%  Engine.strokeTo:-2 < Slate.send:406 < Slate.went:679
+           7%  App$15.doFrame:276 > Arrays.checkOffsetAndCount
+           5%  android: GLES20Canvas.getDisplayList > GLES20Canvas.nGetDisplayList
+           2%  android: ViewRootImpl.draw > ViewRootImpl.scrollToRectOrFocus
+           2%  App.lambda$touch$4$os-cloudpanels-ensaio-App:527 < App$$ExternalSyntheticLambda3.run:-1 > StringToReal.parseFltImpl
+           2%  App.lambda$touch$4$os-cloudpanels-ensaio-App:529 < App$$ExternalSyntheticLambda3.run:-1 > AbstractStringBuilder.<init>
+           2%  Engine.compose:-2 < Slate.changed:182 < Slate.finish:427
+           2%  android: DisplayEventReceiver.dispatchVsync > Choreographer$FrameDisplayEventReceiver.onVsync
+           2%  Reel.tick:57 < Atelier.did:654 < Slate.finish:428 > Bitmap.nativeCreate
+           2%  android: MessageQueue.next > SystemClock.uptimeMillis
+           2%  android: View.getDisplayList > ViewGroup.dispatchGetDisplayList
+      Desenho: pinça: 11 ms de trabalho do app em 62 quadros (0.2 cada), o pior com 5.5; 0 lentos
+          10%  Engine.view:-2 < Slate.render:175 < Slate.render:165
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:528 < App$$ExternalSyntheticLambda3.run:-1 > StringToReal.initialParse
+           5%  android: GLES20Canvas.drawHardwareLayer > GLES20Canvas.nDrawLayer
+           5%  android: GLES20Canvas.drawText > GLES20Canvas.nDrawText
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:523 < App$$ExternalSyntheticLambda3.run:-1 > MotionEvent$PointerProperties.clear
+           5%  android: MessageQueue.next > SystemClock.uptimeMillis
+           5%  Slate.covers:254 < Slate.onDraw:266 > View.getWidth
+           5%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           5%  android: Trace.traceEnd > Trace.isTagEnabled
+           5%  android: Choreographer.doCallbacks > Choreographer$CallbackRecord.run
+           5%  Slate.kept:227 < Slate.hold:210 < Slate.grip:500 > Bitmap.nativeCreate
+           5%  android: ViewRootImpl.pushHardwareLayerUpdate > HardwareRenderer.isEnabled
+      Desenho: giro: 9 ms de trabalho do app em 38 quadros (0.2 cada), o pior com 6.4; 0 lentos
+          17%  Engine.view:-2 < Slate.render:175 < Slate.render:165
+           6%  android: GLES20Canvas.drawText > GLES20Canvas.nDrawText
+           6%  android: View.getDisplayList > ViewGroup.dispatchGetDisplayList
+           6%  android: View.getDisplayList > View.draw
+           6%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           6%  android: GLES20Canvas.getClipBounds > GLES20Canvas.nGetClipBounds
+           6%  App$15.doFrame:279 > RealToString.freeFormat
+           6%  App.lambda$touch$4$os-cloudpanels-ensaio-App:529 < App$$ExternalSyntheticLambda3.run:-1 > StringToReal.initialParse
+           6%  android: ViewGroup.dispatchGetDisplayList > View.getAnimation
+           6%  Slate.pinch:530 < Slate.access$2600:17 < Slate$Fingers.pinch:808 > MotionEvent.nativeGetAxisValue
+           6%  android: Looper.loop > Binder.clearCallingIdentity
+           6%  App$15.doFrame:281 > AbstractStringBuilder.append0
+      Desenho: abrir as camadas: 11 ms de trabalho do app em 22 quadros (0.5 cada), o pior com 4.7; 0 lentos
+          13%  android: GLES20RenderLayer.<init> > GLES20Canvas.nCreateLayer
+          13%  android: Choreographer$FrameDisplayEventReceiver.onVsync > Handler.sendMessageAtTime
+           7%  android: MessageQueue.enqueueMessage > MessageQueue.nativeWake
+           7%  Kit$Words.<init>:151 < Kit.words:240 < Kit.strong:256 > AssetManager.applyStyle
+           7%  android: App$Work.doFrame > Debug.threadCpuTimeNanos
+           7%  android: Choreographer.doFrame > System.nanoTime
+           7%  android: View.getParentForAccessibility > View.includeForAccessibility
+           7%  android: HardwareRenderer.beginFrame > HardwareRenderer.nBeginFrame
+           7%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           7%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+           7%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           7%  android: Trace.traceEnd > Trace.isTagEnabled
+ok    ritmo: a folha de desenho, com traço, pinça e giro  [55 s]
+      Leitura: rolar todas as histórias: 40 ms de trabalho do app em 8 quadros (5.0 cada), o pior com 2.0; 0 lentos
+          11%  android: App$Work.doFrame > System.nanoTime
+           5%  android: MessageQueue.enqueueMessage > MessageQueue.nativeWake
+           5%  android: DisplayEventReceiver.dispatchVsync > Choreographer$FrameDisplayEventReceiver.onVsync
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > AtomicInteger.get
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:523 < App$$ExternalSyntheticLambda3.run:-1 > MotionEvent$PointerProperties.clear
+           5%  android: Choreographer$CallbackRecord.run > App$Work.doFrame
+           5%  android: Message.obtain > Message.obtain
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:527 < App$$ExternalSyntheticLambda3.run:-1 > StringToReal.initialParse
+           5%  App$10.hear:130 < App$Ear.onReceive:24 > Object.wait
+           5%  App.lambda$touch$4$os-cloudpanels-ensaio-App:529 < App$$ExternalSyntheticLambda3.run:-1 > StringToReal.parseFltImpl
+           5%  android: ActivityManagerNative.getDefault > Singleton.get
+           5%  android: HardwareRenderer$GlRenderer.checkEglErrors > HardwareRenderer.isEnabled
+ok    ritmo: a página da HQ, com o dedo · abrir o app, do zero: 3.6 · abrir o app, do zero: 4.5 · abrir o app, do zero: 2.9 · abrir o app, do zero: 3.7 · Início, parado: 19.0 · abrir: a biblioteca das HQs: 2.5 · Ler: rolar a biblioteca: 5.0 · abrir: a galeria: 1.3 · Desenhar: rolar a galeria: 10.5 · abrir: Escrever: 2.5 · Escrever: rolar: 2.9 · abrir: Jogar: 6.7 · Jogar: rolar a sala dos videogames: 0.1 · abrir um desenho: 4.0 · Desenho: riscar: 0.4 · Desenho: pinça: 0.2 · Desenho: giro: 0.2 · Desenho: abrir as camadas: 0.5 · Leitura: rolar todas as histórias: 5.0  [23 s]
+nenhuma queda
+nenhuma queda no motor
+
+11 certos, 0 falhas: []

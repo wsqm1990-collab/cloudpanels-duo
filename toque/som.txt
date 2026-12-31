@@ -1,0 +1,71 @@
+Clients:
+  pid: 2326
+  pid: 2914
+Notification Clients:
+  pid: 2186
+  pid: 2210
+  pid: 2326
+  pid: 2470
+  pid: 2914
+Global session refs:
+ session pid count
+       3 2326   1
+       7 2914   1
+       8 2914   1
+Hardware status: 0
+Standby Time mSec: 3000
+
+Output thread 0xb6002010 internals
+Normal frame count: 1024
+last write occurred (msecs): 15
+total writes: 186
+delayed writes: 0
+blocked in write: 1
+suspend count: 0
+mix buffer : 0xb826b420
+Fast track availMask=0xfe
+io handle: 2
+TID: 2191
+standby: 0
+Sample rate: 44100
+HAL frame count: 1024
+Channel Count: 2
+Channel Mask: 0x00000003
+Format: 1
+Frame size: 4
+
+Pending setParameters commands: 
+ Index Command
+
+Pending config events: 
+
+AudioMixer tracks: 0000000d
+FastMixer not initialized
+Output thread 0xb6002010 stream volumes in dB:
+    0:-4.7, 1:-11, 2:-8.7, 3:-7.4, 4:-4.5, 5:-8.7, 6:0, 7:-11, 8:-11, 9:-7.4
+Output thread 0xb6002010 tracks
+   Name Client Type      Fmt Chn mask Session fCount S F SRate  L dB  R dB    Server Main buf  Aux Buf Flags UndFrmCnt
+      0   2326    0 00000001 00000001       3   2048 I 0 44100   -10   -10  00000000 B826B420 00000000 0x000         0 
+      2   2914    3 00000001 00000001       8   2048 A 3 44100  -3.4  -3.4  00000800 B826B420 00000000 0x081         0 
+      3   2914    3 00000001 00000001       7   2048 S 1 44100  -Inf  -Inf  00000800 B826B420 00000000 0x600         0 
+Output thread 0xb6002010 active tracks
+   Name Client Type      Fmt Chn mask Session fCount S F SRate  L dB  R dB    Server Main buf  Aux Buf Flags UndFrmCnt
+      2   2914    3 00000001 00000001       8   2048 A 3 44100  -3.4  -3.4  00000800 B826B420 00000000 0x081         0 
+Normal mixer raw underrun counters: partial=0 empty=0
+
+- 0 Effect Chains:
+
+adev_dump:
+	fd: 15
+	mic_mute: false
+	output: 0xb826a520
+	input: 0x0
+
+	out_dump:
+		sample rate: 44100
+		buffer size: 4096
+		channel mask: 00000003
+		format: 1
+		device: 00000002
+		audio dev: 0xb826a320
+

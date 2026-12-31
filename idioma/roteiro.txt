@@ -1,0 +1,5 @@
+ok    idioma: a primeira tela pergunta, e o inglês já vem  [21 s]
+ok    idioma: nos Ajustes, em português, e volta para os Ajustes  [24 s]
+ok    idioma: com o tablet trancado por código, a troca não pede o código  [53 s]
+ok    idioma: como sistema do tablet, também volta para os Ajustes  [38 s]
+ok    idioma: num aparelho novo, escolher o português mostra o tutorial em português  [28 s]

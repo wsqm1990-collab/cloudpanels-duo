@@ -1,0 +1,32 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    jogar: na primeira vez, a lição em cinco páginas  [39 s]
+ok    jogar: um cartucho de Mega Drive abre, e os botões da tela mandam nele  [29 s]
+ok    jogar: o menu de pausa e as páginas dele  [35 s]
+ok    jogar: salvar num lugar, seguir, e voltar a ele · diferença ao voltar 0.001, antes 0.116  [25 s]
+ok    jogar: segurar ⏪ volta no tempo, e segurar ⏩ acelera · 0.116 0.003  [16 s]
+ok    jogar: deitado, com cada mão numa ponta do controle, e o menu ao lado  [16 s]
+ok    jogar: os botões mudam de lugar e de tamanho, somem e voltam  [157 s]
+ok    jogar: imagem nítida, suave, de TV e de bolso · 100%   60 por segundo   0,5 ms  [38 s]
+ok    jogar: um controle de verdade manda no jogo, abre o menu e pode ser ensinado · só as teclas  [60 s]
+ok    jogar: um botão que aperta vários: um pronto, um montado em sequência, com nome e cor · 0.0120 0.0064 0.0088 0.0000  [96 s]
+ok    jogar: o combo num botão do controle de verdade, mudar e apagar  [117 s]
+ok    jogar: sair, e continuar do mesmo ponto pela tela inicial · 0.000  [72 s]
+ok    jogar: cada motor abre o seu jogo, na velocidade certa  [174 s]
+ok    jogar: os jogos do cartão entram na estante, também de dentro de um ZIP, e ganham capa  [47 s]
+ok    jogar: segurar um cartucho: favorito, outro nome, tirar da estante  [71 s]
+ok    jogar: o que era dos videogames que saíram não aparece, não se perde, e pode sair se ele quiser  [35 s]
+      linhas do jogo: AudioTrack, Binder_1, Binder_2, Compiler, FinalizerDaemon, FinalizerWatchd, GC, JDWP, ReferenceQueueD, Signal Catcher, guarda, jogo, olheiro, s.duo.lite:jogo, toque
+ok    jogar: o jogo usa um processador só dele, o resto espera, e o Android que o fecha não é um defeito · 100% da velocidade do videogame, 57 imagens por segundo.
+Não engasgou nenhuma vez. · 100%   60 por segundo   0,5 ms  [51 s]
+ok    jogar: os jogos do MEGA: entrar, escolher, trazer e jogar sem internet  [66 s]
+ok    jogar: com o código na tela de bloqueio, a tela apaga, e o jogo volta depois do código  [66 s]
+ok    jogar: o motor cai, só o jogo fecha, e a Manutenção diz onde  [54 s]
+ok    jogar: quanta memória um jogo usa · um cartucho: 20 MB, o resto do app: 17 MB  [26 s]
+nenhuma queda
+nenhuma queda no motor
+12-31 10:20:29.019 E/jogo-caiu(19911): CLOUDE OS 0.25.1 (197)   ·   Android 4.4.2   ·   Android SDK built for x86
+12-31 10:20:29.019 E/jogo-caiu(19911): Super Nintendo   ·   snes9x
+12-31 10:20:29.019 E/jogo-caiu(19911): sinal 6 em 0x4df5
+12-31 10:20:29.019 E/jogo-caiu(19911): libc.so 0x3df1b (epoll_wait)
+12-31 10:20:29.019 E/jogo-caiu(19911): < 0x0
+21 certos, 0 falhas: []

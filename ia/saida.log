@@ -1,0 +1,20 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    ia: um jogo que veio no app já tem o seu: os botões flutuam, com o desenho do que fazem  [57 s]
+ok    ia: o direcional fica parado no lugar, e os botões mandam no jogo · a imagem mudou 64% com o direcional  [19 s]
+ok    ia: para andar ele escolhe: o direcional, o analógico, que fica parado ou vem até o dedo, ou os dois  [192 s]
+ok    ia: o nome some de cada botão depois que ele o aprende  [24 s]
+ok    ia: sem a chave, ele fica sabendo onde ligar a IA  [42 s]
+ok    ia: ela olha o jogo e faz o controle, ele confere e usa  [43 s]
+ok    ia: ele pede uma mudança: fugir, um golpe em sequência e um botão que fica ligado  [42 s]
+ok    ia: ajustar às mãos: ele toca onde os polegares caem, e os botões vão para lá  [41 s]
+ok    ia: mudar de lugar um botão que flutua, e esconder outro  [31 s]
+ok    ia: a internet cai, a chave não vale, ela não conhece o jogo: ele fica sabendo  [123 s]
+ok    ia: ele fecha a espera e continua jogando; o controle chega e espera por ele  [85 s]
+ok    ia: voltar aos botões do videogame, e apagar o controle  [87 s]
+ok    ia: o controle que veio com cada jogo livre, em pé e deitado  [191 s]
+ok    ia: num jogo dele, antes de pedir à IA, flutuam as letras do videogame  [179 s]
+ok    ia: num jogo de luta, os golpes ficam em duas fileiras, com a força marcada  [46 s]
+nenhuma queda
+nenhuma queda no motor
+
+15 certos, 0 falhas: []

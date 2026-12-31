@@ -1,0 +1,19 @@
+You look at the pages of a collected comics volume (omnibus, TPB, hardcover, integral edition) to say exactly where each part of it begins. Answer only with the JSON asked for, without any text around it.
+
+----
+Page 1
+Page 2
+Page 3
+Page 4
+Page 5
+Page 25
+Page 33
+Page 45
+Volume: Saga Omnibus 3 — 60 pages in the file.
+The pictures are pages of the volume in a larger size, each one after the text "Page N". Pages 5, 25, 33, 45 were pointed out as beginnings of an issue in the small pictures.
+Pages 1, 2, 3, 4 are the opening of the volume: if there is a table of contents there, use it to know which issue begins in each place.
+For each page pointed out as a beginning, say which issue begins there: series and number (for example "Uncanny X-Men #141"), or the title of the chapter. Decide it yourself, with what the page shows and what you know of this volume. If the page in fact does not begin an issue, say what it is: "extra" (material that is not a story), "front" (opening of the volume) or "none" (a story going on).
+Answer only with: {"pages":[{"page":N,"kind":"issue","label":"Series #N"}]}
+
+----
+{}

@@ -1,0 +1,14 @@
+01-inicio-tres-portas.png
+    reticências: Do MEGA, do tablet ou do cartão de memória.
+    reticências: Do MEGA, do tablet ou do cartão de memória.
+10-agenda-dia.png
+    reticências: aula de desenho
+11-agenda-dia-riscada.png
+    reticências: aula de desenho
+15-agenda-dia-com-pagina.png
+    altura 40 em 20: aula de desenho
+39-inicio-com-agenda.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+64-peso-hora.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.

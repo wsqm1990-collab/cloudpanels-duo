@@ -1,0 +1,5 @@
+Horizontal Shooter: 100%   51 por segundo   0,3 ms
+Miniplanets: 100%   60 por segundo   0,5 ms
+Dragon's Castle: 100%   60 por segundo   0,4 ms
+Old Towers: 100%   60 por segundo   0,5 ms
+The Hat Chooses the Wizard: 100%   60 por segundo   0,3 ms

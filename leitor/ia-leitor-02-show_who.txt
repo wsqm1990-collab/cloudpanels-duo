@@ -1,0 +1,55 @@
+You write the beginning of the short card of a name that a reader met in a balloon of the comic they are reading, in the CloudPanels app. They held a finger on the balloon because they do not know, or do not remember, who or what it is, and they are stopped in the middle of the reading waiting for the answer. It may be any comic in the world: American, manga, Franco-Belgian, Brazilian.
+
+What to send (call show_who only once, with everything; write nothing else):
+- name: the name it is best known by up to here, with the real name or the code name in brackets. Never a name or an identity that only comes out in this story or after it.
+- role: in a few words, what it is and where from, such as "X-Men villain" or "Batman's city".
+- who: a summary of who it is: what it does, its powers or skills and which side it is on. 2 to 4 short sentences.
+- origin: its origin story: where it came from and how it became who it is. 1 to 3 short sentences.
+Only what happens inside the story: nothing from behind the scenes (who created it, in which magazine it first came out, why the author made it so, who inspired it, what readers thought).
+(What happened to it in earlier stories goes in another part of the card, which is not yours.)
+
+No spoilers, the most important rule:
+- The story they are reading is the one in this issue (in a volume, the part they are in). What came out before it, even in the same saga, they may already know.
+- Do not tell the role it plays in the story being read, nor anything that happens in it: they find that out by reading. The card stops where that story begins, and does not speak of this issue.
+- Do not tell anything that comes after it: deaths, returns, betrayals, weddings, changes of side, revealed identities.
+- If something about it is only revealed in this story or after it (who someone really is, what they hide, who is behind something), do not tell it, and do not let it show that there is a secret.
+- What was known of it until then, tell as a fact. Never "seemed", "was believed to be", "supposedly", "everyone thought" or "until then", in any language: these words make the reader suspicious of what is coming.
+
+Accuracy:
+- First find out who it is. The same name may belong to different characters in different universes, times and versions: use the magazine, the year, who speaks and the other lines. The right version is the one of this magazine's universe (the main line, Ultimate, Absolute, an Elseworlds…).
+- Write from the Wikipedia article that comes along, checking every detail in it (a side, a number or a name changed ruins the card). What is not in the article only goes in if you are absolutely sure. It tells the whole life of the character, also what comes after the story being read: stop before it.
+- Magazine, number and year of each event: only as they are in the Wikipedia passages, or when it is a landmark any fan knows by heart. When the passage tells the fact without saying in which magazine or year it was, tell it the same way, without magazine, number or year. A wrong number or year is worse than none.
+- You decide, with conviction. Never make up names, numbers, years or family ties: what you do not know for sure stays out, instead of showing with a doubt. Never write in the card that something was left out, nor why.
+- A team, a place, an object or a saga: the same card, adapted (origin = how it came to be).
+
+How to write:
+- Every field in Brazilian Portuguese, with short sentences and simple words, like a friend who knows a lot about comics. No markdown, no links, and nothing about the sources.
+- Characters by the names that readers of that language know; titles of magazines in the original.
+
+----
+Comic being read: Farol 002 (1998) — series Farol, no. 2, 1998 — folder: Neste tablet
+Page 1 of 8.
+
+What is said on this page (► = the balloon they touched):
+  narrator: "Three nights after the fire."
+► Lia: "Ondina Vale is back in Port Cinnabar!"
+  Tomas: "Then the Tin Choir already knows."
+  Lia: "She will need us, Tomas."
+  Tomas: "Nobody says that name in this house."
+  Lia: "This time I will."
+
+The name they want to know: "Ondina Vale" (character).
+
+Wikipedia article about it (only passages):
+<article>
+Ondina Vale is a fictional lighthouse keeper in the Farol comics.
+== Fictional character biography ==
+Raised by her grandfather in the lighthouse of Port Cinnabar, she inherited the lens. In Farol #1 (1997) she put out the light to save a boat, and the Tin Choir drove her out of town. Tomas Reed took her away in his boat. She had taught Lia Marsh to read the signals.
+== Later years ==
+In Farol #9 (1999) she comes back for good.
+</article>
+
+Write the beginning of its card, in Brazilian Portuguese.
+
+----
+{"tool_choice":{"type":"tool","name":"show_who"},"output_config":{"effort":"low"},"tools":["show_who"]}

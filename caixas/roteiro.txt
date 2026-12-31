@@ -1,0 +1,6 @@
+ok    capas: as dos jogos livres vêm sozinhas, e uma vez só  [35 s]
+ok    capas: os jogos dele: pelo nome, pelo número do arquivo, e nenhuma quando há dúvida · 5 pedidos  [65 s]
+ok    capas: trocar a de um jogo: outra da coleção, por outro nome, a tela de abertura, e o app de novo · (30, 65, 69) (79, 51, 40) (22, 26, 32) (84, 56, 44)  [121 s]
+ok    capas: uma imagem do tablet vira a capa de um jogo · (98, 93, 37)  [33 s]
+ok    capas: um momento do jogo, posto no cartucho por ele, fica no lugar da capa  [77 s]
+ok    capas: a coleção que não responde, a segunda que entrega, e nada sai quando está desligada · Capas verdadeiras na estante: 6 de 11.  [88 s]

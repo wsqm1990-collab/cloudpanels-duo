@@ -1,0 +1,5 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Signer #1 certificate SHA-256 digest: 1df4cf8f9149d30df733aa60271f58a85ebbcbd44e7b97c960a4471769d2f5ee
+-rw-r--r-- 1 runner runner 6380023 Dec 31 22:07 /home/runner/work/cloudpanels-duo/anterior/out-mesa/Duo_Ensaio.apk
+-rw-r--r-- 1 runner runner 6380023 Dec 31 22:07 apk/Versao_Anterior.apk

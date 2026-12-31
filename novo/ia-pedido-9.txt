@@ -1,0 +1,14 @@
+Esta imagem tem o que uma pessoa escreveu à mão na agenda dela. Hoje é segunda-feira, 14 de dezembro (2026-12-14), 10:04. A folha aberta é a de segunda-feira, 14 de dezembro (2026-12-14).
+
+Responda só com um JSON, sem mais nada:
+{"texto":"","itens":[{"titulo":"","dia":"AAAA-MM-DD","hora":"HH:MM","ate":"","repete":"","nota":"","tarefa":false}]}
+
+texto: tudo o que ela escreveu, como está escrito, com as mesmas linhas. Não corrija o sentido nem acrescente nada. Uma palavra ilegível vira [?].
+itens: cada coisa que é para um dia, na ordem: compromisso, aniversário, conta a pagar, algo a fazer. O que é só pensamento ou anotação não é item; se não houver nenhum, a lista fica vazia.
+titulo: curto, sem o dia nem a hora, começando com maiúscula.
+dia: o dia de que ela fala, contado a partir de hoje ("amanhã", "sexta", "dia 12"). Um dia da semana ou do mês sem mais nada é o próximo que vier. Se ela não falou de dia, deixe vazio.
+hora: só se ela disse. "3 da tarde" é 15:00, "meio-dia" é 12:00. Se não disse, deixe vazio.
+ate: a hora em que termina, só se ela disse.
+repete: dia, semana, mes ou ano, só se é algo que se repete; aniversário é ano. Se não, vazio.
+nota: endereço, telefone ou outro detalhe que não cabe no título. Se não há, vazio.
+tarefa: true para algo a fazer; false para um compromisso ou uma data.

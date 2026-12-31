@@ -1,0 +1,6 @@
+ro.build.version.release = 4.4.2
+dalvik.vm.heapgrowthlimit = 64m
+dalvik.vm.heapsize = 128m
+ro.sf.lcd_density = 
+Physical size: 600x1024
+Number of camera devices: 1

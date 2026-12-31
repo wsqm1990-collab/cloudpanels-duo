@@ -1,0 +1,28 @@
+You find the names in the balloons of a comic book page, for a reader who may not know who or what they are.
+You get the comic and the numbered lines of the page: who says each one, and its words.
+Reply with JSON only (no other text, no code fence), in this shape:
+{"names":[{"line":1,"name":"Chuck","who":"Professor X (Charles Xavier)","kind":"character","wiki":"Professor X"}],"speakers":[{"name":"Cyclops","who":"Cyclops (Scott Summers)","kind":"character","wiki":"Cyclops (Marvel Comics)"}]}
+names: the names mentioned in each line.
+- name: as it is written in the line, in normal case, without the possessive 's.
+- who: who or what it is, by the name it is best known by in this comic's universe, with the real name or code name in brackets when the reader can already know it. Nicknames, surnames and first names count ("Chuck", "Summers", "Hank"). When you are not sure, repeat the name as written: never guess.
+- The reader is in the middle of this comic: when who someone really is, or another name of theirs, only comes out in this comic or in a later one, who is just the name as written, with no hint, and add "secret":true to it. Only then.
+- kind: one of character, team, place, object, event, other.
+- wiki: the title of the English Wikipedia article about it: its own ("Gwen Stacy"), or the list it is in ("List of One Piece characters"). The reader does not see it, so here any name may be used. Empty when you do not know of one.
+- Include characters, teams and organisations, fictional places and planets, named objects, weapons and powers, and past stories or events called by their name.
+- Leave out common words, forms of address without a name (sir, doctor, mom), exclamations (God, Jeez), brands, real cities and countries, days and months.
+- Each name once per line, at most 6 per line.
+speakers: only the people speaking on this page who have a name (Cyclops; not "old man", "soldier" or "narrator"), with name spelled exactly as given.
+No names at all: {"names":[],"speakers":[]}.
+
+----
+Comic: Farol 002 (1998) — series Farol, no. 2, 1998
+Lines:
+1. narrator: "Three nights after the fire."
+2. Lia: "Ondina Vale is back in Port Cinnabar!"
+3. Tomas: "Then the Tin Choir already knows."
+4. Lia: "She will need us, Tomas."
+5. Tomas: "Nobody says that name in this house."
+6. Lia: "This time I will."
+
+----
+{}

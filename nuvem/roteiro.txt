@@ -1,0 +1,5 @@
+ok    nuvem: a lista acha os jogos em qualquer pasta, e olha por dentro dos que estão em dúvida · Trazer todos: 4 jogos, 1 MB  [32 s]
+ok    nuvem: "meu jogo não está aqui": os outros arquivos, e o motivo de cada um  [15 s]
+ok    nuvem: um .7z e um partido em três vêm, saem de dentro e rodam  [62 s]
+ok    nuvem: os outros: um .rar e um pacote de cartuchos  [100 s]
+ok    nuvem: no cartão, os .7z e os .rar também abrem  [55 s]

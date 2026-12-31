@@ -1,0 +1,13 @@
+01-livros-inicio.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+18-livros-letras.png
+    altura 41 em 36: Aa
+19-livros-garamond.png
+    altura 41 em 36: Aa
+20-livros-maior.png
+    altura 41 em 36: Aa
+28-livros-inicio-lendo.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+36-livros-pdf-barras.png
+    reticências: Letras e página

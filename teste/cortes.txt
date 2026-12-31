@@ -1,0 +1,24 @@
+12-inicio.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+33-inicio-com-hq.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+83-inicio-junto.png
+    altura 60 em 40: Página 3 de 5 Você parou no iPad
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+84-inicio-do-ipad.png
+    altura 60 em 40: Página 45 de 60 Você parou no iPad
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+96-inicio-deitado.png
+    reticências: Série Longa 3
+    reticências: Do MEGA, do tablet ou do cartão de memória.
+105-acabou-de-ligar.png
+    reticências: Do MEGA, do tablet ou do cartão de memória.
+106-ligou-no-cloude.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+109-ligou-direto.png
+    reticências: Série Longa 3
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+111-modo-calmo.png
+    reticências: Série Longa 3
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.

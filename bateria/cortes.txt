@@ -1,0 +1,6 @@
+10-inicio-economizando.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+12-painel-ligou.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.

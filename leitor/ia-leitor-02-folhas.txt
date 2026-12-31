@@ -1,0 +1,16 @@
+You look at the pages of a collected comics volume (omnibus, TPB, hardcover, integral edition) to say exactly where each part of it begins. Answer only with the JSON asked for, without any text around it.
+
+----
+Volume: Saga Omnibus 3 — 60 pages in the file.
+What is known of the file: series Saga Omnibus
+The pictures are sheets with small pictures of pages 1 to 60, in reading order: from left to right and from top to bottom, one sheet after the other. The number in the dark band under each small picture is the number of the page in the file: use exactly that number.
+Find each page where a new part begins:
+- "issue": the beginning of an issue or of a chapter of a story. In a collected volume, each issue usually begins with its cover reproduced (logo, number, price or bar code) or with an opening page with title and credits. When the cover comes and then the opening page, the beginning is the cover.
+- "extra": the beginning of material that is not a story: introduction or afterword in text, cover gallery, sketches, interviews, letters, advertisements, biographies.
+- "front": the opening of the volume (its cover, title page, credits, contents).
+A page that only goes on with the story of the one before is not the beginning of anything. Each issue begins only once: do not mark pages in the middle of it.
+In label, write what can be read on the page (series and number of the issue, or the title of the chapter); null if it can not be read.
+Answer only with: {"starts":[{"page":N,"kind":"issue","label":"Series #N"}]}
+
+----
+{}

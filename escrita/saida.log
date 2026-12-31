@@ -1,0 +1,71 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    escrever: a porta nova e a agenda do mês  [13 s]
+ok    escrever: marcar um compromisso, um que repete e uma tarefa  [74 s]
+ok    escrever: a página do dia, à mão  [18 s]
+ok    escrever: caderno novo, com papel e capa  [24 s]
+ok    escrever: canetas, marca-texto, borracha, laço e texto digitado  [50 s]
+ok    escrever: outra página, a vista de todas e o papel  [32 s]
+ok    escrever: uma página inteira, com letra pequena · 207 traços em 73 s  [94 s]
+ok    escrever: exportar o caderno em PDF · 870 KB  [14 s]
+ok    escrever: listas  [45 s]
+ok    escrever: o lembrete toca na hora, e o despertador também · 20261231  [45 s]
+ok    escrever: deitado  [37 s]
+ok    escrever: tudo continua lá depois de fechar  [38 s]
+ok    escrever: com a tela apagada, o despertador acende o tablet e toca até alguém desligar  [76 s]
+{'quantas': 4023}
+      entrar: 7 s; paradas: nenhuma
+      entrar em COMICS: 7 s; paradas: nenhuma
+      400 pastas no mesmo lugar: 7 s; paradas: nenhuma
+      rolar as 400: 5 s; paradas: nenhuma
+      usar a pasta: 7 s; paradas: nenhuma
+ok    uma conta com 4000 HQs: entrar e escolher a pasta  [67 s]
+      Leitura: 7 s; paradas: nenhuma
+      voltar à Biblioteca: 7 s; paradas: nenhuma
+      Todas as histórias: 7 s; paradas: nenhuma
+      Todas as histórias: rolar: 132 ms de trabalho do app em 588 quadros (0.2 cada), o pior com 11.3; 18 lentos
+           7%  android: Choreographer.postCallbackDelayedInternal > SystemClock.uptimeMillis
+           7%  android: MessageQueue.next > SystemClock.uptimeMillis
+           6%  android: IAccessibilityManager$Stub$Proxy.sendAccessibilityEvent > BinderProxy.transact
+           5%  android: Choreographer.doCallbacks > SystemClock.uptimeMillis
+           5%  android: DisplayEventReceiver.scheduleVsync > DisplayEventReceiver.nativeScheduleVsync
+           4%  android: HardwareRenderer.getSystemTime > HardwareRenderer.nGetSystemTime
+           4%  android: AnimationUtils.currentAnimationTimeMillis > SystemClock.uptimeMillis
+           3%  android: App$Work.doFrame > System.nanoTime
+           3%  android: Choreographer$FrameDisplayEventReceiver.onVsync > System.nanoTime
+           3%  android: Looper.postSyncBarrier > SystemClock.uptimeMillis
+           2%  App.lambda$touch$4$os-cloudpanels-ensaio-App:535 < App$$ExternalSyntheticLambda3.run:-1 > BinderProxy.transact
+           2%  android: Choreographer.doFrame > System.nanoTime
+      rolar: 5 s; paradas: nenhuma
+      abrir a lista de séries: 7 s; paradas: nenhuma
+      escolher uma série: 7 s; paradas: nenhuma
+      ordenar por série: 7 s; paradas: nenhuma
+      agrupar por série: 7 s; paradas: nenhuma
+      buscar: 9 s; paradas: nenhuma
+      Coleções: 7 s; paradas: nenhuma
+      Pastas: 9 s; paradas: nenhuma
+ok    com tudo isso, passear pela biblioteca sem parar  [138 s]
+      voltar da pasta: 6 s; paradas: nenhuma
+      entrar na pasta de mil: 7 s; paradas: nenhuma
+      detalhes: 8 s; paradas: nenhuma
+      sair da leitura: 4 s; paradas: nenhuma
+ok    uma pasta com mil HQs soltas, os detalhes e a leitura  [46 s]
+      abrir de novo: 9 s; paradas: 627 ms
+      depois de abrir: 3 s; paradas: nenhuma
+      Assistente: 7 s; paradas: nenhuma
+      roleta: 7 s; paradas: nenhuma
+ok    abrir o app outra vez, com a lista guardada  [36 s]
+ok    nenhuma parada longa · abrir de novo 627 ms, entrar 0 ms, entrar em COMICS 0 ms, 400 pastas no mesmo lugar 0 ms, rolar as 400 0 ms, usar a pasta 0 ms, Leitura 0 ms, voltar à Biblioteca 0 ms, Todas as histórias 0 ms, rolar 0 ms, abrir a lista de séries 0 ms, escolher uma série 0 ms, ordenar por série 0 ms, agrupar por série 0 ms, buscar 0 ms, Coleções 0 ms, Pastas 0 ms, voltar da pasta 0 ms, entrar na pasta de mil 0 ms, detalhes 0 ms, sair da leitura 0 ms, depois de abrir 0 ms, Assistente 0 ms, roleta 0 ms  [0 s]
+31/12/2026 10:45   versão 197   Android 4.4.2   Android SDK built for x86
+tela Desk   sem responder por 4.6 s
+memória 5 de 128 MB   tablet livre 840 MB   processador: app 1%, tudo 1%
+
+8 de 8: TIMED_WAITING lang.VMThread.sleep < lang.Thread.sleep < ensaio.App.travada:390 < ensaio.App.access$1400:12 < ensaio.App$11.hear:137 < ensaio.App$Ear.onReceive:24
+
+ao mesmo tempo:
+olheiro TIMED_WAITING ensaio.App.stalls:406
+ok    quando a tela trava, o app anota onde  [43 s]
+ok    a hora de verão que não existe mais · no app 19:25, no Android 20:25  [12 s]
+nenhuma queda
+nenhuma queda no motor
+
+20 certos, 0 falhas: []

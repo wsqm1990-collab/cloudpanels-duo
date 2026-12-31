@@ -1,0 +1,21 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    tranca: nos Ajustes, a imagem, e um código com a reserva para fotografar  [62 s]
+ok    tranca: a tela apaga e acende, a imagem aparece, e só o código certo abre  [42 s]
+ok    tranca: como sistema do tablet, por cima dos ajustes do Android, e ao ligar · os.cloudpanels.duo.lite.Inicio  [99 s]
+ok    tranca: início, voltar, menu, a barra do Android e os últimos apps não passam  [66 s]
+ok    tranca: uma janela aberta espera por baixo e volta  [38 s]
+ok    tranca: cinco erros fazem esperar  [79 s]
+ok    tranca: no desenho, volta para a mesma folha  [58 s]
+ok    tranca: um padrão no lugar do código, ligando os pontos  [75 s]
+ok    tranca: o código de reserva abre, e o app oferece criar outro  [37 s]
+ok    tranca: o despertador toca por cima, e desligar não abre o tablet  [74 s]
+ok    tranca: um minuto de folga  [69 s]
+ok    tranca: deitado  [47 s]
+ok    tranca: a outra imagem, com um céu para cada hora · {'manha': (170, 102, 139), 'dia': (83, 164, 223), 'tarde': (236, 119, 87), 'noite': (26, 44, 97)}  [93 s]
+ok    tranca: um desenho meu como imagem  [44 s]
+ok    tranca: quem esqueceu tudo pede, e um dia depois o tablet abre sozinho  [57 s]
+ok    tranca: desligada, o tablet não tranca mais, e nada caiu · paradas: 679 ms, 503 ms, 495 ms, 658 ms, 519 ms, 558 ms, 541 ms, 412 ms  [37 s]
+nenhuma queda
+nenhuma queda no motor
+
+16 certos, 0 falhas: []

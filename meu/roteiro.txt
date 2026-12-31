@@ -1,0 +1,6 @@
+ok    meu: num jogo do dono, os botões do videogame viram os dele  [62 s]
+ok    meu: cada um no lugar e do tamanho que ele quer · o soco foi de (360, 777) com 94 para (470, 880) com 190  [26 s]
+ok    meu: nome e cor, e um botão novo que aperta vários  [48 s]
+ok    meu: os botões dele mandam no jogo, em pé e deitado, e continuam depois de sair  [37 s]
+ok    meu: um desenho que ele fez vira o botão, recortado como uma figurinha  [95 s]
+ok    meu: outro jogo não muda, e pôr tudo de volta é pôr tudo  [81 s]

@@ -1,0 +1,1 @@
+Transcreva o que está escrito à mão nesta imagem, no idioma em que foi escrito. Mantenha as linhas, as listas e a ordem. Não corrija o sentido nem acrescente nada. Uma palavra ilegível vira [?]. Se não houver nada escrito, responda [vazio]. Responda só com o texto.

@@ -1,0 +1,17 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    bateria: começa desligada, e a página diz quanto tem  [38 s]
+ok    bateria: ligada, a luz baixa; desligada, volta como estava · luz 200 → 77 de 255, e 29 escolhida na barra  [34 s]
+ok    bateria: automática, liga com pouca carga e desliga na tomada  [33 s]
+ok    bateria: no painel rápido, liga e desliga com um toque  [37 s]
+ok    bateria: com a tela de bloqueio ligada, o painel tem duas fileiras  [28 s]
+ok    bateria: o medidor conta quanto vai por hora, com e sem ela · 172% por hora sem ela, 133% com ela, neste ensaio apressado  [249 s]
+ok    bateria: a tela que ninguém toca apaga: no início, no desenho, na escrita e no jogo · no início 25 s, desenhando 45 s, escrevendo 45 s, jogo parado em 65 s, escuro em 90 s  [447 s]
+ok    bateria: o Wi-Fi dorme com a tela e acorda com ela; sem a economia, fica como está  [146 s]
+ok    bateria: enquanto uma HQ baixa, o Wi-Fi espera · esperou 26 s, até a última  [100 s]
+ok    bateria: o Bluetooth sem nada conectado desliga, e volta com o Jogar  [102 s]
+ok    bateria: procurar as capas dos jogos espera a tomada  [58 s]
+ok    bateria: o jogo corre igual, com e sem ela · desligada: 100% da velocidade, 59 imagens por segundo, ligada: 100% da velocidade, 59 imagens por segundo  [125 s]
+nenhuma queda
+nenhuma queda no motor
+
+12 certos, 0 falhas: []

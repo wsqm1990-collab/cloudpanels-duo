@@ -1,0 +1,9 @@
+01-inicio-com-jogar.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+64-inicio-com-jogo.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+66-jogo-depois-do-inicio.png
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.
+    altura 60 em 40: Do MEGA, do tablet ou do cartão de memória.

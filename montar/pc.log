@@ -1,0 +1,253 @@
+idiomas: 6, com 3227 frases e 57 nomes
+48 pincéis
+motor de desenho: 569 certos, 0 falhas
+balões legíveis: 4000 páginas, 24890 passos, 4997 de perto, 0 falhas
+nomes, cartões e volumes: 286 casos certos
+  pt: ex-tra-or-di-na-ri-a-mente (no dicionário, ex-tra-or-di-na-ri-a-men-te)
+  pt: car-roça (no dicionário, car-ro-ça)
+  Dom Casmurro - Machado de Assis.epub: Dom Casmurro, Machado de Assis, 16 capítulos, 42863 letras, 51 páginas
+  Contos de Machado.mobi: Contos de um Agregado, Machado de Assis, 0 capítulos, 21020 letras, 23 páginas
+  O Farol 1.epub: O Farol, volume um, Autora do Ensaio, 16 capítulos, 42863 letras, 51 páginas
+  O Farol 2.epub: O Farol, volume dois, Autora do Ensaio, 16 capítulos, 42863 letras, 51 páginas
+  Quincas de Ensaio.txt: , , 6 capítulos, 17436 letras, 18 páginas
+  Dom Casmurro - Machado de Assis.epub impresso em 36 páginas de PDF: 85 de 85 parágrafos voltaram iguais, 16 capítulos
+  Contos de Machado.mobi impresso em 17 páginas de PDF: 46 de 46 parágrafos voltaram iguais, 8 capítulos
+  541 frases, 6130 palavras debaixo do dedo, 59 achados na busca
+  estragados: 704 abriram, 496 disseram que não {ArrayIndexOutOfBoundsException=1, IOException format=486, IOException large=7, IOException locked=2}, o mais demorado em 27 ms
+livros: 1709381 certos, 0 falhas
+dicionário: 110072 palavras, 16347 vistas por inteiro, 1161 µs por procura, 243 estragados recusados
+279726 certos, 0 falhas
+ordem: 5000 em 18.4 ms; depois de mudar um, 0.74 ms
+185820 certos, 0 falhas
+Tela: largura de verdade, caneta de 16 pontos
+  ok   toque de 2 dedos                                 0.0% errados  
+  ok   toque de 3 dedos                                 0.0% errados  
+  ok   toque de 4 dedos                                 1.3% errados  5× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.0% errados  [a folha anda 41 ms depois dos dedos]  
+  ok   pinça com o polegar parado                       0.0% errados  [a folha anda 22 ms depois dos dedos]  
+  ok   girar a folha                                    0.0% errados  [a folha anda 40 ms depois dos dedos]  
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 33 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.0% errados  
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços     1.0% errados  2× traços 5 toques [] segura 0 arrasta 0 ; 1× traço 3 não começa onde devia; 1× traço 5 não começa onde devia
+  ok   a caneta começa, e a mão pousa depois            0.5% errados  2× traços 0 toques [] segura 1 arrasta 0 
+  ok   pontos da caneta com a mão ao lado               4.8% errados  16× traços 4 toques [] segura 0 arrasta 0 ; 2× traços 3 toques [] segura 0 arrasta 0 ; 1× traços 1 toques [] segura 0 arrasta 0 
+  ok   a mão encosta e sai                              0.5% errados  2× traços 1 toques [] segura 0 arrasta 0 
+Tela: largura de verdade, caneta de 22 pontos
+  ok   toque de 2 dedos                                 0.3% errados  1× traços 1 toques [] segura 0 arrasta 0 
+  ok   toque de 3 dedos                                 0.0% errados  
+  ok   toque de 4 dedos                                 0.8% errados  3× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.0% errados  [a folha anda 40 ms depois dos dedos]  
+  ok   pinça com o polegar parado                       0.0% errados  [a folha anda 20 ms depois dos dedos]  
+  ok   girar a folha                                    0.8% errados  [a folha anda 42 ms depois dos dedos]  3× traços 1 toques [] segura 0 arrasta 0 
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 38 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.0% errados  
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços     0.8% errados  1× traço 1 não começa onde devia; 1× traço 3 não começa onde devia; 1× traços 1 toques [] segura 0 arrasta 0 
+  ok   a caneta começa, e a mão pousa depois            0.0% errados  
+  ok   pontos da caneta com a mão ao lado               0.0% errados  
+  ok   a mão encosta e sai                              0.3% errados  1× traços 0 toques [2] segura 0 arrasta 0 
+Tela: largura de verdade, caneta de 32 pontos
+  ok   toque de 2 dedos                                 0.3% errados  1× traços 1 toques [] segura 0 arrasta 0 
+  ok   toque de 3 dedos                                 0.3% errados  1× traços 1 toques [2] segura 0 arrasta 0 
+  ok   toque de 4 dedos                                 0.3% errados  1× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.3% errados  [a folha anda 58 ms depois dos dedos]  1× traços 1 toques [] segura 0 arrasta 0 
+  ok   pinça com o polegar parado                       1.5% errados  [a folha anda 33 ms depois dos dedos]  5× traços 1 toques [] segura 0 arrasta 0 ; 1× traços 0 toques [] segura 0 arrasta 0 
+  ok   girar a folha                                    0.0% errados  [a folha anda 66 ms depois dos dedos]  
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 55 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.0% errados  
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços     1.0% errados  3× traços 1 toques [] segura 0 arrasta 0 ; 1× traços 5 toques [] segura 0 arrasta 0 
+  ok   a caneta começa, e a mão pousa depois            0.0% errados  
+  ok   pontos da caneta com a mão ao lado               2.3% errados  8× traços 1 toques [] segura 0 arrasta 0 ; 1× traços 4 toques [] segura 0 arrasta 0 
+  ok   a mão encosta e sai                              8.8% errados  30× traços 1 toques [] segura 0 arrasta 0 ; 3× traços 0 toques [2] segura 0 arrasta 0 ; 2× traços 0 toques [3] segura 0 arrasta 0 
+Tela: largura em números pequenos
+  ok   toque de 2 dedos                                 0.3% errados  1× traços 0 toques [] segura 0 arrasta 0 
+  ok   toque de 3 dedos                                 0.0% errados  
+  ok   toque de 4 dedos                                 2.0% errados  8× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.0% errados  [a folha anda 42 ms depois dos dedos]  
+  ok   pinça com o polegar parado                       0.3% errados  [a folha anda 18 ms depois dos dedos]  1× traços 1 toques [] segura 0 arrasta 0 
+  ok   girar a folha                                    1.5% errados  [a folha anda 42 ms depois dos dedos]  6× traços 1 toques [] segura 0 arrasta 0 
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 41 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.0% errados  
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços     3.3% errados  6× traços 0 toques [] segura 1 arrasta 0 ; 5× traços 1 toques [] segura 0 arrasta 0 ; 1× traço 2 não começa onde devia
+  ok   a caneta começa, e a mão pousa depois            0.0% errados  
+  ok   pontos da caneta com a mão ao lado               2.3% errados  5× traços 0 toques [] segura 1 arrasta 0 ; 4× traços 1 toques [] segura 0 arrasta 0 
+  ok   a mão encosta e sai                             10.8% errados  18× traços 1 toques [] segura 0 arrasta 0 ; 13× traços 0 toques [3] segura 0 arrasta 0 ; 12× traços 0 toques [2] segura 0 arrasta 0 
+Tela: sempre a mesma largura
+  ok   toque de 2 dedos                                 0.0% errados  
+  ok   toque de 3 dedos                                 1.0% errados  4× traços 1 toques [2] segura 0 arrasta 0 
+  ok   toque de 4 dedos                                 0.8% errados  3× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.0% errados  [a folha anda 58 ms depois dos dedos]  
+  ok   pinça com o polegar parado                       0.0% errados  [a folha anda 21 ms depois dos dedos]  
+  ok   girar a folha                                    0.0% errados  [a folha anda 67 ms depois dos dedos]  
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 56 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.5% errados  2× traços 1 toques [] segura 0 arrasta 0 
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços    24.5% errados  61× traços 0 toques [] segura 1 arrasta 0 ; 23× traços 5 toques [] segura 0 arrasta 0 ; 10× traços 1 toques [] segura 0 arrasta 0 
+  ok   a caneta começa, e a mão pousa depois            7.3% errados  21× traços 0 toques [] segura 1 arrasta 0 ; 7× traços 0 toques [] segura 0 arrasta 0 ; 1× traços 1 toques [4] segura 0 arrasta 0 
+  ok   pontos da caneta com a mão ao lado              48.5% errados  80× traços 3 toques [] segura 0 arrasta 0 ; 75× traços 4 toques [] segura 0 arrasta 0 ; 22× traços 0 toques [] segura 1 arrasta 0 
+  ok   a mão encosta e sai                             72.3% errados  135× traços 1 toques [] segura 0 arrasta 0 ; 90× traços 0 toques [3] segura 0 arrasta 0 ; 63× traços 0 toques [2] segura 0 arrasta 0 
+Tela: sem largura
+  ok   toque de 2 dedos                                 0.5% errados  2× traços 2 toques [] segura 0 arrasta 0 
+  ok   toque de 3 dedos                                 0.8% errados  3× traços 1 toques [2] segura 0 arrasta 0 
+  ok   toque de 4 dedos                                 1.0% errados  4× traços 0 toques [3] segura 0 arrasta 0 
+  ok   pinça, os dois dedos andam                       0.0% errados  [a folha anda 57 ms depois dos dedos]  
+  ok   pinça com o polegar parado                       0.0% errados  [a folha anda 21 ms depois dos dedos]  
+  ok   girar a folha                                    0.0% errados  [a folha anda 67 ms depois dos dedos]  
+  ok   mover com dois dedos                             0.0% errados  [a folha anda 56 ms depois dos dedos]  
+  ok   três dedos para baixo                            0.3% errados  1× traços 1 toques [] segura 0 arrasta 0 
+  ok   só a caneta                                      0.0% errados  
+  ok   um dedo desenha                                  0.0% errados  
+  ok   a mão descansa, e a caneta faz muitos traços    22.0% errados  51× traços 0 toques [] segura 1 arrasta 0 ; 23× traços 5 toques [] segura 0 arrasta 0 ; 11× traços 1 toques [] segura 0 arrasta 0 
+  ok   a caneta começa, e a mão pousa depois            9.0% errados  31× traços 0 toques [] segura 1 arrasta 0 ; 3× traços 0 toques [] segura 0 arrasta 0 ; 1× traços 0 toques [4] segura 0 arrasta 0 
+  ok   pontos da caneta com a mão ao lado              42.8% errados  73× traços 4 toques [] segura 0 arrasta 0 ; 65× traços 3 toques [] segura 0 arrasta 0 ; 25× traços 0 toques [] segura 1 arrasta 0 
+  ok   a mão encosta e sai                             69.3% errados  139× traços 1 toques [] segura 0 arrasta 0 ; 78× traços 0 toques [3] segura 0 arrasta 0 ; 57× traços 0 toques [2] segura 0 arrasta 0 
+  01-base420.jpg       4b9b566a
+  02-base444.jpg       661461f2
+  03-base422.jpg       cec7b116
+  04-base440.jpg       ae378fc3
+  05-prog420.jpg       4b9b566a
+  06-prog444.jpg       661461f2
+  08-solto420.jpg      4b9b566a
+  09-yprimeiro.jpg     4b9b566a
+  10-reinicio.jpg      4b9b566a
+  11-rgb.jpg           2bf73deb
+  12-base411.jpg       dd0cf39d
+  13-cmyk.jpg          cd06d29d
+  19-ycortado.jpg      21320d35
+  20-cinza.jpg         d3c6d9c5
+  21-aritmetica.jpg    4b9b566a
+  3000 arquivos estragados: 1029 ainda abriram, e nenhum derrubou nada
+páginas: 1036 certos, 0 falhas
+sons: 10 músicas em 3 forças, 10 lugares e 32 efeitos, todos certos
+ok: senha de 14, sal de 16, 100000 voltas, 102 ms
+chave da senha: 9 de 9 certas
+verificação do MEGA: 5 de 5 certas, 29 ms por tentativa
+listas da Apple: certas, e 60000 estragadas sem travar (13158 ainda se liam)
+medidor da bateria: certo, também com saltos, tomada, pouco uso e avisos ao acaso
+ok    L + A enquanto o dedo segura
+ok    um toque curto ainda dura o bastante
+ok    junto com o que ele já segura
+ok    um toque só, mesmo segurando
+ok    turbo
+ok    meia-lua e soco, com o direcional dele de lado
+ok    em sequência, o último fica enquanto o dedo fica
+ok    em sequência, repetindo
+ok    o mesmo botão duas vezes são dois toques
+ok    o soco aperta de novo, e o direcional rola sem soltar
+ok    nenhum combo: passa o que ele segura
+ok    dois lados ao mesmo tempo: nenhum
+0 falhas
+  aviso: plano org.json.JSONException: at 2
+  20736 arrumações; o menor vão entre dois botões: 0.4 mm; o mais longe do polegar: 29.0 mm; o mais longe da borda: 52.7 mm
+  horizontal-shooter.sfc: Shoot/shoot/B0 | Begin/play/START1
+  dragons-castle.md: Attack/sword/B0 | Jump/jump/C1 | Magic/magic/A1 | Pause/pause/START1
+  the-hat-chooses-the-wizard.gba: Jump/jump/B0 | Hat/toss/A1 | Pause/pause/START1
+  old-towers.md: Swap/swap/B0 | Restart/turn-left/C1 | Pause/pause/START1
+  miniplanets.md: Jump/jump/B0 | Pause/pause/START1
+  5 jogos com o seu controle pronto
+  aviso: roupa org.json.JSONException: at 3
+  208 botões vestidos um a um, em todos os videogames
+4888308 certos, 0 falhas
+Os que flutuam, e 16 controles como eram: 75075 certos, 0 errados
+O controle por deslize, em 2564 controles: 545748 certos, 0 errados
+(as fitas dos motores: informe MOTORES, a pasta deles; no Android simulado, ci/deslize.py)
+Figurinhas: 3011 certos, 0 falhas
+RAR OK 39, e a primeira página verdadeira
+caixas: 226 certos, 0 errados
+ok 1 - na lista: o que o nome ou a pasta diz que é jogo, em qualquer pasta e em qualquer tipo de arquivo; e nenhum de fliperama
+ok 2 - em dúvida: os outros arquivos compactados, os mais prováveis primeiro
+ok 3 - fora, e com o motivo: os dos videogames que não estão aqui, os da pasta do fliperama, e o que está sem uma parte
+ok 4 - um olhar por dentro de cada um, sem trazer: 8 pedidos no que mais pediu
+ok 5 - uma HQ de 90 páginas em .rar não é perguntada inteira: 25 pedidos
+ok 6 - o que tem senha diz que tem senha
+ok 7 - um .7z de uma pasta qualquer vem, abre, e o jogo fica com o nome do arquivo
+ok 8 - partido em três, em .zip com outras coisas, e solto: todos vêm e abrem
+ok 9 - um pacote vira vários jogos, e o .bin diz por dentro de quem é
+ok 10 - um jogo de fliperama não é trazido, e o motivo aparece
+ok 11 - o que a versão com o fliperama tinha anotado deixa de ser jogo, sem perguntar nada ao MEGA; o resto que ela anotou continua valendo
+ok 12 - o que não é jogo não chega a ser baixado, e o motivo aparece
+ok 13 - no cartão ficam só os jogos: 7 arquivos
+ok 14 - a lista de novo
+ok 15 - pelo link de uma pasta, o mesmo
+
+15 verificações dos jogos do MEGA, todas certas
+ok 1 - um CB7: as páginas na ordem de leitura, sem o que não é página
+ok 2 - a capa vem sozinha, sem tirar as outras
+ok 3 - todas saem, cada uma igual à original, e quem lê é avisado de cada uma
+ok 4 - aberta outra vez: já está toda aqui
+ok 5 - se o Android levar uma página, ela é tirada de novo
+ok 6 - só a última fica guardada
+ok 7 - uma estragada no meio: as de antes abrem, e as outras dizem que não
+ok 8 - um CBR em bloco é reconhecido, e os comuns seguem como sempre
+ok 9 - o RAR de antes de 2013 e o de depois, em bloco, saem inteiros
+ok 10 - no MEGA: a lista das páginas com 3 pedidos e 38 KB
+ok 11 - a capa de uma do MEGA com 6 pedidos e 0.8 MB, e não os 14 MB
+ok 12 - lê a primeira que sai enquanto as outras ainda vêm (109 ms, 1 de 24 aqui)
+ok 13 - quanto falta para a última: 8% a 35%
+ok 14 - ele vira para outra página: a espera acaba na hora, e o resto continua a sair
+ok 15 - a ligação cai no meio e segue de onde estava: 14.8 MB para um arquivo de 14.5 MB, em 8 pedidos
+ok 16 - sem internet, a última abre inteira
+ok 17 - fecha no meio e abre de novo na hora: nenhuma página sai trocada
+ok 18 - fechada, para de baixar; o que já saiu fica para a próxima vez
+ok 19 - sem aperto nenhum, também
+ok 20 - com senha, sem páginas ou cortada: cada uma diz o seu motivo
+ok 21 - à parte: quem lê não espera o volume acabar
+ok 22 - os dois saem inteiros, cada um no seu lugar
+ok 23 - acabado, o que veio só para ser olhado vai embora, e o que ele lê fica
+ok 24 - o que ele já tinha aberto serve; se sumir no meio, as páginas saem de novo, à parte
+ok 25 - sem internet, uma que não está aqui diz que não veio
+
+25 verificações das HQs fechadas em bloco, todas certas
+capas: 86 nomes certos
+   boa luz  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   granulada e torta  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   clara demais  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+   estourada  15 cm: 10º quadro  20 cm: 1º quadro  25 cm: 1º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 4º quadro
+   muito estourada  15 cm: 16º quadro  20 cm: 4º quadro  25 cm: 4º quadro  30 cm: 1º quadro  35 cm: 1º quadro  40 cm: 1º quadro  50 cm: 1º quadro
+QR ok: lido em 35 de 35 situações de uma câmera sem foco
+60000 pares de nomes, 0 diferenças
+ok 1 - o MEGA pediu a verificação e o app respondeu (641 ms neste computador)
+ok 2 - Antigo grande.cbr (410.7 MB, RAR 4, not compressed): 1ª página com 2.6 MB e 3 pedidos
+ok 3 - Novo grande.cbr (410.7 MB, RAR 5, not compressed): 1ª página com 2.6 MB e 3 pedidos
+ok 4 - Novo com índice.cbr (410.7 MB, RAR 5, not compressed): 1ª página com 2.6 MB e 4 pedidos
+ok 5 - continuar na página 40 sem conhecer a HQ: 2.6 MB, 42 pedidos
+ok 6 - na segunda vez, a página 120 abre com 2 pedidos
+ok 7 - CBR com páginas fora de ordem é posto em ordem
+ok 8 - CBZ continua igual
+ok 9 - baixar inteiro: a conexão caiu no meio e continuou de onde estava
+ok 10 - retomar um download pela metade
+ok 11 - desistir de uma página lenta para na hora (330 ms)
+ok 12 - a resposta ao desafio confere com a conta do MEGA
+ok 13 - com uma conta mais rápida que a do Android, e quando ela falta ou erra
+ok 14 - os vários jeitos de copiar o link da pasta são aceitos; sem a chave, não
+
+14 verificações, todas certas
+ok 1 - a chave das contas antigas confere com os exemplos do megajs
+ok 2 - a chave das contas novas confere (em Java, 154 ms neste computador)
+ok 3 - senha errada, e-mail errado: nada fica guardado
+ok 4 - entrou, e a senha não ficou em arquivo nenhum (185 ms)
+ok 5 - as pastas da conta, com quantas HQs há em cada uma: lixeira, versões antigas, fotos e itens estranhos ficam de fora
+ok 6 - entrar nas pastas de dentro
+ok 7 - a mesma pasta, pela conta e pelo link, dá a mesma lista
+ok 8 - abrir páginas de HQs da conta, também a que outra pessoa pôs em uma pasta compartilhada
+ok 9 - no outro dia abre sem senha, com um só pedido
+ok 10 - movida, renomeada, nova, apagada, jogada na lixeira, trocada por outra versão: tudo aparece como está no MEGA
+ok 11 - a conexão caiu no meio: na vez seguinte a lista fica certa, sem HQ apagada nem repetida
+ok 12 - quando o MEGA não sabe mais contar as mudanças, a lista vem inteira de novo
+ok 13 - se a lista do MEGA é de um tempo atrás, as mudanças desde então entram também
+ok 14 - mudanças demais para a memória: a lista vem inteira, e depois segue normal
+ok 15 - uma conta com 60 mil arquivos, com 64 MB de memória (585 ms neste computador)
+ok 16 - sessão encerrada pelo MEGA: o app avisa, e entrando de novo tudo volta
+ok 17 - sair da conta: a sessão acaba no MEGA e nada fica no aparelho
+ok 18 - verificação em duas etapas, em uma conta de antes de 2018
+
+18 verificações da conta, todas certas
+(sincronização: informe CLOUDPANELS com uma cópia do original para ensaiar os dois juntos)

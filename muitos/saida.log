@@ -1,0 +1,9 @@
+     hora do tablet: Thu Dec 31 10:00:02 UTC 2026
+ok    muitos: uma conta com 5000 livros chega, e a estante abre · 8 s até aparecerem; presa: []; ['arrumada, 5000 livros, 89 ms', 'guardada, 5000 livros, 243 ms', 'guardada, 5000 livros, 111 ms']  [43 s]
+ok    muitos: rolar, a ordem, autores, séries, pastas e a busca · rolar: [] [] | Autores: [468] ['lida, 5000 livros, 530 ms', 'guardada, 5000 livros, 150 ms'] | Séries: [] [] | Pastas: [] ['guardada, 5000 livros, 85 ms'] | Livros: [] [] | Título: [] ['guardada, 5000 livros, 121 ms'] | Autor: [] [] | busca: [] []  [59 s]
+ok    muitos: ler e virar páginas não prende a tela · abrir: ([], []); virar 16 páginas: [] []; página (17, 84); {'livros.json': 942421, 'mudados.json': 9809}  [45 s]
+ok    muitos: o app cai no meio da leitura, e abre no mesmo lugar · 3.5 s; presa: [438]; ['lida, 5000 livros, 494 ms', 'guardada, 5000 livros, 128 ms']; {'livros.json': 943158, 'mudados.json': 6729}; na mesma página, (17, 84)  [22 s]
+nenhuma queda
+nenhuma queda no motor
+
+4 certos, 0 falhas: []

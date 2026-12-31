@@ -1,0 +1,32 @@
+Applications Memory Usage (kB):
+Uptime: 1312619 Realtime: 1312619
+
+** MEMINFO in pid 20499 [os.cloudpanels.duo.lite] **
+                   Pss  Private  Private  Swapped     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap     5078     5032        0        0    11880     8792      639
+  Dalvik Heap     7044     6876        0        0     9152     8863      289
+ Dalvik Other     1604     1416        0        0                           
+        Stack      176      176        0        0                           
+    Other dev        5        0        4        0                           
+     .so mmap     2131      588      188        0                           
+    .apk mmap      300        0       88        0                           
+    .ttf mmap      164        0      164        0                           
+    .dex mmap     1776       40      500        0                           
+   Other mmap       37        4       12        0                           
+      Unknown       92       92        0        0                           
+        TOTAL    18407    14224      956        0    21032    17655      928
+ 
+ Objects
+               Views:      234         ViewRootImpl:        2
+         AppContexts:        4           Activities:        2
+              Assets:        8        AssetManagers:        8
+       Local Binders:       27        Proxy Binders:       20
+    Death Recipients:        0
+     OpenSSL Sockets:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

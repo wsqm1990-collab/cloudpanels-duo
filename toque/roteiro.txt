@@ -1,0 +1,7 @@
+ok    toque: a página: a força, o soltar, a borda, e nada quando está desligada · Leve 20, Forte 50, Média 32 ms  [67 s]
+ok    toque: cada videogame tem o seu, do botão macio ao que estala · Super Nintendo 32 e 21; Mega Drive 41 e 26; Game Boy Advance 29 e 23  [21 s]
+ok    toque: o clique, o jogo que treme, e um aparelho sem motor  [54 s]
+ok    toque: jogando, cada botão com o seu empurrão, na ordem certa  [33 s]
+ok    toque: o botão afunda, com a luz em volta, em cada material, em pé e deitado  [176 s]
+ok    toque: apertando sem parar, o jogo anda na mesma velocidade · 100%   50 por segundo   0,6 ms  [39 s]
+ok    toque: quando o jogo treme, o tablet treme também · começou 27 ms depois do botão  [95 s]
