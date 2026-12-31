@@ -110,7 +110,6 @@ final class Fetch {
 
   /** Before anything is on the screen: what is already here, and what was seen inside of the others another day. */
   private void sort(Depot.Found f) {
-    Carrier.near(f.all);
     who = f.who;
     had = !f.games.isEmpty();
     for (List<Depot.Item> l : Arrays.asList(f.games, f.doubts))
@@ -189,7 +188,6 @@ final class Fetch {
   private String kind(Depot.Item i) {
     Peek l = seen.get(i);
     Machine m = Machine.named(i.name);
-    if (m == null && i.hint == Hint.GAME && Board.is(i.name)) m = Machine.MAME;
     String what = l != null && l.games > 0 ? l.what() : m != null ? m.title() : Machine.ending(Hint.whole(i.name)).toUpperCase(Locale.US);
     return what + "   ·   " + size(i.size);
   }

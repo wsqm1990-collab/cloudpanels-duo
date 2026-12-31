@@ -43,12 +43,12 @@ if [ -n "${MOTORES:-}" ]; then gcc -std=gnu11 -O2 -o "$T/pc" tests/jogos/pc.c pl
 # A tesoura que recorta os desenhos dele para os botões.
 javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Board,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos guardados em .7z, .rar e .zip, no cartão e no MEGA, com a biblioteca de verdade.
 bash tests/pack/pc.sh "$T/pack"
-# A capa de cada jogo, por nomes como os que os arquivos têm, pelo número e pelo nome curto dos fliperamas.
-mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" $(find tests/shim/os/cloudpanels/cloude tests/pack/shim/android -name '*.java') $G/{Covers,Board,Machine}.java tests/jogos/Capas.java
+# A capa de cada jogo, por nomes como os que os arquivos têm, e pelo número.
+mkdir "$T/capas"; javac -encoding UTF-8 -nowarn -d "$T/capas" $(find tests/shim/os/cloudpanels/cloude tests/pack/shim/android -name '*.java') $G/{Covers,Machine}.java tests/jogos/Capas.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/capas" os.cloudpanels.play.Capas tests/jogos/capas.txt
 mkdir "$T/qr"; javac -encoding UTF-8 -nowarn -d "$T/qr" -cp lib/zxing-3.3.3.jar $R/QREye.java tests/QRCheck.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/qr:lib/zxing-3.3.3.jar" os.cloudpanels.reader.QRCheck

@@ -41,7 +41,7 @@ final class Tour {
     },
     {
       T.s("Play the consoles of before"),
-      T.s("Super Nintendo, Mega Drive, Game Boy Advance and the arcade, each one with its real controller and an old television. And the game always waits where you stopped.")
+      T.s("Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller and an old television. And the game always waits where you stopped.")
     },
     {
       T.s("Wi-Fi, light and sound at hand"),

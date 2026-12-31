@@ -16,7 +16,7 @@ import os.cloudpanels.cloude.T;
 final class Room extends ScrollView {
   /** The most that a shelf of the room has: the others are one touch away. */
   private static final int MOST = 14;
-  private static final Machine[] ORDER = {Machine.SNES, Machine.MD, Machine.GBA, Machine.MAME};
+  private static final Machine[] ORDER = {Machine.SNES, Machine.MD, Machine.GBA};
 
   private final Arcade a;
   private final Kit k;
@@ -54,8 +54,7 @@ final class Room extends ScrollView {
     switch (m) {
       case SNES: return 0xffa795f2;
       case MD: return 0xff3b7bff;
-      case GBA: return 0xff7d86ff;
-      default: return 0xffff5ab0;
+      default: return 0xff7d86ff;
     }
   }
 
@@ -64,8 +63,7 @@ final class Room extends ScrollView {
     switch (m) {
       case SNES: return "1990   ·   16 bits";
       case MD: return "1988   ·   16 bits";
-      case GBA: return "2001   ·   32 bits";
-      default: return "MAME";
+      default: return "2001   ·   32 bits";
     }
   }
 
@@ -207,9 +205,7 @@ final class Room extends ScrollView {
 
   /** What a game of this console looks like in a folder, and how it comes here. */
   static String how(Machine m) {
-    return m == Machine.MAME
-        ? T.s("A game of the arcades is a .zip with a short name, such as sf2.zip. The name has to stay as it is: it tells which machine it was. Put them on the memory card, or bring them from your MEGA.")
-        : T.s("It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
+    return T.s("It plays files that end in {0}, also inside a .zip, a .7z or a .rar. Put them on the memory card, send them from the phone or bring them from your MEGA.", m.endings());
   }
 
   /** The words on the place of a console. */
@@ -285,7 +281,7 @@ final class Room extends ScrollView {
       k.gap(r, 16);
       a.games.disk.execute(() -> {
         Bitmap game = f == null ? null : BitmapFactory.decodeFile(f.getPath()), t = game == null ? null : Bitmap.createScaledBitmap(game, 7, 5, true);
-        Bitmap mini = Scenery.seen(a.getAssets(), g.machine, game, g.title, Ink.impact(a));
+        Bitmap mini = Scenery.seen(a.getAssets(), g.machine, game);
         a.main.post(() -> {
           tv.setImageBitmap(mini);
           glow.set(t);

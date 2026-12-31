@@ -75,13 +75,12 @@ final class Skin {
   }
 
   /** The colour of a button of the right hand. */
-  int key(Machine m, int i, int n) {
+  int key(Machine m, int i) {
     if (key != 0) return key;
     switch (m) {
       case SNES: return new int[] {0xff2e9e5b, 0xffe0b12f, 0xffd8433c, 0xff3f74d8}[i % 4];
       case MD: return i < 3 ? 0xff35435a : 0xff2a3547;
-      case GBA: return 0xff6f63dd;
-      default: return n > 4 ? new int[] {0xffd8433c, 0xffe0b12f, 0xff3f74d8, 0xff2e9e5b, 0xffc9ced8, 0xffe0792b}[i % 6] : new int[] {0xff3f74d8, 0xffd8433c, 0xffe0b12f, 0xff2e9e5b}[i % 4];
+      default: return 0xff6f63dd;
     }
   }
 

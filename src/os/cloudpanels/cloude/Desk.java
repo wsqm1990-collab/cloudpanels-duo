@@ -224,7 +224,7 @@ public final class Desk extends Activity {
     Kit.Sheet s = k.sheet(T.s("New: the consoles as they were"));
     k.add(s.body, new Film(this, Film.ERA, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
     k.gap(s.body, 10);
-    s.say(T.s("Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television. And the arcade is new: it opens the games of MAME."));
+    s.say(T.s("Super Nintendo, Mega Drive and Game Boy Advance, each one with its real controller under your thumbs and the game on an old television."));
     s.say(T.s("The other consoles left. What you saved in their games is kept."));
     s.go(T.s("See the games"), "pad", Kit.MAIN, () -> toPlay(""));
     s.go(T.s("Later"), null, Kit.SECOND, () -> {});
