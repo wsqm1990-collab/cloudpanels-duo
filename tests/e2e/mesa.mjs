@@ -40,7 +40,7 @@ s.http.on('request', async (req, res) => { if (req.url === '/ia') return ia(req,
   if (q.conta?.jogos) { const jogo = n => fs.readFileSync(new URL(`../../assets/jogos/${n}`, import.meta.url)), solto = b => [{ n: b.length, get: (x, y) => b.subarray(x, y) }];
     conta.walk({ Jogos: { Avanco: { 'Corrida Renegada (World).gba': solto(jogo('the-hat-chooses-the-wizard.gba')) }, Mega: { 'Castelo, O (Europe) [!].md': solto(jogo('dragons-castle.md')) }, 'Super.zip': zip([{ name: 'Bruxo Voador (E).sfc', data: jogo('horizontal-shooter.sfc') }]) }, Textos: { 'leia-me.md': solto(Buffer.from('# Um texto\n'.repeat(900))) } }, conta.root, ''); }
   // Uma pasta deste computador, com tudo o que tem dentro, como se estivesse na conta: arquivos de verdade, também os que não cabem na memória.
-  if (q.conta?.pasta) { const arvore = d => Object.fromEntries(fs.readdirSync(d, { withFileTypes: true }).map(e => { const f = `${d}/${e.name}`; if (e.isDirectory()) return [e.name, arvore(f)]; const fd = fs.openSync(f, 'r'); return [e.name, [{ n: fs.fstatSync(fd).size, get: (a, b) => { const o = Buffer.alloc(b - a); fs.readSync(fd, o, 0, b - a, a); return o; } }]]; })); conta.walk(arvore(q.conta.pasta), conta.root, ''); }
+  if (q.conta?.pasta) { const arvore = d => Object.fromEntries(fs.readdirSync(d, { withFileTypes: true }).map(e => { const f = `${d}/${e.name}`; if (e.isDirectory()) return [e.name, arvore(f)]; return [e.name, [{ n: fs.statSync(f).size, get: (a, b) => { const fd = fs.openSync(f, 'r'), o = Buffer.alloc(b - a); fs.readSync(fd, o, 0, b - a, a); fs.closeSync(fd); return o; } }]]; })); conta.walk(arvore(q.conta.pasta), conta.root, ''); }
   if (q.conta?.peso) { conta.walk({ COMICS: muitas(q.conta.peso) }, conta.root, ''); r.quantas = conta.files.size; }
   if (q.conta) { const c = q.conta, h = n => [...conta.files].filter(([k, f]) => f.name === n && conta.get(k)).at(-1)?.[0]; if (c.encerrar) conta.sessions.clear(); if (c.nova) conta.put(c.nova, edicao(40), conta.at.get(c.em)); if (c.mover) conta.move(h(c.mover), conta.at.get(c.para)); if (c.renomear) conta.rename(h(c.renomear), c.como); if (c.apagar) conta.drop(h(c.apagar)); if ('codigo' in c) conta.codigo = c.codigo; if (c.v) conta.lock('senha-do-mega', c.v); }
   if (q.get) r = { sessoes: conta.sessions.size, link: pasta.link, log: s.log, sent: s.sent, solved: s.solved, shared: s.rows.get('leitor@example.com') || null, files: Object.fromEntries([...pasta.files].map(([h, f]) => [f.name, { h, size: f.parts.reduce((a, p) => a + p.n, 0) }])) };
@@ -62,6 +62,7 @@ async function ia(req, res) {
   await new Promise(r => setTimeout(r, 700));
   const sis = typeof q.system === 'string' ? q.system : '';
   if (/names in the balloons|collected comics volume/.test(sis) || q.tools?.some(t => /^show_|^set_tip$/.test(t.name))) return leitor(q, sis, reply);
+  if (q.tools?.some(t => /^(meaning|translation|who)$/.test(t.name))) return livro(q, sis, reply);
   const last = q.messages.at(-1).content, first = q.messages.filter(m => typeof m.content === 'string').at(-1)?.content || '';
   const pedido = Array.isArray(last) ? last.filter(b => b.type === 'text').map(b => b.text).join('\n') : '';
   if (/\[vazio\]|"itens"/.test(pedido)) { // A caneta que vira texto: a imagem fica guardada, para conferir o que sairia do tablet.
@@ -136,6 +137,15 @@ function leitor(q, sis, reply) {
   if (que === 'perto') return diz('Aqui está:\n```json\n' + JSON.stringify({ pages: PERTO }) + '\n```');
   if (que === 'set_tip') return reply('tool_use', { type: 'tool_use', id: 'd1', name: que, input: /12 pages in|- pages 1–4: Cap/.test(texto) ? { note: 'Leia as páginas 5 a 8.', chapter: 'Capítulo 2', page: 5, endPage: 8 } : { note: 'Leia as páginas 5 a 24 e 45 a 56: Farol #1 e #3.', chapter: 'Farol #1', page: 5, endPage: 24, parts: [{ page: 5, endPage: 24, chapter: 'Farol #1' }, { page: 45, endPage: 56, chapter: 'Farol #3' }] } });
   return reply('tool_use', { type: 'tool_use', id: 'c1', name: que, input: ONDE[que] });
+}
+// O que se pergunta de um livro: o que uma palavra quer dizer, a tradução, e quem é alguém. O pedido fica guardado, para conferir o que sairia do tablet.
+function livro(q, sis, reply) {
+  const texto = q.messages[0].content, que = q.tools[0].name, n = s.livro = (s.livro || 0) + 1, mais = JSON.stringify({ tool_choice: q.tool_choice, output_config: q.output_config }); s.log.push('ia livro ' + que);
+  fs.writeFileSync(`test-out/ia-livro-${String(n).padStart(2, '0')}-${que}.txt`, `${sis}\n\n----\n${texto}\n\n----\n${mais}`);
+  const palavra = /(?:Words|Name): "([^"]*)"/.exec(texto)?.[1] || '';
+  const input = que === 'meaning' ? { base: palavra.toLowerCase(), kind: 'substantivo', here: `Aqui, ${palavra} é o que faz a frase andar.`, also: ['outra coisa', 'mais uma'], same: ['parecida', 'vizinha'], translation: /written in: en/.test(texto) ? 'lâmpada' : '' }
+    : que === 'translation' ? { text: 'Uma tradução de ensaio, para ver onde ela aparece.' } : { who: `${palavra} é a menina da casa ao lado, amiga dele desde pequena.`, ties: ['filha de Pádua', 'vizinha de Bentinho'] };
+  return reply('tool_use', { type: 'tool_use', id: 'l1', name: que, input });
 }
 // A enciclopédia: um artigo que existe, um que não, e a busca.
 const ARTIGO = 'Ondina Vale is a fictional lighthouse keeper in the Farol comics.\n\n== Fictional character biography ==\nRaised by her grandfather in the lighthouse of Port Cinnabar, she inherited the lens. In Farol #1 (1997) she put out the light to save a boat, and the Tin Choir drove her out of town. Tomas Reed took her away in his boat. She had taught Lia Marsh to read the signals.\n\n== Later years ==\nIn Farol #9 (1999) she comes back for good.\n';

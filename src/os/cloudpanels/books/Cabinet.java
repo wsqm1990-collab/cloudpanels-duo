@@ -185,6 +185,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
   private void page() {
     all.removeAllViews();
     spines.clear();
+    lines.clear();
     all.setBackgroundColor(0xff0a1018);
     boolean narrow = k.width() < 420;
     side = narrow ? 16 : 24;
@@ -262,12 +263,13 @@ public final class Cabinet extends Activity implements Jackets.Ear {
 
   private void told() {
     if (state == null) return;
-    state.setText(books.asking() ? Lender.solving() ? T.s("MEGA asked for a sum…") : T.s("Looking in MEGA…") : "");
+    state.setText(!books.ready() ? T.s("Opening the library…") : books.asking() ? Lender.solving() ? T.s("MEGA asked for a sum…") : T.s("Looking in MEGA…") : "");
   }
 
   public void came(String id) {
     if (!active) return;
     for (Spine s : spines) if (s.b != null && s.b.id.equals(id)) s.again();
+    for (Line l : lines) l.came(id);
     if (big != null && id.equals(big.getTag())) face();
   }
 
@@ -281,41 +283,47 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     return true;
   }
 
+  private final Map<String, String> folds = new HashMap<>();
+
+  /** Without accents and in small letters. Many books have the same author, and are in the same folder. */
+  private String fold(String s) {
+    String f = folds.get(s);
+    if (f == null) folds.put(s, f = ArchiveIndex.norm(s));
+    return f;
+  }
+
   private static String key(int kind, Book b) {
-    if (kind == AUTHORS) return b.author.isEmpty() ? "" : b.author.split("\\s*[;&]\\s*|,\\s+(?=\\p{Lu}\\p{L}+ \\p{Lu})")[0].trim();
-    if (kind == SERIES) return b.series;
-    String s = b.place.replaceAll("^MEGA(?: / )?", "").replaceAll("[/\\\\]+$", "");
-    int at = Math.max(s.lastIndexOf(" / "), b.place.startsWith("/") ? s.lastIndexOf('/') : -1);
-    return at < 0 ? s : s.substring(at + (s.startsWith(" / ", at) ? 3 : 1));
+    return kind == AUTHORS ? b.who() : kind == SERIES ? b.series : b.folder();
   }
 
   private List<Book> shown() {
-    List<Book> l = new ArrayList<>();
+    boolean groups = in == null && search.isEmpty() && kind != BOOKS;
+    int how = kind == SERIES && search.isEmpty() ? 9 : !groups ? order : kind == AUTHORS ? AUTHOR : TITLE;
     String[] words = ArchiveIndex.norm(search).trim().split("\\s+");
-    for (Book b : books.shown()) {
+    String group = in == null ? null : fold(in);
+    List<Book> l = new ArrayList<>();
+    for (Book b : books.inOrder(how == AUTHOR)) {
       if (!search.isEmpty()) {
         boolean yes = true;
         for (String w : words) yes &= b.words().contains(w);
         if (yes) l.add(b);
-      } else if (in != null ? key(kind, b).equalsIgnoreCase(in) : kind != BOOKS || passes(b)) l.add(b);
+      } else if (group != null ? fold(key(kind, b)).equals(group) : kind != BOOKS || passes(b)) l.add(b);
     }
-    final int how = in != null && kind == SERIES ? 9 : order;
-    final Map<Book, String> names = new IdentityHashMap<>();
-    for (Book b : l) names.put(b, how == AUTHOR ? b.surname() + " " + b.order() : b.order());
-    Collections.sort(l, (a, b) -> {
-      if (how == 9 && a.number != b.number) return Float.compare(a.number, b.number);
-      if (how == RECENT) {
-        long x = Math.max(a.read, a.added), y = Math.max(b.read, b.added);
-        // What came all together is in the order of the titles, and not of the hour.
-        if (Math.abs(x - y) > 60000 || (a.read > 0) != (b.read > 0)) return Long.compare(y, x);
-      }
-      return ArchiveIndex.order(names.get(a), names.get(b));
-    });
-    return l;
+    if (how == 9) Collections.sort(l, (a, b) -> Float.compare(a.number, b.number));
+    if (how != RECENT) return l;
+    long[] when = new long[l.size()];
+    boolean[] alone = new boolean[l.size()];
+    for (int i = 0; i < when.length; i++) {
+      Book b = l.get(i);
+      alone[i] = b.read > 0;
+      when[i] = Math.max(b.read, b.added);
+    }
+    return Row.late(l, when, alone);
   }
 
   private void fill() {
     if (rows == null) return;
+    long since = System.nanoTime();
     shaped = shape();
     told();
     head.removeAllViews();
@@ -346,6 +354,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (l.isEmpty() && books.ready()) nothing(first);
     main.removeCallbacks(cover);
     main.postDelayed(cover, 500);
+    Books.took("arrumada", l.size(), since);
   }
 
   static String many(int n) {
@@ -489,14 +498,15 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       books = l;
       groups = null;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
     }
 
     void groups(List<Book> l) {
-      Map<String, Group> m = new HashMap<>();
+      Map<String, Group> m = new LinkedHashMap<>();
       for (Book b : l) {
         String name = key(kind, b);
         if (name.isEmpty() && kind == SERIES) continue;
-        String k = ArchiveIndex.norm(name);
+        String k = fold(name);
         Group g = m.get(k);
         if (g == null) {
           m.put(k, g = new Group());
@@ -506,10 +516,12 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       }
       groups = new ArrayList<>(m.values());
       final Map<Group, String> names = new IdentityHashMap<>();
-      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\uffff" : kind == AUTHORS ? g.books.get(0).surname() : ArchiveIndex.norm(g.name));
+      // Without a name, the last one: after every letter of ours.
+      for (Group g : groups) names.put(g, g.name.isEmpty() ? "\u9fa5" : kind == AUTHORS ? g.books.get(0).surname() : fold(g.name));
       Collections.sort(groups, (a, b) -> ArchiveIndex.order(names.get(a), names.get(b)));
       books = l;
       notifyDataSetChanged();
+      list.setFastScrollEnabled(getCount() > 24);
       if (kind == SERIES && groups.isEmpty() && !l.isEmpty()) {
         TextView t = k.pad(k.text(T.s("No book here says that it is of a series."), 15, Ink.MUTED), side, 26, side, 0);
         t.setGravity(Gravity.CENTER);
@@ -567,41 +579,72 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       return r;
     }
 
-    private View group(final Group g, View old) {
-      LinearLayout r = k.pad(k.row(), side, 9, side, 9);
-      LinearLayout faces = k.row();
-      int w = 40;
-      for (int i = 0; i < 3; i++) {
-        if (i > 0) k.gap(faces, 5);
-        ImageView v = new ImageView(Cabinet.this);
-        v.setScaleType(ImageView.ScaleType.FIT_XY);
-        if (i < g.books.size()) {
-          Bitmap b = jackets.get(g.books.get(i), k.dp(w), k.dp(w * Spine.TALL));
-          if (b != null) v.setImageBitmap(b);
-          else v.setBackgroundColor(Ink.RAISED);
-        }
-        k.add(faces, v, w, Math.round(w * Spine.TALL));
+    private View group(Group g, View old) {
+      Line l = old == null ? new Line() : (Line) old.getTag();
+      l.is(g);
+      return l.all;
+    }
+  }
+
+  /** A line of the authors, of the series and of the folders: the first covers, the name, and how many books there are in it. */
+  private final class Line {
+    private static final int WIDE = 40;
+    final LinearLayout all = k.pad(k.row(), side, 9, side, 9);
+    private final ImageView[] faces = new ImageView[3];
+    private final TextView name = k.most(k.strong("", 16, Ink.TEXT), 2), much = k.text("", 13, Ink.MUTED);
+    private Group g;
+
+    Line() {
+      LinearLayout three = k.row();
+      for (int i = 0; i < faces.length; i++) {
+        if (i > 0) k.gap(three, 5);
+        faces[i] = new ImageView(Cabinet.this);
+        faces[i].setScaleType(ImageView.ScaleType.FIT_XY);
+        k.add(three, faces[i], WIDE, Math.round(WIDE * Spine.TALL));
       }
-      k.add(r, faces, -2, -2);
-      k.gap(r, 16);
+      k.add(all, three, -2, -2);
+      k.gap(all, 16);
       LinearLayout copy = k.col();
-      k.put(copy, k.most(k.strong(g.name.isEmpty() ? kind == AUTHORS ? T.s("Author not known") : T.s("Without a folder") : g.name, 16, Ink.TEXT), 2));
+      k.put(copy, name);
       k.gap(copy, 4);
-      k.put(copy, k.text(many(g.books.size()), 13, Ink.MUTED));
-      k.add(r, copy, 0, -2, 1);
+      k.put(copy, much);
+      k.add(all, copy, 0, -2, 1);
       ImageView go = new ImageView(Cabinet.this);
       go.setImageDrawable(k.glyph("next", 18, Ink.DIM));
-      k.add(r, go, 20, 20);
-      r.setBackground(Ink.touch(k.density, 0x000a1018, 0, 0));
-      r.setContentDescription(g.name + ". " + many(g.books.size()));
-      k.act(r, () -> {
+      k.add(all, go, 20, 20);
+      all.setBackground(Ink.touch(k.density, 0x000a1018, 0, 0));
+      k.act(all, () -> {
         in = g.name;
         fill();
         list.setSelection(0);
       });
-      return r;
+      all.setTag(this);
+      lines.add(this);
+    }
+
+    void is(Group g) {
+      this.g = g;
+      name.setText(g.name.isEmpty() ? kind == AUTHORS ? T.s("Author not known") : T.s("Without a folder") : g.name);
+      much.setText(many(g.books.size()));
+      all.setContentDescription(g.name + ". " + many(g.books.size()));
+      for (int i = 0; i < faces.length; i++) face(i);
+    }
+
+    private void face(int i) {
+      ImageView v = faces[i];
+      boolean any = i < g.books.size();
+      Bitmap b = any ? jackets.get(g.books.get(i), k.dp(WIDE), k.dp(WIDE * Spine.TALL)) : null;
+      v.setImageBitmap(b);
+      v.setBackgroundColor(any && b == null ? Ink.RAISED : 0);
+    }
+
+    /** The cover of one of them came. */
+    void came(String id) {
+      for (int i = 0; i < faces.length && i < g.books.size(); i++) if (g.books.get(i).id.equals(id)) face(i);
     }
   }
+
+  private final List<Line> lines = new ArrayList<>();
 
   private final Runnable cover = this::covers;
 
@@ -611,7 +654,9 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     List<Book> first = new ArrayList<>(), rest = new ArrayList<>();
     for (Spine s : spines) if (s.b != null && s.isShown() && s.getGlobalVisibleRect(new Rect())) first.add(s.b);
     boolean far = online(this) && !Thrift.quiet(this);
-    for (Book b : rows.books) if (b.here() || far) rest.add(b);
+    // From the ones on the screen on, and not all of them: with thousands of books, it would never end.
+    int at = rows.groups != null ? 0 : Math.max(0, list.getFirstVisiblePosition() - 1) * columns;
+    for (int i = at, n = rows.books.size(); i < n && rest.size() < 240; i++) if (rows.books.get(i).here() || far) rest.add(rows.books.get(i));
     if (!online(this)) for (Iterator<Book> i = first.iterator(); i.hasNext(); ) if (!i.next().here()) i.remove();
     jackets.look(first, rest);
   }
@@ -626,6 +671,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
       s.go(T.s("Try again"), "again", Kit.SECOND, () -> {
         b.shut = "";
         b.looked = 0;
+        books.save(b);
         tapped(b);
       });
       s.show();
@@ -633,6 +679,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     }
     if (b.path != null && !new File(b.path).isFile()) {
       b.path = null;
+      books.save(b);
       if (b.loan == null) {
         k.confirm(T.s("The book is not in its place"), T.s("Check that the memory card is in. If the file went to another folder, look for books again."), T.s("Look again"), this::look);
         return;
@@ -709,13 +756,13 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     s.go(b.read > 0 && !b.ended ? T.s("Continue") : T.s("Read"), "play", Kit.MAIN, () -> tapped(b));
     s.go(b.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
       b.loved = !b.loved;
-      books.save();
+      books.save(b);
       fill();
     });
     s.go(b.ended ? T.s("Mark as not read") : T.s("Mark as read~3"), "check", Kit.SECOND, () -> {
       b.ended = !b.ended;
       if (!b.ended) b.done = Math.min(b.done, 9900);
-      books.save();
+      books.save(b);
       fill();
     });
     if (!b.here() && b.loan != null && books.percent(b) < 0) s.go(T.s("Bring to the tablet, to read without internet"), "tablet", Kit.SECOND, () -> books.bring(b, (n, bad) -> {
@@ -778,42 +825,96 @@ public final class Cabinet extends Activity implements Jackets.Ear {
   }
 
   /** The ones that could be anything: he says which are books. */
+  /** A folder with files that could be books. */
+  private static final class Drawer {
+    final String place;
+    final List<Object> files = new ArrayList<>();
+    /** He wants all of it, and what comes later. */
+    boolean whole;
+
+    Drawer(String place) {
+      this.place = place;
+    }
+
+    static void put(Map<String, Drawer> all, String place, Object file) {
+      Drawer d = all.get(place);
+      if (d == null) all.put(place, d = new Drawer(place));
+      d.files.add(file);
+    }
+
+    /** The last of the folders. */
+    String name() {
+      String s = place.replaceAll("[ /]+$", "");
+      return s.substring(s.lastIndexOf('/') + 1).trim();
+    }
+  }
+
+  private static String called(Object file) {
+    return file instanceof File ? ((File) file).getName() : ((Lender.Loan) file).name;
+  }
+
   private void others() {
+    Map<String, Drawer> places = new HashMap<>();
+    for (File f : books.loose) Drawer.put(places, String.valueOf(f.getParent()), f);
+    for (Lender.Loan x : books.others) Drawer.put(places, x.place, x);
     final List<Object> l = new ArrayList<>();
-    l.addAll(books.loose);
-    l.addAll(books.others);
-    final Set<Object> on = new HashSet<>();
+    final Map<Object, Drawer> of = new IdentityHashMap<>();
+    for (Row.Spot<Drawer> d : Row.sort(places.values(), (Drawer x) -> x.place)) {
+      if (d.x.files.size() > 1) l.add(d.x);
+      for (Row.Spot<Object> f : Row.sort(d.x.files, Cabinet::called)) {
+        l.add(f.x);
+        of.put(f.x, d.x);
+      }
+    }
+    final Set<Object> on = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
     Kit.Sheet s = k.sheet(T.s("Which ones are books?")).wide(620);
     TextView[] go = new TextView[1];
-    s.say(T.s("They are in folders that do not say it. Choose the ones that you want on the shelf of books."));
+    s.say(T.s("They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books."));
     go[0] = s.stay(T.s("Choose some"), "check", Kit.MAIN, () -> {
       if (on.isEmpty()) return;
       s.close();
       List<Lender.Loan> far = new ArrayList<>();
-      for (Object o : on)
-        if (o instanceof File) books.add((File) o);
+      List<File> near = new ArrayList<>();
+      Set<String> whole = new HashSet<>();
+      for (Object o : on) {
+        if (o instanceof File) near.add((File) o);
         else far.add((Lender.Loan) o);
-      books.choose(far);
+        if (of.get(o).whole) whole.add(of.get(o).place);
+      }
+      books.choose(far, near, whole);
       fill();
       k.toast(on.size() == 1 ? T.s("1 new book on the shelf") : T.s("{0} new books on the shelf", on.size()));
     });
     s.rows(l.size(), (i, old) -> {
       final Object o = l.get(i);
-      String name = o instanceof File ? ((File) o).getName() : ((Lender.Loan) o).name, place = o instanceof File ? ((File) o).getParent() : ((Lender.Loan) o).place;
-      LinearLayout r = k.pad(k.row(), 4, 10);
+      final Drawer d = o instanceof Drawer ? (Drawer) o : null, in = of.get(o);
+      final boolean yes = d != null ? d.whole : on.contains(o);
+      LinearLayout r = k.pad(k.row(), d == null && in.files.size() > 1 ? 24 : 4, d == null ? 9 : 14, 4, d == null ? 9 : 6);
       ImageView v = new ImageView(this);
-      final boolean yes = on.contains(o);
-      v.setImageDrawable(k.glyph(yes ? "check" : o instanceof File ? "card" : "cloud", 20, yes ? Ink.LIME : Ink.DIM));
+      v.setImageDrawable(k.glyph(yes ? "check" : d != null ? "folder" : o instanceof File ? "card" : "cloud", 20, yes ? Ink.LIME : d != null ? Ink.TEXT : Ink.DIM));
       k.add(r, v, 24, 24);
       k.gap(r, 12);
       LinearLayout copy = k.col();
-      k.put(copy, k.most(k.text(name, 15, yes ? Ink.LIME : Ink.TEXT), 2));
-      k.gap(copy, 2);
-      k.put(copy, k.one(k.text(place, 12.5f, Ink.DIM)));
+      if (d != null) {
+        k.put(copy, k.most(k.strong(d.name(), 16, yes ? Ink.LIME : Ink.TEXT), 2));
+        k.gap(copy, 2);
+        k.put(copy, k.most(k.text(yes ? T.s("The whole folder, and what comes to it later") : T.s("{0} files. Touch here for the whole folder.", d.files.size()), 13, Ink.MUTED), 2));
+        k.gap(copy, 2);
+        k.put(copy, k.one(k.text(d.place, 12.5f, Ink.DIM)));
+      } else {
+        k.put(copy, k.most(k.text(called(o), 15, yes ? Ink.LIME : Ink.TEXT), 2));
+        k.gap(copy, 2);
+        k.put(copy, k.one(k.text(in.files.size() > 1 ? much(o instanceof File ? ((File) o).length() : ((Lender.Loan) o).size) : in.place, 12.5f, Ink.DIM)));
+      }
       k.add(r, copy, 0, -2, 1);
       r.setBackground(Ink.touch(k.density, 0x00101010, 8, 0));
       k.act(r, () -> {
-        if (!on.remove(o)) on.add(o);
+        if (d != null) {
+          d.whole = !d.whole;
+          if (d.whole) on.addAll(d.files);
+          else for (Object f : d.files) on.remove(f);
+        } else if (on.remove(o)) in.whole = false;
+        else on.add(o);
         go[0].setText(on.isEmpty() ? T.s("Choose some") : T.s("Put on the shelf: {0}", on.size()));
         s.again();
       });

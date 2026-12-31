@@ -16,6 +16,9 @@ final class Look {
     {0xfff9f5ea, 0xff241f19, 0xff9a9080, 0xff22568f}, {0xffffffff, 0xff141414, 0xff8e8e8e, 0xff1c5a9c}, {0xfff2e5cc, 0xff40301f, 0xffa48d6c, 0xff7a4a14},
     {0xffdde9d6, 0xff20301f, 0xff869a7d, 0xff1f6148}, {0xff34373c, 0xffd6d8da, 0xff8b9097, 0xff9cc4ef}, {0xff000000, 0xffaeb3b8, 0xff666c73, 0xff86acd6}
   };
+  /** What he paints the words with: on the light papers, and on the dark ones. */
+  static final int[][] GLOWS = {{0xffffdf6b, 0xffa9e08f, 0xffa9d5f5, 0xfff7b7cd}, {0xff66571a, 0xff33622d, 0xff215273, 0xff73304b}};
+  static final String[] GLOW = {T.s("Yellow"), T.s("Green"), T.s("Blue"), T.s("Pink")};
   static final String[] PAPER = {T.s("Paper"), T.s("White"), T.s("Sepia"), T.s("Green"), T.s("Gray"), T.s("Night")};
 
   int face, size, space, margin, paper;

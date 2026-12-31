@@ -142,7 +142,7 @@ public final class Oracle {
    * An answer that comes as a form filled in: what is in it, by its fields. searches: how many times it may look on the web before. effort:
    * how much it thinks. Not on the main thread.
    */
-  static JSONObject form(Context c, String system, String text, JSONObject form, int searches, String effort) throws Exception {
+  public static JSONObject form(Context c, String system, String text, JSONObject form, int searches, String effort) throws Exception {
     JSONArray turns = new JSONArray().put(new JSONObject().put("role", "user").put("content", text));
     String name = form.getString("name");
     boolean web = searches > 0;

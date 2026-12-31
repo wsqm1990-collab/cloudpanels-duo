@@ -25,7 +25,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private SharedPreferences p;
   Look look;
   private Folio folio;
-  private Maker maker;
+  Maker maker;
   Volume v;
   Where where;
   Marks marks;
@@ -47,6 +47,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   protected void onCreate(Bundle s) {
     super.onCreate(s);
+    setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
     Health.watch(this);
     k = new Kit(this);
     Kit.whole(this);
@@ -105,6 +106,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
         final Where w = whereabouts(x);
         final Maker made = album != null ? new Sheets(album) : new Words(app, x, w);
         if (album != null) w.flat();
+        if (made instanceof Words) ((Words) made).marks = m;
         made.edges = this;
         made.face = Pen.face(app, 0, 0);
         main.post(() -> opened(x, w, m, made));
@@ -180,6 +182,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   /** From the words to the pages as they are, or the other way around, at the same place. */
   private void swap() {
     if (now == null || !paged) return;
+    unhear();
     int page = album != null ? now.part : v instanceof Flow ? ((Flow) v).page(now.g.part, now.part, now.from) : 0;
     if (album != null && !speaks) {
       k.toast(T.s("This PDF only has photos of pages: there are no words to take out."));
@@ -212,7 +215,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       b.part = page;
       b.at = 0;
     }
-    books.save();
+    books.save(b);
     waiting();
     chrome();
     ready();
@@ -223,7 +226,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     if (!(e instanceof IOException)) android.util.Log.w("duo", "livro", e);
     if (b != null && Opening.sure(e)) {
       b.shut = String.valueOf(e.getMessage());
-      books.save();
+      books.save(b);
     }
     unwait();
     Kit.Sheet s = k.sheet(T.s("This book does not open"));
@@ -258,7 +261,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     b.shut = "";
     b.read = System.currentTimeMillis();
     b.ended = false;
-    books.save();
+    books.save(b);
     chrome();
     title();
     sized();
@@ -290,10 +293,12 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   protected void onDestroy() {
     round++;
+    unhear();
     if (maker != null) maker.hurry();
     main.removeCallbacksAndMessages(null);
     k.closeAll();
     final Volume x = v;
+    if (x != null) Seek.forget(x);
     work.execute(() -> {
       if (x != null) x.close();
     });
@@ -310,6 +315,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     super.onConfigurationChanged(c);
     k.turned();
     Kit.whole(this);
+    release();
+    if (aloud != null) aloud.build(false);
     boolean open = fitting != null;
     if (open) fit(false);
     chrome();
@@ -319,6 +326,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   public void onBackPressed() {
     if (hint != null) unhint();
+    else if (grasp != null) release();
     else if (fitting != null) fit(false);
     else if (controls) bars(false);
     else super.onBackPressed();
@@ -327,7 +335,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   public boolean onKeyDown(int key, KeyEvent e) {
     if (key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_PAGE_DOWN || key == KeyEvent.KEYCODE_PAGE_UP) {
       boolean sound = key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP;
-      if (sound && !p.getBoolean("volume", true)) return super.onKeyDown(key, e);
+      // While the book is read aloud, they are of the voice.
+      if (sound && (aloud != null || !p.getBoolean("volume", true))) return super.onKeyDown(key, e);
       if (e.getRepeatCount() % 4 == 0) turn(key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_PAGE_DOWN ? 1 : -1);
       return true;
     }
@@ -338,6 +347,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       }
     }
     if (key == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0) {
+      release();
       if (!k.open.isEmpty()) k.closeAll();
       else if (fitting != null) fit(false);
       else bars(!controls);
@@ -348,7 +358,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   public boolean onKeyUp(int key, KeyEvent e) {
     // Without the sound that Android makes for them.
-    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && p.getBoolean("volume", true)) return true;
+    if ((key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) && aloud == null && p.getBoolean("volume", true)) return true;
     return super.onKeyUp(key, e);
   }
 
@@ -356,7 +366,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
 
   /** Changes when everything that was asked for before is not wanted any more. */
   private volatile int round;
-  private volatile Leaf now;
+  volatile Leaf now;
   private Leaf next, back;
   /** Whether what is beside is known already, even if there is nothing there. */
   private boolean after, before;
@@ -433,6 +443,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   }
 
   private void arrived(Leaf l) {
+    release();
     leave(now);
     leave(next);
     leave(back);
@@ -523,6 +534,8 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       return;
     }
     if (way > 0) paced();
+    if (grasp != null && !grasp.pulled()) release();
+    if (flash != null && !(l.part == flash[0] && l.from < flash[2] && l.to > flash[1])) flash = null;
     Leaf was = now;
     if (way > 0) {
       leave(back);
@@ -549,10 +562,13 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     Leaf l = now;
     b.part = l.part;
     b.at = l.from;
-    b.done = (int) Math.min(9999, Math.round(10000 * where.before(l.part, l.from) / where.all()));
+    b.done = behind(l);
     b.read = System.currentTimeMillis();
-    books.save();
+    books.save(b);
     folio.mark(marks.in(l.part, l.from, l.to) != null);
+    if (grasp != null) grasp.moved();
+    if (aloud != null && !aloud.within(l)) aloud.go(l);
+    light();
     if (controls) told();
   }
 
@@ -592,9 +608,14 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     return new String[] {name, low, foot == NOTHING ? "" : percent(l) + "%"};
   }
 
-  private int percent(Leaf l) {
+  /** How much of the book was read at the end of this page, in ten thousand. The shelf says the same as the foot of the page. */
+  private int behind(Leaf l) {
     double at = where.before(l.part, l.to) / where.all();
-    return at > .9995 ? 100 : (int) (100 * at);
+    return at > .9995 ? 10000 : (int) (10000 * at);
+  }
+
+  private int percent(Leaf l) {
+    return behind(l) / 100;
   }
 
   private String page(Leaf l) {
@@ -682,6 +703,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
               Words w2 = new Words(app, x, where);
               w2.edges = Study.this;
               w2.face = maker.face;
+              w2.marks = marks;
               maker.hurry();
               maker = w2;
               marks.keep(books);
@@ -742,7 +764,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       return;
     }
     if (now == null) return;
-    if (on(x, y)) return;
+    if (on(x, y) || painted(x, y)) return;
     int w = folio.getWidth(), h = folio.getHeight();
     if (y > h - 40 * k.density && x < w * .5f) {
       foot();
@@ -764,7 +786,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   }
 
   /** The letter that is under a finger. Below zero: none. */
-  private int letter(float x, float y, boolean near) {
+  int letter(float x, float y, boolean near) {
     if (!(maker instanceof Words) || now.g == null) return -1;
     Words w = (Words) maker;
     for (int i = 0; i < w.columns() && now.page + i < now.g.pages; i++) {
@@ -779,7 +801,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private String penOf = "";
 
   /** For this thread: the one of the pages is of the other. */
-  private Pen ruler() {
+  Pen ruler() {
     String m = look.mark(width, height);
     if (pen == null || !penOf.equals(m)) {
       pen = new Pen(this, v, look.twin());
@@ -804,8 +826,23 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       return;
     }
     int l = letter(x, y, false);
-    Part.Picture pic = l >= 0 && now.g.part.text[l] == Part.PICTURE ? now.g.part.picture(l) : null;
-    if (pic != null) Zoom.open(this, v, pic.name, look.dark());
+    if (l < 0) return;
+    Part.Picture pic = now.g.part.text[l] == Part.PICTURE ? now.g.part.picture(l) : null;
+    if (pic != null) {
+      Zoom.open(this, v, pic.name, look.dark());
+      return;
+    }
+    Marks.Glow g = marks.glow(now.part, l);
+    int[] w = g != null ? new int[] {g.from, g.to} : Says.word(now.g.part, l);
+    if (w != null) grasp(w[0], w[1], g);
+  }
+
+  public void pull(float x, float y) {
+    if (grasp != null && grasp.glow == null) grasp.pull(x, y);
+  }
+
+  public void drop() {
+    if (grasp != null) grasp.bar();
   }
 
   public void pinch(int way) {
@@ -820,6 +857,333 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     k.toast(way > 0 ? T.s("Larger letters") : T.s("Smaller letters"));
   }
 
+  // ---- The words that he holds, and the ones that he painted ----------------------------------------------------------------------------------------
+
+  private Grasp grasp;
+
+  private void grasp(int from, int to, Marks.Glow g) {
+    release();
+    forget();
+    flash = null;
+    light();
+    folio.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+    grasp = new Grasp(this, now.part, from, to);
+    grasp.glow = g;
+    all.addView(grasp, all.indexOfChild(folio) + 1, new FrameLayout.LayoutParams(-1, -1));
+  }
+
+  void release() {
+    if (grasp == null) return;
+    grasp.unbar();
+    all.removeView(grasp);
+    grasp = null;
+  }
+
+  /** The end that he pulls is waiting at the corner: the words go on in the page beside this one. */
+  void along(int way) {
+    Leaf l = way > 0 ? next : back;
+    if (grasp != null && l != null && l.part == grasp.part) turn(way);
+  }
+
+  /** On the words that he painted, a tap shows what can be done with them; and on the sign of a note, what he wrote. */
+  private boolean painted(float x, float y) {
+    if (!(maker instanceof Words) || now.g == null) return false;
+    Words w = (Words) maker;
+    for (Marks.Glow g : marks.glows(now.part, now.from, now.to)) {
+      if (g.note.isEmpty() || g.to > now.to) continue;
+      for (int i = 0; i < w.columns() && now.page + i < now.g.pages; i++)
+        for (float[] q : now.g.boxes(now.page + i, g.to - 1, g.to, ruler()))
+          if (Math.hypot(x - q[2] - w.left(i) - 4 * k.density, y - q[1] - w.above() - 2 * k.density) < 24 * k.density) {
+            write(g);
+            return true;
+          }
+    }
+    // At the sides, the page is turned: also where he painted.
+    if (x < folio.getWidth() * .28f || x > folio.getWidth() * .68f) return false;
+    int l = letter(x, y, false);
+    Marks.Glow g = l < 0 ? null : marks.glow(now.part, l);
+    if (g == null) return false;
+    grasp(g.from, g.to, g);
+    grasp.bar();
+    return true;
+  }
+
+  /** The words in his hand, painted. Null: there are none. */
+  private Marks.Glow glow(int color) {
+    if (grasp == null || now == null || now.g == null) return null;
+    Marks.Glow g = grasp.glow != null ? grasp.glow : new Marks.Glow();
+    g.part = grasp.part;
+    g.from = grasp.from;
+    g.to = grasp.to;
+    g.words = grasp.words();
+    g.color = color;
+    g.leaf = v instanceof Flow ? ((Flow) v).page(now.g.part, now.part, g.from) : -1;
+    return g;
+  }
+
+  private void glowed(Marks.Glow g) {
+    marks.paint(g);
+    marks.settle(g.part, now.g.part);
+    marks.keep(books);
+    around();
+  }
+
+  void paint(int color) {
+    Marks.Glow g = glow(color);
+    if (g == null) return;
+    p.edit().putInt("grifo", color).apply();
+    release();
+    glowed(g);
+  }
+
+  /** The ends of words that were painted already are somewhere else now. */
+  void reshape() {
+    if (grasp == null || grasp.glow == null) return;
+    Marks.Glow g = glow(grasp.glow.color);
+    if (g != null) glowed(g);
+  }
+
+  void unpaint() {
+    if (grasp == null || grasp.glow == null) return;
+    Marks.Glow g = grasp.glow;
+    if (g.note.isEmpty()) erase(g);
+    else k.confirm(T.s("Take the highlight off?"), T.s("What you wrote about it goes too."), T.s("Take it off"), () -> erase(g));
+  }
+
+  void erase(Marks.Glow g) {
+    release();
+    marks.erase(g);
+    marks.keep(books);
+    around();
+  }
+
+  void note() {
+    Marks.Glow g = glow(grasp != null && grasp.glow != null ? grasp.glow.color : p.getInt("grifo", 0));
+    if (g == null) return;
+    release();
+    write(g);
+  }
+
+  /** What the pen wrote comes back to here. */
+  private EditText page;
+
+  /** What he has to say about these words. */
+  void write(final Marks.Glow g) {
+    Kit.Sheet s = k.sheet(T.s("Note"));
+    s.dialog.setCanceledOnTouchOutside(false); // A tap outside would lose what he wrote.
+    TextView q = k.most(k.text("\u201c" + g.words + "\u201d", 14, Ink.MUTED), 4);
+    q.setTypeface(Pen.face(this, look.face, 0));
+    k.put(s.body, q);
+    k.gap(s.body, 12);
+    EditText e = k.field(T.s("What do you want to remember?"), g.note, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 6000);
+    e.setMinLines(4);
+    e.setMaxLines(9);
+    e.setGravity(Gravity.TOP | Gravity.LEFT);
+    e.setSelection(e.length());
+    k.put(s.body, e);
+    k.gap(s.body, 6);
+    page = e;
+    final boolean[] done = {false};
+    s.stay(T.s("Save"), "check", Kit.MAIN, () -> {
+      done[0] = true;
+      g.note = e.getText().toString().trim();
+      s.close();
+      glowed(g);
+    });
+    s.stay(T.s("Write with the pen"), "edit", Kit.SECOND, () -> startActivityForResult(os.cloudpanels.notes.Quill.ask(this, -1, T.s("Note")), os.cloudpanels.notes.Quill.ASKED));
+    if (!g.note.isEmpty())
+      s.stay(T.s("Erase the note"), "trash", Kit.DANGER, () -> {
+        done[0] = true;
+        g.note = "";
+        s.close();
+        glowed(g);
+      });
+    // Closed in any other way, what he wrote is not lost.
+    s.onClose = () -> {
+      page = null;
+      String t = e.getText().toString().trim();
+      if (done[0] || t.equals(g.note) || isFinishing()) return;
+      g.note = t;
+      glowed(g);
+      k.toast(T.s("Changes saved"));
+    };
+    s.show();
+    if (g.note.isEmpty()) k.keyboard(e);
+  }
+
+  protected void onActivityResult(int what, int result, Intent i) {
+    super.onActivityResult(what, result, i);
+    if (what != os.cloudpanels.notes.Quill.ASKED || result != RESULT_OK || i == null || page == null) return;
+    String t = os.cloudpanels.notes.Quill.said(i);
+    if (t.isEmpty()) return;
+    if (page.length() > 0) page.append("\n");
+    page.append(t);
+  }
+
+  void copy() {
+    if (grasp == null) return;
+    ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(b.title, grasp.words()));
+    release();
+    k.toast(T.s("Copied"));
+  }
+
+  /** The sentence where the words in his hand are; more than one, when they go over the end of it. */
+  private String around(int from, int to) {
+    Part t = now.g.part;
+    int[] a = Says.sentence(t, from), z = Says.sentence(t, Math.max(from, to - 1));
+    return t.words(a == null ? from : a[0], z == null ? to : z[1]).replaceAll("\\s+", " ").trim();
+  }
+
+  void sense() {
+    if (grasp == null) return;
+    String w = grasp.words(), a = around(grasp.from, grasp.to), before = Says.prior(now.g.part, grasp.from);
+    release();
+    if (Gloss.of(this, w)) Gloss.open(this, w, before, a);
+    else Ask.sense(this, w, a);
+  }
+
+  void translate() {
+    if (grasp == null) return;
+    String w = grasp.words(), a = around(grasp.from, grasp.to);
+    release();
+    Ask.translate(this, w, a);
+  }
+
+  void who() {
+    if (grasp == null) return;
+    String w = grasp.words();
+    int part = grasp.part, to = now.to;
+    release();
+    Ask.who(this, w, part, to);
+  }
+
+  SharedPreferences pref() {
+    return p;
+  }
+
+  /** These words are the name of somebody or of something: they show with a capital in the middle of a sentence, or are kept so by others. */
+  boolean name(String w) {
+    Part t = now.g.part;
+    char[] what = Find.what(w);
+    int seen = 0;
+    for (int[] x = Find.next(t, what, 0); x != null && seen < 24; x = Find.next(t, what, x[1])) {
+      seen++;
+      if (!Character.isUpperCase(t.text[x[0]])) return false;
+      int a = x[0] - 1;
+      while (a >= 0 && t.text[a] == ' ') a--;
+      if (a >= 0 && (Character.isLetter(t.text[a]) || t.text[a] == ',')) return true;
+    }
+    return false;
+  }
+
+  // ---- Listening ---------------------------------------------------------------------------------------------------------------------------
+
+  private Aloud aloud;
+  /** Whether somebody sees the page. */
+  private boolean seen;
+
+  private void listen() {
+    if (aloud != null || now == null) return;
+    if (album != null) {
+      k.toast(speaks ? T.s("To listen, first tap Only the words.") : T.s("This PDF only has photos of pages: there are no words to take out."));
+      return;
+    }
+    if (kept("ouvirDito", false)) {
+      begin();
+      return;
+    }
+    Kit.Sheet s = k.sheet(T.s("Listen to the book"));
+    s.say(T.s("The tablet reads out loud with its own voice, from this page on, and the page goes along. It needs no internet, and costs nothing."));
+    s.say(T.s("Press the power button: the screen goes off and the reading goes on. To pause, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too."));
+    s.go(T.s("Listen"), "play", Kit.MAIN, () -> {
+      keep("ouvirDito", true);
+      begin();
+    });
+    s.show();
+  }
+
+  private void begin() {
+    bars(false);
+    release();
+    forget();
+    if (now != null && aloud == null) aloud = new Aloud(this);
+  }
+
+  void unhear() {
+    if (aloud == null) return;
+    Aloud a = aloud;
+    aloud = null;
+    a.close();
+    unflash();
+  }
+
+  /** Something of the voice that shows over the page. */
+  void over(View x, FrameLayout.LayoutParams lp) {
+    all.addView(x, lp);
+  }
+
+  /** The voice is at this sentence, more or less at this letter of it: the page goes along. With the screen off, only the place is kept. */
+  void hear(int part, int from, int to, int at) {
+    if (!seen) {
+      b.part = part;
+      b.at = from;
+      b.done = (int) Math.min(9999, Math.round(10000 * where.before(part, from) / where.all()));
+      b.read = System.currentTimeMillis();
+      books.heard(b);
+      return;
+    }
+    flash = new int[] {part, from, to};
+    if (now != null && now.part == part && at >= now.from && at < now.to) light();
+    else if (next != null && next.part == part && at >= next.from && at < next.to) turn(1);
+    else go(part, at);
+  }
+
+  /** The voice got to the end of the book. */
+  void heard() {
+    if (seen) over();
+  }
+
+  protected void onStart() {
+    super.onStart();
+    seen = true;
+    if (aloud != null && now != null) {
+      flash = new int[] {aloud.part, aloud.from, aloud.to};
+      if (aloud.within(now)) light();
+      else go(aloud.part, aloud.from);
+    }
+  }
+
+  protected void onStop() {
+    seen = false;
+    super.onStop();
+  }
+
+  // ---- What shows for a moment over the words: what was looked for, and what is being said -------------------------------------------------------------
+
+  /** Piece, beginning and end. Null: nothing. */
+  private int[] flash;
+
+  void flash(int part, int from, int to) {
+    flash = new int[] {part, from, to};
+    light();
+  }
+
+  void unflash() {
+    flash = null;
+    light();
+  }
+
+  private void light() {
+    List<float[]> l = null;
+    if (flash != null && now != null && now.g != null && now.part == flash[0] && maker instanceof Words) {
+      Words w = (Words) maker;
+      l = new ArrayList<>();
+      for (int i = 0; i < w.columns() && now.page + i < now.g.pages; i++)
+        for (float[] q : now.g.boxes(now.page + i, flash[1], flash[2], ruler())) l.add(new float[] {q[0] + w.left(i), q[1] + w.above(), q[2] + w.left(i), q[3] + w.above()});
+    }
+    folio.light(l, look.dark() ? 0x553f8f2a : 0x5586d11f);
+  }
+
   // ---- To somewhere else --------------------------------------------------------------------------------------------------------------------
 
   /** Where he was before a jump. */
@@ -828,6 +1192,35 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   void jump(final int part, final int at) {
     remember();
     go(part, at);
+  }
+
+  /** To the words that he painted. In a PDF whose pages show as they are, to the page where they are. */
+  void show(Marks.Glow g) {
+    if (album != null && g.leaf >= 0) jump(g.leaf, 0);
+    else show(g.part, g.from, g.to);
+  }
+
+  /** Where in the book something is, in few words. */
+  String spot(int part, int at) {
+    String c = where.name(part, at);
+    return (c.isEmpty() ? "" : c + "   ·   ") + (int) (100 * where.before(part, at) / where.all()) + "%";
+  }
+
+  void find(String what) {
+    if (v == null || now == null) return;
+    if (album != null) {
+      k.toast(speaks ? T.s("To search, first tap Only the words.") : T.s("This PDF only has photos of pages: there are no words to take out."));
+      return;
+    }
+    bars(false);
+    release();
+    Seek.open(this, what);
+  }
+
+  /** To these words, that shine when he gets there. */
+  void show(int part, int from, int to) {
+    flash = new int[] {part, from, to};
+    jump(part, from);
   }
 
   /** name: the place in the piece, as the book calls it. Null: only the letter is known. */
@@ -971,6 +1364,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     Ink.icon("letters", "M2.8 18.4 7.9 5.6l5.1 12.8M4.7 13.9h6.4M20.9 10.2v8.2M20.9 14.3a3.2 3.6 0 1 1-6.4 0a3.2 3.6 0 0 1 6.4 0Z");
     Ink.icon("contents", "M4 6.5h.01M8.4 6.5H20M4 12h.01M8.4 12H20M4 17.5h.01M8.4 17.5h8.4");
     tool(tools, "contents", T.s("Contents"), this::contents);
+    tool(tools, "search", T.s("Search"), () -> find(""));
     if (album == null) tool(tools, "letters", T.s("Letters and page"), () -> fit(true));
     if (paged) tool(tools, album == null ? "image" : "letters", album == null ? T.s("Original page") : T.s("Only the words"), this::swap);
     tool(tools, look.dark() ? "sun" : "moon", look.dark() ? T.s("Light page") : T.s("Dark page"), this::night);
@@ -1008,6 +1402,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   }
 
   void bars(boolean yes) {
+    if (yes) release();
     controls = yes;
     top.setVisibility(yes ? View.VISIBLE : View.GONE);
     bottom.setVisibility(yes ? View.VISIBLE : View.GONE);
@@ -1151,10 +1546,11 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private void more() {
     if (b == null) return;
     Kit.Sheet s = k.sheet(b.title);
-    s.go(T.s("Go to a page"), "search", Kit.MAIN, this::to);
+    s.go(T.s("Listen to the book"), "sound", Kit.MAIN, this::listen);
+    s.go(T.s("Go to a page"), "search", Kit.SECOND, this::to);
     s.go(b.loved ? T.s("Remove from favorites") : T.s("Favorite"), "heart", Kit.SECOND, () -> {
       b.loved = !b.loved;
-      books.save();
+      books.save(b);
       k.toast(b.loved ? T.s("In your favorites") : T.s("Removed from favorites"));
     });
     s.go(T.s("I finished this book"), "check", Kit.SECOND, this::finished);
@@ -1182,6 +1578,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private void over() {
     if (!k.open.isEmpty()) return;
     b.done = 10000;
+    books.save(b);
     Kit.Sheet s = k.sheet(T.s("The end"));
     s.say(T.s("You got to the last page of {0}.", b.title));
     Book next = following();
@@ -1189,6 +1586,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
       s.go(T.s("Read the next one: {0}", next.title), "play", Kit.MAIN, () -> {
         b.ended = true;
         b.done = 10000;
+        books.save(b);
         books.keep();
         startActivity(new Intent(this, Cabinet.class).putExtra("destino", "abrir").putExtra(BOOK, next.id));
         finish();
@@ -1201,6 +1599,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
   private void finished() {
     b.ended = true;
     b.done = 10000;
+    books.save(b);
     books.keep();
     k.toast(T.s("Marked as read~2"));
     finish();

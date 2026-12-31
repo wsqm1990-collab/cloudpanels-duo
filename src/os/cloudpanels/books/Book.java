@@ -2,6 +2,7 @@ package os.cloudpanels.books;
 
 import java.io.File;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.json.*;
 import os.cloudpanels.reader.ArchiveIndex;
 import os.cloudpanels.reader.Lender;
@@ -53,6 +54,29 @@ final class Book {
     return name.toLowerCase(Locale.US) + "/" + size;
   }
 
+  // What is asked of every book each time that the shelf is put in order: with thousands of them, it is worth to keep it.
+  private String folded, order, surname, writer, who, folder, twin;
+
+  /** All of that, already made. Where nobody is waiting: with thousands of books it takes seconds. */
+  Book prepare() {
+    words();
+    order();
+    writer();
+    who();
+    folder();
+    twin();
+    return this;
+  }
+
+  private void forget() {
+    folded = order = surname = writer = who = folder = twin = null;
+  }
+
+  String twin() {
+    if (twin == null) twin = twin(file, size);
+    return twin;
+  }
+
   static Book of(File f) {
     Book b = new Book("f" + hash(twin(f.getName(), f.length())));
     b.path = f.getPath();
@@ -73,19 +97,17 @@ final class Book {
     place = where;
     this.size = size;
     kind = Kind.of(name);
+    forget();
     if (looked == 1) return;
     String[] who = {""};
     title = Kind.title(name, who);
     author = who[0];
-    folded = null;
   }
 
   /** Whether its file is on the tablet, and in its place. */
   boolean here() {
     return path != null;
   }
-
-  private String folded;
 
   /** Everything that it can be looked for by. */
   String words() {
@@ -99,21 +121,56 @@ final class Book {
     series = v.series;
     number = v.number;
     looked = 1;
-    folded = null;
+    forget();
   }
 
-  private String order;
+  private static final Set<String> ARTICLES = new HashSet<>(Arrays.asList("o a os as um uma the an el la los las le les il lo gli der die das".split(" ")));
+  private static final Pattern WITH = Pattern.compile("[,&]| and | e | y "), MORE = Pattern.compile("\\s*[;&]\\s*|,\\s+(?=\\p{Lu}\\p{L}+ \\p{Lu})");
 
   /** What puts it in its place among the others by the title: without the article. */
   String order() {
-    return ArchiveIndex.norm(title).replaceFirst("^(?:o|a|os|as|um|uma|the|an|el|la|los|las|le|les|il|lo|gli|der|die|das) (?=.)", "").replaceAll("^[^\\p{L}\\p{N}]+", "");
+    if (order != null) return order;
+    String s = ArchiveIndex.norm(title);
+    int at = s.indexOf(' '), n = s.length();
+    int i = at > 0 && at < n - 1 && ARTICLES.contains(s.substring(0, at)) ? at + 1 : 0;
+    while (i < n && !Character.isLetterOrDigit(s.charAt(i))) i++;
+    return order = s.substring(i);
   }
 
   /** By the last name of who wrote it. */
   String surname() {
-    String s = ArchiveIndex.norm(author).split("[,&]| and | e | y ")[0].trim();
+    if (surname != null) return surname;
+    String s = first(WITH, ArchiveIndex.norm(author));
     int at = s.lastIndexOf(' ');
-    return at < 0 ? s : s.substring(at + 1) + " " + s;
+    return surname = at < 0 ? s : s.substring(at + 1) + " " + s;
+  }
+
+  /** By who wrote it, and then by the title. */
+  String writer() {
+    if (writer == null) writer = surname() + " " + order();
+    return writer;
+  }
+
+  /** The one that wrote it, or the first of them. */
+  String who() {
+    if (who == null) who = first(MORE, author);
+    return who;
+  }
+
+  private static String first(Pattern p, String s) {
+    String[] l = p.split(s);
+    return l.length == 0 ? "" : l[0].trim();
+  }
+
+  /** The folder where it is: only the last one of them. */
+  String folder() {
+    if (folder != null) return folder;
+    String s = place.equals("MEGA") ? "" : place.startsWith("MEGA / ") ? place.substring(7) : place;
+    int n = s.length();
+    while (n > 0 && (s.charAt(n - 1) == '/' || s.charAt(n - 1) == '\\')) n--;
+    s = s.substring(0, n);
+    int at = Math.max(s.lastIndexOf(" / "), place.startsWith("/") ? s.lastIndexOf('/') : -1);
+    return folder = at < 0 ? s : s.substring(at + (s.startsWith(" / ", at) ? 3 : 1));
   }
 
   JSONObject json() throws JSONException {

@@ -203,14 +203,14 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 240;
+  private static final int NEWS = 250;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : seen < 231 ? 231 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : seen < 231 ? 231 : seen < 240 ? 240 : NEWS).apply();
     if (seen < 190) {
       Kit.Sheet s = k.sheet(T.s("New: a controller that you make"));
       k.add(s.body, new Film(this, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
@@ -219,6 +219,18 @@ public final class Desk extends Activity {
       s.say(T.s("A drawing that you made in Draw can be a button too."));
       s.say(T.s("Open a game, and in its menu tap Controller."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.show();
+      return;
+    }
+    if (seen >= 240) {
+      Kit.Sheet s = k.sheet(T.s("New: hold a word"));
+      k.add(s.body, new Clip(k).show(Clip.WORD, T.s("A finger held on a word of a book, and what it means")), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("With a book open, hold a finger on a word. In a book in Portuguese the dictionary opens at once, without internet."));
+      s.say(T.s("Pull the ends to take in more words, and choose a color to highlight them. The same bar translates, searches and takes a note."));
+      s.say(T.s("And in More, Listen to the book: the tablet reads it aloud, even with the screen off."));
+      s.go(T.s("See the books"), "reading", Kit.MAIN, () -> toBooks(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.show();
       return;

@@ -991,6 +991,11 @@ New: a place for your books	Novo: um lugar para os seus livros
 Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	Separado dos quadrinhos: os livros do seu MEGA e do cartão de memória, em EPUB, MOBI, AZW3, PDF e TXT. No MEGA você entra uma vez só, para os dois.
 With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Com um livro aberto, toque no lado direito para avançar, no esquerdo para voltar, e no meio para mudar a letra, o fundo e a luz.
 See the books	Ver os livros
+New: hold a word	Novo: segure uma palavra
+A finger held on a word of a book, and what it means	Um dedo segura uma palavra de um livro, e o significado aparece
+With a book open, hold a finger on a word. In a book in Portuguese the dictionary opens at once, without internet.	Com um livro aberto, segure o dedo numa palavra e toque em Significado. Num livro em português, o dicionário abre na hora, sem internet.
+Pull the ends to take in more words, and choose a color to highlight them. The same bar translates, searches and takes a note.	Puxe as pontas para pegar mais palavras, e escolha uma cor para grifar. A mesma barra traduz, procura no livro e guarda uma anotação.
+And in More, Listen to the book: the tablet reads it aloud, even with the screen off.	E em Mais, Ouvir o livro: o tablet lê em voz alta, até com a tela apagada.
 
 # cloude/Films
 December	dezembro
@@ -998,6 +1003,8 @@ Comics~2	HQs
 Photos	Fotos
 Work	Trabalho
 Hello!	Olá!
+dawn	aurora
+The light that comes before the sun.	A luz que vem antes do sol.
 
 # cloude/Hand
 The pen, with the hand beside it	A caneta, com a mão ao lado
@@ -2529,7 +2536,6 @@ Nothing new on the tablet or on the card	Nada de novo no tablet nem no cartão
 1. On the phone, open the files, choose the book and tap Share, Bluetooth.\n2. Choose the tablet, and accept the file here.\n3. Come back to this screen and tap the button below.	1. No celular, abra os arquivos, escolha o livro e toque em Compartilhar, Bluetooth.\n2. Escolha o tablet, e aceite o arquivo aqui.\n3. Volte a esta tela e toque no botão abaixo.
 I sent it: look for books	Já enviei: procurar livros
 Which ones are books?	Quais são livros?
-They are in folders that do not say it. Choose the ones that you want on the shelf of books.	Eles estão em pastas que não dizem isso. Escolha os que você quer na estante de livros.
 Choose some	Escolha alguns
 Put on the shelf: {0}	Pôr na estante: {0}
 Your books in MEGA	Seus livros no MEGA
@@ -2566,6 +2572,9 @@ Tap a cover to read. The ones with a little cloud come from MEGA first, and then
 Hold a cover to see more of the book. With a book open, tap the middle of the page to change the letters, the background and the light.	Segure uma capa para ver mais do livro. Com um livro aberto, toque no meio da página para mudar a letra, o fundo e a luz.
 The faces are free, made by many people who gave them to everybody. Here only the letters of our languages came, with names of their own.	As letras são livres, feitas por muita gente que as deu a todos. Para cá vieram só as dos nossos idiomas, com nomes próprios.
 Where each word can be split at the end of a line comes from hyph-utf8, kept by the volunteers of TeX.	Onde cada palavra pode ser dividida no fim da linha vem do hyph-utf8, mantido pelos voluntários do TeX.
+They are in folders that do not say it. Choose the whole folder, or only the ones that you want on the shelf of books.	Estão em pastas que não dizem que são de livros. Escolha a pasta inteira, ou só os que você quer na estante de livros.
+The whole folder, and what comes to it later	A pasta inteira, e o que chegar nela depois
+{0} files. Touch here for the whole folder.	{0} arquivos. Toque aqui para a pasta inteira.
 
 # books/Fitting
 Letters	Letras
@@ -2595,6 +2604,7 @@ The volume buttons turn the page too.	Os botões de volume também viram a pági
 In the middle: letters, page, contents and light.	No meio: letras, página, sumário e luz.
 Go on~2	Avançar
 Hold a picture to see it up close.	Segure uma figura para vê-la de perto.
+Hold a word to know what it means, or to highlight it.	Segure uma palavra para ver o significado, ou para grifar.
 
 # books/Index
 Contents	Sumário
@@ -2604,11 +2614,21 @@ This book does not say which chapters it has.	Este livro não diz quais capítul
 No page marked yet. With the book open, tap the top right corner of a page to mark it.	Nenhuma página marcada ainda. Com o livro aberto, toque no canto de cima, à direita, para marcar a página.
 A page with a picture	Uma página com figura
 Take the mark off	Tirar a marca
+Highlights~2	Grifos
+Nothing highlighted yet. Hold a finger on a word, pull the ends to take more of them, and choose a color. There you can also write a note.	Nada grifado ainda. Segure o dedo numa palavra, puxe as pontas para pegar mais, e escolha uma cor. Ali também dá para escrever uma anotação.
+Save them in a file	Salvar num arquivo
+Take the highlight off?	Tirar o grifo?
+The words stay in the book: only the color goes.	As palavras continuam no livro: só a cor sai.
+What you wrote about it goes too.	O que você escreveu sobre ele sai junto.
+Saved in Download, in the CLOUDE OS folder	Salvo em Download, na pasta CLOUDE OS
+It was not possible to save the file.	Não foi possível salvar o arquivo.
 
 # books/Look
 Sturdy	Firme
 Dyslexia	Dislexia
 Gray	Cinza
+Yellow	Amarelo
+Pink	Rosa
 
 # books/Opening
 This book is too large for the memory of the tablet.	Este livro é grande demais para a memória do tablet.
@@ -2661,9 +2681,68 @@ The end	Fim
 You got to the last page of {0}.	Você chegou à última página de {0}.
 Read the next one: {0}	Ler o próximo: {0}
 Finish, and back to the books	Terminar, e voltar aos livros
+What do you want to remember?	O que você quer lembrar?
+Erase the note	Apagar a anotação
+To listen, first tap Only the words.	Para ouvir, toque antes em Só as palavras.
+Listen to the book	Ouvir o livro
+The tablet reads out loud with its own voice, from this page on, and the page goes along. It needs no internet, and costs nothing.	O tablet lê em voz alta, com a voz dele, a partir desta página, e a página vai junto. Não precisa de internet, e não custa nada.
+Press the power button: the screen goes off and the reading goes on. To pause, light the screen: the buttons are on the lock screen and in the notification. The button of the headphones works too.	Aperte o botão de ligar: a tela apaga e a leitura continua. Para pausar, acenda a tela: os botões ficam na tela de bloqueio e na notificação. O botão do fone também funciona.
+To search, first tap Only the words.	Para procurar, toque antes em Só as palavras.
 
 # books/Zoom
 Picture of the book	Figura do livro
+
+# books/Aloud
+Android has no voice on this tablet. See Android voices.	O Android deste tablet não tem voz. Veja em Vozes do Android.
+The voice of Android stopped answering. Tap to try again.	A voz do Android parou de responder. Toque para tentar de novo.
+Android has no voice in {0}. See Android voices.	O Android não tem voz em {0}. Veja em Vozes do Android.
+Listening options	Opções de ouvir
+Stop listening	Parar de ouvir
+One sentence back	Uma frase para trás
+One sentence on	Uma frase para a frente
+Stop by itself	Parar sozinho
+With the power button, the screen goes off and the reading goes on.	Com o botão de ligar, a tela apaga e a leitura continua.
+Tap to go on from the sentence where it stopped.	Toque para continuar da frase em que parou.
+At the end of the chapter	No fim do capítulo
+In {0} min	Em {0} min
+
+# books/Ask
+Ask the assistant	Perguntar ao assistente
+It tells what a word means in that sentence, translates what you choose, and says who somebody is by what you already read, without giving away what comes next.	Ele diz o que uma palavra significa naquela frase, traduz o que você escolher, e conta quem é alguém pelo que você já leu, sem entregar o que vem depois.
+Only the sentence and the name of the book go to the AI; for Who is this?, the parts that you already read where the name is. It uses the credit of your AI key: less than a cent for a word, a cent or two for a character. What was already asked stays on the tablet.	Vão para a IA só a frase e o nome do livro; no Quem é?, os trechos que você já leu em que o nome aparece. Usa o crédito da sua chave da IA: menos de um centavo de dólar por palavra, um ou dois por personagem. O que já foi perguntado fica no tablet.
+Asking the assistant…	Perguntando ao assistente…
+It can also mean:	Também pode ser:
+In its place: {0}	No lugar dela: {0}
+Translation	Tradução
+Into	Para
+Looking for where the name showed…	Procurando onde o nome apareceu…
+The name does not show before this page.	O nome não aparece antes desta página.
+Where it showed until here: once	Onde apareceu até aqui: uma vez
+Where it showed until here: {0} times. The first one, and then the last ones.	Onde apareceu até aqui: {0} vezes. A primeira, e depois as últimas.
+Only by what you already read.	Só pelo que você já leu.
+
+# books/Grasp
+Highlight in {0}	Grifar de {0}
+Write a note	Escrever uma anotação
+Search in the book	Procurar no livro
+Take the highlight off	Tirar o grifo
+Meaning	Significado
+
+# books/Seek
+A word, a name or a few words	Uma palavra, um nome ou algumas palavras
+Accents and capitals make no difference.	Acentos e maiúsculas não fazem diferença.
+Searching… {0}%	Procurando… {0}%
+These words are nowhere in the book.	Essas palavras não estão no livro.
+The first {0} places. With more words, there are fewer.	Os primeiros {0} lugares. Com mais palavras, aparecem menos.
+1 place	1 lugar
+{0} places	{0} lugares
+
+# books/Gloss
+What it means in this sentence	O que quer dizer nesta frase
+The dictionary did not open.	O dicionário não abriu.
+This word is not in the dictionary that comes with the app.	Esta palavra não está no dicionário que vem com o app.
+Dicionário Aberto, by Cândido de Figueiredo, from 1913, in the spelling of today.	Dicionário Aberto, de Cândido de Figueiredo, de 1913, na grafia de hoje.
+Origin:	Origem:
 
 # play
 See why a game closed by itself	Ver por que um jogo fechou sozinho
