@@ -976,18 +976,30 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     k.put(s.body, e);
     k.gap(s.body, 6);
     page = e;
+    final boolean[] done = {false};
     s.stay(T.s("Save"), "check", Kit.MAIN, () -> {
+      done[0] = true;
       g.note = e.getText().toString().trim();
       s.close();
       glowed(g);
     });
     s.stay(T.s("Write with the pen"), "edit", Kit.SECOND, () -> startActivityForResult(os.cloudpanels.notes.Quill.ask(this, -1, T.s("Note")), os.cloudpanels.notes.Quill.ASKED));
     if (!g.note.isEmpty())
-      s.go(T.s("Erase the note"), "trash", Kit.DANGER, () -> {
+      s.stay(T.s("Erase the note"), "trash", Kit.DANGER, () -> {
+        done[0] = true;
         g.note = "";
+        s.close();
         glowed(g);
       });
-    s.onClose = () -> page = null;
+    // Closed in any other way, what he wrote is not lost.
+    s.onClose = () -> {
+      page = null;
+      String t = e.getText().toString().trim();
+      if (done[0] || t.equals(g.note) || isFinishing()) return;
+      g.note = t;
+      glowed(g);
+      k.toast(T.s("Changes saved"));
+    };
     s.show();
     if (g.note.isEmpty()) k.keyboard(e);
   }

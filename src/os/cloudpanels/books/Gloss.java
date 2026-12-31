@@ -46,7 +46,7 @@ final class Gloss {
   /** Whether it is one word, of a book in Portuguese. */
   static boolean of(Study s, String word) {
     String w = Lexicon.trim(word);
-    return !w.isEmpty() && w.length() < 60 && w.indexOf(' ') < 0 && w.indexOf('\n') < 0 && Character.isLetter(w.charAt(0)) && s.v.language.startsWith("p");
+    return !w.isEmpty() && w.length() < 60 && w.indexOf(' ') < 0 && w.indexOf('\n') < 0 && Character.isLetter(w.charAt(0)) && (s.v.language.startsWith("pt") || s.v.language.startsWith("por"));
   }
 
   /** before: the word right before it. */
