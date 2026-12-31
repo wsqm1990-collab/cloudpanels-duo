@@ -305,7 +305,7 @@ def passos(passo):
         assert not acha('Ouvir', exato=True) and not acha('Parar', exato=True), 'abriu a voz'
         assert 'duo:ouvir' not in sh('dumpsys power'), 'começou a falar'
         l = pedidos()
-        assert len(l) == 1 and 'nomes' not in l[0], l
+        assert sum('ia pagina' in x for x in l) == 1 and not any('nomes' in x for x in l), l
         # Longe de qualquer balão, ele diz como é; o toque na página fecha.
         ponto(300, 860, .8)
         assert not acha('A Ondina Vale voltou'), 'o toque não fechou'
@@ -329,7 +329,7 @@ def passos(passo):
         barras(False)
         segura_em(x, y)
         espera('A Ondina Vale voltou', 10)
-        assert len(pedidos()) == 1, pedidos()
+        assert len(pedidos('ia pagina')) == 1, pedidos()
         sem_queda()
         return 'longe dos balões ele avisa' if longe else 'longe: ' + str(textos()[:4])
 

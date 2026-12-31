@@ -276,7 +276,7 @@ final class Who {
       }
       if (all.isEmpty()) {
         // Below the translation there is nothing to say of it.
-        if (into(a.p)) strip.removeView(state);
+        if (into(a.p)) strip.removeViews(strip.getChildCount() - 2, 2);
         else state.setText(T.s("No names in this balloon."));
         return;
       }

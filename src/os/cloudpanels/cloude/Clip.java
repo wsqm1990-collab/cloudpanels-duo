@@ -8,6 +8,8 @@ import android.view.View;
 public final class Clip extends View {
   /** A finger held on a balloon of a comic. */
   public static final int HOLD = 11;
+  /** A book whose page turns, and whose letters grow. */
+  public static final int BOOK = 12;
   private static final int LOOP = 3400;
   private final Kit k;
   private final Films films;

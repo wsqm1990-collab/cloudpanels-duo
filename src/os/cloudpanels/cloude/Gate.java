@@ -108,7 +108,7 @@ public final class Gate implements Application.ActivityLifecycleCallbacks {
   }
 
   /** A window of its own opened over this screen, or closed: with the tablet shut, it waits out of sight. */
-  static void sheet(Activity a, Dialog d, boolean open) {
+  public static void sheet(Activity a, Dialog d, boolean open) {
     if (one == null) return;
     List<Dialog> l = one.sheets.get(a);
     if (l == null) one.sheets.put(a, l = new ArrayList<>());
