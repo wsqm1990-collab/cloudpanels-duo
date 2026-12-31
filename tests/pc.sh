@@ -9,6 +9,12 @@ python3 ci/lingua.py
 # O motor de desenho, com a memória vigiada.
 mkdir "$T/motor"; gcc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -w native/{core,brush,tools,png,film}.c tests/motor/motor.c -o "$T/motor/motor" -lm -lz -lpthread
 "$T/motor/motor" "$T/motor" assets/pinceis.txt
+# Os balões que chegam mais perto na leitura por quadro.
+mkdir "$T/perto"; javac -encoding UTF-8 -nowarn -d "$T/perto" src/os/cloudpanels/reader/Closer.java tests/PertoCheck.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/perto" os.cloudpanels.reader.PertoCheck sozinho
+# Quem é quem num balão, o que se tira da enciclopédia, e o mapa de um volume grande: casos com a resposta certa.
+mkdir "$T/quem"; javac -encoding UTF-8 -nowarn -d "$T/quem" $(find tests/shim/org -name '*.java') tests/shim/os/cloudpanels/cloude/T.java src/os/cloudpanels/reader/{Folk,Wiki,Match,Stories,Tome}.java tests/quem/Quem.java
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/quem" os.cloudpanels.reader.Quem tests/quem/casos.jsonl
 # Quem está na folha: a caneta, os dedos ou a mão, com milhares de toques sorteados.
 mkdir "$T/toque"; javac -encoding UTF-8 -nowarn -d "$T/toque" tests/toque/android/view/MotionEvent.java src/os/cloudpanels/cloude/Hand.java tests/shim/os/cloudpanels/cloude/T.java tests/toque/Toque.java
 java -Dstdout.encoding=UTF-8 -Dfile.encoding=UTF-8 -cp "$T/toque" Toque 400
@@ -43,7 +49,7 @@ if [ -n "${MOTORES:-}" ]; then gcc -std=gnu11 -O2 -o "$T/pc" tests/jogos/pc.c pl
 # A tesoura que recorta os desenhos dele para os botões.
 javac -encoding UTF-8 -nowarn -d "$T/figurinha" src/os/cloudpanels/play/Scissors.java tests/figurinha/Figurinha.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$T/figurinha" Figurinha
-javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Box,Blocks,Crate,Older,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
+javac -encoding UTF-8 -nowarn -d "$T" -cp "$LIB" $(find tests/shim tests/pack/shim -name '*.java') tests/RarCheck.java tests/sync/Tab3.java $R/{ArchiveIndex,Names,Unrar,Rar,Cloud,Account,Peel,Hashcash,Meter,Sync,Depot,Trouble}.java $G/{Machine,Box,Blocks,Crate,Older,Sack,Going,Peek,Hint,Zips,Finder,Carrier,Covers,Game}.java
 java -cp "$T:$LIB" os.cloudpanels.reader.RarCheck tests/rar
 # Os jogos guardados em .7z, .rar e .zip, no cartão e no MEGA, com a biblioteca de verdade.
 bash tests/pack/pc.sh "$T/pack"

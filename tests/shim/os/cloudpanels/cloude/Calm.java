@@ -11,4 +11,8 @@ public final class Calm {
   }
 
   public static void moving() {}
+
+  public static boolean still() {
+    return true;
+  }
 }

@@ -123,6 +123,17 @@ final class Muse {
     prefs().edit().putString("conversa", all.toString()).apply();
   }
 
+  /** Something he asked elsewhere, and what was answered: the talk goes on from there. */
+  void said(String question, String answer) {
+    Said q = new Said(), r = new Said();
+    q.mine = true;
+    q.text = question;
+    r.text = answer;
+    talk.add(q);
+    talk.add(r);
+    save();
+  }
+
   void leave() {
     if (field != null) draft = field.getText().toString();
   }

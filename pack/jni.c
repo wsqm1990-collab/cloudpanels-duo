@@ -142,11 +142,12 @@ typedef struct {
   jlong all;
 } carried;
 
-static const char *where(void *of, int i, int *enough) {
+static const char *where(void *of, int i, int64_t size, int *enough) {
   carried *c = of;
   JNIEnv *e = c->e;
   jstring s;
   const char *p;
+  (void)size;
   if (i >= c->n || c->left == 0) {
     *enough = 1;
     return NULL;
@@ -174,6 +175,57 @@ static void listens(JNIEnv *e, carried *c, jobject going, jlong all) {
   c->going = going;
   c->all = all;
   if (going) c->out = (*e)->GetMethodID(e, (*e)->GetObjectClass(e, going), "out", "(JJ)Z");
+}
+
+/* ---- One after the other: Java says where each one goes when its turn comes ---------------------------------------------- */
+
+typedef struct {
+  JNIEnv *e;
+  jobject to;
+  jmethodID where, out;
+  char path[1024];
+} followed;
+
+static const char *follow(void *of, int i, int64_t size, int *enough) {
+  followed *f = of;
+  JNIEnv *e = f->e;
+  jstring s;
+  const char *p;
+  f->path[0] = 0;
+  *enough = 1;
+  if ((*e)->ExceptionCheck(e)) return NULL;
+  s = (*e)->CallObjectMethod(e, f->to, f->where, (jint)i, (jlong)size);
+  if ((*e)->ExceptionCheck(e)) return NULL;
+  *enough = 0;
+  if (!s) return NULL;
+  p = (*e)->GetStringUTFChars(e, s, NULL);
+  if (p && strlen(p) < sizeof f->path) strcpy(f->path, p);
+  if (p) (*e)->ReleaseStringUTFChars(e, s, p);
+  (*e)->DeleteLocalRef(e, s);
+  /* No name at all: that was enough. */
+  if (!f->path[0]) *enough = 1;
+  return f->path[0] ? f->path : NULL;
+}
+
+static int follows(void *of, int64_t done) {
+  followed *f = of;
+  JNIEnv *e = f->e;
+  return !(*e)->ExceptionCheck(e) && (*e)->CallBooleanMethod(e, f->to, f->out, (jlong)done) && !(*e)->ExceptionCheck(e);
+}
+
+F(jint, each)(JNIEnv *e, jclass k, jobjectArray paths, jobject blocks, jobject to) {
+  place p;
+  followed f = {e, to, NULL, NULL, {0}};
+  pack_source *s = from(e, &p, paths, blocks);
+  jint why = PACK_FAR;
+  if (s) {
+    jclass t = (*e)->GetObjectClass(e, to);
+    f.where = (*e)->GetMethodID(e, t, "where", "(IJ)Ljava/lang/String;");
+    f.out = f.where ? (*e)->GetMethodID(e, t, "out", "(J)Z") : NULL;
+  }
+  if (f.out) why = pack_out(s, follow, follows, &f);
+  pack_close(p.files);
+  return why;
 }
 
 F(jint, out)(JNIEnv *e, jclass k, jobjectArray paths, jobjectArray to, jobject going, jlong all) {

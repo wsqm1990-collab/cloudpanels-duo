@@ -30,6 +30,7 @@ final class Book {
   private ArchiveIndex zip;
   private Rar rar;
   private Pdf pdf;
+  private volatile Bale bale;
   private boolean single, listed;
   private volatile boolean away;
   private Stash stash;
@@ -38,8 +39,10 @@ final class Book {
     void progress(int percent);
   }
 
-  /** For what must come down whole before the first page: a PDF. */
+  /** For what must come down whole before the first page: a PDF, or one of the old CBR packed as one. */
   volatile Monitor monitor;
+  /** It is coming down whole now. */
+  volatile boolean fetching;
 
   Book(File f, Cloud cloud, boolean demo) {
     this(f, cloud, demo, demo ? "lumen" : hash(f != null && cloud == null ? "file:" + f.getPath() : "mega:" + cloud.node));
@@ -67,6 +70,16 @@ final class Book {
     title = plain(n);
     folder = demo ? "CloudPanels" : f != null ? f.getParent() : cloud.dir;
     this.id = id;
+  }
+
+  /** Nobody is reading it: what it needs whole on the tablet has a place apart, and what is being read stays where it is. */
+  private boolean aside;
+
+  /** The same comic, to be looked through where nobody sees. */
+  Book aside() {
+    Book b = own();
+    b.aside = true;
+    return b;
   }
 
   /** The same comic, to be opened apart from this one. */
@@ -158,6 +171,23 @@ final class Book {
     return away;
   }
 
+  /** Whether page i can be had now, without waiting for the network, nor for the ones packed before it. */
+  boolean here(int i) {
+    Bale b = bale;
+    return b != null ? b.has(i) : !away;
+  }
+
+  /** Its pages were packed as one, and are coming out of it one after the other. */
+  boolean packed() {
+    return bale != null;
+  }
+
+  /** What was packed as one begins to come out. news: each time that there is one more page, from any thread. */
+  void unpack(Runnable news) {
+    Bale b = bale;
+    if (b != null) b.go(news);
+  }
+
   boolean isPdf() {
     return ext.equals("pdf") || pdf != null;
   }
@@ -183,6 +213,8 @@ final class Book {
       single = true;
       return;
     }
+    // One that was packed as a whole, and all of it is here from another day.
+    if (!ext.equals("pdf") && (bale = Bale.whole(c, id, f, remote, aside)) != null) return;
     IOException first = null;
     if (ArchiveIndex.zipped("." + ext))
       try {
@@ -194,12 +226,20 @@ final class Book {
       }
     if (away && stash != null && ext.matches("cbr|rar") && (rar = stash.index(id, s)) != null) {
       listed = true;
-      return;
+      if (!rar.chained()) return;
     }
     byte[] b = s.part(0, (int) Math.min(512, s.size()));
-    if (Rar.is(b)) (rar = new Rar(s, b)).titled(title);
+    if (Rar.is(b)) {
+      if (rar == null) (rar = new Rar(s, b)).titled(title);
+      if (!rar.chained()) return;
+      // The old kind of it only opens from a file on the tablet.
+      boolean old = rar.old();
+      rar = null;
+      listed = false;
+      bale = Bale.of(c, id, f == null && old ? fetch(c) : f, remote, aside);
+    }
     else if (starts(b, "%PDF") || ext.equals("pdf")) pdf = new Pdf(c, f != null ? f : fetch(c));
-    else if (starts(b, "7z\u00bc\u00af\u0027\u001c")) throw new IOException("7z");
+    else if (starts(b, "7z\u00bc\u00af\u0027\u001c")) bale = Bale.of(c, id, f, remote, aside);
     else if (ext.matches("tar|cbt") || b.length > 262 && new String(b, 257, 5, "US-ASCII").equals("ustar"))
       zip = new ArchiveIndex(s, true);
     else if (first != null) throw first;
@@ -215,18 +255,18 @@ final class Book {
     return true;
   }
 
-  /** A PDF can only be opened whole. The last one stays here, so opening it again is immediate. */
+  /** A PDF can only be opened whole, and so can some CBR. The last one stays here, so opening it again is immediate. */
   private File fetch(Context c) throws Exception {
     final long length = remote.size();
-    String name = "duo-pdf-" + id + ".pdf";
+    final String read = "duo-pdf-", kind = aside ? "duo-volume-" : read, name = kind + id + ".pdf";
     List<File> places = new ArrayList<>();
     places.add(c.getCacheDir());
     for (File d : c.getExternalCacheDirs()) if (d != null) places.add(d);
+    if (aside) for (File d : places) if (new File(d, read + id + ".pdf").length() == length) return new File(d, read + id + ".pdf");
     for (File d : places) {
       File f = new File(d, name);
       if (f.length() == length) return f;
-      File[] others = d.listFiles((x, n) -> n.startsWith("duo-pdf-"));
-      if (others != null) for (File o : others) o.delete();
+      others(d, kind);
     }
     File room = null;
     for (int i = places.size() - 1; i >= 0; i--)
@@ -234,6 +274,7 @@ final class Book {
     if (room == null) throw new IOException("space");
     File f = new File(room, name), part = new File(room, name + ".part");
     final long[] done = {0};
+    fetching = true;
     try {
       try (FileOutputStream out = new FileOutputStream(part)) {
         remote.copy(
@@ -249,12 +290,27 @@ final class Book {
       ArchiveIndex.check(done[0] == length && part.renameTo(f));
       return f;
     } finally {
+      fetching = false;
       part.delete();
     }
   }
 
+  private static void others(File d, String kind) {
+    File[] all = d.listFiles((x, n) -> n.startsWith(kind));
+    if (all != null) for (File o : all) o.delete();
+  }
+
+  /** What was brought whole only to be looked through goes away. */
+  static void over(Context c) {
+    others(c.getCacheDir(), "duo-volume-");
+    for (File d : c.getExternalCacheDirs()) if (d != null) others(d, "duo-volume-");
+    Bale.over(c);
+  }
+
   synchronized void release() {
     if (pdf != null) pdf.close();
+    if (bale != null) bale.close();
+    bale = null;
     source = null;
     zip = null;
     rar = null;
@@ -267,15 +323,21 @@ final class Book {
 
   void ready() {
     if (remote != null) remote.ready();
+    Bale b = bale;
+    if (b != null) b.ready();
   }
 
   /** Whatever is coming down is not wanted any more. */
   void drop() {
     if (remote != null) remote.drop();
+    Bale b = bale;
+    if (b != null) b.drop();
   }
 
   /** 0 to 100 of the page coming down now, or -1. */
   int percent() {
+    Bale b = bale;
+    if (b != null) return b.percent();
     return remote == null || !away || remote.goal < 100000 ? -1 : (int) (remote.got * 100L / remote.goal);
   }
 
@@ -283,7 +345,7 @@ final class Book {
 
   /** Pages found so far. */
   synchronized int count() {
-    return single ? 1 : zip != null ? zip.count() : rar != null ? rar.count() : pdf != null ? pdf.pages : 0;
+    return single ? 1 : zip != null ? zip.count() : rar != null ? rar.count() : bale != null ? bale.count() : pdf != null ? pdf.pages : 0;
   }
 
   /** The number of pages, or about how many while they are still being found. */
@@ -331,21 +393,42 @@ final class Book {
     return rar != null && i >= 0 && i < rar.count() ? rar.name(i) : "";
   }
 
+  /** Where page i is inside of the comic, whatever kind of file it is; the folders may be its chapters. */
+  synchronized String path(int i) {
+    String s = zip != null ? zip.name(i) : rar != null ? rar.name(i) : bale != null ? bale.name(i) : "";
+    return s.replace('\\', '/');
+  }
+
+  /** What a catalogue program wrote about it, inside of the file. Empty: nothing. */
+  synchronized String about() {
+    try {
+      return zip == null ? "" : zip.about();
+    } catch (Exception damaged) {
+      return "";
+    }
+  }
+
   synchronized int find(String name) {
     return rar == null ? -1 : rar.find(name);
   }
 
   /** How the file is made, for the diagnosis screen. */
   synchronized String kind() {
-    return rar != null ? rar.kind() : pdf != null ? "PDF" : single ? T.s("Image") : ext.matches("tar|cbt") ? "TAR" : "ZIP";
+    return rar != null ? rar.kind() : bale != null ? "7Z" : pdf != null ? "PDF" : single ? T.s("Image") : ext.matches("tar|cbt") ? "TAR" : "ZIP";
   }
 
   synchronized byte[] bytes(int i) throws Exception {
     ArchiveIndex.check(i >= 0 && i < count());
     if (zip != null) return zip.bytes(i);
     if (rar != null) return rar.bytes(i);
+    if (bale != null) return bale.bytes(i);
     ArchiveIndex.check(source.size() <= ArchiveIndex.MAX);
     return source.part(0, (int) source.size());
+  }
+
+  /** Page i for its cover: nothing that takes long begins because of it. */
+  synchronized byte[] glance(int i) throws Exception {
+    return bale != null ? bale.alone(i) : bytes(i);
   }
 
   synchronized Bitmap draw(int i, int limit) throws Exception {
@@ -357,7 +440,7 @@ final class Book {
   synchronized Bitmap image(Context c, Stash stash, int i, int limit) throws Exception {
     open(c, stash);
     ArchiveIndex.check(reach(i));
-    return pdf != null ? draw(i, limit) : decode(bytes(i), limit, false, null);
+    return pdf != null ? draw(i, limit) : decode(glance(i), limit, false, null);
   }
 
   /**

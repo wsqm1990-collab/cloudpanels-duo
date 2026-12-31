@@ -516,7 +516,8 @@ public final class Home extends Activity implements Light.Own {
       PACES = {T.s("Fast"), T.s("Normal"), T.s("Slow")},
       FIRM = {T.s("Very light"), T.s("Light"), T.s("Balanced"), T.s("Firm"), T.s("Very firm")},
       TALKS = {T.s("Off~2"), T.s("On tap"), T.s("Automatic~2")},
-      SLOW = {T.s("Slow~2"), T.s("Normal"), T.s("Fast~2")};
+      SLOW = {T.s("Slow~2"), T.s("Normal"), T.s("Fast~2")},
+      NEAR = {T.s("Off~2"), T.s("Normal"), T.s("Large"), T.s("Extra large")};
 
   /** One of a few, in a line of its own. */
   private void one(LinearLayout c, String icon, String name, String about, String[] of, int now, Kit.Pick pick) {
@@ -545,9 +546,44 @@ public final class Home extends Activity implements Light.Own {
 
   /** How balloons are read. */
   void balloonOptions(LinearLayout c) {
+    LinearLayout in = k.col();
+    k.put(c, in);
+    balloons(in);
+  }
+
+  private void balloons(LinearLayout c) {
+    c.removeAllViews();
     k.setting(c, "zoomin", T.s("Enlarge on tap"), T.s("Tap a balloon and it comes closer."), k.flip(T.s("Enlarge balloons"), p.getBoolean("baloes", true), yes -> set("baloes", yes)));
-    one(c, "speak", T.s("Balloon by balloon"), T.s("Going forward shows the next balloon, enlarged, before turning the page. On Automatic, it follows your pace."), TALKS, bound(p.getInt("falas", 0), 0, 2), n -> put("falas", n));
+    one(c, "speak", T.s("Balloon by balloon"), T.s("Going forward shows the next balloon, enlarged, before turning the page. On Automatic, it follows your pace."), TALKS, bound(p.getInt("falas", 0), 0, 2), n -> {
+      boolean other = n > 0 && p.getInt("perto", 0) > 0;
+      if (other) p.edit().putInt("perto", 0).apply();
+      put("falas", n);
+      if (!other) return;
+      balloons(c);
+      k.toast(T.s("The readable balloons were turned off: only one of the two at a time."));
+    });
     one(c, "clock", T.s("Automatic pace"), null, SLOW, bound(p.getInt("falasRitmo", 1), 0, 2), n -> put("falasRitmo", n));
+    one(c, "panels", T.s("Readable balloons"), T.s("Reading by panel. When the letters would be small on this screen, the panel shows whole first; then its balloons come closer by themselves, in reading order. Nothing is skipped."), NEAR, bound(p.getInt("perto", 0), 0, 3), n -> near(c, n));
+    k.setting(c, "search", T.s("Who is this?"), T.s("Hold a finger on a balloon to see who the names in it are. The assistant tells it without giving away what happens in the comic."), k.flip(T.s("Who is this?"), Who.on(p), yes -> {
+      p.edit().putBoolean("quem", yes).apply();
+      if (yes) Who.welcome(this);
+    }));
+  }
+
+  /** They only come closer reading by panel, and not when it already goes balloon by balloon. */
+  private void near(LinearLayout c, int n) {
+    boolean by = reader != null ? reader.guided : p.getBoolean("guided", false), other = p.getInt("falas", 0) != 0;
+    p.edit().putInt("perto", n).apply();
+    if (n > 0 && other) p.edit().putInt("falas", 0).apply();
+    if (n > 0 && !by) {
+      if (reader != null && reader.ready) reader.panels(true);
+      else p.edit().putBoolean("guided", true).apply();
+      k.toast(T.s("Reading by panel was turned on too: it is there that the balloons come closer."));
+    } else {
+      if (reader != null) reader.changed();
+      if (n > 0 && other) k.toast(T.s("Balloon by balloon was turned off: only one of the two at a time."));
+    }
+    balloons(c);
   }
 
   void readingOptions(LinearLayout c) {
@@ -598,6 +634,39 @@ public final class Home extends Activity implements Light.Own {
     Meter.end(Meter.HOME);
     reader.open(resuming);
     together.reading(reader);
+  }
+
+  /** Not on the main thread. The collection he reads it through, and what comes before it there: for who is asked about a name in it. */
+  void through(Book b, Folk.Place to) {
+    Library.Stock stock = lib.stock();
+    String order = shelves.access.getString("ultimaOrdem", ""), own = p.getString(b.key("collection"), "");
+    List<String> names = new ArrayList<>();
+    int at = -1;
+    if (!order.isEmpty())
+      for (Orders.Order o : Orders.all(this)) {
+        if (at >= 0 || !o.name.equals(order)) continue;
+        names.clear();
+        for (Orders.Part x : o.parts) {
+          Book n = stock.find(x);
+          if (at < 0 && n != null && n.id.equals(b.id)) at = names.size();
+          names.add(!x.missing.isEmpty() ? x.missing : n != null ? n.title : Hall.plain(x.name));
+        }
+        if (at >= 0) to.through = o.name;
+      }
+    if (at < 0 && !own.isEmpty() && groups().contains(own)) {
+      names.clear();
+      for (String id : members(own)) {
+        Book n = stock.get(id);
+        if (n == null) continue;
+        if (at < 0 && id.equals(b.id)) at = names.size();
+        names.add(n.title);
+      }
+      if (at >= 0) to.through = own;
+    }
+    if (at < 0) return;
+    to.place = at + 1;
+    to.of = names.size();
+    to.before.addAll(names.subList(Math.max(0, at - 5), at));
   }
 
   /** What comes after it: in its collection, or in its folder. */

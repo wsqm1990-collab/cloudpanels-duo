@@ -8,6 +8,7 @@ import android.os.*;
 import android.util.Log;
 import java.util.*;
 import os.cloudpanels.play.Games;
+import os.cloudpanels.reader.Listen;
 import os.cloudpanels.reader.Saver;
 import os.cloudpanels.reader.Updater;
 
@@ -403,7 +404,7 @@ public final class Thrift implements Application.ActivityLifecycleCallbacks {
   }
 
   private boolean busy() {
-    return Saver.going() || Games.bringing() || Updater.coming;
+    return Saver.going() || Games.bringing() || Updater.coming || Listen.playing() || Listen.reading();
   }
 
   private void nap() {

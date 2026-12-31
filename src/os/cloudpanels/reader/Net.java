@@ -16,7 +16,7 @@ import javax.net.SocketFactory;
 import javax.net.ssl.HttpsURLConnection;
 import os.cloudpanels.cloude.Thrift;
 
-/** The services the app talks to, and nothing else: MEGA, the owner's sync account, with his own key his assistant, and the public covers of games. */
+/** The services the app talks to, and nothing else: MEGA, the owner's sync account, with his own key his assistant, Wikipedia, and the public covers of games. */
 final class Net {
   static final String MEGA = "https://g.api.mega.co.nz/";
 
@@ -56,6 +56,20 @@ final class Net {
     c.setDoOutput(true);
     c.setRequestProperty("content-type", "application/json");
     c.setRequestProperty("anthropic-version", "2023-06-01");
+    return c;
+  }
+
+  /** An article of Wikipedia: only its name, or the words looked for, go in the address. */
+  static HttpURLConnection wiki(String address) throws Exception {
+    ArchiveIndex.check(address.startsWith("https://en.wikipedia.org/w/api.php?"));
+    Thrift.reach();
+    HttpsURLConnection c = (HttpsURLConnection) new URL(address).openConnection();
+    if (Build.VERSION.SDK_INT < 24) c.setSSLSocketFactory(SecureNet.get());
+    c.setConnectTimeout(8000);
+    c.setReadTimeout(12000);
+    c.setInstanceFollowRedirects(false);
+    c.setUseCaches(false);
+    c.setRequestProperty("User-Agent", "CLOUDE-OS (comic reader for Android)");
     return c;
   }
 

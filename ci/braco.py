@@ -99,6 +99,36 @@ def _():
     return t.strip()[-120:]
 
 
+@mao.passo('ARM: uma HQ em CB7')
+def _():
+    """As páginas saem do arquivo com o código ARM, e abrem com ele: cada uma no lugar dela."""
+    from capas import qual
+    aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+    itens = [f'{aqui}/tests/e2e/paginas/{n:03d}.jpg=Bloco/pag {n}.jpg' for n in (3, 1, 2, 4, 5, 6)]
+    subprocess.run([sys.executable, f'{aqui}/tests/pack/sete.py', '/tmp/Bloco 6.cb7', 'lzma2', '16', *itens], check=True, stdout=subprocess.DEVNULL)
+    d = f'/data/data/{PKG}/files/Imports'
+    dono = [c for l in sh('ls -l /data/data').split('\n') if l.strip().endswith(PKG) for c in l.split() if re.match(r'u\d+_a\d+$', c)][0]
+    adb('push', '/tmp/Bloco 6.cb7', f'{d}/Bloco 6.cb7')
+    sh(f"chown {dono}:{dono} '{d}/Bloco 6.cb7'; chmod 600 '{d}/Bloco 6.cb7'; restorecon -R {d}")
+    fecha()
+    intenta('os.cloudpanels.studio.Studio')
+    toca('Biblioteca', S, exato=True, depois=8)
+    toca('Todas as histórias   ', S, depois=8)
+    t = time.time()
+    toca('Bloco 6', S, depois=6)
+    if acha('Toque no lado direito'):
+        ponto(300, 960, 4)
+    viu = []
+    for n in (1, 2, 3):
+        fim = time.time() + S
+        while qual(foto(f'arm-cb7-{n}'), (0, 52, 600, 972)) != n:
+            assert time.time() < fim, f'a página {n} não é a página {n}'
+            time.sleep(4)
+        viu.append(f'{time.time() - t:.0f} s')
+        ponto(580, 520, 5)
+    return ', '.join(viu)
+
+
 @mao.passo('ARM: um jogo de cada motor')
 def _():
     """No Android 4.4 com ARM não há placa de vídeo: a imagem passa pelo caminho mais simples."""

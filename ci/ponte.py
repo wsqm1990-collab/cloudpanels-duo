@@ -1,214 +1,169 @@
 #!/usr/bin/env python3
-"""A troca como vai ser no tablet: a versão publicada antes desta, a última com o fliperama, com jogos começados em dois videogames e em
-duas máquinas, um jogo salvo num lugar, outro com o controle por deslize, e a prateleira do fliperama aberta. A nova entra por cima: o
-fliperama some, o que é dos outros videogames continua como estava, e nenhum arquivo dele é apagado."""
-from PIL import Image, ImageChops, ImageStat
-import mao
+"""A troca como vai ser no tablet: a versão publicada antes desta, com HQs da conta do MEGA, uma delas na página 40, uma página que a IA
+já leu, uma coleção e o balão por balão ligado. A nova entra por cima: tudo continua, nada do que é novo se liga sozinho, e as HQs em CB7,
+que já estavam no MEGA e não apareciam, aparecem."""
 from mao import *
-from deslize import guardado, liga, no_controle, no_jogo
-from jogos import CASA, SD, abre_jogo, agora, pausa, sai, segura_em, topo
-from retro import CENAS, sala, vai_a
+from conta import SENHA, biblioteca, sem_queda
+from capas import qual
+from leitor import barras
 
-VELHA = os.path.dirname(os.path.abspath(__file__)) + '/../../ponte'
-# A pasta em que o app põe o que traz do MEGA, e a que é dele.
-DO_APP, DELE = f'{SD}/Android/data/{PKG}/files/Jogos/mame', f'{SD}/Jogos/mame'
-TELA = CENAS['md3-pe']['imagem']
+CHAVE = 'sk-ant-ensaio-0000000000000000000000'
+DADOS = f'/data/data/{PKG}'
 
 
-def difere(a, b):
-    """Quanto duas fotos do mesmo jogo diferem, de 0 a 255."""
-    p = [im.crop(TELA).convert('L').resize((40, 28), Image.BOX) for im in (a, b)]
-    return ImageStat.Stat(ImageChops.difference(*p)).mean[0]
+def guardado(pasta):
+    """O que há numa pasta do app, com o resumo de cada arquivo."""
+    return dict((f.split('/')[-1], h) for h, f in re.findall(r'([0-9a-f]{32})\s+(\S+)', sh(f'for f in {DADOS}/files/{pasta}/*; do md5 $f; done')))
 
 
-def salvos():
-    """Tudo o que está salvo dos jogos, com o resumo de cada arquivo."""
-    return dict((f.split('guardado/')[1], h) for h, f in re.findall(r'([0-9a-f]{32})\s+(\S+)', sh(f'for f in {CASA}/guardado/*/*; do md5 $f; done')))
+def leitura():
+    """As escolhas dele na leitura."""
+    x = sh(f'cat {DADOS}/shared_prefs/independent.xml')
+    return dict(re.findall(r'<(?:int|boolean|string) name="([^"]+)"(?: value="([^"]*)")?', x)), x
 
 
-def arquivos_dele():
-    return dict((f, h) for h, f in re.findall(r'([0-9a-f]{32})\s+(\S+)', sh(f'for f in {DELE}/* {DO_APP}/*; do [ -f $f ] && md5 $f; done')))
+def todas():
+    biblioteca()
+    toca('Todas as histórias   ', 40)
+    time.sleep(1)
 
 
-def na_lista():
-    return {o['id']: o for o in json.loads(sh(f'cat {CASA}/estante.json'))}
-
-
-def sem_fliperama(t):
-    assert not any(re.search('fliperama|pac-?man|puckman|block ?out|mame', x, re.I) for x in t), t
+def ouve():
+    if acha('Toque no lado direito'):
+        ponto(300, 960, 1)
+    if not acha('Mais', exato=True):
+        ponto(300, 640, 1)
+    toca('Mais', exato=True)
+    toca('Ouvir e traduzir')
+    espera('meia-noite', 40)
 
 
 def passos(passo):
     velha, nova = glob.glob(f'{PASTA}/Versao_Da_Ponte.apk')[0], glob.glob(f'{PASTA}/Duo_Ensaio*.apk')[0]
-    foi, tinha = {}, {}
+    foi = {}
 
-    @passo('ponte: na versão anterior, jogos começados, um salvo num lugar, um com o deslize, e o fliperama aberto', 'ponte')
+    @passo('ponte: na versão anterior, HQs da conta do MEGA, uma na página 40, uma lida pela IA, e uma coleção', 'ponte')
     def _():
+        mesa(conta={'codigo': None})
         adb('uninstall', PKG)
         r = adb('install', velha, timeout=240)
         assert 'Success' in r, r
-        subprocess.run([sys.executable, f'{VELHA}/tests/jogos/fliperama.py', '/tmp/flip'], check=True, stdout=subprocess.DEVNULL)
-        sh(f'mkdir -p {DELE} {DO_APP}')
-        adb('push', f'{VELHA}/assets/jogos/dragons-castle.md', f'{SD}/Jogos/Castelo Longe.md')
-        for x, onde in (('pacman.zip', DELE), ('puckman.zip', DELE), ('blockout.zip', DO_APP)):
-            adb('push', f'/tmp/flip/{x}', f'{onde}/{x}', timeout=120)
         abre()
         espera('Este é o CLOUDE OS', 40)
         toca('Pular', exato=True)
         espera('Desenhar')
-        toca('Todos os jogos', exato=True, depois=1.5)
-        if acha('Pular', exato=True):
-            toca('Pular', exato=True, depois=1)
-        toca('Adicionar jogos', exato=True, depois=.8)
-        toca('Procurar no tablet e no cartão', exato=True, depois=2)
-        fim = time.time() + 60 * LENTO
-        while len(na_lista()) < 9:
-            assert time.time() < fim, na_lista()
-            time.sleep(2)
-        time.sleep(2)
-        # Um jogo dele, com o controle por deslize.
-        vai_a('Mega Drive')
-        abre_jogo('Castelo Longe')
-        liga(com_atalho=False)
-        for _ in range(2):
-            segura_em(*CENAS['md3-pe']['m1'], 160)
-            time.sleep(3)
-        foto('ponte-antes-castelo')
-        pausa()
-        foi['Castelo Longe'] = agora()
-        sai()
-        # Um que veio no app, com um lugar salvo.
-        topo()
-        abre_jogo('Miniplanets')
-        for _ in range(2):
-            segura_em(*CENAS['md3-pe']['m1'], 160)
-            time.sleep(3)
-        pausa()
-        toca('Salvar', exato=True, depois=.8)
-        toca('Lugar 1', depois=1.5)
-        tecla(4, .6)
-        foi['Miniplanets'] = agora()
-        sai()
-        # E duas máquinas de fliperama. A última coisa que ele fez foi jogar numa delas.
-        for nome in ('Block Out', 'Pac-Man'):
-            fecha()
-            prefere('jogos', lugar='mame')
-            abre()
-            espera('Desenhar', exato=True)
-            toca('Todos os jogos', exato=True, depois=1.5)
-            p = espera(nome, 20, exato=True)
-            ponto(p[0], p[1] - 90, 1)
-            no_jogo(60)
-            time.sleep(10)
-            foto('ponte-antes-' + nome.split()[0].lower())
-            sai()
-        foto('ponte-antes-prateleira')
+        biblioteca()
+        toca('Adicionar quadrinhos', 40)
+        toca('Entrar no MEGA', 40, exato=True)
+        espera('Mostrar a senha', 40)
+        escreve('leitor@example.com')
+        tecla(66, .5)
+        escreve(SENHA)
+        tecla(66, 1)
+        espera('contando as pastas de dentro', 120)
+        toca('HQs', 40, exato=True)
+        toca('Quadrinhos', 40, exato=True)
+        time.sleep(1)
+        toca('Usar esta pasta', 40)
+        espera('Omnibus', 90)
+        todas()
+        t = []
+        for _ in range(4):
+            t += textos()
+            rola()
+        assert not any('Nuvem 30' in x for x in t), 'a versão anterior já mostrava o CB7'
+        foto('ponte-antes-biblioteca')
+        todas()
+        toca_rolando('Saga Omnibus 1', depois=3)
+        ponto(300, 960, 1)
+        if not acha('Páginas', exato=True):
+            ponto(300, 660, 1)
+        toca('Páginas', exato=True, depois=1)
+        espera('Navegar pelas páginas')
+        escreve('40')
+        toca('Ir', exato=True, depois=0)
+        aberta(40)
+        tecla(4, 1.5)
+        biblioteca()
+        toca('Assistente', exato=True)
+        toca('Digitar a chave', 20)
+        espera('Salvar chave')
+        escreve(CHAVE)
+        toca('Salvar chave', depois=1)
+        espera('Experimente perguntar', 30)
+        todas()
+        toca_rolando('Balões. ', depois=3)
+        ouve()
+        toca('Fechar', exato=True, depois=1.5)
+        todas()
+        toca('Selecionar', exato=True)
+        toca('Avulsa pequena. ')
+        toca('Balões. ')
+        toca('Adicionar à coleção')
+        toca('Nova coleção')
+        escreve('Domingo')
+        tecla(66, 1.5)
         fecha()
-        tinha.update(salvos())
-        foi.update(estante=na_lista(), deslize=guardado(), arquivos=arquivos_dele())
-        assert 'mame' in sh(f'cat /data/data/{PKG}/shared_prefs/jogos.xml'), 'ele não estava no fliperama'
+        prefere('independent', falas=1)
+        # A última que ele leu é a da página 40.
         abre()
-        espera('Desenhar', exato=True)
-        time.sleep(1.5)
-        foto('ponte-antes-inicio')
-        assert acha('Pac-Man', exato=True), textos()
+        toca('Biblioteca', exato=True, depois=1)
+        toca('Todas as histórias   ', 40)
+        toca_rolando('Saga Omnibus 1', depois=3)
+        aberta(40)
+        tecla(4, 1.5)
         fecha()
-        assert len(foi['arquivos']) == 3 and len(foi['deslize']) == 1, foi
-        assert len({x.split('/')[0] for x in tinha}) == 4, tinha
-        return f'{len(tinha)} arquivos salvos: ' + ', '.join(sorted({x.split("/")[1] for x in tinha}))
+        foi.update(vozes=guardado('vozes'), leitura=leitura()[0])
+        assert foi['vozes'], 'a página lida não ficou guardada'
+        return f'{len(foi["leitura"])} escolhas guardadas'
 
-    @passo('ponte: a nova por cima: o fliperama some da tela inicial e da sala, e nada sai do lugar', 'ponte')
+    @passo('ponte: a nova por cima: a mesma página, sem perguntar nada de novo, e nada se liga sozinho', 'ponte')
     def _():
         r = adb('install', '-r', nova, timeout=240)
         assert 'Success' in r, r
-        assert salvos() == tinha, 'a troca mexeu no que estava salvo'
+        assert guardado('vozes') == foi['vozes'] and leitura()[0] == foi['leitura'], 'a troca mexeu no que estava guardado'
         abre()
-        espera('Desenhar', 40, exato=True)
-        time.sleep(2)
-        foto('ponte-inicio')
-        t = textos()
-        sem_fliperama(t)
-        assert 'Miniplanets' in t, t  # O último dos que continuam.
-        toca('Todos os jogos', exato=True, depois=2)
-        espera('CONTINUE JOGANDO')  # Ele estava na prateleira do fliperama, que não há mais: abre a sala.
-        foto('ponte-sala')
-        t = textos()
-        for i in range(3):
-            rola()
-            foto(f'ponte-sala-{i + 2}')
-            t += textos()
-        sem_fliperama(t)
-        falta = [x for x in ('Super Nintendo', 'Mega Drive', 'Game Boy Advance', 'Castelo Longe', 'Miniplanets') if x not in t]
-        assert not falta, (falta, t)
-        for f, h in foi['arquivos'].items():
-            assert arquivos_dele().get(f) == h, f'{f} mudou'
-        e = na_lista()
-        fora = [o for o in foi['estante'].values() if o['m'] == 'mame']
-        assert len(fora) == 3 and all(e.get(o['id']) == o for o in fora), (fora, e)
-        return f'{len(fora)} anotações guardadas, sem aparecer'
-
-    @passo('ponte: o jogo continua do mesmo ponto, e o lugar salvo está lá', 'ponte')
-    def _():
-        vai_a('Mega Drive')
-        foto('ponte-prateleira')
-        abre_jogo('Miniplanets')
-        n, m = difere(foi['Miniplanets'], agora()), difere(foi['Castelo Longe'], agora())
-        foto('ponte-miniplanets')
-        assert n < 30 and m > 2 * n, (n, m)  # Entre uma foto e a outra ele anda um pouco.
-        pausa()
-        toca('Carregar', exato=True, depois=.8)
-        espera('Lugar 1')
-        toca('Lugar 1', depois=.5)
-        tecla(4, .8)
-        if acha('Continuar', exato=True):
-            toca('Continuar', exato=True, depois=1)
-        no_jogo()
-        sai()
-        return f'{n:.1f} de diferença; de outro jogo seriam {m:.1f}'
-
-    @passo('ponte: o jogo em que ele escolheu o deslize continua com ele', 'ponte')
-    def _():
-        vai_a('Mega Drive')
-        abre_jogo('Castelo Longe')
+        espera('Página 40 de 60', 40)
         time.sleep(1)
-        foto('ponte-castelo')
-        no_controle()
-        assert acha('Ajustar o deslize', exato=True), textos()
-        foto('ponte-castelo-controle')
-        assert guardado() == foi['deslize'], (guardado(), foi['deslize'])
-        tecla(4, .6)
-        toca('Continuar', exato=True, depois=.6)
-        sai()
+        foto('ponte-inicio')
+        toca('Ler', exato=True, depois=2.5)
+        aberta(40, 30)
+        barras()
+        toca('Balão a balão', exato=True, depois=1)  # O nome do botão com o balão por balão ligado.
+        acha_rolando('Quem é?', exato=True)
+        foto('ponte-baloes')
+        raiz = tela()
+        valor = lambda nome: min((abs(acha(nome, raiz, exato=True)[1] - (int(re.findall(r'\d+', e.get('bounds'))[1]) + int(re.findall(r'\d+', e.get('bounds'))[3])) / 2), e.get('text')) for e in raiz.iter('node') if (e.get('text') or '') in ('Desligado', 'Ao tocar', 'Normal'))[1]
+        assert valor('Balão por balão') == 'Ao tocar' and valor('Balões legíveis') == 'Desligado', textos()
+        p, x = leitura()
+        assert not any(f'name="{k}" value="true"' in x for k in ('quem', 'vozEscuro', 'vozCenas')), x[:900]
+        mesa(clear=1)
+        todas()
+        toca_rolando('Balões. ', depois=3)
+        ouve()
+        l = [x for x in mesa(get=1)['log'] if x.startswith('ia')]
+        assert not l, f'perguntou de novo o que já sabia: {l}'
+        toca('Fechar', exato=True, depois=1.5)
+        sem_queda()
 
-    @passo('ponte: o que tinha vindo do MEGA fica no tablet, e só sai se ele mandar', 'ponte')
+    @passo('ponte: a coleção continua, e as HQs em CB7 que já estavam no MEGA aparecem', 'ponte')
     def _():
-        sala()
-        toca('Mais opções', exato=True, depois=1)
-        foto('ponte-opcoes')
-        toca('Jogos dos videogames que saíram: 1 MB', exato=True, depois=1)
-        espera('Eles vieram do seu MEGA')
-        foto('ponte-que-sairam')
-        toca('Deixar onde estão', exato=True, depois=1)
-        assert arquivos_dele() == foi['arquivos'], arquivos_dele()
-        toca('Mais opções', exato=True, depois=1)
-        toca('Jogos dos videogames que saíram: 1 MB', exato=True, depois=1)
-        toca('Apagar do tablet', exato=True, depois=2.5)
-        assert arquivos_dele() == {f: h for f, h in foi['arquivos'].items() if f.startswith(DELE)}, arquivos_dele()
-        s = salvos()
-        assert all(s.get(f) == h for f, h in tinha.items() if f.split('/')[0] in {o['id'] for o in foi['estante'].values() if o['m'] == 'mame'}), 'o que ele salvou nas máquinas mudou'
-        toca('Mais opções', exato=True, depois=1)
-        assert not acha('Jogos dos videogames que saíram'), textos()
-        tecla(4, .8)
-
-    @passo('ponte: procurar jogos outra vez não traz o fliperama de volta', 'ponte')
-    def _():
-        antes = na_lista()
-        toca('Adicionar jogos', exato=True, depois=.8)
-        toca('Procurar no tablet e no cartão', exato=True, depois=2)
+        biblioteca()
+        toca('Coleções', exato=True)
+        toca('Domingo', 20)
+        espera('Avulsa pequena', 20)
+        assert acha('2 quadrinhos'), textos()[:20]
+        foto('ponte-colecao')
+        fim = time.time() + 120 * LENTO
+        while True:
+            todas()
+            try:
+                toca_rolando('Nuvem 30', 9, depois=3)
+                break
+            except AssertionError:
+                assert time.time() < fim, 'o CB7 da conta não apareceu'
         fim = time.time() + 60 * LENTO
-        while acha('Procurando jogos') and time.time() < fim:
-            time.sleep(1)
-        time.sleep(2)
-        assert set(na_lista()) == set(antes), (antes, na_lista())
-        sem_fliperama(textos())
-        fecha()
+        while qual(foto('ponte-cb7'), (0, 52, 600, 972)) != 1:
+            assert time.time() < fim, 'o CB7 não abriu na página 1'
+            time.sleep(2)
+        sem_queda()

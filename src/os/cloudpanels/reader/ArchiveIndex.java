@@ -79,7 +79,7 @@ public final class ArchiveIndex {
   }
 
   public static boolean supported(String s) {
-    return zipped(s) || image(s) || ext(s).matches("cbr|rar|cbt|tar|pdf");
+    return zipped(s) || image(s) || ext(s).matches("cbr|rar|cb7|cbt|tar|pdf");
   }
 
   public interface Source {
@@ -142,6 +142,8 @@ public final class ArchiveIndex {
 
   final ArrayList<Page> pages = new ArrayList<Page>();
   final Source source;
+  /** What a catalogue program wrote about the comic (ComicInfo.xml). */
+  private Page about;
 
   public ArchiveIndex(Source src, boolean tar) throws Exception {
     source = src;
@@ -184,7 +186,8 @@ public final class ArchiveIndex {
                 (int) word(dir, i + 20),
                 shortAt(dir, i + 10),
                 word(dir, i + 16)));
-      }
+      } else if (about == null && (path.equalsIgnoreCase("ComicInfo.xml") || path.toLowerCase(Locale.US).endsWith("/comicinfo.xml")) && word(dir, i + 24) < MB)
+        about = new Page(path, word(dir, i + 42), (int) word(dir, i + 24), (int) word(dir, i + 20), shortAt(dir, i + 10), word(dir, i + 16));
       i = next;
     }
   }
@@ -210,8 +213,20 @@ public final class ArchiveIndex {
     return pages.size();
   }
 
+  String name(int i) {
+    return pages.get(i).name;
+  }
+
+  /** What is written about it in the file. Empty: nothing. */
+  String about() throws Exception {
+    return about == null ? "" : new String(bytes(about), "UTF-8");
+  }
+
   public byte[] bytes(int index) throws Exception {
-    Page p = pages.get(index);
+    return bytes(pages.get(index));
+  }
+
+  private byte[] bytes(Page p) throws Exception {
     check(p.length > 0 && p.length <= MAX && p.compressed >= 0 && p.compressed <= MAX);
     if (p.mode == -1) return source.part(p.offset, p.length);
     check((p.mode == 8 || p.mode == 0) && p.offset + 30 <= source.size());
