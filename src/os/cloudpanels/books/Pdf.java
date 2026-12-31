@@ -98,16 +98,26 @@ final class Pdf {
   }
 
   Bitmap small(int n, int wide) throws IOException {
+    return small(n, wide, Bitmap.Config.RGB_565);
+  }
+
+  private Bitmap small(int n, int wide, Bitmap.Config kind) throws IOException {
     int[] s = size(n);
     int h = Math.max(1, Math.min(wide * 3, Math.round(wide * s[1] / (float) s[0])));
-    Bitmap b = Bitmap.createBitmap(wide, h, Bitmap.Config.RGB_565);
+    Bitmap b = Bitmap.createBitmap(wide, h, kind);
     draw(n, b, 0, 0, wide, h);
     return b;
   }
 
   /** The page as a photo, for who only knows photos. */
   byte[] photo(int n, int wide) throws IOException {
-    Bitmap b = small(n, wide);
+    // Android makes a photo out of 16 bits darker and greener than it was.
+    Bitmap b;
+    try {
+      b = small(n, wide, Bitmap.Config.ARGB_8888);
+    } catch (OutOfMemoryError e) {
+      b = small(n, wide);
+    }
     ByteArrayOutputStream out = new ByteArrayOutputStream(80000);
     b.compress(Bitmap.CompressFormat.JPEG, 84, out);
     return out.toByteArray();

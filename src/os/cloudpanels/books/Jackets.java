@@ -277,10 +277,10 @@ final class Jackets {
     if (b == null || b.getWidth() < 30 || b.getHeight() < 30) return false;
     float k = Math.min(1, WIDE / (float) b.getWidth());
     int w = Math.max(1, Math.round(b.getWidth() * k)), h = Math.max(1, Math.round(b.getHeight() * k));
-    Bitmap s = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+    Bitmap s = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); // Out of 16 bits, Android makes darker and greener photos.
     Canvas c = new Canvas(s);
     c.drawColor(0xffffffff);
-    c.drawBitmap(b, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG));
+    c.drawBitmap(b, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
     ByteArrayOutputStream out = new ByteArrayOutputStream(40000);
     s.compress(Bitmap.CompressFormat.JPEG, 86, out);
     return Books.write(to, out.toByteArray());

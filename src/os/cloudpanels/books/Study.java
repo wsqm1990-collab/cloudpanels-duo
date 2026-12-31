@@ -862,7 +862,7 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     lp.bottomMargin = k.dp(56);
     all.addView(again, 1, lp);
     main.removeCallbacks(forget);
-    main.postDelayed(forget, 20000);
+    main.postDelayed(forget, 60000);
   }
 
   private final Runnable forget = this::forget;

@@ -18,7 +18,7 @@ final class Fitting {
     this.s = s;
     k = s.k;
     view = k.pad(k.col(), 18, 12, 18, 16);
-    view.setBackgroundColor(0xf7101823);
+    view.setBackgroundColor(0xff101823);
     view.setClickable(true);
     LinearLayout head = k.row();
     k.add(head, body = k.col(), 0, -2, 1); // Only to know its width; it goes to its place right after.

@@ -267,13 +267,13 @@ def passos(passo):
     def _():
         barras(False)
         for _ in range(3):
-            ponto(520, 600, .8)
+            tecla(25, .8)
         ponto(570, 20, 1)
         foto('livros-marcada')
         n, de = contadas()
         barras(False)
-        ponto(520, 600, .8)
-        ponto(520, 600, .8)
+        tecla(25, .8)
+        tecla(25, .8)
         barras()
         toca('Sumário', exato=True, depois=1)
         toca('Marcas', exato=True, depois=1)
