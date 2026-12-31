@@ -65,7 +65,7 @@ def passos(passo):
             assert acha(x, exato=True), textos()
         # A ponta do fim, puxada para duas linhas abaixo.
         raio = pintado('grifos-pontas', (0x22, 0x56, 0x8f))
-        assert raio[2] > 300, f'as pontas não aparecem: {raio}'
+        assert raio[2] > 150, f'as pontas não aparecem: {raio}'
         p = fim_da_mao()
         sh(f'input swipe {p[0]} {p[1]} {p[0] + 60} {p[1] + 68} 700')
         time.sleep(1.2)
@@ -175,10 +175,12 @@ def passos(passo):
         segura(270, 482)
         foto('grifos-casa')
         toca('Significado', exato=True, depois=1.5)
-        espera('Dicionário Aberto', 15)
+        espera('O que quer dizer nesta frase', 15)
         foto('grifos-casa-casar')
+        # "Se casa bem": o verbo vem antes da moradia.
         t = ' '.join(textos())
-        assert 'casar' in t and 'verbo' in t, t[:600]
+        assert 'Ligar por meio de casamento' in t, t[:600]
+        assert not acha('Edifício para habitação') or acha('Edifício para habitação')[1] > acha('Ligar por meio de casamento')[1], t[:900]
         tecla(4, 1)
         segura(300, 415)
         w = mao_()

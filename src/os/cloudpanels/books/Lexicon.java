@@ -183,6 +183,30 @@ final class Lexicon implements Closeable {
     return t;
   }
 
+  /** After these comes something that is done; and after the others, somebody or something. */
+  private static final Set<String> DOES = new HashSet<>(Arrays.asList("se me te nos vos lhe lhes nao que eu tu ele ela voce eles elas voces quem ja nunca jamais tambem sempre ainda so onde quando".split(" ")));
+  private static final Set<String> IS = new HashSet<>(Arrays.asList(("o a os as um uma uns umas do da dos das no na nas ao aos pelo pela pelos pelas num numa dum duma este esta estes estas esse essa esses essas aquele aquela aqueles aquelas "
+      + "deste desta destes destas desse dessa desses dessas daquele daquela neste nesta nesse nessa naquele naquela meu minha meus minhas teu tua teus tuas seu sua seus suas nosso nossa nossos nossas "
+      + "cada todo toda outro outra outros outras algum alguma nenhum nenhuma muito muita pouco pouca de em com sem grande grandes bom boa dois duas tres quatro primeiro primeira ultimo ultima").split(" ")));
+
+  /** before: the word that comes right before it, or nothing. "Se casa" is of "casar", and "a casa", of "casa". */
+  List<Entry> find(String word, String before) throws IOException {
+    List<Entry> l = find(word);
+    String b = Find.fold(before), w = trim(word).toLowerCase(Locale.ROOT);
+    boolean does = DOES.contains(b);
+    if (l.size() < 2 || !does && !IS.contains(b)) return l;
+    List<Entry> one = new ArrayList<>(), other = new ArrayList<>();
+    for (int i = 0; i < l.size(); i++) {
+      Entry e = l.get(i);
+      boolean good = does ? e.verb() : e.name() && (!e.verb() || e.word.equals(w));
+      // What another one led to stays below it.
+      if (i > 0 && l.get(i - 1).leads() != null && e.word.equals(l.get(i - 1).leads())) good = one.contains(l.get(i - 1));
+      (good ? one : other).add(e);
+    }
+    one.addAll(other);
+    return one;
+  }
+
   /** What a word of a book means, as it is there: the best first, and no more than a few. */
   List<Entry> find(String word) throws IOException {
     String w = trim(word).toLowerCase(Locale.ROOT).replace('\u00fc', 'u').replace('\u00ef', '\u00ed');

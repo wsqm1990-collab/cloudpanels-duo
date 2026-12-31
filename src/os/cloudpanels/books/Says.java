@@ -33,6 +33,15 @@ final class Says {
     return new int[] {a, b};
   }
 
+  /** The word right before a place, with nothing but blanks between them. Nothing: a comma, a dash or a new line is there. */
+  static String prior(Part p, int from) {
+    int i = from - 1;
+    while (i >= 0 && (p.text[i] == ' ' || p.text[i] == '\u00a0')) i--;
+    if (i < 0 || i == from - 1 || !letter(p.text[i])) return "";
+    int[] w = word(p, i);
+    return w == null ? "" : p.words(w[0], w[1]);
+  }
+
   // ---- Sentences ------------------------------------------------------------------------------------------------------------------
 
   private static final Set<String> SHORT = new HashSet<>(Arrays.asList(("s\u00e9c sec sr sra srs srta dr dra drs prof profa d dom st sta sto s v vs v.s ex exa exma exmo ilmo ilma pe p pp pág págs pag pags cap caps vol vols n nº no num art ed eds op cit cf etc jr av tel fig figs ref aprox a.c d.c a.m p.m "

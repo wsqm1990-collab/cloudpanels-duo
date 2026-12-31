@@ -56,6 +56,11 @@ public final class Palavras {
       ok(l.size() <= 12, w + ": " + l.size());
     }
     long media = (System.nanoTime() - t) / 1000 / n;
+    // O que vem antes diz se é o que se faz ou uma coisa.
+    for (String c : "se casa casar, a casa casa, a era era, que era ser, não falta faltar, uma falta falta, ele canta cantar, no canto canto, eu canto cantar, a pena pena, o olhar olhar, me conta contar, uma conta conta".split(", ")) {
+      String[] p = c.split(" ");
+      ok(x.find(p[1], p[0]).get(0).word.equals(p[2]), c + ": veio " + x.find(p[1], p[0]).get(0).word);
+    }
     for (String w : new String[] {"", " ", "—", "xyzzy", "123", "'", "-", "a-", "çççç", "não me esqueças", "\u00ad", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}) ok(x.find(w).size() < 7, "«" + w + "»");
     ok(x.find("«Dom»").get(0).word.equals("dom"), "com aspas em volta");
     ok(x.find("den\u00adúncia,").get(0).word.equals("denúncia"), "com um hífen que não se vê");

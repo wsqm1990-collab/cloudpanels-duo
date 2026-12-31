@@ -20,6 +20,7 @@ import os.cloudpanels.cloude.*;
  * all that a word can mean; what it means in one sentence, the assistant tells, and is a button away.
  */
 final class Gloss {
+  private static final int SIZE = 16;
   private static Lexicon words;
 
   private static synchronized Lexicon words(Context c) throws IOException {
@@ -48,22 +49,24 @@ final class Gloss {
     return !w.isEmpty() && w.length() < 60 && w.indexOf(' ') < 0 && w.indexOf('\n') < 0 && Character.isLetter(w.charAt(0)) && s.v.language.startsWith("p");
   }
 
-  static void open(Study s, String word, String sentence) {
-    new Gloss(s, word, sentence);
+  /** before: the word right before it. */
+  static void open(Study s, String word, String before, String sentence) {
+    new Gloss(s, word, before, sentence);
   }
 
   private final Study s;
   private final Kit k;
   private final Kit.Sheet x;
   private final LinearLayout in;
-  private final String word, sentence;
+  private final String word, before, sentence;
   /** The ones that he went through, from one word to another. */
   private final ArrayList<String> way = new ArrayList<>();
   private boolean gone;
 
-  private Gloss(Study s, String word, String sentence) {
+  private Gloss(Study s, String word, String before, String sentence) {
     this.s = s;
     this.word = Lexicon.trim(word);
+    this.before = before;
     this.sentence = sentence;
     k = s.k;
     x = k.sheet(this.word).wide(560);
@@ -80,7 +83,7 @@ final class Gloss {
       public void run() {
         List<Lexicon.Entry> l = null;
         try {
-          l = words(s).find(w);
+          l = words(s).find(w, w.equals(word) ? before : "");
         } catch (Exception e) {
           android.util.Log.w("duo", "dicionario", e);
         }
@@ -107,7 +110,12 @@ final class Gloss {
       }), -2, 38);
       k.gap(r, 8);
     }
-    if (w.equals(word)) k.add(r, k.chip(T.s("What it means in this sentence"), true, this::ask), -2, 38);
+    if (w.equals(word)) {
+      TextView v = k.chip(T.s("What it means in this sentence"), true, this::ask);
+      v.setCompoundDrawables(k.glyph("assistant", 16, Ink.LIME), null, null, null);
+      v.setCompoundDrawablePadding(k.dp(8));
+      k.add(r, v, -2, 38);
+    }
     if (l == null || l.isEmpty()) {
       k.put(in, k.text(l == null ? T.s("The dictionary did not open.") : T.s("This word is not in the dictionary that comes with the app."), 15, Ink.MUTED));
       k.gap(in, 14);
@@ -126,7 +134,8 @@ final class Gloss {
       }
       first = false;
       k.gap(in, 10);
-      TextView t = k.text(entry(e), 16, Ink.TEXT);
+      // The first one, when it is the word that is written above, does not say it again.
+      TextView t = k.text(entry(e, e != l.get(0) || !e.word.equalsIgnoreCase(w)), SIZE, Ink.TEXT);
       t.setTypeface(Pen.face(s, 0, 0));
       t.setLineSpacing(0, 1.16f);
       t.setMovementMethod(LinkMovementMethod.getInstance());
@@ -143,14 +152,20 @@ final class Gloss {
   }
 
   /** The word, and all that it means. */
-  private CharSequence entry(Lexicon.Entry e) {
-    SpannableStringBuilder b = new SpannableStringBuilder(e.word);
-    b.setSpan(new Letter(Pen.face(s, 0, 1), 1.3f), 0, b.length(), 0);
+  private CharSequence entry(Lexicon.Entry e, boolean named) {
+    SpannableStringBuilder b = new SpannableStringBuilder();
+    if (named) {
+      b.append(e.word);
+      b.setSpan(new Letter(Pen.face(s, 0, 1), 1.3f), 0, b.length(), 0);
+    }
+    TextPaint small = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    small.setTypeface(Pen.face(s, 0, 0));
+    small.setTextSize(k.dp(SIZE) * .84f);
     int n = 0, many = 0;
     for (Lexicon.Sense o : e.senses) many += o.says.length;
     for (Lexicon.Sense o : e.senses) {
       if (!o.kind.isEmpty() || !o.use.isEmpty()) {
-        gap(b, .38f);
+        if (b.length() > 0) gap(b, n == 0 ? .16f : .38f);
         int at = b.length();
         b.append(o.kind);
         paint(b, at, Ink.LIME, .84f);
@@ -163,7 +178,7 @@ final class Gloss {
         }
       }
       for (String d : o.says) {
-        gap(b, .18f);
+        if (b.length() > 0) gap(b, .18f);
         int at = b.length();
         String mark = many > 1 ? ++n + "." : "";
         if (many > 1) {
@@ -171,7 +186,7 @@ final class Gloss {
           paint(b, at, Ink.DIM, .84f);
         }
         say(b, d);
-        if (many > 1) b.setSpan(new LeadingMarginSpan.Standard(0, k.dp(n > 9 ? 26 : 19)), at, b.length(), 0);
+        if (many > 1) b.setSpan(new LeadingMarginSpan.Standard(0, Math.round(small.measureText(mark + "\u2002"))), at, b.length(), 0);
       }
     }
     if (!e.from.isEmpty()) {
