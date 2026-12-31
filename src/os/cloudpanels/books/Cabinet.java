@@ -690,8 +690,8 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     face.setScaleType(ImageView.ScaleType.FIT_XY);
     int w = 104;
     Bitmap x = jackets.get(b, k.dp(w), k.dp(w * Spine.TALL));
-    if (x == null) x = Jackets.made(this, b.title, b.author, k.dp(w), k.dp(w * Spine.TALL));
-    face.setImageBitmap(x);
+    if (x == null) dress(face, b, k.dp(w), k.dp(w * Spine.TALL), 14);
+    else face.setImageBitmap(x);
     k.add(r, face, w, Math.round(w * Spine.TALL));
     k.gap(r, 16);
     StringBuilder t = new StringBuilder();
@@ -724,6 +724,13 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (b.ours && b.here()) s.go(T.s("Take off the tablet, and leave in MEGA"), "cloud", Kit.SECOND, () -> books.drop(b));
     s.go(T.s("Take off the shelf"), "trash", Kit.DANGER, () -> k.confirm(T.s("Take off the shelf?"), b.ours ? T.s("The copy that came to the tablet leaves with it. In MEGA nothing changes, and it can come back in More options.") : T.s("The file stays where it is, and the book can come back in More options."), T.s("Take it off"), () -> books.hide(b)));
     s.show();
+  }
+
+  /** The cover, as soon as it was read from the file. */
+  private void dress(final ImageView face, final Book b, final int w, final int h, final int tries) {
+    Bitmap x = jackets.get(b, w, h);
+    if (x == null && tries > 0) main.postDelayed(() -> dress(face, b, w, h, tries - 1), 60);
+    else face.setImageBitmap(x != null ? x : Jackets.made(this, b.title, b.author, w, h));
   }
 
   // ---- Looking for books ---------------------------------------------------------------------------------------------------------------------------

@@ -203,14 +203,14 @@ public final class Desk extends Activity {
     }
   }
 
-  private static final int NEWS = 231;
+  private static final int NEWS = 240;
 
   /** What came with this version, told once to who was here before it. */
   private void once() {
     int seen = pref.getInt("novidade", 0);
     if (!active || page != START || Health.calm() || seen >= NEWS || !k.open.isEmpty() || Gate.isShut()) return;
     // Who skipped a version hears of that one first, and of this one the next time.
-    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : NEWS).apply();
+    pref.edit().putInt("novidade", seen < 190 ? 190 : seen < 200 ? 200 : seen < 231 ? 231 : NEWS).apply();
     if (seen < 190) {
       Kit.Sheet s = k.sheet(T.s("New: a controller that you make"));
       k.add(s.body, new Film(this, Film.CRAFT, k.dp(16)), Kit.FILL, k.land() ? 190 : 330);
@@ -219,6 +219,17 @@ public final class Desk extends Activity {
       s.say(T.s("A drawing that you made in Draw can be a button too."));
       s.say(T.s("Open a game, and in its menu tap Controller."));
       s.go(T.s("See the shelf"), "pad", Kit.MAIN, () -> toPlay(""));
+      s.go(T.s("Later"), null, Kit.SECOND, () -> {});
+      s.show();
+      return;
+    }
+    if (seen >= 231) {
+      Kit.Sheet s = k.sheet(T.s("New: a place for your books"));
+      k.add(s.body, new Clip(k).show(Clip.BOOK, T.s("A finger turns the page of a book, and the letters grow")), Kit.FILL, k.land() ? 190 : 330);
+      k.gap(s.body, 10);
+      s.say(T.s("Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both."));
+      s.say(T.s("With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light."));
+      s.go(T.s("See the books"), "reading", Kit.MAIN, () -> toBooks(""));
       s.go(T.s("Later"), null, Kit.SECOND, () -> {});
       s.show();
       return;

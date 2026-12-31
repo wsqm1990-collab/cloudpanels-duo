@@ -376,7 +376,7 @@ def passos(passo):
     @passo('retro: quem já estava aqui fica sabendo, uma novidade em cada vez', 'retro')
     def _():
         fecha()
-        assert '<int name="novidade" value="231"' in sh(f'cat /data/data/{PKG}/shared_prefs/prefs.xml'), 'a novidade não ficou marcada'
+        assert '<int name="novidade" value="240"' in sh(f'cat /data/data/{PKG}/shared_prefs/prefs.xml'), 'a novidade não ficou marcada'
         prefere('prefs', novidade=160)
         abre()
         espera('Novo: um controle montado por você', 15, exato=True)
@@ -396,6 +396,13 @@ def passos(passo):
         time.sleep(1.6)
         foto('novidade-traduzir')
         toca('Depois', exato=True, depois=1)
+        fecha()
+        abre()
+        espera('Novo: um lugar para os seus livros', 15, exato=True)
+        time.sleep(1.6)
+        foto('novidade-livros')
+        toca('Ver os livros', exato=True, depois=1.5)
+        espera('Adicionar livros')
         fecha()
         abre()
         time.sleep(3)

@@ -378,15 +378,19 @@ public final class Study extends Activity implements Folio.Hand, Maker.Edges {
     shape();
   }
 
+  /** How many times it was made again: only the last one counts. */
+  private volatile int shapes;
+
   /** All of it again, as he wants it now, and at the same words. */
   private void shape() {
-    final int r = ++round, w = width, h = height;
+    final int s = ++shapes, w = width, h = height;
+    final Maker m = maker;
     final Look l = look.twin();
     final float d = k.density;
     if (album == null) marks.tell(where, look.mark(w, h));
     maker.hurry();
     work.execute(() -> {
-      if (r == round) maker.shape(l, w, h, d);
+      if (s == shapes) m.shape(l, w, h, d);
     });
     go(b.part, b.at);
     main.removeCallbacks(count);

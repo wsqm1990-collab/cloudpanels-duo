@@ -38,6 +38,8 @@ public final class Health {
       n++;
     }
     out.add(new String[] {T.s("Saved comics"), n == 0 ? T.s("none") : n + "   ·   " + Links.size(saved)});
+    long[] books = os.cloudpanels.books.Latest.kept(c);
+    out.add(new String[] {T.s("Saved books"), books[0] == 0 ? T.s("none") : books[0] + "   ·   " + Links.size(books[1])});
     out.add(new String[] {T.s("Kept for fast opening"), Links.size(new Stash(c).size() + Bale.size(c) + Tomes.size(c))});
     String speed = Meter.speed();
     if (!speed.isEmpty()) out.add(new String[] {T.s("MEGA speed"), speed});

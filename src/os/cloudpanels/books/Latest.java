@@ -38,6 +38,21 @@ public final class Latest {
     return pref(c).getInt("ultimoQuanto", 0);
   }
 
+  /** How many books came from MEGA to the tablet or to the card, and how much they take. */
+  public static long[] kept(Context c) {
+    long[] n = {0, 0};
+    for (File d : c.getExternalFilesDirs("Livros")) {
+      File[] l = d == null ? null : d.listFiles();
+      if (l == null) continue;
+      for (File f : l)
+        if (f.isFile()) {
+          n[0]++;
+          n[1] += f.length();
+        }
+    }
+    return n;
+  }
+
   /** Its cover; or one made here, for a book without any, and for who has no book yet. */
   public static void cover(final Context c, final Pic to) {
     final boolean any = any(c);

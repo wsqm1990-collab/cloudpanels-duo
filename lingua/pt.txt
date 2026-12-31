@@ -987,6 +987,10 @@ See the comics	Ver os quadrinhos
 COMICS	QUADRINHOS
 BOOKS	LIVROS
 Read the book	Ler o livro
+New: a place for your books	Novo: um lugar para os seus livros
+Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	Separado dos quadrinhos: os livros do seu MEGA e do cartão de memória, em EPUB, MOBI, AZW3, PDF e TXT. No MEGA você entra uma vez só, para os dois.
+With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Com um livro aberto, toque no lado direito para avançar, no esquerdo para voltar, e no meio para mudar a letra, o fundo e a luz.
+See the books	Ver os livros
 
 # cloude/Films
 December	dezembro
@@ -1844,6 +1848,7 @@ Android notice {0}	aviso do Android {0}
 answered in {0} ms	respondeu em {0} ms
 no answer	sem resposta
 failed ({0})	falhou ({0})
+Saved books	Livros salvos
 
 # reader/Home
 {0}\n\nWaiting for the memory card…	{0}\n\nEsperando o cartão de memória…

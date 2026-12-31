@@ -229,15 +229,18 @@ final class Lines {
   private Frame frame(Page p, int column) {
     Frame f = new Frame();
     List<Float> lefts = new ArrayList<>(), rights = new ArrayList<>(), steps = new ArrayList<>();
-    Line before = null;
-    for (Line l : p.lines) {
-      if (l.column != column) continue;
-      if (Math.abs(l.size - body) < body * .12f && l.text.length() > 12) {
-        lefts.add(l.left);
-        rights.add(l.right);
+    // The lines of the common letters; or all of them, on a page where everything is written in small ones.
+    for (int any = 0; any < 2 && lefts.isEmpty(); any++) {
+      Line before = null;
+      for (Line l : p.lines) {
+        if (l.column != column) continue;
+        if ((any == 1 || Math.abs(l.size - body) < body * .12f) && l.text.length() > 12) {
+          lefts.add(l.left);
+          rights.add(l.right);
+        }
+        if (any == 0 && before != null && before.bottom > l.bottom) steps.add(before.bottom - l.bottom);
+        before = l;
       }
-      if (before != null && before.bottom > l.bottom) steps.add(before.bottom - l.bottom);
-      before = l;
     }
     if (lefts.isEmpty()) {
       f.left = p.width * .12f;
@@ -259,6 +262,20 @@ final class Lines {
         f.left = x;
       }
     }
+    // Where people talk, most of the lines begin a paragraph: the edge is further to the left, where only a few of them are.
+    int begin = 0, there = 0, edge = 0;
+    float least = f.left;
+    for (Line l : p.lines) {
+      if (l.column != column || l.text.length() < 3) continue;
+      if (Math.abs(l.left - f.left) < body * .25f) {
+        there++;
+        if (!Character.isLowerCase(l.text.charAt(0))) begin++;
+      } else if (f.left - l.left > body * .7f && f.left - l.left < body * 4 && Character.isLowerCase(l.text.charAt(0))) {
+        edge++;
+        least = Math.min(least, l.left);
+      }
+    }
+    if (edge > 0 && begin > there * .7f) f.left = least;
     f.right = rights.get((int) (rights.size() * .82f));
     int near = 0;
     for (float r : rights) if (Math.abs(r - f.right) < body * .5f) near++;
@@ -446,7 +463,7 @@ final class Lines {
           continue; // Who comes next goes on from the line above the notes.
         }
         boolean under = tag != null && tag.equals("h2") && before != null && before.page == i && Plain.CHAPTER.matcher(before.text).matches() && l.text.length() < 80 && before.bottom - l.top < l.size * 3
-            && (l.text.equals(l.text.toUpperCase(Locale.US)) || Math.abs(indent - (in.right - l.right)) < body * 1.3f && indent > body) && !l.text.matches(".*[,;]$");
+            && (l.text.equals(l.text.toUpperCase(Locale.US)) || Math.abs(indent - (in.right - l.right)) < body * .8f && indent > body * 1.2f) && !l.text.matches(".*[-,;]$");
         if (under || title(p, k)) {
           String level = under ? "h3" : l.size > body * 1.32f || Plain.CHAPTER.matcher(l.text).matches() ? "h2" : "h3";
           boolean more = tag != null && tag.equals(level) && before != null && before.page == i && Math.abs(before.size - l.size) < l.size * .1f && before.bottom - l.top < l.size * 1.2f;
@@ -477,7 +494,9 @@ final class Lines {
           boolean dash = l.text.startsWith("\u2014") || l.text.startsWith("\u2013 ") || l.text.startsWith("\u2022") || l.text.startsWith("- ");
           float was = before.left - in.left;
           fresh = dots || before.bottom - l.bottom > in.step * 1.5f || Math.abs(before.size - l.size) > l.size * .14f || !full && ends(before.text) || in.right - before.right > wide * .3f
-              || indent > body * .7f && Math.abs(indent - was) > body * .5f || indent < -body * 2.5f || dash && ends(before.text) && (indent > -body * .3f);
+              || indent > body * .7f && Math.abs(indent - was) > body * .5f || indent < -body * 2.5f || dash && ends(before.text) && (indent > -body * .3f)
+              // Two paragraphs, one after the other, and the first one is of only one line that goes to the edge.
+              || indents && indent > body * .7f && ends(before.text) && !Character.isLowerCase(l.text.charAt(0));
         }
         if (fresh) {
           shut();

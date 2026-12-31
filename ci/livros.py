@@ -340,7 +340,7 @@ def passos(passo):
         segura('O Farol, volume dois')
         time.sleep(1)
         foto('livros-detalhes')
-        toca('Favorito', exato=True, depois=1)
+        toca('Favoritar', exato=True, depois=1)
         toca('Limpar', exato=True, depois=1)
         toca('Favoritos', exato=True, depois=1)
         espera('O Farol, volume dois')

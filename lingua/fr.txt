@@ -987,6 +987,10 @@ See the comics	Voir les BD
 COMICS	BD
 BOOKS	LIVRES
 Read the book	Lire le livre
+New: a place for your books	Nouveau : un endroit pour vos livres
+Apart from the comics: the books of your MEGA and of the memory card, in EPUB, MOBI, AZW3, PDF and TXT. You sign in to MEGA only once, for both.	À part des BD : les livres de votre MEGA et de la carte mémoire, en EPUB, MOBI, AZW3, PDF et TXT. Vous vous connectez à MEGA une seule fois, pour les deux.
+With a book open, tap the right side to go on, the left side to go back, and the middle to change the letters, the background and the light.	Avec un livre ouvert, touchez le côté droit pour avancer, le gauche pour reculer, et le milieu pour changer les lettres, le fond et la lumière.
+See the books	Voir les livres
 
 # cloude/Films
 December	décembre
@@ -1844,6 +1848,7 @@ Android notice {0}	avis d'Android {0}
 answered in {0} ms	a répondu en {0} ms
 no answer	sans réponse
 failed ({0})	échec ({0})
+Saved books	Livres enregistrés
 
 # reader/Home
 {0}\n\nWaiting for the memory card…	{0}\n\nEn attente de la carte mémoire…
