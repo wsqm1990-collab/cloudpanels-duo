@@ -249,18 +249,29 @@ def passos(passo):
         sem_queda()
         return ' '.join(f'{a:.0f}.{b:.0f}' for a, b, c in passos_) + f'; letras de {min(p[2] for p in perto)} a {max(p[2] for p in perto)} pontos'
 
-    @passo('leitor: quem é: sem a chave, ele diz o que falta', 'leitor')
+    @passo('leitor: traduzir: o botão explica, e sem a chave ele diz o que falta', 'leitor')
     def _():
         fecha()
         prefere('independent', guided=False)
+        x = sh(f'cat {DADOS}/shared_prefs/independent.xml')
+        assert 'baloesTraduz' not in x and '"quem"' not in x, 'já estava ligado sem ninguém pedir'
         abre_hq('Farol 002')
         vai_ate(0)
         barras()
-        toca('Balões', exato=True, depois=1)
-        toca_rolando('Quem é?', exato=True, depois=1.2)
+        foto('traduzir-botao')
+        toca('Mais', exato=True, depois=1)
+        assert not acha('Ouvir e traduzir') and acha('Traduzir balões'), textos()[:20]
+        foto('traduzir-mais')
+        volta_a_pagina()
+        barras()
+        toca('Traduzir', exato=True, depois=1.2)
         espera('segure o dedo num balão', 5)
-        foto('quem-explicacao')
-        assert acha('Ligar o assistente'), textos()[:20]
+        time.sleep(1.4)
+        foto('traduzir-explicacao')
+        assert acha('Quem é?', exato=True) and acha('Traduzir para') and acha('Português', exato=True), textos()[:20]
+        acha_rolando('Ligar o assistente')
+        x = sh(f'cat {DADOS}/shared_prefs/independent.xml')
+        assert 'name="baloesTraduz" value="true"' in x and 'name="quem" value="true"' in x, x[:900]
         volta_a_pagina()
         x, y = na_folha(.66, .14)
         segura_em(x, y)
@@ -274,9 +285,59 @@ def passos(passo):
     def _():
         chave()
 
+    @passo('leitor: traduzir: por escrito, com o texto original embaixo, e sem voz', 'leitor')
+    def _():
+        mesa(set={'falas': 'farol', 'leitor': 0, 'paginas': 0}, clear=1)
+        fecha()
+        prefere('independent', baloesTraduz=True, quem=False, guided=False)
+        abre_hq('Farol 002')
+        vai_ate(0)
+        x, y = na_folha(.66, .14)
+        segura_em(x, y)
+        time.sleep(.4)
+        foto('traduzir-lendo')
+        p = espera('A Ondina Vale voltou a Port Cinnabar!', 30)
+        q = espera('Ondina Vale is back in Port Cinnabar!', 5)
+        assert q[1] > p[1], f'o texto original não está embaixo: {p} e {q}'
+        time.sleep(2)
+        foto('traduzir-escrita')
+        assert not acha('Quem é?', exato=True) and not acha('Lia · falando'), 'mostrou os nomes sem ele querer'
+        assert not acha('Ouvir', exato=True) and not acha('Parar', exato=True), 'abriu a voz'
+        assert 'duo:ouvir' not in sh('dumpsys power'), 'começou a falar'
+        l = pedidos()
+        assert sum('ia pagina' in x for x in l) == 1 and not any('nomes' in x for x in l), l
+        # Longe de qualquer balão, ele diz como é; o toque na página fecha.
+        ponto(300, 860, .8)
+        assert not acha('A Ondina Vale voltou'), 'o toque não fechou'
+        x2, y2 = na_folha(.5, .985)
+        segura_em(x2, y2)
+        longe = acha('Nenhum balão aqui')
+        foto('traduzir-longe')
+        ponto(300, 760, .8)
+        # Desligado, um dedo segurando não pergunta nada; de novo ligado, a página já lida não custa outra vez.
+        barras()
+        toca('Traduzir', exato=True, depois=.4)
+        time.sleep(2.5)
+        barras(False)
+        segura_em(x, y)
+        time.sleep(1.5)
+        assert not acha('A Ondina Vale voltou'), 'traduziu desligado'
+        ponto(300, 760, .8)
+        volta_a_pagina()
+        barras()
+        toca('Traduzir', exato=True, depois=2.5)
+        barras(False)
+        segura_em(x, y)
+        espera('A Ondina Vale voltou', 10)
+        assert len(pedidos('ia pagina')) == 1, pedidos()
+        sem_queda()
+        return 'longe dos balões ele avisa' if longe else 'longe: ' + str(textos()[:4])
+
     @passo('leitor: quem é: segura num balão, vê os nomes, e o cartão conta quem é', 'leitor')
     def _():
         mesa(set={'falas': 'farol', 'leitor': 0, 'paginas': 0}, clear=1)
+        fecha()
+        prefere('independent', baloesTraduz=True, quem=True)
         abre_hq('Farol 002')
         vai_ate(0)
         x, y = na_folha(.66, .14)
@@ -310,6 +371,7 @@ def passos(passo):
         acha_rolando('Farol #9: A Volta (1999)')
         foto('quem-depois')
         l = pedidos()
+        assert sum('ia pagina' in x for x in l) == 0, f'leu de novo a página que já tinha: {l}'
         assert sum('nomes' in x for x in l) == 1 and sum('show_who' in x for x in l) == 1 and sum('show_past' in x for x in l) == 1, l
         # O segundo toque no mesmo balão não pergunta nada a ninguém.
         for _ in range(4):
@@ -340,8 +402,22 @@ def passos(passo):
         volta_a_pagina()
         x, y = na_folha(.26, .07)
         segura_em(x, y)
-        espera('Nenhum nome neste balão', 20)
+        for _ in range(20):  # Com a tradução na tela, um balão sem nomes não diz mais nada.
+            t = textos()
+            if t and not any('Procurando nomes' in i or 'Traduzindo' in i for i in t) and not any('gina' in i for i in t[:1]):
+                break
+            time.sleep(1)
         foto('quem-sem-nomes')
+        assert not acha('Quem é?', exato=True) and not acha('Nenhum nome neste balão'), textos()[:10]
+        ponto(300, 760, .8)
+        fecha()
+        prefere('independent', baloesTraduz=False, quem=True)
+        abre_hq('Farol 002')
+        vai_ate(0)
+        x, y = na_folha(.26, .07)
+        segura_em(x, y)
+        espera('Nenhum nome neste balão', 20)
+        foto('quem-so-os-nomes')
         ponto(300, 760, .8)
         assert not acha('Nenhum nome neste balão'), 'o toque não fechou'
         x, y = na_folha(.33, .73)
@@ -365,7 +441,7 @@ def passos(passo):
         abre_hq('Farol 001')
         barras()
         toca('Mais', exato=True, depois=1)
-        toca('Ouvir e traduzir', depois=1)
+        toca('Ler esta página em voz alta', depois=1)
         espera('Ondina', 40)
         sh('am broadcast -a duo.vigia')
         toca('Ouvir', exato=True, depois=2)
@@ -465,7 +541,7 @@ def passos(passo):
         toca('Mais', exato=True, depois=1)
         mesa(set={'down': True})
         try:
-            toca('Ouvir e traduzir', depois=3)
+            toca('Ler esta página em voz alta', depois=3)
             toca_se('Ouvir')
             espera('Sem resposta da internet', 15) if not acha('Parar', exato=True) else None
             toca_se('Ouvir')
