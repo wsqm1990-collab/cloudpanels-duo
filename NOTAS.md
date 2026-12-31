@@ -1,8 +1,31 @@
-**CLOUDE OS 0.22.0: sem o fliperama**
+**CLOUDE OS 0.23.0: cinco novidades no leitor**
 
-Atualiza o que já está no tablet. Suas pastas, páginas, desenhos e a tela de bloqueio continuam, e também os jogos, o que você salvou neles e os controles que montou.
+Atualiza o que já está no tablet. Suas pastas, páginas, coleções, desenhos, jogos e a tela de bloqueio continuam. O que é novo vem **desligado**: você liga só o que quiser, e cada parte explica como se usa na primeira vez.
 
-**O fliperama (MAME) saiu da área de jogos**
+**Quem é?**
+- **Segure o dedo num balão.** Ele chega mais perto, a frase aparece no seu idioma, e embaixo ficam os nomes que estão nela. Toque num nome e um cartão conta quem é, de onde vem e o que aconteceu **antes** desta história.
+- Ele nunca conta o que acontece na HQ que você está lendo. As histórias que vêm depois só aparecem se você pedir.
+- **Outras histórias em que aparece** diz quais você já tem na biblioteca, com um botão para abrir.
+- **Onde ligar**: com uma HQ aberta, toque no meio da tela e depois em **Balões → Quem é?**. Usa a chave da IA, alguns centavos de dólar por nome novo; o que já foi perguntado não custa de novo.
+
+**Balões legíveis**
+- Na leitura por quadro, quando as letras ficariam pequenas na tela do tablet, o quadro aparece inteiro primeiro; depois os balões dele chegam mais perto sozinhos, na ordem de leitura. Nada é pulado.
+- **Onde ligar**: **Balões → Balões legíveis**, e escolha o tamanho: Normal, Grande ou Muito grande. Funciona sem internet e não custa nada.
+
+**Ouvir com a tela apagada**
+- Aperte o botão de ligar e a leitura continua, página após página, com o narrador contando também **o que cada quadro mostra**.
+- Os botões de pausar e de mudar de página ficam na tela de bloqueio e na notificação. O botão do fone também funciona. Se a internet cair, ela espera e continua sozinha.
+- **Onde ligar**: **Mais → Ouvir e traduzir → ⋯ → Continuar com a tela apagada**. Cada página usa cerca de um quarto a mais do crédito da IA.
+
+**Dica detalhada**
+- Numa coleção, um omnibus pode ter só um pedaço que interessa. O tablet lê o volume inteiro uma vez, descobre em que página cada edição começa e escreve **quais páginas ler**, também quando são dois trechos separados.
+- No leitor, o botão **Dica** diz em que página do trecho você está, as páginas da dica aparecem marcadas em **Páginas**, e no fim de cada trecho um toque leva ao próximo.
+- **Onde**: em **Coleções**, abra uma, segure um volume grande e toque em **Dica detalhada, com as páginas exatas**. Leva alguns minutos, e dá para continuar usando o tablet ou parar no meio. De alguns centavos até perto de meio dólar, num omnibus de mil páginas. A dica fica só neste tablet: a coleção do iPad não muda.
+
+**CB7**
+- As HQs em **CB7** abrem, e também os CBR compactados em bloco, do tablet e do MEGA. A primeira página aparece logo, enquanto as outras ainda saem. Não precisa ligar nada.
+
+**O fliperama (MAME) saiu da área de jogos, na 0.22.0**
 - Ficam o **Super Nintendo**, o **Mega Drive** e o **Game Boy Advance**, como estavam: os mesmos jogos, os mesmos controles, o que você salvou e o controle por deslize.
 - **Nenhum arquivo seu foi apagado.** Os `.zip` de fliperama continuam na pasta em que estavam, e o que você salvou neles também. Eles só não aparecem mais na estante, nem entre os jogos do seu MEGA.
 - Se quiser o espaço de volta: **Jogar → ⋯ → Jogos dos videogames que saíram** diz quanto ocupam os que o app tinha trazido do seu MEGA, e apaga só esses, se você mandar.

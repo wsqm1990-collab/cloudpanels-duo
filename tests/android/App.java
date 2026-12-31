@@ -11,6 +11,8 @@ import os.cloudpanels.cloude.Thrift;
 /** Só no ensaio: toques com vários dedos (e a palma da mão), que o adb não sabe fazer. */
 public final class App extends os.cloudpanels.cloude.App implements Application.ActivityLifecycleCallbacks {
   private Activity now;
+  /** A que estava na tela quando ela apagou. */
+  private Activity was;
   /** O processo do jogo, que só responde quando é ele que está na tela, e aí responde antes do outro. */
   private boolean apart;
 
@@ -216,7 +218,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
   private Object paper() {
     for (String name : new String[] {"slate", "leaf", "reader"})
       try {
-        Object it = get(now, name);
+        Object it = get(now != null ? now : was, name);
         if (it != null) return name.equals("reader") ? get(it, "paper") : it;
       } catch (Exception e) {
         continue;
@@ -246,6 +248,8 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
       int w = ((android.graphics.Bitmap) pic).getWidth(), h = ((android.graphics.Bitmap) pic).getHeight();
       s.append("w=").append(w).append(";h=").append(h).append(';');
       put(s, leaf, "first", "span");
+      // Na leitura por quadro: qual deles, e que vista de perto dele.
+      put(s, get(it, "this$0"), "which", "part");
       s.append("inteira=").append(get(leaf, "plates") != null ? 1 : 0).append(';');
       Object m = get(it, "mosaic");
       java.lang.reflect.Method f = m.getClass().getDeclaredMethod("whole", leaf.getClass(), float.class);
@@ -536,7 +540,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
   }
 
   public void onActivityResumed(Activity a) {
-    now = a;
+    now = was = a;
     // A tela do QR e a do link não deixam tirar foto; no ensaio, as fotos são o que se confere.
     a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
   }
@@ -553,5 +557,7 @@ public final class App extends os.cloudpanels.cloude.App implements Application.
 
   public void onActivitySaveInstanceState(Activity a, Bundle b) {}
 
-  public void onActivityDestroyed(Activity a) {}
+  public void onActivityDestroyed(Activity a) {
+    if (was == a) was = null;
+  }
 }

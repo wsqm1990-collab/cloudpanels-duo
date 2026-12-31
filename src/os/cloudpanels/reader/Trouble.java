@@ -55,8 +55,16 @@ final class Trouble {
         return T.s("This CBR is only one part of a file split into several.");
       case "rar-version":
         return T.s("This CBR was made with a RAR newer than the tablet knows. As a CBZ it opens.");
-      case "7z":
-        return T.s("This file is a CB7 (7-Zip), which the tablet does not open. Use CBZ or CBR.");
+      case "pack-password":
+        return T.s("This comic has a password, and CloudPanels does not open files with a password.");
+      case "pack-strange":
+        return T.s("This comic was packed in a way that the tablet does not know. As a CBZ it opens.");
+      case "pack-memory":
+        return T.s("The tablet has too little memory for the way this comic was packed. As a CBZ it opens.");
+      case "pack-room":
+        return T.s("There is not enough room on the tablet to open this comic. Free some space and try again.");
+      case "pack-parts":
+        return T.s("This comic is only one part of a file split into several.");
       case "bigpage":
         return T.s("This page is too large for the memory of the tablet.");
       case "space":

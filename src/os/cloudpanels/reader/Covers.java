@@ -299,7 +299,7 @@ final class Covers {
         if (a != null && n % 6 == 0 && !wanted(a)) return null; // It went off the screen: the others first.
       if (own.count() == 0) return null;
       synchronized (brush) {
-        data = own.bytes(0);
+        data = own.glance(0);
       }
       if (own.away()) stash.keepPage(own.id, 0, data); // Opening it will be immediate too.
     }

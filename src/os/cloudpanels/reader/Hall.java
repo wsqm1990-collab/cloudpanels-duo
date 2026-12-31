@@ -6,6 +6,7 @@ import android.view.*;
 import android.view.inputmethod.*;
 import android.widget.*;
 import java.util.*;
+import org.json.*;
 import os.cloudpanels.cloude.*;
 import os.cloudpanels.duo.lite.R;
 
@@ -55,6 +56,10 @@ final class Hall implements Library.Heard, Grid.Taps {
     group = a.p.getInt("grupo", 0);
     mode = a.p.getInt("modo", FOLDERS);
     racks = a.p.getBoolean("estante", false);
+    Tomes.heard.add(line);
+    Tomes.onOver = over;
+    if (Tomes.late != null) k.toast(Tomes.late);
+    Tomes.late = null;
   }
 
   private boolean narrow() {
@@ -302,6 +307,8 @@ final class Hall implements Library.Heard, Grid.Taps {
   }
 
   void close() {
+    Tomes.heard.remove(line);
+    if (Tomes.onOver == over) Tomes.onOver = null;
     asked++;
     helper.shutdownNow();
   }
@@ -309,6 +316,7 @@ final class Hall implements Library.Heard, Grid.Taps {
   private void empty() {
     list = null;
     scroll = null;
+    volume = null;
     state = saving = null;
     if (muse != null) muse.leave();
     content.removeAllViews();
@@ -641,6 +649,169 @@ final class Hall implements Library.Heard, Grid.Taps {
           f.out.add(b);
         }
       }
+    // The tips made on this tablet, over the ones of the iPad.
+    JSONObject made = Tomes.tips(a, set(order, own));
+    for (Book b : f.out) {
+      JSONObject x = made.optJSONObject(b.id);
+      if (x == null) continue;
+      Orders.Part p = new Orders.Part(), was = f.tips.get(b.id);
+      if (was != null) {
+        p.key = was.key;
+        p.name = was.name;
+        p.size = was.size;
+      }
+      p.told(x);
+      p.exact = true;
+      f.tips.put(b.id, p);
+    }
+  }
+
+  /** Which collection it is, for the tips made here. */
+  private static String set(Orders.Order order, String own) {
+    return order != null ? "ipad:" + order.id : own.isEmpty() ? "" : "own:" + own;
+  }
+
+  // ---- The detailed tip of a big volume ------------------------------------------------------------------------
+
+  private static final java.util.regex.Pattern BIG = java.util.regex.Pattern.compile("(?:^|[^a-z0-9])(?:omnibus|tpb|trade[\\s_-]*paperback|hc|hardcover|capa[\\s_-]*dura|deluxe|absolute|encadernad[oa]s?|colecao[\\s_-]*historica|biblioteca[\\s_-]*historica|compendium|compendio|epic[\\s_-]*collection|masterworks|essential|showcase[\\s_-]*presents|library[\\s_-]*edition|definitive|edicao[\\s_-]*definitiva|complete[\\s_-]*collection|colecao[\\s_-]*completa|integral|antologia|anthology)(?:$|[^a-z0-9])");
+
+  /** Many issues in one file, as far as one can tell from outside. */
+  private boolean big(Book b) {
+    return a.places.get(b.id).total >= 60 || b.size() >= 120L * ArchiveIndex.MB || BIG.matcher(ArchiveIndex.norm(b.title)).find();
+  }
+
+  /** At the top of a collection, while a volume is being looked through: which one, and how far it is. */
+  private LinearLayout volume;
+  private final Runnable line = this::line;
+
+  private void line() {
+    if (volume != null) working(volume, Tomes.line());
+  }
+
+  private void working(LinearLayout in, String now) {
+    if (in.getChildCount() > 0 && !now.isEmpty()) {
+      ((TextView) in.getChildAt(0)).setText("✦ " + now);
+      return;
+    }
+    in.removeAllViews();
+    in.setVisibility(now.isEmpty() ? View.GONE : View.VISIBLE);
+    if (now.isEmpty()) return;
+    k.add(in, k.most(k.text("✦ " + now, 14, Ink.LIME), 4), 0, -2, 1);
+    k.gap(in, 8);
+    k.add(in, k.button(T.s("Stop"), Kit.SECOND, Tomes::stop), -2, 42);
+  }
+
+  private LinearLayout worker() {
+    LinearLayout r = k.pad(k.row(), 15, 10, 8, 10);
+    r.setBackground(Ink.box(k.density, 0xff22312c, 10, 0x66c5ef62));
+    return r;
+  }
+
+  /** The sheet of a comic that shows its tip, and which comic. */
+  private Kit.Sheet detail;
+  private Book detailed;
+  private final Tomes.Over over = this::over;
+
+  /** A volume was looked through, or not. */
+  private void over(String id, JSONObject made, String said) {
+    k.toast(said);
+    if (made == null) return;
+    Orders.Part p = new Orders.Part();
+    p.told(made);
+    p.exact = true;
+    if (a.reader != null) {
+      if (!a.reader.book.id.equals(id)) return;
+      a.reader.tip = p;
+      a.reader.update();
+      return;
+    }
+    if (tab == COLLECTIONS) again();
+    if (detail == null || !detail.on() || !detailed.id.equals(id)) return;
+    detail.close();
+    details(detailed, p);
+  }
+
+  private void exact(Kit.Sheet s, Book b, Orders.Part tip) {
+    final String set = tab == COLLECTIONS ? set(order, own) : "";
+    if (set.isEmpty() || b.sample || !big(b) && (tip == null || tip.tip.isEmpty())) return;
+    detail = s;
+    detailed = b;
+    a.work.execute(() -> Tomes.map(a, b.id)); // By the time that he asks, it is known if this one was already looked through.
+    final LinearLayout here = k.put(s.body, k.col());
+    final Runnable[] draw = {null};
+    draw[0] = () -> {
+      String now = Tomes.told(b.id);
+      if (now != null && here.getChildCount() == 2 && here.getChildAt(1) instanceof LinearLayout) {
+        working((LinearLayout) here.getChildAt(1), now);
+        return;
+      }
+      here.removeAllViews();
+      k.gap(here, 9);
+      if (now == null) {
+        TextView v = k.button(tip != null && tip.exact ? T.s("Make the detailed tip again") : T.s("Detailed tip, with the exact pages"), "assistant", Kit.SECOND, () -> {
+          if (Tomes.going()) k.toast(T.s("Another volume is being read now. Wait for it to finish."));
+          else before(s, b, tip, set);
+        });
+        v.setGravity(Gravity.CENTER_VERTICAL);
+        k.put(here, v);
+        return;
+      }
+      LinearLayout r = worker();
+      working(r, now);
+      k.put(here, r);
+      if (s.on()) s.fit();
+    };
+    draw[0].run();
+    Tomes.heard.add(draw[0]);
+    s.onClose = () -> Tomes.heard.remove(draw[0]);
+  }
+
+  /** What it takes, before it begins. */
+  private void before(Kit.Sheet from, Book b, Orders.Part tip, String set) {
+    if (!Oracle.on(a)) {
+      k.toast(T.s("This uses the AI key of the assistant. Save yours first."));
+      return;
+    }
+    boolean again = Tomes.known(b.id), far = b.local == null && !Saver.has(a, b.remote.node);
+    k.confirm(T.s("Detailed tip"), again ? T.s("This volume was already read. Now only the tip is written again, for this collection.") : T.s("The volume is read whole, page by page, only once{0}, and the assistant finds on which page each issue begins. Then the tip tells the exact pages to read.\n\nIt takes some minutes, more for a large omnibus, and you can go on using the tablet. It uses the credit of your AI key: from some cents to about half a dollar, in an omnibus of a thousand pages.", far ? T.s(" (it comes from MEGA: {0})", Links.size(b.size())) : "") + (far && !Net.free(a) ? T.s("\n\nThe tablet is not on Wi-Fi now: it would come through the mobile internet.") : ""), T.s("Begin"), () -> {
+      Facts.Fact f = a.facts.get(b);
+      StringBuilder what = new StringBuilder();
+      for (String[] x : new String[][] {{"series ", f.series}, {"volume ", f.volume}, {"year ", f.year}, {"publisher ", f.publisher}}) if (!x[1].isEmpty()) what.append(what.length() == 0 ? "" : "; ").append(x[0]).append(x[1]);
+      Tomes.begin(a, b, f.title.isEmpty() ? b.title : f.title, what.toString(), set, around(b, tip));
+      if (from.on()) from.fit();
+    });
+  }
+
+  /** The collection that is open, as the assistant reads it, with this volume marked. */
+  private String around(Book b, Orders.Part tip) {
+    StringBuilder s = new StringBuilder("Collection: ").append(order != null ? order.name : own).append("\nItems, in order:");
+    Library.Stock stock = lib.stock();
+    int n = 0;
+    if (order != null)
+      for (Orders.Part x : order.parts) {
+        if (++n > 400) break;
+        Book y = stock.find(x);
+        boolean me = y != null && y.id.equals(b.id);
+        s.append('\n').append(me ? "► " : "").append(n).append(". ").append(!x.missing.isEmpty() ? "(not in the library) " + x.missing : plain(x.name));
+        if (y != null && a.places.get(y.id).total > 0) s.append(" — ").append(a.places.get(y.id).total).append(" pages");
+        if (!x.tip.isEmpty()) s.append(" — present tip: ").append(x.tip);
+      }
+    else
+      for (String id : a.members(own)) {
+        if (++n > 400) break;
+        Book y = stock.get(id);
+        if (y == null) continue;
+        s.append('\n').append(id.equals(b.id) ? "► " : "").append(n).append(". ").append(y.title);
+        if (id.equals(b.id) && tip != null && !tip.tip.isEmpty()) s.append(" — present tip: ").append(tip.tip);
+      }
+    return s.toString();
+  }
+
+  /** On to the assistant, with something already said about what he is reading. */
+  void talk(String question, String answer) {
+    if (muse == null) muse = new Muse(a);
+    muse.said(question, answer);
+    go(ASSISTANT);
   }
 
   /** The key of the assistant came from the camera. */
@@ -1276,11 +1447,15 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.add(top, copy, 0, -2, 1);
     k.add(top, k.icon("close", T.s("Close"), 20, Ink.MUTED, 0, s::close), 44, 44);
     k.put(s.body, top);
-    if (tip != null && !tip.tip.isEmpty()) s.say(T.s("What to read: {0}", tip.tip));
+    if (tip != null && !tip.tip.isEmpty()) {
+      k.gap(s.body, 8);
+      s.say(T.s("What to read: {0}", tip.tip));
+    }
     k.gap(s.body, 8);
     s.go(at.started() ? T.s("Continue on page {0}", at.page + 1) : at.done ? T.s("Read again") : T.s("Read now"), "play", Kit.MAIN, () -> open(b));
     if (tip != null && tip.page > 0) s.go(T.s("Open {0}at page {1}", tip.chapter.isEmpty() ? "" : T.s("at {0}, ", tip.chapter), tip.page), "reading", Kit.SECOND, () -> a.start(b, tip.page - 1));
     if (at.started() && at.page > 0) s.go(T.s("Read from the start"), null, Kit.SECOND, () -> a.start(b, 0));
+    exact(s, b, tip);
     k.gap(s.body, 12);
     LinearLayout marks = k.row();
     mark(s, marks, b, "fav", "heart", T.s("Favorite~2"));
@@ -1509,7 +1684,7 @@ final class Hall implements Library.Heard, Grid.Taps {
 
   /** What the iPad says about reading this one, in the collection that is open. */
   Orders.Part tip(Book b) {
-    return order == null || tips == null ? null : tips.get(b.id);
+    return order == null && own.isEmpty() || tips == null ? null : tips.get(b.id);
   }
 
   private void collection(Ask q, Found f) {
@@ -1537,6 +1712,9 @@ final class Hall implements Library.Heard, Grid.Taps {
     k.gap(h, 7);
     k.put(h, k.text(many(books.size()) + (order != null ? (order.ordered ? T.s(" in the iPad's reading order") : T.s(", from the iPad")) : ""), 14.5f, Ink.MUTED));
     k.gap(h, 16);
+    volume = k.put(h, worker());
+    ((LinearLayout.LayoutParams) volume.getLayoutParams()).bottomMargin = k.dp(14);
+    working(volume, Tomes.line());
     Book next = null;
     for (Book b : books) if (next == null && !a.has(b, "done")) next = b;
     if (next != null) {
@@ -1556,7 +1734,7 @@ final class Hall implements Library.Heard, Grid.Taps {
     body(g, h);
   }
 
-  private static String plain(String file) {
+  static String plain(String file) {
     int dot = file.lastIndexOf('.');
     return dot > 0 ? file.substring(0, dot) : file;
   }
@@ -1622,6 +1800,7 @@ final class Hall implements Library.Heard, Grid.Taps {
       all.add(v);
       a.p.edit().putStringSet("groups", all).remove("list." + name).apply();
       a.setMembers(v, ids);
+      Tomes.renamed(a, "own:" + name, "own:" + v);
       if (own.equals(name)) own = v;
       again();
     }));
@@ -1630,6 +1809,7 @@ final class Hall implements Library.Heard, Grid.Taps {
           Set<String> all = a.groups();
           all.remove(name);
           a.p.edit().putStringSet("groups", all).remove("list." + name).apply();
+          Tomes.renamed(a, "own:" + name, null);
           own = "";
           again();
         }));

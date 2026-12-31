@@ -30,8 +30,8 @@ int pack_list(pack_source *s, pack_found found, void *of);
 /* The beginning of one of them. most: how many bytes fit in `to`. Gives how many came, or a reason below zero. */
 int64_t pack_head(pack_source *s, int index, void *to, size_t most);
 
-/* Where each one goes. Null: it stays; and with *enough, so do all the ones after it. */
-typedef const char *(*pack_where)(void *of, int index, int *enough);
+/* Where each one goes, once the one before it is whole in its place. Null: it stays; and with *enough, so do all the ones after it. */
+typedef const char *(*pack_where)(void *of, int index, int64_t size, int *enough);
 /* How many bytes are out. Zero: he gave up. */
 typedef int (*pack_going)(void *of, int64_t done);
 int pack_out(pack_source *s, pack_where where, pack_going going, void *of);
