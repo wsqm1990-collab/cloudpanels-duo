@@ -402,6 +402,9 @@ def passos(passo):
         time.sleep(1.6)
         foto('novidade-livros')
         toca('Ver os livros', exato=True, depois=1.5)
+        # A primeira vez nos livros: a explicação de lá, por cima da estante.
+        espera('Seus livros', 20, exato=True)
+        toca('Começar', exato=True, depois=1)
         espera('Adicionar livros')
         fecha()
         abre()
