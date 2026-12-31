@@ -79,6 +79,7 @@ def lines(d):
             et = et or etym(l); continue
         l = re.sub(r'\s*\(?\bCf\. .*$', '', l).strip()
         l = re.sub(r'\bCp\. ', 'Compare com ', l); l = l.replace('--', ' — ')
+        l = re.sub(r'^\(?V\. (_[^_]+_)(?:,? etc\.?)?\)?\.?$', r'Ver \1.', l)
         for a, b in MORE: l = re.sub(a, b, l)
         m = re.match(r'^_([mfMF]\.|[aA]dj\.|[aA]dv\.|[vV]\. [tip]\.)_\s*(?:\(e der\.\)\s*\.?)?\s*(.*)$', l)
         if m:
@@ -143,6 +144,17 @@ def main():
         key = plain(head); key = key[:-3] if key.endswith('-se') and len(key) > 5 else key
         same = next((x for x in book.get(key, ()) if all_of(senses) <= all_of(x[1])), None)
         if same: drop += 1; continue
+        # Nearly the same words, printed twice: the longer one stays.
+        def words(x): return {w for _, _, ds in x for d in ds for w in re.findall(r'\w{3,}', d.lower())}
+        mine = words(senses)
+        for i, x in enumerate(book.get(key, ())):
+            if x[0] != head: continue
+            his = words(x[1])
+            if min(len(mine), len(his)) > 5 and len(mine & his) >= .82 * min(len(mine), len(his)):
+                if len(mine) > len(his): book[key][i] = (head, senses, et or x[2])
+                break
+        else: i = -1
+        if i >= 0: drop += 1; continue
         book.setdefault(key, []).append((head, senses, et))
     from mais import MORE
     more = 0
