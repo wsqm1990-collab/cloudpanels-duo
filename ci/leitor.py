@@ -435,6 +435,13 @@ def passos(passo):
         assert folha()['first'] == p, f'não voltou a página: {folha()}'
         toca('Ouvir', exato=True, depois=2)
         assert acha('Pausar', exato=True), textos()[:10]
+        # Acesa e com a tela de bloqueio na frente, a página também vira sozinha no fim. Um toque na imagem: a tela não apaga.
+        t = time.time()
+        while folha()['first'] == p:
+            assert time.time() - t < 120 * LENTO, 'com a tela de bloqueio na frente, parou no fim da página'
+            sh('input tap 300 420')
+            time.sleep(3)
+        assert acesa() and acha('Pausar', exato=True), textos()[:10]
         destranca()
         espera('Opções de voz', 12, exato=True)
         assert acha('Parar', exato=True), f'parou ao abrir: {textos()[:14]}'
@@ -493,7 +500,8 @@ def passos(passo):
 
     @passo('leitor: dica detalhada: um volume do MEGA sendo lido, e ele para no meio', 'leitor')
     def _():
-        mesa(set={'leitor': 0, 'delay': 250}, clear=1)
+        # Devagar: a tela só pode ser lida quando fica um segundo sem mudar.
+        mesa(set={'leitor': 0, 'delay': 1800}, clear=1)
         toca_rolando('Dica detalhada, com as páginas exatas', depois=1)
         espera('meio dólar')
         espera('vem do MEGA: 377 MB')
@@ -507,7 +515,7 @@ def passos(passo):
         assert 'duo:volume' in sh('dumpsys power'), 'nada segura o tablet acordado'
         foto('dica-na-colecao')
         toca('Parar', exato=True, depois=.4)
-        fim = time.time() + 25
+        fim = time.time() + 40 * LENTO
         while acha('Parar', exato=True):
             assert time.time() < fim, f'não parou: {textos()[:20]}'
         mesa(set={'delay': 60})

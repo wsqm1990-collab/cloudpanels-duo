@@ -510,7 +510,7 @@ final class Account {
     try {
       ByteArrayOutputStream bytes = new ByteArrayOutputStream(nodes.size() * 90 + 256);
       try (DataOutputStream out = new DataOutputStream(bytes)) {
-        out.writeByte(3); // The first ones did not have the games, and the others not all of them.
+        out.writeByte(4); // The first ones did not have the games, the others not all of them, and the third the CB7.
         out.writeUTF(root);
         out.writeUTF(point);
         out.writeInt(nodes.size());
@@ -536,7 +536,7 @@ final class Account {
       byte[] b = safe.read(TREE);
       if (b == null) return;
       DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
-      ArchiveIndex.check(in.readByte() == 3);
+      ArchiveIndex.check(in.readByte() == 4);
       String r = in.readUTF(), p = in.readUTF();
       Map<String, Node> all = new HashMap<>();
       for (int i = in.readInt(); i > 0; i--) {
