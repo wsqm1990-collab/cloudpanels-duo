@@ -1,0 +1,8 @@
+ok    publicado: a versão de antes, com um desenho · 0.22.0  [171 s]
+ok    publicado: Ajustes, Atualizar o CLOUDE OS, Baixar e instalar · 0.22.0 para 0.23.0  [70 s]
+ok    publicado: a nova abre com o que é novo, e o desenho de antes continua  [93 s]
+ok    publicado: a caneta azul da agenda  [59 s]
+ok    publicado: a economia de bateria baixa a luz, e devolve · luz 200 → 77 → 200  [71 s]
+ok    publicado: as capas verdadeiras vêm da coleção, pela internet de verdade · Capas verdadeiras na estante: 2 de 5.  [89 s]
+ok    publicado: o arquivo baixado agora é o mesmo que o app instalou · 2191809416773f9b  [1 s]
+ok    publicado: a entrada no MEGA de verdade, com uma conta que não existe · 99 s até a resposta  [149 s]

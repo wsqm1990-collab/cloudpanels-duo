@@ -1,0 +1,10 @@
+2191809416773f9bf93bbbf11ad98197e6583dc459d7aee43de74c65e37ffe47  apk/agora/CloudPanels_Duo_Lite.apk
+ce944394a045b9b8c814b0a97a61e5d7d6a950079bcdc634a0ce80f777825f5a  apk/antes/CloudPanels_Duo_Lite.apk
+apk/agora/CloudPanels_Duo_Lite.apk
+package: name='os.cloudpanels.duo.lite' versionCode='186' versionName='0.23.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+native-code: 'armeabi-v7a'
+Signer #1 certificate SHA-256 digest: 1392672de4c5c1d8b3b092eedbe9b62853a5ab152189d9513687391b9c182934
+apk/antes/CloudPanels_Duo_Lite.apk
+package: name='os.cloudpanels.duo.lite' versionCode='184' versionName='0.22.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+native-code: 'armeabi-v7a'
+Signer #1 certificate SHA-256 digest: 1392672de4c5c1d8b3b092eedbe9b62853a5ab152189d9513687391b9c182934
