@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A troca como vai ser no tablet: a versão publicada antes desta, com HQs da conta do MEGA, uma delas na página 40, uma página que a IA
-já leu, uma coleção, e um livro do MEGA no meio, com uma marca e a letra maior. A nova entra por cima: tudo continua, o que é novo é contado
-uma vez, nada se liga sozinho, e o livro abre na mesma página, com a marca e a letra que tinha."""
+já leu, uma coleção, e um livro do MEGA no meio, com uma marca, um grifo e a letra maior. A nova entra por cima: tudo continua, nada se liga
+sozinho, e o livro abre na mesma página, com a marca, o grifo e a letra que tinha."""
 from mao import *
 from conta import SENHA, biblioteca, sem_queda
 from capas import qual
@@ -110,7 +110,7 @@ def passos(passo):
         aberta(40)
         tecla(4, 1.5)
         fecha()
-        # Um livro da conta, que a versão anterior já lê: algumas páginas, uma marca e a letra maior.
+        # Um livro da conta, que a versão anterior já lê: algumas páginas, uma marca, um grifo e a letra maior.
         abre()
         toca('Livros', exato=True, depois=2)
         espera('Um lugar só para eles', 20)
@@ -133,6 +133,9 @@ def passos(passo):
         ponto(585, 14, 1)
         foi.update(pagina=livros.contadas())
         livros.barras(False)
+        segura(300, 256)  # No alto da página: o capítulo acaba no meio dela.
+        espera('Significado', 10, exato=True)
+        toca('Grifar de amarelo', exato=True, depois=1.5)
         foto('ponte-livro-antes')
         tecla(4, 1.5)
         fecha()
@@ -146,13 +149,10 @@ def passos(passo):
         assert 'Success' in r, r
         assert guardado('vozes') == foi['vozes'] and leitura()[0] == foi['leitura'], 'a troca mexeu no que estava guardado'
         abre()
-        espera('Novo: segure uma palavra', 40)
-        time.sleep(1.6)
-        foto('ponte-novidade')
-        toca('Depois', exato=True, depois=1.5)
         espera('Página 40 de 60', 40)
-        time.sleep(1)
+        time.sleep(2.6)
         foto('ponte-inicio')
+        assert not acha('Novo: '), 'contou de novo a novidade da versão anterior'
         toca('Ler', exato=True, depois=2.5)
         aberta(40, 30)
         barras()
@@ -173,7 +173,7 @@ def passos(passo):
         toca('Fechar', exato=True, depois=1.5)
         sem_queda()
 
-    @passo('ponte: o livro abre na mesma página, com a marca e a letra que tinha, e uma palavra dele vai para a mão', 'ponte')
+    @passo('ponte: o livro abre na mesma página, com a marca, o grifo e a letra que tinha, e o dicionário abre', 'ponte')
     def _():
         fecha()
         abre()
@@ -193,12 +193,16 @@ def passos(passo):
         toca('Marcas', exato=True, depois=1)
         foto('ponte-marca')
         assert acha('Tirar a marca', exato=True), textos()[:14]
+        toca('Grifos', exato=True, depois=1)
+        foto('ponte-grifo')
+        assert acha('Salvar num arquivo', exato=True), textos()[:14]
         tecla(4, 1)
         livros.barras(False)
-        segura(300, 256)  # No alto da página: o capítulo acaba no meio dela.
-        espera('Significado', 10, exato=True)
+        segura(300, 256)
+        toca('Significado', exato=True, depois=1.5)
         foto('ponte-palavra')
-        toca('Grifar de amarelo', exato=True, depois=1.5)
+        espera('Dicionário Aberto', 10)
+        tecla(4, 1)
         tecla(4, 1.5)
         # O que ele tinha escolhido continua na estante, também depois de olhar o MEGA outra vez.
         livros.estante()

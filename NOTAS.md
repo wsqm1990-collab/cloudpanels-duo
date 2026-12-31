@@ -1,6 +1,11 @@
-**CLOUDE OS 0.25.0: segure uma palavra**
+**CLOUDE OS 0.25.1: os livros e a internet do chip**
 
-Atualiza o que já está no tablet. Seus livros, suas páginas, marcas, coleções, desenhos, jogos e a tela de bloqueio continuam.
+Atualiza o que já está no tablet. Seus livros, suas páginas, marcas, grifos, coleções, desenhos, jogos e a tela de bloqueio continuam.
+
+- **Com o tablet no chip, sem Wi-Fi**, as capas dos livros do MEGA esperam o Wi-Fi, como já era com as dos quadrinhos, e um livro grande pergunta antes de vir.
+- **Lidos**: um botão a mais na estante, com os livros que você já terminou.
+
+**Segure uma palavra, desde a 0.25.0**
 
 - **Segure o dedo numa palavra de um livro.** Ela fica na sua mão, com duas pontas para puxar até onde você quiser, e uma barra aparece perto dela.
 - **Significado**: num livro em português, o dicionário abre na hora, sem internet e sem custo. São mais de 110 mil palavras, e ele acha a sua do jeito que ela estiver na frase: de “recitando-me” ele vai a “recitar”. É o Dicionário Aberto, de 1913, na grafia de hoje: muito bom para palavras antigas e difíceis; as que nasceram depois ele não tem.

@@ -80,7 +80,7 @@ final class Net {
   }
 
   static boolean free(android.content.Context c) {
-    return true; // O emulador se apresenta como rede de celular.
+    return !new java.io.File("/data/local/tmp/chip").exists(); // O emulador se apresenta como rede de celular: só quando o ensaio quer.
   }
 
   static boolean offline(Throwable e) {
