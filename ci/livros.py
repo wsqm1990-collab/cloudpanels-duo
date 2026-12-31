@@ -402,6 +402,22 @@ def passos(passo):
         toca('Limpar', exato=True, depois=1)
         toca('Favoritos', exato=True, depois=1)
         espera('O Farol, volume dois')
+        # Um que ele já leu, sem ter lido aqui.
+        segura('O Farol, volume dois')
+        time.sleep(1)
+        toca('Marcar como lido', exato=True, depois=1)
+        toca('Por começar', exato=True, depois=1)
+        assert not acha('O Farol, volume dois') and acha('O Farol, volume um'), textos()[-14:]
+        x, y = acha('No tablet', exato=True)[:2]
+        sh(f'input swipe {x} {y} {x - 300} {y} 400')
+        time.sleep(.8)
+        toca('Lidos', exato=True, depois=1)
+        espera('O Farol, volume dois', 5)
+        assert not acha('O Farol, volume um'), textos()[-14:]
+        foto('livros-lidos')
+        x, y = acha('Favoritos', exato=True)[:2]
+        sh(f'input swipe {x} {y} {x + 300} {y} 400')
+        time.sleep(.8)
         toca('Todos', exato=True, depois=.8)
         toca('Adicionar livros', exato=True, depois=1)
         toca('PDFs e textos de outras pastas', depois=1)

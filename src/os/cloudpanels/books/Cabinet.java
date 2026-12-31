@@ -18,9 +18,9 @@ import os.cloudpanels.reader.*;
 public final class Cabinet extends Activity implements Jackets.Ear {
   /** What the shelf shows: every book; or a list of who wrote them, of the series, or of the folders. */
   private static final int BOOKS = 0, AUTHORS = 1, SERIES = 2, FOLDERS = 3;
-  private static final int EVERY = 0, READING = 1, NEW = 2, LOVED = 3, HERE = 4;
+  private static final int EVERY = 0, READING = 1, NEW = 2, LOVED = 3, HERE = 4, DONE = 5;
   private static final int RECENT = 0, TITLE = 1, AUTHOR = 2;
-  private static final String[] KINDS = {T.s("Books"), T.s("Authors"), T.s("Series~2"), T.s("Folders")}, WHICH = {T.s("All"), T.s("Reading~2"), T.s("Not started~2"), T.s("Favorites"), T.s("On the tablet")},
+  private static final String[] KINDS = {T.s("Books"), T.s("Authors"), T.s("Series~2"), T.s("Folders")}, WHICH = {T.s("All"), T.s("Reading~2"), T.s("Not started~2"), T.s("Favorites"), T.s("On the tablet"), T.s("Read~5")},
       ORDERS = {T.s("Recent"), T.s("Title"), T.s("Author")};
   Kit k;
   Books books;
@@ -51,7 +51,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     jackets = Jackets.of(books);
     p = books.pref();
     kind = Math.max(0, Math.min(3, p.getInt("estante", 0)));
-    which = Math.max(0, Math.min(4, p.getInt("quais", 0)));
+    which = Math.max(0, Math.min(DONE, p.getInt("quais", 0)));
     order = Math.max(0, Math.min(2, p.getInt("ordem", 0)));
     all = new FrameLayout(this);
     setContentView(all);
@@ -280,6 +280,7 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     if (which == NEW) return b.read == 0 && !b.ended;
     if (which == LOVED) return b.loved;
     if (which == HERE) return b.here();
+    if (which == DONE) return b.ended;
     return true;
   }
 
@@ -361,6 +362,9 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     return n == 1 ? T.s("1 book") : T.s("{0} books", n);
   }
 
+  /** How far the line of the filters went to the side. */
+  private int shift;
+
   private void kinds() {
     HorizontalScrollView h = new HorizontalScrollView(this);
     h.setHorizontalScrollBarEnabled(false);
@@ -380,16 +384,28 @@ public final class Cabinet extends Activity implements Jackets.Ear {
     HorizontalScrollView along = new HorizontalScrollView(this);
     along.setHorizontalScrollBarEnabled(false);
     LinearLayout chips = k.row();
+    View[] on = new View[1];
     for (int i = 0; i < WHICH.length; i++) {
       final int n = i;
       if (i > 0) k.gap(chips, 8);
-      k.add(chips, k.chip(WHICH[i], i == which, () -> {
+      View c = k.chip(WHICH[i], i == which, () -> {
         which = n;
+        shift = along.getScrollX();
         p.edit().putInt("quais", n).apply();
         fill();
-      }), -2, 40);
+      });
+      if (i == which) on[0] = c;
+      k.add(chips, c, -2, 40);
     }
     along.addView(chips);
+    along.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+      public void onLayoutChange(View v, int a, int b, int c, int d, int e, int f, int g, int h) {
+        // Where they were, and with the chosen one in sight.
+        along.removeOnLayoutChangeListener(this);
+        int w = along.getWidth(), x = Math.max(shift, on[0].getRight() - w);
+        along.scrollTo(Math.min(x, on[0].getLeft()), 0);
+      }
+    });
     k.add(r, along, 0, -2, 1);
     k.gap(r, 10);
     k.add(r, k.icon("sort", T.s("Order: {0}", ORDERS[order]), this::orders), 44, 44);

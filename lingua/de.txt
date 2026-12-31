@@ -2634,6 +2634,7 @@ They are in folders that do not say it. Choose the whole folder, or only the one
 The whole folder, and what comes to it later	Der ganze Ordner, und was später dazukommt
 {0} files. Touch here for the whole folder.	{0} Dateien. Tippe hier für den ganzen Ordner.
 This book has {0}, and the tablet is not on Wi-Fi now: it would come through the mobile internet.	Dieses Buch hat {0}, und das Tablet ist gerade nicht im WLAN: Es käme über die mobilen Daten.
+Read~5	Gelesen
 
 # books/Fitting
 Letters	Schrift
