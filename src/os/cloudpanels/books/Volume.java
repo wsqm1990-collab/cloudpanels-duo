@@ -172,11 +172,7 @@ abstract class Volume implements Weaver.Of {
 
   /** The name of a person as it is said, and not as it is put in order: "Assis, Machado de". */
   static String person(String s) {
-    s = tidy(s);
-    int c = s.indexOf(',');
-    if (c <= 0 || c != s.lastIndexOf(',') || s.indexOf(';') >= 0 || s.indexOf('&') >= 0) return s;
-    String first = s.substring(c + 1).trim();
-    return first.isEmpty() || first.matches("(?i)(?:jr|sr|filho|neto|junior|júnior|ph\\.? ?d|m\\.? ?d)\\.?") ? s : first + " " + s.substring(0, c).trim();
+    return Kind.said(tidy(s));
   }
 
   static String tidy(String s) {

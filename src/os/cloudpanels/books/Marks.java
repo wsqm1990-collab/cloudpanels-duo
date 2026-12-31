@@ -15,9 +15,21 @@ final class Marks {
     long when;
   }
 
+  /** Some words that he painted, and what he wrote about them. */
+  static final class Glow {
+    int part, from, to, color;
+    /** In a PDF, the page of the file. Below zero: it is not of one. */
+    int leaf = -1;
+    String words = "", note = "";
+    long when;
+    /** The words are not where they were, nor anywhere near: the file is not the same any more. */
+    boolean lost;
+  }
+
   private final File file;
   /** In the order of the book. */
   final List<Mark> all = new ArrayList<>();
+  final List<Glow> glows = new ArrayList<>();
   private JSONObject counts = new JSONObject();
   private JSONArray letters, begins;
   /** The chapters that were found by their titles, in a book that does not say which ones it has. */
@@ -60,6 +72,20 @@ final class Marks {
         m.leaf = x.optInt("l", -1);
         all.add(m);
       }
+      a = o.optJSONArray("grifos");
+      for (int i = 0; a != null && i < a.length(); i++) {
+        JSONObject x = a.getJSONObject(i);
+        Glow g = new Glow();
+        g.part = x.optInt("p");
+        g.from = x.optInt("a");
+        g.to = x.optInt("b");
+        g.color = x.optInt("c");
+        g.words = x.optString("t");
+        g.note = x.optString("n");
+        g.when = x.optLong("q");
+        g.leaf = x.optInt("l", -1);
+        glows.add(g);
+      }
       if (o.optJSONObject("contas") != null) counts = o.getJSONObject("contas");
       letters = o.optJSONArray("letras");
       begins = o.optJSONArray("lugares");
@@ -77,7 +103,14 @@ final class Marks {
         JSONObject x = new JSONObject().put("p", m.part).put("a", m.at).put("t", m.words).put("q", m.when);
         a.put(m.leaf < 0 ? x : x.put("v", m.view).put("l", m.leaf));
       }
-      return o.put("marcas", a).put("contas", counts).put("letras", letters).put("lugares", begins).put("titulos", found).toString().getBytes("UTF-8");
+      JSONArray l = new JSONArray();
+      for (Glow g : glows) {
+        JSONObject x = new JSONObject().put("p", g.part).put("a", g.from).put("b", g.to).put("c", g.color).put("t", g.words).put("q", g.when);
+        if (!g.note.isEmpty()) x.put("n", g.note);
+        if (g.leaf >= 0) x.put("l", g.leaf);
+        l.put(x);
+      }
+      return o.put("marcas", a).put("grifos", l).put("contas", counts).put("letras", letters).put("lugares", begins).put("titulos", found).toString().getBytes("UTF-8");
     } catch (Exception e) {
       return null;
     }
@@ -129,6 +162,79 @@ final class Marks {
 
   synchronized void remove(Mark m) {
     all.remove(m);
+  }
+
+  // ---- The words that he painted -------------------------------------------------------------------------------------------
+
+  /** The ones that show in this stretch of a piece. */
+  synchronized List<Glow> glows(int part, int from, int to) {
+    List<Glow> l = new ArrayList<>();
+    for (Glow g : glows) if (g.part == part && g.from < to && g.to > from && !g.lost) l.add(g);
+    return l;
+  }
+
+  /** The one that is on a letter. Null: none. */
+  synchronized Glow glow(int part, int at) {
+    for (Glow g : glows) if (g.part == part && at >= g.from && at < g.to && !g.lost) return g;
+    return null;
+  }
+
+  /** The ones that this one covers become a part of it, with what was written about them. */
+  synchronized void paint(Glow g) {
+    glows.remove(g);
+    for (Iterator<Glow> i = glows.iterator(); i.hasNext(); ) {
+      Glow o = i.next();
+      if (o.part != g.part || o.lost || o.from >= g.to || o.to <= g.from) continue;
+      if (o.from < g.from || o.to > g.to) {
+        // Only a part of the other one: what is left of it stays, when it is not almost nothing.
+        if (o.from < g.from && o.to <= g.to) o.to = g.from;
+        else if (o.to > g.to && o.from >= g.from) o.from = g.to;
+        else {
+          g.from = o.from;
+          g.to = o.to;
+          g.words = o.words;
+          if (g.note.isEmpty()) g.note = o.note;
+          i.remove();
+          continue;
+        }
+        o.words = null;
+        continue;
+      }
+      if (!o.note.isEmpty()) g.note = g.note.isEmpty() || g.note.equals(o.note) ? o.note : o.note + "\n" + g.note;
+      i.remove();
+    }
+    if (g.when == 0) g.when = System.currentTimeMillis();
+    int at = 0;
+    while (at < glows.size() && (glows.get(at).part < g.part || glows.get(at).part == g.part && glows.get(at).from <= g.from)) at++;
+    glows.add(at, g);
+  }
+
+  synchronized void erase(Glow g) {
+    glows.remove(g);
+  }
+
+  private static String plain(String s) {
+    return new String(Find.what(s));
+  }
+
+  /** A piece is open: the words are looked for where they were, and near it when they are not there. */
+  synchronized void settle(int part, Part p) {
+    for (Glow g : glows) {
+      if (g.part != part) continue;
+      g.to = Math.min(g.to, p.length);
+      String now = g.from < g.to ? p.words(g.from, g.to) : "";
+      if (g.words == null) g.words = now.replaceAll("\\s+", " ").trim();
+      g.lost = false;
+      if (plain(now).equals(plain(g.words))) continue;
+      int[] best = null;
+      char[] what = Find.what(g.words);
+      for (int[] x = Find.next(p, what, 0); x != null; x = Find.next(p, what, x[0] + 1)) if (best == null || Math.abs(x[0] - g.from) < Math.abs(best[0] - g.from)) best = x;
+      if (best == null) g.lost = true;
+      else {
+        g.from = best[0];
+        g.to = best[1];
+      }
+    }
   }
 
   // ---- What was counted ----------------------------------------------------------------------------------------------------

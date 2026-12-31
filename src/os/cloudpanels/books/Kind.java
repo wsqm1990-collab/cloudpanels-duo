@@ -122,13 +122,21 @@ public final class Kind {
         }
       }
     }
-    if (who[0] != null) who[0] = Volume.person(who[0]);
+    if (who[0] != null) who[0] = said(who[0]);
     s = s.replaceAll("^[\\s\\-–.,_]+|[\\s\\-–,_]+$", "");
     return s.isEmpty() ? name : s;
   }
 
   private static final Pattern NAME = Pattern.compile("(?:\\p{Lu}[\\p{L}'’.\\-]*|d[aeo]s?|von|van|de|la|le|du|del|e|y|and|&|,)(?:[ ,]+(?:\\p{Lu}[\\p{L}'’.\\-]*|d[aeo]s?|von|van|de|la|le|du|del|e|y|and|&)){0,7}");
   private static final Pattern WORDS = Pattern.compile("(?i)(?<!\\p{L})(?:o|a|os|as|um|uma|the|an|el|los|las|une?|il|lo|der|die|das|vol(?:ume)?|livro|book|parte|part|edi[cç][aã]o)(?!\\p{L})");
+
+  /** The name of a person as it is said, and not as it is put in order: "Assis, Machado de". */
+  static String said(String s) {
+    int c = s.indexOf(',');
+    if (c <= 0 || c != s.lastIndexOf(',') || s.indexOf(';') >= 0 || s.indexOf('&') >= 0) return s;
+    String first = s.substring(c + 1).trim();
+    return first.isEmpty() || first.matches("(?i)(?:jr|sr|filho|neto|junior|j\u00fanior|ph\\.? ?d|m\\.? ?d)\\.?") ? s : first + " " + s.substring(0, c).trim();
+  }
 
   /** First names that many writers have, to tell a name from a title that looks like one; and the ones who are known by only one. */
   private static final String GIVEN = " adelia adolfo agatha albert aldous alexandre alfredo alice aluisio alvares amos ana andre andrzej anna anne anthony anton antonio ariano aristoteles arthur artur augusto barbara beatriz bernard blaise boris brandon bram bruno camilo carl carla carlos carolina castro cecilia charles charlotte christian christopher clarice clive colleen conan conn cora daniel daniela dan dante david dean denis diana djamila domingos don douglas drauzio eca edgar eduardo elena eliana elisabeth elizabeth emily eric erich erico ernest ernesto esopo euclides evaristo fabio felipe ferreira fernanda fernando fiodor florbela franz frank frederick friedrich gabriel george gilberto giovanni goncalves graciliano graham guimaraes gustave gustavo hannah harlan haruki helena henry herman hermann hilda homero honore ian ignacio immanuel isaac isabel italo itamar ivan jack jacob james jane janaina jean jeff jenny jo joanne joao joaquim joe johann john jojo jon jorge jose joseph jostein joyce judith jules julia julio karen karl kate katherine kazuo ken khaled kim lauren laura laurentino leo leon leonardo lev lewis lia liev lima louis lourenco lucia luis luiz luiza lya lygia machado manuel marcel marcelo marcia marcos margaret maria mario mark markus martha martin mary mateus matthew max mia michael michel miguel milan milton moacyr monteiro murilo napoleon neil nelson nicholas nicolau noam nora octavia olavo oscar oswald patricia patrick paul paula paulo pedro peter philip philippe platao plinio rachel rafael raphael raul ray rebecca renato ricardo richard rick robert roberto robin rodrigo ronaldo rubem ruth ruy sally sara sarah sergio sidney sigmund silvia simone sofocles sophia stendhal stephen stephenie steven stieg susan suzanne sylvia taylor thomas tiago tolstoi toni ursula valter veronica victor vinicius virginia virgilio vladimir voltaire walter william wilson yuval zibia ";

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """A troca como vai ser no tablet: a versão publicada antes desta, com HQs da conta do MEGA, uma delas na página 40, uma página que a IA
-já leu, uma coleção e o balão por balão ligado. A nova entra por cima: tudo continua, o que é novo é contado uma vez e não se liga sozinho,
-e a página já lida serve para a tradução por escrito, sem perguntar de novo."""
+já leu, uma coleção, e um livro do MEGA no meio, com uma marca e a letra maior. A nova entra por cima: tudo continua, o que é novo é contado
+uma vez, nada se liga sozinho, e o livro abre na mesma página, com a marca e a letra que tinha."""
 from mao import *
 from conta import SENHA, biblioteca, sem_queda
 from capas import qual
-from leitor import barras, na_folha, segura_em
+from leitor import barras
+from grifos import segura
+import livros
 
 CHAVE = 'sk-ant-ensaio-0000000000000000000000'
 DADOS = f'/data/data/{PKG}'
@@ -28,13 +30,13 @@ def todas():
     time.sleep(1)
 
 
-def ouve(botao='Ler esta página em voz alta'):
+def ouve():
     if acha('Toque no lado direito'):
         ponto(300, 960, 1)
     if not acha('Mais', exato=True):
         ponto(300, 640, 1)
     toca('Mais', exato=True)
-    toca(botao)
+    toca('Ler esta página em voz alta')
     espera('meia-noite', 40)
 
 
@@ -44,7 +46,9 @@ def passos(passo):
 
     @passo('ponte: na versão anterior, HQs da conta do MEGA, uma na página 40, uma lida pela IA, e uma coleção', 'ponte')
     def _():
-        mesa(conta={'codigo': None})
+        # Os livros já estão na conta: a versão anterior não os vê.
+        livros.conta()
+        mesa(conta={'pasta': livros.AQUI, 'codigo': None})
         adb('uninstall', PKG)
         r = adb('install', velha, timeout=240)
         assert 'Success' in r, r
@@ -86,7 +90,7 @@ def passos(passo):
         espera('Experimente perguntar', 30)
         todas()
         toca_rolando('Balões. ', depois=3)
-        ouve('Ouvir e traduzir esta página')
+        ouve()
         toca('Fechar', exato=True, depois=1.5)
         todas()
         toca('Selecionar', exato=True)
@@ -106,7 +110,27 @@ def passos(passo):
         aberta(40)
         tecla(4, 1.5)
         fecha()
-        foi.update(vozes=guardado('vozes'), leitura=leitura()[0])
+        # Um livro da conta, que a versão anterior já lê: algumas páginas, uma marca e a letra maior.
+        abre()
+        toca('Livros', exato=True, depois=2)
+        espera('Um lugar só para eles', 20)
+        toca('Começar', exato=True, depois=1)
+        espera('Dom Casmurro', 150)
+        toca('Dom Casmurro', depois=1)
+        livros.lendo(60)
+        for _ in range(6): ponto(560, 700, .8)
+        livros.barras()
+        toca('Letras e página', exato=True, depois=1)
+        toca('Letras maiores', depois=1.5)
+        tecla(4, 1)
+        livros.barras(False)
+        ponto(585, 14, 1)
+        foi.update(pagina=livros.contadas())
+        livros.barras(False)
+        foto('ponte-livro-antes')
+        tecla(4, 1.5)
+        fecha()
+        foi.update(vozes=guardado('vozes'), leitura=leitura()[0], livros=guardado('livros'))
         assert foi['vozes'], 'a página lida não ficou guardada'
         return f'{len(foi["leitura"])} escolhas guardadas'
 
@@ -116,7 +140,7 @@ def passos(passo):
         assert 'Success' in r, r
         assert guardado('vozes') == foi['vozes'] and leitura()[0] == foi['leitura'], 'a troca mexeu no que estava guardado'
         abre()
-        espera('Novo: a tradução por escrito', 40)
+        espera('Novo: segure uma palavra', 40)
         time.sleep(1.6)
         foto('ponte-novidade')
         toca('Depois', exato=True, depois=1.5)
@@ -143,22 +167,41 @@ def passos(passo):
         toca('Fechar', exato=True, depois=1.5)
         sem_queda()
 
-    @passo('ponte: quem já usava o Quem é? continua vendo a tradução, agora com o texto original embaixo', 'ponte')
+    @passo('ponte: o livro abre na mesma página, com a marca e a letra que tinha, e uma palavra dele vai para a mão', 'ponte')
     def _():
         fecha()
-        prefere('independent', quem=True)
-        mesa(clear=1)
-        todas()
-        toca_rolando('Balões. ', depois=3)
-        barras(False)
-        segura_em(*na_folha(.3, .16))
-        p, q = espera('O sinal voltou à meia-noite', 20), espera('The signal came back at midnight', 5)
-        assert q[1] > p[1], f'o texto original não está embaixo: {p} e {q}'
+        abre()
+        espera('Desenhar', 25)
+        foto('ponte-inicio-livros')
+        toca('Livros', exato=True, depois=2)
+        espera('Adicionar livros', 20)
+        assert not acha('Um lugar só para eles'), 'explicou de novo'
+        espera('Dom Casmurro', 60)
+        foto('ponte-livros')
+        toca('Dom Casmurro', depois=1)
+        livros.lendo(60)
         time.sleep(1)
-        foto('ponte-traduzido')
-        l = [x for x in mesa(get=1)['log'] if x.startswith('ia pagina')]
-        assert not l, f'leu de novo a página que já tinha: {l}'
+        foto('ponte-livro-depois')
+        assert livros.contadas() == foi['pagina'], f'{livros.contadas()} e era {foi["pagina"]}'
+        toca('Sumário', exato=True, depois=1)
+        toca('Marcas', exato=True, depois=1)
+        foto('ponte-marca')
+        assert acha('Tirar a marca', exato=True), textos()[:14]
+        tecla(4, 1)
+        livros.barras(False)
+        segura(300, 520)
+        espera('Significado', 10, exato=True)
+        foto('ponte-palavra')
+        toca('Grifar de amarelo', exato=True, depois=1.5)
+        tecla(4, 1.5)
+        tecla(4, 1.5)
+        # As HQs continuam as mesmas.
+        todas()
+        toca_rolando('Saga Omnibus 1', depois=3)
+        aberta(40)
+        tecla(4, 1.5)
         sem_queda()
+        return f'página {foi["pagina"]}'
 
     @passo('ponte: a coleção continua, e as HQs em CB7 também', 'ponte')
     def _():

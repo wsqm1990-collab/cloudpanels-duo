@@ -450,6 +450,14 @@ final class Voice implements Listen.Player {
     return r.known() ? r.total : 0;
   }
 
+  public String where() {
+    return null;
+  }
+
+  public Intent open(Context c) {
+    return null;
+  }
+
   public void play(boolean yes) {
     if (!closed && yes != playing) toggle();
   }

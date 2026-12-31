@@ -170,7 +170,17 @@ def _():
         while pede not in (l := sh('logcat -d -v raw duo:I *:S', timeout=300)):
             assert time.time() < fim, f'{n}: não contou as páginas'
             time.sleep(8)
-        dito.append(f'{n}: abriu em {abriu:.0f} s; ' + '; '.join(x.strip() for x in l.split('\n') if 'partes contadas' in x or 'pdf' in x.lower())[:160])
+        if n == 'Dom Casmurro':
+            # Uma palavra na mão, e o dicionário que vem no app.
+            sh('input swipe 300 415 300 415 1800')
+            time.sleep(8)
+            foto('arm-livro-palavra')
+            toca('Significado', S, exato=True, depois=8)
+            espera('O que quer dizer nesta frase', S)
+            foto('arm-livro-dicionario')
+            l += '; '.join(x for x in sh('logcat -d -v raw duo:I *:S', timeout=300).split('\n') if 'dicionario' in x)
+            tecla(4, 6)
+        dito.append(f'{n}: abriu em {abriu:.0f} s; ' + '; '.join(x.strip() for x in l.split('\n') if 'partes contadas' in x or 'pdf' in x.lower() or 'dicionario' in x)[:200])
         tecla(4, 6)
         if not acha('Adicionar livros'):
             tecla(4, 6)

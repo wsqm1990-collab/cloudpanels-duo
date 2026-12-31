@@ -1,0 +1,6 @@
+The Portuguese dictionary of the books is Dicionário Aberto (https://github.com/ambs/Dicionario-Aberto), by Alberto Simões, with the support of Biblioteca Nacional de Portugal, Distributed Proofreaders, Página-a-Página and Natura. It is the "Novo Diccionário da Língua Portuguesa", by Cândido de Figueiredo, edition of 1913.
+
+License: Creative Commons Attribution-ShareAlike 2.5 Portugal
+https://creativecommons.org/licenses/by-sa/2.5/pt/
+
+Changed for CLOUDE OS: the spelling is the one of today, the abbreviations became whole words, the names and pages of the authors that it quotes left, and 48 words that it did not have were written. The file made from it, assets/livros/palavras.dic, has this same license. How it is made is in the folder letras/dicionario of the project: https://github.com/wsqm1990-collab/cloudpanels-duo

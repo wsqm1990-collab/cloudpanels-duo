@@ -106,7 +106,9 @@ def pintado(nome, rgb, caixa=(30, 50, 580, 980)):
     im = Image.open(foto(nome)).convert('RGB').crop(caixa)
     w, h = im.size
     p = im.load()
-    l = [(x, y) for y in range(h) for x in range(w) if sum(abs(p[x, y][i] - rgb[i]) for i in range(3)) < 70]
+    s = {(x, y) for y in range(h) for x in range(w) if sum(abs(p[x, y][i] - rgb[i]) for i in range(3)) < 70}
+    # Só o que é cheio: a beirada de uma letra, sozinha, pode ter esta cor.
+    l = [(x, y) for x, y in s if (x - 2, y) in s and (x + 2, y) in s and (x, y - 2) in s and (x, y + 2) in s]
     assert l, f'nada desta cor em {nome}'
     return caixa[0] + sum(x for x, _ in l) // len(l), caixa[1] + sum(y for _, y in l) // len(l), len(l)
 
@@ -280,7 +282,8 @@ def passos(passo):
         foto('livros-marcas')
         linhas = [x for x in textos() if len(x) > 40]
         assert linhas, textos()[:12]
-        ponto(*acha(linhas[0]), 1.5)
+        x = acha(linhas[0])
+        ponto(x[0], x[1], 1.5)
         assert contadas()[0] == n, (onde(), n)
         barras(False)
         fecha()

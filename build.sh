@@ -105,7 +105,7 @@ done
 # Os idiomas: confere se nenhum tem uma frase a menos, e faz os arquivos que o app lê.
 python3 ci/lingua.py "$OUT/assets"
 "$TOOLS/aapt2" compile --dir res -o "$OUT/res.zip"
-"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -A "$OUT/assets" -0 cbz -0 jpg -0 webp -0 otf -0 ttf \
+"$TOOLS/aapt2" link -I "$API" --manifest "$MANIFEST" --java "$OUT/gen" -A assets -A "$OUT/assets" -0 cbz -0 jpg -0 webp -0 otf -0 ttf -0 dic \
   ${BUILD_NUMBER:+--replace-version --version-code "$BUILD_NUMBER"} -o "$OUT/app.apk" "$OUT/res.zip"
 CP="$API:$OUT/cons.jar:$OUT/pdfium.jar:lib/j6.0.0.jar:lib/slf.jar:lib/slfnop.jar:lib/zxing-3.3.3.jar"
 find "$OUT/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
